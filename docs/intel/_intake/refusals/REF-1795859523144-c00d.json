@@ -1,0 +1,11 @@
+{
+  "at": 1795859523143,
+  "kind": "tripwire_breach",
+  "breach_kind": "undeclared_path",
+  "triage_id": "WORK-KIND-1795859105942",
+  "loc_changed": 0,
+  "files_touched": 0,
+  "detail": "[undeclared_path] Intake tripwire — undeclared path: writing \"docs/MODULE_PLAN.md\" is outside this route's declared targets [docs/modules/M-001-nen-tang-monorepo/_state.md, docs/modules/M-002-luu-tru-va-mo-hinh-sop/_state.md, docs/modules/M-003-bao-mat-outbound/_state.md, docs/modules/M-004-tiep-nhan-va-chunking/_state.md, docs/modules/M-005-dich-vu-orchestrator/_state.md, docs/modules/M-006-lop-m…",
+  "provider_id": "etc-ai",
+  "model_id": "deepseek-flash"
+}

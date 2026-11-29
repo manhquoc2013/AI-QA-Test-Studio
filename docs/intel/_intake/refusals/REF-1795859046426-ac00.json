@@ -1,0 +1,11 @@
+{
+  "at": 1795859046425,
+  "kind": "tripwire_breach",
+  "breach_kind": "undeclared_path",
+  "triage_id": "WORK-KIND-1795858949254",
+  "loc_changed": 307,
+  "files_touched": 1,
+  "detail": "[undeclared_path] Intake tripwire — undeclared path: writing \"docs/SDLC_WORKSPACE.md\" is outside this route's declared targets [docs/intel/catalog.json, docs/intel/modules/M-001.data.json, docs/intel/modules/M-002.data.json, docs/intel/modules/M-003.data.json, docs/intel/modules/M-004.data.json, docs/intel/modules/M-005.data.json, docs/intel/modules/M-006.data.json, docs/intel/modules/M-007.data.j…",
+  "provider_id": "etc-ai",
+  "model_id": "deepseek-flash"
+}

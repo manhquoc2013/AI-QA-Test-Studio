@@ -1,0 +1,106 @@
+# CI cho AI-QA-Test-Studio — thuộc M-001 F-003 (docs/MODULE_PLAN.md §4)
+#
+# Sở hữu: phiên gốc (root session). Intake record
+# docs/intel/_intake/TRI-1795865834963-fe86.json cấm seat pipeline sửa tệp này;
+# record TRI-1795867269352-49d9 giao việc viết tệp cho phiên gốc.
+#
+# Trạng thái: ĐỎ CÓ CHỦ ĐÍCH cho tới khi skeleton M-001 được triển khai —
+# mỗi job dưới đây chính là cổng nghiệm thu F-001/F-002/F-003.
+#
+# Ba tầng: Rust (workspace + 3 crate) · Python (agent-orchestrator) · TypeScript
+# (desktop-ui), trên ma trận macOS + Windows (A-07/D-08 trong MODULE_PLAN §2.1).
+
+name: ci
+
+# Chỉ chạy khi phát hành phiên bản: push tag SemVer dạng `v1.2.3` (cú pháp lọc
+# `v[0-9]+.[0-9]+.[0-9]+` của GitHub Actions).
+# Không chạy trên push nhánh hay pull_request — build/test ma trận chỉ tiêu tốn
+# phút Actions ở thời điểm release. `workflow_dispatch` để chạy tay khi cần.
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Không huỷ giữa chừng: một lượt build release đang chạy không được phép bị bỏ dở.
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cài toolchain Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: rustfmt
+        run: cargo fmt --all -- --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: check
+        run: cargo check --workspace --all-targets
+      - name: test
+        run: cargo test --workspace
+
+  python:
+    name: python (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Cài phụ thuộc (service + dev)
+        run: python -m pip install --upgrade pip && python -m pip install -e "services/agent-orchestrator[dev]"
+      - name: ruff
+        run: python -m ruff check services/agent-orchestrator/app services/agent-orchestrator/tests
+      - name: pytest
+        run: python -m pytest services/agent-orchestrator/tests -q
+
+  desktop-ui:
+    name: desktop-ui (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: apps/desktop-ui/package-lock.json
+      - name: npm ci
+        run: npm ci --prefix apps/desktop-ui
+      - name: typecheck
+        run: npm run typecheck --prefix apps/desktop-ui
+      - name: build
+        run: npm run build --prefix apps/desktop-ui
+
+  invariants:
+    name: invariant-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kiểm tra import chéo tầng (ADR-001..ADR-007)
+        run: python scripts/check_layers.py

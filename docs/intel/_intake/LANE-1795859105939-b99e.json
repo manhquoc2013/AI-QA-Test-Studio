@@ -1,0 +1,50 @@
+{
+  "route_id": "LANE-1795859105939-b99e",
+  "intent": {
+    "artifact": "sdlc_board",
+    "operation": "create",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1795859105939,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "pmo-software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Bootstrap the SDLC board: create module state for the 8 planned modules (M-001..M-008) and scaffold their 27 features so the SDLC Studio kanban reflects the implementation plan in docs/MODULE_PLAN.md.",
+  "reason": "Module state files (docs/modules/M-00N-*/_state.md) are CLI-owned and can only be created by the ai-kit SDLC scaffold/state tooling that the SDLC Studio lane's delivery owner holds; raw writes are refused by the state-ownership gate.",
+  "signals": [
+    "docs/MODULE_PLAN.md vừa được tạo: 8 module, 27 feature, 4 giai đoạn",
+    "docs/SDLC_WORKSPACE.md mô tả quy ước _state.md",
+    "workspace chưa có docs/modules/ — chưa có mã nguồn"
+  ],
+  "evidence_basis": "intent",
+  "scale": {
+    "unit": "program",
+    "targets": [
+      "docs/modules/M-001-nen-tang-monorepo/_state.md",
+      "docs/modules/M-002-luu-tru-va-mo-hinh-sop/_state.md",
+      "docs/modules/M-003-bao-mat-outbound/_state.md",
+      "docs/modules/M-004-tiep-nhan-va-chunking/_state.md",
+      "docs/modules/M-005-dich-vu-orchestrator/_state.md",
+      "docs/modules/M-006-lop-mcp-runtime/_state.md",
+      "docs/modules/M-007-self-healing-va-bang-chung/_state.md",
+      "docs/modules/M-008-desktop-app-tauri/_state.md"
+    ],
+    "estimated_lines": 400,
+    "tier": "S3"
+  },
+  "posture": "strict",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "pmo-software-project-manager"
+  }
+}
