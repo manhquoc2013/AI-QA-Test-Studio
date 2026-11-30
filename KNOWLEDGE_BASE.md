@@ -8,7 +8,7 @@
 
 ## PHẦN A — DỰ ÁN AI QA TEST STUDIO (từ MASTER SPECIFICATION v2.0.0-DETAILED)
 
-Nguồn gốc cho toàn bộ Phần A: `docs/AI QA TEST STUDIO (PYTHON + RUST) — TÀI LIỆU KIẾN TRÚC & ĐẶC TẢ CHI TIẾT (MASTER SPECIFICATION)`
+Nguồn gốc cho toàn bộ Phần A: `docs/MASTER_SPECIFICATION.md`
 (Phiên bản `2.0.0-DETAILED` — dưới đây viết tắt là **MS v2.0**).
 Tài liệu v1.0 (`docs/…Tài Liệu Thiết Kế & Triển Khai Chi Tiết….markdown`) là bản sơ khai, đã bị v2.0 thay thế về nội dung.
 
@@ -200,7 +200,7 @@ Tài liệu v1.0 (`docs/…Tài Liệu Thiết Kế & Triển Khai Chi Tiết…
 - **Thành phần kỹ thuật chính:**
   - *Core Logic / Rules:* `apps/desktop-ui/` (Tauri v2: `components/{explorer,workspace,agents}`, `hooks/`, `types/`, `App.tsx`; `src-tauri/src/{main.rs, supervisor.rs, commands.rs}`); `crates/{qa-runner-mcp, qa-workspace-mcp, qa-core-py}`; `services/agent-orchestrator/app/` gồm `agents/{orchestrator,test_architect,browser_coder,runner_healer}.py`, `ingestion/{intent_router.py, chunker.py, parsers/}`, `schemas/sop_models.py`, `security/secret_masker.py`, `storage/{db.py, repository.py}`, `api/server.py`, `main.py`; `docs/MASTER_SPECIFICATION.md`.
   - *Outputs / Side-effects:* —.
-- **Điểm lưu ý & Rủi ro:** Tên file trong §9 là `docs/MASTER_SPECIFICATION.md` nhưng file thực tế có tên dài khác — cần thống nhất khi tạo repo (Gaps). `apps/desktop-ui` (v2.0) khác `apps/desktop-tauri` (v1.0).
+- **Điểm lưu ý & Rủi ro:** Đã xử lý — đặc tả đã đổi tên thành `docs/MASTER_SPECIFICATION.md` (Q-08, M-001/F-001). `apps/desktop-ui` (v2.0) khác `apps/desktop-tauri` (v1.0).
 
 ### [KB-015] Đặc tả giao thức: WebSocket Events & MCP Tools
 - **Nguồn tham chiếu:** MS v2.0 §10, `:498-518`

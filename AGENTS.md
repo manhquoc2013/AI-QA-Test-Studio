@@ -3,9 +3,8 @@
 Hướng dẫn cho AI agent và người mới: repo này gồm những gì, chạy bằng lệnh nào, và
 những gì **chưa** chạy được trong môi trường hiện tại.
 
-> Nguồn uy quyền: `docs/AI QA TEST STUDIO (PYTHON + RUST) — TÀI LIỆU KIẾN TRÚC & ĐẶC TẢ CHI TIẾT (MASTER SPECIFICATION)`
-> (sẽ được đổi tên thành `docs/MASTER_SPECIFICATION.md` theo quyết định D-08) và
-> `docs/MODULE_PLAN.md` (§2.1 quyết định D-01..D-12, §4 phân rã module/feature).
+> Nguồn uy quyền: `docs/MASTER_SPECIFICATION.md` (đã đổi tên theo quyết định Q-08) và
+> `docs/MODULE_PLAN.md` (ánh xạ module/feature, quyết định đã chốt, tiêu chí nghiệm thu).
 
 ## Bố cục monorepo (KB-014)
 
@@ -54,5 +53,5 @@ Kế hoạch triển khai và tiêu chí nghiệm thu từng feature: `docs/MODU
 - `which` / `command -v` **treo** trong shell của sandbox này — dùng đường dẫn tuyệt đối
   hoặc gọi thẳng binary (`python3`, `node`, `npm`).
 - `.DS_Store` của macOS nằm rải rác trong repo; đừng đưa chúng vào commit.
-- Tên tệp đặc tả rất dài; nếu đã đổi sang `docs/MASTER_SPECIFICATION.md` thì mọi tham
-  chiếu phải trỏ tên mới.
+- Đặc tả đã đổi tên thành `docs/MASTER_SPECIFICATION.md` (Q-08); mọi tham chiếu mới phải
+  trỏ tên này, không dùng lại tên tệp dài cũ.

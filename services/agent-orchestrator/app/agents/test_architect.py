@@ -1,0 +1,156 @@
+"""TestArchitectAgent (§5.2, §3): Story → Scenario → TestCase trees (ISO/IEEE
+29119) from short chat or long documents, persisted through Repository as
+UNBOUND (§11 GĐ1).
+
+- generate_from_chat (CHAT_QUICK_CASE): a chat under 120 chars leaves room for
+  assumption, so every case it generates is flagged ASSUMPTION_NEEDS_REVIEW
+  (§3 Bước 1, §12 checklist); a longer chat keeps the model's own flags.
+- generate_from_document (DOC_INGEST_AND_GENERATE): Auto-Continuation loop
+  (Q-03): each call asks for at most `batch_target` (15–25) cases; the
+  next-batch prompt carries batch_index + generated_case_codes (D-04) so the
+  model never repeats a TC-xxx code. A batch shorter than the target ends the
+  loop; codes that still repeat are dropped before persistence (the DB PK is
+  the last line of defense).
+"""
+from __future__ import annotations
+
+import hashlib
+from typing import Iterable
+
+from app.agents.runtime import AgentRuntime
+from app.repository.repo import Repository
+from app.schemas.sop_models import SopArtifact, TestCase
+
+SHORT_CHAT_THRESHOLD = 120  # chars (§3 Bước 1: below this, inference ⇒ review)
+BATCH_MIN = 15
+BATCH_MAX = 25
+DEFAULT_BATCH_TARGET = 20  # inside the Q-03 15–25 band
+MAX_BATCHES = 100  # hard ceiling so a stuck model can never loop forever
+
+_SYSTEM_PROMPT = (
+    "You are TestArchitectAgent: an ISO/IEEE 29119 test designer. Respond with "
+    "ONLY one JSON object matching the SOP artifact schema: "
+    '{"sop_version": str, "project_id": str, "stories": [{"story_id": str, '
+    '"title": str, "description": str|null, "scenarios": [{"scenario_id": str, '
+    '"title": str, "description": str|null, "test_cases": [{"case_id": str, '
+    '"title": str, "objective": str, "test_type": "functional"|"negative"|'
+    '"boundary"|"security"|"integration"|"regression", "priority": '
+    '"Critical"|"High"|"Medium"|"Low", "preconditions": [str], "test_data": {}, '
+    '"steps": [{"step_no": int, "action": str, "input_data": any, '
+    '"expected_result": str}], "postconditions": [str]}]}]}]}. Every case_id '
+    "must be unique. No prose outside the JSON."
+)
+
+
+def _hash(*parts: str) -> str:
+    digest = hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
+    return digest[:16]
+
+
+def _iter_cases(artifact: SopArtifact) -> Iterable[TestCase]:
+    for story in artifact.stories:
+        for scenario in story.scenarios:
+            yield from scenario.test_cases
+
+
+class TestArchitect:
+    """Builds SOP artifacts through AgentRuntime, persists them via Repository."""
+
+    def __init__(
+        self,
+        runtime: AgentRuntime,
+        repository: Repository,
+        batch_target: int = DEFAULT_BATCH_TARGET,
+    ) -> None:
+        if not BATCH_MIN <= batch_target <= BATCH_MAX:
+            raise ValueError(
+                f"batch_target must be {BATCH_MIN}..{BATCH_MAX} (Q-03), got {batch_target}"
+            )
+        self._runtime = runtime
+        self._repository = repository
+        self._batch_target = batch_target
+
+    def generate_from_chat(self, project_id: str, text: str) -> SopArtifact:
+        """CHAT_QUICK_CASE: one Story→Scenario→TestCase tree for a chat prompt."""
+        short = len(text) < SHORT_CHAT_THRESHOLD
+        user = (
+            "Generate the ISO/IEEE 29119 Story→Scenario→TestCase tree for this "
+            f"chat requirement.\nproject_id: {project_id}\nchat text: {text}"
+        )
+        step_key = f"chat:{project_id}:{_hash(text)}"
+        artifact = self._runtime.run_step(
+            step_key, system=_SYSTEM_PROMPT, user=user, schema=SopArtifact
+        )
+        # pin the tenant boundary — never trust a project_id the model invented
+        artifact.project_id = project_id
+        if short:
+            for case in _iter_cases(artifact):
+                case.review_flag = "ASSUMPTION_NEEDS_REVIEW"
+        self._repository.save_artifact(artifact)
+        return artifact
+
+    def generate_from_document(
+        self, project_id: str, title: str, text: str
+    ) -> list[SopArtifact]:
+        """DOC_INGEST_AND_GENERATE: Auto-Continuation batch loop, persisted per batch."""
+        generated: set[str] = set()
+        batches: list[SopArtifact] = []
+        batch_key = f"doc:{project_id}:{_hash(title, text)}"
+        for index in range(MAX_BATCHES):
+            user = self._document_prompt(
+                project_id, title, text, index, sorted(generated)
+            )
+            artifact = self._runtime.run_step(
+                step_key=f"{batch_key}:{index}",
+                system=_SYSTEM_PROMPT,
+                user=user,
+                schema=SopArtifact,
+            )
+            artifact.project_id = project_id
+            kept = self._keep_new_cases(artifact, generated)
+            if not kept:
+                break  # the model repeated everything: nothing new remains (D-04)
+            self._repository.save_artifact(artifact)
+            batches.append(artifact)
+            if kept < self._batch_target:
+                break  # partial final batch: the model signalled completion
+        return batches
+
+    def _document_prompt(
+        self,
+        project_id: str,
+        title: str,
+        text: str,
+        batch_index: int,
+        generated_codes: list[str],
+    ) -> str:
+        codes = ", ".join(generated_codes) if generated_codes else "(none yet)"
+        return (
+            f"project_id: {project_id}\n"
+            f"document title: {title}\n"
+            f"batch_index: {batch_index}\n"
+            f"generated_case_codes: [{codes}]\n"
+            f"max_cases: {self._batch_target}\n"
+            f"document content:\n{text}\n\n"
+            f"Generate the next batch of up to {self._batch_target} test cases "
+            "for this document. Do NOT reuse any code listed in "
+            "generated_case_codes; continue numbering from the last generated code."
+        )
+
+    def _keep_new_cases(self, artifact: SopArtifact, generated: set[str]) -> int:
+        """Drop case entries whose code was already generated (D-04: no repeated
+        TC-xxx); return how many new cases this batch contributed."""
+        known = set(generated)
+        kept = 0
+        for story in artifact.stories:
+            for scenario in story.scenarios:
+                fresh: list[TestCase] = []
+                for case in scenario.test_cases:
+                    if case.case_id in known:
+                        continue
+                    known.add(case.case_id)
+                    fresh.append(case)
+                scenario.test_cases = fresh
+                kept += len(fresh)
+        generated.update(known)
+        return kept

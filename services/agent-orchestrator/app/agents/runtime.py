@@ -1,0 +1,161 @@
+"""AgentRuntime — the internal step engine behind every agent role (Q-02).
+
+No AutoGen: roles (Orchestrator/TestArchitect/BrowserCoder/RunnerHealer) are
+plain step graphs executed through `run_step`. The two mandatory hooks (D-05):
+
+- pre-call : SecretMasker.mask on both prompt sides + a token/budget gate that
+  refuses the step before any LLM call when the estimate would exceed the budget.
+- post-call: JSON -> Pydantic validation; on schema or transport error the step
+  is retried at most `max_retries` times with the error text appended to the
+  prompt ("retry kèm lỗi"); retries exhausted => StepFailed (step FAILED).
+
+D-04 idempotency: `run_step(step_key=...)` replays the stored result of a
+successful step with the same key instead of calling the LLM again — callers
+must embed every input in the key (TestArchitect hashes the prompt content).
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from math import ceil
+from typing import TypeVar
+
+from pydantic import BaseModel, ValidationError
+
+from app.llm.adapter import LLMClient, LLMError
+from app.security.secret_masker import mask
+
+SchemaT = TypeVar("SchemaT", bound=BaseModel)
+
+# SIMPLIFICATION: a flat ≈4 chars/token estimate instead of a tokenizer; the
+# ceiling is ~25% error on latin text. Upgrade path: swap estimate_tokens for a
+# real tokenizer count behind the same call, no caller changes.
+TOKENS_PER_CHAR = 4
+
+MAX_RETRIES_DEFAULT = 2
+_MAX_ERROR_LEN = 500  # bound the retry-suffix growth and the error text
+
+
+class StepFailed(RuntimeError):
+    """A step failed at the pre-call gate or after its retries (D-05: FAILED)."""
+
+    def __init__(
+        self,
+        step_key: str,
+        reason: str,
+        attempts: int,
+        errors: tuple[str, ...] = (),
+    ) -> None:
+        self.step_key = step_key
+        self.reason = reason
+        self.attempts = attempts
+        self.errors = errors
+        message = f"step {step_key!r} FAILED ({reason}) after {attempts} attempt(s)"
+        if errors:
+            message += f" — last error: {errors[-1][:_MAX_ERROR_LEN]}"
+        super().__init__(message)
+
+
+@dataclass(frozen=True)
+class StepRecord:
+    """Structured per-step trail: state change, attempts, tokens (observability)."""
+
+    step_key: str
+    status: str  # "SUCCEEDED" | "FAILED"
+    attempts: int
+    tokens_charged: int  # cumulative runtime total at this step's end
+
+
+def estimate_tokens(*texts: str) -> int:
+    joined = "".join(texts)
+    return ceil(len(joined) / TOKENS_PER_CHAR) if joined else 0
+
+
+def _retry_suffix(errors: list[str]) -> str:
+    tail = "\n".join(f"- {err[:_MAX_ERROR_LEN]}" for err in errors[-2:])
+    return (
+        "\n\n[RETRY] Your previous response(s) failed schema validation. Fix ALL "
+        f"of these errors and return JSON matching the required schema exactly:\n{tail}"
+    )
+
+
+class AgentRuntime:
+    """Internal multi-agent step executor with mandatory D-05 hooks."""
+
+    def __init__(
+        self,
+        llm: LLMClient,
+        *,
+        token_budget: int | None = None,
+        max_retries: int = MAX_RETRIES_DEFAULT,
+    ) -> None:
+        if max_retries < 0:
+            raise ValueError(f"max_retries must be >= 0, got {max_retries}")
+        self._llm = llm
+        self._budget = token_budget
+        self._max_retries = max_retries
+        self._tokens_used = 0
+        self._replay: dict[str, BaseModel] = {}
+        self.records: list[StepRecord] = []
+
+    @property
+    def tokens_used(self) -> int:
+        return self._tokens_used
+
+    def run_step(
+        self,
+        step_key: str,
+        *,
+        system: str,
+        user: str,
+        schema: type[SchemaT],
+        max_tokens: int | None = None,
+    ) -> SchemaT:
+        """Execute one agent step through the pre-call gate and the post-call hook."""
+        replayed = self._replay.get(step_key)
+        if replayed is not None:
+            return replayed  # D-04: redelivered step replays its stored result
+        # pre-call hook (D-05): mask both sides, then gate on the token budget
+        masked_system = mask(system)
+        masked_user = mask(user)
+        errors: list[str] = []
+        attempts = 0
+        for attempt_no in range(1, self._max_retries + 2):  # initial + retries
+            attempts = attempt_no
+            prompt_user = masked_user
+            if attempt_no > 1:
+                # the retry suffix carries error text, so it is masked too:
+                # everything sent to the LLM passes the masker, no exception
+                prompt_user = mask(masked_user + _retry_suffix(errors))
+            charge = estimate_tokens(masked_system, prompt_user) + (max_tokens or 0)
+            if self._budget is not None and self._tokens_used + charge > self._budget:
+                self.records.append(
+                    StepRecord(step_key, "FAILED", attempts, self._tokens_used)
+                )
+                raise StepFailed(step_key, "budget_exceeded", attempts, tuple(errors))
+            self._tokens_used += charge
+            try:
+                raw = self._llm.complete(
+                    system=masked_system, user=prompt_user, max_tokens=max_tokens
+                )
+            except LLMError as exc:
+                errors.append(f"llm transport error: {exc}")
+                continue
+            try:
+                payload = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                errors.append(f"response is not valid JSON: {exc}")
+                continue
+            # post-call hook (D-05): Pydantic validation with error-carrying retry
+            try:
+                model = schema.model_validate(payload)
+            except ValidationError as exc:
+                errors.append(str(exc))
+                continue
+            self._replay[step_key] = model
+            self.records.append(
+                StepRecord(step_key, "SUCCEEDED", attempts, self._tokens_used)
+            )
+            return model
+        self.records.append(StepRecord(step_key, "FAILED", attempts, self._tokens_used))
+        raise StepFailed(step_key, "retries_exhausted", attempts, tuple(errors))

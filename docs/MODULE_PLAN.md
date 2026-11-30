@@ -1,0 +1,106 @@
+# MODULE_PLAN — AI-QA-Test-Studio
+
+> Kế hoạch triển khai: ánh xạ 7 module / 25 feature về 4 giai đoạn của đặc tả, thứ tự phụ
+> thuộc, và chỉ mục tiêu chí nghiệm thu.
+> **Nguồn uy quyền:** `docs/MASTER_SPECIFICATION.md` (v2.0.0-DETAILED — §4 schema, §5 agent,
+> §6 self-healing, §7 bảo mật, §8 UI, §9 cấu trúc repo, §10 giao thức, §11 lộ trình,
+> §12 checklist, §13 nhật ký quyết định).
+> **Trạng thái SDLC (nguồn máy đọc):** `docs/modules/M-NNN-*/_state.md` +
+> `docs/modules/M-NNN-*/_features/F-NNN-*/feature-brief.md`; đọc qua `ai-kit sdlc query`.
+> Tài liệu này KHÔNG phải nguồn trạng thái — chỉ là kế hoạch. Trạng thái do `ai-kit` quản lý.
+
+Sinh ngày 2026-11-30 (sau khi scaffold M-001..M-007 / F-001..F-025).
+
+---
+
+## 1. Ánh xạ module → giai đoạn
+
+| Module | Tên | Feature | Giai đoạn (spec §11) |
+|---|---|---|---|
+| M-001 | Foundation & Repository Skeleton | F-001..F-004 | GĐ0 — trước mọi giai đoạn |
+| M-002 | Core Storage (SQLite WAL + FTS5) | F-005..F-007 | GĐ1 |
+| M-003 | Security & Document Ingestion | F-008..F-011 | GĐ1 |
+| M-004 | Agent Runtime & TestArchitect | F-012..F-015 | GĐ1 |
+| M-005 | Rust MCP Servers & IPC Contract | F-016..F-018 | GĐ2 |
+| M-006 | Browser Automation & Self-Healing | F-019..F-022 | GĐ2 (F-019, F-020) → GĐ3 (F-021, F-022) |
+| M-007 | Tauri Desktop UI & Supervisor | F-023..F-025 | GĐ4 |
+
+## 2. Thứ tự phụ thuộc
+
+```text
+M-001 foundation
+  └── M-002 core-storage
+        ├── M-003 security-ingestion
+        │     └── M-004 agent-runtime
+        │           ├── M-005 rust-mcp-servers   (cần hợp đồng IPC của M-004)
+        │           └── M-006 browser-self-healing (cần SOP model + runner)
+        └──────────────── M-007 tauri-desktop-ui (cần API/WebSocket của M-004,
+                                                supervisor bọc M-005)
+```
+
+Ghi chú: `_state.md` của M-005/M-006/M-007 hiện khai `depends-on: []` (giá trị mặc định
+của scaffold). Quan hệ thật là như sơ đồ trên; việc sửa `_state.md` thuộc quyền `ai-kit`
+(owner: `pmo-software-project-manager`), không sửa tay.
+
+## 3. Chỉ mục tiêu chí nghiệm thu
+
+Tiêu chí từng feature nằm trong `feature-brief.md` (mục *Acceptance Criteria*), do stage
+`engineering-business-analyst` điền. Bảng dưới là mốc nghiệm thu cấp giai đoạn mà mọi tiêu
+chí feature phải truy vết về.
+
+| Giai đoạn | Điều kiện nghiệm thu (nguyên văn §11) | Feature chịu trách nhiệm |
+|---|---|---|
+| GĐ1 | Nhập 1 đoạn chat hoặc 1 file spec đều sinh cây `Story → Scenario → TestCase` hợp lệ trong SQLite ở trạng thái `UNBOUND`, không đứt gãy batch (15–25 case/batch). | F-005..F-015 |
+| GĐ2 | Ánh xạ test case lên màn hình web thật (`BOUND`), sinh file test/POM chuẩn và chạy được ít nhất 1 test case qua `qa-runner-mcp`. | F-016..F-020 |
+| GĐ3 | Đổi tên/attribute một locator trên trang mẫu: hệ thống tự phục hồi lượt chạy (`≥ 0.65`) và tạo diff sửa script (`≥ 0.85`) để duyệt áp dụng. | F-021, F-022 |
+| GĐ4 | Mở ứng dụng Desktop duy nhất, thao tác xuyên suốt chat/tài liệu → sinh case → bind UI → sinh script → chạy → duyệt diff, không treo UI, không tiến trình con mồ côi. | F-023..F-025 |
+
+Checklist vận hành (§12) là bộ kiểm thử chấp nhận cuối cùng: không đơ UI với 500+ case;
+không sót tiến trình con khi Stop/đóng app; sinh test từ cả chat (cờ
+`ASSUMPTION_NEEDS_REVIEW`) và tài liệu dài (>40 case); `SecretMasker` che sạch dữ liệu nhạy
+cảm; self-healing đúng ngưỡng `0.65`/`0.85`.
+
+## 4. Quyết định đã chốt
+
+| Mã | Nội dung | Nguồn |
+|---|---|---|
+| Q-01 | Đăng ký đủ 4 intent mode; GĐ1 chỉ thực thi `CHAT_QUICK_CASE` + `DOC_INGEST_AND_GENERATE` | §13 |
+| Q-02 | **Bỏ AutoGen** — `AgentRuntime` nội bộ, 4 vai + `TaskStep` DAG, giao tiếp qua SOP JSON | §13, AGENTS.md |
+| Q-03 | Adapter OpenAI-compatible, `max_tokens` động, batch 15–25 case | §13 |
+| Q-04 | Một người dùng local, không auth/RBAC trong MVP | §13 |
+| Q-05 | Nền tảng macOS + Windows (Tauri v2 + Python sidecar + Rust MCP) | §13 |
+| Q-06 | MVP chỉ sinh `playwright-python` | §13 |
+| Q-07 | Evidence mặc định `<app_data_dir>/evidence/<project_id>/<run_id>/<case_id>/`, có `projects.evidence_root_dir` | §13 |
+| Q-08 | Đặc tả tên chuẩn `docs/MASTER_SPECIFICATION.md` (đã thực thi) | §13 |
+| Q-09 | `knowledges/` chỉ tham khảo, không copy mã | §13, AGENTS.md |
+| Q-10 | Không deadline cứng; tuần tự GĐ1 → GĐ4, nghiệm thu sạch từng giai đoạn | §13 |
+| D-02 | Không AutoGen (`AgentRuntime` nội bộ), xem ADR-007 | AGENTS.md |
+| D-04 | Khoá idempotency `batch_key`/`step_key`; prompt batch kế tiếp mang `batch_index` + `generated_case_codes` | §13 |
+| D-05 | `AgentRuntime` có pre-call hook (SecretMasker + budget) và post-call hook (validate + retry ≤ 2 ⇒ `FAILED`) | §13 |
+| D-08 | Đổi tên đặc tả thành `docs/MASTER_SPECIFICATION.md` (trùng Q-08) | AGENTS.md |
+| D-10 | Không copy mã từ `knowledges/` | AGENTS.md |
+| D-12 | Bằng chứng kiểm thử ghi ra `~/.ai-qa-test-studio/evidence/` | AGENTS.md |
+| — | Single Writer Queue ở tầng repository, tách FTS5 rebuild/optimize khỏi luồng ghi | §13 |
+| — | `max_nodes ≤ 150` mỗi Accessibility snapshot; chỉ mở iframe/shadow DOM khi bước test nhắm đúng vùng | §13 |
+| — | Một nguồn hợp đồng IPC dùng chung (JSON Schema/OpenAPI) giữa Rust và Python, có contract test trong CI | §13 |
+
+## 5. Quyết định được nhắc nhưng KHÔNG có trong workspace
+
+AGENTS.md khẳng định `docs/MODULE_PLAN.md §2.1` chứa D-01..D-12, nhưng tài liệu đó trước
+đây không tồn tại và không nơi nào trong workspace ghi nội dung các mã sau. **Không suy
+diễn, không tự đặt nội dung** — cần người quyết định bổ sung:
+
+| Mã | Trạng thái |
+|---|---|
+| D-01, D-03, D-06, D-07, D-09, D-11 | Chưa có trong workspace — cần chủ dự án xác nhận |
+
+## 6. Việc còn thiếu để "thiết lập SDLC" khép kín
+
+| Hạng mục | Trạng thái | Owner |
+|---|---|---|
+| 25 `feature-brief.md` (đang là placeholder `[CẦN BỔ SUNG]`) | Chờ stage Business Analyst điền | `engineering-business-analyst` (trong pipeline từng module) |
+| `docs/intel/_meta.json` + `inheritance-policy.json` | Thiếu — cần `ai-kit sdlc scaffold workspace` (chỉ có ở CLI/seat giữ tool scaffold) | `pmo-software-project-manager` / CLI `ai-kit` |
+| Projection drift (`docs/intel` so với `docs/modules`) | Cần rebuild projection sau khi scaffold | `ai-kit` (query/projection) |
+| `docs/SDLC_WORKSPACE.md` (AGENTS.md tham chiếu) | Chưa tạo | lane document/SDLC |
+| `docs/adr/ADR-007-no-autogen.md` (AGENTS.md tham chiếu) | Chưa tạo — thuộc M-001/F-002 | M-001 |
+| `scripts/check_layers.py` (AGENTS.md tham chiếu) | Chưa tạo — thuộc M-001/F-003 | M-001 |

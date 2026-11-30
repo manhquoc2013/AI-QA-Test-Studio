@@ -3,7 +3,7 @@
 > Chỉ mục trung tâm cho con người và AI Agent (RAG / FTS5 / MCP).
 > Cặp tài liệu: `INDEX.md` (điều hướng + tra cứu + thuật ngữ) ↔ `KNOWLEDGE_BASE.md` (module chi tiết, mã `KB-xxx`).
 > Sinh ngày 2026-11-28 từ dữ liệu thực tế trong workspace (git commit `69fafa7ad`, "Initial commit").
-> **Nguồn đặc tả uy quyền:** `docs/…MASTER SPECIFICATION…` v2.0.0-DETAILED (558 dòng). Tài liệu v1.0 (373 dòng) là bản sơ khai trước đó, còn lưu lại để đối chiếu.
+> **Nguồn đặc tả uy quyền:** `docs/MASTER_SPECIFICATION.md` v2.0.0-DETAILED (585 dòng). Tài liệu v1.0 (373 dòng) là bản sơ khai trước đó, còn lưu lại để đối chiếu.
 
 ---
 
@@ -16,7 +16,7 @@ AI-QA-Test-Studio/  (workspace — repo nghiên cứu & đặc tả, chưa có c
 ├── KNOWLEDGE_BASE.md  (module chi tiết: KB-001..KB-016 dự án; KB-101..KB-120 kho tham khảo)
 │
 ├── docs/
-│   ├── AI QA TEST STUDIO … MASTER SPECIFICATION (v2.0.0-DETAILED)  ◄── NGUỒN UY QUYỀN
+│   ├── MASTER_SPECIFICATION.md (v2.0.0-DETAILED)  ◄── NGUỒN UY QUYỀN
 │   │     └── Rust (Tauri v2 shell + supervisor) + Python (AutoGen multi-agent + FastAPI)
 │   │         + SQLite WAL/FTS5 + MCP layer; 6 bất biến kiến trúc; 9 bảng DB; 4 intent mode
 │   └── AI QA Test Studio — Tài Liệu Thiết Kế & Triển Khai Chi Tiết (Python + Rust).markdown
@@ -59,7 +59,7 @@ AI-QA-Test-Studio/  (workspace — repo nghiên cứu & đặc tả, chưa có c
 |---|---|---|---|---|
 | INDEX.md | `INDEX.md` | Chỉ mục điều hướng trung tâm của toàn bộ tri thức workspace | `index map glossary conventions` | — |
 | KNOWLEDGE_BASE.md | `KNOWLEDGE_BASE.md` | Module chi tiết chuẩn hóa để chunking cho Vector DB/FTS5 | `knowledge-base modules kb-0xx kb-1xx` | INDEX.md |
-| MASTER SPECIFICATION v2.0 | `docs/AI QA TEST STUDIO (PYTHON + RUST) — TÀI LIỆU KIẾN TRÚC & ĐẶC TẢ CHI TIẾT (MASTER SPECIFICATION)` | Đặc tả kiến trúc v2.0.0-DETAILED: 6 bất biến, 9 bảng SQLite, 4 agent, 4 intent mode, Dual-Loop Self-Healing | `master-spec architecture tauri autogen mcp iso29119 self-healing secret-masker fts5 sqlite` | — |
+| MASTER SPECIFICATION v2.0 | `docs/MASTER_SPECIFICATION.md` | Đặc tả kiến trúc v2.0.0-DETAILED: 6 bất biến, 9 bảng SQLite, 4 agent, 4 intent mode, Dual-Loop Self-Healing | `master-spec architecture tauri autogen mcp iso29119 self-healing secret-masker fts5 sqlite` | — |
 | TK v1.0 (bản trước) | `docs/AI QA Test Studio — Tài Liệu Thiết Kế & Triển Khai Chi Tiết (Python + Rust).markdown` | Đặc tả v1.0 sơ khai — đã bị v2.0 thay thế về nội dung, giữ để đối chiếu lịch sử | `v1.0 legacy design` | MASTER SPEC |
 | KB-001..KB-016 | `KNOWLEDGE_BASE.md#phần-a` | Phân rã MASTER SPEC v2.0 thành 16 module đọc hiểu | `kb-001 … kb-016` | MASTER SPEC v2.0 |
 | KB-101..KB-120 | `KNOWLEDGE_BASE.md#phần-b` | Phân rã 20 dự án tham khảo trong `knowledges/` | `kb-101 … kb-120 reference vendored` | kho `knowledges/` |
