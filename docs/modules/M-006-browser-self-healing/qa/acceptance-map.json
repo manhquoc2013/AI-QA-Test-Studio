@@ -15,7 +15,7 @@
 {"ac_id":"AC-11","file":"services/agent-orchestrator/tests/test_pom_codegen.py","test_name":"test_page_object_without_locators_compiles"},
 {"ac_id":"AC-12","file":"services/agent-orchestrator/tests/test_pom_codegen.py","test_name":"test_test_file_compiles_and_skips_unbound"},
 {"ac_id":"AC-13","file":"services/agent-orchestrator/tests/test_pom_codegen.py","test_name":"test_identifier_is_a_valid_python_name"},
-{"ac_id":"AC-14","file":"services/agent-orchestrator/tests/test_pom_codegen.py","test_name":"test_test_file_compiles_and_skips_unbound","due_stage":"engineering-qa-engineer-wave-2"},
+{"ac_id":"AC-14","file":"services/agent-orchestrator/tests/test_pom_codegen.py","test_name":"test_test_file_compiles_and_skips_unbound"},
 {"ac_id":"AC-15","file":"services/agent-orchestrator/tests/test_self_healing.py","test_name":"test_thresholds_match_the_spec"},
 {"ac_id":"AC-15","file":"services/agent-orchestrator/tests/test_self_healing.py","test_name":"test_tier_boundaries"},
 {"ac_id":"AC-15","file":"services/agent-orchestrator/tests/test_self_healing.py","test_name":"test_out_of_range_confidence_is_rejected"},
@@ -26,7 +26,7 @@
 {"ac_id":"AC-18","file":"services/agent-orchestrator/tests/test_self_healing.py","test_name":"test_semantic_guard_blocks_the_similar_but_wrong_target"},
 {"ac_id":"AC-19","file":"services/agent-orchestrator/tests/test/test_storage.py","test_name":"test_schema_has_all_9_tables_and_fts_idempotent"},
 {"ac_id":"AC-20","file":"services/agent-orchestrator/tests/test_self_healing.py","test_name":"test_persist_tier_emits_pending_patch_with_unified_diff"},
-{"ac_id":"AC-21","file":"services/agent-orchestrator/tests/test_self_healing.py","test_name":"test_persist_tier_emits_pending_patch_with_unified_diff","due_stage":"engineering-qa-engineer-wave-2"},
+{"ac_id":"AC-21","file":"services/agent-orchestrator/tests/test_self_healing.py","test_name":"test_persist_tier_emits_pending_patch_with_unified_diff"},
 {"ac_id":"AC-22","file":"services/agent-orchestrator/tests/test_evidence_store.py","test_name":"test_case_dir_follows_q07_layout"},
 {"ac_id":"AC-23","file":"services/agent-orchestrator/tests/test_evidence_store.py","test_name":"test_case_dir_follows_q07_layout"},
 {"ac_id":"AC-24","file":"services/agent-orchestrator/tests/test_evidence_store.py","test_name":"test_record_writes_file_and_manifest_entry"},
@@ -37,6 +37,6 @@
 {"ac_id":"AC-26","file":"services/agent-orchestrator/tests/test_secret_masker.py","test_name":"test_placeholder_inventory_exactly_five"},
 {"ac_id":"AC-27","file":"services/agent-orchestrator/tests/test/test_storage.py","test_name":"test_schema_has_all_9_tables_and_fts_idempotent"},
 {"ac_id":"AC-28","file":"services/agent-orchestrator/tests/test_evidence_store.py","test_name":"test_case_dir_follows_q07_layout"},
-{"ac_id":"AC-8","file":"services/agent-orchestrator/tests/test_browser_coder.py","test_name":"test_bind_maps_matching_elements_to_BOUND","due_stage":"engineering-code-reviewer"},
-{"ac_id":"AC-9","file":"services/agent-orchestrator/tests/test_browser_coder.py","test_name":"test_automation_ref_has_framework_page_object_and_test_file","due_stage":"engineering-code-reviewer"}
+{"ac_id":"AC-8","file":"services/agent-orchestrator/tests/test_browser_coder.py","test_name":"test_bind_maps_matching_elements_to_BOUND"},
+{"ac_id":"AC-9","file":"services/agent-orchestrator/tests/test_browser_coder.py","test_name":"test_automation_ref_has_framework_page_object_and_test_file"}
 ]

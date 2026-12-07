@@ -2,26 +2,25 @@
 feature-id: M-006
 feature-name: Browser Automation & Self-Healing
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:10:55Z
-last-updated: 2026-12-07T09:03:16Z
-current-stage: engineering-code-reviewer
+last-updated: 2026-12-07T09:39:28Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:10:55Z
   engineering-solution-designer: 2026-12-07T06:50:59Z
   engineering-qa-engineer-wave-1: 2026-12-07T06:50:59Z
   engineering-backend-developer-wave-1: 2026-12-07T07:53:53Z
-  engineering-code-reviewer: 2026-12-07T08:35:42Z
+  engineering-code-reviewer: 2026-12-07T09:18:29Z
 output-mode: lean
 repo-type: mini
 repo-path: .
 project: ""
 docs-path: docs/modules/M-006-browser-self-healing
 intel-path: docs/intel
-stages-queue:
-  - engineering-code-reviewer
+stages-queue: []
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -52,37 +51,51 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-07T08:35:37Z
   engineering-code-reviewer:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-006-browser-self-healing/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: QA-ACCEPTANCE-MAP-STALE-PATH
-        description: "acceptance-map.json:27,38 (AC-19/AC-27) và qa/07-qa-report-w1.md:16 (lệnh G3) trỏ services/agent-orchestrator/tests/test_storage.py (và test_sop_models.py) — không tồn tại tại HEAD f72e5835f; file thật ở tests/test/ sau khi M-002 tái cấu trúc. Hành động tiếp: cập nhật 2 entry map sang tests/test/test_storage.py, sửa lệnh G3 theo đường dẫn thật, chạy lại G3 lấy receipt rev hiện hành."
-        request_ref: '{"ac_id":"AC-19","file":"services/agent-orchestrator/tests/test_storage.py","test_name":"test_schema_has_all_9_tables_and_fts_idempotent"}'
-        check: git ls-files services/agent-orchestrator/tests tại f72e5835f → chỉ có tests/test/test_storage.py; gate release acceptance_case_file_missing sẽ đỏ với đường dẫn map hiện tại.
-        task_id: ses_0ed37036c48e721358e8d61bc3af3a7647c5d33f6c0b85d34bc0fc7b89769767
-    completed-at: 2026-12-07T08:55:51Z
-    rework-receipt:
-      checkpoint: msg_24fb76f240014RdwrR5A3gP3bZ
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 1
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-07T09:28:08Z
+    validation-receipt:
+      candidate:
+        revision: 864cc5432bef2d4a35ab5dc930360b67d4af1629
+        tree: d3cdaa5d29a11820d07e7057a443ad867ef3c8d684f63ffcce5832415d212102
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: b646b0454f5db7ad2587aab4c71b163d846f2d15cb0bd1304676f3c58cd4975c
+        inputs: a4eefca63d08dbb7e2a56fdd3e422aa5b9ce3ddc4adea0be8fb31b2121816f6e
+        lane: M-006
+      stage: engineering-code-reviewer
+      session: ses_0ed37036c48e721358e8d61bc3af3a7647c5d33f6c0b85d34bc0fc7b89769767
+      seat: code-reviewer
+      artifact: docs/modules/M-006-browser-self-healing/reviewer/08-review-report.md
+  engineering-qa-engineer-wave-2:
+    verdict: Pass
+    artifact: docs/modules/M-006-browser-self-healing/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-07T09:39:09Z
+    validation-receipt:
+      candidate:
+        revision: 864cc5432bef2d4a35ab5dc930360b67d4af1629
+        tree: d3cdaa5d29a11820d07e7057a443ad867ef3c8d684f63ffcce5832415d212102
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: b646b0454f5db7ad2587aab4c71b163d846f2d15cb0bd1304676f3c58cd4975c
+        inputs: a4eefca63d08dbb7e2a56fdd3e422aa5b9ce3ddc4adea0be8fb31b2121816f6e
+        lane: M-006
+      stage: engineering-qa-engineer-wave-2
+      session: ses_572932035174a151629561d428940259f2070ad89fbbf1a5587c1ba45cc9f055
+      seat: qa-engineer
+      artifact: docs/modules/M-006-browser-self-healing/qa/07-qa-report-w2.md
 kpi:
-  tokens-total: 26340038
+  tokens-total: 52939084
   cycle-time-start: 2026-11-30T03:10:55Z
   tokens-by-stage:
     engineering-business-analyst: 1658283
     engineering-solution-designer: 900173
-    engineering-qa-engineer-wave-1: 4933441
+    engineering-qa-engineer-wave-1: 9204021
     engineering-backend-developer-wave-1: 16278168
-    engineering-code-reviewer: 2569973
+    engineering-code-reviewer: 4585697
+    engineering-qa-engineer-wave-2: 463146
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -91,28 +104,32 @@ kpi:
   cost-by-stage:
     engineering-business-analyst: 0.2274
     engineering-solution-designer: 0.1736
-    engineering-qa-engineer-wave-1: 0.5176
+    engineering-qa-engineer-wave-1: 0.9523
     engineering-backend-developer-wave-1: 0.0017
-    engineering-code-reviewer: 0.2938
-  cost-usd: 1.2141
+    engineering-code-reviewer: 0.4178
+    engineering-qa-engineer-wave-2: 0.0681
+  cost-usd: 3.9669
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-v4-pro
     engineering-solution-designer: etc-ai/deepseek-v4-pro
     engineering-qa-engineer-wave-1: etc-ai/deepseek-v4-pro
     engineering-backend-developer-wave-1: etc-ai/ETC AI
     engineering-code-reviewer: etc-ai/deepseek-v4-pro
+    engineering-qa-engineer-wave-2: etc-ai/deepseek-v4-pro
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
     engineering-qa-engineer-wave-1: 2
     engineering-backend-developer-wave-1: 1
     engineering-code-reviewer: 1
+    engineering-qa-engineer-wave-2: 1
   first-code-at: 2026-12-07T07:47:20.453Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test_browser_coder.py
 escalated-from-class: ""
 new-aggregate-unjustified: ""
-rework-count: {}
+rework-count:
+  engineering-code-reviewer: 1
 locked-fields: []
 version: 1
 finalizers: []
@@ -129,7 +146,49 @@ feature-req: |
   dev-unit: ""
 clarification-notes: ""
 review-rounds:
-  engineering-code-reviewer: 1
+  engineering-code-reviewer: 2
+requeued-at:
+  engineering-code-reviewer: 2026-12-07T09:18:29.677Z
+release-revision: 864cc5432bef2d4a35ab5dc930360b67d4af1629
+release-close-records:
+  docs/intel/knowledge/lesson/m-006-rework.md:
+    sha256: 04d4f25c9db8e6f93a29dd10a76bc3b0637238b601246e4eb31679b55bce3d85
+    shared: false
+  docs/intel/knowledge/retro/recurring-themes.md:
+    sha256: 26e0fe778479f9e0092d94887d2b71162cb511f14893dfc9760ce0ea601e6c8e
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-006--19547a.md:
+    sha256: 3bde8aa888c433a89b5c4d52a01ee6b08f26e855afbe019494d6de6961e7022e
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-002--407bf4.md:
+    sha256: c2894644ece013ffdfcbf4a97d274678baf6f1521ce31da621b59a946f63baed
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-004--786b8c.md:
+    sha256: 5901cd5b99526785252ef6e2c5ad158d6ae20c1f4e89f0f4e76a2a9636d5dbc2
+    shared: false
+  docs/intel/knowledge/decision/dev-wave-anchor-floor-regex--889241.md:
+    sha256: 2058ce52b9eea61b20e2b163115ba78833bff4a839040de67e456b166b9e2db9
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-003--ce2ced.md:
+    sha256: 78512dcdb4a53a71201cb898bc026e0f9d3cffc3354ec48a510edd648439277a
+    shared: false
+  docs/modules/M-006-browser-self-healing/release/10-release-note.md:
+    sha256: 8a8315cd47696368970c2b68412f80437068ca3eace52733ecf1d5f8f09ac9eb
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: cargo check --workspace --all-targets
+        ok: true
+        exit_code: 0
+      - command: cargo test -p qa-supervisor --test supervisor_lifecycle
+        ok: true
+        exit_code: 0
+contract-closure: "ticket closure for M-006: 0 accepted / 1 cancelled / 0 failed of 8 work item(s), plus 6 certified by this release record; 1 orchestrator run contract(s) of the releasing session deferred (tct_787088a8-5660-4bd5-a8b8-f0edbd596922) — they settle when that run ends and are certified by this release record on the next closure"
 ---
 # Pipeline State: Browser Automation & Self-Healing
 
@@ -144,17 +203,18 @@ Tự động hoá trình duyệt qua @playwright/mcp với Accessibility Tree r�
 - engineering-solution-designer: Pass (2026-12-07)
 - engineering-qa-engineer-wave-1: Pass (2026-12-07)
 - engineering-backend-developer-wave-1: Pass (2026-12-07)
-- engineering-code-reviewer: Changes-requested (2026-12-07)
+- engineering-code-reviewer: Pass (2026-12-07)
+- engineering-qa-engineer-wave-2: Pass (2026-12-07)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-code-reviewer** — Ready to start. Input: `docs/modules/M-006-browser-self-healing/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
