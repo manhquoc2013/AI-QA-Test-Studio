@@ -6,29 +6,27 @@ verdict: Pass
 wave: 2
 last-updated: 2026-12-07
 ---
-# QA Report — wave 2 (re-verification against the committed final layout)
+# QA Report — wave 2 (re-verification, attempt 2, bound to current HEAD)
 
 ## Commit binding
 
-This re-verification run binds to commit `ef5f0b613` — "test(m-002): move acceptance suite to tests/test/acceptance — final anchor-gate layout (byte-identical relocation, QA wave-2 receipts 13+19 green)" — landed together with the wave-2 validation candidate `13c2bc704`. The relocation is committed; the worktree equals HEAD for every layout file (only this report was pending). Nothing was restructured in this run — verified only.
+This run binds to HEAD `2937e8631` (full: `2937e863145886bf65de8366e9b172c61e6f48aa`), the current commit at execution time (`git log -1 --format=%h`). The wave-2 acceptance relocation is committed and the worktree equals HEAD for every layout file — this run verified, did not restructure. The code-reviewer stage recorded Pass at this revision (AC-12 verified in schema; two non-blocking code findings routed to engineering-backend-developer).
 
-## 1. Final layout on disk — verified
+## 1. Final layout on disk — confirmed
 
 - `services/agent-orchestrator/tests/test/acceptance/`: `spec_data.py` (5104 B), `test_f005_single_writer_queue.py` (6489 B), `test_f006_sqlite_schema.py` (7771 B), `test_f007_repository_sop.py` (7282 B) — all four present, byte sizes identical to the pre-move originals.
 - `services/agent-orchestrator/tests/acceptance/`: no `.py` remains (only `__pycache__/`) → pytest cannot double-collect.
-- `qa/acceptance-map.json`: 19 entries; all 19 `file` values use the `services/agent-orchestrator/tests/test/acceptance/` prefix (grep: 19 new-prefix, 0 old-prefix); `ac_id`/`test_name` verbatim; `AC-12` `due_stage: engineering-code-reviewer` unchanged; valid JSON.
-- `git status --short` (tests/ + qa/): clean except this report (previous copy archived by the machine, rewritten here). No other files changed.
+- `qa/acceptance-map.json`: 19 entries, all `file` values under the `services/agent-orchestrator/tests/test/acceptance/` prefix (grep: 19 new-prefix, 0 old-prefix); `ac_id`/`test_name` verbatim; `AC-12` `due_stage: engineering-code-reviewer` unchanged; valid JSON.
+- `git status --short` (tests/ + qa/): clean except this report (previous copy archived by the machine, rewritten here).
 
 ## 2. Wave-2 battery at final paths — fresh receipts
 
-cwd `D:\Works\Tools\AI-QA-Test-Studio`; direct runner, exact files, run once per battery.
+cwd `D:\Works\Tools\AI-QA-Test-Studio`; direct runner `pytest`, exact files, run once per battery, forced fresh to escape content-dedupe and bind to the new HEAD.
 
 | Battery | Exact files | Receipt | Result |
 |---|---|---|---|
-| Unit | `tests/test/test_storage.py`, `tests/test/test_sop_models.py` | `run_call_00_EFfnVSNcKfZn2pjADVvG9570` | **13 passed**, exit 0 |
-| Acceptance | `tests/test/acceptance/test_f005_single_writer_queue.py`, `tests/test/acceptance/test_f006_sqlite_schema.py`, `tests/test/acceptance/test_f007_repository_sop.py` | `run_call_01_6UDUISN2lA95GSsybjum0897` | **19 passed**, exit 0 |
-
-Earlier receipts on the pre-commit tree (`run_call_00_SZf2sBAqinvQSBSJHdEa7498` = 13, `run_call_01_DDow2EsjwkW4UXaMnIcI2819` = 19) match; the receipts above are the fresh, HEAD-bound ones.
+| Unit | `services/agent-orchestrator/tests/test/test_storage.py`, `services/agent-orchestrator/tests/test/test_sop_models.py` | `run_call_00_5LsEHmSk0CVwaz0HdX1i7359` | **13 passed**, exit 0 |
+| Acceptance | `services/agent-orchestrator/tests/test/acceptance/test_f005_single_writer_queue.py`, `services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py`, `services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py` | `run_call_01_Fu7LO91pFZlvPLolGr1e3806` | **19 passed**, exit 0 |
 
 ## 3. Per-AC results (from the acceptance map, 19/19)
 
@@ -57,9 +55,9 @@ Earlier receipts on the pre-commit tree (`run_call_00_SZf2sBAqinvQSBSJHdEa7498` 
 ## 4. Findings against the QA-w1 oracles
 
 - **None.** No test-logic changes; all 19 oracles pass at the committed final paths.
-- **Note (pre-existing, cosmetic, grounded):** the acceptance run emits one `PytestCollectionWarning` at `app/schemas/sop_models.py:32` — `class TestCase(BaseModel)` (line read directly; the class is a pydantic model whose name looks like a test class, so pytest skips collecting it). Expected behaviour, not a failure, unrelated to the relocation.
-- **No failure attributable to the move** — nothing was fixed; both batteries are green exactly as committed.
+- **Note (pre-existing, cosmetic, grounded):** one `PytestCollectionWarning` at `app/schemas/sop_models.py:32` — `class TestCase(BaseModel)` (pydantic model whose name looks like a test class; pytest skips collecting it). Expected, not a failure, unrelated to the relocation.
+- **No failure attributable to the move** — nothing fixed; both batteries green exactly as committed.
 
 ## Verdict — Pass
 
-Final layout verified at HEAD `ef5f0b613`; both batteries green at the final paths (13 unit + 19 acceptance, exit 0); acceptance map consistent with 19 mapped ACs; no files changed beyond this report.
+Final layout verified at HEAD `2937e8631`; both batteries green at the final paths (13 unit + 19 acceptance, exit 0); acceptance map consistent with 19 mapped ACs; no files changed beyond this report.
