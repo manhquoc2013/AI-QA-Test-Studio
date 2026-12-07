@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Node dependencies (apps/desktop-ui) — never commit installed packages
+node_modules/
+
 # C extensions
 *.so
 
