@@ -3,6 +3,7 @@ members = [
     "crates/qa-core-py",
     "crates/qa-runner-mcp",
     "crates/qa-workspace-mcp",
+    "crates/qa-supervisor",
 ]
 resolver = "2"
 

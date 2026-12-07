@@ -1,0 +1,10 @@
+[package]
+name = "qa-supervisor"
+version = "0.1.0"
+edition = "2021"
+description = "Std-only child-process lifecycle supervisor for AI-QA-Test-Studio: mandatory timeout, cross-platform whole-tree kill (taskkill /T /F on Windows, killpg on Unix) and a Drop guard so no orphan survives app exit (F-024, module M-007)."
+publish = false
+
+# F-024-BR-4 (frozen): std-only — zero dependencies. No [dependencies] or
+# [dev-dependencies] section is declared on purpose; adding one is a contract
+# change and must be rejected at review.
