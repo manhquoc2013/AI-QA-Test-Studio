@@ -6,14 +6,15 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-07T12:10:49Z
-current-stage: engineering-code-reviewer
+last-updated: 2026-12-07T12:51:37Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
   engineering-solution-designer: 2026-11-30T04:44:03Z
   engineering-qa-engineer-wave-1: 2026-11-30T05:34:29Z
   engineering-backend-developer-wave-1: 2026-11-30T05:41:10Z
   engineering-code-reviewer: 2026-12-07T12:10:49Z
+  engineering-qa-engineer-wave-2: 2026-12-07T12:51:37Z
 output-mode: lean
 repo-type: mini
 repo-path: .
@@ -21,7 +22,6 @@ project: ""
 docs-path: docs/modules/M-002-core-storage
 intel-path: docs/intel
 stages-queue:
-  - engineering-code-reviewer
   - engineering-qa-engineer-wave-2
 completed-stages:
   consulting-intelligence-extractor:
@@ -51,16 +51,34 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-07T08:14:07Z
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-002-core-storage/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-07T12:20:08Z
+    validation-receipt:
+      candidate:
+        revision: b9ba79e1538c8ceb54e11c743d0da24fd1bf884a
+        tree: 8c477564545b569aaf39c1c2522a098dc0b185cadfe1924f90911c99c1ca4dd2
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 2c58658c72e75f1bcf5c93ba139f15c923d2e4e0d6550ee32b3ad0388365b890
+        inputs: eadb0fc19c5efb6a431790f621f1ea826dfb3b42e787b1f784ef7fd7aa90598a
+        lane: M-002
+      stage: engineering-code-reviewer
+      session: ses_b6477cd32c549aa3bd372cf0e7fd8e3dac577cb2d0683fff495453ede52c6637
+      seat: code-reviewer
+      artifact: docs/modules/M-002-core-storage/reviewer/08-review-report.md
 kpi:
-  tokens-total: 17138339
+  tokens-total: 18557647
   cycle-time-start: 2026-11-30T03:08:43Z
   tokens-by-stage:
     engineering-business-analyst: 444554
     engineering-solution-designer: 467559
     engineering-qa-engineer-wave-1: 760724
     engineering-backend-developer-wave-1: 1089652
-    engineering-qa-engineer-wave-2: 396184
-    engineering-code-reviewer: 3920131
+    engineering-qa-engineer-wave-2: 848715
+    engineering-code-reviewer: 570593
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -71,9 +89,9 @@ kpi:
     engineering-solution-designer: 0.1037
     engineering-qa-engineer-wave-1: 0.0936
     engineering-backend-developer-wave-1: 0.0001
-    engineering-qa-engineer-wave-2: 0.0577
-    engineering-code-reviewer: 0.3024
-  cost-usd: 1.4282000000000001
+    engineering-qa-engineer-wave-2: 0.1341
+    engineering-code-reviewer: 0.0679
+  cost-usd: 1.6302000000000003
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-v4-pro
     engineering-solution-designer: etc-ai/deepseek-v4-pro
@@ -86,7 +104,7 @@ kpi:
     engineering-solution-designer: 2
     engineering-qa-engineer-wave-1: 1
     engineering-backend-developer-wave-1: 1
-    engineering-qa-engineer-wave-2: 1
+    engineering-qa-engineer-wave-2: 2
     engineering-code-reviewer: 2
   first-code-at: 2026-11-30T04:56:03.638Z
   first-code-seat: engineering-qa-engineer
@@ -95,7 +113,7 @@ escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
-  engineering-qa-engineer-wave-2: 3
+  engineering-qa-engineer-wave-2: 4
   engineering-code-reviewer: 2
 locked-fields: []
 version: 1
@@ -114,9 +132,9 @@ feature-req: |
 clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-11-30T05:34:29.016Z
-  engineering-qa-engineer-wave-2: 2026-12-07T12:10:49.502Z
+  engineering-qa-engineer-wave-2: 2026-12-07T12:51:37.546Z
   engineering-code-reviewer: 2026-12-07T12:10:49.502Z
-reopened-at: 2026-12-07T12:10:49Z
+reopened-at: 2026-12-07T12:51:37Z
 reopened-reason: stage_rollback via update_state
 ---
 # Pipeline State: Core Storage (SQLite WAL + FTS5)
@@ -132,18 +150,18 @@ Lưu trữ SOP & trạng thái dự án trên SQLite WAL + FTS5 (9 bảng §4.1)
 - engineering-solution-designer: Pass (2026-11-30)
 - engineering-qa-engineer-wave-1: Pass (2026-11-30)
 - engineering-backend-developer-wave-1: Pass (2026-12-07)
-- engineering-code-reviewer: running (started 2026-12-07 12:10Z)
-- engineering-qa-engineer-wave-2: queued
+- engineering-code-reviewer: Pass (2026-12-07)
+- engineering-qa-engineer-wave-2: running (started 2026-12-07 12:51Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-code-reviewer** — Ready to start. Input: `docs/modules/M-002-core-storage/module-brief.md`.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-002-core-storage/module-brief.md`.
 
 ## Next Action
 
-Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
