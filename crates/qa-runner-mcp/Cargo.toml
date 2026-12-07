@@ -1,0 +1,14 @@
+[package]
+name = "qa-runner-mcp"
+version = "0.1.0"
+edition = "2021"
+description = "Test-execution & evidence MCP server (run_tests, collect_evidence) speaking JSON-RPC 2.0 over stdio — std only."
+
+# F-016-BR-2 (frozen): zero EXTERNAL dependencies. The only declared
+# dependency is the in-workspace path dependency on qa-core-py (design:22).
+
+[dependencies]
+qa-core-py = { path = "../qa-core-py" }
+
+[dev-dependencies]
+qa-core-py = { path = "../qa-core-py" }

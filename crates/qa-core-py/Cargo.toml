@@ -1,0 +1,8 @@
+[package]
+name = "qa-core-py"
+version = "0.1.0"
+edition = "2021"
+description = "Shared std-only IPC contract library for the AI-QA-Test-Studio Rust MCP servers: hand-written JSON, SHA-256 and JSON-RPC 2.0 types."
+
+# F-016-BR-2 (frozen): zero external dependencies — std only. No [dependencies]
+# section is declared on purpose; adding one is a contract change.

@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-qa-test-studio.example/schemas/ipc.schema.json",
+  "title": "M-005 IPC tool contract",
+  "description": "Single source of truth for the 6 MCP tools shared by the Rust servers and the Python orchestrator (F-016-BR-1). Additive changes only; a rename or removal becomes a new tool name.",
+  "tools": [
+    {
+      "name": "run_tests",
+      "description": "Run a test command with a hard timeout (the whole process tree is killed on expiry) and record stdout/stderr tails, duration, exit code and evidence directory.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "Executable to spawn; literal argv, never a shell."
+          },
+          "timeout_sec": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hard timeout in seconds; on expiry the process tree is killed."
+          },
+          "args": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Arguments passed literally to the command."
+          },
+          "cwd": {
+            "type": "string",
+            "description": "Working directory; must exist and stay inside the workspace root when configured."
+          },
+          "project_id": {
+            "type": "string",
+            "description": "Evidence path segment; charset [A-Za-z0-9._-]."
+          },
+          "run_id": {
+            "type": "string",
+            "description": "Evidence path segment; charset [A-Za-z0-9._-]; generated when omitted."
+          },
+          "case_id": {
+            "type": "string",
+            "description": "Evidence path segment; charset [A-Za-z0-9._-]."
+          }
+        },
+        "required": ["command", "timeout_sec"]
+      }
+    },
+    {
+      "name": "collect_evidence",
+      "description": "Return the absolute evidence artifact paths recorded for a completed run.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "description": "Run id from run_tests; charset [A-Za-z0-9._-]."
+          }
+        },
+        "required": ["run_id"]
+      }
+    },
+    {
+      "name": "list_files",
+      "description": "List names and directory flags under a path inside the workspace root.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Root-relative path; defaults to the workspace root."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "read_file",
+      "description": "Read the text content of a file inside the workspace root.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Root-relative file path."
+          }
+        },
+        "required": ["path"]
+      }
+    },
+    {
+      "name": "preview_diff",
+      "description": "Generate a unified diff between a file's current bytes and the given new content without writing anything.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Root-relative file path."
+          },
+          "new_content": {
+            "type": "string",
+            "description": "Proposed new file content."
+          }
+        },
+        "required": ["path", "new_content"]
+      }
+    },
+    {
+      "name": "apply_patch",
+      "description": "Apply a unified patch to a file, but only after its current bytes hash to expected_sha256 (optimistic concurrency).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Root-relative file path."
+          },
+          "patch": {
+            "type": "string",
+            "description": "Unified diff to apply."
+          },
+          "expected_sha256": {
+            "type": "string",
+            "description": "SHA-256 hex digest of the file's current bytes; the write is refused on mismatch."
+          }
+        },
+        "required": ["path", "patch", "expected_sha256"]
+      }
+    }
+  ]
+}

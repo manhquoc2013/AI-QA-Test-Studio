@@ -1,0 +1,10 @@
+[workspace]
+members = [
+    "crates/qa-core-py",
+    "crates/qa-runner-mcp",
+    "crates/qa-workspace-mcp",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"

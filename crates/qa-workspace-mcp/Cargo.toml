@@ -1,0 +1,16 @@
+[package]
+name = "qa-workspace-mcp"
+version = "0.1.0"
+edition = "2021"
+description = "MCP server (JSON-RPC 2.0 over stdio) exposing root-confined workspace filesystem and diff tools for AI-QA-Test-Studio (F-018, module M-005)."
+publish = false
+
+# F-016-BR-2 (frozen): zero external dependencies — std only.
+# The single dependency is the workspace-local shared contract library.
+[dependencies]
+qa-core-py = { path = "../qa-core-py" }
+
+# The contract test parses responses and computes SHA-256 with the same
+# std-only library; still zero external crates.
+[dev-dependencies]
+qa-core-py = { path = "../qa-core-py" }
