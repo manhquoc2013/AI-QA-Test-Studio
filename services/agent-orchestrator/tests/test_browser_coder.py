@@ -262,7 +262,7 @@ def test_prompt_carries_compact_tree_and_zero_html():
     """AC-3/NFR-1: prompt chỉ chứa render_compact; HTML trong step/tên phần tử bị lọc."""
     plan = BindingPlan(elements=MATCHED_PLAN_ELEMENTS, missing=[])
     _, _, runtime = _bind(plan, runtime=_RecordingRuntime(plan))
-    prompt = runtime.prompts[-1]["user"]  # prompt hiệu lực = lần gọi từ reduced snapshot (module gọi _plan 2 lần)
+    prompt = runtime.prompts[-1]["user"]  # prompt hiệu lực: một lần gọi _plan từ reduced snapshot (dev đã bỏ dead call trên snapshot thô)
     assert render_compact(flatten_snapshot(SNAPSHOT)) in prompt
     for leak in ("<div", "outerHTML", "<script"):
         assert leak not in prompt

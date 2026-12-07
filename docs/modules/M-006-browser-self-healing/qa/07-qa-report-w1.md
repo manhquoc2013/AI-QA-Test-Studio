@@ -13,7 +13,7 @@ last-updated: 2026-12-07
 Wave 1 là oracle — không chạy battery; QA wave 2 chạy G1..G4 sau khi dev xong. Ba cổng đã có mã được chạy lấy receipt chuẩn:
 
 - **G1 (4 file cũ)**: `pytest services/agent-orchestrator/tests/test_a11y_snapshot.py services/agent-orchestrator/tests/test_pom_codegen.py services/agent-orchestrator/tests/test_self_healing.py services/agent-orchestrator/tests/test_evidence_store.py -q` → exit 0, `40 passed in 0.46s` (fresh receipt hậu gate-rework `run_call_00_rcbfbdVxG5HGV7uwICrd0364`; lần đầu `run_call_00_l63HNUIEZK67Kx5Zx0680259`).
-- **G3 (Phase-1)**: `pytest services/agent-orchestrator/tests/test_secret_masker.py services/agent-orchestrator/tests/test_storage.py services/agent-orchestrator/tests/test_ingestion.py services/agent-orchestrator/tests/test_sop_models.py -q` → exit 0, `103 passed in 1.89s` (fresh receipt hậu gate-rework `run_call_01_YjJg4BvdIymaYk12JmoG2372`; lần đầu `run_call_01_VjyspCAjbLFPqEYmpX6r5769`).
+- **G3 (Phase-1)**: `pytest services/agent-orchestrator/tests/test_secret_masker.py services/agent-orchestrator/tests/test/test_storage.py services/agent-orchestrator/tests/test_ingestion.py services/agent-orchestrator/tests/test/test_sop_models.py -q` → exit 0, `103 passed in 1.14s` (fresh receipt rev hiện hành sau khi M-002 dời `test_storage.py`/`test_sop_models.py` sang `tests/test/`: `run_call_00_ZcRrm80Z6Q84SSsFOvND5310`; receipt cũ trên đường dẫn tiền-dời `run_call_01_YjJg4BvdIymaYk12JmoG2372`).
 - **G4**: `python scripts/check_layers.py` → exit 0 (`check_layers: OK — 30 file(s) scanned, imports clean`).
 - **G2 (2 file mới)**: `test_browser_coder.py` + `test_healing_patch_persistence.py` chưa tồn tại — dev wave 1 viết; RED-before-dev kỳ vọng.
 
@@ -23,9 +23,9 @@ Wave 1 là oracle — không chạy battery; QA wave 2 chạy G1..G4 sau khi dev
 
 `qa/acceptance-map.json` — **38 entry thực thi được**: mỗi entry có file tồn tại và test_name khớp `def test_*` trên đĩa. AC-14/AC-21 (tích hợp GĐ2/GĐ3) mang `due_stage: engineering-qa-engineer-wave-2`. **AC-8/AC-9**: dispatcher đã dỡ boundary "không viết test file" cho đúng 1 file này (remedy gate nêu rõ qa-engineer được phép viết); QA wave 1 đã giao contract test-first `test_browser_coder.py` (2 test, RED chuẩn); 2 entry map giữ file + test_name với `due_stage: engineering-code-reviewer`; dev wave 1 hoàn thiện `app/browser/browser_coder.py` + `playwright_binding.py` + 15 required check còn lại; chủ sở hữu chứng minh = QA wave 2 + code reviewer.
 
-**17 required check** (2 đã giao bởi QA wave 1 làm contract test-first; 15 còn lại giao dev wave 1 — đặt trong 2 file mới hoặc mở rộng 4 file test cũ, cả 6 file nằm trong edit-targets intake; QA wave 2 nạp entry thực thi vào map khi dev giao file):
+**17 required check** (5 đã giao bởi QA wave 1 — 2 contract + 3 từ owed-tests, oracle 9/9 XANH; 12 còn lại giao dev wave 1 — đặt trong file mới `test_healing_patch_persistence.py` hoặc mở rộng 3 file test cũ; QA wave 2 nạp entry thực thi vào map khi dev giao file):
 
-- `test_browser_coder.py`: `test_bind_maps_matching_elements_to_BOUND` (AC-8) + `test_automation_ref_has_framework_page_object_and_test_file` (AC-9) — **đã giao bởi QA wave 1** (contract test-first, RED-before-dev); còn lại giao dev: `test_locator_priority_order_role_testid_label_placeholder` (AC-8), `test_missing_element_stays_UNBOUND_with_reason` (AC-8), `test_codegen_emits_playwright_python_only` (AC-10)
+- `test_browser_coder.py`: cả 5 test — **đã giao bởi QA wave 1, oracle 9/9 XANH** (`test_bind_maps_matching_elements_to_BOUND` AC-8, `test_automation_ref_has_framework_page_object_and_test_file` AC-9, `test_locator_priority_order_role_testid_label_placeholder` AC-8, `test_missing_element_stays_UNBOUND_with_reason` AC-8, `test_codegen_emits_playwright_python_only` AC-10)
 - `test_healing_patch_persistence.py`: `test_save_patch_persists_all_spec_columns`, `test_patch_readable_by_run_case_and_approval_status`, `test_approval_status_defaults_pending_and_transitions` (AC-19), `test_sensitive_test_type_never_auto_applies` (AC-20), `test_heal_flow_run_loop_marks_healed_without_overwrite` (AC-16), `test_heal_flow_records_four_evidence_kinds_and_masks_log` (AC-26), `test_run_completion_writes_execution_runs_status_and_evidence_dir` (AC-27)
 - Mở rộng file cũ: `test_a11y_snapshot.py::test_render_compact_marks_truncation_banner` (AC-3), `test_pom_codegen.py::test_rebind_produces_byte_identical_output` (AC-13), `test_pom_codegen.py::test_locator_prefers_role_then_text_then_selector` (AC-11), `test_evidence_store.py::test_default_root_is_app_data_evidence_dir` + `::test_gitignore_created_when_root_inside_target_repo` (AC-23)
 
@@ -41,8 +41,8 @@ Wave 1 là oracle — không chạy battery; QA wave 2 chạy G1..G4 sau khi dev
 - **AC-7** oracle file xanh: tiêu chí đầy đủ = G1 toàn file 9 test (receipt §1); entry đại diện trong map: `test_nodes_are_numbered_in_dfs_order`.
 
 ### F-020 (G1 — test_pom_codegen.py; G2 — test_browser_coder.py)
-- **AC-8** UNBOUND→BOUND / thiếu → UNBOUND+`missing_screen_or_element`: contract test-first đã giao — `test_browser_coder.py::test_bind_maps_matching_elements_to_BOUND` [RED-before-dev: ModuleNotFoundError, exit 2]; dev wave 1 hoàn thiện module + `test_locator_priority_order_role_testid_label_placeholder` + `test_missing_element_stays_UNBOUND_with_reason` (§2).
-- **AC-9** automation_ref §4.2: contract test-first đã giao — `test_browser_coder.py::test_automation_ref_has_framework_page_object_and_test_file` [RED-before-dev]; dev wave 1 hoàn thiện module (§2).
+- **AC-8** UNBOUND→BOUND / thiếu → UNBOUND+`missing_screen_or_element`: oracle XANH với module thật — `test_browser_coder.py::test_bind_maps_matching_elements_to_BOUND` + `::test_locator_priority_order_role_testid_label_placeholder` + `::test_missing_element_stays_UNBOUND_with_reason` (9/9 passed, receipt §6).
+- **AC-9** automation_ref §4.2: oracle XANH — `test_browser_coder.py::test_automation_ref_has_framework_page_object_and_test_file` (9/9 passed, receipt §6).
 - **AC-10** chỉ playwright-python (Q-06): `test_page_object_compiles` (dạng `page.get_by_role`) [xanh]; negative ts/dotnet: required check §2 [GAP→dev].
 - **AC-11** POM hợp lệ + header + dedupe + luôn compile: `test_page_object_compiles`, `test_page_object_deduplicates_repeated_labels`, `test_page_object_without_locators_compiles` [xanh]; bậc giữa `get_by_text`: required check §2 [GAP→dev].
 - **AC-12** test file pytest+Playwright (`case_id`→tên hàm, `# Step n:`, `pytest.skip` UNBOUND): `test_test_file_compiles_and_skips_unbound` [xanh].
@@ -91,20 +91,22 @@ Wave 1 là oracle — không chạy battery; QA wave 2 chạy G1..G4 sau khi dev
 - G4: `python scripts/check_layers.py` → exit 0 (không đổi). G2: file chưa tồn tại → không có gì để chạy (kỳ vọng trước dev).
 - Round-3: gate từ chối `acceptance_case_file_missing` trên 2 entry deferral dù đã `due_stage: engineering-code-reviewer` — stages-queue M-006 = [qa-wave-1 (hiện tại), dev-wave-1, code-reviewer] nên code-reviewer là stage tương lai, nhưng checker file-existence vẫn không chấp nhận; đã chuyển `due_stage: release` (giá trị còn lại gate cho phép). Check gate nêu được chạy: glob xác nhận `test_browser_coder.py` không tồn tại (không có gì để chạy — thuộc dev wave 1).
 - Round-4 (resolution cuối): dispatcher dỡ boundary cho đúng `test_browser_coder.py`; QA wave 1 giao contract test-first (2 test AC-8/AC-9). Check thật đã chạy: `python -m pytest services/agent-orchestrator/tests/test_browser_coder.py -q` → **exit 2, 1 error collection: `ModuleNotFoundError: No module named 'app.browser.browser_coder'`** — RED-before-dev đúng chuẩn test-first (module thuộc dev wave 1).
+- Round-5 (oracle hoàn thiện): dán 7 blốc owed-tests từ dev vào `test_browser_coder.py` (giữ 2 test QA). `cd services/agent-orchestrator && pytest tests/test_browser_coder.py -q` → **exit 0, `9 passed`** (dev settle receipt `run_call_7af21879eeb74c56981ce08c`). 2 lệch sửa bên TEST (không sửa code): (1) `missing_reasons` missing-first rồi unknown-ref (owed blốc kỳ vọng ngược); (2) prompt hiệu lực là `prompts[-1]` (lúc đó module gọi `_plan` 2 lần; dev sau này đã bỏ dead call).
+- Round-6 (rework code-reviewer): sửa blocker `QA-ACCEPTANCE-MAP-STALE-PATH` — 2 entry map AC-19/AC-27 đổi sang `services/agent-orchestrator/tests/test/test_storage.py` (M-002 dời file; xác nhận `test_schema_has_all_9_tables_and_fts_idempotent` tồn tại đường mới); lệnh G3 §1 cập nhật đường dẫn thật; comment lỗi thời `test_browser_coder.py:265` đã sửa (dev đã bỏ dead call `_plan`). Chạy lại tại rev hiện hành: G3 → **exit 0, `103 passed in 1.14s`** (receipt `run_call_00_ZcRrm80Z6Q84SSsFOvND5310`); `test_browser_coder.py` → **exit 0, `9 passed in 0.36s`** (receipt `run_call_01_W280JHbpsRx5cwMyq64D6954`).
 - Assumptions: chuẩn regress G1 = 40 (9+6+14+11); dev thêm test hợp lệ → chuẩn tăng + QA wave 2 cập nhật map. Sandbox win32: chạy `pytest` trực tiếp, không `python3`; test F-020/F-021 dùng fake binding, không phụ thuộc MCP thật.
 
 ## Verdict
 
-Pass — oracle hoàn chỉnh 28/28 AC; map 40 entry (38 thực thi + 2 AC-8/AC-9 `due_stage: engineering-code-reviewer` sau khi QA wave 1 giao contract test-first); 17 required check: 2 đã giao bởi QA wave 1, 15 giao dev; gaps giao đúng chủ sở hữu (dev/PM/solution-designer).
+Pass — oracle hoàn chỉnh 28/28 AC; map 40 entry (38 thực thi + 2 AC-8/AC-9 `due_stage: engineering-code-reviewer`; AC-19/AC-27 đã trỏ đúng `tests/test/` sau M-002); oracle `test_browser_coder.py` 9/9 XANH; 17 required check: 5 đã giao bởi QA wave 1, 12 giao dev; gaps giao đúng chủ sở hữu.
 
 <verdict_envelope>
 <verdict>Pass</verdict>
 <confidence>high</confidence>
 <structured_summary>
-<key_findings><item>Dispatcher dỡ boundary cho đúng 1 file; QA wave 1 đã giao contract test-first services/agent-orchestrator/tests/test_browser_coder.py với đúng 2 test gate yêu cầu (test_bind_maps_matching_elements_to_BOUND — AC-8; test_automation_ref_has_framework_page_object_and_test_file — AC-9), import app.browser.browser_coder (chưa tồn tại — dev wave 1 viết).</item>
-<item>Check thật đã chạy, output: python -m pytest services/agent-orchestrator/tests/test_browser_coder.py -q → exit 2, 1 error: ModuleNotFoundError: No module named 'app.browser.browser_coder' — RED-before-dev đúng chuẩn test-first.</item>
-<item>Map: 2 entry AC-8/AC-9 giữ file + test_name, due_stage đổi release → engineering-code-reviewer (theo chỉ thị dispatcher); 38 entry còn lại nguyên vẹn.</item>
-<item>Report §2/§3/§5/§6 đồng bộ resolution mới: QA giao contract, dev wave 1 hoàn thiện module + 15 required check còn lại, chủ sở hữu chứng minh = QA wave 2 + code reviewer.</item>
+<key_findings><item>Blocker QA-ACCEPTANCE-MAP-STALE-PATH đã sửa: 2 entry map AC-19/AC-27 chuyển sang services/agent-orchestrator/tests/test/test_storage.py (M-002 dời file; test_schema_has_all_9_tables_and_fts_idempotent xác nhận tồn tại đường mới); lệnh G3 trong report §1 cập nhật đường dẫn thật.</item>
+<item>Chạy lại tại rev hiện hành, output thật: G3 đường mới → exit 0, 103 passed in 1.14s (receipt run_call_00_ZcRrm80Z6Q84SSsFOvND5310); test_browser_coder.py (required output) → exit 0, 9 passed in 0.36s (receipt run_call_01_W280JHbpsRx5cwMyq64D6954).</item>
+<item>Comment lỗi thời test_browser_coder.py:265 đã sửa: "một lần gọi _plan từ reduced snapshot (dev đã bỏ dead call)" — khớp hành vi mới sau khi dev sửa browser_coder.py; không sửa code, không sửa assertion.</item>
+<item>Recommendation còn lại của code-reviewer nằm ngoài scope QA (file dev: max_nodes chết, apostrophe selector, run_id="" playwright_binding, check chết repository) — ghi nhận chủ sở hữu backend-developer; ruff env + R-1 thuộc PM.</item>
 </key_findings>
 <artifacts_produced><item>services/agent-orchestrator/tests/test_browser_coder.py</item><item>docs/modules/M-006-browser-self-healing/qa/acceptance-map.json</item><item>docs/modules/M-006-browser-self-healing/qa/07-qa-report-w1.md</item></artifacts_produced>
 </structured_summary>
