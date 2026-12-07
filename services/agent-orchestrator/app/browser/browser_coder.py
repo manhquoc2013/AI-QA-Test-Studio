@@ -142,13 +142,10 @@ class BrowserCoderAgent:
         runtime: AgentRuntime,
         binding: BrowserBinding,
         repository: BindingRepository,
-        *,
-        max_nodes: int = DEFAULT_MAX_NODES,
     ) -> None:
         self._runtime = runtime
         self._binding = binding
         self._repository = repository
-        self._max_nodes = max_nodes
 
     # -- public ------------------------------------------------------------
 
@@ -339,9 +336,9 @@ def _expression(kind: str, values: dict[str, str]) -> str:
     if kind == "label":
         return f'page.get_by_text("{_quote(values["label"])}")'
     if kind == "test_id":
-        return f'page.locator(\'[data-testid="{_quote(values["test_id"])}"]\')'
+        return f'page.locator(\'[data-testid="{_quote_single(values["test_id"])}"]\')'
     if kind == "placeholder":
-        return f'page.locator(\'[placeholder="{_quote(values["placeholder"])}"]\')'
+        return f'page.locator(\'[placeholder="{_quote_single(values["placeholder"])}"]\')'
     return ""
 
 
@@ -401,6 +398,16 @@ def _step_text(step: Any) -> str:
 def _quote(text: str) -> str:
     """Escape for a double-quoted Python string literal inside generated code."""
     return str(text).replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _quote_single(text: str) -> str:
+    """Escape for a single-quoted Python string literal inside generated code.
+
+    ``_expression`` emits ``page.locator('[data-testid="…"]')`` inside single
+    quotes, so an apostrophe or a backslash in the value must be escaped or the
+    metadata locator stops being a valid Python expression.
+    """
+    return str(text).replace("\\", "\\\\").replace("'", "\\'")
 
 
 def _unique(values: list[str]) -> list[str]:

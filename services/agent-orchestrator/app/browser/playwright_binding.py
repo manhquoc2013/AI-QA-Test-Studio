@@ -266,7 +266,16 @@ class McpRunnerClient:
             if value:
                 arguments[key] = str(value)
         content = self.call("run_tests", arguments)
-        run_identifier = str(content.get("run_id") or run_id or "")
+        # run_id: prefer the server's echo, fall back to the caller's id. When
+        # neither exists the run has no key for evidence/patches, so it fails
+        # closed — never a silent RunResult(run_id="") and never a locally
+        # minted id (RunResult reports the runner, nothing inferred here).
+        run_identifier = str(content.get("run_id") or "").strip() or str(run_id or "").strip()
+        if not run_identifier:
+            raise McpToolError(
+                "run_tests returned no run_id and none was supplied; without a"
+                " run_id the run's evidence could never be collected"
+            )
         return RunResult(
             run_id=run_identifier,
             timed_out=bool(content.get("timed_out", False)),

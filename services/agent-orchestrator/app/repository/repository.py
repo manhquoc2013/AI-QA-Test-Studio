@@ -60,10 +60,6 @@ _HEALING_KEYS: tuple[str, ...] = (
 _RUN_KEYS: tuple[str, ...] = (
     "run_id", "project_id", "case_id", "runner_type", "status", "exit_code",
     "duration_ms", "summary_text", "evidence_dir", "created_at")
-_RUN_COLUMNS: dict[str, str] = {
-    "status": "status", "exit_code": "exit_code", "duration_ms": "duration_ms",
-    "summary_text": "summary_text", "evidence_dir": "evidence_dir",
-}
 
 
 def _new_id(prefix: str) -> str:
@@ -419,16 +415,17 @@ class Repository:
         return self._queue.submit(self._update_execution_run_tx, run_id, given)
 
     def _update_execution_run_tx(self, run_id: str, given: dict[str, Any]) -> dict[str, Any]:
+        # Keys are closed: ``given`` only ever holds the five declared parameters
+        # of ``update_execution_run``, so the whitelist re-check could never fire
+        # and no column name is caller-controlled. The validation that matters
+        # (at least one field) lives in ``update_execution_run``.
         conn = self._conn
-        columns = [column for column in given if column in _RUN_COLUMNS]
-        if len(columns) != len(given):
-            raise ValueError("update_execution_run got an unknown field")
-        params: list[Any] = [given[column] for column in columns]
+        params: list[Any] = list(given.values())
         params.append(run_id)
         try:
             cursor = conn.execute(
                 "UPDATE execution_runs SET "
-                + ", ".join(f"{_RUN_COLUMNS[column]} = ?" for column in columns)
+                + ", ".join(f"{column} = ?" for column in given)
                 + " WHERE id = ?",
                 tuple(params),
             )
