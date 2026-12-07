@@ -17,7 +17,7 @@ AI-QA-Test-Studio/  (workspace — repo nghiên cứu & đặc tả, chưa có c
 │
 ├── docs/
 │   ├── MASTER_SPECIFICATION.md (v2.0.0-DETAILED)  ◄── NGUỒN UY QUYỀN
-│   │     └── Rust (Tauri v2 shell + supervisor) + Python (AutoGen multi-agent + FastAPI)
+│   │     └── Rust (Tauri v2 shell + supervisor) + Python (FastAPI + AgentRuntime nội bộ, 4 vai + TaskStep DAG, SOP JSON Artifact — Q-02 / ADR-007)
 │   │         + SQLite WAL/FTS5 + MCP layer; 6 bất biến kiến trúc; 9 bảng DB; 4 intent mode
 │   └── AI QA Test Studio — Tài Liệu Thiết Kế & Triển Khai Chi Tiết (Python + Rust).markdown
 │         └── Đặc tả v1.0 (bản trước, ít chi tiết hơn — đã bị v2.0 thay thế về nội dung)
@@ -26,7 +26,7 @@ AI-QA-Test-Studio/  (workspace — repo nghiên cứu & đặc tả, chưa có c
 │   ├── agent/
 │   │   ├── hermes-agent-main/        ── desktop AI agent (CLI/gateway/TUI/Electron, memory+skills)
 │   │   └── agency-agents-main/       ── bộ sưu tập định nghĩa agent AI chuyên biệt (roster)
-│   ├── AutoGen/                      ── multi-agent framework (ARCHIVED) — nền tảng orchestrator đặc tả chọn
+│   ├── AutoGen/                      ── multi-agent framework (ARCHIVED) — chỉ tham khảo, KHÔNG phải runtime (Q-02 / ADR-007)
 │   ├── Meta GPT/                     ── multi-agent theo SOP ("Code = SOP(Team)") — nguồn khái niệm SOP
 │   ├── markitdown/                   ── chuyển file (docx/pdf/xlsx…) → Markdown — cho doc ingestion
 │   ├── skyvern/                      ── browser automation bằng LLM+CV (Forge) — đối chiếu vision vs POM
@@ -68,7 +68,7 @@ AI-QA-Test-Studio/  (workspace — repo nghiên cứu & đặc tả, chưa có c
 | KB-101 — Skyvern | `knowledges/skyvern/` | Tự động hóa trình duyệt bằng LLM + Computer Vision (Forge, workflow) | `skyvern browser-automation llm-agent forge vision` | (chi tiết KB-101) |
 | KB-102 — Hermes Agent | `knowledges/agent/hermes-agent-main/` | Desktop AI agent: CLI/gateway(~20 nền tảng)/TUI/Electron, memory+skills, FTS5 search | `hermes desktop-agent memory skills gateway` | (chi tiết KB-102) |
 | KB-103 — Agency Agents | `knowledges/agent/agency-agents-main/` | Bộ sưu tập định nghĩa agent AI chuyên biệt (roster) cài vào Claude Code/Cursor/Codex… | `agency roster agents integrations` | (chi tiết KB-103) |
-| KB-104 — AutoGen | `knowledges/AutoGen/` | Multi-agent framework sự kiện-điều khiển (Python/.NET) — ARCHIVED, đặc tả chọn làm orchestrator | `autogen actor-model agentchat mcp archived` | (chi tiết KB-104) |
+| KB-104 — AutoGen | `knowledges/AutoGen/` | Multi-agent framework sự kiện-điều khiển (Python/.NET) — ARCHIVED; KHÔNG được chọn làm orchestrator (Q-02 / ADR-007: `AgentRuntime` nội bộ) | `autogen actor-model agentchat mcp archived` | (chi tiết KB-104) |
 | KB-105 — MetaGPT | `knowledges/Meta GPT/` | Multi-agent theo SOP, "Code = SOP(Team)" — nguồn khái niệm SOP Artifacts | `metagpt sop role action team` | (chi tiết KB-105) |
 | KB-106 — MarkItDown | `knowledges/markitdown/` | Chuyển file (docx/pdf/xlsx/…) → Markdown + MCP server | `markitdown conversion mcp docx pdf xlsx` | (chi tiết KB-106) |
 | KB-107 — RUFLO | `knowledges/skills/ruflo/` | Agent meta-harness cho Claude Code/Codex (MCP, swarm, v3, plugins) | `ruflo agent-harness mcp swarm plugins` | (chi tiết KB-107) |
@@ -199,7 +199,7 @@ Theo `run_id` + `case_id`: `screenshot.png` · `a11y_snapshot.json` · `runner_l
 4. **Payload chi tiết** từng WebSocket event chưa có schema đầy đủ.
 5. **Cấu hình phân tầng model** (model nào cho tác vụ nào) chưa xác định.
 6. **Đường dẫn lưu bằng chứng** (`evidence_dir` ghi đâu trên đĩa) chưa quy định.
-7. **Không nhất quán tên tài liệu gốc:** monorepo §9 tham chiếu `docs/MASTER_SPECIFICATION.md` trong khi file thực tế có tên dài khác — cần đặt đúng khi tạo repo.
+7. **~~Không nhất quán tên tài liệu gốc~~ — ĐÃ XỬ LÝ bởi Q-08 (M-001/F-001):** tên chuẩn là `docs/MASTER_SPECIFICATION.md` (đổi tên thực thi ở commit `b209f57d5`); tham chiếu trong tài liệu sản phẩm đã được quét và chỉ còn trỏ tên chuẩn này.
 8. **Chưa có `AGENTS.md`** ở gốc workspace — nên chạy `/init` để ghi lại build/test/lint và quy ước thực tế.
 
 ### 4.2. Gaps của kho tham khảo (knowledges/)
