@@ -249,3 +249,94 @@ fn drop_leaves_no_orphan_process() {
         "grandchild pid {grandchild_pid} must not survive drop (§7.2)"
     );
 }
+
+// ---------------------------------------------------------------------------
+// 5. workspace contract (AC-8): workspace member, std-only, full API surface
+// ---------------------------------------------------------------------------
+
+/// Pins the manifest facts the `cargo check --workspace --all-targets` gate
+/// consumes (AC-8): qa-supervisor is a workspace member, its manifest declares
+/// no dependency section (std-only, F-024-BR-4), and lib.rs exposes the four
+/// lifecycle functions. The exit-0 half of AC-8 is proven by executing that
+/// command itself (wave-2 gate receipt); this test turns red when a member,
+/// dependency declaration or API name drifts — the M-005 workspace-contract
+/// pattern (crates/qa-core-py/tests/workspace_contract.rs).
+#[test]
+fn supervisor_is_workspace_member_std_only_with_full_api() {
+    let read = |rel: &str| {
+        std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("..")
+                .join("..")
+                .join(rel),
+        )
+        .unwrap_or_else(|e| panic!("must read {rel}: {e}"))
+    };
+
+    // Workspace membership: the root manifest lists "crates/qa-supervisor".
+    let root = read("Cargo.toml");
+    assert!(
+        root.contains("\"crates/qa-supervisor\""),
+        "root Cargo.toml must list \"crates/qa-supervisor\" as a workspace member"
+    );
+
+    // Std-only (F-024-BR-4): no [dependencies] / [dev-dependencies] section
+    // declared as a manifest section (comments mentioning the names do not count).
+    let manifest = read("crates/qa-supervisor/Cargo.toml");
+    for section in ["[dependencies]", "[dev-dependencies]"] {
+        let declared = manifest
+            .lines()
+            .any(|l| l.trim_start().starts_with(section));
+        assert!(
+            !declared,
+            "qa-supervisor must stay std-only ({section} is declared)"
+        );
+    }
+
+    // API surface: lib.rs exposes spawn / healthcheck / stop / stop_all.
+    let lib = read("crates/qa-supervisor/src/lib.rs");
+    for name in [
+        "pub fn spawn(",
+        "pub fn healthcheck(",
+        "pub fn stop(",
+        "pub fn stop_all(",
+    ] {
+        assert!(lib.contains(name), "lib.rs must expose {name}");
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 6. suite coverage (AC-14): the four required lifecycle cases are defined
+// ---------------------------------------------------------------------------
+
+/// AC-14: the supervisor_lifecycle suite must cover at least spawn+stop,
+/// timeout kill, `stop_all` idempotence and no-leak-after-drop. This test pins
+/// that coverage in the source of the suite itself; the suite-pass half of
+/// AC-14 is the wave-2 gate receipt
+/// (`cargo test --manifest-path crates/qa-supervisor/Cargo.toml --test supervisor_lifecycle`).
+#[test]
+fn lifecycle_suite_covers_spawn_stop_timeout_stop_all_drop() {
+    let src = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests")
+            .join("supervisor_lifecycle.rs"),
+    )
+    .expect("read supervisor_lifecycle.rs");
+    for (case, why) in [
+        ("spawn_then_stop_kills_and_untracks_child", "spawn + stop (AC-10)"),
+        (
+            "timeout_kills_tree_including_grandchild",
+            "timeout tree kill (AC-11)",
+        ),
+        ("stop_all_is_idempotent", "stop_all idempotence (AC-12)"),
+        (
+            "drop_leaves_no_orphan_process",
+            "no process leak after drop (AC-13)",
+        ),
+    ] {
+        assert!(
+            src.contains(&format!("fn {case}()")),
+            "suite must define the required case `{case}` ({why})"
+        );
+    }
+}
