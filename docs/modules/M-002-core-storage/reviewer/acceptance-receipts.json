@@ -1,0 +1,8 @@
+[
+  {
+    "ac_id": "AC-12",
+    "stage": "release",
+    "acting_agent": "engineering-code-reviewer",
+    "evidence": "db.py:22 target_framework DEFAULT 'playwright-python'; db.py:32 token_estimate DEFAULT 0; db.py:48 binding_status DEFAULT 'UNBOUND'; db.py:49 review_flag DEFAULT 'VERIFIED'; db.py:51 last_run_status DEFAULT 'PENDING' — line-exact at HEAD b9ba79e15 (reviewer/08-review-report.md); plus battery test_ac12_column_defaults_unbound_verified_pending_playwright_and_zero green in the 19/19 acceptance receipt run_call_01_orEKCuPuG9X7TPKuM6K43759."
+  }
+]
