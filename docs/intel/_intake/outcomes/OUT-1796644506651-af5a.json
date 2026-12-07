@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1796644506651,
+  "triage_id": "TRI-1796627481066-aa82",
+  "task_id": "ses_0ac10e50c95d1a2afdc4ae5c8f4e4e429fc0b6df2f8f35535e3c31b94bd13de0",
+  "seat": "verify",
+  "verdict": "Pass",
+  "attribution": "brief",
+  "measured": {
+    "loc_changed": 0,
+    "files_touched": 0
+  }
+}
