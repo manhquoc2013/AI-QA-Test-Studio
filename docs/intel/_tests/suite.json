@@ -1,0 +1,560 @@
+{
+  "created_at": "2026-12-07T10:42:15.967Z",
+  "description": "Canonical Test Studio suite. Current scope: M-002 Core Storage UAT (F-005, F-006, F-007) — 8 UAT journeys authored from docs/modules/M-002-core-storage/qa/09-uat-journeys.md and the frozen acceptance criteria of the three feature briefs (19 ACs). Storage-layer seam: typed values observed at the Python/SQLite boundary; no HTTP/browser surface exists yet.",
+  "feature_groups": [
+    {
+      "description": "UAT for the single-writer queue at the repository layer: serialized concurrent writes, no lost update, FTS5 rebuild/optimize kept off the batch write path (AC-1..AC-5).",
+      "name": "F-005 — Single-Writer Queue & FTS5 Rebuild Separation",
+      "sections": [
+        {
+          "name": "UAT (M-002 GĐ1)",
+          "test_cases": [
+            {
+              "assertion_sha256": "20f052459fdf67ae482958f292b8095444686d7e71c818bb2c9d3a62c79d8c39",
+              "authored_session": "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca",
+              "expected": [
+                {
+                  "checkpoint_no": 3,
+                  "expected": "AC-1 Then (verbatim): the single-writer queue serializes them and both writes are committed with no lost update and a consistent database. Machine check: mọi write đã gửi trả về kết quả không có exception; tổng số dòng cuối cùng bằng tổng mọi lần ghi (không lost update); PRAGMA integrity_check trả về ok.",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 4,
+                  "expected": "AC-4 Then (verbatim): the read returns correct results and the write commits; any lock wait respects busy_timeout = 5000. Machine check: kết quả đọc đúng trong khi các write commit; không có SQLITE_BUSY wait vượt quá 5000 ms.",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 6,
+                  "expected": "Failure path: exception của thao tác lỗi được ghi vào Future của thao tác đó; các write đã commit trước đó còn nguyên; worker vẫn phục vụ (queue.py:62-63). Sau close(), submit() ném QueueClosed (queue.py:40-41).",
+                  "no": 3
+                }
+              ],
+              "feature_id": "F-005",
+              "labels": [
+                "ci:F-005.journey.1",
+                "m002",
+                "uat"
+              ],
+              "name": "F-005-J1 — Concurrent writers serialize; reads stay correct under load (AC-1, AC-4)",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "Môi trường Python của services/agent-orchestrator có app/storage/db.py, app/repository/queue.py, app/repository/repository.py; một file SQLite mới sẵn sàng. Ca ở seam Python/SQLite — chưa có surface HTTP/browser (09-uat-journeys.md).",
+              "priority": "Critical",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-002-core-storage/qa/09-uat-journeys.md §F-005-J1; docs/modules/M-002-core-storage/_features/F-005-single-writer-queue/feature-brief.md AC-1, AC-4"
+              },
+              "steps": [
+                {
+                  "action": "Given mở kết nối database bằng storage.open_connection (WAL, busy_timeout = 5000) và chạy initialize_schema (db.py:74-94).",
+                  "no": 1
+                },
+                {
+                  "action": "When dựng một Repository trên kết nối đó với một SingleWriterQueue dùng chung (repository.py:87-91).",
+                  "no": 2
+                },
+                {
+                  "action": "And từ hai luồng caller gửi các ghi song song — save_artifact (batch 15 case) và update_case_run_state — lặp nhiều vòng.",
+                  "no": 3
+                },
+                {
+                  "action": "And trong khi các ghi chạy, một luồng đọc thực thi load_tree / search_chunks trên cùng database.",
+                  "no": 4
+                },
+                {
+                  "action": "Then đối chiếu các checkpoint 3 và 4 với Expected results.",
+                  "no": 5
+                },
+                {
+                  "action": "And (failure path) ép một thao tác ném lỗi giữa chừng khi ghi rồi kiểm tra hàng đợi vẫn phục vụ; sau đó gọi close() và gửi submit().",
+                  "no": 6
+                }
+              ],
+              "tc_id": "M002-F005-UAT-J1",
+              "technique": "state-transition",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca"
+              ]
+            },
+            {
+              "assertion_sha256": "e953ef99e080eca1ce83deda3f3c381d8a3c7cd3a124de2bfce0f76561518fc6",
+              "authored_session": "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca",
+              "expected": [
+                {
+                  "checkpoint_no": 4,
+                  "expected": "AC-2 Then (verbatim): the path issues no FTS5 rebuild or optimize statement; rebuild/optimize is reachable only through a separate explicit operation. Machine check: trace đường ghi không chứa FTS5 special insert VALUES('rebuild') / VALUES('optimize'); rebuild/optimize chỉ tới được qua fts.rebuild_fts / fts.optimize_fts trên kết nối riêng của caller (fts.py:11-30).",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 3,
+                  "expected": "AC-3 Then (verbatim): all cases of both batches are persisted in SQLite and the second batch does not fail because of the first. Machine check: số dòng test_cases bằng tổng hai batch; SaveSummary counts khớp (repository.py:144-145).",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 6,
+                  "expected": "AC-5 Then (verbatim): the batch write still succeeds because rebuild/optimize runs outside the write path. Machine check: batch #3 commit (số dòng tăng), không có exception nổi lên.",
+                  "no": 3
+                },
+                {
+                  "checkpoint_no": 6,
+                  "expected": "Failure path: rebuild bị ngắt chỉ ném lỗi trên kết nối bảo trì; batch write kế tiếp vẫn commit bình thường. Nếu bản thân batch write lỗi giữa transaction, toàn bộ batch rollback, không còn gì dở dang (repository.py:140-142) và các batch trước còn nguyên.",
+                  "no": 4
+                }
+              ],
+              "feature_id": "F-005",
+              "labels": [
+                "ci:F-005.rule.1",
+                "m002",
+                "uat"
+              ],
+              "name": "F-005-J2 — Batch persistence keeps flowing; FTS5 maintenance stays off the write path (AC-2, AC-3, AC-5)",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "Kết nối đã khởi tạo schema và Repository qua SingleWriterQueue như F-005-J1; quyền chạy fts.rebuild_fts trên một kết nối bảo trì riêng.",
+              "priority": "Major",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-002-core-storage/qa/09-uat-journeys.md §F-005-J2; docs/modules/M-002-core-storage/_features/F-005-single-writer-queue/feature-brief.md AC-2, AC-3, AC-5"
+              },
+              "steps": [
+                {
+                  "action": "Given kết nối đã mở với schema khởi tạo; ghi nhận số dòng test_cases hiện tại.",
+                  "no": 1
+                },
+                {
+                  "action": "When validate và ghi batch #1 gồm 15–25 case qua Repository.save_artifact.",
+                  "no": 2
+                },
+                {
+                  "action": "And ghi batch #2 liên tiếp (15–25 case) trên cùng kết nối.",
+                  "no": 3
+                },
+                {
+                  "action": "And ghi lại mọi câu SQL mà đường ghi phát ra (trace kết nối) trong khi cả hai batch chạy.",
+                  "no": 4
+                },
+                {
+                  "action": "And chạy FTS5 rebuild tường minh qua fts.rebuild_fts trên một kết nối bảo trì riêng — không qua hàng đợi.",
+                  "no": 5
+                },
+                {
+                  "action": "Then ép rebuild thất bại hoặc bị ngắt, rồi gửi batch #3 và đối chiếu Expected results.",
+                  "no": 6
+                }
+              ],
+              "tc_id": "M002-F005-UAT-J2",
+              "technique": "decision-table",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "UAT for the §4.1 schema: idempotent initialization, the four PRAGMAs, indexes, column defaults, foreign-key integrity and the FTS5 tokenizer (AC-6..AC-12).",
+      "name": "F-006 — SQLite WAL + FTS5 Schema (9 tables)",
+      "sections": [
+        {
+          "name": "UAT (M-002 GĐ1)",
+          "test_cases": [
+            {
+              "assertion_sha256": "db09a0f0485c5f95e17cddeddcc0204212ac4f322835316d16a489762b531771",
+              "authored_session": "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca",
+              "expected": [
+                {
+                  "checkpoint_no": 3,
+                  "expected": "AC-6 Then (verbatim): exactly the 9 tables of §4.1 exist — projects, source_documents, document_chunks, document_chunks_fts, test_stories, test_scenarios, test_cases, execution_runs, healing_patches — and running initialization again on the same file succeeds without error or duplication. Machine check: sqlite_master chứa đúng 9 tên bảng (db.py:20-71); lần chạy lại initialize_schema không ném lỗi và không nhân đôi bảng nào.",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 4,
+                  "expected": "AC-7 Then (verbatim): journal_mode is WAL, synchronous is NORMAL, foreign_keys is ON and busy_timeout is 5000. Machine check: PRAGMA journal_mode == wal, PRAGMA synchronous == 1 (NORMAL), PRAGMA foreign_keys == 1, PRAGMA busy_timeout == 5000 (db.py:11-16).",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 5,
+                  "expected": "AC-9 Then (verbatim): idx_cases_scenario, idx_cases_binding, idx_cases_run_status and idx_runs_project exist exactly as declared in §4.1. Machine check: đúng 4 tên index trong sqlite_master (db.py:66-70).",
+                  "no": 3
+                },
+                {
+                  "checkpoint_no": 5,
+                  "expected": "AC-12 Then (verbatim): test_cases.binding_status = 'UNBOUND', review_flag = 'VERIFIED', last_run_status = 'PENDING', projects.target_framework = 'playwright-python' and document_chunks.token_estimate = 0. Machine check: giá trị đọc lại bằng đúng default khai báo (db.py:48-51, 22-24, 31-32).",
+                  "no": 4
+                },
+                {
+                  "checkpoint_no": 3,
+                  "expected": "Failure path: PRAGMA áp dụng lỗi → open_connection đóng kết nối và re-raise (db.py:85-87), không trả về kết nối cấu hình dở; lỗi DDL chặn khởi động; re-initialization dùng IF NOT EXISTS nên replay không thể nhân đôi.",
+                  "no": 5
+                }
+              ],
+              "feature_id": "F-006",
+              "labels": [
+                "ci:F-006.journey.1",
+                "m002",
+                "uat"
+              ],
+              "name": "F-006-J1 — Startup initializes the §4.1 schema idempotently under the §4.1 PRAGMAs (AC-6, AC-7, AC-9, AC-12)",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "Một file SQLite mới (fresh_file) chưa có schema; storage layer khả dụng tại services/agent-orchestrator/app/storage/db.py.",
+              "priority": "Critical",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-002-core-storage/qa/09-uat-journeys.md §F-006-J1; docs/modules/M-002-core-storage/_features/F-006-sqlite-schema/feature-brief.md AC-6, AC-7, AC-9, AC-12"
+              },
+              "steps": [
+                {
+                  "action": "Given một file SQLite mới chưa có schema.",
+                  "no": 1
+                },
+                {
+                  "action": "When chạy storage.open_connection(fresh_file) rồi initialize_schema.",
+                  "no": 2
+                },
+                {
+                  "action": "And chạy initialize_schema lần nữa trên cùng file (replay khởi động).",
+                  "no": 3
+                },
+                {
+                  "action": "And kiểm tra các giá trị PRAGMA của kết nối.",
+                  "no": 4
+                },
+                {
+                  "action": "Then liệt kê bảng và index trong sqlite_master; insert các dòng bỏ qua cột có default rồi đọc lại.",
+                  "no": 5
+                }
+              ],
+              "tc_id": "M002-F006-UAT-J1",
+              "technique": "state-transition",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca"
+              ]
+            },
+            {
+              "assertion_sha256": "df6464afecc7ee389b2978cdcf9fc14f15474195b24bf428dd26f3a0b6e8bbc9",
+              "authored_session": "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca",
+              "expected": [
+                {
+                  "checkpoint_no": 2,
+                  "expected": "AC-10 Then (verbatim): the insert is rejected and no row is written. Machine check: insert ném sqlite3.IntegrityError; số dòng test_cases không đổi.",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 4,
+                  "expected": "AC-11 Then (verbatim): its documents, chunks, stories, scenarios, cases, runs and patches are cascade-deleted; and given an execution_run referencing a test_case that is deleted, the run row remains with case_id set to NULL. Machine check: sau khi xoá project, 0 dòng còn lại trong source_documents, document_chunks, test_stories, test_scenarios, test_cases, execution_runs, healing_patches của project đó.",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 5,
+                  "expected": "Machine check (AC-11, SET NULL): dòng execution_runs còn tồn tại với case_id IS NULL (db.py:55).",
+                  "no": 3
+                },
+                {
+                  "checkpoint_no": 2,
+                  "expected": "Failure path: kết nối mở ngoài storage.open_connection chạy với foreign_keys OFF → orphan có thể xuất hiện; đây là vi phạm invariant mà storage layer không bao giờ được phát ra, và check trên sẽ bắt được.",
+                  "no": 4
+                }
+              ],
+              "feature_id": "F-006",
+              "labels": [
+                "ci:F-006.rule.1",
+                "m002",
+                "uat"
+              ],
+              "name": "F-006-J2 — Foreign keys reject orphans and cascade the project subtree (AC-10, AC-11)",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "Kết nối mở qua storage.open_connection (foreign_keys=ON), schema đã khởi tạo; một project với documents, chunks, stories → scenarios → cases, một execution_run tham chiếu một case, và một healing_patch.",
+              "priority": "Major",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-002-core-storage/qa/09-uat-journeys.md §F-006-J2; docs/modules/M-002-core-storage/_features/F-006-sqlite-schema/feature-brief.md AC-10, AC-11"
+              },
+              "steps": [
+                {
+                  "action": "Given kết nối qua storage.open_connection với foreign_keys=ON và schema đã khởi tạo.",
+                  "no": 1
+                },
+                {
+                  "action": "When thử INSERT vào test_cases với scenario_id trỏ tới dòng test_scenarios không tồn tại.",
+                  "no": 2
+                },
+                {
+                  "action": "And dựng project với documents, chunks, stories → scenarios → cases, một execution_run tham chiếu một case, và một healing_patch.",
+                  "no": 3
+                },
+                {
+                  "action": "And DELETE dòng project.",
+                  "no": 4
+                },
+                {
+                  "action": "Then DELETE một test_case mà execution_run đang tham chiếu và đối chiếu Expected results.",
+                  "no": 5
+                }
+              ],
+              "tc_id": "M002-F006-UAT-J2",
+              "technique": "decision-table",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca"
+              ]
+            },
+            {
+              "assertion_sha256": "3b430757d74e46fbfcc147a046dd010eb2ae4eb15a35584962e550daa25c0f83",
+              "authored_session": "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca",
+              "expected": [
+                {
+                  "checkpoint_no": 2,
+                  "expected": "AC-8 Then (verbatim): it uses tokenize = 'unicode61 remove_diacritics 2' with chunk_id and project_id as UNINDEXED columns. Machine check: sqlite_master.sql của document_chunks_fts chứa tokenize = 'unicode61 remove_diacritics 2' và chunk_id UNINDEXED, project_id UNINDEXED (db.py:33-35).",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 2,
+                  "expected": "Failure path: nếu khai báo tokenizer bị thay đổi (hoặc khoảng trắng quanh tokenize = bị đổi), gấp dấu tiếng Việt sẽ âm thầm biến mất và retrieval AC-17 sẽ hỏng ở hạ nguồn.",
+                  "no": 2
+                }
+              ],
+              "feature_id": "F-006",
+              "labels": [
+                "ci:F-006.rule.2",
+                "m002",
+                "uat"
+              ],
+              "name": "F-006-J3 — The FTS5 index tokenizes with unicode61 and diacritic folding (AC-8)",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "Schema đã khởi tạo; quyền đọc sqlite_master trên database.",
+              "priority": "Normal",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-002-core-storage/qa/09-uat-journeys.md §F-006-J3; docs/modules/M-002-core-storage/_features/F-006-sqlite-schema/feature-brief.md AC-8"
+              },
+              "steps": [
+                {
+                  "action": "Given schema đã khởi tạo.",
+                  "no": 1
+                },
+                {
+                  "action": "When kiểm tra DDL của document_chunks_fts trong sqlite_master.",
+                  "no": 2
+                }
+              ],
+              "tc_id": "M002-F006-UAT-J3",
+              "technique": "equivalence",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "UAT for the repository CRUD and SOP Pydantic models: valid artifacts saved as UNBOUND trees, validation rejecting invalid payloads, field-preserving roundtrip, review flags and diacritic-insensitive FTS5 search (AC-13..AC-19).",
+      "name": "F-007 — Repository Layer & SOP Pydantic Models",
+      "sections": [
+        {
+          "name": "UAT (M-002 GĐ1)",
+          "test_cases": [
+            {
+              "assertion_sha256": "8d17f024a768d6f3472ad60013a55b02aeaccf3c8da791dd26064aa5d69b7ee2",
+              "authored_session": "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca",
+              "expected": [
+                {
+                  "checkpoint_no": 3,
+                  "expected": "AC-13 Then (verbatim): test_stories, test_scenarios and test_cases rows are created with correct parent-child links and every new case persisted with binding_status = 'UNBOUND'. Machine check: SaveSummary counts bằng số node của artifact (repository.py:144-145); FK mỗi con khớp id cha; mọi case lưu trữ đều binding_status = 'UNBOUND' kể cả khi payload khai báo khác — đường ghi ép nó (repository.py:126-127, 132).",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 4,
+                  "expected": "AC-18 Then (verbatim): the hierarchy is reconstructed exactly — stories contain their scenarios, scenarios contain their cases — with no lost or re-parented nodes. Machine check: output load_tree bằng đúng cấu trúc cây đã lưu — cùng stories, cùng membership scenario, cùng membership case, không node nào bị đổi cha (repository.py:185-213).",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 3,
+                  "expected": "Failure path: đối số không phải SopArtifact ném TypeError trước khi chạy gì (repository.py:97-98); exception giữa cây rollback toàn bộ batch, không còn gì dở dang (repository.py:140-142).",
+                  "no": 3
+                }
+              ],
+              "feature_id": "F-007",
+              "labels": [
+                "ci:F-007.journey.1",
+                "m002",
+                "uat"
+              ],
+              "name": "F-007-J1 — A valid SOP artifact lands as an UNBOUND tree and loads back exactly (AC-13, AC-18)",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "Project đã tồn tại trong SQLite; artifact §4.2 hợp lệ (Story → Scenario → TestCases) sẵn sàng; Repository khởi tạo qua SingleWriterQueue (F-005).",
+              "priority": "Critical",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-002-core-storage/qa/09-uat-journeys.md §F-007-J1; docs/modules/M-002-core-storage/_features/F-007-repository-sop-models/feature-brief.md AC-13, AC-18"
+              },
+              "steps": [
+                {
+                  "action": "Given project đã tồn tại và artifact §4.2 hợp lệ (Story → Scenario → TestCases).",
+                  "no": 1
+                },
+                {
+                  "action": "When parse §4.2 SopArtifact bằng các Pydantic model.",
+                  "no": 2
+                },
+                {
+                  "action": "And gọi Repository.save_artifact(artifact) lên project đó.",
+                  "no": 3
+                },
+                {
+                  "action": "Then gọi Repository.load_tree(project_id) và đối chiếu Expected results.",
+                  "no": 4
+                }
+              ],
+              "tc_id": "M002-F007-UAT-J1",
+              "technique": "state-transition",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca"
+              ]
+            },
+            {
+              "assertion_sha256": "d71e2dda7653624fab9c14460ac20155465f8faa1794731876ffccce7bfb93ee",
+              "authored_session": "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca",
+              "expected": [
+                {
+                  "checkpoint_no": 3,
+                  "expected": "AC-14 Then (verbatim): validation fails and no row is written to SQLite. Machine check: Pydantic ném ValidationError (steps là trường bắt buộc — sop_models.py:44; test_type là Literal đóng — sop_models.py:36-38); số dòng test_cases trong SQLite không đổi sau các lần từ chối.",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 4,
+                  "expected": "AC-19 Then (verbatim): binding_status accepts only 'UNBOUND' or 'BOUND' and defaults to 'UNBOUND', and review_flag accepts only 'VERIFIED' or 'ASSUMPTION_NEEDS_REVIEW'. Machine check: chỉ 'UNBOUND'/'BOUND' parse được cho binding_status (default 'UNBOUND'); chỉ 'VERIFIED'/'ASSUMPTION_NEEDS_REVIEW' parse được cho review_flag (default 'VERIFIED') (sop_models.py:14-15, 40-41).",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 3,
+                  "expected": "Failure path: nếu caller bypass Pydantic bằng raw dict, guard TypeError của repository là biên thứ hai chặn ghi (repository.py:97-98).",
+                  "no": 3
+                }
+              ],
+              "feature_id": "F-007",
+              "labels": [
+                "ci:F-007.negative.1",
+                "m002",
+                "uat"
+              ],
+              "name": "F-007-J2 — Invalid cases are rejected by validation, nothing is written (AC-14, AC-19)",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "Kết nối đã khởi tạo schema; số dòng test_cases hiện tại đã ghi nhận trước khi thử.",
+              "priority": "Major",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-002-core-storage/qa/09-uat-journeys.md §F-007-J2; docs/modules/M-002-core-storage/_features/F-007-repository-sop-models/feature-brief.md AC-14, AC-19"
+              },
+              "steps": [
+                {
+                  "action": "Given kết nối đã khởi tạo; ghi nhận số dòng test_cases hiện tại.",
+                  "no": 1
+                },
+                {
+                  "action": "When parse một TestCase thiếu trường steps (trường bắt buộc §3).",
+                  "no": 2
+                },
+                {
+                  "action": "And parse một TestCase có test_type ngoài danh sách đóng của §3 (ví dụ \"exploratory\").",
+                  "no": 3
+                },
+                {
+                  "action": "Then parse các case có binding_status / review_flag ngoài literal cho phép, và một case hợp lệ bỏ qua cả hai flag.",
+                  "no": 4
+                }
+              ],
+              "tc_id": "M002-F007-UAT-J2",
+              "technique": "error-guessing",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca"
+              ]
+            },
+            {
+              "assertion_sha256": "08921eeb27bde26f5c6ab3b645bfb81f5d3408be6ba45a443c2d03c1f12c99a0",
+              "authored_session": "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca",
+              "expected": [
+                {
+                  "checkpoint_no": 2,
+                  "expected": "AC-15 Then (verbatim): all fields — preconditions, test_data, steps (step_no/action/input_data/expected_result), postconditions and automation_ref — are preserved unchanged. Machine check: JSON roundtrip bằng đầu vào từng trường một, gồm cả steps lồng nhau và automation_ref (sop_models.py:18-47).",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 3,
+                  "expected": "AC-16 Then (verbatim): review_flag = 'ASSUMPTION_NEEDS_REVIEW' is persisted; and given a case that clearly matches explicit requirements or document content, review_flag = 'VERIFIED'. Machine check: review_flag của dòng đã lưu bằng đúng flag khai báo (đường ghi chuyển thẳng nó — repository.py:133-135).",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 4,
+                  "expected": "AC-17 Then (verbatim): the matching chunks are returned with rank, and a query term without diacritics matches indexed content containing the diacritic form of the same word. Machine check: search_chunks trả về các dòng mang rank (bm25) xếp tăng dần, và từ truy vấn không dấu khớp nội dung có dấu (repository.py:219-229).",
+                  "no": 3
+                },
+                {
+                  "checkpoint_no": 3,
+                  "expected": "Failure path: nếu review flag bị rơi, các case ASSUMPTION_NEEDS_REVIEW sẽ âm thầm vào luồng VERIFIED và bỏ qua hàng chờ human review; nếu rank thiếu hoặc không được sắp, retrieval sẽ đưa chunk không liên quan cho TestArchitect (§3).",
+                  "no": 4
+                }
+              ],
+              "feature_id": "F-007",
+              "labels": [
+                "ci:F-007.rule.1",
+                "m002",
+                "uat"
+              ],
+              "name": "F-007-J3 — Roundtrip preserves fields; review flags and diacritic-insensitive search persist (AC-15, AC-16, AC-17)",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "Artifact ví dụ §4.2 sẵn sàng; một document có nội dung mang dấu tiếng Việt để index.",
+              "priority": "Major",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-002-core-storage/qa/09-uat-journeys.md §F-007-J3; docs/modules/M-002-core-storage/_features/F-007-repository-sop-models/feature-brief.md AC-15, AC-16, AC-17"
+              },
+              "steps": [
+                {
+                  "action": "Given artifact ví dụ §4.2 và document có nội dung mang dấu tiếng Việt.",
+                  "no": 1
+                },
+                {
+                  "action": "When roundtrip artifact ví dụ §4.2: parse vào model, model_dump(mode=\"json\") trở lại JSON.",
+                  "no": 2
+                },
+                {
+                  "action": "And lưu một case sinh từ chat đầu vào mơ hồ với review_flag = 'ASSUMPTION_NEEDS_REVIEW' và một case khớp yêu cầu tường minh với 'VERIFIED'.",
+                  "no": 3
+                },
+                {
+                  "action": "Then add_document_chunks cho document chứa dấu tiếng Việt, rồi search_chunks(project_id, <từ không dấu>).",
+                  "no": 4
+                }
+              ],
+              "tc_id": "M002-F007-UAT-J3",
+              "technique": "equivalence",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_7495e593b05e9790094f95aeae9736ede011275099138a93435afc6479b959ca"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "id": "suite",
+  "revision": 2,
+  "schema_version": "1.0",
+  "title": "AI-QA Test Studio — Test Suite",
+  "updated_at": "2026-12-07T12:49:43.100Z"
+}
