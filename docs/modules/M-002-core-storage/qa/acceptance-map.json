@@ -10,7 +10,7 @@
   {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py", "test_name": "test_ac9_four_indexes_exist_as_declared"},
   {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py", "test_name": "test_ac10_foreign_key_rejects_missing_scenario_and_writes_nothing"},
   {"ac_id": "AC-11", "file": "services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py", "test_name": "test_ac11_cascade_delete_chain_and_run_case_set_null"},
-  {"ac_id": "AC-12", "file": "services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py", "test_name": "test_ac12_column_defaults_unbound_verified_pending_playwright_and_zero", "due_stage": "engineering-code-reviewer"},
+  {"ac_id": "AC-12", "file": "services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py", "test_name": "test_ac12_column_defaults_unbound_verified_pending_playwright_and_zero", "due_stage": "release"},
   {"ac_id": "AC-13", "file": "services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py", "test_name": "test_ac13_save_artifact_links_and_unbound_status"},
   {"ac_id": "AC-14", "file": "services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py", "test_name": "test_ac14_invalid_case_missing_steps_or_bad_test_type_rejected_nothing_written"},
   {"ac_id": "AC-15", "file": "services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py", "test_name": "test_ac15_example_artifact_roundtrip_preserves_all_fields"},
