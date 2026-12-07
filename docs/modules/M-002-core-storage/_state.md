@@ -6,7 +6,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-07T07:57:30Z
+last-updated: 2026-12-07T08:05:42Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
@@ -51,14 +51,15 @@ completed-stages:
     artifact: docs/modules/M-002-core-storage/dev/05-dev-w1-core-storage.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-07T07:57:26Z
+    completed-at: 2026-12-07T08:05:38Z
 kpi:
-  tokens-total: 4299225
+  tokens-total: 5388877
   cycle-time-start: 2026-11-30T03:08:43Z
   tokens-by-stage:
     engineering-business-analyst: 444554
     engineering-solution-designer: 467559
     engineering-qa-engineer-wave-1: 760724
+    engineering-backend-developer-wave-1: 1089652
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -68,15 +69,18 @@ kpi:
     engineering-business-analyst: 0.093
     engineering-solution-designer: 0.1037
     engineering-qa-engineer-wave-1: 0.0936
-  cost-usd: 0.5968
+    engineering-backend-developer-wave-1: 0.0001
+  cost-usd: 0.5969
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-v4-pro
     engineering-solution-designer: etc-ai/deepseek-v4-pro
     engineering-qa-engineer-wave-1: etc-ai/deepseek-v4-pro
+    engineering-backend-developer-wave-1: etc-ai/ETC AI
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
     engineering-qa-engineer-wave-1: 1
+    engineering-backend-developer-wave-1: 1
   first-code-at: 2026-11-30T04:56:03.638Z
   first-code-seat: engineering-qa-engineer
   first-code-path: services/agent-orchestrator/tests/conftest.py

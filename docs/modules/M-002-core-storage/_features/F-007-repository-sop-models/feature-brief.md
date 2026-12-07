@@ -7,7 +7,7 @@ status: proposed
 classification: local
 priority: medium
 created: 2026-11-30T03:09:36Z
-last-updated: 2026-12-07T07:57:09Z
+last-updated: 2026-12-07T08:05:23Z
 locked-fields: []
 version: 1
 consumed_by_modules: []
@@ -15,6 +15,7 @@ source-paths:
   - services/agent-orchestrator/app/repository/repository.py
   - services/agent-orchestrator/app/schemas/sop_models.py
   - services/agent-orchestrator/tests/test/test_sop_models.py
+  - services/agent-orchestrator/tests/test_sop_models.py
 ---
 # Feature: Repository Layer & SOP Pydantic Models
 

@@ -7,13 +7,14 @@ status: proposed
 classification: local
 priority: medium
 created: 2026-11-30T03:09:32Z
-last-updated: 2026-12-07T07:57:09Z
+last-updated: 2026-12-07T08:05:22Z
 locked-fields: []
 version: 1
 consumed_by_modules: []
 source-paths:
   - services/agent-orchestrator/app/storage/db.py
   - services/agent-orchestrator/tests/test/test_storage.py
+  - services/agent-orchestrator/tests/test_storage.py
 ---
 # Feature: SQLite WAL + FTS5 Schema (9 tables)
 
