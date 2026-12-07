@@ -6,14 +6,14 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-07T08:55:14Z
+last-updated: 2026-12-07T09:04:46Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
   engineering-solution-designer: 2026-11-30T04:44:03Z
   engineering-qa-engineer-wave-1: 2026-11-30T05:34:29Z
   engineering-backend-developer-wave-1: 2026-11-30T05:41:10Z
-  engineering-qa-engineer-wave-2: 2026-12-07T08:55:14Z
+  engineering-qa-engineer-wave-2: 2026-12-07T09:04:46Z
 output-mode: lean
 repo-type: mini
 repo-path: .
@@ -87,7 +87,7 @@ escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
-  engineering-qa-engineer-wave-2: 1
+  engineering-qa-engineer-wave-2: 2
 locked-fields: []
 version: 1
 finalizers: []
@@ -105,7 +105,7 @@ feature-req: |
 clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-11-30T05:34:29.016Z
-  engineering-qa-engineer-wave-2: 2026-12-07T08:55:14.947Z
+  engineering-qa-engineer-wave-2: 2026-12-07T09:04:46.590Z
 ---
 # Pipeline State: Core Storage (SQLite WAL + FTS5)
 
@@ -120,7 +120,7 @@ Lưu trữ SOP & trạng thái dự án trên SQLite WAL + FTS5 (9 bảng §4.1)
 - engineering-solution-designer: Pass (2026-11-30)
 - engineering-qa-engineer-wave-1: Pass (2026-11-30)
 - engineering-backend-developer-wave-1: Pass (2026-12-07)
-- engineering-qa-engineer-wave-2: running (started 2026-12-07 08:55Z)
+- engineering-qa-engineer-wave-2: running (started 2026-12-07 09:04Z)
 - engineering-code-reviewer: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
