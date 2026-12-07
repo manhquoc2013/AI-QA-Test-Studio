@@ -6,13 +6,15 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-11-30T05:41:11Z
-current-stage: engineering-backend-developer-wave-1
+last-updated: 2026-12-07T07:57:30Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
   engineering-solution-designer: 2026-11-30T04:44:03Z
   engineering-qa-engineer-wave-1: 2026-11-30T05:34:29Z
   engineering-backend-developer-wave-1: 2026-11-30T05:41:10Z
+  engineering-qa-engineer-wave-2: 2026-12-07T07:57:30Z
+  engineering-code-reviewer: 2026-12-07T07:57:30Z
 output-mode: lean
 repo-type: mini
 repo-path: .
@@ -20,7 +22,7 @@ project: ""
 docs-path: docs/modules/M-002-core-storage
 intel-path: docs/intel
 stages-queue:
-  - engineering-backend-developer-wave-1
+  - engineering-qa-engineer-wave-2
   - engineering-code-reviewer
 completed-stages:
   consulting-intelligence-extractor:
@@ -44,6 +46,12 @@ completed-stages:
     performed: dispatched
     acting-agent: pmo-software-project-manager
     completed-at: 2026-11-30T05:41:07Z
+  engineering-backend-developer-wave-1:
+    verdict: Pass
+    artifact: docs/modules/M-002-core-storage/dev/05-dev-w1-core-storage.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-07T07:57:26Z
 kpi:
   tokens-total: 4299225
   cycle-time-start: 2026-11-30T03:08:43Z
@@ -83,7 +91,7 @@ children-close-policy: TERMINATE
 child-events: []
 partial-redo: []
 agent-flags: {}
-triage-id: ""
+triage-id: TRI-1796627481066-aa82
 feature-req: |
   file:docs/modules/M-002-core-storage/module-brief.md
   canonical-fallback:docs/intel/_snapshot.md
@@ -106,18 +114,19 @@ Lưu trữ SOP & trạng thái dự án trên SQLite WAL + FTS5 (9 bảng §4.1)
 - engineering-business-analyst: Pass (2026-11-30)
 - engineering-solution-designer: Pass (2026-11-30)
 - engineering-qa-engineer-wave-1: Pass (2026-11-30)
-- engineering-backend-developer-wave-1: running (started 2026-11-30 05:41Z)
-- engineering-code-reviewer: queued
+- engineering-backend-developer-wave-1: Pass (2026-12-07)
+- engineering-qa-engineer-wave-2: running (started 2026-12-07 07:57Z)
+- engineering-code-reviewer: running (started 2026-12-07 07:57Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-backend-developer-wave-1** — Ready to start. Input: `docs/modules/M-002-core-storage/module-brief.md`.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-002-core-storage/module-brief.md`.
 
 ## Next Action
 
-Next stage `engineering-backend-developer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
