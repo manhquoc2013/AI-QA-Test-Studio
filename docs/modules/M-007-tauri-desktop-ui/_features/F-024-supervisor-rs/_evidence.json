@@ -1,0 +1,46 @@
+{
+  "white_box": true,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "at": "2026-12-07T07:39:42.242Z",
+      "ran": true,
+      "pass": true,
+      "commands": 2,
+      "failed": [],
+      "summaries": [
+        {
+          "command": "cargo check --workspace --all-targets",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 201
+          }
+        },
+        {
+          "command": "cargo test -p qa-supervisor --test supervisor_lifecycle",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 5849
+          }
+        }
+      ],
+      "stale_expected_red": []
+    }
+  },
+  "at": "2026-12-07T07:39:42.418Z"
+}

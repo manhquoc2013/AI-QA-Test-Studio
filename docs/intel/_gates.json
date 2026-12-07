@@ -1,0 +1,12 @@
+{
+  "white_box": [
+    "cargo check --workspace --all-targets",
+    "cargo test -p qa-supervisor --test supervisor_lifecycle"
+  ],
+  "white_box_scopes": {
+    "M-007": [
+      "cargo check --workspace --all-targets",
+      "cargo test -p qa-supervisor --test supervisor_lifecycle"
+    ]
+  }
+}

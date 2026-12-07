@@ -1,0 +1,41 @@
+[
+  {
+    "ac_id": "AC-1",
+    "stage": "release",
+    "acting_agent": "engineering-qa-engineer",
+    "evidence": {
+      "claim": "Three-pane layout: exactly three columns (two aside + one main) in a container locked to 100vh (F-023, MASTER_SPECIFICATION \u00a78)",
+      "test_file": "apps/desktop-ui/tests/app_shell.test.ts",
+      "test_name": "three_columns_locked_to_100vh",
+      "test_run": "node --test tests/app_shell.test.ts tests/sop_types.test.ts tests/use_web_socket.test.ts tests/supervisor_suite_gate.test.ts (cwd apps/desktop-ui) \u2014 exit 0, 14 pass / 0 fail (G4; qa/07-qa-report-w2.md \u00a73, \u00a74)",
+      "typecheck_receipt": "node apps/desktop-ui/node_modules/typescript/bin/tsc --noEmit -p apps/desktop-ui \u2014 exit 0 (G1; re-stamped in qa/07-qa-report-w2.md \u00a75/\u00a76)",
+      "report_ref": "docs/modules/M-007-tauri-desktop-ui/qa/07-qa-report-w2.md \u00a73(G4), \u00a74, \u00a75, \u00a76"
+    }
+  },
+  {
+    "ac_id": "AC-6",
+    "stage": "release",
+    "acting_agent": "engineering-qa-engineer",
+    "evidence": {
+      "claim": "Each column scrolls independently; no nested mixed-scroll region (left aside + middle tabpanel overflowY auto; root and right column overflow hidden; agent stream scrolls on its own)",
+      "test_file": "apps/desktop-ui/tests/app_shell.test.ts",
+      "test_name": "columns_scroll_independently_no_nested_mixed_scroll",
+      "test_run": "node --test tests/app_shell.test.ts tests/sop_types.test.ts tests/use_web_socket.test.ts tests/supervisor_suite_gate.test.ts (cwd apps/desktop-ui) \u2014 exit 0, 14 pass / 0 fail (G4; qa/07-qa-report-w2.md \u00a73, \u00a74)",
+      "typecheck_receipt": "node apps/desktop-ui/node_modules/typescript/bin/tsc --noEmit -p apps/desktop-ui \u2014 exit 0 (G1; re-stamped in qa/07-qa-report-w2.md \u00a75/\u00a76)",
+      "report_ref": "docs/modules/M-007-tauri-desktop-ui/qa/07-qa-report-w2.md \u00a73(G4), \u00a74, \u00a75, \u00a76"
+    }
+  },
+  {
+    "ac_id": "AC-7",
+    "stage": "release",
+    "acting_agent": "engineering-qa-engineer",
+    "evidence": {
+      "claim": "Empty project state renders an empty state in TestTree without crashing (null artifact -> empty list; isEmpty branch wired; role=status announced to assistive tech)",
+      "test_file": "apps/desktop-ui/tests/app_shell.test.ts",
+      "test_name": "empty_project_state_renders_empty_state",
+      "test_run": "node --test tests/app_shell.test.ts tests/sop_types.test.ts tests/use_web_socket.test.ts tests/supervisor_suite_gate.test.ts (cwd apps/desktop-ui) \u2014 exit 0, 14 pass / 0 fail (G4; qa/07-qa-report-w2.md \u00a73, \u00a74)",
+      "typecheck_receipt": "node apps/desktop-ui/node_modules/typescript/bin/tsc --noEmit -p apps/desktop-ui \u2014 exit 0 (G1; re-stamped in qa/07-qa-report-w2.md \u00a75/\u00a76)",
+      "report_ref": "docs/modules/M-007-tauri-desktop-ui/qa/07-qa-report-w2.md \u00a73(G4), \u00a74, \u00a75, \u00a76"
+    }
+  }
+]

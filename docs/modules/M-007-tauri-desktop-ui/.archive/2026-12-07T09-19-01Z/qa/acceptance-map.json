@@ -1,0 +1,22 @@
+[
+  {"ac_id":"AC-1","file":"apps/desktop-ui/tests/app_shell.test.ts","test_name":"three_columns_locked_to_100vh","due_stage":"release"},
+  {"ac_id":"AC-2","file":"apps/desktop-ui/tests/app_shell.test.ts","test_name":"left_column_hosts_test_tree"},
+  {"ac_id":"AC-3","file":"apps/desktop-ui/tests/app_shell.test.ts","test_name":"middle_workspace_tabs_iso_case_script_diff_evidence"},
+  {"ac_id":"AC-4","file":"apps/desktop-ui/tests/app_shell.test.ts","test_name":"right_column_hosts_agent_stream_quick_chat"},
+  {"ac_id":"AC-5","file":"apps/desktop-ui/tests/app_shell.test.ts","test_name":"shell_files_exist_and_typecheck_script_is_tsc_no_emit"},
+  {"ac_id":"AC-6","file":"apps/desktop-ui/tests/app_shell.test.ts","test_name":"columns_scroll_independently_no_nested_mixed_scroll","due_stage":"release"},
+  {"ac_id":"AC-7","file":"apps/desktop-ui/tests/app_shell.test.ts","test_name":"empty_project_state_renders_empty_state","due_stage":"release"},
+  {"ac_id":"AC-8","file":"crates/qa-supervisor/tests/supervisor_lifecycle.rs","test_name":"supervisor_is_workspace_member_std_only_with_full_api"},
+  {"ac_id":"AC-9","file":"crates/qa-supervisor/tests/supervisor_lifecycle.rs","test_name":"spawn_then_stop_kills_and_untracks_child"},
+  {"ac_id":"AC-10","file":"crates/qa-supervisor/tests/supervisor_lifecycle.rs","test_name":"spawn_then_stop_kills_and_untracks_child"},
+  {"ac_id":"AC-11","file":"crates/qa-supervisor/tests/supervisor_lifecycle.rs","test_name":"timeout_kills_tree_including_grandchild"},
+  {"ac_id":"AC-12","file":"crates/qa-supervisor/tests/supervisor_lifecycle.rs","test_name":"stop_all_is_idempotent"},
+  {"ac_id":"AC-13","file":"crates/qa-supervisor/tests/supervisor_lifecycle.rs","test_name":"drop_leaves_no_orphan_process"},
+  {"ac_id":"AC-14","file":"crates/qa-supervisor/tests/supervisor_lifecycle.rs","test_name":"lifecycle_suite_covers_spawn_stop_timeout_stop_all_drop"},
+  {"ac_id":"AC-15","file":"apps/desktop-ui/tests/sop_types.test.ts","test_name":"sop_types_match_section_4_2_contract"},
+  {"ac_id":"AC-16","file":"apps/desktop-ui/tests/use_web_socket.test.ts","test_name":"parse_ws_event_recognizes_exactly_seven_events"},
+  {"ac_id":"AC-17","file":"apps/desktop-ui/tests/use_web_socket.test.ts","test_name":"reconnect_backoff_increases_per_attempt"},
+  {"ac_id":"AC-18","file":"apps/desktop-ui/tests/use_web_socket.test.ts","test_name":"send_on_closed_socket_never_throws"},
+  {"ac_id":"AC-19","file":"apps/desktop-ui/tests/app_shell.test.ts","test_name":"six_components_exist_and_typecheck_gate_covers_them"},
+  {"ac_id":"AC-20","file":"apps/desktop-ui/tests/use_web_socket.test.ts","test_name":"unknown_or_malformed_event_is_ignored"}
+]
