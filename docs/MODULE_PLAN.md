@@ -102,5 +102,5 @@ diễn, không tự đặt nội dung** — cần người quyết định bổ 
 | `docs/intel/_meta.json` + `inheritance-policy.json` | Thiếu — cần `ai-kit sdlc scaffold workspace` (chỉ có ở CLI/seat giữ tool scaffold) | `pmo-software-project-manager` / CLI `ai-kit` |
 | Projection drift (`docs/intel` so với `docs/modules`) | Cần rebuild projection sau khi scaffold | `ai-kit` (query/projection) |
 | `docs/SDLC_WORKSPACE.md` (AGENTS.md tham chiếu) | Chưa tạo | lane document/SDLC |
-| `docs/adr/ADR-007-no-autogen.md` (AGENTS.md tham chiếu) | Chưa tạo — thuộc M-001/F-002 | M-001 |
-| `scripts/check_layers.py` (AGENTS.md tham chiếu) | Chưa tạo — thuộc M-001/F-003 | M-001 |
+| `docs/adr/ADR-007-no-autogen.md` (AGENTS.md tham chiếu) | Đang được tạo trong M-001/F-002 (wave-1, WO-F002) — có mặt trên đĩa trước khi M-001 đóng stage | M-001 |
+| `scripts/check_layers.py` (AGENTS.md tham chiếu) | Đã có — `scripts/check_layers.py` (M-001/F-003; verify-only, chạy `python scripts/check_layers.py`) | M-001 |
