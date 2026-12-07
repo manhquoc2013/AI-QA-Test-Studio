@@ -6,7 +6,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-07T08:05:42Z
+last-updated: 2026-12-07T08:14:16Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
@@ -51,9 +51,9 @@ completed-stages:
     artifact: docs/modules/M-002-core-storage/dev/05-dev-w1-core-storage.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-07T08:05:38Z
+    completed-at: 2026-12-07T08:14:07Z
 kpi:
-  tokens-total: 5388877
+  tokens-total: 6478529
   cycle-time-start: 2026-11-30T03:08:43Z
   tokens-by-stage:
     engineering-business-analyst: 444554
@@ -70,7 +70,7 @@ kpi:
     engineering-solution-designer: 0.1037
     engineering-qa-engineer-wave-1: 0.0936
     engineering-backend-developer-wave-1: 0.0001
-  cost-usd: 0.5969
+  cost-usd: 0.597
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-v4-pro
     engineering-solution-designer: etc-ai/deepseek-v4-pro

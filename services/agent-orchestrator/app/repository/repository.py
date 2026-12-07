@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Mapping, Optional, Sequence
@@ -37,6 +38,51 @@ _CASE_KEYS: tuple[str, ...] = (
     "id", "scenario_id", "code", "title", "objective", "test_type", "priority",
     "binding_status", "review_flag", "payload_json", "script_path",
     "last_run_status", "heal_confidence", "updated_at")
+
+# M-006/F-021 closed sets. Both tables shipped with M-002 F-006 (storage/db.py):
+# every method added below is additive-only, 0 DDL (design D3, one-way door).
+HEALING_LOOP_TIERS: tuple[str, ...] = ("RUN_LOOP_065", "PERSIST_DIFF_085")
+HEALING_APPROVAL_STATUSES: tuple[str, ...] = ("PENDING_APPROVAL", "APPLIED", "REJECTED")
+PENDING_APPROVAL = "PENDING_APPROVAL"
+CASE_BINDING_STATUSES: tuple[str, ...] = ("UNBOUND", "BOUND")
+
+_HEALING_SELECT: str = (
+    "id, run_id, case_id, confidence, loop_tier, old_selector,"
+    " new_selector, unified_diff, approval_status, created_at"
+)
+_RUN_SELECT: str = (
+    "id, project_id, case_id, runner_type, status, exit_code,"
+    " duration_ms, summary_text, evidence_dir, created_at"
+)
+_HEALING_KEYS: tuple[str, ...] = (
+    "patch_id", "run_id", "case_id", "confidence", "loop_tier", "old_selector",
+    "new_selector", "unified_diff", "approval_status", "created_at")
+_RUN_KEYS: tuple[str, ...] = (
+    "run_id", "project_id", "case_id", "runner_type", "status", "exit_code",
+    "duration_ms", "summary_text", "evidence_dir", "created_at")
+_RUN_COLUMNS: dict[str, str] = {
+    "status": "status", "exit_code": "exit_code", "duration_ms": "duration_ms",
+    "summary_text": "summary_text", "evidence_dir": "evidence_dir",
+}
+
+
+def _new_id(prefix: str) -> str:
+    return f"{prefix}-{uuid.uuid4().hex}"
+
+
+def _row(keys: Sequence[str], row: Optional[sqlite3.Row]) -> dict[str, Any]:
+    if row is None:
+        return {}
+    return {key: row[index] for index, key in enumerate(keys)}
+
+
+def _score(value: Any, label: str = "confidence") -> float:
+    """Validate a [0, 1] score — the same bound ``self_healing.tier_for`` enforces."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{label} must be a number within [0, 1], got {value!r}")
+    if not 0.0 <= float(value) <= 1.0:
+        raise ValueError(f"{label} must be within [0, 1], got {value!r}")
+    return float(value)
 
 
 class Repository:
@@ -185,6 +231,311 @@ class Repository:
             {"chunk_id": r[0], "content": r[1], "section_path": r[2], "rank": r[3]}
             for r in rows
         ]
+
+    # -- M-006/F-021: healing patches, execution runs, case run state ---------
+    # Writes go through the single-writer queue (one transaction per call);
+    # reads stay on the caller's connection and are never queued (§13).
+
+    def insert_healing_patch(
+        self,
+        *,
+        run_id: str,
+        case_id: str,
+        confidence: float,
+        loop_tier: str,
+        old_selector: Optional[str],
+        new_selector: Optional[str],
+        unified_diff: str,
+        patch_id: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Persist one healing patch, ALWAYS as ``PENDING_APPROVAL`` (D4, AC-20).
+
+        No parameter can insert an approved patch: M-006 does not auto-apply, so
+        every patch reaches a human through ``set_healing_patch_status``.
+        ``ValueError`` on a confidence outside [0, 1], an empty diff or a tier
+        outside :data:`HEALING_LOOP_TIERS`; the ``execution_runs``/``test_cases``
+        foreign keys stay enforced by SQLite (``foreign_keys=ON``).
+        """
+        # ``self_healing.HealingTier`` is a str-Enum: unwrap it so both the enum
+        # and its plain string value are accepted at the seam.
+        tier = str(getattr(loop_tier, "value", loop_tier))
+        if tier not in HEALING_LOOP_TIERS:
+            raise ValueError(f"loop_tier must be one of {HEALING_LOOP_TIERS}, got {loop_tier!r}")
+        score = _score(confidence)
+        if not str(unified_diff or "").strip():
+            raise ValueError("unified_diff must not be empty")
+        target = patch_id or _new_id("HP")
+        return self._queue.submit(
+            self._insert_healing_patch_tx, target, run_id, case_id, score, tier,
+            old_selector, new_selector, unified_diff,
+        )
+
+    def _insert_healing_patch_tx(
+        self, patch_id: str, run_id: str, case_id: str, confidence: float, loop_tier: str,
+        old_selector: Optional[str], new_selector: Optional[str], unified_diff: str,
+    ) -> dict[str, Any]:
+        conn = self._conn
+        try:
+            conn.execute(
+                f"INSERT INTO healing_patches ({_HEALING_SELECT})"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (patch_id, run_id, case_id, confidence, loop_tier, old_selector,
+                 new_selector, unified_diff, PENDING_APPROVAL, _utcnow()),
+            )
+            row = conn.execute(
+                f"SELECT {_HEALING_SELECT} FROM healing_patches WHERE id = ?", (patch_id,)
+            ).fetchone()
+        except Exception:
+            conn.rollback()  # one transaction per patch: nothing partial is left
+            raise
+        conn.commit()
+        return _row(_HEALING_KEYS, row)
+
+    def list_healing_patches(
+        self,
+        *,
+        run_id: Optional[str] = None,
+        case_id: Optional[str] = None,
+        approval_status: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
+        """Read healing patches, filtered by any combination of the three keys."""
+        clauses: list[str] = []
+        params: list[Any] = []
+        if approval_status is not None:
+            status = str(approval_status)
+            if status not in HEALING_APPROVAL_STATUSES:
+                raise ValueError(
+                    f"approval_status must be one of {HEALING_APPROVAL_STATUSES},"
+                    f" got {approval_status!r}"
+                )
+            clauses.append("approval_status = ?")
+            params.append(status)
+        if run_id is not None:
+            clauses.append("run_id = ?")
+            params.append(str(run_id))
+        if case_id is not None:
+            clauses.append("case_id = ?")
+            params.append(str(case_id))
+        sql = f"SELECT {_HEALING_SELECT} FROM healing_patches"
+        if clauses:
+            sql += " WHERE " + " AND ".join(clauses)
+        sql += " ORDER BY created_at, id"
+        rows = self._conn.execute(sql, tuple(params)).fetchall()
+        return [_row(_HEALING_KEYS, row) for row in rows]
+
+    def set_healing_patch_status(self, patch_id: str, status: str) -> dict[str, Any]:
+        """Move one patch between approval states; nothing is applied implicitly.
+
+        ``KeyError`` on an unknown ``patch_id``: the transaction rolls back, so the
+        stored row keeps the status it already had.
+        """
+        target = str(getattr(status, "value", status))
+        if target not in HEALING_APPROVAL_STATUSES:
+            raise ValueError(
+                f"status must be one of {HEALING_APPROVAL_STATUSES}, got {status!r}"
+            )
+        return self._queue.submit(self._set_healing_patch_status_tx, patch_id, target)
+
+    def _set_healing_patch_status_tx(self, patch_id: str, status: str) -> dict[str, Any]:
+        conn = self._conn
+        try:
+            cursor = conn.execute(
+                "UPDATE healing_patches SET approval_status = ? WHERE id = ?",
+                (status, patch_id),
+            )
+            if cursor.rowcount == 0:
+                raise KeyError(f"unknown patch_id {patch_id!r}")
+            row = conn.execute(
+                f"SELECT {_HEALING_SELECT} FROM healing_patches WHERE id = ?", (patch_id,)
+            ).fetchone()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return _row(_HEALING_KEYS, row)
+
+    def record_execution_run(
+        self,
+        *,
+        run_id: str,
+        project_id: str,
+        case_id: Optional[str] = None,
+        runner_type: str,
+        status: str,
+        exit_code: Optional[int] = None,
+        duration_ms: Optional[int] = None,
+        summary_text: Optional[str] = None,
+        evidence_dir: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Insert one execution run — the parent row every healing patch points at."""
+        return self._queue.submit(
+            self._record_execution_run_tx, run_id, project_id, case_id, runner_type,
+            status, exit_code, duration_ms, summary_text, evidence_dir,
+        )
+
+    def _record_execution_run_tx(
+        self, run_id: str, project_id: str, case_id: Optional[str], runner_type: str,
+        status: str, exit_code: Optional[int], duration_ms: Optional[int],
+        summary_text: Optional[str], evidence_dir: Optional[str],
+    ) -> dict[str, Any]:
+        conn = self._conn
+        try:
+            conn.execute(
+                f"INSERT INTO execution_runs ({_RUN_SELECT})"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (run_id, project_id, case_id, runner_type, status, exit_code, duration_ms,
+                 summary_text, evidence_dir, _utcnow()),
+            )
+            row = conn.execute(
+                f"SELECT {_RUN_SELECT} FROM execution_runs WHERE id = ?", (run_id,)
+            ).fetchone()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return _row(_RUN_KEYS, row)
+
+    def update_execution_run(
+        self,
+        run_id: str,
+        *,
+        status: Optional[str] = None,
+        exit_code: Optional[int] = None,
+        duration_ms: Optional[int] = None,
+        summary_text: Optional[str] = None,
+        evidence_dir: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Patch the mutable fields of one run; ``ValueError`` when nothing is given."""
+        given = {
+            key: value
+            for key, value in (
+                ("status", status), ("exit_code", exit_code), ("duration_ms", duration_ms),
+                ("summary_text", summary_text), ("evidence_dir", evidence_dir),
+            )
+            if value is not None
+        }
+        if not given:
+            raise ValueError("update_execution_run needs at least one field to change")
+        return self._queue.submit(self._update_execution_run_tx, run_id, given)
+
+    def _update_execution_run_tx(self, run_id: str, given: dict[str, Any]) -> dict[str, Any]:
+        conn = self._conn
+        columns = [column for column in given if column in _RUN_COLUMNS]
+        if len(columns) != len(given):
+            raise ValueError("update_execution_run got an unknown field")
+        params: list[Any] = [given[column] for column in columns]
+        params.append(run_id)
+        try:
+            cursor = conn.execute(
+                "UPDATE execution_runs SET "
+                + ", ".join(f"{_RUN_COLUMNS[column]} = ?" for column in columns)
+                + " WHERE id = ?",
+                tuple(params),
+            )
+            if cursor.rowcount == 0:
+                raise KeyError(f"unknown run_id {run_id!r}")
+            row = conn.execute(
+                f"SELECT {_RUN_SELECT} FROM execution_runs WHERE id = ?", (run_id,)
+            ).fetchone()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return _row(_RUN_KEYS, row)
+
+    def update_case_binding(
+        self,
+        case_id: str,
+        *,
+        payload: Mapping[str, Any],
+        binding_status: str = "BOUND",
+        script_path: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """The BOUND path: ``save_artifact`` forces UNBOUND (§11 GĐ1, repository.py:83).
+
+        Merges ``payload`` into the stored ``payload_json`` so ``binding_notes`` and
+        ``automation_ref`` survive a later re-save, and moves ``binding_status`` /
+        ``script_path`` in the same transaction. ``KeyError`` on an unknown case.
+        """
+        binding = str(getattr(binding_status, "value", binding_status))
+        if binding not in CASE_BINDING_STATUSES:
+            raise ValueError(
+                f"binding_status must be one of {CASE_BINDING_STATUSES},"
+                f" got {binding_status!r}"
+            )
+        if not isinstance(payload, Mapping):
+            raise ValueError(f"payload must be a mapping, got {type(payload).__name__}")
+        return self._queue.submit(
+            self._update_case_binding_tx, case_id, dict(payload), binding, script_path
+        )
+
+    def _update_case_binding_tx(
+        self,
+        case_id: str,
+        payload: dict[str, Any],
+        binding_status: str,
+        script_path: Optional[str],
+    ) -> dict[str, Any]:
+        conn = self._conn
+        try:
+            stored_row = conn.execute(
+                "SELECT payload_json FROM test_cases WHERE id = ?", (case_id,)
+            ).fetchone()
+            if stored_row is None:
+                raise KeyError(f"unknown case_id {case_id!r}")
+            stored = json.loads(stored_row[0]) if stored_row[0] else {}
+            if not isinstance(stored, dict):
+                stored = {}
+            stored.update(payload)
+            conn.execute(
+                "UPDATE test_cases SET binding_status = ?, script_path = ?,"
+                " payload_json = ?, updated_at = ? WHERE id = ?",
+                (binding_status, script_path, json.dumps(stored, ensure_ascii=False),
+                 _utcnow(), case_id),
+            )
+            updated = conn.execute(
+                f"SELECT {', '.join(_CASE_KEYS)} FROM test_cases WHERE id = ?", (case_id,)
+            ).fetchone()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return _row(_CASE_KEYS, updated)
+
+    def update_case_run_state(
+        self,
+        case_id: str,
+        *,
+        last_run_status: str,
+        heal_confidence: Optional[float] = None,
+    ) -> dict[str, Any]:
+        """Record how the case last ran and the confidence of its last heal (AC-21)."""
+        status = str(last_run_status)
+        if not status.strip():
+            raise ValueError("last_run_status must not be empty")
+        score = None if heal_confidence is None else _score(heal_confidence, "heal_confidence")
+        return self._queue.submit(self._update_case_run_state_tx, case_id, status, score)
+
+    def _update_case_run_state_tx(
+        self, case_id: str, last_run_status: str, heal_confidence: Optional[float]
+    ) -> dict[str, Any]:
+        conn = self._conn
+        try:
+            cursor = conn.execute(
+                "UPDATE test_cases SET last_run_status = ?, heal_confidence = ?,"
+                " updated_at = ? WHERE id = ?",
+                (last_run_status, heal_confidence, _utcnow(), case_id),
+            )
+            if cursor.rowcount == 0:
+                raise KeyError(f"unknown case_id {case_id!r}")
+            row = conn.execute(
+                f"SELECT {', '.join(_CASE_KEYS)} FROM test_cases WHERE id = ?", (case_id,)
+            ).fetchone()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return _row(_CASE_KEYS, row)
 
     def close(self) -> None:
         self._queue.close()
