@@ -176,7 +176,7 @@ Tài liệu v1.0 (`docs/…Tài Liệu Thiết Kế & Triển Khai Chi Tiết…
 - **Mục đích cốt lõi:** Che bí mật trước mọi lời gọi LLM (chat, chunk, a11y tree, log).
 - **Thành phần kỹ thuật chính:**
   - *Inputs / Triggers:* mọi chuỗi gửi tới LLM provider.
-  - *Core Logic / Rules:* token thay thế có định danh: `[REDACTED_API_KEY]`, `[REDACTED_JWT]`, `[REDACTED_PASSWORD]`, `[REDACTED_CONN_STR]`, `[REDACTED_PRIVATE_KEY]`. Mẫu nhận diện: khóa `sk-...`/`ghp_...`/`AIza...`/`Bearer <token>`/JWT `eyJ...`; cặp `password=`/`pwd=`/`secret=`/`token=`/`api_key=`; connection string (`Server=...;Password=...;`, `postgres://user:pass@`, `mongodb+srv://`); khối `-----BEGIN ... PRIVATE KEY-----`.
+  - *Core Logic / Rules:* token thay thế có định danh: `[REDACTED_API_KEY]`, `[REDACTED_JWT]`, `[REDACTED_PASSWORD]`, `[REDACTED_CONN_STR]`, `[REDACTED_PRIVATE_KEY]`. Mẫu nhận diện: khóa `sk-...`/`ghp_...`/`AIza...`/`Bearer <token>`/JWT `eyJ...`; cặp `password=`/`pwd=`/`secret=`/`token=`/`api_key=`; connection string (`Server=...;Password=...;`, `postgres://`, `mongodb+srv://`); khối `-----BEGIN ... PRIVATE KEY-----`.
   - *Outputs / Side-effects:* chuỗi đã che.
 - **Điểm lưu ý & Rủi ro:** Tên placeholder là `[REDACTED_*]` (không phải `[MASKED_*]` của v1.0) — dùng đúng để khớp kiểm thử checklist.
 

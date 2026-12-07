@@ -13,6 +13,7 @@ apps/desktop-ui/            Tauri v2 (Rust) + React + TypeScript — shell 3 c�
 crates/qa-runner-mcp/       Rust MCP server: thực thi test, evidence
 crates/qa-workspace-mcp/    Rust MCP server: filesystem workspace, diff
 crates/qa-core-py/          Rust lib dùng chung cho hai MCP server trên
+crates/qa-supervisor/       Rust crate std-only (zero deps): supervisor vòng đời tiến trình con
 services/agent-orchestrator/ Python: FastAPI + SQLite(WAL/FTS5) + multi-agent runtime
 docs/                       đặc tả, kế hoạch, ADR, SDLC state
 knowledges/                 thư viện tham khảo (KHÔNG import, KHÔNG copy — D-10)
@@ -33,8 +34,8 @@ knowledges/                 thư viện tham khảo (KHÔNG import, KHÔNG copy 
 - **Không copy mã từ `knowledges/`** vào sản phẩm (D-10) — chỉ đọc để tham khảo.
 - **Không có AutoGen** (D-02): agent runtime là nội bộ (`AgentRuntime`), gọi model qua
   adapter OpenAI-compatible. Nguồn quyết định: **Q-02** trong `docs/MASTER_SPECIFICATION.md`.
-  (`docs/adr/ADR-007-no-autogen.md` **chưa tồn tại** — thư mục `docs/adr/` chưa từng có trong git;
-  việc viết ADR thuộc M-001/F-002, trạng thái `planned`.)
+  (`docs/adr/ADR-007-no-autogen.md` tồn tại, **Status: Accepted** — quyết định được ghi lại ở đó;
+  nguồn quyết định gốc vẫn là Q-02.)
 - **`SecretMasker` chạy trước mọi lời gọi LLM** (KB-006 / ADR-006 — zero-leak outbound).
   Placeholder chuẩn: `[REDACTED_API_KEY]`, `[REDACTED_JWT]`, `[REDACTED_PASSWORD]`,
   `[REDACTED_CONN_STR]`, `[REDACTED_PRIVATE_KEY]`.
