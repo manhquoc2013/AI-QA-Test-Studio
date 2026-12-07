@@ -1,30 +1,30 @@
 ---
 feature-id: M-002
 stage: engineering-code-reviewer
-agent: engineering-code-reviewer
+agent: code-reviewer
 verdict: Pass
+binding-revision: 792000832
 last-updated: 2026-12-07
 ---
-# Review Report — M-002 Core Storage, wave 1 (binding revision a4380e916, final re-verification)
+
 ## Gates cited
-- Test seat QA w2, executed receipts at the final paths: report-bound run_call_00_5LsEHmSk0CVwaz0HdX1i7359 = **13 passed** exit 0 + run_call_01_Fu7LO91pFZlvPLolGr1e3806 = **19 passed** exit 0 (19/19 ACs), with freshest live corroboration from the QA stage result — unit run_call_00_7Hxo8QBth1chEGBdwAgo0129 = 13 passed exit 0; acceptance run_call_01_WKC5fHUpKlJYUCn0rdWP6652 = 19 passed exit 0.
-- Verification I executed this session at a4380e916: `python scripts/check_layers.py` → exit 0, "32 file(s) scanned, imports clean".
-- pytest is not executable by this seat (test_runner not granted; bash pytest policy-blocked) → suite receipts cited from the test seat's executed run_calls. AC-12 verified by direct schema-code read.
-## Code state at a4380e916
-git name-status f72e5835f..a4380e916: M-002's own files (app/storage/db.py, app/repository/{queue,fts,repo}.py, app/schemas/sop_models.py, app/models/sop.py, app/__init__.py) are UNCHANGED since the first reviewed revision; app/repository/repository.py carries only the M-006 rework (864cc5432); acceptance files are R100 byte-identical moves; worktree clean.
-## AC-12 due_stage = engineering-code-reviewer — VERIFIED at a4380e916
-db.py:22 `target_framework TEXT DEFAULT 'playwright-python'`; db.py:32 `token_estimate INTEGER DEFAULT 0`; db.py:48 `binding_status TEXT NOT NULL DEFAULT 'UNBOUND'`; db.py:49 `review_flag TEXT NOT NULL DEFAULT 'VERIFIED'`; db.py:51 `last_run_status TEXT DEFAULT 'PENDING'`. All five match design-plan:33 and the AC-12 oracle (green in the w2 battery).
-## Findings re-assessed against HEAD
-| Label | Impact × Likelihood | Path:line | Status | Required correction | Owner |
-|---|---|---|---|---|---|
-| submit/close sentinel race | medium × rare | queue.py:40-44,46-52 | **Open** — queue.py unchanged; a submit passing the `_closed` check can enqueue after the stop sentinel → caller blocks forever on `future.result()`; no AC exercises close-during-submit | Guard check+put under one lock, or drain after sentinel in close() | engineering-backend-developer |
-| Dead guard (AP-CODE-DEFENSIVE) | low × certain | repository.py | **Resolved** by 864cc5432 — `_RUN_COLUMNS` + unreachable raise removed; keys provably closed (repository.py:405-412) | none | — |
-| Seam deviation record + stale Seams § text (submit→result, `save_artifact`, dict `load_tree` vs design-plan:23-25) | medium × certain (contract text) | design-plan:23-25 vs queue.py:30-44, repository.py:99,189 | **Open** — design plan rewritten 2026-12-07 reconciles only the Files cells (line 43); Seams § lines 23-25 still state Future/`save_sop_artifact`/`SopArtifact`. Frozen QA-w1 oracles pin the delivered shapes and are green; semantics preserved | Update design-plan:23-25 to the delivered API shapes | engineering-solution-designer |
-## Security duty (no separate security stage)
-All caller values bound as parameters; interpolations are fixed vocabularies (db.py:11-16 PRAGMA tuples, fts.py:11-19 whitelist, repository column tuples; post-rework `_update_execution_run_tx` interpolates only keys closed at repository.py:405-412). Single local user, no auth surface. Clean.
-## Production reach
-Unit + acceptance files import production modules and exercise real SQLite/FTS5/threads; no mock theater; re-export seams reachable from pinned QA imports.
-## Verdict — Pass
-No blocking findings. QA receipts green at the final layout with fresh corroboration; check_layers exit 0 executed by this seat at a4380e916; AC-12 verified in current schema code; F3 closed, F2 and F1 non-blocking and routed.
+- `build` python scripts/check_layers.py (cwd repo root) → exit 0 "OK ✔ 32 file(s) scanned, imports clean" (267 ms) — run THIS attempt at 792000832.
+- AC-12 verified line-exact at HEAD: db.py:22 target_framework DEFAULT 'playwright-python'; :32 token_estimate DEFAULT 0; :48 binding_status NOT NULL DEFAULT 'UNBOUND'; :49 review_flag NOT NULL DEFAULT 'VERIFIED'; :51 last_run_status DEFAULT 'PENDING' — matches oracle test_ac12_column_defaults_unbound_verified_pending_playwright_and_zero (test_f006_sqlite_schema.py:158-179, real production asserts).
+- QA acceptance battery (test_f005+test_f006+test_f007) exit 0, 19/19 at 2026-12-07T11:20:08Z (_evidence.json; archived qa/07-qa-report-w2.md §18-23 run_call_01_orEKCuPuG9X7TPKuM6K43759); valid at HEAD via code parity — git diff --name-only b9ba79e15 HEAD -- services/agent-orchestrator = ∅. Exact-file rerun returned to qa-engineer: this seat holds no test route (execution-time refusal).
+
+## Scope inspected
+services/agent-orchestrator/app/storage/db.py; app/repository/queue.py; app/repository/repository.py:88-109,180-197,395-434; design/00-design-plan.md:1-40; tests/test/acceptance/test_f006_sqlite_schema.py; git: 792000832, 864cc5432, 9fc9203d0. Targeted re-verification of the prior Pass; code unchanged since b9ba79e15.
+
+## Findings
+| Label | Impact × Likelihood | Path:line | Failure scenario | Evidence | Required correction | Owner |
+|---|---|---|---|---|---|---|
+| QUEUE-CLOSE-RACE | medium × rare | app/repository/queue.py:40-44,46-52 | close()'s stop sentinel lands between submit()'s _closed check and its put → op never runs, future.result() blocks forever | check-then-enqueue not atomic with close(); unchanged at HEAD | serialize close() and submit() under one mutex (atomic check+put) or make the worker drain ops enqueued before the sentinel | engineering-backend-developer |
+| AP-CODE-DEFENSIVE (dead guard) | resolved | app/repository/repository.py:417-421 | unreachable whitelist re-check could never fire; keys provably closed | 864cc5432 removes _RUN_COLUMNS + len() re-check (ancestor of HEAD); HEAD code confirmed | — | — |
+| design seams | resolved | docs/modules/M-002-core-storage/design/00-design-plan.md:23-25 | seams now match delivered code | 9fc9203d0 (last commit touching the design plan, ancestor of HEAD); submit→result queue.py:30,44; save_artifact repository.py:95; load_tree→dict[str,Any] repository.py:185 | — | — |
+
+## Verdict
+Pass. AC-12 defaults verified at HEAD 792000832; check_layers exit 0; both rework findings resolved; sentinel race carried non-blocking (medium × rare, shutdown-only window; submit-after-close still raises QueueClosed when close wins).
+
 ## Untested edges
-Queue close-during-submit race (F2) uncovered by tests; M-006 additive repository methods reviewed for SQL safety/tx discipline only (M-006 lane owns their ACs).
+- Exact-file AC-12 rerun: no test route on this seat — returned to qa-engineer per firewall; QA battery receipt cited (code parity proven).
+- No regression test for close/submit interleaving; race only manifest at shutdown ordering.
