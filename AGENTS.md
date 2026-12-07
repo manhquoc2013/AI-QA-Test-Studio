@@ -22,17 +22,19 @@ knowledges/                 thư viện tham khảo (KHÔNG import, KHÔNG copy 
 
 | Tầng | Lệnh | Trạng thái trong sandbox này |
 |---|---|---|
-| Python service | `python3 -m pytest services/agent-orchestrator/tests/test_skeleton.py -q` | chạy được (Python 3.15.2) |
+| Python service | `python -m pytest services/agent-orchestrator/tests/test_storage.py -q` | chạy được (Python 3.12.3; sandbox win32 này không có `python3` — gọi thẳng `python`). Test thật nằm ở `services/agent-orchestrator/tests/` và `tests/acceptance/`; `test_skeleton.py` chưa từng có trong git |
 | Python lint | `python3 -m ruff check services/agent-orchestrator/app services/agent-orchestrator/tests` | cần `pip install -e "services/agent-orchestrator[dev]"` |
 | Invariant check | `python3 scripts/check_layers.py` | chạy được (exit 0 = sạch, exit 1 = vi phạm) |
 | Desktop UI | `npm ci --prefix apps/desktop-ui` → `npm run typecheck --prefix apps/desktop-ui` → `npm run build --prefix apps/desktop-ui` | Node 26.13 / npm 11.20 chạy được; cần mạng cho `npm ci` |
-| Rust workspace | `cargo fmt --all -- --check` → `cargo clippy --workspace --all-targets -- -D warnings` → `cargo check --workspace --all-targets` → `cargo test --workspace` | **TREO trong sandbox này** — `cargo`/`rustc` không trả về (rustup cố tải toolchain khi mạng bị chặn). Không được coi là "đã pass" |
+| Rust workspace | `cargo fmt --all -- --check` → `cargo clippy --workspace --all-targets -- -D warnings` → `cargo check --workspace --all-targets` → `cargo test --workspace` | chạy được — toolchain đã cài (cargo/rustc 1.96.0), `cargo`/`rustc` trả về bình thường. Đo 2026-12-07: `cargo check` ~9.5s, `cargo test --test <target>` 0.3–1.2s, exit 0. Lưu ý: `--workspace` chỉ chạy được khi `crates/qa-runner-mcp` và `crates/qa-workspace-mcp` đã có trên đĩa (hai crate này M-005 đang tạo, chưa commit) |
 
 ## Quy ước bắt buộc
 
 - **Không copy mã từ `knowledges/`** vào sản phẩm (D-10) — chỉ đọc để tham khảo.
 - **Không có AutoGen** (D-02): agent runtime là nội bộ (`AgentRuntime`), gọi model qua
-  adapter OpenAI-compatible. Xem `docs/adr/ADR-007-no-autogen.md`.
+  adapter OpenAI-compatible. Nguồn quyết định: **Q-02** trong `docs/MASTER_SPECIFICATION.md`.
+  (`docs/adr/ADR-007-no-autogen.md` **chưa tồn tại** — thư mục `docs/adr/` chưa từng có trong git;
+  việc viết ADR thuộc M-001/F-002, trạng thái `planned`.)
 - **`SecretMasker` chạy trước mọi lời gọi LLM** (KB-006 / ADR-006 — zero-leak outbound).
   Placeholder chuẩn: `[REDACTED_API_KEY]`, `[REDACTED_JWT]`, `[REDACTED_PASSWORD]`,
   `[REDACTED_CONN_STR]`, `[REDACTED_PRIVATE_KEY]`.
@@ -45,7 +47,9 @@ knowledges/                 thư viện tham khảo (KHÔNG import, KHÔNG copy 
 ## SDLC
 
 Trạng thái module/feature nằm trong `docs/modules/M-NNN-*/` (`_state.md`, `_features/*/feature-brief.md`).
-Thứ tự stage và hợp đồng `_state.md`: `docs/SDLC_WORKSPACE.md`.
+Thứ tự stage và hợp đồng `_state.md`: đọc trực tiếp trong `docs/modules/M-NNN-*/_state.md`
+(`current-stage`, `stages-queue`, `completed-stages`). `docs/SDLC_WORKSPACE.md` đã bị xoá ở commit
+`2178456de` (2026-11-30) và **không có tệp thay thế**.
 Kế hoạch triển khai và tiêu chí nghiệm thu từng feature: `docs/MODULE_PLAN.md`.
 
 ## Biết trước những cái bẫy này
