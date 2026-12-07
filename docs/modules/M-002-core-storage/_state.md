@@ -6,21 +6,23 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-07T10:24:57Z
-current-stage: closed
+last-updated: 2026-12-07T12:10:49Z
+current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
   engineering-solution-designer: 2026-11-30T04:44:03Z
   engineering-qa-engineer-wave-1: 2026-11-30T05:34:29Z
   engineering-backend-developer-wave-1: 2026-11-30T05:41:10Z
-  engineering-qa-engineer-wave-2: 2026-12-07T10:16:50Z
+  engineering-code-reviewer: 2026-12-07T12:10:49Z
 output-mode: lean
 repo-type: mini
 repo-path: .
 project: ""
 docs-path: docs/modules/M-002-core-storage
 intel-path: docs/intel
-stages-queue: []
+stages-queue:
+  - engineering-code-reviewer
+  - engineering-qa-engineer-wave-2
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -49,42 +51,6 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-07T08:14:07Z
-  engineering-code-reviewer:
-    verdict: Pass
-    artifact: docs/modules/M-002-core-storage/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-07T10:23:29Z
-    validation-receipt:
-      candidate:
-        revision: a4380e916fedcb8d391155515fbc809fa7777996
-        tree: 4216f56042fed3541a87eac8bb5bae7223cb551f42c9289fe8eb809d77fec42e
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: fc5be6b700a9ee77aeb03f75f8d4545f9f8b2f936726419326562b64975da809
-        inputs: 1f13efb0c26382e0f36dfdf270c9dc99da5beb945f92d316228ef791392de257
-        lane: M-002
-      stage: engineering-code-reviewer
-      session: ses_6bdf3d8c96390f6921ad6b375065421bddc88a7ac9c39ac1c4d56d8a43c7b392
-      seat: code-reviewer
-      artifact: docs/modules/M-002-core-storage/reviewer/08-review-report.md
-  engineering-qa-engineer-wave-2:
-    verdict: Pass
-    artifact: docs/modules/M-002-core-storage/qa/07-qa-report-w2.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-07T10:24:50Z
-    validation-receipt:
-      candidate:
-        revision: a4380e916fedcb8d391155515fbc809fa7777996
-        tree: 4216f56042fed3541a87eac8bb5bae7223cb551f42c9289fe8eb809d77fec42e
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: fc5be6b700a9ee77aeb03f75f8d4545f9f8b2f936726419326562b64975da809
-        inputs: 1f13efb0c26382e0f36dfdf270c9dc99da5beb945f92d316228ef791392de257
-        lane: M-002
-      stage: engineering-qa-engineer-wave-2
-      session: ses_f58be2af5237aad19ec5e3f955dc6db5a42ad2c2ea6ab47f1b1174b934d3e9d4
-      seat: qa-engineer
-      artifact: docs/modules/M-002-core-storage/qa/07-qa-report-w2.md
 kpi:
   tokens-total: 17138339
   cycle-time-start: 2026-11-30T03:08:43Z
@@ -130,7 +96,7 @@ new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
   engineering-qa-engineer-wave-2: 3
-  engineering-code-reviewer: 1
+  engineering-code-reviewer: 2
 locked-fields: []
 version: 1
 finalizers: []
@@ -148,16 +114,10 @@ feature-req: |
 clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-11-30T05:34:29.016Z
-  engineering-qa-engineer-wave-2: 2026-12-07T10:16:50.423Z
-  engineering-code-reviewer: 2026-12-07T10:16:50.423Z
-reopened-at: 2026-12-07T10:16:50Z
+  engineering-qa-engineer-wave-2: 2026-12-07T12:10:49.502Z
+  engineering-code-reviewer: 2026-12-07T12:10:49.502Z
+reopened-at: 2026-12-07T12:10:49Z
 reopened-reason: stage_rollback via update_state
-reopen-resolution:
-  reopened-at: 2026-12-07T10:16:50Z
-  closed-at: 2026-12-07T10:24:50Z
-  re-recorded:
-    - "engineering-code-reviewer: Pass (dispatched)"
-    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
 ---
 # Pipeline State: Core Storage (SQLite WAL + FTS5)
 
@@ -172,18 +132,18 @@ Lưu trữ SOP & trạng thái dự án trên SQLite WAL + FTS5 (9 bảng §4.1)
 - engineering-solution-designer: Pass (2026-11-30)
 - engineering-qa-engineer-wave-1: Pass (2026-11-30)
 - engineering-backend-developer-wave-1: Pass (2026-12-07)
-- engineering-code-reviewer: Pass (2026-12-07)
-- engineering-qa-engineer-wave-2: Pass (2026-12-07)
+- engineering-code-reviewer: running (started 2026-12-07 12:10Z)
+- engineering-qa-engineer-wave-2: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**closed** — Pipeline complete.
+**engineering-code-reviewer** — Ready to start. Input: `docs/modules/M-002-core-storage/module-brief.md`.
 
 ## Next Action
 
-Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=M-002`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
+Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
