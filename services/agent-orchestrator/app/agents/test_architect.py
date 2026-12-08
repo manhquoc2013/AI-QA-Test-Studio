@@ -15,7 +15,7 @@ UNBOUND (§11 GĐ1).
 from __future__ import annotations
 
 import hashlib
-from typing import Iterable
+from typing import Callable, Iterable
 
 from app.agents.runtime import AgentRuntime
 from app.repository.repo import Repository
@@ -90,13 +90,26 @@ class TestArchitect:
         return artifact
 
     def generate_from_document(
-        self, project_id: str, title: str, text: str
+        self,
+        project_id: str,
+        title: str,
+        text: str,
+        *,
+        max_batches: int | None = None,
+        on_progress: Callable[[dict], None] | None = None,
     ) -> list[SopArtifact]:
-        """DOC_INGEST_AND_GENERATE: Auto-Continuation batch loop, persisted per batch."""
+        """DOC_INGEST_AND_GENERATE: Auto-Continuation batch loop, persisted per batch.
+
+        `max_batches` overrides the MAX_BATCHES ceiling for this call (AC-19); when
+        the loop is driven by a caller it stops at the cap it asked for.
+        `on_progress` receives one `{"batch_index", "cases"}` event per persisted
+        batch — counts only, never document text, prompts or secrets (AC-19).
+        """
+        cap = MAX_BATCHES if max_batches is None else max_batches
         generated: set[str] = set()
         batches: list[SopArtifact] = []
         batch_key = f"doc:{project_id}:{_hash(title, text)}"
-        for index in range(MAX_BATCHES):
+        for index in range(cap):
             user = self._document_prompt(
                 project_id, title, text, index, sorted(generated)
             )
@@ -112,6 +125,8 @@ class TestArchitect:
                 break  # the model repeated everything: nothing new remains (D-04)
             self._repository.save_artifact(artifact)
             batches.append(artifact)
+            if on_progress is not None:
+                on_progress({"batch_index": index, "cases": kept})
             if kept < self._batch_target:
                 break  # partial final batch: the model signalled completion
         return batches

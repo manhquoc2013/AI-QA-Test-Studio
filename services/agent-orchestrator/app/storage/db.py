@@ -24,7 +24,9 @@ _DDL_STATEMENTS: tuple[str, ...] = (
     " evidence_root_dir TEXT)",
     "CREATE TABLE IF NOT EXISTS source_documents (id TEXT PRIMARY KEY,"
     " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
-    " title TEXT NOT NULL, source_type TEXT NOT NULL, file_path TEXT,"
+    " title TEXT NOT NULL, source_type TEXT NOT NULL CHECK (source_type IN"
+    " ('chat','markdown','docx','pdf','xlsx','openapi','code','image')),"
+    " file_path TEXT,"
     " checksum_sha256 TEXT, created_at TEXT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS document_chunks (id TEXT PRIMARY KEY,"
     " doc_id TEXT NOT NULL REFERENCES source_documents(id) ON DELETE CASCADE,"
