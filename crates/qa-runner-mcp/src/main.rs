@@ -409,9 +409,27 @@ fn snapshot_backend() -> Result<Box<dyn BrowserBackend>, String> {
             if path.is_empty() {
                 return Err("QA_SNAPSHOT_FIXTURE is empty".to_owned());
             }
-            Ok(Box::new(FixtureBackend {
-                path: PathBuf::from(path),
-            }))
+            // The fixture is a file the operator points at, so confine it to a
+            // declared root: canonicalize both sides (symlinks resolved) and
+            // prefix-check, the same containment the evidence helpers use.
+            let root = std::env::var("QA_SNAPSHOT_ROOT").map_err(|_| {
+                "QA_SNAPSHOT_BACKEND=fixture requires QA_SNAPSHOT_ROOT (the fixture must \
+                 live inside that directory)"
+                    .to_owned()
+            })?;
+            let canonical_root = fs::canonicalize(&root)
+                .map_err(|e| format!("QA_SNAPSHOT_ROOT does not exist: {e}"))?;
+            let canonical = fs::canonicalize(&path)
+                .map_err(|e| format!("QA_SNAPSHOT_FIXTURE does not exist: {e}"))?;
+            if !path_is_within(&canonical, &canonical_root) {
+                return Err(
+                    "QA_SNAPSHOT_FIXTURE resolves outside QA_SNAPSHOT_ROOT".to_owned()
+                );
+            }
+            if !canonical.is_file() {
+                return Err("QA_SNAPSHOT_FIXTURE is not a regular file".to_owned());
+            }
+            Ok(Box::new(FixtureBackend { path: canonical }))
         }
         Some(other) => Err(format!("unknown QA_SNAPSHOT_BACKEND {other:?}")),
         None => Err(

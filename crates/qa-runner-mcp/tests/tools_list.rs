@@ -331,6 +331,7 @@ fn snapshot_fixture_backend_returns_a_capped_content_dict() {
         root.path(),
         &[
             ("QA_SNAPSHOT_BACKEND", Path::new("fixture")),
+            ("QA_SNAPSHOT_ROOT", root.path()),
             ("QA_SNAPSHOT_FIXTURE", fixture.as_path()),
         ],
     );
@@ -375,5 +376,43 @@ fn snapshot_fixture_backend_returns_a_capped_content_dict() {
         .and_then(JsonValue::as_array)
         .expect("second content.nodes");
     assert_eq!(first_nodes, second_nodes);
+    server.shutdown();
+}
+
+#[test]
+fn snapshot_fixture_outside_its_root_is_refused() {
+    let root = TempRoot::new("fixture_escape");
+    let outside = TempRoot::new("fixture_outside");
+    let fixture = outside.path().join("a11y.json");
+    std::fs::write(&fixture, "{\"nodes\":[],\"meta\":{}}").unwrap();
+
+    let mut server = Server::start(
+        root.path(),
+        &[
+            ("QA_SNAPSHOT_BACKEND", Path::new("fixture")),
+            ("QA_SNAPSHOT_ROOT", root.path()),
+            ("QA_SNAPSHOT_FIXTURE", fixture.as_path()),
+        ],
+    );
+    initialize(&mut server);
+
+    let response = server.request(&rpc(
+        "tools/call",
+        2,
+        Some(call_params(
+            "snapshot",
+            vec![("url", JsonValue::String("https://example.test".to_owned()))],
+        )),
+    ));
+    let result = get(&response, "result");
+    assert!(
+        as_bool(get(result, "is_error")),
+        "a fixture outside QA_SNAPSHOT_ROOT must be a typed tool error"
+    );
+    assert!(as_str(get(get(result, "content"), "error")).contains("outside"));
+
+    // The refusal is not fatal: the server still answers.
+    let health = server.request(&rpc("initialize", 3, None));
+    assert!(get(&health, "result").get("serverInfo").is_some());
     server.shutdown();
 }
