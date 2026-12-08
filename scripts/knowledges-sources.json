@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "description": "Upstream GitHub sources for the vendored reference library under knowledges/. The library is not tracked by git (D-10); scripts/fetch-knowledges.ps1 restores or updates it from these repositories.",
+  "repositories": [
+    {
+      "name": "agency-agents",
+      "path": "agent/agency-agents-main",
+      "repo": "https://github.com/msitarzewski/agency-agents"
+    },
+    {
+      "name": "hermes-agent",
+      "path": "agent/hermes-agent-main",
+      "repo": "https://github.com/NousResearch/Hermes-Agent"
+    },
+    {
+      "name": "autogen",
+      "path": "AutoGen",
+      "repo": "https://github.com/microsoft/autogen"
+    },
+    {
+      "name": "markitdown",
+      "path": "markitdown",
+      "repo": "https://github.com/microsoft/markitdown"
+    },
+    {
+      "name": "metagpt",
+      "path": "Meta GPT",
+      "repo": "https://github.com/geekan/MetaGPT"
+    },
+    {
+      "name": "skyvern",
+      "path": "skyvern",
+      "repo": "https://github.com/Skyvern-AI/skyvern"
+    },
+    {
+      "name": "testsigma",
+      "path": "testsigma-dev",
+      "repo": "https://github.com/testsigmahq/testsigma"
+    },
+    {
+      "name": "vibe-kanban",
+      "path": "vibe Kanban",
+      "repo": "https://github.com/BloopAI/vibe-kanban"
+    },
+    {
+      "name": "ai-memory",
+      "path": "skills/ai-memory",
+      "repo": "https://github.com/akitaonrails/ai-memory"
+    },
+    {
+      "name": "automa",
+      "path": "skills/automa",
+      "repo": "https://github.com/AutomaApp/automa"
+    },
+    {
+      "name": "dify",
+      "path": "skills/dify",
+      "repo": "https://github.com/langgenius/dify"
+    },
+    {
+      "name": "ecc",
+      "path": "skills/ECC",
+      "repo": "https://github.com/affaan-m/ECC"
+    },
+    {
+      "name": "fabric",
+      "path": "skills/Fabric",
+      "repo": "https://github.com/danielmiessler/fabric"
+    },
+    {
+      "name": "headroom",
+      "path": "skills/headroom",
+      "repo": "https://github.com/headroomlabs-ai/headroom"
+    },
+    {
+      "name": "langgraph",
+      "path": "skills/langgraph",
+      "repo": "https://github.com/langchain-ai/langgraph"
+    },
+    {
+      "name": "loop-engineering",
+      "path": "skills/loop-engineering",
+      "repo": "https://github.com/cobusgreyling/loop-engineering"
+    },
+    {
+      "name": "midscene",
+      "path": "skills/midscene",
+      "repo": "https://github.com/web-infra-dev/midscene"
+    },
+    {
+      "name": "open-webui",
+      "path": "skills/open-webui",
+      "repo": "https://github.com/open-webui/open-webui"
+    },
+    {
+      "name": "orca",
+      "path": "skills/orca",
+      "repo": "https://github.com/stablyai/orca"
+    },
+    {
+      "name": "ruflo",
+      "path": "skills/ruflo",
+      "repo": "https://github.com/ruvnet/ruflo"
+    }
+  ]
+}

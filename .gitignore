@@ -6,6 +6,10 @@ __pycache__/
 # Node dependencies (apps/desktop-ui) — never commit installed packages
 node_modules/
 
+# Reference library (D-10) — vendored, read-only, never committed.
+# Restore/update from upstream: scripts/fetch-knowledges.ps1 (sources in scripts/knowledges-sources.json)
+/knowledges/
+
 # C extensions
 *.so
 
