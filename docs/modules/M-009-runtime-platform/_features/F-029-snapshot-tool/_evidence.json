@@ -1,0 +1,130 @@
+{
+  "white_box": true,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "at": "2026-12-08T12:10:52.464Z",
+      "ran": true,
+      "pass": true,
+      "commands": 8,
+      "failed": [],
+      "summaries": [
+        {
+          "command": "cargo check --workspace --all-targets",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 7565
+          }
+        },
+        {
+          "command": "cargo test -p qa-supervisor --test supervisor_lifecycle",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 13202
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_storage.py services/agent-orchestrator/tests/test/test_sop_models.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 13,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 3548
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/acceptance/test_f005_single_writer_queue.py services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 19,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1587
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_secret_masker.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 14,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 895
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_secret_masker.py services/agent-orchestrator/tests/test/test_ingestion.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 105,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1413
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test_test_architect.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 41,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 3177
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test_browser_coder.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test_a11y_snapshot.py services/agent-orchestrator/tests/test_ipc_contract.py services/agent-orchestrator/tests/test_pom_codegen.py services/agent-orchestrator/tests/test_healing_patch_persistence.py services/agent-orchestrator/tests/test_self_healing.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 69,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1456
+          }
+        }
+      ],
+      "stale_expected_red": []
+    }
+  },
+  "at": "2026-12-08T12:10:52.680Z"
+}

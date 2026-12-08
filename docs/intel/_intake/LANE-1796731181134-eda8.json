@@ -1,0 +1,53 @@
+{
+  "route_id": "LANE-1796731181134-eda8",
+  "intent": {
+    "artifact": "sdlc_board",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1796731181145,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Đăng ký 6 module P0.5–P5 (M-008, M-010..M-014) vào docs/modules ở trạng thái proposed, không mở stage; dọn record treo M-009/M-008-intake/M-004 projection",
+  "reason": "Đây là ghi trạng thái SDLC trên docs/modules/** và docs/intel — sdlc-studio sở hữu board/pipeline visibility, không phải thay đổi mã nguồn.",
+  "signals": [
+    "docs/modules hiện có M-001..M-009, thiếu M-008 và M-010..M-014",
+    "M-009 _state.md kẹt stage engineering-business-analyst từ 11:44Z",
+    "projection M-004 trả in_development dù _state.md status done và _run-claim done",
+    "hai intake record trùng cho M-008 Campaign & Verdict"
+  ],
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "edit",
+    "targets": [
+      "docs/modules/M-008-campaign-verdict/_state.md",
+      "docs/modules/M-010-page-analysis/_state.md",
+      "docs/modules/M-011-artifact-generation/_state.md",
+      "docs/modules/M-012-account-test-data/_state.md",
+      "docs/modules/M-013-execution-healing/_state.md",
+      "docs/modules/M-014-extension-platform/_state.md"
+    ],
+    "estimated_lines": 320,
+    "tier": "S2"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}

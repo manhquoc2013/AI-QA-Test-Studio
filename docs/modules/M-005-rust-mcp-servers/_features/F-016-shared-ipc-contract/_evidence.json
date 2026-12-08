@@ -4,10 +4,10 @@
   "gates": {},
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-08T06:28:07.487Z",
+      "at": "2026-12-08T12:10:52.464Z",
       "ran": true,
       "pass": true,
-      "commands": 7,
+      "commands": 8,
       "failed": [],
       "summaries": [
         {
@@ -21,7 +21,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 166
+            "duration_ms": 7565
           }
         },
         {
@@ -35,7 +35,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 5628
+            "duration_ms": 13202
           }
         },
         {
@@ -49,7 +49,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 969
+            "duration_ms": 3548
           }
         },
         {
@@ -63,7 +63,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1105
+            "duration_ms": 1587
           }
         },
         {
@@ -77,7 +77,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 621
+            "duration_ms": 895
           }
         },
         {
@@ -91,7 +91,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 967
+            "duration_ms": 1413
           }
         },
         {
@@ -101,16 +101,30 @@
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 13,
+            "pass": 41,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 874
+            "duration_ms": 3177
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test_browser_coder.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test_a11y_snapshot.py services/agent-orchestrator/tests/test_ipc_contract.py services/agent-orchestrator/tests/test_pom_codegen.py services/agent-orchestrator/tests/test_healing_patch_persistence.py services/agent-orchestrator/tests/test_self_healing.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 69,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1456
           }
         }
       ],
       "stale_expected_red": []
     }
   },
-  "at": "2026-12-08T06:28:07.616Z"
+  "at": "2026-12-08T12:10:52.630Z"
 }

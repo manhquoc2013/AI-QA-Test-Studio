@@ -1,0 +1,132 @@
+{
+  "route_id": "ROU-1796731173141-8ad7",
+  "created_at": "2026-12-08T11:59:33.141Z",
+  "declared": {
+    "summary": "Từ bản đề xuất tối ưu SDLC agent và tự sinh test, lập kế hoạch triển khai và đăng ký các module còn lại (M-010..M-014, cùng M-008 Campaign & Verdict) vào SDLC ở trạng thái proposed, đồng thời dọn các module đang treo do phiên build cũ để lại (M-009, intake M-008, projection M-004)",
+    "askKind": "work",
+    "newInitiative": true
+  },
+  "evidence": {
+    "workspaceExists": true,
+    "vcs": {
+      "present": true,
+      "commitCount": 107,
+      "hasRemote": true,
+      "dirtyManagedPaths": [
+        "docs/intel/_intake/TRI-1796731143762-2ff4.json"
+      ],
+      "siblingWorktrees": [
+        "C:/Users/quoctm/.local/share/ai-studio/turn-worktree/65f58541eaa7/s-1468b6e3801b",
+        "C:/Users/quoctm/.local/share/ai-studio/turn-worktree/65f58541eaa7/s-2eed5c7abd90",
+        "C:/Users/quoctm/.local/share/ai-studio/turn-worktree/65f58541eaa7/s-f876a1483d2f"
+      ],
+      "worktreeCheckpoint": false
+    },
+    "sync": {
+      "fetched": true,
+      "behindCount": 0,
+      "behindTouchesManaged": false,
+      "incomingDirtyOverlap": [],
+      "incomingAnyBotAuthor": false,
+      "checkpointBaseOrphaned": false
+    },
+    "crossBranchIdCollision": false,
+    "inputs": {
+      "canonicalCount": 0,
+      "strategicGenreHint": false,
+      "strayOfficeDocs": [
+        "docs/intel/_tests/_exports/suite.xlsx"
+      ]
+    },
+    "code": {
+      "manifestCount": 7,
+      "sourceFileCount": 50,
+      "newestMs": 1796647979000
+    },
+    "intel": {
+      "present": false,
+      "catalogState": "absent",
+      "tier1Complete": false,
+      "newestMs": 1796730517000,
+      "semanticMismatch": false,
+      "lineage": "unstamped"
+    },
+    "modules": {
+      "present": true,
+      "anyNonTerminal": true,
+      "allTerminal": false
+    },
+    "mono": {
+      "isMono": false,
+      "greenfieldServiceAmongMature": false
+    },
+    "ledger": {
+      "rows": [
+        {
+          "id": "M-001",
+          "staging": false,
+          "claimedBy": "tab-590f368d25748661",
+          "heartbeatAgeMs": 87295701,
+          "live": false
+        },
+        {
+          "id": "M-002",
+          "staging": false,
+          "claimedBy": "tab-390b2ce2ecee4290",
+          "heartbeatAgeMs": 39004215,
+          "live": false
+        },
+        {
+          "id": "M-003",
+          "staging": false,
+          "claimedBy": "tab-9d04b13ddca50504",
+          "heartbeatAgeMs": 19865017,
+          "live": false
+        },
+        {
+          "id": "M-004",
+          "staging": false,
+          "claimedBy": "tab-29cf0c91c2e0a4d8",
+          "heartbeatAgeMs": 13902911,
+          "live": false
+        },
+        {
+          "id": "M-005",
+          "staging": false,
+          "claimedBy": "tab-1f7a27115c3d4a5d",
+          "heartbeatAgeMs": 112076046,
+          "live": false
+        },
+        {
+          "id": "M-006",
+          "staging": false,
+          "claimedBy": "tab-1c31af304a200693",
+          "heartbeatAgeMs": 94799413,
+          "live": false
+        },
+        {
+          "id": "M-007",
+          "staging": false,
+          "claimedBy": "tab-e032d2f6717fdf33",
+          "heartbeatAgeMs": 93397932,
+          "live": false
+        }
+      ],
+      "stagingClaimLive": false,
+      "clockSkewAheadMs": 0
+    },
+    "checkpoints": [],
+    "sessionOwnedArtifactPresent": false
+  },
+  "directive": {
+    "kind": "enter_flow",
+    "flow": "from-code",
+    "rule": "R14c",
+    "reason": "source code is the only input — reverse-engineering intake"
+  },
+  "resolution": {
+    "dispatch": "pmo-digital-transformation-project-manager",
+    "owner_role": "intake-fallback",
+    "reason": "no business line resolved (goal unset); the flow's intake owner reads the ask to establish one"
+  }
+}

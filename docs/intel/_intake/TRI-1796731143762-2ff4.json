@@ -1,0 +1,137 @@
+{
+  "request_id": "ses_daa810144ffeY0w0A34JeCROtd/msg_25585836b001ZdlHd4gt6eEFKy/call_00_tEe9lBuGqYl0rU0Kgvg59820",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 7,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796731143762-2ff4",
+  "created_at": 1796731143937,
+  "request_summary": "Đăng ký 6 module P0.5–P5 (M-008, M-010..M-014) vào SDLC từ bản đề xuất, ở trạng thái proposed, không mở stage; dọn record treo M-009/M-008 intake/M-004 projection",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "docs/MODULE_PLAN.md",
+      "docs/modules/M-008-campaign-verdict/_state.md",
+      "docs/modules/M-010-page-analysis/_state.md",
+      "docs/modules/M-011-artifact-generation/_state.md",
+      "docs/modules/M-012-account-test-data/_state.md",
+      "docs/modules/M-013-execution-healing/_state.md",
+      "docs/modules/M-014-extension-platform/_state.md"
+    ],
+    "impact_files": [
+      "docs/MODULE_PLAN.md",
+      "docs/modules/M-008-campaign-verdict/_state.md",
+      "docs/modules/M-010-page-analysis/_state.md",
+      "docs/modules/M-011-artifact-generation/_state.md",
+      "docs/modules/M-012-account-test-data/_state.md",
+      "docs/modules/M-013-execution-healing/_state.md",
+      "docs/modules/M-014-extension-platform/_state.md"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [],
+    "risk_effects": [],
+    "dev_footprint": "unknown",
+    "write_parts": [
+      {
+        "root": "docs",
+        "files": [
+          "docs/MODULE_PLAN.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-008-campaign-verdict",
+        "files": [
+          "docs/modules/M-008-campaign-verdict/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-010-page-analysis",
+        "files": [
+          "docs/modules/M-010-page-analysis/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-011-artifact-generation",
+        "files": [
+          "docs/modules/M-011-artifact-generation/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-012-account-test-data",
+        "files": [
+          "docs/modules/M-012-account-test-data/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing",
+        "files": [
+          "docs/modules/M-013-execution-healing/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-014-extension-platform",
+        "files": [
+          "docs/modules/M-014-extension-platform/_state.md"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: brownfield-extend of a released module — A32 reconcile-add path; never re-scaffold (7 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "Chat: \"đăng ký các module cần làm vào SDLC\"; đọc kết quả qua `ai-kit sdlc query` và `docs/MODULE_PLAN.md §1.1`",
+  "blast_radius": 7,
+  "done_oracle": "`ai-kit sdlc query --preset modules-active` và `--preset module-snapshot` trả M-008, M-010..M-014 ở trạng thái proposed với feature đúng như bảng §4 kế hoạch; M-009 không còn stage BA in-progress giả; M-004 projected đúng done; `ai-kit sdlc verify --module M-010` (và 4 module còn lại) exit 0.",
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 12,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/MODULE_PLAN.md, docs/modules/M-008-campaign-verdict/_state.md, docs/modules/M-010-page-analysis/_state.md, docs/modules/M-011-artifact-generation/_state.md, docs/modules/M-012-account-test-data/_state.md, docs/modules/M-013-execution-healing/_state.md, docs/modules/M-014-extension-platform/_state.md",
+    "groups": []
+  },
+  "change_type": "scope_expansion",
+  "declared_write_scope": [
+    "docs/MODULE_PLAN.md",
+    "docs/modules/M-008-campaign-verdict/_state.md",
+    "docs/modules/M-010-page-analysis/_state.md",
+    "docs/modules/M-011-artifact-generation/_state.md",
+    "docs/modules/M-012-account-test-data/_state.md",
+    "docs/modules/M-013-execution-healing/_state.md",
+    "docs/modules/M-014-extension-platform/_state.md"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "25385108ec5858b3d9951d5d3a6e715190e6f923",
+    "dirty": true,
+    "captured_at": 1796731144042
+  },
+  "budget": {
+    "wall_clock_ms": 6000000,
+    "turns": 340,
+    "turns_used": 0
+  },
+  "no_single_gate_reason": "Thay đổi chỉ gồm record SDLC và tài liệu kế hoạch: không có mã nguồn, không có test runner nào chạy được. Cổng thật là projection của ai-kit (module-snapshot / modules-active / stalled-pipelines) và `ai-kit sdlc verify`.",
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}

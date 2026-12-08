@@ -8,7 +8,7 @@ depends-on:
   - M-003
 blocked-by: []
 created: 2026-11-30T03:10:07Z
-last-updated: 2026-12-08T08:07:46Z
+last-updated: 2026-12-08T12:11:49Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:10:07Z
@@ -203,7 +203,7 @@ feature-req: |
   scope-modules: []
   scope-features: []
   dev-unit: ""
-clarification-notes: ""
+clarification-notes: "white-box gate re-run 2026-12-08T12:10:52Z: 8/8 commands, 261 tests pass; _evidence.json white_box=true sau khi một filtered --command merge hạ xuống false/partial"
 release-revision: a97f59f88827f8cf3b42974ff2e30ef37f72b031
 release-close-records:
   docs/intel/knowledge/retro/recurring-themes.md:

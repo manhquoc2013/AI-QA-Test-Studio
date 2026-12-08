@@ -1,0 +1,50 @@
+{
+  "route_id": "LANE-1796731782002-7605",
+  "intent": {
+    "artifact": "sdlc_board",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1796731782053,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Khôi phục ledger cổng white-box của M-004 (chạy full gate không lọc --command) để trạng thái tính toán khớp released, sau khi một filtered gate merge hạ white_box xuống false",
+  "reason": "Sửa ledger bằng chứng của module M-004 trên docs/modules/M-004-agent-runtime + projection intel.db — việc board/pipeline của sdlc-studio, không phải thay đổi mã nguồn.",
+  "signals": [
+    "_evidence.json white_box=false, diagnostics.white_box.partial=true, full_run=false",
+    "_state.md released=true, release-gates.white_box.pass=true, release-revision a97f59f8",
+    "_run-claim M-004 status done, completed_at 2026-12-08T08:07:47Z",
+    "projection module-snapshot M-004 status in_development",
+    "ba lệnh pytest trong diagnostics đều exit_code 0 (41 pass, 105 pass)"
+  ],
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "edit",
+    "targets": [
+      "docs/modules/M-004-agent-runtime/_evidence.json",
+      "docs/intel/_meta.json"
+    ],
+    "estimated_lines": 40,
+    "tier": "S0"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}

@@ -1,7 +1,7 @@
 # MODULE_PLAN — AI-QA-Test-Studio
 
-> Kế hoạch triển khai: ánh xạ 7 module / 25 feature về 4 giai đoạn của đặc tả, thứ tự phụ
-> thuộc, và chỉ mục tiêu chí nghiệm thu.
+> Kế hoạch triển khai: ánh xạ 7 module / 25 feature MVP (GĐ0–GĐ4) về 4 giai đoạn của đặc tả,
+> thứ tự phụ thuộc, và chỉ mục tiêu chí nghiệm thu; §1.1 ghi lộ trình tiếp nối P0–P5 (M-008..M-014).
 > **Nguồn uy quyền:** `docs/MASTER_SPECIFICATION.md` (v2.0.0-DETAILED — §4 schema, §5 agent,
 > §6 self-healing, §7 bảo mật, §8 UI, §9 cấu trúc repo, §10 giao thức, §11 lộ trình,
 > §12 checklist, §13 nhật ký quyết định).
@@ -24,6 +24,27 @@ Sinh ngày 2026-11-30 (sau khi scaffold M-001..M-007 / F-001..F-025).
 | M-005 | Rust MCP Servers & IPC Contract | F-016..F-018 | GĐ2 |
 | M-006 | Browser Automation & Self-Healing | F-019..F-022 | GĐ2 (F-019, F-020) → GĐ3 (F-021, F-022) |
 | M-007 | Tauri Desktop UI & Supervisor | F-023..F-025 | GĐ4 |
+
+### 1.1 Lộ trình sau v1.0.0 — P0–P5 (đăng ký 2026-12-08)
+
+Số hiệu module dịch từ bản đề xuất `reports/s-2eed5c7abd90-a974bd9c2ac9/DE-XUAT-toi-uu-sdlc-agent-va-tu-sinh-test.md`
+(đề xuất ghi M-008..M-013). `M-008` đã bị hai intake record của "Campaign & Verdict" giữ, nên P0 được đăng ký
+thành `M-009`; P1–P5 dịch thành `M-010..M-014`. Kế hoạch chi tiết từng feature, cổng đo được và điều kiện
+vào/ra: `reports/s-1468b6e3801b-c75424ccd80b/KE-HOACH-trien-khai-P1-P5-va-dang-ky-SDLC.md`.
+
+| Module | Tên | Feature | Giai đoạn | Phụ thuộc | Trạng thái |
+|---|---|---|---|---|---|
+| M-008 | Campaign & Verdict | F-052..F-053 | P0.5 (phát sinh từ intake) | M-002 | proposed |
+| M-009 | Runtime Platform | F-026..F-029 | P0 | M-002, M-005 | code đã giao (`b7d38d0`, `34d6bff`), chưa có evidence |
+| M-010 | Page Analysis & SiteModel | F-030..F-035 | P1 | M-009 | proposed |
+| M-011 | Artifact Generation | F-036..F-040 | P2 | M-010 | proposed |
+| M-012 | Account & Test Data | F-041..F-044 | P3 | M-011 | proposed |
+| M-013 | Execution & Healing | F-045..F-047 | P4 | M-012 | proposed |
+| M-014 | Extension Platform | F-048..F-051 | P5 | M-011, M-013 | proposed |
+
+`proposed` = đã có record SDLC nhưng **chưa mở stage nào**: ràng buộc 2026-12-08 là không tạo module
+`in-progress` khi chưa có code thực tế bắt đầu. Feature id M-008 dùng F-052/F-053 vì F-024/F-025 đã thuộc
+M-007 và F-026..F-029 đã thuộc M-009.
 
 ## 2. Thứ tự phụ thuộc
 
