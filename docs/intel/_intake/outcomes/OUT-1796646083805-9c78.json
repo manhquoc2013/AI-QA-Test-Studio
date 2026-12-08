@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1796646083805,
+  "triage_id": "TRI-1796626210880-ef50",
+  "task_id": "ses_f8cd91f177675bfd0d4e8343fe2915ec10fbdde01e0e6b0a60aee4fb528987ea",
+  "seat": "software-project-manager",
+  "verdict": "Changes-requested",
+  "attribution": "brief"
+}

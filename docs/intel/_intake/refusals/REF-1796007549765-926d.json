@@ -1,0 +1,9 @@
+{
+  "at": 1796007549761,
+  "kind": "seam_evidence_missing",
+  "change_class": "C3",
+  "shape": "brownfield",
+  "candidate_files": 20,
+  "claims": 0,
+  "detail": "C3 non-greenfield route submitted without seam_claims"
+}

@@ -1,0 +1,11 @@
+{
+  "at": 1796011257655,
+  "kind": "tripwire_breach",
+  "breach_kind": "undeclared_path",
+  "triage_id": "WORK-KIND-1796007667168",
+  "loc_changed": 7,
+  "files_touched": 3,
+  "detail": "[undeclared_path] Intake tripwire — undeclared path: writing \"KNOWLEDGE_BASE.md\" is outside this route's declared targets [AGENTS.md, docs/AI QA TEST STUDIO (PYTHON + RUST) — TÀI LIỆU KIẾN TRÚC & ĐẶC TẢ CHI TIẾT (MASTER SPECIFICATION).md, docs/MASTER_SPECIFICATION.md, docs/MODULE_PLAN.md, INDEX.md]. The edit is refused. FIX: call lane_route again with the complete targets.",
+  "provider_id": "etc-ai",
+  "model_id": "deepseek-flash"
+}

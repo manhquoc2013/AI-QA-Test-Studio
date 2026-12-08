@@ -1,0 +1,110 @@
+{
+  "request_id": "ses_dd59cc8feffeOuIRCEkHguUylN/msg_24f477205001T3Kxwx13itbQmB/call_00_KbHbumgASn12ttpzkcZy3074",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 13,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796626421978-eede",
+  "created_at": 1796626433998,
+  "request_summary": "M-001 từ BA: viết ADR-001..007, docs/SDLC_WORKSPACE.md, lean-spec + acceptance criteria cho F-001..F-004 (đường dẫn brief đã sửa: F-002-adr-records)",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "docs/adr/ADR-001-accessibility-tree.md",
+      "docs/adr/ADR-002-sqlite-wal-fts5.md",
+      "docs/adr/ADR-003-a11y-not-raw-dom.md",
+      "docs/adr/ADR-004-dual-loop-healing.md",
+      "docs/adr/ADR-005-single-writer-queue.md",
+      "docs/adr/ADR-006-secret-masker-zero-leak.md",
+      "docs/adr/ADR-007-no-autogen.md",
+      "docs/modules/M-001-foundation/_features/F-001-spec-rename/feature-brief.md",
+      "docs/modules/M-001-foundation/_features/F-002-adr-records/feature-brief.md",
+      "docs/modules/M-001-foundation/_features/F-003-check-layers-invariant/feature-brief.md",
+      "docs/modules/M-001-foundation/_features/F-004-monorepo-skeleton/feature-brief.md",
+      "docs/modules/M-001-foundation/ba/00-lean-spec.md",
+      "docs/SDLC_WORKSPACE.md"
+    ],
+    "impact_files": [
+      "docs/adr/ADR-001-accessibility-tree.md",
+      "docs/adr/ADR-002-sqlite-wal-fts5.md",
+      "docs/adr/ADR-003-a11y-not-raw-dom.md",
+      "docs/adr/ADR-004-dual-loop-healing.md",
+      "docs/adr/ADR-005-single-writer-queue.md",
+      "docs/adr/ADR-006-secret-masker-zero-leak.md",
+      "docs/adr/ADR-007-no-autogen.md",
+      "docs/modules/M-001-foundation/_features/F-001-spec-rename/feature-brief.md",
+      "docs/modules/M-001-foundation/_features/F-002-adr-records/feature-brief.md",
+      "docs/modules/M-001-foundation/_features/F-003-check-layers-invariant/feature-brief.md",
+      "docs/modules/M-001-foundation/_features/F-004-monorepo-skeleton/feature-brief.md",
+      "docs/modules/M-001-foundation/ba/00-lean-spec.md",
+      "docs/SDLC_WORKSPACE.md"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "risk_effects": [],
+    "dev_footprint": "unknown"
+  },
+  "rationale": "C2: 13 edit-target files exceed the inline gate (13 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "docs/adr/ADR-007-no-autogen.md",
+  "blast_radius": 13,
+  "done_oracle": "M-001 khép lại: 4 feature-brief có acceptance criteria truy vết §9/§13; docs/adr/ADR-001..007 tồn tại, ADR-007 ghi đúng Q-02 (không AutoGen) và trỏ tới implementation thật; docs/SDLC_WORKSPACE.md mô tả stage order thay cho tệp đã bị xoá; check_layers vẫn exit 0.",
+  "verification_commands": [
+    {
+      "command": "python scripts/check_layers.py",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 120000
+    }
+  ],
+  "change_type": "implementation",
+  "declared_write_scope": [
+    "docs/adr/ADR-001-accessibility-tree.md",
+    "docs/adr/ADR-002-sqlite-wal-fts5.md",
+    "docs/adr/ADR-003-a11y-not-raw-dom.md",
+    "docs/adr/ADR-004-dual-loop-healing.md",
+    "docs/adr/ADR-005-single-writer-queue.md",
+    "docs/adr/ADR-006-secret-masker-zero-leak.md",
+    "docs/adr/ADR-007-no-autogen.md",
+    "docs/modules/M-001-foundation/_features/F-001-spec-rename/feature-brief.md",
+    "docs/modules/M-001-foundation/_features/F-002-adr-records/feature-brief.md",
+    "docs/modules/M-001-foundation/_features/F-003-check-layers-invariant/feature-brief.md",
+    "docs/modules/M-001-foundation/_features/F-004-monorepo-skeleton/feature-brief.md",
+    "docs/modules/M-001-foundation/ba/00-lean-spec.md",
+    "docs/SDLC_WORKSPACE.md"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "3a1914f11644be940871d5d732deb94552a24a55",
+    "dirty": true,
+    "captured_at": 1796626436529
+  },
+  "budget": {
+    "wall_clock_ms": 6360000,
+    "turns": 352,
+    "turns_used": 0
+  },
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}

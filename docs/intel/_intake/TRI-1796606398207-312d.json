@@ -1,0 +1,237 @@
+{
+  "request_id": "ses_dd59cc8feffeOuIRCEkHguUylN/msg_24e15f4f4001ad1oM7z93kTXQa/call_00_S7PwoTm7wmT7bAdid9FU1151",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 9,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "boundary",
+        "api"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796606398207-312d",
+  "created_at": 1796606409626,
+  "request_summary": "M-005/F-016 wave: qa-core-py lib (JSON tự viết, SHA-256 tự viết, JSON-RPC types) + contract ipc.schema.json 6 tool",
+  "change_class": "C3",
+  "handling": "reduced_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "Cargo.toml",
+      "crates/qa-core-py/Cargo.toml",
+      "crates/qa-core-py/contracts/ipc.schema.json",
+      "crates/qa-core-py/src/json.rs",
+      "crates/qa-core-py/src/lib.rs",
+      "crates/qa-core-py/src/sha256.rs",
+      "crates/qa-core-py/tests/contract_shape.rs",
+      "crates/qa-core-py/tests/json_roundtrip.rs",
+      "crates/qa-core-py/tests/sha256_vectors.rs"
+    ],
+    "impact_files": [
+      "Cargo.toml",
+      "crates/qa-core-py/Cargo.toml",
+      "crates/qa-core-py/contracts/ipc.schema.json",
+      "crates/qa-core-py/src/json.rs",
+      "crates/qa-core-py/src/lib.rs",
+      "crates/qa-core-py/src/sha256.rs",
+      "crates/qa-core-py/tests/contract_shape.rs",
+      "crates/qa-core-py/tests/json_roundtrip.rs",
+      "crates/qa-core-py/tests/sha256_vectors.rs"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [
+      {
+        "group": "boundary",
+        "path": "Cargo.toml"
+      },
+      {
+        "group": "boundary",
+        "path": "crates/qa-core-py/Cargo.toml"
+      },
+      {
+        "group": "api",
+        "path": "crates/qa-core-py/contracts/ipc.schema.json"
+      },
+      {
+        "group": "boundary",
+        "path": "declared:package_boundary"
+      },
+      {
+        "group": "api",
+        "path": "declared:public_api"
+      }
+    ],
+    "risk_effects": [
+      {
+        "group": "api",
+        "path": "crates/qa-core-py/contracts/ipc.schema.json"
+      },
+      {
+        "group": "boundary",
+        "path": "Cargo.toml"
+      }
+    ],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 1,
+      "areas": 3,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": ".",
+        "files": [
+          "Cargo.toml"
+        ]
+      },
+      {
+        "root": "crates/qa-core-py",
+        "files": [
+          "crates/qa-core-py/Cargo.toml"
+        ]
+      },
+      {
+        "root": "crates/qa-core-py/contracts",
+        "files": [
+          "crates/qa-core-py/contracts/ipc.schema.json"
+        ]
+      },
+      {
+        "root": "crates/qa-core-py/src/json.rs",
+        "files": [
+          "crates/qa-core-py/src/json.rs"
+        ]
+      },
+      {
+        "root": "crates/qa-core-py/src/lib.rs",
+        "files": [
+          "crates/qa-core-py/src/lib.rs"
+        ]
+      },
+      {
+        "root": "crates/qa-core-py/src/sha256.rs",
+        "files": [
+          "crates/qa-core-py/src/sha256.rs"
+        ]
+      },
+      {
+        "root": "crates/qa-core-py/tests/contract_shape.rs",
+        "files": [
+          "crates/qa-core-py/tests/contract_shape.rs"
+        ]
+      },
+      {
+        "root": "crates/qa-core-py/tests/json_roundtrip.rs",
+        "files": [
+          "crates/qa-core-py/tests/json_roundtrip.rs"
+        ]
+      },
+      {
+        "root": "crates/qa-core-py/tests/sha256_vectors.rs",
+        "files": [
+          "crates/qa-core-py/tests/sha256_vectors.rs"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: boundary:Cargo.toml, boundary:crates/qa-core-py/Cargo.toml, api:crates/qa-core-py/contracts/ipc.schema.json +2 more — breadth-shaped surface (api/deploy/boundary) beyond the ≤3-file single-package concession (9 files / 0 package(s)) floors at C3 (9 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "cargo test --manifest-path crates/qa-core-py/Cargo.toml --test contract_shape",
+  "blast_radius": 9,
+  "done_oracle": "Crate qa-core-py biên dịch được với workspace; 3 integration test xanh (json round-trip + escape, SHA-256 vector '', 'abc', contract_shape đọc contracts/ipc.schema.json và khẳng định đúng 6 tool + required set của oracle Python).",
+  "verification_commands": [
+    {
+      "command": "cargo check --workspace --all-targets",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 600000
+    },
+    {
+      "command": "cargo test --manifest-path crates/qa-core-py/Cargo.toml --test json_roundtrip",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 600000
+    },
+    {
+      "command": "cargo test --manifest-path crates/qa-core-py/Cargo.toml --test sha256_vectors",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 600000
+    },
+    {
+      "command": "cargo test --manifest-path crates/qa-core-py/Cargo.toml --test contract_shape",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 600000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 59538,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: Cargo.toml, crates/qa-core-py/Cargo.toml, crates/qa-core-py/contracts/ipc.schema.json, crates/qa-core-py/src/json.rs, crates/qa-core-py/src/lib.rs, crates/qa-core-py/src/sha256.rs, crates/qa-core-py/tests/contract_shape.rs, crates/qa-core-py/tests/json_roundtrip.rs, crates/qa-core-py/tests/sha256_vectors.rs",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "seam_claims": [
+    {
+      "file": "Cargo.toml",
+      "line": 2,
+      "quote": "members = [",
+      "source_hash": "05109f1e1fb4d0037950f799dbd7cc4dc113b278da90279775af563a53c90cbf",
+      "quote_hash": "2a008768978c23b65ce8f1f0a00c211b8ae1141862a535349be46b03ef91598f",
+      "note": "Workspace manifest đã tồn tại, member crates/qa-core-py đã khai — đây là nơi datum package boundary sống hôm nay"
+    },
+    {
+      "file": "services/agent-orchestrator/tests/test_ipc_contract.py",
+      "line": 16,
+      "quote": "SCHEMA_PATH = REPO_ROOT / \"crates\" / \"qa-core-py\" / \"contracts\" / \"ipc.schema.json\"",
+      "source_hash": "76fad4315c5925dd0435c3780e5e3cfdc0a43302f296e16e667a73ec451d9e2c",
+      "quote_hash": "12417c90cd444d92d0be1ac64669bb8120baed9de7e26d39a49fe993ed9af133",
+      "note": "Oracle QA pin đường dẫn schema và required set — contract phải khớp file này"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "47e5472bbc49980b2b26044eaa6ca083dba84f35",
+    "dirty": true,
+    "captured_at": 1796606410453
+  },
+  "owner_candidates": [
+    {
+      "module_id": "M-005",
+      "slug": "rust-mcp-servers",
+      "overlap": 8,
+      "total": 9
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 16320000,
+    "turns": 964,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "public_api",
+    "package_boundary"
+  ],
+  "risk_facts_source": "declared",
+  "route": "evidence",
+  "route_reason": "touches a package boundary (Cargo.toml, crates/qa-core-py/Cargo.toml, +1 more) and a public API (crates/qa-core-py/contracts/ipc.schema.json, public api)"
+}

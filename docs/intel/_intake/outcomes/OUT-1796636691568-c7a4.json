@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1796636691568,
+  "triage_id": "TRI-1796625195970-e4fb",
+  "task_id": "ses_344f8b4cec4601543ea822421a29c324b33004b65c65ae5103dcc2c3cc4d3335",
+  "seat": "software-project-manager",
+  "verdict": "Pass",
+  "attribution": "brief"
+}

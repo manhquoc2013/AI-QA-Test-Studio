@@ -1,0 +1,162 @@
+{
+  "request_id": "ses_db1f93da3ffeicJcNt03ef5t3R/msg_24e1463c6001rqFbLQebNfpUuC/call_02_FhfuDFbKxFZwZ3Cd6Bbh3307",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 3,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "boundary"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796606375907-de3b",
+  "created_at": 1796606388462,
+  "request_summary": "M-005 F-018 (WO-F018): qa-workspace-mcp — stdio JSON-RPC MCP server (list_files, read_file, preview_diff, apply_patch) std-only, contract test against the shared schema.",
+  "change_class": "C2",
+  "handling": "reduced_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "crates/qa-workspace-mcp/Cargo.toml",
+      "crates/qa-workspace-mcp/src/main.rs",
+      "crates/qa-workspace-mcp/tests/tools_contract.rs"
+    ],
+    "impact_files": [
+      "crates/qa-workspace-mcp/Cargo.toml",
+      "crates/qa-workspace-mcp/src/main.rs",
+      "crates/qa-workspace-mcp/tests/tools_contract.rs"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [
+      {
+        "group": "boundary",
+        "path": "crates/qa-workspace-mcp/Cargo.toml"
+      },
+      {
+        "group": "boundary",
+        "path": "declared:package_boundary"
+      }
+    ],
+    "risk_effects": [
+      {
+        "group": "boundary",
+        "path": "crates/qa-workspace-mcp/Cargo.toml"
+      }
+    ],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 1,
+      "areas": 2,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "crates/qa-workspace-mcp",
+        "files": [
+          "crates/qa-workspace-mcp/Cargo.toml"
+        ]
+      },
+      {
+        "root": "crates/qa-workspace-mcp/src",
+        "files": [
+          "crates/qa-workspace-mcp/src/main.rs"
+        ]
+      },
+      {
+        "root": "crates/qa-workspace-mcp/tests",
+        "files": [
+          "crates/qa-workspace-mcp/tests/tools_contract.rs"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: bounded one-way door: boundary:crates/qa-workspace-mcp/Cargo.toml, boundary:declared:package_boundary — reduced-pipeline floor for ≤3 files in one real package (3 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "cargo test --manifest-path crates/qa-workspace-mcp/Cargo.toml --test tools_contract",
+  "blast_radius": 3,
+  "done_oracle": "qa-workspace-mcp stdio MCP server builds std-only; tools/list returns exactly [list_files, read_file, preview_diff, apply_patch] matching ipc.schema.json; tools_contract test target green.",
+  "verification_commands": [
+    {
+      "command": "cargo check --workspace --all-targets",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 600000
+    },
+    {
+      "command": "cargo test --manifest-path crates/qa-workspace-mcp/Cargo.toml --test tools_contract",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 600000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 59538,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: crates/qa-workspace-mcp/Cargo.toml, crates/qa-workspace-mcp/src/main.rs, crates/qa-workspace-mcp/tests/tools_contract.rs",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "seam_claims": [
+    {
+      "file": "services/agent-orchestrator/tests/conftest.py",
+      "line": 8,
+      "quote": "PROJECT_DIR = Path(__file__).resolve().parents[1]",
+      "source_hash": "496a2347863b58fc62f6a9c31574ffb53d990ed5d63dfb30ef6f0c426911021b",
+      "quote_hash": "5a097d0433cdefdb76812e398bb8635b20d1b87c0f751fc81c823dcb32acbcf7",
+      "note": "Cách test Python resolve package — workspace-mcp là server stdio bọc ngoài"
+    },
+    {
+      "file": "scripts/check_layers.py",
+      "line": 16,
+      "quote": "APP_DIR = REPO_ROOT / \"services\" / \"agent-orchestrator\" / \"app\"",
+      "source_hash": "66a9f4d4f111b1be033696baac8b3443d245342fd93563f4c2cc0616f5657b80",
+      "quote_hash": "e8120bd3a71c8dfb68a1afd9f6b46da740300b448fea4b75f33a8e819d27d2af",
+      "note": "Biên giới tầng mà server MCP mới không được vi phạm"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "47e5472bbc49980b2b26044eaa6ca083dba84f35",
+    "dirty": true,
+    "captured_at": 1796606389642
+  },
+  "target_module": "M-005",
+  "owner_candidates": [
+    {
+      "module_id": "M-005",
+      "slug": "rust-mcp-servers",
+      "overlap": 3,
+      "total": 3
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 6240000,
+    "turns": 348,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "package_boundary"
+  ],
+  "risk_facts_source": "declared",
+  "route": "evidence",
+  "route_reason": "touches a package boundary (crates/qa-workspace-mcp/Cargo.toml, package boundary)"
+}

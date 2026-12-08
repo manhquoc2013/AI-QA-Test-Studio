@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1796623197599,
+  "triage_id": "TRI-1796619900068-cdf9",
+  "task_id": "ses_cc6b3b116a77ac0c03f15d1c333747f715a5adecfa06926fc074045951523900",
+  "seat": "pmo-software-project-manager",
+  "verdict": "Blocked",
+  "attribution": "brief",
+  "measured": {
+    "loc_changed": 0,
+    "files_touched": 0
+  }
+}

@@ -27,6 +27,23 @@
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 5
     },
+    "docs/modules/M-003-security-ingestion/_state.md": {
+      "content_hash": "sha256:f797a60cba594dbdc65eda612fa8604042bffc7c2ff0bc8d7090b3afe3b54664",
+      "last_modified": "2026-12-08T02:13:17Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 1
+    },
+    "docs/modules/M-003-security-ingestion/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:a881b2f00f4be9b03d45215d21c658da592fcc6606d3d76dd185402c244b1dd5",
+      "last_modified": "2026-12-08T02:14:29Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "3dd6dc7e5fa337425e4915ea6f31c57920acf311",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 2
+    },
     "docs/modules/M-005-rust-mcp-servers/_state.md": {
       "content_hash": "sha256:ed4b8ffb3de65607cb05f2f0666af02d568d80a1393a3a6e92e1b737358b70e5",
       "last_modified": "2026-11-30T10:45:52Z",

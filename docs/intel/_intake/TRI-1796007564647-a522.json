@@ -1,0 +1,308 @@
+{
+  "request_id": "ses_dd59cc8feffeOuIRCEkHguUylN/msg_22a648433001iAb0SLcYtj0pyF/call_00_MUFCdOe0YWrRZ1aVDbwU8399",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 20,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "security",
+        "schema"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796007564647-a522",
+  "created_at": 1796007624485,
+  "request_summary": "Greenfield Giai đoạn 1: SQLite WAL+FTS5 repository, SecretMasker, IntentRouter/Chunker, AgentRuntime + TestArchitectAgent sinh SOP ISO 29119",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "scripts/check_layers.py",
+      "services/agent-orchestrator/app/__init__.py",
+      "services/agent-orchestrator/app/agents/orchestrator.py",
+      "services/agent-orchestrator/app/agents/runtime.py",
+      "services/agent-orchestrator/app/agents/test_architect.py",
+      "services/agent-orchestrator/app/config.py",
+      "services/agent-orchestrator/app/ingestion/chunker.py",
+      "services/agent-orchestrator/app/ingestion/intent_router.py",
+      "services/agent-orchestrator/app/ingestion/parsers/__init__.py",
+      "services/agent-orchestrator/app/llm/adapter.py",
+      "services/agent-orchestrator/app/main.py",
+      "services/agent-orchestrator/app/schemas/sop_models.py",
+      "services/agent-orchestrator/app/security/secret_masker.py",
+      "services/agent-orchestrator/app/storage/db.py",
+      "services/agent-orchestrator/app/storage/repository.py",
+      "services/agent-orchestrator/pyproject.toml",
+      "services/agent-orchestrator/tests/test_ingestion.py",
+      "services/agent-orchestrator/tests/test_secret_masker.py",
+      "services/agent-orchestrator/tests/test_sop_models.py",
+      "services/agent-orchestrator/tests/test_storage.py"
+    ],
+    "impact_files": [
+      "scripts/check_layers.py",
+      "services/agent-orchestrator/app/__init__.py",
+      "services/agent-orchestrator/app/agents/orchestrator.py",
+      "services/agent-orchestrator/app/agents/runtime.py",
+      "services/agent-orchestrator/app/agents/test_architect.py",
+      "services/agent-orchestrator/app/config.py",
+      "services/agent-orchestrator/app/ingestion/chunker.py",
+      "services/agent-orchestrator/app/ingestion/intent_router.py",
+      "services/agent-orchestrator/app/ingestion/parsers/__init__.py",
+      "services/agent-orchestrator/app/llm/adapter.py",
+      "services/agent-orchestrator/app/main.py",
+      "services/agent-orchestrator/app/schemas/sop_models.py",
+      "services/agent-orchestrator/app/security/secret_masker.py",
+      "services/agent-orchestrator/app/storage/db.py",
+      "services/agent-orchestrator/app/storage/repository.py",
+      "services/agent-orchestrator/pyproject.toml",
+      "services/agent-orchestrator/tests/test_ingestion.py",
+      "services/agent-orchestrator/tests/test_secret_masker.py",
+      "services/agent-orchestrator/tests/test_sop_models.py",
+      "services/agent-orchestrator/tests/test_storage.py"
+    ],
+    "packages": [],
+    "shape": "brownfield",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [
+      {
+        "group": "security",
+        "path": "services/agent-orchestrator/app/security/secret_masker.py"
+      },
+      {
+        "group": "security",
+        "path": "services/agent-orchestrator/tests/test_secret_masker.py"
+      },
+      {
+        "group": "schema",
+        "path": "services/agent-orchestrator/app/storage/db.py"
+      },
+      {
+        "group": "security",
+        "path": "declared:credentials"
+      },
+      {
+        "group": "schema",
+        "path": "declared:persistent_schema"
+      }
+    ],
+    "risk_effects": [
+      {
+        "group": "schema",
+        "path": "services/agent-orchestrator/app/storage/db.py"
+      },
+      {
+        "group": "security",
+        "path": "services/agent-orchestrator/app/security/secret_masker.py"
+      }
+    ],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 0,
+      "areas": 10,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "scripts",
+        "files": [
+          "scripts/check_layers.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator",
+        "files": [
+          "services/agent-orchestrator/pyproject.toml"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/__init__.py",
+        "files": [
+          "services/agent-orchestrator/app/__init__.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/orchestrator.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/orchestrator.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/runtime.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/runtime.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/test_architect.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/test_architect.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/config.py",
+        "files": [
+          "services/agent-orchestrator/app/config.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/ingestion/chunker.py",
+        "files": [
+          "services/agent-orchestrator/app/ingestion/chunker.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/ingestion/intent_router.py",
+        "files": [
+          "services/agent-orchestrator/app/ingestion/intent_router.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/ingestion/parsers",
+        "files": [
+          "services/agent-orchestrator/app/ingestion/parsers/__init__.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/llm",
+        "files": [
+          "services/agent-orchestrator/app/llm/adapter.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/main.py",
+        "files": [
+          "services/agent-orchestrator/app/main.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/schemas",
+        "files": [
+          "services/agent-orchestrator/app/schemas/sop_models.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/security",
+        "files": [
+          "services/agent-orchestrator/app/security/secret_masker.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/storage/db.py",
+        "files": [
+          "services/agent-orchestrator/app/storage/db.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/storage/repository.py",
+        "files": [
+          "services/agent-orchestrator/app/storage/repository.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test_ingestion.py",
+        "files": [
+          "services/agent-orchestrator/tests/test_ingestion.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test_secret_masker.py",
+        "files": [
+          "services/agent-orchestrator/tests/test_secret_masker.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test_sop_models.py",
+        "files": [
+          "services/agent-orchestrator/tests/test_sop_models.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test_storage.py",
+        "files": [
+          "services/agent-orchestrator/tests/test_storage.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: security:services/agent-orchestrator/app/security/secret_masker.py, security:services/agent-orchestrator/tests/test_secret_masker.py, schema:services/agent-orchestrator/app/storage/db.py +2 more — irreversible at any size; floors at C3 regardless of footprint (20 edit-target files / 0 package(s) / 1 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=brownfield)",
+  "entry_point": "python -m app.main (FastAPI service) — orchestrator nhận chat/doc, sinh SOP TestCase tree",
+  "blast_radius": 20,
+  "done_oracle": "Giai đoạn 1 (spec §11): nhập một đoạn chat ngắn hoặc một tài liệu spec đều sinh ra cây Story → Scenario → TestCase hợp lệ, lưu trong SQLite WAL+FTS5 ở trạng thái UNBOUND, không đứt gãy batch (15–25 case/batch), và mọi prompt/chunk/log gửi tới LLM đã qua SecretMasker. pytest của service pass.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest services/agent-orchestrator/tests/test_secret_masker.py services/agent-orchestrator/tests/test_storage.py services/agent-orchestrator/tests/test_ingestion.py services/agent-orchestrator/tests/test_sop_models.py -q",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 300000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 59538,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: scripts/check_layers.py, services/agent-orchestrator/app/__init__.py, services/agent-orchestrator/app/agents/orchestrator.py, services/agent-orchestrator/app/agents/runtime.py, services/agent-orchestrator/app/agents/test_architect.py, services/agent-orchestrator/app/config.py, services/agent-orchestrator/app/ingestion/chunker.py, services/agent-orchestrator/app/ingestion/intent_router.py, services/agent-orchestrator/app/ingestion/parsers/__init__.py, services/agent-orchestrator/app/llm/adapter.py, services/agent-orchestrator/app/main.py, services/agent-orchestrator/app/schemas/sop_models.py, services/agent-orchestrator/app/security/secret_masker.py, services/agent-orchestrator/app/storage/db.py, services/agent-orchestrator/app/storage/repository.py, services/agent-orchestrator/pyproject.toml, services/agent-orchestrator/tests/test_ingestion.py, services/agent-orchestrator/tests/test_secret_masker.py, services/agent-orchestrator/tests/test_sop_models.py, services/agent-orchestrator/tests/test_storage.py",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "seam_claims": [
+    {
+      "file": "docs/AI QA TEST STUDIO (PYTHON + RUST) — TÀI LIỆU KIẾN TRÚC & ĐẶC TẢ CHI TIẾT (MASTER SPECIFICATION).md",
+      "line": 155,
+      "quote": "CREATE TABLE IF NOT EXISTS projects (",
+      "source_hash": "f143a9701ccebe6859dd63bded85c6f097c28838be5847d5b53cff660c5390be",
+      "quote_hash": "f595f6aad0b4a5f8dbbfa1affb298866402aed3ac5a7e874edac0081b615dd60",
+      "note": "Schema đích của storage/db.py — định nghĩa hôm nay nằm trong đặc tả, chưa có code"
+    },
+    {
+      "file": "docs/AI QA TEST STUDIO (PYTHON + RUST) — TÀI LIỆU KIẾN TRÚC & ĐẶC TẢ CHI TIẾT (MASTER SPECIFICATION).md",
+      "line": 404,
+      "quote": "* Che giấu tự động các mẫu dữ liệu nhạy cảm bằng token thay thế có định danh (ví dụ `[REDACTED_API_KEY]`, `[REDACTED_JWT]`, `[REDACTED_PASSWORD]`, `[REDACTED_CONN_STR]`, `[REDACTED_PRIVATE_KEY]`):",
+      "source_hash": "f143a9701ccebe6859dd63bded85c6f097c28838be5847d5b53cff660c5390be",
+      "quote_hash": "7250fab9b928ed5ca57d78aedbf1d7b5380c23be03c9462704bfae98a7890fee",
+      "note": "Hợp đồng masking mà secret_masker.py phải thực thi"
+    },
+    {
+      "file": "docs/AI QA TEST STUDIO (PYTHON + RUST) — TÀI LIỆU KIẾN TRÚC & ĐẶC TẢ CHI TIẾT (MASTER SPECIFICATION).md",
+      "line": 416,
+      "quote": "Bật `PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;` và gom thao tác ghi qua một lớp repository chuẩn hóa.",
+      "source_hash": "f143a9701ccebe6859dd63bded85c6f097c28838be5847d5b53cff660c5390be",
+      "quote_hash": "48b8ef22ab8daace775bb178b09c8beefb5b20061ade4bbc90a7ebcb36ba5359",
+      "note": "Ràng buộc ghi SQLite — nơi repository.py đọc/ghi"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "2178456de754f6cb0270aafee60b83a58edfdf5e",
+    "dirty": true,
+    "captured_at": 1796007625186
+  },
+  "budget": {
+    "wall_clock_ms": 16980000,
+    "turns": 986,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "persistent_schema",
+    "credentials"
+  ],
+  "risk_facts_source": "declared",
+  "route": "evidence",
+  "route_reason": "touches a security surface (services/agent-orchestrator/app/security/secret_masker.py, services/agent-orchestrator/tests/test_secret_masker.py, +1 more) and a persisted-data schema (services/agent-orchestrator/app/storage/db.py, persistent schema)"
+}

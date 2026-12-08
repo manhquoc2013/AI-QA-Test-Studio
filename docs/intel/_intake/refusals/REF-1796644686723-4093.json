@@ -1,0 +1,6 @@
+{
+  "at": 1796644686645,
+  "kind": "verification_plan_refused",
+  "candidate_files": 11,
+  "detail": "verification command 'python -m pytest services/agent-orchestrator/tests/test -q' is unsafe: test command \"python -m pytest services/agent-orchestrator/tests/test -q\" is unscoped or opaque; directories and package-manager test scripts are not bounded targets, so no bounded target or selector can be proven; use the direct underlying runner with exact test file target(s). For example: `npx vitest ru…"
+}

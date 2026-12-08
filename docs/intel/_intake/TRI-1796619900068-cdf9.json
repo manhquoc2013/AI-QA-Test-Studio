@@ -1,0 +1,290 @@
+{
+  "request_id": "ses_dd59cc8feffeOuIRCEkHguUylN/msg_24ee4078f001528v3FThAmKCoU/call_00_L1ksSOjY21yMb0RiZEwi5449",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 17,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "boundary"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796619900068-cdf9",
+  "created_at": 1796619922765,
+  "request_summary": "M-007: Tauri desktop shell 3 cột (React/TS) + crate supervisor std-only giám sát sidecar Python/MCP, không để tiến trình con mồ côi",
+  "change_class": "C3",
+  "handling": "reduced_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "apps/desktop-ui/index.html",
+      "apps/desktop-ui/package.json",
+      "apps/desktop-ui/src/App.tsx",
+      "apps/desktop-ui/src/components/agents/AgentStreamPanel.tsx",
+      "apps/desktop-ui/src/components/agents/QuickChatBox.tsx",
+      "apps/desktop-ui/src/components/explorer/TestTree.tsx",
+      "apps/desktop-ui/src/components/workspace/EvidenceTab.tsx",
+      "apps/desktop-ui/src/components/workspace/IsoCaseForm.tsx",
+      "apps/desktop-ui/src/components/workspace/ScriptDiffViewer.tsx",
+      "apps/desktop-ui/src/hooks/useWebSocket.ts",
+      "apps/desktop-ui/src/main.tsx",
+      "apps/desktop-ui/src/types/sop.ts",
+      "apps/desktop-ui/tsconfig.json",
+      "Cargo.toml",
+      "crates/qa-supervisor/Cargo.toml",
+      "crates/qa-supervisor/src/lib.rs",
+      "crates/qa-supervisor/tests/supervisor_lifecycle.rs"
+    ],
+    "impact_files": [
+      "apps/desktop-ui/index.html",
+      "apps/desktop-ui/package.json",
+      "apps/desktop-ui/src/App.tsx",
+      "apps/desktop-ui/src/components/agents/AgentStreamPanel.tsx",
+      "apps/desktop-ui/src/components/agents/QuickChatBox.tsx",
+      "apps/desktop-ui/src/components/explorer/TestTree.tsx",
+      "apps/desktop-ui/src/components/workspace/EvidenceTab.tsx",
+      "apps/desktop-ui/src/components/workspace/IsoCaseForm.tsx",
+      "apps/desktop-ui/src/components/workspace/ScriptDiffViewer.tsx",
+      "apps/desktop-ui/src/hooks/useWebSocket.ts",
+      "apps/desktop-ui/src/main.tsx",
+      "apps/desktop-ui/src/types/sop.ts",
+      "apps/desktop-ui/tsconfig.json",
+      "Cargo.toml",
+      "crates/qa-supervisor/Cargo.toml",
+      "crates/qa-supervisor/src/lib.rs",
+      "crates/qa-supervisor/tests/supervisor_lifecycle.rs"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [
+      {
+        "group": "boundary",
+        "path": "apps/desktop-ui/package.json"
+      },
+      {
+        "group": "boundary",
+        "path": "apps/desktop-ui/tsconfig.json"
+      },
+      {
+        "group": "boundary",
+        "path": "Cargo.toml"
+      },
+      {
+        "group": "boundary",
+        "path": "crates/qa-supervisor/Cargo.toml"
+      },
+      {
+        "group": "boundary",
+        "path": "declared:package_boundary"
+      }
+    ],
+    "risk_effects": [
+      {
+        "group": "boundary",
+        "path": "Cargo.toml"
+      }
+    ],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 4,
+      "areas": 10,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "mixed",
+    "write_parts": [
+      {
+        "root": ".",
+        "files": [
+          "Cargo.toml"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/index.html",
+        "files": [
+          "apps/desktop-ui/index.html"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/package.json",
+        "files": [
+          "apps/desktop-ui/package.json"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src/App.tsx",
+        "files": [
+          "apps/desktop-ui/src/App.tsx"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src/components/agents/AgentStreamPanel.tsx",
+        "files": [
+          "apps/desktop-ui/src/components/agents/AgentStreamPanel.tsx"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src/components/agents/QuickChatBox.tsx",
+        "files": [
+          "apps/desktop-ui/src/components/agents/QuickChatBox.tsx"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src/components/explorer",
+        "files": [
+          "apps/desktop-ui/src/components/explorer/TestTree.tsx"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src/components/workspace/EvidenceTab.tsx",
+        "files": [
+          "apps/desktop-ui/src/components/workspace/EvidenceTab.tsx"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src/components/workspace/IsoCaseForm.tsx",
+        "files": [
+          "apps/desktop-ui/src/components/workspace/IsoCaseForm.tsx"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src/components/workspace/ScriptDiffViewer.tsx",
+        "files": [
+          "apps/desktop-ui/src/components/workspace/ScriptDiffViewer.tsx"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src/hooks",
+        "files": [
+          "apps/desktop-ui/src/hooks/useWebSocket.ts"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src/main.tsx",
+        "files": [
+          "apps/desktop-ui/src/main.tsx"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src/types",
+        "files": [
+          "apps/desktop-ui/src/types/sop.ts"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/tsconfig.json",
+        "files": [
+          "apps/desktop-ui/tsconfig.json"
+        ]
+      },
+      {
+        "root": "crates/qa-supervisor",
+        "files": [
+          "crates/qa-supervisor/Cargo.toml"
+        ]
+      },
+      {
+        "root": "crates/qa-supervisor/src",
+        "files": [
+          "crates/qa-supervisor/src/lib.rs"
+        ]
+      },
+      {
+        "root": "crates/qa-supervisor/tests",
+        "files": [
+          "crates/qa-supervisor/tests/supervisor_lifecycle.rs"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: boundary:apps/desktop-ui/package.json, boundary:apps/desktop-ui/tsconfig.json, boundary:Cargo.toml +2 more — breadth-shaped surface (api/deploy/boundary) beyond the ≤3-file single-package concession (17 files / 0 package(s)) floors at C3 (17 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "npx tsc --noEmit -p apps/desktop-ui (3-pane shell) + cargo test --manifest-path crates/qa-supervisor/Cargo.toml --test supervisor_lifecycle",
+  "blast_radius": 17,
+  "done_oracle": "M-007 (phần kiểm chứng được trong môi trường này): UI React/TS 3 cột (Test Explorer / Workspace+Diff+Evidence / Agent Stream+Quick Chat) typecheck sạch bằng tsc --noEmit; hook WebSocket xử lý 7 sự kiện §10.1; crate Rust std-only qa-supervisor spawn/healthcheck/kill cây tiến trình với test xanh; workspace cargo check vẫn xanh.",
+  "verification_commands": [
+    {
+      "command": "npx tsc --noEmit -p apps/desktop-ui",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 300000
+    },
+    {
+      "command": "cargo test --manifest-path crates/qa-supervisor/Cargo.toml --test supervisor_lifecycle",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 600000
+    },
+    {
+      "command": "cargo check --workspace --all-targets",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 600000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 59538,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: apps/desktop-ui/index.html, apps/desktop-ui/package.json, apps/desktop-ui/src/App.tsx, apps/desktop-ui/src/components/agents/AgentStreamPanel.tsx, apps/desktop-ui/src/components/agents/QuickChatBox.tsx, apps/desktop-ui/src/components/explorer/TestTree.tsx, apps/desktop-ui/src/components/workspace/EvidenceTab.tsx, apps/desktop-ui/src/components/workspace/IsoCaseForm.tsx, apps/desktop-ui/src/components/workspace/ScriptDiffViewer.tsx, apps/desktop-ui/src/hooks/useWebSocket.ts, apps/desktop-ui/src/main.tsx, apps/desktop-ui/src/types/sop.ts, apps/desktop-ui/tsconfig.json, Cargo.toml, crates/qa-supervisor/Cargo.toml, crates/qa-supervisor/src/lib.rs, crates/qa-supervisor/tests/supervisor_lifecycle.rs",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "seam_claims": [
+    {
+      "file": "Cargo.toml",
+      "line": 2,
+      "quote": "members = [",
+      "source_hash": "05109f1e1fb4d0037950f799dbd7cc4dc113b278da90279775af563a53c90cbf",
+      "quote_hash": "2a008768978c23b65ce8f1f0a00c211b8ae1141862a535349be46b03ef91598f",
+      "note": "Workspace manifest hiện có 3 member — thêm qa-supervisor là thay đổi package boundary"
+    },
+    {
+      "file": "docs/MASTER_SPECIFICATION.md",
+      "line": 456,
+      "quote": "│           │   ├── supervisor.rs          # Quản lý vòng đời Python sidecar & MCP process",
+      "source_hash": "f143a9701ccebe6859dd63bded85c6f097c28838be5847d5b53cff660c5390be",
+      "quote_hash": "6d256f3ecd26b1301fe2ca31c1e9b60e401ba8e5a7e7ea81f291b045a26397bb",
+      "note": "Đặc tả §9 yêu cầu supervisor.rs quản lý vòng đời sidecar Python & MCP"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "60059a650ca807aeacb8f7aede34dac8f2b8da3b",
+    "dirty": true,
+    "captured_at": 1796619923845
+  },
+  "owner_candidates": [
+    {
+      "module_id": "M-005",
+      "slug": "rust-mcp-servers",
+      "overlap": 1,
+      "total": 17
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 16800000,
+    "turns": 980,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "package_boundary"
+  ],
+  "risk_facts_source": "declared",
+  "route": "pipeline",
+  "route_reason": "the footprint spans frontend and backend, and one evidence-lane run builds one profession"
+}

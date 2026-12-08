@@ -1,0 +1,6 @@
+{
+  "at": 1796025275477,
+  "kind": "verification_plan_refused",
+  "candidate_files": 11,
+  "detail": "verification command 'cargo test -p qa-core-py' is unsafe: test command \"cargo test -p qa-core-py\" is unscoped or opaque; directories and package-manager test scripts are not bounded targets, so no bounded target or selector can be proven; use the direct underlying runner with exact test file target(s). For example: `npx vitest run path/to/exact.test.ts`, `bunx vitest run path/to/exact.test.ts`, `…"
+}

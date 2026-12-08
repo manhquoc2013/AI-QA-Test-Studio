@@ -1,0 +1,46 @@
+{
+  "route_id": "LANE-1796639321695-c679",
+  "intent": {
+    "artifact": "uat_cases",
+    "operation": "create",
+    "surface": "test_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "test-studio"
+    ]
+  },
+  "created_at": 1796639321716,
+  "lane": "test-studio",
+  "owner": "studio:test",
+  "dispatch_target": "test-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Viết collection map UAT cho M-002 (core-storage) từ 8 hành trình UAT trong qa/09-uat-journeys.md và seed thành ca UAT Test Studio cho F-005/F-006/F-007",
+  "reason": "Máy từ chối ai-kit uat-seed vì thiếu collection map test/acceptance/core-storage/acceptance-map.json (Given/When/Then) do seat test-manager/test-author sở hữu — deliverable kiểm thử thuộc test-studio lane",
+  "signals": [
+    "M-002 pipeline đã đóng nhưng release gate khoá vì 3 feature chưa có ca UAT",
+    "ai-kit uat-seed refused: MCP_E_NOT_FOUND — cần test/acceptance/core-storage/acceptance-map.json với Given/When/Then steps",
+    "8 UAT journeys đã committed tại docs/modules/M-002-core-storage/qa/09-uat-journeys.md (e2ce26d14)"
+  ],
+  "deliverable_kind": "uat_case",
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join"
+  ],
+  "scale": {
+    "unit": "section",
+    "targets": [
+      "test/acceptance/core-storage/acceptance-map.json"
+    ],
+    "estimated_lines": 250,
+    "tier": "S1"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "dispatchTarget": "test-manager"
+  }
+}

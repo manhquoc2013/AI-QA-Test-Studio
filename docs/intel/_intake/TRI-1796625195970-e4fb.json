@@ -1,0 +1,167 @@
+{
+  "request_id": "ses_dd59cc8feffeOuIRCEkHguUylN/msg_24f34a9bf001qrdS31RIPvUaXN/call_00_gyGNBZQ6jQfF5hnrTuis5082",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 18,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "schema"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796625195970-e4fb",
+  "created_at": 1796625202646,
+  "request_summary": "M-006 tiếp tục từ BA: brief/lean-spec, BrowserCoderAgent + playwright binding, ghi healing_patches vào SQLite (bảng §4.1) — pipeline module tới release",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-006-browser-self-healing/_features/F-019-a11y-snapshot/feature-brief.md",
+      "docs/modules/M-006-browser-self-healing/_features/F-020-browser-coder-pom/feature-brief.md",
+      "docs/modules/M-006-browser-self-healing/_features/F-021-dual-loop-self-healing/feature-brief.md",
+      "docs/modules/M-006-browser-self-healing/_features/F-022-evidence-store/feature-brief.md",
+      "docs/modules/M-006-browser-self-healing/ba/00-lean-spec.md",
+      "services/agent-orchestrator/app/browser/a11y_snapshot.py",
+      "services/agent-orchestrator/app/browser/browser_coder.py",
+      "services/agent-orchestrator/app/browser/playwright_binding.py",
+      "services/agent-orchestrator/app/browser/pom_codegen.py",
+      "services/agent-orchestrator/app/browser/self_healing.py",
+      "services/agent-orchestrator/app/evidence/store.py",
+      "services/agent-orchestrator/app/repository/repository.py",
+      "services/agent-orchestrator/tests/test_a11y_snapshot.py",
+      "services/agent-orchestrator/tests/test_browser_coder.py",
+      "services/agent-orchestrator/tests/test_evidence_store.py",
+      "services/agent-orchestrator/tests/test_healing_patch_persistence.py",
+      "services/agent-orchestrator/tests/test_pom_codegen.py",
+      "services/agent-orchestrator/tests/test_self_healing.py"
+    ],
+    "impact_files": [
+      "docs/modules/M-006-browser-self-healing/_features/F-019-a11y-snapshot/feature-brief.md",
+      "docs/modules/M-006-browser-self-healing/_features/F-020-browser-coder-pom/feature-brief.md",
+      "docs/modules/M-006-browser-self-healing/_features/F-021-dual-loop-self-healing/feature-brief.md",
+      "docs/modules/M-006-browser-self-healing/_features/F-022-evidence-store/feature-brief.md",
+      "docs/modules/M-006-browser-self-healing/ba/00-lean-spec.md",
+      "services/agent-orchestrator/app/browser/a11y_snapshot.py",
+      "services/agent-orchestrator/app/browser/browser_coder.py",
+      "services/agent-orchestrator/app/browser/playwright_binding.py",
+      "services/agent-orchestrator/app/browser/pom_codegen.py",
+      "services/agent-orchestrator/app/browser/self_healing.py",
+      "services/agent-orchestrator/app/evidence/store.py",
+      "services/agent-orchestrator/app/repository/repository.py",
+      "services/agent-orchestrator/tests/test_a11y_snapshot.py",
+      "services/agent-orchestrator/tests/test_browser_coder.py",
+      "services/agent-orchestrator/tests/test_evidence_store.py",
+      "services/agent-orchestrator/tests/test_healing_patch_persistence.py",
+      "services/agent-orchestrator/tests/test_pom_codegen.py",
+      "services/agent-orchestrator/tests/test_self_healing.py"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [
+      {
+        "group": "schema",
+        "path": "services/agent-orchestrator/app/repository/repository.py"
+      },
+      {
+        "group": "schema",
+        "path": "declared:persistent_schema"
+      }
+    ],
+    "risk_effects": [
+      {
+        "group": "schema",
+        "path": "services/agent-orchestrator/app/repository/repository.py"
+      }
+    ],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 5,
+      "areas": 3,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "backend"
+  },
+  "rationale": "C3: one-way door: schema:services/agent-orchestrator/app/repository/repository.py, schema:declared:persistent_schema — irreversible at any size; floors at C3 regardless of footprint (18 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "python -m pytest services/agent-orchestrator/tests/test_healing_patch_persistence.py",
+  "blast_radius": 18,
+  "done_oracle": "M-006 chạy hết pipeline từ BA tới release: brief + lean-spec có acceptance criteria truy vết §6/§11/§13; healing_patches được ghi/đọc qua repository (bảng §4.1) ở trạng thái PENDING_APPROVAL; BrowserCoderAgent map UNBOUND→BOUND có test; 40 test cũ + test mới xanh; Phase-1 103 passed; check_layers exit 0.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest services/agent-orchestrator/tests/test_a11y_snapshot.py services/agent-orchestrator/tests/test_pom_codegen.py services/agent-orchestrator/tests/test_self_healing.py services/agent-orchestrator/tests/test_evidence_store.py -q",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 300000
+    },
+    {
+      "command": "python -m pytest services/agent-orchestrator/tests/test_secret_masker.py services/agent-orchestrator/tests/test_storage.py services/agent-orchestrator/tests/test_ingestion.py services/agent-orchestrator/tests/test_sop_models.py -q",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 300000
+    },
+    {
+      "command": "python scripts/check_layers.py",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 120000
+    }
+  ],
+  "change_type": "implementation",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "docs/MASTER_SPECIFICATION.md",
+      "line": 241,
+      "quote": "CREATE TABLE IF NOT EXISTS healing_patches (",
+      "source_hash": "f143a9701ccebe6859dd63bded85c6f097c28838be5847d5b53cff660c5390be",
+      "quote_hash": "d5a246a775c4daa52b6fc0e0849c266ad8c829dee0c007e33c346a4691205d93",
+      "note": "Bảng healing_patches là đích ghi của F-021 — hôm nay chưa có API repository nào chạm tới"
+    },
+    {
+      "file": "services/agent-orchestrator/app/browser/self_healing.py",
+      "line": 27,
+      "quote": "class HealingTier(str, Enum):",
+      "source_hash": "c836a3acea12956e21f538bcb6c38994c974c83af9502cea0a3f84c0a799432c",
+      "quote_hash": "3d104ebfdde38922ac310deefdde261daab0f9b2eaea2a2932ec3e5f75040cfe",
+      "note": "Patch đã sinh ra ở tầng thuần Python nhưng chưa được persist",
+      "line_corrected_from": 35
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "669fdea495e2a5b5c84240486bbe649ae76eff83",
+    "dirty": true,
+    "captured_at": 1796625204836
+  },
+  "budget": {
+    "wall_clock_ms": 16140000,
+    "turns": 958,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "persistent_schema"
+  ],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}

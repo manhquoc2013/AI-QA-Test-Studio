@@ -1,0 +1,180 @@
+{
+  "request_id": "ses_dd59cc8feffeOuIRCEkHguUylN/msg_22c4406f10015xVHZW5kH86Qvm/call_00_GDWDZqWHW81lmjDvpRIy3134",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 10,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796038992450-b70d",
+  "created_at": 1796039004427,
+  "request_summary": "M-006: a11y snapshot reducer (max_nodes ≤150), POM codegen playwright-python, dual-loop self-healing 0.65/0.85, evidence store — thuần Python, test offline",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "services/agent-orchestrator/app/browser/__init__.py",
+      "services/agent-orchestrator/app/browser/a11y_snapshot.py",
+      "services/agent-orchestrator/app/browser/pom_codegen.py",
+      "services/agent-orchestrator/app/browser/self_healing.py",
+      "services/agent-orchestrator/app/evidence/__init__.py",
+      "services/agent-orchestrator/app/evidence/store.py",
+      "services/agent-orchestrator/tests/test_a11y_snapshot.py",
+      "services/agent-orchestrator/tests/test_evidence_store.py",
+      "services/agent-orchestrator/tests/test_pom_codegen.py",
+      "services/agent-orchestrator/tests/test_self_healing.py"
+    ],
+    "impact_files": [
+      "services/agent-orchestrator/app/browser/__init__.py",
+      "services/agent-orchestrator/app/browser/a11y_snapshot.py",
+      "services/agent-orchestrator/app/browser/pom_codegen.py",
+      "services/agent-orchestrator/app/browser/self_healing.py",
+      "services/agent-orchestrator/app/evidence/__init__.py",
+      "services/agent-orchestrator/app/evidence/store.py",
+      "services/agent-orchestrator/tests/test_a11y_snapshot.py",
+      "services/agent-orchestrator/tests/test_evidence_store.py",
+      "services/agent-orchestrator/tests/test_pom_codegen.py",
+      "services/agent-orchestrator/tests/test_self_healing.py"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "risk_effects": [],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 0,
+      "areas": 2,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "services/agent-orchestrator/app/browser/__init__.py",
+        "files": [
+          "services/agent-orchestrator/app/browser/__init__.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/browser/a11y_snapshot.py",
+        "files": [
+          "services/agent-orchestrator/app/browser/a11y_snapshot.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/browser/pom_codegen.py",
+        "files": [
+          "services/agent-orchestrator/app/browser/pom_codegen.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/browser/self_healing.py",
+        "files": [
+          "services/agent-orchestrator/app/browser/self_healing.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/evidence/__init__.py",
+        "files": [
+          "services/agent-orchestrator/app/evidence/__init__.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/evidence/store.py",
+        "files": [
+          "services/agent-orchestrator/app/evidence/store.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test_a11y_snapshot.py",
+        "files": [
+          "services/agent-orchestrator/tests/test_a11y_snapshot.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test_evidence_store.py",
+        "files": [
+          "services/agent-orchestrator/tests/test_evidence_store.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test_pom_codegen.py",
+        "files": [
+          "services/agent-orchestrator/tests/test_pom_codegen.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test_self_healing.py",
+        "files": [
+          "services/agent-orchestrator/tests/test_self_healing.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: 10 edit-target files exceed the inline gate (10 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "pytest services/agent-orchestrator/tests/test_a11y_snapshot.py (module M-006)",
+  "blast_radius": 10,
+  "done_oracle": "M-006 (phần thuần Python, test offline): a11y snapshot rút gọn ≤150 node có mã [e1]..; POM codegen playwright-python sinh file hợp lệ về cú pháp; dual-loop healing trả tier đúng ngưỡng 0.65/0.85 và sinh unified diff; evidence store ghi/đọc theo run_id/case_id. 4 file test xanh + cổng Phase-1 vẫn 103 passed + check_layers exit 0.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest services/agent-orchestrator/tests/test_a11y_snapshot.py services/agent-orchestrator/tests/test_pom_codegen.py services/agent-orchestrator/tests/test_self_healing.py services/agent-orchestrator/tests/test_evidence_store.py -q",
+      "cwd": "D:\\Works\\Tools\\AI-QA-Test-Studio",
+      "timeout_ms": 300000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 59538,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: services/agent-orchestrator/app/browser/__init__.py, services/agent-orchestrator/app/browser/a11y_snapshot.py, services/agent-orchestrator/app/browser/pom_codegen.py, services/agent-orchestrator/app/browser/self_healing.py, services/agent-orchestrator/app/evidence/__init__.py, services/agent-orchestrator/app/evidence/store.py, services/agent-orchestrator/tests/test_a11y_snapshot.py, services/agent-orchestrator/tests/test_evidence_store.py, services/agent-orchestrator/tests/test_pom_codegen.py, services/agent-orchestrator/tests/test_self_healing.py",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "declared_write_scope": [
+    "services/agent-orchestrator/app/browser/__init__.py",
+    "services/agent-orchestrator/app/browser/a11y_snapshot.py",
+    "services/agent-orchestrator/app/browser/pom_codegen.py",
+    "services/agent-orchestrator/app/browser/self_healing.py",
+    "services/agent-orchestrator/app/evidence/__init__.py",
+    "services/agent-orchestrator/app/evidence/store.py",
+    "services/agent-orchestrator/tests/test_a11y_snapshot.py",
+    "services/agent-orchestrator/tests/test_evidence_store.py",
+    "services/agent-orchestrator/tests/test_pom_codegen.py",
+    "services/agent-orchestrator/tests/test_self_healing.py"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "b209f57d5641e155ff87987512240a5fd0e0e3f6",
+    "dirty": true,
+    "captured_at": 1796039005109
+  },
+  "budget": {
+    "wall_clock_ms": 6180000,
+    "turns": 346,
+    "turns_used": 0
+  },
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}
