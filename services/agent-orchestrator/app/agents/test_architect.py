@@ -100,15 +100,17 @@ class TestArchitect:
     ) -> list[SopArtifact]:
         """DOC_INGEST_AND_GENERATE: Auto-Continuation batch loop, persisted per batch.
 
-        `max_batches` overrides the MAX_BATCHES ceiling for this call (AC-19); when
-        the loop is driven by a caller it stops at the cap it asked for.
-        `on_progress` receives one `{"batch_index", "cases"}` event per persisted
-        batch — counts only, never document text, prompts or secrets (AC-19).
+        AC-19: `max_batches` lets a caller lower the MAX_BATCHES hard ceiling, never
+        raise it; a value below 1 is a caller bug and raises ValueError. `on_progress`
+        fires once per persisted batch with ``{"batch_index", "cases"}`` — counts only,
+        never document text, prompts or secrets.
         """
-        cap = MAX_BATCHES if max_batches is None else max_batches
+        if max_batches is not None and max_batches < 1:
+            raise ValueError(f"max_batches must be >= 1, got {max_batches!r}")
         generated: set[str] = set()
         batches: list[SopArtifact] = []
         batch_key = f"doc:{project_id}:{_hash(title, text)}"
+        cap = MAX_BATCHES if max_batches is None else min(max_batches, MAX_BATCHES)
         for index in range(cap):
             user = self._document_prompt(
                 project_id, title, text, index, sorted(generated)
