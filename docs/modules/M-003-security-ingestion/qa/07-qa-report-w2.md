@@ -4,7 +4,8 @@ stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
 confidence: high
-revision: 8e76a3809de1d4c21f97e15c8e10cc7618e341d3
+revision: 29726fa7abbeb84f14e5f2095ebe1e1a5fe12d56
+candidate: 7cb09d024 (validation candidate — report re-emitted unchanged in substance, receipts re-run on this revision)
 delivery-commits: c4c729122 (dev wave-1 delivery, oracle relocation), 8e76a3809 (AC-19 + AC-24 implementation, strict xfail retired)
 oracle-rework: 2 — answers utility-evidence-auditor Changes-requested (evidence-audit/09-evidence-audit-report.md): ORACLE_PARTIAL, EVIDENCE_UNREPRODUCIBLE
 oracle-map: qa/acceptance-map.json (24 entries, 0 due_stage)
@@ -44,29 +45,40 @@ committed assertion; the scratch probe is no longer cited as evidence:
 
 Audit points owned outside this stage, routed, not silently dropped: the backend receipt
 "2 passed, 93 deselected" (owner engineering-backend-developer-wave-1 — the current 13/80 split makes
-that arithmetic wrong), `max_batches` replacing instead of clamping `MAX_BATCHES`
-(`app/agents/test_architect.py:108`, owner M-004 F-013), and the stale design rows
-(`design/00-design-plan.md:17,49,54`, owner engineering-solution-designer).
+that arithmetic wrong) and the stale design rows (`design/00-design-plan.md:17,49,54`, owner
+engineering-solution-designer). The third one — `max_batches` replacing instead of clamping
+`MAX_BATCHES` (security R-4) — has since been fixed in the tree, see §2a.
 
-## 2. Battery re-run after the oracle edits (`8e76a3809` + the test edits above)
+## 2. Battery on the validation revision `29726fa7a`
 
 | # | Command (verbatim) | Exit | Result | Receipt |
 |---|---|---|---|---|
-| 1 | `cd services/agent-orchestrator && python -m pytest tests/test/test_secret_masker.py tests/test/test_ingestion.py -q` (declared `_gates.json:8`) | **0** | **`105 passed`** in 0.30s — 0 failed, 0 xfailed, 0 skipped (was 94 before the 11 added items) | typed `run_call_00_rvQzxzUMkYt5fgZ0E96i3950` — `105 passed, 105 total` |
-| 2 | `cd services/agent-orchestrator && python -m pytest tests/test_test_architect.py tests/test/test_ingestion.py -q` | **0** | `93 passed` + 11 new items = 0 failed, 0 xfailed | in-session |
-| 3 | `cd services/agent-orchestrator && python -m pytest tests/test_test_architect.py -q` (declared `:9`) | **0** | `13 passed`, 1 pre-existing `PytestCollectionWarning` | in-session |
-| 4 | `python scripts/check_layers.py` | **0** | `check_layers: OK — 32 file(s) scanned, imports clean` | in-session |
-| 5 | `cd services/agent-orchestrator && python -m pytest tests/test/test_storage.py -q` | **0** | `7 passed` | in-session |
-| 6 | `cd services/agent-orchestrator && python -m pytest tests/test/test_storage.py tests/test/test_sop_models.py -q` (M-002 regression) | **0** | `13 passed` | in-session |
+| 1 | `cd services/agent-orchestrator && python -m pytest tests/test/test_secret_masker.py tests/test/test_ingestion.py -q` (declared `_gates.json:8`) | **0** | **`105 passed`** in 0.30s — 0 failed, 0 xfailed, 0 skipped | typed `run_call_01_djBT9OeJWPUnFWiykyyX4816` — `105 passed, 105 total` |
+| 2 | `cd services/agent-orchestrator && python -m pytest tests/test_test_architect.py -q` (declared `:9`) | **0** | `13 passed`, 1 pre-existing `PytestCollectionWarning` | typed `run_call_02_6MdDSz5VAi9PYa2Ju5OK5213` — `13 passed, 13 total` |
+| 3 | `python scripts/check_layers.py` | **0** | `check_layers: OK — 32 file(s) scanned, imports clean` | in-session |
+| 4 | `cd services/agent-orchestrator && python -m pytest tests/test/test_storage.py -q` | **0** | `7 passed` | in-session |
+| 5 | `cd services/agent-orchestrator && python -m pytest tests/test/test_storage.py tests/test/test_sop_models.py -q` (M-002 regression) | **0** | `13 passed` | in-session |
 
-`grep xfail` over `tests/test/` → 0 matches. The earlier `ai-kit-gate --scope white_box` receipt
-(05:56:02Z, 7/7 exit 0) predates these test edits and is therefore stale; the stage recorder re-runs
-it on `Pass`, and runs 1-6 above are the current receipts for the files changed here.
+`grep xfail` over `tests/test/` → 0 matches. The white-box receipt dated 06:07:20Z belongs to
+`255eac4a0` and is stale for this revision; the stage recorder re-runs `ai-kit-gate` on `Pass`, and
+rows 1-5 are the receipts for the files changed by this work.
+
+### 2a. Measured delta from the previously signed candidate (`255eac4a0` → `29726fa7a`)
+
+`git diff --stat 255eac4a0 HEAD -- services/agent-orchestrator` →
+`app/agents/test_architect.py | 12 +++++++-----` (7 insertions, 5 deletions). The dispatch note said
+`services/**` bytes are unchanged; that is not exact. The delta is the security R-4 fix:
+`max_batches < 1` now raises `ValueError` (`app/agents/test_architect.py:109`) and the effective cap is
+`min(max_batches, MAX_BATCHES)` (`:113`), so a caller can lower but no longer raise the hard ceiling;
+the docstring was updated to match. No test byte changed, and AC-19's oracle passes `max_batches=2`, so
+it still observes the cap/stop/progress clauses on the clamped implementation — rows 1-2 above are the
+evidence. AC-7's call sites (`app/agents/runtime.py`) and the masker/router/chunker/parser files are
+byte-identical to `255eac4a0`, so §3's assurances stand unchanged.
 
 ## 3. AC-1 … AC-24 on the delivered build
 
-All 24 selectors in `qa/acceptance-map.json` resolve and executed green in runs 1-3. Basis is the
-committed oracle in every row — no row now rests on a scratch artifact.
+All 24 selectors in `qa/acceptance-map.json` resolve and executed green in runs 1-2. Basis is the
+committed oracle in every row — no row rests on a scratch artifact.
 
 | AC | Then (short) | Committed oracle | Status | Deciding assertion |
 |---|---|---|---|---|
@@ -88,36 +100,36 @@ committed oracle in every row — no row now rests on a scratch artifact.
 | AC-16 | n≤0→[]; ≤25→[n]; ceiling 25; Σ=n; balanced | `test_ingestion.py:150` | Covered | boundary table + `:162-175` 1…300 invariants |
 | AC-17 | sha256 over `"{doc_id}|batch|{batch_index}|{content_prefix}"`, any component changes it | `test_ingestion.py:177` | Covered | `:186` doc_id, `:189` recompute |
 | AC-18 | sha256 over `"{batch_key}|step|{step_index}|{step_name}"`, parent-reproducible | `test_ingestion.py:192` | Covered | `:199-202` name sensitivity + recompute |
-| AC-19 | batch persisted UNBOUND, next planned with index + codes, stop at cap, once each, progress event per batch | `test_test_architect.py:242` | Covered (new) | `:261-264` cap/2 calls/2 events `[0,1]`; `:158-170` 48 UNBOUND rows; `:192-193` no duplicates |
+| AC-19 | batch persisted UNBOUND, next planned with index + codes, stop at cap, once each, progress event per batch | `test_test_architect.py:242` | Covered | `:261-264` cap/2 calls/2 events `[0,1]`; `:158-170` 48 UNBOUND rows; `:192-193` no duplicates; green on the clamped cap (§2a) |
 | AC-20 | `parse_text`/`parse_markdown` exact dict, input unmodified | `test_ingestion.py:211` | Covered | `:225` byte-for-byte multi-heading document |
 | AC-21 | exactly `{kind, content}`, no third key | `test_ingestion.py:207` | Covered | dict equality |
 | AC-22 | out-of-set source refused, no passthrough | `test_ingestion.py:245` | Covered | 7 refused values, 2 dispatched |
 | AC-23 | parse then chunk keeps section paths | `test_ingestion.py:228` | Covered | path and content lists equal |
-| AC-24 | persisted `source_type` closed to the eight §4.1 values | `test_ingestion.py:258` | Covered (new) | `:265` CHECK in DDL, `:278-287` out-of-set row refused; values at `app/storage/db.py:27-28` |
+| AC-24 | persisted `source_type` closed to the eight §4.1 values | `test_ingestion.py:258` | Covered | `:265` CHECK in DDL, `:278-287` out-of-set row refused; values at `app/storage/db.py:27-28` |
 
 **Tally: 24 Covered / 0 Partial / 0 Gap**, every row on a committed oracle. AC-19 and AC-24 remain
-green from the previous round and the map carries no `due_stage` on either.
+green; the map carries no `due_stage` on either and was not modified by this re-emission.
 
-## 4. Findings after the rework
+## 4. Findings
 
 - **F-1 (closed):** the seven probe-only criteria are committed (§1). The scratch probe is retired and
   is not cited anywhere above.
 - **F-2 (observation, owner M-004 F-013):** the AC-19 event carries `{"batch_index","cases"}` with
-  `cases` an int (`app/agents/test_architect.py:129,155`); the oracle asserts `batch_index` only. Adding
+  `cases` an int (`app/agents/test_architect.py:131,157`); the oracle asserts `batch_index` only. Adding
   `assert [e["cases"] for e in events] == [20, 20]` would pin it — deferred because
   `tests/test_test_architect.py` is M-004's oracle file.
-- **F-3 (closed):** audit M2/M3 (AC-19 persistence, unspecified `on_progress`) stay closed.
+- **F-3 (closed):** audit M2/M3 (AC-19 persistence, unspecified `on_progress`) stay closed; R-4 (cap
+  bypass) is now fixed at `app/agents/test_architect.py:109,113` and observed green.
 - **F-4 (stale doc, owner engineering-solution-designer):** `design/00-design-plan.md:17,49,54` still
   describe `max_batches`/`on_progress` and the AC-24 CHECK as absent; the tree carries both.
 - **F-5 (pre-existing):** `PytestCollectionWarning` from `app/agents/test_architect.py:56`.
 
 ## 5. Write boundary
 
-Changed by this rework: `qa/07-qa-report-w2.md`, `qa/acceptance-map.json` (AC-16 selector repointed to
-`test_plan_batches_boundary_values`; `due_stage` still absent from AC-19/AC-24),
-`services/agent-orchestrator/tests/test/test_ingestion.py` (+11 items, 4 tests extended/new),
-`services/agent-orchestrator/tests/test/test_secret_masker.py` (AC-6 assertions). No `app/**`,
-`docs/intel/**`, `_state.md` or feature brief was touched; test names the map already used were kept.
+This re-emission writes one file: `qa/07-qa-report-w2.md`, reproduced from the version signed on
+`255eac4a0` with the revision, receipts and §2a delta updated. `qa/acceptance-map.json` and both test
+files are untouched here (they are committed as delivered); no `app/**`, `docs/intel/**`, `_state.md` or
+feature brief was modified by this seat.
 
 ## 6. Assumptions
 
@@ -126,6 +138,6 @@ Changed by this rework: `qa/07-qa-report-w2.md`, `qa/acceptance-map.json` (AC-16
 - assumption: `plan_batches(41) == [21, 20]` is the intended balance (minimum count and spread ≤ 1),
   derived from the docstring at `app/ingestion/chunker.py:57-70` and NFR-4. Owner: business-analyst.
 
-Journal line (write grant for this round covers `qa/` and this module's oracles):
+Journal line (write grant for this round covers `qa/` only):
 
-`2026-12-08  test(M-003): promoted the seven probe-only criteria into tests/test/ — AC-6 all seven secret-named keys + normalisation, AC-10 phase/.mode, AC-12 executable set == 2, AC-16 boundary table + 1..300 invariants, AC-17 doc_id + AC-18 step_name sensitivity with sha256 recompute, AC-20 markdown byte-preservation; masker+ingestion 105 passed exit 0, architect 13, storage regression 13, check_layers exit 0; tally 24 covered on committed oracles.`
+`2026-12-08  evidence(M-003): qa-w2 report re-emitted on 29726fa7a/7cb09d024 — masker+ingestion 105 passed (run_call_01_djBT9OeJWPUnFWiykyyX4816), architect 13 passed (run_call_02_6MdDSz5VAi9PYa2Ju5OK5213), check_layers exit 0 (32 files), M-002 regression 13 passed; measured service delta since 255eac4a0 is only the max_batches clamp/ValueError fix (test_architect.py +7/−5), so the dispatch's "services unchanged" is corrected in §2a; tally 24 covered / 0 partial / 0 gap.`

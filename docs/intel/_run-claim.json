@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-08T06:18:24.276Z",
+  "last_modified_at": "2026-12-08T06:28:25.868Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -48,21 +48,21 @@
         "M-002"
       ],
       "topo_level": 1,
-      "status": "in_progress",
+      "status": "done",
       "claimed_by": "tab-9d04b13ddca50504",
       "claimed_at": "2026-12-08T05:46:27.875Z",
-      "heartbeat_at": "2026-12-08T06:18:24.273Z",
+      "heartbeat_at": "2026-12-08T06:28:25.867Z",
       "current_stage": null,
       "started_at": "2026-12-08T01:31:44.535Z",
-      "completed_at": null,
+      "completed_at": "2026-12-08T06:28:25.867Z",
       "auto_pass_count": 0,
       "attempt": 2,
       "name": "Security & Document Ingestion",
       "slug": "security-ingestion",
       "risk_path": "M",
-      "claimed_pid": 18448,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-9d04b13ddca50504",
       "restored_at": "2026-12-08T04:34:51.389Z"
     },
@@ -225,16 +225,16 @@
     },
     "tab-9d04b13ddca50504": {
       "started_at": "2026-12-08T01:31:44.535Z",
-      "last_seen": "2026-12-08T06:18:24.273Z",
-      "claimed_modules": [
+      "last_seen": "2026-12-08T06:28:25.867Z",
+      "claimed_modules": [],
+      "completed_modules": [
         "M-003"
       ],
-      "completed_modules": [],
       "failed_modules": [
         "M-003"
       ],
       "skipped_modules": []
     }
   },
-  "version": 431
+  "version": 444
 }

@@ -45,15 +45,15 @@
       "version": 2
     },
     "docs/modules/M-003-security-ingestion/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:dcb4b246e450f9cc8694cf319a6be2901708d1e73bd1b026cbb732749c673748",
-      "last_modified": "2026-12-08T06:01:02Z",
+      "content_hash": "sha256:e8233abb97b5fa4c0bd7c9dddcc23fdac2c745dd3e3fdd46787708572a242cba",
+      "last_modified": "2026-12-08T06:25:30Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "b7bfc220ce5d78896a99045adb5729e2fabcad83",
+      "signed_blob": "e3e2d24cfea67b881898e65ea8e1f3ebcb36ba60",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 5
+      "version": 6
     },
     "docs/modules/M-005-rust-mcp-servers/_state.md": {
       "content_hash": "sha256:ed4b8ffb3de65607cb05f2f0666af02d568d80a1393a3a6e92e1b737358b70e5",
