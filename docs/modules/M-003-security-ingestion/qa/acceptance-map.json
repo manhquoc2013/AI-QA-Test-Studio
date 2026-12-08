@@ -14,13 +14,13 @@
   {"ac_id": "AC-13", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_chunk_markdown_splits_on_headings_with_section_paths"},
   {"ac_id": "AC-14", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_chunk_markdown_without_headings_returns_single_chunk"},
   {"ac_id": "AC-15", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_estimate_tokens_is_chars_over_four"},
-  {"ac_id": "AC-16", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_plan_batches_never_exceeds_max_and_preserves_total"},
+  {"ac_id": "AC-16", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_plan_batches_boundary_values"},
   {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_batch_key_deterministic_and_content_sensitive"},
   {"ac_id": "AC-18", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_step_key_deterministic_and_chained_from_batch_key"},
-  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test_test_architect.py", "test_name": "test_generate_from_document_stops_at_max_batches_and_emits_progress", "due_stage": "release"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test_test_architect.py", "test_name": "test_generate_from_document_stops_at_max_batches_and_emits_progress"},
   {"ac_id": "AC-20", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_parse_markdown_minimal_contract"},
   {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_parse_text_minimal_contract"},
   {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_parse_source_refuses_unsupported_formats"},
   {"ac_id": "AC-23", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_parse_then_chunk_yields_same_section_paths"},
-  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_ac24_persisted_source_type_enforces_closed_set", "due_stage": "release"}
+  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_ingestion.py", "test_name": "test_ac24_persisted_source_type_enforces_closed_set"}
 ]

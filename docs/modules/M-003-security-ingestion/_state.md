@@ -7,25 +7,26 @@ depends-on:
   - M-002
 blocked-by: []
 created: 2026-11-30T03:09:43Z
-last-updated: 2026-12-08T05:31:25Z
-current-stage: closed
+last-updated: 2026-12-08T05:56:55Z
+current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:09:43Z
   engineering-solution-designer: 2026-12-08T01:45:15Z
   engineering-qa-engineer-wave-1: 2026-12-08T02:13:17Z
   utility-security-auditor-design: 2026-12-08T01:53:13Z
   engineering-backend-developer-wave-1: 2026-12-08T02:14:28Z
-  engineering-qa-engineer-wave-2: 2026-12-08T05:23:17Z
-  utility-security-auditor-review: 2026-12-08T05:23:59Z
-  engineering-code-reviewer: 2026-12-08T05:23:59Z
-  utility-evidence-auditor: 2026-12-08T05:28:18Z
+  engineering-qa-engineer-wave-2: 2026-12-08T05:46:38Z
+  utility-security-auditor-review: 2026-12-08T05:52:08Z
+  engineering-code-reviewer: 2026-12-08T05:52:08Z
+  utility-evidence-auditor: 2026-12-08T05:54:11Z
 output-mode: lean
 repo-type: mini
 repo-path: .
 project: ""
 docs-path: docs/modules/M-003-security-ingestion
 intel-path: docs/intel
-stages-queue: []
+stages-queue:
+  - utility-evidence-auditor
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -66,17 +67,17 @@ completed-stages:
     artifact: docs/modules/M-003-security-ingestion/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-08T05:23:59Z
+    completed-at: 2026-12-08T05:52:08Z
     validation-receipt:
       candidate:
-        revision: aa37443cc17efb964f86f65f3c15e0ad41017139
-        tree: 1876f09fee60157658cd25a500807f08875d6362294de29d4c8c42eb6738f074
+        revision: 8e76a3809de1d4c21f97e15c8e10cc7618e341d3
+        tree: ee21763ab250b029a4b0ed61c8003ede3aa60a1296f340802a52d0f1230680d7
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
         inputs: 82601825328ff02a3998b695fe6e1c4aeb98f0a9edaee182140a2823d71ccf7e
         lane: M-003
       stage: engineering-qa-engineer-wave-2
-      session: ses_9a12498feaf3cfec29b7687e04e08acc6a5396c1ef9d207dd1ab89a374d8c74e
+      session: ses_2a396cd9be3aa5f953f771cae4f2145cca8db1ecce869acdca75c98f65b2d561
       seat: qa-engineer
       artifact: docs/modules/M-003-security-ingestion/qa/07-qa-report-w2.md
   utility-security-auditor-review:
@@ -84,11 +85,11 @@ completed-stages:
     artifact: docs/modules/M-003-security-ingestion/security/06-security-review.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-08T05:25:15Z
+    completed-at: 2026-12-08T05:53:43Z
     validation-receipt:
       candidate:
-        revision: aa37443cc17efb964f86f65f3c15e0ad41017139
-        tree: 1876f09fee60157658cd25a500807f08875d6362294de29d4c8c42eb6738f074
+        revision: 8e76a3809de1d4c21f97e15c8e10cc7618e341d3
+        tree: ee21763ab250b029a4b0ed61c8003ede3aa60a1296f340802a52d0f1230680d7
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
         inputs: 82601825328ff02a3998b695fe6e1c4aeb98f0a9edaee182140a2823d71ccf7e
@@ -102,11 +103,11 @@ completed-stages:
     artifact: docs/modules/M-003-security-ingestion/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-08T05:28:18Z
+    completed-at: 2026-12-08T05:54:10Z
     validation-receipt:
       candidate:
-        revision: aa37443cc17efb964f86f65f3c15e0ad41017139
-        tree: 1876f09fee60157658cd25a500807f08875d6362294de29d4c8c42eb6738f074
+        revision: 8e76a3809de1d4c21f97e15c8e10cc7618e341d3
+        tree: ee21763ab250b029a4b0ed61c8003ede3aa60a1296f340802a52d0f1230680d7
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
         inputs: 82601825328ff02a3998b695fe6e1c4aeb98f0a9edaee182140a2823d71ccf7e
@@ -116,15 +117,43 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-003-security-ingestion/reviewer/08-review-report.md
   utility-evidence-auditor:
-    verdict: Pass
+    verdict: Changes-requested
     artifact: docs/modules/M-003-security-ingestion/evidence-audit/09-evidence-audit-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-08T05:31:23Z
+    blockers:
+      - code: ORACLE_PARTIAL
+        description: AC-17 and AC-18 are recorded Covered, but their committed oracles hold `doc_id` and `step_name` fixed (`services/agent-orchestrator/tests/test/test_ingestion.py:128-143`), so the criteria's "any component changes it" cannot fail if those payload components are dropped. Add `doc_id`- and `step_name`-sensitivity assertions to the two oracles.
+        request_ref: AC-17
+        check: services/agent-orchestrator/tests/test/test_ingestion.py::test_batch_key_deterministic_and_content_sensitive
+        task_id: ses_7daff248be8b9ae08640765bede6435dbbf0d41d2cb475de464d0aa35bc29fcc
+      - code: EVIDENCE_UNREPRODUCIBLE
+        description: "The \"24 Covered / 0 Partial / 0 Gap\" tally is not supported for AC-6, AC-10, AC-12, AC-16, AC-17, AC-18, AC-20: the committed oracles are partial (the report's own basis column) and the remainder lives in `<scratch>/probe_run.py`, which is outside the workspace and uncommitted, so no later seat or release gate can reproduce it. Promote those 7 checks into `services/agent-orchestrator/tests/test/`, or restate the tally as 17 Covered + 7 Partial."
+        request_ref: AC-12
+        check: docs/modules/M-003-security-ingestion/qa/acceptance-map.json
+        task_id: ses_7daff248be8b9ae08640765bede6435dbbf0d41d2cb475de464d0aa35bc29fcc
+    completed-at: 2026-12-08T05:56:54Z
+    rework-receipt:
+      checkpoint: msg_25439a66a001kLvjrj8mEtPNd2
+      targets:
+        - engineering-qa-engineer-wave-2
+        - utility-security-auditor-review
+        - engineering-code-reviewer
+      invalidated: []
+      round: 2
+      upstream:
+        - engineering-qa-engineer-wave-2
+        - utility-security-auditor-review
+        - engineering-code-reviewer
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: aa37443cc17efb964f86f65f3c15e0ad41017139
-        tree: 1876f09fee60157658cd25a500807f08875d6362294de29d4c8c42eb6738f074
+        revision: 8e76a3809de1d4c21f97e15c8e10cc7618e341d3
+        tree: ee21763ab250b029a4b0ed61c8003ede3aa60a1296f340802a52d0f1230680d7
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
         inputs: 82601825328ff02a3998b695fe6e1c4aeb98f0a9edaee182140a2823d71ccf7e
@@ -134,7 +163,7 @@ completed-stages:
       seat: evidence-auditor
       artifact: docs/modules/M-003-security-ingestion/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 83632420
+  tokens-total: 96475457
   cycle-time-start: 2026-11-30T03:09:43Z
   tokens-by-stage:
     engineering-business-analyst: 3518145
@@ -142,10 +171,10 @@ kpi:
     utility-security-auditor-design: 657518
     engineering-qa-engineer-wave-1: 8890949
     engineering-backend-developer-wave-1: 2958126
-    engineering-qa-engineer-wave-2: 11482882
-    engineering-code-reviewer: 2446083
-    utility-security-auditor-review: 2938017
-    utility-evidence-auditor: 1166701
+    engineering-qa-engineer-wave-2: 2480167
+    engineering-code-reviewer: 3743779
+    utility-security-auditor-review: 4253216
+    utility-evidence-auditor: 2365875
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -157,11 +186,11 @@ kpi:
     utility-security-auditor-design: 0.0249
     engineering-qa-engineer-wave-1: 0.1421
     engineering-backend-developer-wave-1: 0.0466
-    engineering-qa-engineer-wave-2: 0.1551
-    engineering-code-reviewer: 0.0496
-    utility-security-auditor-review: 0.0854
-    utility-evidence-auditor: 0.0336
-  cost-usd: 1.6319000000000001
+    engineering-qa-engineer-wave-2: 0.0472
+    engineering-code-reviewer: 0.0663
+    utility-security-auditor-review: 0.1019
+    utility-evidence-auditor: 0.0623
+  cost-usd: 1.9096000000000002
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -178,8 +207,8 @@ kpi:
     utility-security-auditor-design: 1
     engineering-qa-engineer-wave-1: 2
     engineering-backend-developer-wave-1: 1
-    engineering-qa-engineer-wave-2: 3
-    engineering-code-reviewer: 1
+    engineering-qa-engineer-wave-2: 2
+    engineering-code-reviewer: 2
     utility-security-auditor-review: 3
     utility-evidence-auditor: 2
   first-code-at: 2026-12-08T01:59:44.453Z
@@ -190,7 +219,7 @@ escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
-  engineering-qa-engineer-wave-2: 2
+  engineering-qa-engineer-wave-2: 3
 locked-fields: []
 version: 1
 finalizers: []
@@ -208,31 +237,15 @@ feature-req: |
 clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-08T02:13:17.686Z
-  engineering-qa-engineer-wave-2: 2026-12-08T05:23:17.489Z
-  engineering-code-reviewer: 2026-12-08T05:23:17.489Z
-  utility-security-auditor-review: 2026-12-08T05:23:17.489Z
-  utility-evidence-auditor: 2026-12-08T05:23:17.489Z
+  engineering-qa-engineer-wave-2: 2026-12-08T05:46:38.853Z
+  engineering-code-reviewer: 2026-12-08T05:46:38.853Z
+  utility-security-auditor-review: 2026-12-08T05:46:38.853Z
+  utility-evidence-auditor: 2026-12-08T05:46:38.853Z
 review-rounds:
   engineering-backend-developer-wave-1: 1
-  utility-evidence-auditor: 1
-reopened-at: 2026-12-08T05:23:17Z
+  utility-evidence-auditor: 2
+reopened-at: 2026-12-08T05:46:38Z
 reopened-reason: stage_rollback via update_state
-reopen-resolution:
-  reopened-at: 2026-12-08T05:23:17Z
-  closed-at: 2026-12-08T05:31:23Z
-  re-recorded:
-    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
-    - "utility-security-auditor-review: Pass (dispatched)"
-    - "engineering-code-reviewer: Pass (dispatched)"
-    - "utility-evidence-auditor: Pass (dispatched)"
-release-blocked:
-  gate: acceptance_oracle
-  code: MCP_E_VERIFICATION_FAILED
-  fingerprint: state-released:acceptance_oracle:verification-failed
-  message: "MCP_E_VERIFICATION_FAILED: Cannot release M-003: 1 acceptance_criterion_deferred — AC-19 (max_batches + per-batch progress event, owner M-004 F-013) and AC-24 (closed-set CHECK on persisted source_type, owner M-002 F-006) are unimplemented Musts recorded Gap in qa/07-qa-report-w2.md with due_stage: "
-  named-exit: (1) Implement the criteria in their owning modules (M-004 F-013; M-002 F-006 — new work item on released M-002), then reopen M-003 via op=reopen target_stage=engineering-qa-engineer-wave-2, re-run the acceptance battery and release; or (2) owner/analyst re-spec withdraws or re-scopes AC-19/AC-24 out of M-003's acceptance (then rewind the QA wave and re-record).
-  owner: parent-orchestrator (owners M-004 F-013 and M-002 F-006)
-  at: 2026-12-08T05:33:18Z
 ---
 # Pipeline State: Security & Document Ingestion
 
@@ -251,21 +264,21 @@ Zero-leak outbound security (SecretMasker §7.1) và pipeline tiếp nhận đ�
 - engineering-qa-engineer-wave-2: Pass (2026-12-08)
 - utility-security-auditor-review: Pass (2026-12-08)
 - engineering-code-reviewer: Pass (2026-12-08)
-- utility-evidence-auditor: Pass (2026-12-08)
+- utility-evidence-auditor: Changes-requested (2026-12-08)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**closed** — Pipeline complete.
+**utility-evidence-auditor** — Ready to start. Input: `docs/modules/M-003-security-ingestion/module-brief.md`.
 
 ## Next Action
 
-Release blocked by gate `acceptance_oracle` (MCP_E_VERIFICATION_FAILED). Resolve the gate finding per its own fix hint — do NOT retry the release unchanged — then re-run `ai-kit-state-recover op=released kind=module id=M-003`. Named exit: (1) Implement the criteria in their owning modules (M-004 F-013; M-002 F-006 — new work item on released M-002), then reopen M-003 via op=reopen target_stage=engineering-qa-engineer-wave-2, re-run the acceptance battery and release; or (2) owner/analyst re-spec withdraws or re-scopes AC-19/AC-24 out of M-003's acceptance (then rewind the QA wave and re-record). Owner: `parent-orchestrator (owners M-004 F-013 and M-002 F-006)`.
+Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
-⛔ Release blocked — gate: acceptance_oracle, code: MCP_E_VERIFICATION_FAILED, since: 2026-12-08T05:33:18Z. MCP_E_VERIFICATION_FAILED: Cannot release M-003: 1 acceptance_criterion_deferred — AC-19 (max_batches + per-batch progress event, owner M-004 F-013) and AC-24 (closed-set CHECK on persisted source_type, owner M-002 F-006) are unimplemented Musts recorded Gap in qa/07-qa-report-w2.md with due_stage:  Named exit: (1) Implement the criteria in their owning modules (M-004 F-013; M-002 F-006 — new work item on released M-002), then reopen M-003 via op=reopen target_stage=engineering-qa-engineer-wave-2, re-run the acceptance battery and release; or (2) owner/analyst re-spec withdraws or re-scopes AC-19/AC-24 out of M-003's acceptance (then rewind the QA wave and re-record). Owner: parent-orchestrator (owners M-004 F-013 and M-002 F-006).
+none
 
 ## Wave Tracker
 

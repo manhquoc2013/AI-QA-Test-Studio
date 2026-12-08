@@ -1,6 +1,8 @@
 """Unit tests for M-003 ingestion: intent router (Q-01), chunker & D-04 keys, parsers."""
 from __future__ import annotations
 
+import hashlib
+
 import pytest
 
 from app.ingestion.chunker import (
@@ -28,6 +30,17 @@ def test_intent_mode_enum_has_exactly_four_registered_modes():
         "sync_and_automate",
         "execute_and_heal",
     }
+    # AC-12: opening a later phase is a scope-set edit only — the enum above, the
+    # refusal surface and `route`'s signature stay as they are, and GĐ1's executable
+    # set is exactly two modes (the two `route` accepts, by enum and by string).
+    accepted = set()
+    for mode in IntentMode:
+        try:
+            assert route(mode) is route(mode.value)
+        except ModeNotEnabledError:
+            continue
+        accepted.add(mode)
+    assert accepted == {IntentMode.CHAT_QUICK_CASE, IntentMode.DOC_INGEST_AND_GENERATE}
 
 
 @pytest.mark.parametrize(
@@ -39,13 +52,20 @@ def test_route_accepts_enabled_gd1_modes(mode):
     assert route(mode) in {IntentMode.CHAT_QUICK_CASE, IntentMode.DOC_INGEST_AND_GENERATE}
 
 
-@pytest.mark.parametrize("mode", [IntentMode.SYNC_AND_AUTOMATE, IntentMode.EXECUTE_AND_HEAL])
-def test_route_raises_not_enabled_naming_the_mode(mode):
+@pytest.mark.parametrize(
+    ("mode", "phase"),
+    [(IntentMode.SYNC_AND_AUTOMATE, "GĐ2"), (IntentMode.EXECUTE_AND_HEAL, "GĐ3")],
+)
+def test_route_raises_not_enabled_naming_the_mode(mode, phase):
     with pytest.raises(ModeNotEnabledError) as exc:
         route(mode)
     message = str(exc.value)
     assert "NOT_ENABLED" in message
     assert mode.value in message  # the error names the refused mode (Q-01)
+    assert phase in message  # AC-10: ... and the phase the mode opens at
+    assert exc.value.mode is mode  # AC-10: typed refusal, no message parsing needed
+    # AC-10: the refusal is the whole call — `route` has no ingest/generate seam, so no
+    # pipeline work can start before it raises (the router is a pure function).
 
 
 def test_route_unknown_mode_raises_value_error():
@@ -122,6 +142,36 @@ def test_plan_batches_respects_min_floor_when_ceiling_allows(n):
     assert all(b >= 15 for b in plan_batches(n))
 
 
+@pytest.mark.parametrize(
+    ("n", "expected"),
+    [(-1, []), (0, []), (1, [1]), (15, [15]), (25, [25]), (26, [13, 13]),
+     (40, [20, 20]), (41, [21, 20]), (50, [25, 25]), (51, [17, 17, 17])],
+)
+def test_plan_batches_boundary_values(n, expected):
+    # AC-16: the numeric boundaries — non-positive, the floor, the ceiling, and the
+    # first counts that force a second and a third batch.
+    assert plan_batches(n) == expected
+    plan = plan_batches(n)
+    assert max(plan, default=0) <= 25
+    if n > 0:  # the total-preserved invariant starts at one case
+        assert sum(plan) == n
+        assert len(plan) == -(-n // 25)  # fewest batches the ceiling allows
+        assert max(plan) - min(plan) <= 1  # as balanced as possible
+
+
+def test_plan_batches_invariants_hold_across_the_documented_range():
+    # AC-16: any case count in 1..300 keeps the ceiling, the exact total, the balance
+    # and the batch count; the soft floor may only fall when 15 x count > n.
+    for n in range(1, 301):
+        plan = plan_batches(n)
+        assert sum(plan) == n, n
+        assert max(plan) <= 25, n
+        assert len(plan) == -(-n // 25), n
+        assert max(plan) - min(plan) <= 1, n
+        if n >= 15 * len(plan):
+            assert min(plan) >= 15, n
+
+
 # --- D-04 deterministic idempotency keys ---
 
 def test_batch_key_deterministic_and_content_sensitive():
@@ -132,6 +182,11 @@ def test_batch_key_deterministic_and_content_sensitive():
     assert k1 == k2  # same input -> same key
     assert k1 != k3 and k1 != k4
     assert len(k1) == 64 and all(c in "0123456789abcdef" for c in k1)
+    # AC-17: `doc_id` is part of the payload too — it was the one component never varied.
+    assert batch_key("doc-2", 0, "nội dung A") != k1
+    # AC-17: and the key is exactly sha256 over the documented payload, not just stable.
+    payload = "doc-1|batch|0|nội dung A".encode("utf-8")
+    assert k1 == hashlib.sha256(payload).hexdigest()
 
 
 def test_step_key_deterministic_and_chained_from_batch_key():
@@ -141,6 +196,10 @@ def test_step_key_deterministic_and_chained_from_batch_key():
     assert step_key(batch_key("doc-1", 2, "content"), 0, "generate_cases") == step_key(
         bk, 0, "generate_cases"
     )
+    # AC-18: `step_name` is part of the payload, and the key is exactly sha256 over it.
+    assert step_key(bk, 0, "validate_cases") != step_key(bk, 0, "generate_cases")
+    payload = f"{bk}|step|0|generate_cases".encode("utf-8")
+    assert step_key(bk, 0, "generate_cases") == hashlib.sha256(payload).hexdigest()
 
 
 # --- Minimal parsers ---
@@ -151,6 +210,19 @@ def test_parse_text_minimal_contract():
 
 def test_parse_markdown_minimal_contract():
     assert parse_markdown("# t") == {"kind": "markdown", "content": "# t"}
+    # AC-20: markdown is a passthrough — headings, blank lines and trailing spaces
+    # inside the document survive byte for byte; nothing is stripped or reflowed.
+    doc = (
+        "preamble  \n"
+        "# Title   \n"
+        "body line\n"
+        "\n"
+        "## Section\n"
+        "- item  \n"
+        "### Deep\n"
+        "tail   \n"
+    )
+    assert parse_markdown(doc) == {"kind": "markdown", "content": doc}
 
 
 def test_parse_then_chunk_yields_same_section_paths():
