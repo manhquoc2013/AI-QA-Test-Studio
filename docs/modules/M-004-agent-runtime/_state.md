@@ -8,7 +8,7 @@ depends-on:
   - M-003
 blocked-by: []
 created: 2026-11-30T03:10:07Z
-last-updated: 2026-12-08T07:09:37Z
+last-updated: 2026-12-08T07:09:40Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:10:07Z
@@ -65,13 +65,14 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-08T07:09:37Z
 kpi:
-  tokens-total: 14124636
+  tokens-total: 18088158
   cycle-time-start: 2026-11-30T03:10:07Z
   tokens-by-stage:
     engineering-business-analyst: 3633057
     engineering-solution-designer: 2866005
     utility-security-auditor-design: 944596
     engineering-qa-engineer-wave-1: 6680978
+    engineering-backend-developer-wave-1: 3963522
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -82,17 +83,20 @@ kpi:
     engineering-solution-designer: 0.0799
     utility-security-auditor-design: 0.0303
     engineering-qa-engineer-wave-1: 0.1286
-  cost-usd: 0.3095
+    engineering-backend-developer-wave-1: 0.0628
+  cost-usd: 0.37229999999999996
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     utility-security-auditor-design: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
+    engineering-backend-developer-wave-1: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 1
     utility-security-auditor-design: 1
     engineering-qa-engineer-wave-1: 2
+    engineering-backend-developer-wave-1: 1
   first-code-at: 2026-12-08T06:56:41.619Z
   first-code-latency-ms: 704794619
   first-code-seat: qa-engineer

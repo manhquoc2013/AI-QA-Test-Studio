@@ -1,0 +1,309 @@
+{
+  "request_id": "ses_dab92c942ffe0LsEeSV1agQ3QF/msg_2547a32bd001bBlIkydgVAXbWu/call_00_A3PhYoj2CRG00CrGG00D8692",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 15,
+      "packages": 2,
+      "write_regions": 3
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "schema",
+        "api"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796713625672-e618",
+  "created_at": 1796713625920,
+  "request_summary": "Tạo module M-008 Campaign & Verdict: bảng campaigns + danh tính build, verdict tách exit code, check http_response do máy chứng nhận trong qa-runner-mcp (gói P0)",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "crates/qa-core-py/contracts/ipc.schema.json",
+      "crates/qa-runner-mcp/src/main.rs",
+      "crates/qa-runner-mcp/tests/checks_http_response.rs",
+      "crates/qa-runner-mcp/tests/tools_contract.rs",
+      "docs/MASTER_SPECIFICATION.md",
+      "docs/MODULE_PLAN.md",
+      "docs/modules/M-008-campaign-verdict/_features/F-024-campaign-lifecycle/feature-brief.md",
+      "docs/modules/M-008-campaign-verdict/_features/F-025-verdict-and-machine-checks/feature-brief.md",
+      "docs/modules/M-008-campaign-verdict/module-brief.md",
+      "services/agent-orchestrator/app/campaigns/__init__.py",
+      "services/agent-orchestrator/app/campaigns/service.py",
+      "services/agent-orchestrator/app/campaigns/verdict.py",
+      "services/agent-orchestrator/app/repository/repository.py",
+      "services/agent-orchestrator/app/storage/db.py",
+      "services/agent-orchestrator/tests/test_campaign_verdict.py"
+    ],
+    "impact_files": [
+      "crates/qa-core-py/contracts/ipc.schema.json",
+      "crates/qa-runner-mcp/src/main.rs",
+      "crates/qa-runner-mcp/tests/checks_http_response.rs",
+      "crates/qa-runner-mcp/tests/tools_contract.rs",
+      "docs/MASTER_SPECIFICATION.md",
+      "docs/MODULE_PLAN.md",
+      "docs/modules/M-008-campaign-verdict/_features/F-024-campaign-lifecycle/feature-brief.md",
+      "docs/modules/M-008-campaign-verdict/_features/F-025-verdict-and-machine-checks/feature-brief.md",
+      "docs/modules/M-008-campaign-verdict/module-brief.md",
+      "services/agent-orchestrator/app/campaigns/__init__.py",
+      "services/agent-orchestrator/app/campaigns/service.py",
+      "services/agent-orchestrator/app/campaigns/verdict.py",
+      "services/agent-orchestrator/app/repository/repository.py",
+      "services/agent-orchestrator/app/storage/db.py",
+      "services/agent-orchestrator/tests/test_campaign_verdict.py"
+    ],
+    "packages": [
+      ".",
+      "crates/qa-core-py",
+      "crates/qa-runner-mcp"
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 3,
+    "brownfield_extend": true,
+    "one_way_door_hits": [
+      {
+        "group": "schema",
+        "path": "services/agent-orchestrator/app/storage/db.py"
+      },
+      {
+        "group": "api",
+        "path": "crates/qa-core-py/contracts/ipc.schema.json"
+      },
+      {
+        "group": "api",
+        "path": "crates/qa-runner-mcp/src/main.rs"
+      },
+      {
+        "group": "schema",
+        "path": "declared:persistent_schema"
+      },
+      {
+        "group": "api",
+        "path": "declared:public_api"
+      }
+    ],
+    "risk_effects": [
+      {
+        "group": "schema",
+        "path": "services/agent-orchestrator/app/storage/db.py"
+      },
+      {
+        "group": "api",
+        "path": "crates/qa-core-py/contracts/ipc.schema.json"
+      },
+      {
+        "group": "api",
+        "path": "crates/qa-runner-mcp/src/main.rs"
+      }
+    ],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 60,
+      "areas": 4,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "crates/qa-core-py/contracts",
+        "files": [
+          "crates/qa-core-py/contracts/ipc.schema.json"
+        ]
+      },
+      {
+        "root": "crates/qa-runner-mcp/src",
+        "files": [
+          "crates/qa-runner-mcp/src/main.rs"
+        ]
+      },
+      {
+        "root": "crates/qa-runner-mcp/tests/checks_http_response.rs",
+        "files": [
+          "crates/qa-runner-mcp/tests/checks_http_response.rs"
+        ]
+      },
+      {
+        "root": "crates/qa-runner-mcp/tests/tools_contract.rs",
+        "files": [
+          "crates/qa-runner-mcp/tests/tools_contract.rs"
+        ]
+      },
+      {
+        "root": "docs/MASTER_SPECIFICATION.md",
+        "files": [
+          "docs/MASTER_SPECIFICATION.md"
+        ]
+      },
+      {
+        "root": "docs/MODULE_PLAN.md",
+        "files": [
+          "docs/MODULE_PLAN.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-008-campaign-verdict",
+        "files": [
+          "docs/modules/M-008-campaign-verdict/module-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-008-campaign-verdict/_features/F-024-campaign-lifecycle",
+        "files": [
+          "docs/modules/M-008-campaign-verdict/_features/F-024-campaign-lifecycle/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-008-campaign-verdict/_features/F-025-verdict-and-machine-checks",
+        "files": [
+          "docs/modules/M-008-campaign-verdict/_features/F-025-verdict-and-machine-checks/feature-brief.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/campaigns/__init__.py",
+        "files": [
+          "services/agent-orchestrator/app/campaigns/__init__.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/campaigns/service.py",
+        "files": [
+          "services/agent-orchestrator/app/campaigns/service.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/campaigns/verdict.py",
+        "files": [
+          "services/agent-orchestrator/app/campaigns/verdict.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/repository",
+        "files": [
+          "services/agent-orchestrator/app/repository/repository.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/storage",
+        "files": [
+          "services/agent-orchestrator/app/storage/db.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests",
+        "files": [
+          "services/agent-orchestrator/tests/test_campaign_verdict.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: schema:services/agent-orchestrator/app/storage/db.py, schema:declared:persistent_schema — irreversible at any size; floors at C3 regardless of footprint (15 edit-target files / 2 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 3 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "Campaign lifecycle của sản phẩm và contract run_tests của qa-runner-mcp (checks → check_results)",
+  "blast_radius": 15,
+  "done_oracle": "M-008 có module brief + feature brief F-024/F-025; bảng campaigns và lifecycle design→run→resume→status chạy được; execution_runs có build_sha + verdict; kết quả lạc build/case_set không cộng vào PASS; qa-runner-mcp nhận `checks` và trả check_results do máy chứng nhận (http_response); skip-only ⇒ INDETERMINATE, PolicyBlocked ⇒ BLOCKED; test Python và cargo pass",
+  "verification_commands": [
+    {
+      "command": "python -m pytest services/agent-orchestrator/tests/test_campaign_verdict.py -q",
+      "cwd": "C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\l-7fa7fd-mxebs1ds",
+      "timeout_ms": 300000
+    },
+    {
+      "command": "cargo test -p qa-runner-mcp --test checks_http_response",
+      "cwd": "C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\l-7fa7fd-mxebs1ds",
+      "timeout_ms": 300000
+    },
+    {
+      "command": "cargo test -p qa-runner-mcp --test tools_contract",
+      "cwd": "C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\l-7fa7fd-mxebs1ds",
+      "timeout_ms": 300000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 12,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: crates/qa-core-py/contracts/ipc.schema.json, crates/qa-runner-mcp/src/main.rs, crates/qa-runner-mcp/tests/checks_http_response.rs, crates/qa-runner-mcp/tests/tools_contract.rs, docs/MASTER_SPECIFICATION.md, docs/MODULE_PLAN.md, docs/modules/M-008-campaign-verdict/_features/F-024-campaign-lifecycle/feature-brief.md, docs/modules/M-008-campaign-verdict/_features/F-025-verdict-and-machine-checks/feature-brief.md, docs/modules/M-008-campaign-verdict/module-brief.md, services/agent-orchestrator/app/campaigns/__init__.py, services/agent-orchestrator/app/campaigns/service.py, services/agent-orchestrator/app/campaigns/verdict.py, services/agent-orchestrator/app/repository/repository.py, services/agent-orchestrator/app/storage/db.py, services/agent-orchestrator/tests/test_campaign_verdict.py",
+    "groups": []
+  },
+  "change_type": "scope_expansion",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "services/agent-orchestrator/app/storage/db.py",
+      "line": 55,
+      "quote": "    \"CREATE TABLE IF NOT EXISTS execution_runs (id TEXT PRIMARY KEY,\"",
+      "source_hash": "e33cd355e1581b258f36c34999d57c43bd6098cf1d209b35c2aeb6b00b692f54",
+      "quote_hash": "0debbe5be43cd573dbc628ce09efb924304f2fb9fa688b40a7d5ee4142215a38"
+    },
+    {
+      "file": "services/agent-orchestrator/app/storage/db.py",
+      "line": 58,
+      "quote": "    \" runner_type TEXT NOT NULL, status TEXT NOT NULL, exit_code INTEGER,\"",
+      "source_hash": "e33cd355e1581b258f36c34999d57c43bd6098cf1d209b35c2aeb6b00b692f54",
+      "quote_hash": "b5a6f61a66f81a3d3cf73d83ece5a6344cc737b943ba2772d107d1b4a3808b87"
+    },
+    {
+      "file": "crates/qa-runner-mcp/src/main.rs",
+      "line": 496,
+      "quote": "    // Counts only when the output parses \"N passed, M failed\" (AC-15).",
+      "source_hash": "4030ef5c027d1d1d46084e1936eea5392f3233fb064d74520f369086799ce76b",
+      "quote_hash": "5db1d8ed924d6814c61f12f6eddcb30a05eef413af3cac847d2d3ea6c8904625"
+    },
+    {
+      "file": "crates/qa-core-py/contracts/ipc.schema.json",
+      "line": 44,
+      "quote": "        \"required\": [\"command\", \"timeout_sec\"]",
+      "source_hash": "dda644d639c61a8a5cfb9fb91049c6aae75326f370ad1495473182d45b5bd9be",
+      "quote_hash": "458810d8f99e9381d720eb33925356a2faf312e3e4081535addfb24b86bc6ea1"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "54427daf0c8c2a1a8dfc8c7f178e652950300e17",
+    "dirty": true,
+    "captured_at": 1796713626059
+  },
+  "owner_candidates": [
+    {
+      "module_id": "M-005",
+      "slug": "rust-mcp-servers",
+      "overlap": 3,
+      "total": 15
+    },
+    {
+      "module_id": "M-002",
+      "slug": "core-storage",
+      "overlap": 1,
+      "total": 15
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 17280000,
+    "turns": 996,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "persistent_schema",
+    "public_api"
+  ],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}
