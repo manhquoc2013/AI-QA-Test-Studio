@@ -4,9 +4,11 @@
   "gates": {},
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-07T07:39:42.242Z",
+      "at": "2026-12-08T06:28:07.487Z",
       "ran": true,
       "pass": true,
+      "commands": 7,
+      "failed": [],
       "summaries": [
         {
           "command": "cargo check --workspace --all-targets",
@@ -19,7 +21,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 201
+            "duration_ms": 166
           }
         },
         {
@@ -33,7 +35,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 5849
+            "duration_ms": 5628
           }
         },
         {
@@ -47,10 +49,8 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 3107
-          },
-          "at": "2026-12-07T11:19:52.027Z",
-          "input_revision": "inputs-git:049068db8712302ee160df85a0e81379290c63bf59191ed720e547b926fc2ed5"
+            "duration_ms": 969
+          }
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/acceptance/test_f005_single_writer_queue.py services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py",
@@ -63,33 +63,54 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 2806
-          },
-          "at": "2026-12-07T11:20:08.373Z",
-          "input_revision": "inputs-git:049068db8712302ee160df85a0e81379290c63bf59191ed720e547b926fc2ed5"
+            "duration_ms": 1105
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_secret_masker.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 14,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 621
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_secret_masker.py services/agent-orchestrator/tests/test/test_ingestion.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 105,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 967
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test_test_architect.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 13,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 874
+          }
         }
       ],
-      "commands": 4,
-      "failed": [],
-      "stale_expected_red": [],
-      "partial": true,
-      "full_run": true,
-      "merged_commands": {
-        "pytest services/agent-orchestrator/tests/test/test_storage.py services/agent-orchestrator/tests/test/test_sop_models.py": {
-          "at": "2026-12-07T11:19:52.027Z",
-          "input_revision": "inputs-git:049068db8712302ee160df85a0e81379290c63bf59191ed720e547b926fc2ed5",
-          "ok": true,
-          "exit_code": 0
-        },
-        "pytest services/agent-orchestrator/tests/test/acceptance/test_f005_single_writer_queue.py services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py": {
-          "at": "2026-12-07T11:20:08.373Z",
-          "input_revision": "inputs-git:049068db8712302ee160df85a0e81379290c63bf59191ed720e547b926fc2ed5",
-          "ok": true,
-          "exit_code": 0
-        }
-      }
+      "stale_expected_red": []
     }
   },
-  "at": "2026-12-07T07:39:42.330Z",
-  "merged_at": "2026-12-07T11:20:08.373Z"
+  "at": "2026-12-08T06:28:07.561Z"
 }

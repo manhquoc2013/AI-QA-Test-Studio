@@ -2,11 +2,11 @@
 feature-id: M-005
 feature-name: Rust MCP Servers & IPC Contract
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:10:36Z
-last-updated: 2026-12-07T04:51:15Z
+last-updated: 2026-12-08T08:52:15Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:10:36Z
