@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-11-30T04:36:13.633Z",
+  "last_modified_at": "2026-12-08T01:09:26.671Z",
+  "modules": {
+    "M-001": {
+      "depends_on": [],
+      "topo_level": 0,
+      "status": "done",
+      "claimed_by": "tab-590f368d25748661",
+      "claimed_at": "2026-12-07T10:21:42.533Z",
+      "heartbeat_at": "2026-12-07T11:44:35.183Z",
+      "current_stage": null,
+      "started_at": "2026-12-07T10:21:42.533Z",
+      "completed_at": "2026-12-07T11:44:35.183Z",
+      "auto_pass_count": 0,
+      "attempt": 1,
+      "name": "Foundation & Repository Skeleton",
+      "slug": "foundation",
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
+    },
+    "M-002": {
+      "depends_on": [],
+      "topo_level": 0,
+      "status": "done",
+      "claimed_by": "tab-390b2ce2ecee4290",
+      "claimed_at": "2026-12-08T01:08:06.974Z",
+      "heartbeat_at": "2026-12-08T01:09:26.669Z",
+      "current_stage": null,
+      "started_at": "2026-11-30T04:36:13.899Z",
+      "completed_at": "2026-12-08T01:09:26.669Z",
+      "auto_pass_count": 0,
+      "attempt": 3,
+      "name": "Core Storage (SQLite WAL + FTS5)",
+      "slug": "core-storage",
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
+      "previous_claimed_by": "tab-b7d6a31d6e4ce052",
+      "restored_at": "2026-12-07T13:54:22.539Z"
+    },
+    "M-003": {
+      "depends_on": [
+        "M-002"
+      ],
+      "topo_level": 1,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Security & Document Ingestion",
+      "slug": "security-ingestion",
+      "risk_path": "M"
+    },
+    "M-004": {
+      "depends_on": [
+        "M-002",
+        "M-003"
+      ],
+      "topo_level": 2,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Agent Runtime & TestArchitect",
+      "slug": "agent-runtime",
+      "risk_path": "M"
+    },
+    "M-005": {
+      "depends_on": [],
+      "topo_level": 0,
+      "status": "done",
+      "claimed_by": "tab-1f7a27115c3d4a5d",
+      "claimed_at": "2026-12-07T01:04:18.226Z",
+      "heartbeat_at": "2026-12-07T04:51:34.838Z",
+      "current_stage": null,
+      "started_at": "2026-11-30T07:55:25.733Z",
+      "completed_at": "2026-12-07T04:51:34.838Z",
+      "auto_pass_count": 0,
+      "attempt": 1,
+      "name": "Rust MCP Servers & IPC Contract",
+      "slug": "rust-mcp-servers",
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
+      "previous_claimed_by": "tab-1f7a27115c3d4a5d",
+      "restored_at": "2026-12-07T01:04:18.226Z"
+    },
+    "M-006": {
+      "depends_on": [],
+      "topo_level": 0,
+      "status": "done",
+      "claimed_by": "tab-1c31af304a200693",
+      "claimed_at": "2026-12-07T06:34:51.487Z",
+      "heartbeat_at": "2026-12-07T09:39:31.471Z",
+      "current_stage": null,
+      "started_at": "2026-12-07T06:34:51.487Z",
+      "completed_at": "2026-12-07T09:39:31.471Z",
+      "auto_pass_count": 0,
+      "attempt": 1,
+      "name": "Browser Automation & Self-Healing",
+      "slug": "browser-self-healing",
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
+    },
+    "M-007": {
+      "depends_on": [],
+      "topo_level": 0,
+      "status": "done",
+      "claimed_by": "tab-e032d2f6717fdf33",
+      "claimed_at": "2026-12-07T06:19:00.730Z",
+      "heartbeat_at": "2026-12-07T10:02:52.952Z",
+      "current_stage": null,
+      "started_at": "2026-12-07T05:05:51.903Z",
+      "completed_at": "2026-12-07T10:02:52.952Z",
+      "auto_pass_count": 0,
+      "attempt": 3,
+      "name": "Tauri Desktop UI & Supervisor",
+      "slug": "tauri-desktop-ui",
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
+      "previous_claimed_by": "tab-68a94ef441ba9056"
+    }
+  },
+  "tabs": {
+    "tab-f0cd92ed19c90e70": {
+      "started_at": "2026-11-30T04:36:13.900Z",
+      "last_seen": "2026-11-30T12:08:51.205Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-1f7a27115c3d4a5d": {
+      "started_at": "2026-11-30T07:55:25.733Z",
+      "last_seen": "2026-12-07T04:51:34.838Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-005"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-68a94ef441ba9056": {
+      "started_at": "2026-12-07T05:05:51.903Z",
+      "last_seen": "2026-12-07T06:09:57.483Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [
+        "M-007"
+      ],
+      "skipped_modules": []
+    },
+    "tab-e032d2f6717fdf33": {
+      "started_at": "2026-12-07T06:19:00.730Z",
+      "last_seen": "2026-12-07T10:02:52.952Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-007"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-1c31af304a200693": {
+      "started_at": "2026-12-07T06:34:51.487Z",
+      "last_seen": "2026-12-07T09:39:31.471Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-006"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-b7d6a31d6e4ce052": {
+      "started_at": "2026-12-07T07:12:47.812Z",
+      "last_seen": "2026-12-07T13:58:16.651Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-590f368d25748661": {
+      "started_at": "2026-12-07T10:21:42.533Z",
+      "last_seen": "2026-12-07T11:44:35.183Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-001"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-390b2ce2ecee4290": {
+      "started_at": "2026-12-08T01:08:06.974Z",
+      "last_seen": "2026-12-08T01:09:26.669Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-002"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    }
+  },
+  "version": 319
+}
