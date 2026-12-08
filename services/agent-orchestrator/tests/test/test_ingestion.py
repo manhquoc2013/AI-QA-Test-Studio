@@ -183,12 +183,6 @@ def test_parse_source_refuses_unsupported_formats():
 
 # --- AC-24 (Must, owned by M-002 F-006): the persisted closed set ---------------
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AC-24 unmet in persistence: source_documents.source_type has no closed-set "
-    "CHECK (M-002 F-006) and the repository forwards the caller's value. When the "
-    "constraint lands this test must pass and the marker must be deleted.",
-)
 def test_ac24_persisted_source_type_enforces_closed_set(tmp_path):
     """AC-24: a source_type outside the §4.1 set is refused when the row is written."""
     import sqlite3

@@ -239,12 +239,6 @@ def test_runtime_retry_suffix_is_masked_before_llm():
     assert "[REDACTED_API_KEY]" in retry_user
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="AC-19 unmet: app/agents has no max_batches stop and no per-batch progress "
-    "event (grep max_batches|progress = 0 hits); M-004 F-013 owns both. When it lands, "
-    "this test must pass and the marker must be deleted.",
-)
 def test_generate_from_document_stops_at_max_batches_and_emits_progress(tmp_path):
     """AC-19: the loop stops at `max_batches` and emits one progress event per batch."""
     conn = _db(tmp_path, name="cap.db", project_id="P2")
