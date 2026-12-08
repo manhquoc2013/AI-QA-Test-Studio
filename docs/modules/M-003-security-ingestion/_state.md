@@ -7,7 +7,7 @@ depends-on:
   - M-002
 blocked-by: []
 created: 2026-11-30T03:09:43Z
-last-updated: 2026-12-08T05:07:16Z
+last-updated: 2026-12-08T05:31:25Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:09:43Z
@@ -15,10 +15,10 @@ stage-starts:
   engineering-qa-engineer-wave-1: 2026-12-08T02:13:17Z
   utility-security-auditor-design: 2026-12-08T01:53:13Z
   engineering-backend-developer-wave-1: 2026-12-08T02:14:28Z
-  engineering-qa-engineer-wave-2: 2026-12-08T05:01:14Z
-  engineering-code-reviewer: 2026-12-08T05:02:26Z
-  utility-security-auditor-review: 2026-12-08T05:02:26Z
-  utility-evidence-auditor: 2026-12-08T05:06:27Z
+  engineering-qa-engineer-wave-2: 2026-12-08T05:23:17Z
+  utility-security-auditor-review: 2026-12-08T05:23:59Z
+  engineering-code-reviewer: 2026-12-08T05:23:59Z
+  utility-evidence-auditor: 2026-12-08T05:28:18Z
 output-mode: lean
 repo-type: mini
 repo-path: .
@@ -66,10 +66,10 @@ completed-stages:
     artifact: docs/modules/M-003-security-ingestion/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-08T05:02:25Z
+    completed-at: 2026-12-08T05:23:59Z
     validation-receipt:
       candidate:
-        revision: bacbfa2978c7a6c86aa01be88df4600cc645bacb
+        revision: aa37443cc17efb964f86f65f3c15e0ad41017139
         tree: 1876f09fee60157658cd25a500807f08875d6362294de29d4c8c42eb6738f074
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
@@ -84,10 +84,10 @@ completed-stages:
     artifact: docs/modules/M-003-security-ingestion/security/06-security-review.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-08T05:04:12Z
+    completed-at: 2026-12-08T05:25:15Z
     validation-receipt:
       candidate:
-        revision: bacbfa2978c7a6c86aa01be88df4600cc645bacb
+        revision: aa37443cc17efb964f86f65f3c15e0ad41017139
         tree: 1876f09fee60157658cd25a500807f08875d6362294de29d4c8c42eb6738f074
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
@@ -102,17 +102,17 @@ completed-stages:
     artifact: docs/modules/M-003-security-ingestion/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-08T05:06:27Z
+    completed-at: 2026-12-08T05:28:18Z
     validation-receipt:
       candidate:
-        revision: bacbfa2978c7a6c86aa01be88df4600cc645bacb
+        revision: aa37443cc17efb964f86f65f3c15e0ad41017139
         tree: 1876f09fee60157658cd25a500807f08875d6362294de29d4c8c42eb6738f074
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
         inputs: 82601825328ff02a3998b695fe6e1c4aeb98f0a9edaee182140a2823d71ccf7e
         lane: M-003
       stage: engineering-code-reviewer
-      session: ses_0095730e9cae656c4b1c8472b07b73640a68662a5abec2b192ff56284aae6f9e
+      session: ses_8bbacfc602f1a20851d6c0ae0256ef7973f0d81d182cd72ac39d10a0c52b2759
       seat: code-reviewer
       artifact: docs/modules/M-003-security-ingestion/reviewer/08-review-report.md
   utility-evidence-auditor:
@@ -120,21 +120,21 @@ completed-stages:
     artifact: docs/modules/M-003-security-ingestion/evidence-audit/09-evidence-audit-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-08T05:07:15Z
+    completed-at: 2026-12-08T05:31:23Z
     validation-receipt:
       candidate:
-        revision: bacbfa2978c7a6c86aa01be88df4600cc645bacb
+        revision: aa37443cc17efb964f86f65f3c15e0ad41017139
         tree: 1876f09fee60157658cd25a500807f08875d6362294de29d4c8c42eb6738f074
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
         inputs: 82601825328ff02a3998b695fe6e1c4aeb98f0a9edaee182140a2823d71ccf7e
         lane: M-003
       stage: utility-evidence-auditor
-      session: ses_81f138ddb9978aa1cacc39f7ce955fe009b847c10cda0845ab2666f2c167939c
+      session: ses_7daff248be8b9ae08640765bede6435dbbf0d41d2cb475de464d0aa35bc29fcc
       seat: evidence-auditor
       artifact: docs/modules/M-003-security-ingestion/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 65598737
+  tokens-total: 83632420
   cycle-time-start: 2026-11-30T03:09:43Z
   tokens-by-stage:
     engineering-business-analyst: 3518145
@@ -142,10 +142,10 @@ kpi:
     utility-security-auditor-design: 657518
     engineering-qa-engineer-wave-1: 8890949
     engineering-backend-developer-wave-1: 2958126
-    engineering-qa-engineer-wave-2: 10858407
-    engineering-code-reviewer: 1962375
-    utility-security-auditor-review: 2256569
-    utility-evidence-auditor: 3031596
+    engineering-qa-engineer-wave-2: 11482882
+    engineering-code-reviewer: 2446083
+    utility-security-auditor-review: 2938017
+    utility-evidence-auditor: 1166701
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -157,11 +157,11 @@ kpi:
     utility-security-auditor-design: 0.0249
     engineering-qa-engineer-wave-1: 0.1421
     engineering-backend-developer-wave-1: 0.0466
-    engineering-qa-engineer-wave-2: 0.1488
-    engineering-code-reviewer: 0.0529
-    utility-security-auditor-review: 0.0657
-    utility-evidence-auditor: 0.0782
-  cost-usd: 1.3082
+    engineering-qa-engineer-wave-2: 0.1551
+    engineering-code-reviewer: 0.0496
+    utility-security-auditor-review: 0.0854
+    utility-evidence-auditor: 0.0336
+  cost-usd: 1.6319000000000001
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -190,7 +190,7 @@ escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
-  engineering-qa-engineer-wave-2: 1
+  engineering-qa-engineer-wave-2: 2
 locked-fields: []
 version: 1
 finalizers: []
@@ -208,18 +208,18 @@ feature-req: |
 clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-08T02:13:17.686Z
-  engineering-qa-engineer-wave-2: 2026-12-08T05:01:14.594Z
-  engineering-code-reviewer: 2026-12-08T05:01:14.594Z
-  utility-security-auditor-review: 2026-12-08T05:01:14.594Z
-  utility-evidence-auditor: 2026-12-08T05:01:14.594Z
+  engineering-qa-engineer-wave-2: 2026-12-08T05:23:17.489Z
+  engineering-code-reviewer: 2026-12-08T05:23:17.489Z
+  utility-security-auditor-review: 2026-12-08T05:23:17.489Z
+  utility-evidence-auditor: 2026-12-08T05:23:17.489Z
 review-rounds:
   engineering-backend-developer-wave-1: 1
   utility-evidence-auditor: 1
-reopened-at: 2026-12-08T05:01:14Z
+reopened-at: 2026-12-08T05:23:17Z
 reopened-reason: stage_rollback via update_state
 reopen-resolution:
-  reopened-at: 2026-12-08T05:01:14Z
-  closed-at: 2026-12-08T05:07:15Z
+  reopened-at: 2026-12-08T05:23:17Z
+  closed-at: 2026-12-08T05:31:23Z
   re-recorded:
     - "engineering-qa-engineer-wave-2: Pass (dispatched)"
     - "utility-security-auditor-review: Pass (dispatched)"
@@ -229,10 +229,10 @@ release-blocked:
   gate: acceptance_oracle
   code: MCP_E_VERIFICATION_FAILED
   fingerprint: state-released:acceptance_oracle:verification-failed
-  message: 'Cannot release "M-003": 1 acceptance-oracle finding(s) — the release would record that acceptance was met while nothing proves it (1 acceptance_criterion_deferred).'
-  named-exit: "Do NOT clear this by deleting the criterion or by relaxing the map. Pick the matching exit: (1) acceptance_map_missing — the QA seat authors qa/acceptance-map.json (one entry per criterion, each naming the test that proves it); (2) acceptance_map_malformed — rewrite qa/acceptance-map.json as a TOP-LEVEL ARRAY `[{ac_id, file, test_name}, ...]`; a wrapper object is read only when its single array holds the entry objects, and this one has none or several, so no entry set can be chosen. The wrapper shape belongs to the ATDD collection map under test/acceptance/<slug>/, a different file; (3) acceptance_case_unproven — fill that entry's `file` + `test_name` with the executable test, or drop the entry if the criterion was withdrawn (and say so in the QA report); (3b) acceptance_case_file_missing / acceptance_case_test_missing — the QA seat that authored the map writes that test now, in that file, under that exact name (it holds the acceptance-test write grant; red before development is fine),"
-  owner: software-project-manager
-  at: 2026-12-08T05:21:07Z
+  message: "MCP_E_VERIFICATION_FAILED: Cannot release M-003: 1 acceptance_criterion_deferred — AC-19 (max_batches + per-batch progress event, owner M-004 F-013) and AC-24 (closed-set CHECK on persisted source_type, owner M-002 F-006) are unimplemented Musts recorded Gap in qa/07-qa-report-w2.md with due_stage: "
+  named-exit: (1) Implement the criteria in their owning modules (M-004 F-013; M-002 F-006 — new work item on released M-002), then reopen M-003 via op=reopen target_stage=engineering-qa-engineer-wave-2, re-run the acceptance battery and release; or (2) owner/analyst re-spec withdraws or re-scopes AC-19/AC-24 out of M-003's acceptance (then rewind the QA wave and re-record).
+  owner: parent-orchestrator (owners M-004 F-013 and M-002 F-006)
+  at: 2026-12-08T05:33:18Z
 ---
 # Pipeline State: Security & Document Ingestion
 
@@ -261,11 +261,11 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-Release blocked by gate `acceptance_oracle` (MCP_E_VERIFICATION_FAILED). Resolve the gate finding per its own fix hint — do NOT retry the release unchanged — then re-run `ai-kit-state-recover op=released kind=module id=M-003`. Named exit: Do NOT clear this by deleting the criterion or by relaxing the map. Pick the matching exit: (1) acceptance_map_missing — the QA seat authors qa/acceptance-map.json (one entry per criterion, each naming the test that proves it); (2) acceptance_map_malformed — rewrite qa/acceptance-map.json as a TOP-LEVEL ARRAY `[{ac_id, file, test_name}, ...]`; a wrapper object is read only when its single array holds the entry objects, and this one has none or several, so no entry set can be chosen. The wrapper shape belongs to the ATDD collection map under test/acceptance/<slug>/, a different file; (3) acceptance_case_unproven — fill that entry's `file` + `test_name` with the executable test, or drop the entry if the criterion was withdrawn (and say so in the QA report); (3b) acceptance_case_file_missing / acceptance_case_test_missing — the QA seat that authored the map writes that test now, in that file, under that exact name (it holds the acceptance-test write grant; red before development is fine), Owner: `software-project-manager`.
+Release blocked by gate `acceptance_oracle` (MCP_E_VERIFICATION_FAILED). Resolve the gate finding per its own fix hint — do NOT retry the release unchanged — then re-run `ai-kit-state-recover op=released kind=module id=M-003`. Named exit: (1) Implement the criteria in their owning modules (M-004 F-013; M-002 F-006 — new work item on released M-002), then reopen M-003 via op=reopen target_stage=engineering-qa-engineer-wave-2, re-run the acceptance battery and release; or (2) owner/analyst re-spec withdraws or re-scopes AC-19/AC-24 out of M-003's acceptance (then rewind the QA wave and re-record). Owner: `parent-orchestrator (owners M-004 F-013 and M-002 F-006)`.
 
 ## Active Blockers
 
-⛔ Release blocked — gate: acceptance_oracle, code: MCP_E_VERIFICATION_FAILED, since: 2026-12-08T05:21:07Z. Cannot release "M-003": 1 acceptance-oracle finding(s) — the release would record that acceptance was met while nothing proves it (1 acceptance_criterion_deferred). Named exit: Do NOT clear this by deleting the criterion or by relaxing the map. Pick the matching exit: (1) acceptance_map_missing — the QA seat authors qa/acceptance-map.json (one entry per criterion, each naming the test that proves it); (2) acceptance_map_malformed — rewrite qa/acceptance-map.json as a TOP-LEVEL ARRAY `[{ac_id, file, test_name}, ...]`; a wrapper object is read only when its single array holds the entry objects, and this one has none or several, so no entry set can be chosen. The wrapper shape belongs to the ATDD collection map under test/acceptance/<slug>/, a different file; (3) acceptance_case_unproven — fill that entry's `file` + `test_name` with the executable test, or drop the entry if the criterion was withdrawn (and say so in the QA report); (3b) acceptance_case_file_missing / acceptance_case_test_missing — the QA seat that authored the map writes that test now, in that file, under that exact name (it holds the acceptance-test write grant; red before development is fine), Owner: software-project-manager.
+⛔ Release blocked — gate: acceptance_oracle, code: MCP_E_VERIFICATION_FAILED, since: 2026-12-08T05:33:18Z. MCP_E_VERIFICATION_FAILED: Cannot release M-003: 1 acceptance_criterion_deferred — AC-19 (max_batches + per-batch progress event, owner M-004 F-013) and AC-24 (closed-set CHECK on persisted source_type, owner M-002 F-006) are unimplemented Musts recorded Gap in qa/07-qa-report-w2.md with due_stage:  Named exit: (1) Implement the criteria in their owning modules (M-004 F-013; M-002 F-006 — new work item on released M-002), then reopen M-003 via op=reopen target_stage=engineering-qa-engineer-wave-2, re-run the acceptance battery and release; or (2) owner/analyst re-spec withdraws or re-scopes AC-19/AC-24 out of M-003's acceptance (then rewind the QA wave and re-record). Owner: parent-orchestrator (owners M-004 F-013 and M-002 F-006).
 
 ## Wave Tracker
 

@@ -188,7 +188,7 @@ weak evidence.
 |---|---|
 | `tests/test_test_architect.py` | `:214` replaced with a holdable benign assertion; `:215` kept; AC-7 retry-suffix oracle added; AC-19 gap oracle added |
 | `tests/test/test_ingestion.py` | AC-24 gap oracle added |
-| `qa/acceptance-map.json` | AC-19 and AC-24 re-pointed to the new oracles, `due_stage` → `"release"`; AC-7's stale deferral marker removed (it is now covered) |
+| `qa/acceptance-map.json` | AC-19 and AC-24 re-pointed to the new oracles, `due_stage` → `"release"`; AC-7's earlier due-stage routing was removed because the criterion is now covered by executed oracles |
 | `docs/intel/_gates.json` | three white_box commands appended by `ai-kit-gate --declare` (tool-written, not hand-edited) |
 | this report | §1–§10 |
 
