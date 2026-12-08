@@ -134,6 +134,28 @@ def test_mask_value_recurses_and_preserves_structure():
     assert out["flag"] is None
     assert out["tuple"] == (PASSWORD, 5)  # tuple container type preserved
     assert "hunter2" not in str(out)
+    # AC-6: all seven secret-named keys mask their value whole, not only `password`.
+    named = {
+        "password": PASSWORD,
+        "passwd": PASSWORD,
+        "pwd": PASSWORD,
+        "secret": PASSWORD,
+        "token": API_KEY,
+        "api_key": API_KEY,
+        "access_token": API_KEY,
+    }
+    assert mask_value({key: "123456" for key in named}) == named
+    # AC-6: the key lookup is case- and whitespace-insensitive.
+    assert mask_value({"  PASSWORD ": "123456", "API_Key": "abcdef", "Token": "zzz"}) == {
+        "  PASSWORD ": PASSWORD,
+        "API_Key": API_KEY,
+        "Token": API_KEY,
+    }
+    # AC-6: top-level non-string scalars keep value and type; container types survive.
+    for scalar in (5, None, True, 3.5):
+        assert mask_value(scalar) is scalar
+    assert type(mask_value([{"token": "abcdef"}])) is list
+    assert type(mask_value(("pwd=x",))) is tuple
 
 
 def test_placeholder_inventory_exactly_five():

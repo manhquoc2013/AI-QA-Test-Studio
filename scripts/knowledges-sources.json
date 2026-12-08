@@ -43,14 +43,44 @@
       "repo": "https://github.com/BloopAI/vibe-kanban"
     },
     {
+      "name": "openviking",
+      "path": "OpenViking",
+      "repo": "https://github.com/volcengine/OpenViking"
+    },
+    {
+      "name": "awesome-harness-engineering",
+      "path": "awesome-harness-engineering",
+      "repo": "https://github.com/ai-boost/awesome-harness-engineering"
+    },
+    {
+      "name": "browser-use",
+      "path": "browser-use",
+      "repo": "https://github.com/browser-use/browser-use"
+    },
+    {
+      "name": "agentmemory",
+      "path": "skills/agentmemory",
+      "repo": "https://github.com/rohitg00/agentmemory"
+    },
+    {
       "name": "ai-memory",
       "path": "skills/ai-memory",
       "repo": "https://github.com/akitaonrails/ai-memory"
     },
     {
+      "name": "anthropic-cybersecurity-skills",
+      "path": "skills/anthropic-cybersecurity-skills",
+      "repo": "https://github.com/mukul975/anthropic-cybersecurity-skills"
+    },
+    {
       "name": "automa",
       "path": "skills/automa",
       "repo": "https://github.com/AutomaApp/automa"
+    },
+    {
+      "name": "diagram-design",
+      "path": "skills/diagram-design",
+      "repo": "https://github.com/cathrynlavery/diagram-design"
     },
     {
       "name": "dify",
@@ -101,6 +131,11 @@
       "name": "ruflo",
       "path": "skills/ruflo",
       "repo": "https://github.com/ruvnet/ruflo"
+    },
+    {
+      "name": "scientific-agent-skills",
+      "path": "skills/scientific-agent-skills",
+      "repo": "https://github.com/k-dense-ai/scientific-agent-skills"
     }
   ]
 }
