@@ -211,11 +211,66 @@ def test_runtime_pre_call_masks_secrets_before_llm():
     )
     assert isinstance(result, SopArtifact)
     sent = llm.calls[0]
-    assert "sk-abcdefghijklmnop12345678" not in sent["system"]
+    assert "sk-abcdefghijklmnop12345678" not in sent["system"]  # raw key literal (not the placeholder asserted at :215)
     assert "[REDACTED_API_KEY]" in sent["system"]
+    assert "authenticate with" in sent["system"]  # benign text survives masking
     assert "hunter2" not in sent["user"]
     assert "[REDACTED_PASSWORD]" in sent["user"]
     assert "eyJ" not in sent["user"]  # JWT fully redacted before leaving
+
+
+def test_runtime_retry_suffix_is_masked_before_llm():
+    """AC-7: the retry prompt (masked user + schema error text) carries no raw secret.
+
+    The schema error is a Pydantic ValidationError whose `input_value` echoes an API key;
+    runtime.py:129 masks `masked_user + _retry_suffix(errors)`, so only the placeholder
+    may reach the adapter.
+    """
+    raw_key = "sk-" + "proj" + "-" + "abcdefghijklmnopqrstuvwx"
+    bad = json.dumps({"sop_version": "1.0", "project_id": "PX", "stories": raw_key})
+    llm = ScriptedLLM([bad, bad, bad])
+    runtime = AgentRuntime(llm, max_retries=2)
+    with pytest.raises(StepFailed):
+        runtime.run_step("retry-mask", system="sys", user="usr", schema=SopArtifact)
+    assert len(llm.calls) >= 2, "the step must retry at least once"
+    retry_user = llm.calls[1]["user"]
+    assert "[RETRY]" in retry_user
+    assert raw_key not in retry_user, "the raw key reached the adapter on the retry"
+    assert "[REDACTED_API_KEY]" in retry_user
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="AC-19 unmet: app/agents has no max_batches stop and no per-batch progress "
+    "event (grep max_batches|progress = 0 hits); M-004 F-013 owns both. When it lands, "
+    "this test must pass and the marker must be deleted.",
+)
+def test_generate_from_document_stops_at_max_batches_and_emits_progress(tmp_path):
+    """AC-19: the loop stops at `max_batches` and emits one progress event per batch."""
+    conn = _db(tmp_path, name="cap.db", project_id="P2")
+    repo = Repository(conn)
+    try:
+        codes = [f"TC-CAP-{i:03d}" for i in range(1, 61)]
+        llm = ScriptedLLM(
+            [
+                _artifact_json("P2", codes[0:20], "ST-C0", "SC-C0"),
+                _artifact_json("P2", codes[20:40], "ST-C1", "SC-C1"),
+                _artifact_json("P2", codes[40:60], "ST-C2", "SC-C2"),
+            ]
+        )
+        architect = TestArchitect(AgentRuntime(llm), repo)
+        events: list[dict] = []
+        doc = "Checkout requirement: cart, coupons, payment, shipping. " * 30
+        batches = architect.generate_from_document(
+            "P2", "Checkout Spec", doc, max_batches=2, on_progress=events.append
+        )
+        assert len(batches) == 2, "the loop must stop at max_batches"
+        assert len(llm.calls) == 2, "no third LLM call after the cap"
+        assert len(events) == 2, "one progress event per batch"
+        assert [event["batch_index"] for event in events] == [0, 1]
+    finally:
+        repo.close()
+        conn.close()
 
 
 def test_runtime_post_call_retries_with_schema_error_then_succeeds():

@@ -179,3 +179,47 @@ def test_parse_source_refuses_unsupported_formats():
         assert exc.value.source_type == source_type  # the refusal names the refused value
     assert parse_source("markdown", "# t") == {"kind": "markdown", "content": "# t"}
     assert parse_source("chat", "hi") == {"kind": "text", "content": "hi"}
+
+
+# --- AC-24 (Must, owned by M-002 F-006): the persisted closed set ---------------
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="AC-24 unmet in persistence: source_documents.source_type has no closed-set "
+    "CHECK (M-002 F-006) and the repository forwards the caller's value. When the "
+    "constraint lands this test must pass and the marker must be deleted.",
+)
+def test_ac24_persisted_source_type_enforces_closed_set(tmp_path):
+    """AC-24: a source_type outside the §4.1 set is refused when the row is written."""
+    import sqlite3
+
+    from app.repository.repo import Repository
+    from app.storage import initialize_schema, open_connection
+
+    conn = open_connection(tmp_path / "ac24.db")
+    initialize_schema(conn)
+    try:
+        ddl = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='source_documents'"
+        ).fetchone()[0]
+        assert "CHECK" in ddl.upper(), "no closed-set CHECK on source_documents"
+
+        conn.execute(
+            "INSERT INTO projects (id, name, created_at, updated_at) VALUES (?, ?, ?, ?)",
+            ("P1", "P1", "2026-11-30T00:00:00Z", "2026-11-30T00:00:00Z"),
+        )
+        conn.commit()
+        repo = Repository(conn)
+        try:
+            repo.add_document_chunks(
+                {"id": "D-BAD", "project_id": "P1", "title": "t", "source_type": "yaml"}, []
+            )
+        except sqlite3.IntegrityError:
+            pass  # the closed-set constraint rejected the row
+        else:
+            leaked = conn.execute(
+                "SELECT COUNT(*) FROM source_documents WHERE source_type = 'yaml'"
+            ).fetchone()[0]
+            assert leaked == 0, "an out-of-set source_type reached persistence"
+    finally:
+        conn.close()
