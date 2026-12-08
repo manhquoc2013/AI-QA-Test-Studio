@@ -14,9 +14,9 @@ UNBOUND (§11 GĐ1).
 """
 from __future__ import annotations
 
-import hashlib
 from typing import Callable, Iterable
 
+from app.agents import keys
 from app.agents.runtime import AgentRuntime
 from app.repository.repo import Repository
 from app.schemas.sop_models import SopArtifact, TestCase
@@ -40,11 +40,6 @@ _SYSTEM_PROMPT = (
     '"expected_result": str}], "postconditions": [str]}]}]}]}. Every case_id '
     "must be unique. No prose outside the JSON."
 )
-
-
-def _hash(*parts: str) -> str:
-    digest = hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
-    return digest[:16]
 
 
 def _iter_cases(artifact: SopArtifact) -> Iterable[TestCase]:
@@ -77,7 +72,8 @@ class TestArchitect:
             "Generate the ISO/IEEE 29119 Story→Scenario→TestCase tree for this "
             f"chat requirement.\nproject_id: {project_id}\nchat text: {text}"
         )
-        step_key = f"chat:{project_id}:{_hash(text)}"
+        # D2/F-013: every key comes from app.agents.keys, never a local frame
+        step_key = keys.chat_step_key(project_id, text)
         artifact = self._runtime.run_step(
             step_key, system=_SYSTEM_PROMPT, user=user, schema=SopArtifact
         )
@@ -95,6 +91,7 @@ class TestArchitect:
         title: str,
         text: str,
         *,
+        doc_id: str | None = None,
         max_batches: int | None = None,
         on_progress: Callable[[dict], None] | None = None,
     ) -> list[SopArtifact]:
@@ -103,20 +100,25 @@ class TestArchitect:
         AC-19: `max_batches` lets a caller lower the MAX_BATCHES hard ceiling, never
         raise it; a value below 1 is a caller bug and raises ValueError. `on_progress`
         fires once per persisted batch with ``{"batch_index", "cases"}`` — counts only,
-        never document text, prompts or secrets.
+        never document text, prompts or secrets. `doc_id` is the caller's persisted
+        document id (D2); omitted, the identity is derived from title + text.
         """
         if max_batches is not None and max_batches < 1:
             raise ValueError(f"max_batches must be >= 1, got {max_batches!r}")
+        if doc_id is not None:
+            keys.validate_doc_id(doc_id)  # a forged id is refused before any call
         generated: set[str] = set()
         batches: list[SopArtifact] = []
-        batch_key = f"doc:{project_id}:{_hash(title, text)}"
         cap = MAX_BATCHES if max_batches is None else min(max_batches, MAX_BATCHES)
         for index in range(cap):
+            step_key = keys.document_step_key(
+                project_id, title, text, index, doc_id=doc_id
+            )
             user = self._document_prompt(
                 project_id, title, text, index, sorted(generated)
             )
             artifact = self._runtime.run_step(
-                step_key=f"{batch_key}:{index}",
+                step_key=step_key,
                 system=_SYSTEM_PROMPT,
                 user=user,
                 schema=SopArtifact,

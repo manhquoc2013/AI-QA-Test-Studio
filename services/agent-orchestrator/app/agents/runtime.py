@@ -8,6 +8,8 @@ plain step graphs executed through `run_step`. The two mandatory hooks (D-05):
 - post-call: JSON -> Pydantic validation; on schema or transport error the step
   is retried at most `max_retries` times with the error text appended to the
   prompt ("retry kèm lỗi"); retries exhausted => StepFailed (step FAILED).
+  Error text is masked when it is collected, so StepFailed never carries a secret
+  it echoed back, and the retry tail is bounded as a whole (BR-4).
 
 D-04 idempotency: `run_step(step_key=...)` replays the stored result of a
 successful step with the same key instead of calling the LLM again — callers
@@ -18,7 +20,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from math import ceil
-from typing import TypeVar
+from typing import TypeVar, cast
 
 from pydantic import BaseModel, ValidationError
 
@@ -33,7 +35,9 @@ SchemaT = TypeVar("SchemaT", bound=BaseModel)
 TOKENS_PER_CHAR = 4
 
 MAX_RETRIES_DEFAULT = 2
-_MAX_ERROR_LEN = 500  # bound the retry-suffix growth and the error text
+_MAX_ERROR_LEN = 500  # bound one error's text inside the StepFailed message
+_RETRY_TAIL_CHARS = 500  # BR-4: bound the whole retry tail, not each error
+_KEY_HANDLE_LEN = 12  # DD-4: enough key chars to correlate a row, never a digest
 
 
 class StepFailed(RuntimeError):
@@ -50,7 +54,12 @@ class StepFailed(RuntimeError):
         self.reason = reason
         self.attempts = attempts
         self.errors = errors
-        message = f"step {step_key!r} FAILED ({reason}) after {attempts} attempt(s)"
+        # DD-4: a 64-hex step key inside the message becomes a greppable durable
+        # identifier in logs and bug reports; 12 chars still correlate the row.
+        handle = step_key[:_KEY_HANDLE_LEN]
+        if handle != step_key:
+            handle += "..."
+        message = f"step {handle!r} FAILED ({reason}) after {attempts} attempt(s)"
         if errors:
             message += f" — last error: {errors[-1][:_MAX_ERROR_LEN]}"
         super().__init__(message)
@@ -72,7 +81,11 @@ def estimate_tokens(*texts: str) -> int:
 
 
 def _retry_suffix(errors: list[str]) -> str:
-    tail = "\n".join(f"- {err[:_MAX_ERROR_LEN]}" for err in errors[-2:])
+    # BR-4: the tail is bounded as a whole, so two long errors cannot stack to
+    # ~1000 chars; the budget is split evenly between the last two attempts.
+    recent = errors[-2:]
+    share = _RETRY_TAIL_CHARS // len(recent) if recent else 0
+    tail = "\n".join(f"- {err[:share]}" for err in recent)
     return (
         "\n\n[RETRY] Your previous response(s) failed schema validation. Fix ALL "
         f"of these errors and return JSON matching the required schema exactly:\n{tail}"
@@ -114,7 +127,8 @@ class AgentRuntime:
         """Execute one agent step through the pre-call gate and the post-call hook."""
         replayed = self._replay.get(step_key)
         if replayed is not None:
-            return replayed  # D-04: redelivered step replays its stored result
+            # D-04: redelivered step replays its stored result
+            return cast("SchemaT", replayed)
         # pre-call hook (D-05): mask both sides, then gate on the token budget
         masked_system = mask(system)
         masked_user = mask(user)
@@ -139,18 +153,21 @@ class AgentRuntime:
                     system=masked_system, user=prompt_user, max_tokens=max_tokens
                 )
             except LLMError as exc:
-                errors.append(f"llm transport error: {exc}")
+                # DD-3: mask at collection, not only on the way out to the LLM
+                errors.append(mask(f"llm transport error: {exc}"))
                 continue
             try:
                 payload = json.loads(raw)
             except json.JSONDecodeError as exc:
-                errors.append(f"response is not valid JSON: {exc}")
+                errors.append(mask(f"response is not valid JSON: {exc}"))
                 continue
             # post-call hook (D-05): Pydantic validation with error-carrying retry
             try:
                 model = schema.model_validate(payload)
             except ValidationError as exc:
-                errors.append(str(exc))
+                # the ValidationError echoes the offending input, which may hold
+                # a secret the model copied out of the prompt (DD-3)
+                errors.append(mask(str(exc)))
                 continue
             self._replay[step_key] = model
             self.records.append(

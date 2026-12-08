@@ -116,6 +116,14 @@ class OpenAICompatibleClient:
             raise LLMError(f"HTTP {exc.code} from chat completions endpoint") from exc
         except urllib.error.URLError as exc:
             raise LLMError(f"chat completions request failed: {exc.reason}") from exc
+        except (TimeoutError, ConnectionError) as exc:
+            # D6/AC-15: a read timeout or a dropped connection escapes urllib
+            # un-wrapped. Map it here so AgentRuntime (runtime.py:155) retries an
+            # LLMError instead of dying on a TimeoutError. The URL names the
+            # endpoint; the key, the prompt and the request body never appear.
+            raise LLMError(
+                f"chat completions request to {self._url} failed: {exc}"
+            ) from exc
         try:
             data = json.loads(body)
             content = data["choices"][0]["message"]["content"]
