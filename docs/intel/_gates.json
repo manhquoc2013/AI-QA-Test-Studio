@@ -3,7 +3,10 @@
     "cargo check --workspace --all-targets",
     "cargo test -p qa-supervisor --test supervisor_lifecycle",
     "pytest services/agent-orchestrator/tests/test/test_storage.py services/agent-orchestrator/tests/test/test_sop_models.py",
-    "pytest services/agent-orchestrator/tests/test/acceptance/test_f005_single_writer_queue.py services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py"
+    "pytest services/agent-orchestrator/tests/test/acceptance/test_f005_single_writer_queue.py services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py",
+    "pytest services/agent-orchestrator/tests/test/test_secret_masker.py",
+    "pytest services/agent-orchestrator/tests/test/test_secret_masker.py services/agent-orchestrator/tests/test/test_ingestion.py",
+    "pytest services/agent-orchestrator/tests/test_test_architect.py"
   ],
   "white_box_scopes": {
     "M-007": [
