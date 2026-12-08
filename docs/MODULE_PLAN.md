@@ -28,23 +28,25 @@ Sinh ngày 2026-11-30 (sau khi scaffold M-001..M-007 / F-001..F-025).
 ### 1.1 Lộ trình sau v1.0.0 — P0–P5 (đăng ký 2026-12-08)
 
 Số hiệu module dịch từ bản đề xuất `reports/s-2eed5c7abd90-a974bd9c2ac9/DE-XUAT-toi-uu-sdlc-agent-va-tu-sinh-test.md`
-(đề xuất ghi M-008..M-013). `M-008` đã bị hai intake record của "Campaign & Verdict" giữ, nên P0 được đăng ký
-thành `M-009`; P1–P5 dịch thành `M-010..M-014`. Kế hoạch chi tiết từng feature, cổng đo được và điều kiện
-vào/ra: `reports/s-1468b6e3801b-c75424ccd80b/KE-HOACH-trien-khai-P1-P5-va-dang-ky-SDLC.md`.
+(đề xuất ghi M-008..M-013). P0 được đăng ký thành `M-009`; P1–P5 dịch thành `M-010..M-014`. Phạm vi
+"Campaign & Verdict" mà đề xuất không có (phát sinh từ intake của phiên cũ) được gộp vào `M-013` thành
+F-052/F-053, vì folder `M-008-campaign-verdict` chỉ tồn tại trên nhánh chết `ses_dab92c…` và
+`ai-kit-scaffold` trả `MCP_E_ID_COLLISION` khi đăng ký lại trong cây này. Kế hoạch chi tiết từng feature,
+cổng đo được và điều kiện vào/ra: `reports/s-1468b6e3801b-c75424ccd80b/KE-HOACH-trien-khai-P1-P5-va-dang-ky-SDLC.md`.
 
 | Module | Tên | Feature | Giai đoạn | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|
-| M-008 | Campaign & Verdict | F-052..F-053 | P0.5 (phát sinh từ intake) | M-002 | proposed |
-| M-009 | Runtime Platform | F-026..F-029 | P0 | M-002, M-005 | code đã giao (`b7d38d0`, `34d6bff`), chưa có evidence |
+| M-009 | Runtime Platform | F-026..F-029 | P0 | M-002, M-005 | code đã giao (`b7d38d0`, `34d6bff`); pipeline đang chạy để đóng bằng chứng |
 | M-010 | Page Analysis & SiteModel | F-030..F-035 | P1 | M-009 | proposed |
 | M-011 | Artifact Generation | F-036..F-040 | P2 | M-010 | proposed |
 | M-012 | Account & Test Data | F-041..F-044 | P3 | M-011 | proposed |
-| M-013 | Execution & Healing | F-045..F-047 | P4 | M-012 | proposed |
+| M-013 | Execution & Healing | F-045..F-047, F-052..F-053 | P4 | M-012 | proposed |
 | M-014 | Extension Platform | F-048..F-051 | P5 | M-011, M-013 | proposed |
 
 `proposed` = đã có record SDLC nhưng **chưa mở stage nào**: ràng buộc 2026-12-08 là không tạo module
-`in-progress` khi chưa có code thực tế bắt đầu. Feature id M-008 dùng F-052/F-053 vì F-024/F-025 đã thuộc
-M-007 và F-026..F-029 đã thuộc M-009.
+`in-progress` khi chưa có code thực tế bắt đầu. F-052/F-053 là phạm vi Campaign & Verdict (campaign
+lifecycle + verdict/machine checks); F-024/F-025 đã thuộc M-007, F-026..F-029 thuộc M-009 nên phạm vi
+này không thể giữ id cũ.
 
 ## 2. Thứ tự phụ thuộc
 
