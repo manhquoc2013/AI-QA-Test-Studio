@@ -1,0 +1,116 @@
+{
+  "request_id": "ses_dab92c942ffe0LsEeSV1agQ3QF/msg_25490e7f6001b1tkhdcxk6aE7K/call_00_sdkKhZ5gr9MkA9C9Nido6994",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 4,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796715116010-a284",
+  "created_at": 1796715116168,
+  "request_summary": "Đăng ký module M-008 Campaign & Verdict vào SDLC (scaffold + _state.md), đổi feature F-024/F-025 thành F-026/F-027, ghi release sau khi các stage Pass",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "docs/MODULE_PLAN.md",
+      "docs/modules/M-008-campaign-verdict/_features/F-026-campaign-lifecycle/feature-brief.md",
+      "docs/modules/M-008-campaign-verdict/_features/F-027-verdict-and-machine-checks/feature-brief.md",
+      "docs/modules/M-008-campaign-verdict/module-brief.md"
+    ],
+    "impact_files": [
+      "docs/MODULE_PLAN.md",
+      "docs/modules/M-008-campaign-verdict/_features/F-026-campaign-lifecycle/feature-brief.md",
+      "docs/modules/M-008-campaign-verdict/_features/F-027-verdict-and-machine-checks/feature-brief.md",
+      "docs/modules/M-008-campaign-verdict/module-brief.md"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [],
+    "risk_effects": [],
+    "dev_footprint": "unknown",
+    "write_parts": [
+      {
+        "root": "docs",
+        "files": [
+          "docs/MODULE_PLAN.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-008-campaign-verdict",
+        "files": [
+          "docs/modules/M-008-campaign-verdict/module-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-008-campaign-verdict/_features/F-026-campaign-lifecycle",
+        "files": [
+          "docs/modules/M-008-campaign-verdict/_features/F-026-campaign-lifecycle/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-008-campaign-verdict/_features/F-027-verdict-and-machine-checks",
+        "files": [
+          "docs/modules/M-008-campaign-verdict/_features/F-027-verdict-and-machine-checks/feature-brief.md"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: brownfield-extend of a released module — A32 reconcile-add path; never re-scaffold (4 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "Bảng SDLC studio và ai-kit module ledger",
+  "blast_radius": 4,
+  "done_oracle": "M-008 xuất hiện trong ai-kit module snapshot với stage khác null và được ghi release; feature id đổi thành F-026/F-027 không còn trùng M-007",
+  "verification_commands": [
+    {
+      "command": "python -m pytest services/agent-orchestrator/tests/test_campaign_verdict.py -q",
+      "cwd": "C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\s-f876a1483d2f",
+      "timeout_ms": 300000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 12,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/MODULE_PLAN.md, docs/modules/M-008-campaign-verdict/_features/F-026-campaign-lifecycle/feature-brief.md, docs/modules/M-008-campaign-verdict/_features/F-027-verdict-and-machine-checks/feature-brief.md, docs/modules/M-008-campaign-verdict/module-brief.md",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "declared_write_scope": [
+    "docs/MODULE_PLAN.md",
+    "docs/modules/M-008-campaign-verdict/_features/F-026-campaign-lifecycle/feature-brief.md",
+    "docs/modules/M-008-campaign-verdict/_features/F-027-verdict-and-machine-checks/feature-brief.md",
+    "docs/modules/M-008-campaign-verdict/module-brief.md"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "2924a5a08225352b71bd0cc8ddf3f4afea8d20bd",
+    "dirty": false,
+    "captured_at": 1796715116270
+  },
+  "budget": {
+    "wall_clock_ms": 5820000,
+    "turns": 334,
+    "turns_used": 0
+  },
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}
