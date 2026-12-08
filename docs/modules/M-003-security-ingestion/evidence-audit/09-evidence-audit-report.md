@@ -2,41 +2,40 @@
 feature-id: M-003-security-ingestion
 stage: utility-evidence-auditor
 agent: evidence-auditor
-verdict: Changes-requested
+verdict: Pass
 last-updated: 2026-12-08
 ---
 ## Sampling rule
-All changed behaviour and every security/money path re-run and read in full (AC-1…AC-7, AC-19, AC-24, the two retired xfails); the 7 criteria whose status rests on QA's scratch probe read at their committed oracle; the rest sampled through the three gate runs.
+Both former blockers' fixes and every changed assertion re-read line by line and re-executed; the security path (AC-1…AC-7) and the committed oracle additions (AC-6, AC-10, AC-12, AC-16, AC-17, AC-18, AC-20) audited in full; unchanged ACs (AC-13/14/15/21/22/23) sampled through the green runs.
 
 ## Claim trace
 | ID | Claim (verbatim) | Source artifact | AC | Deciding assertion | Observable effect | Would fail if | Grade |
 |---|---|---|---|---|---|---|---|
-| C1 | "`94 passed` in 0.27s" (masker + ingestion) | `qa/07-qa-report-w2.md:22` | AC-1…AC-24 | declared entry `_gates.json:8`, re-executed by me | 94 executed, 94 pass, 0 skip, 0 xfail, exit 0 | any masker/ingestion assertion regresses | reproduced |
-| C2 | "`13 passed` in 0.27s" (`test_test_architect.py`) | `qa/07-qa-report-w2.md:26` | AC-7, AC-19 | declared entry `_gates.json:9`, re-executed by me | 13 executed, 13 pass, exit 0 | pre-call/retry mask, replay or the AC-19 cap breaks | reproduced |
-| C3 | "`93 passed` … 0 failed, 0 xfailed" (architect + ingestion) | `qa/07-qa-report-w2.md:21` | all | constituents measured: 13 architect + 80 ingestion | 93 total | a pair-level error hides a skipped item | corroborated |
-| C4 | AC-19 "**Covered (new)**" — cap, events, persistence, exactly-once | `qa/07-qa-report-w2.md:94`; `acceptance-map.json:20` | AC-19 | `:261-264` cap/2 calls/2 events; `:158-170` 48 rows UNBOUND, codes unique, `batch_index 0/1/2` in prompts | the full Then, across two oracles in one file | any clause of AC-19 regresses | reproduced |
-| C5 | AC-24 "**Covered (new)**" — persisted closed set | `qa/07-qa-report-w2.md:99`; `acceptance-map.json:25` | AC-24 | `test_ingestion.py:199` CHECK in DDL, `:208-217` `'yaml'` refused with 0 rows; `db.py:27-28` holds exactly the eight §4.1 values | out-of-set row cannot persist | a CHECK lands on another column only | reproduced |
-| C6 | "No `xfail` marker survives … `grep xfail` → 0 matches" | `qa/07-qa-report-w2.md:31-33` | AC-19, AC-24 | `grep xfail\|pytest.mark.skip tests/` = 0 matches | nothing is masked by a marker | a marker hides a criterion | reproduced |
-| C7 | "**24 Covered / 0 Partial / 0 Gap**" | `qa/07-qa-report-w2.md:103-107` | all | AC-17 oracle varies content/index but holds `doc_id` fixed; AC-18 holds `step_name` fixed (`test_ingestion.py:127-143`, every call `"doc-1"`/`"generate_cases"`) | Must-level payload components unasserted | the key payload loses `doc_id`/`step_name` and stays green | unsupported |
-| C8 | AC-12 Partial (wave 1) → "Covered" | `qa/07-qa-report-w2.md:87`; `qa/07-qa-report-w1.md:72` | AC-12 | committed oracle pins the 4-member enum; "executable set is exactly two" lives only in probe `ac12_gd1_executable_set_is_exactly_two` | Should-level claim rests on a scratch script | the probe never existed | unsupported |
-| C9 | probe reuse "on unchanged bytes" | `qa/07-qa-report-w2.md:143-146` | AC-6, AC-10, AC-16, AC-17, AC-18, AC-20 | `git diff --stat a231d87aa HEAD -- app` = only `test_architect.py`, `db.py` | probe subjects (masker/router/chunker/parsers) byte-identical | a probe subject changed | corroborated |
-| C10 | "`2 passed, 93 deselected`" (`-k "max_batches or ac24"`) | dev stage result | AC-19, AC-24 | the pair holds 93 tests total (13 + 80) | 2 selected ⇒ 91 deselected | — | contradicted (M3) |
+| C1 | "**`105 passed`** in 0.30s — 0 failed, 0 xfailed, 0 skipped (was 94 before the 11 added items)" | `qa/07-qa-report-w2.md:55` | AC-1…AC-24 | declared entry `_gates.json:8`, re-executed by me | `collected 105 items` … `105 passed`, `todo: 0` | any masker/ingestion assertion regresses | reproduced |
+| C2 | "`13 passed`, 1 pre-existing `PytestCollectionWarning`" | `qa/07-qa-report-w2.md:57` | AC-7, AC-19 | declared entry `_gates.json:9`, re-executed by me | 13 pass, warning at `app/agents/test_architect.py:56` | mask/replay/AC-19 cap breaks | reproduced |
+| C3 | "`:186` `batch_key("doc-2",…) != k1` … `:189` recomputes `sha256("doc-1|batch|0|nội dung A")`" | `qa/07-qa-report-w2.md:17-19` | AC-17 | `test_ingestion.py:186-189` — doc_id sensitivity + exact documented payload | the criterion's payload, not just stability | doc_id leaves the payload and stays green | reproduced |
+| C4 | "`:199-202` … `step_key(bk,0,"validate_cases") != …` and recomputes `sha256(f"{bk}|step|0|generate_cases")`" | `qa/07-qa-report-w2.md:20-22` | AC-18 | `test_ingestion.py:199-202` | step_name sensitivity + exact payload | step_name leaves the payload | reproduced |
+| C5 | "every one of the seven now has an in-repo committed assertion; the scratch probe is no longer cited" | `qa/07-qa-report-w2.md:24-43` | AC-6, AC-10, AC-12, AC-16, AC-20 | AC-6 `test_secret_masker.py:137-158` (7 keys, case/space, scalars, containers); AC-10 `:55-67` (phase + `.mode is mode`); AC-12 `:36-43` (`accepted == {CHAT_QUICK_CASE, DOC_INGEST_AND_GENERATE}`); AC-16 `:145-175` (10-case table + 1…300 invariants); AC-20 `:211-225` (byte-for-byte markdown) | each previously probe-only clause is asserted in-repo | any of the seven loses its clause | reproduced |
+| C6 | "**Tally: 24 Covered / 0 Partial / 0 Gap**, every row on a committed oracle" | `qa/07-qa-report-w2.md:98`; `qa/acceptance-map.json` | all | 24 map selectors resolve to committed tests (`test_plan_batches_boundary_values` at `:150`) | no criterion rests on an undelivered artifact | a selector names a missing test | reproduced |
+| C7 | "AC-19 and AC-24 remain green from the previous round" | `qa/07-qa-report-w2.md:98-99` | AC-19, AC-24 | `test_test_architect.py:261-264` + `:158-170`; `test_ingestion.py:265,278-287`; `db.py:27-28` eight §4.1 values | cap/events/persistence; closed set enforced | either criterion regresses | reproduced |
+| C8 | rework edits are additive — no earlier assertion weakened | diff `8e76a3809..255eac4a0` | AC-1…AC-7 | `git diff` on both oracle files: insertions only, no deleted assertion | prior oracles unchanged in force | an earlier expectation is loosened | reproduced |
+| C9 | "`check_layers: OK — 32 file(s)`", M-002 "`13 passed`" | `qa/07-qa-report-w2.md:58-60` | — | QA receipts; `check_layers.py` is in no manifest and outside my command grant | import invariants, storage regression | a layer violation or storage regression lands | corroborated |
 
 ## Re-runs
 | Command | Revision | Time | Result summary (verbatim) | Reused? | Matches claim? |
 |---|---|---|---|---|---|
-| `ai-kit-gate --scope white_box` (7 declared) | `8e76a3809`, tree dirty (engine/ledger paths only, no `services/**`) | 2026-12-08T05:56:02.739Z | `white_box: true`, `ran: true`, 7/7 exit 0 — 13, 19, 14, **94**, 13 passed; `failed: []` | no (executed) | yes |
-| `pytest services/agent-orchestrator/tests/test/test_secret_masker.py services/agent-orchestrator/tests/test/test_ingestion.py` | `8e76a3809` | 05:54:55.695Z | `collected 94 items` … `94 passed in 0.27s` — exit 0, `skip: 0`, `todo: 0` | no (executed) | yes |
-| `pytest services/agent-orchestrator/tests/test_test_architect.py` | `8e76a3809` | 05:54:50.295Z | `collected 13 items` … `13 passed, 1 warning in 0.27s` — exit 0, no xfail | no (executed) | yes |
-No criteria are deferred to this stage, so no `acceptance-receipts.json` entry is owed. QA's `check_layers` (32 files) and the 34-check probe are in no manifest and outside my grant: not re-run, not graded.
+| `ai-kit-gate --scope white_box` (7 declared) | `255eac4a0`; `git status --porcelain -- services` empty | 2026-12-08T06:07:20.114Z | `white_box: true`, `ran: true`, 7/7 exit 0 — 13, 19, 14, **105**, 13; `failed: []`; half-certification memo 329581 ms | memo (330 s); both deciding commands executed 06:06:37/06:06:41 and re-confirmed 06:07:15Z | yes |
+| `pytest services/agent-orchestrator/tests/test/test_secret_masker.py services/agent-orchestrator/tests/test/test_ingestion.py` | `255eac4a0` | 06:06:37.313Z | `collected 105 items` … `105 passed in 0.33s` — exit 0, `skip: 0`, `todo: 0` | no (executed) | yes |
+| `pytest services/agent-orchestrator/tests/test_test_architect.py` | `255eac4a0` | 06:06:41.621Z | `collected 13 items` … `13 passed, 1 warning in 0.29s` — exit 0 | no (executed) | yes |
+No criterion is deferred to this stage, so no `acceptance-receipts.json` entry is owed.
 
 ## Mismatches
+No open blocker: both `Changes-requested` findings are closed (C3/C4/C5). Residual items, none of them a criterion failure, routed to their owners:
 | ID | Claim | Reality | Owner | Required fix |
 |---|---|---|---|---|
-| M1 | AC-17/AC-18 Covered | committed oracles hold `doc_id` and `step_name` constant (`test_ingestion.py:128-143`), so the criterion's "any component changes it" is unproven in-repo; the only cover is an undelivered scratch probe | qa-engineer | add `doc_id`- and `step_name`-sensitivity assertions to the two oracles |
-| M2 | "24 Covered / 0 Partial / 0 Gap" | for AC-6, AC-10, AC-12, AC-16, AC-17, AC-18, AC-20 the committed oracle is partial; §3's own basis column says so, and the probe (`<scratch>/probe_run.py`) is outside the workspace, so no other seat can reproduce it | qa-engineer | promote the 7 probe checks into `tests/test/`, or restate the tally as 17 Covered + 7 Partial |
-| M3 | dev "2 passed, 93 deselected" | the pair holds 93 tests, so at most 91 can be deselected; the two oracles are green (I measured both), the receipt arithmetic cannot come from this tree | backend-developer | restate the receipt with the real deselection count |
-| M4 | `MAX_BATCHES` is a "hard ceiling so a stuck model can never loop forever" (`:28`) | `cap = MAX_BATCHES if max_batches is None else max_batches` (`:108`) — a caller cap bypasses it, and `0`/negative silently return `[]`; security R-4, CWE-770, Low | backend-developer | clamp to `MAX_BATCHES` and reject `max_batches < 1` |
-| M5 | design `:49`/`:54` "`db.py:25-28` … no CHECK", "AC-24 cannot close inside M-003" | `db.py:27-28` carries the CHECK and AC-24 is green; `:17` likewise says `max_batches` exists nowhere | engineering-solution-designer | refresh the three stale design lines |
+| R1 | dev "`2 passed, 93 deselected`" | the pair holds 93 tests (80 ingestion + 13 architect), so at most 91 can be deselected; both oracles are green | backend-developer | restate the receipt with the real count |
+| R2 | `MAX_BATCHES` is a "hard ceiling so a stuck model can never loop forever" (`app/agents/test_architect.py:28`) | `:108` `cap = MAX_BATCHES if max_batches is None else max_batches` — a caller cap bypasses it; `0`/negative silently return `[]` (security R-4, Low) | backend-developer (M-004 F-013) | clamp to `MAX_BATCHES`, reject `max_batches < 1` |
+| R3 | design `:17/:49/:54` describe `max_batches`/`on_progress`/the CHECK as absent | the tree carries all three | engineering-solution-designer | refresh the three design lines |
+| R4 | AC-10 "no pipeline work started"; AC-19 event `cases` | the first is asserted by argument only (QA discloses, `:32-33`); the second is not asserted (QA F-2) | qa-engineer (F-2 → M-004 F-013) | pin `cases` in the M-004 oracle; keep the no-work clause source-verified |
 
-Journal line: `2026-12-08  evidence(M-003): white-box half green on 8e76a3809 (7/7 fresh, 94+13 passed, 0 xfailed after the AC-19/AC-24 implementation); AC-19 fully covered across two oracles, AC-24 CHECK holds the eight §4.1 values; refused the "24 Covered" tally — AC-17/AC-18 never vary doc_id/step_name and seven criteria rest on an undelivered scratch probe; max_batches bypasses MAX_BATCHES (Low, CWE-770).`
+Journal line: `2026-12-08  evidence(M-003): re-audit on 255eac4a0 closes both prior blockers — AC-17/AC-18 now vary doc_id/step_name and recompute the documented sha256 payloads, and all seven probe-only criteria have committed in-repo assertions with the scratch probe retired; white-box 7/7 exit 0 (105 + 13 passed, 0 skipped/xfailed) re-executed at 06:06Z over a clean services tree; edits additive, no assertion weakened; "24 Covered / 0 Partial / 0 Gap" supported. Open advisories: dev receipt arithmetic, max_batches vs MAX_BATCHES (Low), stale design rows.`

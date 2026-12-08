@@ -7,7 +7,7 @@ depends-on:
   - M-002
 blocked-by: []
 created: 2026-11-30T03:09:43Z
-last-updated: 2026-12-08T05:56:55Z
+last-updated: 2026-12-08T06:06:27Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:09:43Z
@@ -67,11 +67,11 @@ completed-stages:
     artifact: docs/modules/M-003-security-ingestion/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-08T05:52:08Z
+    completed-at: 2026-12-08T06:00:59Z
     validation-receipt:
       candidate:
-        revision: 8e76a3809de1d4c21f97e15c8e10cc7618e341d3
-        tree: ee21763ab250b029a4b0ed61c8003ede3aa60a1296f340802a52d0f1230680d7
+        revision: 255eac4a0d199922812a67ee2e67546aa25369e5
+        tree: 32cf69fe96cabc0a43bb0d7538b6507bb19b7ac68cbbb4258d152952b9002d81
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
         inputs: 82601825328ff02a3998b695fe6e1c4aeb98f0a9edaee182140a2823d71ccf7e
@@ -80,42 +80,6 @@ completed-stages:
       session: ses_2a396cd9be3aa5f953f771cae4f2145cca8db1ecce869acdca75c98f65b2d561
       seat: qa-engineer
       artifact: docs/modules/M-003-security-ingestion/qa/07-qa-report-w2.md
-  utility-security-auditor-review:
-    verdict: Pass
-    artifact: docs/modules/M-003-security-ingestion/security/06-security-review.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-08T05:53:43Z
-    validation-receipt:
-      candidate:
-        revision: 8e76a3809de1d4c21f97e15c8e10cc7618e341d3
-        tree: ee21763ab250b029a4b0ed61c8003ede3aa60a1296f340802a52d0f1230680d7
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
-        inputs: 82601825328ff02a3998b695fe6e1c4aeb98f0a9edaee182140a2823d71ccf7e
-        lane: M-003
-      stage: utility-security-auditor-review
-      session: ses_70bf25724f69818d943440f933e21ad700fd4940e5797cd74a1840fbb108586b
-      seat: security-auditor
-      artifact: docs/modules/M-003-security-ingestion/security/06-security-review.md
-  engineering-code-reviewer:
-    verdict: Pass
-    artifact: docs/modules/M-003-security-ingestion/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-08T05:54:10Z
-    validation-receipt:
-      candidate:
-        revision: 8e76a3809de1d4c21f97e15c8e10cc7618e341d3
-        tree: ee21763ab250b029a4b0ed61c8003ede3aa60a1296f340802a52d0f1230680d7
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
-        inputs: 82601825328ff02a3998b695fe6e1c4aeb98f0a9edaee182140a2823d71ccf7e
-        lane: M-003
-      stage: engineering-code-reviewer
-      session: ses_8bbacfc602f1a20851d6c0ae0256ef7973f0d81d182cd72ac39d10a0c52b2759
-      seat: code-reviewer
-      artifact: docs/modules/M-003-security-ingestion/reviewer/08-review-report.md
   utility-evidence-auditor:
     verdict: Changes-requested
     artifact: docs/modules/M-003-security-ingestion/evidence-audit/09-evidence-audit-report.md
@@ -162,8 +126,44 @@ completed-stages:
       session: ses_7daff248be8b9ae08640765bede6435dbbf0d41d2cb475de464d0aa35bc29fcc
       seat: evidence-auditor
       artifact: docs/modules/M-003-security-ingestion/evidence-audit/09-evidence-audit-report.md
+  utility-security-auditor-review:
+    verdict: Pass
+    artifact: docs/modules/M-003-security-ingestion/security/06-security-review.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-08T06:06:23Z
+    validation-receipt:
+      candidate:
+        revision: 255eac4a0d199922812a67ee2e67546aa25369e5
+        tree: 32cf69fe96cabc0a43bb0d7538b6507bb19b7ac68cbbb4258d152952b9002d81
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
+        inputs: 82601825328ff02a3998b695fe6e1c4aeb98f0a9edaee182140a2823d71ccf7e
+        lane: M-003
+      stage: utility-security-auditor-review
+      session: ses_acf454044ea9cc806ff8571f0bc8d7562efb91ecfb8681d96116402238c08012
+      seat: security-auditor
+      artifact: docs/modules/M-003-security-ingestion/security/06-security-review.md
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-003-security-ingestion/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-08T06:06:26Z
+    validation-receipt:
+      candidate:
+        revision: 255eac4a0d199922812a67ee2e67546aa25369e5
+        tree: 32cf69fe96cabc0a43bb0d7538b6507bb19b7ac68cbbb4258d152952b9002d81
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: cda96a9dfbcb89d90b99c30e1cccb62a0cc473f9fe374629b44153867dddcf13
+        inputs: 82601825328ff02a3998b695fe6e1c4aeb98f0a9edaee182140a2823d71ccf7e
+        lane: M-003
+      stage: engineering-code-reviewer
+      session: ses_8bbacfc602f1a20851d6c0ae0256ef7973f0d81d182cd72ac39d10a0c52b2759
+      seat: code-reviewer
+      artifact: docs/modules/M-003-security-ingestion/reviewer/08-review-report.md
 kpi:
-  tokens-total: 96475457
+  tokens-total: 106925327
   cycle-time-start: 2026-11-30T03:09:43Z
   tokens-by-stage:
     engineering-business-analyst: 3518145
@@ -171,9 +171,9 @@ kpi:
     utility-security-auditor-design: 657518
     engineering-qa-engineer-wave-1: 8890949
     engineering-backend-developer-wave-1: 2958126
-    engineering-qa-engineer-wave-2: 2480167
-    engineering-code-reviewer: 3743779
-    utility-security-auditor-review: 4253216
+    engineering-qa-engineer-wave-2: 4372548
+    engineering-code-reviewer: 5240325
+    utility-security-auditor-review: 836997
     utility-evidence-auditor: 2365875
   tokens-by-feature: {}
   appetite-turns: 0
@@ -186,11 +186,11 @@ kpi:
     utility-security-auditor-design: 0.0249
     engineering-qa-engineer-wave-1: 0.1421
     engineering-backend-developer-wave-1: 0.0466
-    engineering-qa-engineer-wave-2: 0.0472
-    engineering-code-reviewer: 0.0663
-    utility-security-auditor-review: 0.1019
+    engineering-qa-engineer-wave-2: 0.0744
+    engineering-code-reviewer: 0.0886
+    utility-security-auditor-review: 0.0283
     utility-evidence-auditor: 0.0623
-  cost-usd: 1.9096000000000002
+  cost-usd: 2.1009
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -209,7 +209,7 @@ kpi:
     engineering-backend-developer-wave-1: 1
     engineering-qa-engineer-wave-2: 2
     engineering-code-reviewer: 2
-    utility-security-auditor-review: 3
+    utility-security-auditor-review: 1
     utility-evidence-auditor: 2
   first-code-at: 2026-12-08T01:59:44.453Z
   first-code-latency-ms: 687001453
@@ -220,6 +220,8 @@ new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
   engineering-qa-engineer-wave-2: 3
+  engineering-code-reviewer: 1
+  utility-security-auditor-review: 1
 locked-fields: []
 version: 1
 finalizers: []
@@ -238,8 +240,8 @@ clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-08T02:13:17.686Z
   engineering-qa-engineer-wave-2: 2026-12-08T05:46:38.853Z
-  engineering-code-reviewer: 2026-12-08T05:46:38.853Z
-  utility-security-auditor-review: 2026-12-08T05:46:38.853Z
+  engineering-code-reviewer: 2026-12-08T06:01:02.668Z
+  utility-security-auditor-review: 2026-12-08T06:01:02.668Z
   utility-evidence-auditor: 2026-12-08T05:46:38.853Z
 review-rounds:
   engineering-backend-developer-wave-1: 1
@@ -262,9 +264,9 @@ Zero-leak outbound security (SecretMasker §7.1) và pipeline tiếp nhận đ�
 - engineering-qa-engineer-wave-1: Pass (2026-12-08)
 - engineering-backend-developer-wave-1: Pass (2026-12-08)
 - engineering-qa-engineer-wave-2: Pass (2026-12-08)
+- utility-evidence-auditor: Changes-requested (2026-12-08)
 - utility-security-auditor-review: Pass (2026-12-08)
 - engineering-code-reviewer: Pass (2026-12-08)
-- utility-evidence-auditor: Changes-requested (2026-12-08)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
