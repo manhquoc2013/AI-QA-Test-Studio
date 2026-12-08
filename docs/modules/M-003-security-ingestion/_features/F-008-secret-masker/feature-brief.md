@@ -3,7 +3,7 @@ id: F-008
 name: SecretMasker (Zero-Leak Outbound)
 slug: secret-masker
 module-id: M-003
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:09:48Z

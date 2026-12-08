@@ -3,7 +3,7 @@ id: F-005
 name: Single-Writer Queue & FTS5 Rebuild Separation
 slug: single-writer-queue
 module-id: M-002
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:09:26Z

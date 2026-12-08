@@ -3,7 +3,7 @@ id: F-017
 name: qa-runner-mcp (Test Execution & Evidence)
 slug: qa-runner-mcp
 module-id: M-005
-status: proposed
+status: implemented
 classification: local
 priority: high
 created: 2026-11-30T03:10:45Z

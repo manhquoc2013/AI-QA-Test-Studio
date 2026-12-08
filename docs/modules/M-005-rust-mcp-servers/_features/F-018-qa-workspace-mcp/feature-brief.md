@@ -3,7 +3,7 @@ id: F-018
 name: qa-workspace-mcp (Safe Filesystem & Diff)
 slug: qa-workspace-mcp
 module-id: M-005
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:10:49Z

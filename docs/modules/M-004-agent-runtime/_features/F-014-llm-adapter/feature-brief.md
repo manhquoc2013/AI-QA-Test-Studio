@@ -3,7 +3,7 @@ id: F-014
 name: OpenAI-Compatible LLM Adapter (Q-03)
 slug: llm-adapter
 module-id: M-004
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:10:25Z

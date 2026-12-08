@@ -3,7 +3,7 @@ id: F-025
 name: React Components & WebSocket Hooks
 slug: react-components-hooks
 module-id: M-007
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:11:31Z

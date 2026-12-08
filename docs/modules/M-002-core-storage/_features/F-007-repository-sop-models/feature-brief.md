@@ -3,7 +3,7 @@ id: F-007
 name: Repository Layer & SOP Pydantic Models
 slug: repository-sop-models
 module-id: M-002
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:09:36Z

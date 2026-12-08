@@ -3,7 +3,7 @@ id: F-022
 name: Evidence Store (screenshot/log/a11y/diff)
 slug: evidence-store
 module-id: M-006
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:11:12Z

@@ -3,7 +3,7 @@ id: F-016
 name: Shared IPC Contract (Rust ↔ Python)
 slug: shared-ipc-contract
 module-id: M-005
-status: proposed
+status: implemented
 classification: local
 priority: high
 created: 2026-11-30T03:10:40Z

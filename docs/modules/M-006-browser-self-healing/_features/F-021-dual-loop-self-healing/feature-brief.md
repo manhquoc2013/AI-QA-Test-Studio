@@ -3,7 +3,7 @@ id: F-021
 name: Dual-Loop Self-Healing (0.65 / 0.85)
 slug: dual-loop-self-healing
 module-id: M-006
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:11:08Z

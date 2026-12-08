@@ -3,7 +3,7 @@ id: F-015
 name: TestArchitectAgent (ISO/IEEE 29119)
 slug: test-architect-agent
 module-id: M-004
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:10:29Z

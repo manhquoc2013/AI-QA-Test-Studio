@@ -3,7 +3,7 @@ id: F-006
 name: SQLite WAL + FTS5 Schema (9 tables)
 slug: sqlite-schema
 module-id: M-002
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:09:32Z

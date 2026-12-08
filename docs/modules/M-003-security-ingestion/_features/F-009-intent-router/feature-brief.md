@@ -3,7 +3,7 @@ id: F-009
 name: IntentRouter (4 Intent Modes)
 slug: intent-router
 module-id: M-003
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:09:52Z

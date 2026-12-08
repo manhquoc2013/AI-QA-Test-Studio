@@ -3,7 +3,7 @@ id: F-019
 name: Accessibility Snapshot (max_nodes ≤ 150)
 slug: a11y-snapshot
 module-id: M-006
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:10:59Z

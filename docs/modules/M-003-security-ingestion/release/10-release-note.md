@@ -4,7 +4,15 @@ Release revision: 29726fa7abbeb84f14e5f2095ebe1e1a5fe12d56
 
 ## Known defects
 
-None.
+Five items were open at the release revision; each is recorded here exactly as it stands in `docs/JOURNAL.md`.
+
+| ID | Defect | Owner | Status |
+|---|---|---|---|
+| S-1 / R-6 | `CREATE TABLE IF NOT EXISTS` does not migrate an existing DB file: a database created before 8e76a3809 has no `source_type` CHECK constraint | M-002 F-006 | Open — not affecting today because `main.py` defaults to `:memory:` |
+| S-2 | code fix landed mid-run (6a0f447b1) but the branch has no counterfactual oracle (`max_batches=99` -> 5 calls; `max_batches=0` -> `ValueError`); residual M1 open | M-004 F-013/F-015 | Open |
+| R-1 (CWE-117) | `source_type` is interpolated unbounded into the exception message at `services/agent-orchestrator/app/ingestion/parsers/__init__.py:22` | WO-f011 | Open |
+| R-2 (CWE-248) | `source_type` is interpolated into the exception message at `services/agent-orchestrator/app/ingestion/parsers/__init__.py:22` (a throwing `__repr__` can raise inside the constructor) | WO-f011 | Open |
+| R-7 | message-only csv drift | WO-f011 | Open |
 
 ## Stage verdicts
 
@@ -31,4 +39,4 @@ None.
 
 ## Recommendations
 
-None recorded.
+The five items above (S-1/R-6, S-2, R-1, R-2, R-7) remain open and are tracked by the named owners (M-002 F-006; M-004 F-013/F-015; WO-f011).

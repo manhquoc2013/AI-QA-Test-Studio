@@ -3,7 +3,7 @@ id: F-011
 name: Document Parsers (md/docx/pdf/xlsx/openapi/code/image)
 slug: document-parsers
 module-id: M-003
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:10:00Z

@@ -3,7 +3,7 @@ id: F-013
 name: Batch/Step Idempotency Keys (D-04)
 slug: idempotency-keys
 module-id: M-004
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:10:21Z

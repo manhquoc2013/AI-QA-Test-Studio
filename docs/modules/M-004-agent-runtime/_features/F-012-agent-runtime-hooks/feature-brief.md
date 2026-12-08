@@ -3,7 +3,7 @@ id: F-012
 name: AgentRuntime Pre/Post-Call Hooks (D-05)
 slug: agent-runtime-hooks
 module-id: M-004
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:10:17Z

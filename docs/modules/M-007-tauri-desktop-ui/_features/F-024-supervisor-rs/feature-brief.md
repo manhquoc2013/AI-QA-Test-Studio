@@ -3,7 +3,7 @@ id: F-024
 name: supervisor.rs (Process Lifecycle, No Orphans)
 slug: supervisor-rs
 module-id: M-007
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:11:26Z

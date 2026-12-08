@@ -3,7 +3,7 @@ id: F-010
 name: Chunker & Auto-Continuation Batch Loop
 slug: chunker-auto-continuation
 module-id: M-003
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:09:56Z

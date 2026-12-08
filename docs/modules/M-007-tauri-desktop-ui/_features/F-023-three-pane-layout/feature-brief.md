@@ -3,7 +3,7 @@ id: F-023
 name: 3-Pane Desktop Layout (Tauri v2 + React/TS)
 slug: three-pane-layout
 module-id: M-007
-status: proposed
+status: implemented
 classification: local
 priority: medium
 created: 2026-11-30T03:11:23Z
