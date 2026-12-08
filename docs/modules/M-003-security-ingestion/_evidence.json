@@ -7,8 +7,6 @@
       "at": "2026-12-08T06:28:07.487Z",
       "ran": true,
       "pass": true,
-      "commands": 7,
-      "failed": [],
       "summaries": [
         {
           "command": "cargo check --workspace --all-targets",
@@ -49,8 +47,10 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 969
-          }
+            "duration_ms": 918
+          },
+          "at": "2026-12-08T08:04:39.810Z",
+          "input_revision": "inputs-git:e9b2d41b9f67abf3e2cfd4c15d51e1c14a921e41d394f1824cf24e903deb8611"
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/acceptance/test_f005_single_writer_queue.py services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py",
@@ -91,8 +91,10 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 967
-          }
+            "duration_ms": 818
+          },
+          "at": "2026-12-08T08:04:34.007Z",
+          "input_revision": "inputs-git:e9b2d41b9f67abf3e2cfd4c15d51e1c14a921e41d394f1824cf24e903deb8611"
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test_test_architect.py",
@@ -101,16 +103,43 @@
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 13,
+            "pass": 41,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 874
-          }
+            "duration_ms": 1602
+          },
+          "at": "2026-12-08T08:07:29.291Z",
+          "input_revision": "inputs-git:e9b2d41b9f67abf3e2cfd4c15d51e1c14a921e41d394f1824cf24e903deb8611"
         }
       ],
-      "stale_expected_red": []
+      "commands": 7,
+      "failed": [],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": true,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test_test_architect.py": {
+          "at": "2026-12-08T08:07:29.291Z",
+          "input_revision": "inputs-git:e9b2d41b9f67abf3e2cfd4c15d51e1c14a921e41d394f1824cf24e903deb8611",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_secret_masker.py services/agent-orchestrator/tests/test/test_ingestion.py": {
+          "at": "2026-12-08T08:04:34.007Z",
+          "input_revision": "inputs-git:e9b2d41b9f67abf3e2cfd4c15d51e1c14a921e41d394f1824cf24e903deb8611",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_storage.py services/agent-orchestrator/tests/test/test_sop_models.py": {
+          "at": "2026-12-08T08:04:39.810Z",
+          "input_revision": "inputs-git:e9b2d41b9f67abf3e2cfd4c15d51e1c14a921e41d394f1824cf24e903deb8611",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
     }
   },
-  "at": "2026-12-08T06:28:07.586Z"
+  "at": "2026-12-08T06:28:07.586Z",
+  "merged_at": "2026-12-08T08:07:29.291Z"
 }
