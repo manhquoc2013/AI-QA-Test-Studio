@@ -61,6 +61,24 @@ _RUN_KEYS: tuple[str, ...] = (
     "run_id", "project_id", "case_id", "runner_type", "status", "exit_code",
     "duration_ms", "summary_text", "evidence_dir", "created_at")
 
+# M-008/F-027 — project lifecycle over the M-002 `projects` table (0 DDL), and
+# F-028 — task_steps, the checkpoint table migrated in by storage/migrations.py v1.
+_PROJECT_SELECT: str = (
+    "id, name, target_url, target_framework, workspace_path, created_at,"
+    " updated_at, evidence_root_dir"
+)
+_PROJECT_KEYS: tuple[str, ...] = (
+    "project_id", "name", "target_url", "target_framework", "workspace_path",
+    "created_at", "updated_at", "evidence_root_dir")
+PROJECT_MUTABLE_FIELDS: tuple[str, ...] = (
+    "name", "target_url", "target_framework", "workspace_path", "evidence_root_dir")
+_TASK_STEP_SELECT: str = (
+    "run_id, step_index, step_name, state, attempt, checkpoint, updated_at"
+)
+_TASK_STEP_KEYS: tuple[str, ...] = (
+    "run_id", "step_index", "step_name", "state", "attempt", "checkpoint", "updated_at")
+TASK_STEP_STATES: tuple[str, ...] = ("PENDING", "RUNNING", "DONE", "FAILED", "CANCELLED")
+
 
 def _new_id(prefix: str) -> str:
     return f"{prefix}-{uuid.uuid4().hex}"
@@ -79,6 +97,43 @@ def _score(value: Any, label: str = "confidence") -> float:
     if not 0.0 <= float(value) <= 1.0:
         raise ValueError(f"{label} must be within [0, 1], got {value!r}")
     return float(value)
+
+
+def _project_name(value: Any) -> str:
+    """A project name is a non-empty string; surrounding blanks are trimmed."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"project name must be a non-empty string, got {value!r}")
+    return value.strip()
+
+
+def _project_id(value: Optional[str]) -> str:
+    """Caller-supplied id is kept verbatim; default is ``P-<uuid4 hex>``."""
+    if value is None:
+        return _new_id("P")
+    if not isinstance(value, str) or not value.strip() or value != value.strip():
+        raise ValueError(f"project id must be a trimmed non-empty string, got {value!r}")
+    return value
+
+
+def _optional_text(value: Any, label: str) -> Optional[str]:
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError(f"{label} must be a string or None, got {value!r}")
+    return value
+
+
+def _task_state(state: Any) -> str:
+    if state not in TASK_STEP_STATES:
+        raise ValueError(f"task step state must be one of {TASK_STEP_STATES}, got {state!r}")
+    return str(state)
+
+
+def _checkpoint_text(checkpoint: Any) -> Optional[str]:
+    """Checkpoints are stored as JSON text (sorted keys → stable bytes)."""
+    if checkpoint is None or isinstance(checkpoint, str):
+        return checkpoint
+    return json.dumps(checkpoint, sort_keys=True, ensure_ascii=False)
 
 
 class Repository:
@@ -391,6 +446,13 @@ class Repository:
         conn.commit()
         return _row(_RUN_KEYS, row)
 
+    def get_execution_run(self, run_id: str) -> dict[str, Any]:
+        """One run, or ``{}`` when the id is unknown (read, never queued)."""
+        row = self._conn.execute(
+            f"SELECT {_RUN_SELECT} FROM execution_runs WHERE id = ?", (run_id,)
+        ).fetchone()
+        return _row(_RUN_KEYS, row)
+
     def update_execution_run(
         self,
         run_id: str,
@@ -533,6 +595,273 @@ class Repository:
             raise
         conn.commit()
         return _row(_CASE_KEYS, row)
+
+    # ------------------------------------------------------------------
+    # M-008/F-027 — project lifecycle (0 DDL: the M-002 `projects` table).
+    # Writes go through the single-writer queue; reads use the caller's
+    # connection and are never queued (§13, design-plan:11).
+    # ------------------------------------------------------------------
+    def create_project(
+        self,
+        *,
+        name: str,
+        project_id: Optional[str] = None,
+        target_url: Optional[str] = None,
+        target_framework: Optional[str] = None,
+        workspace_path: Optional[str] = None,
+        evidence_root_dir: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Insert one project with ISO-8601 UTC timestamps; id defaults to ``P-<hex>``."""
+        clean_name = _project_name(name)
+        identifier = _project_id(project_id)
+        return self._queue.submit(
+            self._create_project_tx,
+            identifier,
+            clean_name,
+            _optional_text(target_url, "target_url"),
+            _optional_text(target_framework, "target_framework"),
+            _optional_text(workspace_path, "workspace_path"),
+            _optional_text(evidence_root_dir, "evidence_root_dir"),
+        )
+
+    def get_project(self, project_id: str) -> dict[str, Any]:
+        """One project, or ``{}`` when the id is unknown (read, never queued)."""
+        row = self._conn.execute(
+            f"SELECT {_PROJECT_SELECT} FROM projects WHERE id = ?", (project_id,)
+        ).fetchone()
+        return _row(_PROJECT_KEYS, row)
+
+    def list_projects(self) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            f"SELECT {_PROJECT_SELECT} FROM projects ORDER BY created_at, id"
+        ).fetchall()
+        return [_row(_PROJECT_KEYS, row) for row in rows]
+
+    def update_project(self, project_id: str, **fields: Any) -> dict[str, Any]:
+        """Patch the whitelisted columns; unknown project → KeyError."""
+        unknown = set(fields) - set(PROJECT_MUTABLE_FIELDS)
+        if unknown:
+            raise ValueError(f"unknown project fields: {sorted(unknown)}")
+        if not fields:
+            raise ValueError("update_project needs at least one field")
+        values: dict[str, Any] = {}
+        for key, value in fields.items():
+            if key == "name":
+                values[key] = _project_name(value)
+            else:
+                values[key] = _optional_text(value, key)
+        return self._queue.submit(self._update_project_tx, project_id, values)
+
+    def delete_project(self, project_id: str) -> bool:
+        """Delete a project; FK ON DELETE CASCADE drops its stories/cases/runs."""
+        return self._queue.submit(self._delete_project_tx, project_id)
+
+    def _create_project_tx(
+        self,
+        project_id: str,
+        name: str,
+        target_url: Optional[str],
+        target_framework: Optional[str],
+        workspace_path: Optional[str],
+        evidence_root_dir: Optional[str],
+    ) -> dict[str, Any]:
+        conn = self._conn
+        now = _utcnow()
+        try:
+            conn.execute(
+                "INSERT INTO projects (id, name, target_url, target_framework,"
+                " workspace_path, created_at, updated_at, evidence_root_dir)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    project_id, name, target_url, target_framework,
+                    workspace_path, now, now, evidence_root_dir,
+                ),
+            )
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        row = conn.execute(
+            f"SELECT {_PROJECT_SELECT} FROM projects WHERE id = ?", (project_id,)
+        ).fetchone()
+        return _row(_PROJECT_KEYS, row)
+
+    def _update_project_tx(self, project_id: str, values: dict[str, Any]) -> dict[str, Any]:
+        conn = self._conn
+        columns = ", ".join(f"{key} = ?" for key in values)
+        params = list(values.values()) + [_utcnow(), project_id]
+        try:
+            cursor = conn.execute(
+                f"UPDATE projects SET {columns}, updated_at = ? WHERE id = ?", params
+            )
+            if cursor.rowcount == 0:
+                raise KeyError(f"unknown project {project_id!r}")
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        row = conn.execute(
+            f"SELECT {_PROJECT_SELECT} FROM projects WHERE id = ?", (project_id,)
+        ).fetchone()
+        return _row(_PROJECT_KEYS, row)
+
+    def _delete_project_tx(self, project_id: str) -> bool:
+        conn = self._conn
+        try:
+            cursor = conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
+            if cursor.rowcount == 0:
+                raise KeyError(f"unknown project {project_id!r}")
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return True
+
+    # ------------------------------------------------------------------
+    # M-008/F-028 — task_steps (migrated v1 by storage/migrations.py).
+    # The upsert never regresses a row: a DONE step keeps its state and
+    # attempt when a resumed run re-seeds the plan, which is the durable half
+    # of the runtime idempotency contract (step keys + step_already_done).
+    # ------------------------------------------------------------------
+    def upsert_task_step(
+        self,
+        *,
+        run_id: str,
+        step_index: int,
+        step_name: str,
+        state: str = "PENDING",
+        attempt: int = 0,
+        checkpoint: Any = None,
+    ) -> dict[str, Any]:
+        _task_state(state)
+        return self._queue.submit(
+            self._upsert_task_step_tx,
+            run_id, int(step_index), step_name, state, int(attempt),
+            _checkpoint_text(checkpoint),
+        )
+
+    def set_task_step_state(
+        self,
+        run_id: str,
+        step_index: int,
+        *,
+        state: str,
+        attempt: Optional[int] = None,
+        checkpoint: Any = None,
+    ) -> dict[str, Any]:
+        _task_state(state)
+        return self._queue.submit(
+            self._set_task_step_state_tx,
+            run_id, int(step_index), state, attempt, _checkpoint_text(checkpoint),
+        )
+
+    def get_task_step(self, run_id: str, step_index: int) -> dict[str, Any]:
+        """One step row, or ``{}`` when it was never seeded."""
+        row = self._conn.execute(
+            f"SELECT {_TASK_STEP_SELECT} FROM task_steps"
+            " WHERE run_id = ? AND step_index = ?",
+            (run_id, int(step_index)),
+        ).fetchone()
+        return _row(_TASK_STEP_KEYS, row)
+
+    def get_task_steps(self, run_id: str) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            f"SELECT {_TASK_STEP_SELECT} FROM task_steps"
+            " WHERE run_id = ? ORDER BY step_index",
+            (run_id,),
+        ).fetchall()
+        return [_row(_TASK_STEP_KEYS, row) for row in rows]
+
+    def cancel_open_task_steps(self, run_id: str) -> int:
+        """Cancel every not-yet-DONE step of a run; returns the rows touched."""
+        return self._queue.submit(self._cancel_open_task_steps_tx, run_id)
+
+    def _upsert_task_step_tx(
+        self,
+        run_id: str,
+        step_index: int,
+        step_name: str,
+        state: str,
+        attempt: int,
+        checkpoint: Optional[str],
+    ) -> dict[str, Any]:
+        conn = self._conn
+        try:
+            conn.execute(
+                "INSERT INTO task_steps (run_id, step_index, step_name, state,"
+                " attempt, checkpoint, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+                " ON CONFLICT(run_id, step_index) DO UPDATE SET"
+                "  step_name = excluded.step_name,"
+                "  state = CASE WHEN task_steps.state = 'DONE'"
+                "    THEN task_steps.state ELSE excluded.state END,"
+                "  attempt = CASE WHEN task_steps.state = 'DONE'"
+                "    THEN task_steps.attempt ELSE excluded.attempt END,"
+                "  checkpoint = COALESCE(excluded.checkpoint, task_steps.checkpoint),"
+                "  updated_at = CASE WHEN task_steps.state = 'DONE'"
+                "    THEN task_steps.updated_at ELSE excluded.updated_at END",
+                (run_id, step_index, step_name, state, attempt, checkpoint, _utcnow()),
+            )
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        row = conn.execute(
+            f"SELECT {_TASK_STEP_SELECT} FROM task_steps"
+            " WHERE run_id = ? AND step_index = ?",
+            (run_id, step_index),
+        ).fetchone()
+        return _row(_TASK_STEP_KEYS, row)
+
+    def _set_task_step_state_tx(
+        self,
+        run_id: str,
+        step_index: int,
+        state: str,
+        attempt: Optional[int],
+        checkpoint: Optional[str],
+    ) -> dict[str, Any]:
+        conn = self._conn
+        clauses = ["state = ?", "updated_at = ?"]
+        params: list[Any] = [state, _utcnow()]
+        if attempt is not None:
+            clauses.append("attempt = ?")
+            params.append(int(attempt))
+        if checkpoint is not None:
+            clauses.append("checkpoint = ?")
+            params.append(checkpoint)
+        params.extend([run_id, step_index])
+        try:
+            cursor = conn.execute(
+                f"UPDATE task_steps SET {', '.join(clauses)}"
+                " WHERE run_id = ? AND step_index = ?",
+                params,
+            )
+            if cursor.rowcount == 0:
+                raise KeyError(f"unknown task step {run_id!r}/{step_index}")
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        row = conn.execute(
+            f"SELECT {_TASK_STEP_SELECT} FROM task_steps"
+            " WHERE run_id = ? AND step_index = ?",
+            (run_id, step_index),
+        ).fetchone()
+        return _row(_TASK_STEP_KEYS, row)
+
+    def _cancel_open_task_steps_tx(self, run_id: str) -> int:
+        conn = self._conn
+        try:
+            cursor = conn.execute(
+                "UPDATE task_steps SET state = 'CANCELLED', updated_at = ?"
+                " WHERE run_id = ? AND state IN ('PENDING', 'RUNNING')",
+                (_utcnow(), run_id),
+            )
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return cursor.rowcount
 
     def close(self) -> None:
         self._queue.close()

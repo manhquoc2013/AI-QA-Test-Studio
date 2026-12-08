@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use qa_core_py::json::{self, JsonValue};
 use qa_core_py::{
     TOOL_APPLY_PATCH, TOOL_COLLECT_EVIDENCE, TOOL_LIST_FILES, TOOL_PREVIEW_DIFF, TOOL_READ_FILE,
-    TOOL_RUN_TESTS, ALL_TOOL_NAMES,
+    TOOL_RUN_TESTS, TOOL_SNAPSHOT, ALL_TOOL_NAMES,
 };
 
 fn load_schema() -> JsonValue {
@@ -36,9 +36,9 @@ fn constants_equal_schema_tools_exactly() {
         .get("tools")
         .and_then(JsonValue::as_array)
         .expect("schema must declare a tools array");
-    assert_eq!(tools.len(), 6, "schema must declare exactly 6 tools");
+    assert_eq!(tools.len(), 7, "schema must declare exactly 7 tools");
 
-    let mut schema_names = Vec::with_capacity(6);
+    let mut schema_names = Vec::with_capacity(7);
     for tool in tools {
         let name = tool
             .get("name")
@@ -70,7 +70,7 @@ fn constants_equal_schema_tools_exactly() {
     let schema_set: BTreeSet<&str> = schema_names.iter().copied().collect();
     assert_eq!(
         constant_set, schema_set,
-        "tool-name constants must equal the schema's 6 tools exactly"
+        "tool-name constants must equal the schema's 7 tools exactly"
     );
 }
 
@@ -78,13 +78,14 @@ fn constants_equal_schema_tools_exactly() {
 fn required_param_sets_are_pinned() {
     let schema = load_schema();
     let tools = schema.get("tools").and_then(JsonValue::as_array).unwrap();
-    let expected: [(&str, &[&str]); 6] = [
+    let expected: [(&str, &[&str]); 7] = [
         (TOOL_RUN_TESTS, &["command", "timeout_sec"]),
         (TOOL_COLLECT_EVIDENCE, &["run_id"]),
         (TOOL_LIST_FILES, &[]),
         (TOOL_READ_FILE, &["path"]),
         (TOOL_PREVIEW_DIFF, &["path", "new_content"]),
         (TOOL_APPLY_PATCH, &["path", "patch", "expected_sha256"]),
+        (TOOL_SNAPSHOT, &["url"]),
     ];
     for (name, required) in expected {
         let tool = tools

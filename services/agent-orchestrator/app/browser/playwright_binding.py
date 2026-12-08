@@ -234,16 +234,17 @@ class McpRunnerClient:
     # -- BrowserBinding ----------------------------------------------------
 
     def snapshot(self, url: str, include_iframes: bool = False) -> dict[str, Any]:
-        """Not available from ``qa-runner-mcp`` — and not invented here.
+        """Reduced accessibility tree for ``url`` via the ``snapshot`` IPC tool.
 
-        The shared 6-tool contract (``ipc.schema.json``) has no a11y-snapshot
-        tool; adding one is an additive change owned by M-005 (design R-1, owner
-        software-project-manager). ``FakeBrowserBinding`` is the binding that
-        answers ``snapshot`` in this wave.
+        F-029 added ``snapshot`` as the additive 7th tool: the server answers
+        ``{"nodes": [...], "meta": {...}}`` capped at 150 nodes, or a tool error
+        when no browser backend is configured. A tool error surfaces as
+        ``McpToolError`` — raw HTML never crosses this seam (ADR-003).
         """
-        raise McpToolError(
-            "snapshot is unavailable: qa-runner-mcp exposes no a11y-snapshot tool "
-            f"(ipc.schema.json pins 6 tools); url={url!r} include_iframes={include_iframes}"
+        if not isinstance(url, str) or not url.strip():
+            raise ValueError(f"snapshot needs a non-empty url, got {url!r}")
+        return self.call(
+            "snapshot", {"url": url, "include_iframes": bool(include_iframes)}
         )
 
     def run_tests(

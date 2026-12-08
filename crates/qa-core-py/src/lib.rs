@@ -27,15 +27,18 @@ pub const TOOL_LIST_FILES: &str = "list_files";
 pub const TOOL_READ_FILE: &str = "read_file";
 pub const TOOL_PREVIEW_DIFF: &str = "preview_diff";
 pub const TOOL_APPLY_PATCH: &str = "apply_patch";
+/// 7th tool (M-008/F-029, additive): reduced a11y tree, ≤150 nodes.
+pub const TOOL_SNAPSHOT: &str = "snapshot";
 
-/// All 6 contract tool names, in schema order.
-pub const ALL_TOOL_NAMES: [&str; 6] = [
+/// All 7 contract tool names, in schema order.
+pub const ALL_TOOL_NAMES: [&str; 7] = [
     TOOL_RUN_TESTS,
     TOOL_COLLECT_EVIDENCE,
     TOOL_LIST_FILES,
     TOOL_READ_FILE,
     TOOL_PREVIEW_DIFF,
     TOOL_APPLY_PATCH,
+    TOOL_SNAPSHOT,
 ];
 
 /// MCP tool descriptor shared by the two servers (F-016 entity model).

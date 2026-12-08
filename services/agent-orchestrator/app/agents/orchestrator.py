@@ -1,0 +1,230 @@
+"""Orchestrator DAG with durable checkpoints (F-028, module M-008).
+
+An ordered plan of :class:`DagStep` runs through ``AgentRuntime`` step actions
+(late-bound: the action receives the run-scoped step key, so a step that calls
+``runtime.run_step(step_key=...)`` reuses the LLM replay cache of F-019/F-020).
+
+Durability lives in ``task_steps`` (migrated v1): the orchestrator writes
+PENDING before the plan starts, RUNNING before a step runs, then DONE/FAILED
+with the step's checkpoint. ``resume(run_id)`` reloads that table and
+``_step_already_done`` makes it continue at the first step that is not DONE —
+never re-running a completed step and never inserting a second row for one
+(run_id, step_index) pair (the table's primary key backs the upsert).
+
+Events are published through the F-026 bus on every state change:
+``session.started``, ``agent.status`` (step RUNNING), ``test.progress`` (step
+DONE), ``session.completed`` and ``session.error``.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Callable, Iterable, Mapping, Optional
+
+DONE = "DONE"
+FAILED = "FAILED"
+CANCELLED = "CANCELLED"
+PENDING = "PENDING"
+RUNNING = "RUNNING"
+
+
+@dataclass(frozen=True)
+class DagStep:
+    """One node of the plan: a name plus the work to run for it."""
+
+    name: str
+    action: Callable[[str], Any] = field(repr=False)
+
+
+@dataclass(frozen=True)
+class RunReport:
+    """Outcome of one ``run``/``resume``/``cancel`` pass."""
+
+    run_id: str
+    status: str
+    executed: tuple[int, ...] = ()
+    skipped: tuple[int, ...] = ()
+    failed_step: Optional[int] = None
+    error: Optional[str] = None
+
+
+class Orchestrator:
+    """Executes a step plan through the repository's single-writer queue."""
+
+    def __init__(self, repository: Any, runtime: Any = None, events: Any = None) -> None:
+        self._repository = repository
+        self._runtime = runtime
+        self._events = events
+        self._plans: dict[str, tuple[DagStep, ...]] = {}
+
+    # -- plan helpers ------------------------------------------------------
+    @staticmethod
+    def step_key(run_id: str, step_index: int) -> str:
+        """Stable per-run key: the same step of two runs never collides."""
+        return f"{run_id}:{step_index:02d}"
+
+    def _emit(self, name: str, payload: Mapping[str, Any]) -> None:
+        if self._events is not None:
+            self._events.publish(name, payload)
+
+    def _ensure_run(self, run_id: str, project_id: Optional[str], case_id: Optional[str]) -> None:
+        if self._repository.get_execution_run(run_id):
+            return
+        if project_id is None:
+            raise ValueError("a new run needs a project_id")
+        self._repository.record_execution_run(
+            run_id=run_id,
+            project_id=project_id,
+            case_id=case_id,
+            runner_type="orchestrator",
+            status=RUNNING,
+        )
+
+    def _seed_steps(self, run_id: str, plan: Iterable[DagStep]) -> None:
+        """Write every step as PENDING; the upsert keeps an existing state."""
+        for index, step in enumerate(plan):
+            self._repository.upsert_task_step(
+                run_id=run_id, step_index=index, step_name=step.name, state=PENDING
+            )
+
+    def _step_already_done(self, run_id: str, step_index: int) -> bool:
+        row = self._repository.get_task_step(run_id, step_index)
+        return bool(row) and row["state"] == DONE
+
+    # -- public API --------------------------------------------------------
+    def run(
+        self,
+        run_id: str,
+        plan: Iterable[DagStep],
+        *,
+        project_id: Optional[str] = None,
+        case_id: Optional[str] = None,
+    ) -> RunReport:
+        steps = tuple(plan)
+        self._plans[run_id] = steps
+        self._ensure_run(run_id, project_id, case_id)
+        self._seed_steps(run_id, steps)
+        self._emit(
+            "session.started",
+            {"run_id": run_id, "project_id": project_id, "steps": len(steps)},
+        )
+        return self._execute(run_id, steps)
+
+    def resume(self, run_id: str, plan: Optional[Iterable[DagStep]] = None) -> RunReport:
+        """Continue at the first non-DONE step; DONE steps are skipped, not re-run."""
+        slots = tuple(plan) if plan is not None else self._plans.get(run_id)
+        if slots is None:
+            raise KeyError(f"no plan known for run {run_id!r}; pass the plan to resume()")
+        steps: tuple[DagStep, ...] = slots
+        self._plans[run_id] = steps
+        if self._repository.get_execution_run(run_id).get("status") == CANCELLED:
+            # A cancelled run stays cancelled: resume() never revives it.
+            return RunReport(run_id=run_id, status=CANCELLED)
+        self._emit("agent.status", {"run_id": run_id, "state": RUNNING, "resumed": True})
+        return self._execute(run_id, steps)
+
+    def cancel(self, run_id: str) -> RunReport:
+        """Cancel every open step of a run and publish ``session.error``."""
+        cancelled = self._repository.cancel_open_task_steps(run_id)
+        self._repository.update_execution_run(run_id, status=CANCELLED)
+        executed = tuple(
+            row["step_index"]
+            for row in self._repository.get_task_steps(run_id)
+            if row["state"] == DONE
+        )
+        self._emit(
+            "session.error",
+            {"run_id": run_id, "reason": "cancelled", "cancelled_steps": cancelled},
+        )
+        return RunReport(run_id=run_id, status=CANCELLED, executed=executed)
+
+    # -- execution ---------------------------------------------------------
+    def _execute(self, run_id: str, plan: tuple[DagStep, ...]) -> RunReport:
+        executed: list[int] = []
+        skipped: list[int] = []
+        for index, step in enumerate(plan):
+            if self._step_already_done(run_id, index):
+                skipped.append(index)
+                continue
+            current = self._repository.get_task_step(run_id, index)
+            if current and current["state"] == CANCELLED:
+                break
+            attempt = int(current["attempt"] or 0) + 1 if current else 1
+            key = self.step_key(run_id, index)
+            if current:
+                self._repository.set_task_step_state(
+                    run_id, index, state=RUNNING, attempt=attempt
+                )
+            else:
+                self._repository.upsert_task_step(
+                    run_id=run_id,
+                    step_index=index,
+                    step_name=step.name,
+                    state=RUNNING,
+                    attempt=attempt,
+                )
+            self._emit(
+                "agent.status",
+                {
+                    "run_id": run_id,
+                    "step_index": index,
+                    "step": step.name,
+                    "state": RUNNING,
+                    "attempt": attempt,
+                },
+            )
+            try:
+                result = step.action(key)
+            except Exception as exc:  # a crashed step is durable, not fatal to the process
+                message = f"{type(exc).__name__}: {exc}"
+                self._repository.set_task_step_state(
+                    run_id, index, state=FAILED, checkpoint={"error": message}
+                )
+                self._repository.update_execution_run(run_id, status=FAILED)
+                self._emit(
+                    "session.error",
+                    {
+                        "run_id": run_id,
+                        "step_index": index,
+                        "step": step.name,
+                        "reason": message,
+                    },
+                )
+                return RunReport(
+                    run_id=run_id,
+                    status=FAILED,
+                    executed=tuple(executed),
+                    skipped=tuple(skipped),
+                    failed_step=index,
+                    error=message,
+                )
+            self._repository.set_task_step_state(
+                run_id, index, state=DONE, checkpoint={"result": result}
+            )
+            executed.append(index)
+            self._emit(
+                "test.progress",
+                {
+                    "run_id": run_id,
+                    "step_index": index,
+                    "step": step.name,
+                    "state": DONE,
+                    "done": len(executed),
+                    "total": len(plan),
+                },
+            )
+        self._repository.update_execution_run(run_id, status=DONE)
+        self._emit(
+            "session.completed",
+            {
+                "run_id": run_id,
+                "executed": list(executed),
+                "skipped": list(skipped),
+                "steps": len(plan),
+            },
+        )
+        return RunReport(
+            run_id=run_id,
+            status=DONE,
+            executed=tuple(executed),
+            skipped=tuple(skipped),
+        )

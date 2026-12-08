@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ai-qa-test-studio.example/schemas/ipc.schema.json",
   "title": "M-005 IPC tool contract",
-  "description": "Single source of truth for the 6 MCP tools shared by the Rust servers and the Python orchestrator (F-016-BR-1). Additive changes only; a rename or removal becomes a new tool name.",
+  "description": "Single source of truth for the 7 MCP tools shared by the Rust servers and the Python orchestrator (F-016-BR-1; snapshot is the additive 7th, M-008/F-029). Additive changes only; a rename or removal becomes a new tool name.",
   "tools": [
     {
       "name": "run_tests",
@@ -124,6 +124,25 @@
           }
         },
         "required": ["path", "patch", "expected_sha256"]
+      }
+    },
+    {
+      "name": "snapshot",
+      "description": "Return a reduced accessibility tree for a URL (at most 150 nodes) with attempt/meta metadata; never raw HTML.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Page URL to snapshot; the backend decides how it is reached."
+          },
+          "include_iframes": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include iframe subtrees in the reduced tree (default false)."
+          }
+        },
+        "required": ["url"]
       }
     }
   ]

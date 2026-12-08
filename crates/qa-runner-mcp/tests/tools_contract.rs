@@ -197,7 +197,7 @@ fn load_schema() -> JsonValue {
     json::parse(&text).expect("schema must parse")
 }
 
-/// The runner's 2 tools from the schema, as (name, description, input_schema).
+/// The runner's 3 tools from the schema, as (name, description, input_schema).
 fn runner_tools(schema: &JsonValue) -> Vec<(String, String, JsonValue)> {
     let tools = schema
         .get("tools")
@@ -208,7 +208,7 @@ fn runner_tools(schema: &JsonValue) -> Vec<(String, String, JsonValue)> {
         .filter(|t| {
             matches!(
                 t.get("name").and_then(JsonValue::as_str),
-                Some("run_tests") | Some("collect_evidence")
+                Some("run_tests") | Some("collect_evidence") | Some("snapshot")
             )
         })
         .map(|t| {
@@ -248,7 +248,7 @@ fn tools_list_names_and_descriptions_match_schema() {
         .and_then(JsonValue::as_array)
         .expect("tools array");
     let expected = runner_tools(&load_schema());
-    assert_eq!(tools.len(), 2, "runner must expose exactly 2 tools");
+    assert_eq!(tools.len(), 3, "runner must expose exactly 3 tools");
     let mut names: Vec<String> = Vec::new();
     for t in tools {
         let name = t.get("name").and_then(JsonValue::as_str).expect("name");
@@ -271,7 +271,11 @@ fn tools_list_names_and_descriptions_match_schema() {
     names.sort();
     assert_eq!(
         names,
-        vec!["collect_evidence".to_owned(), "run_tests".to_owned()]
+        vec![
+            "collect_evidence".to_owned(),
+            "run_tests".to_owned(),
+            "snapshot".to_owned()
+        ]
     );
     s.shutdown();
 }
@@ -302,15 +306,15 @@ fn initialize_and_tools_list_match_schema() {
         .unwrap();
     assert_eq!(
         tools.len(),
-        2,
-        "exactly 2 tools (run_tests, collect_evidence) — not the 6-tool dispatch note"
+        3,
+        "exactly 3 tools (run_tests, collect_evidence, snapshot) — not the 6-tool dispatch note"
     );
     let mut names: Vec<&str> = tools
         .iter()
         .filter_map(|t| t.get("name").and_then(JsonValue::as_str))
         .collect();
     names.sort();
-    assert_eq!(names, vec!["collect_evidence", "run_tests"]);
+    assert_eq!(names, vec!["collect_evidence", "run_tests", "snapshot"]);
     s.shutdown();
 }
 

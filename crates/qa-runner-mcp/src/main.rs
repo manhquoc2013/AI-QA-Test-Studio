@@ -23,7 +23,7 @@ use qa_core_py::json::{self, JsonNumber, JsonValue};
 use qa_core_py::{
     McpError, McpRequest, McpResponse, RequestId, RpcError, ERROR_INVALID_PARAMS,
     ERROR_INVALID_REQUEST, ERROR_METHOD_NOT_FOUND, ERROR_PARSE, TOOL_COLLECT_EVIDENCE,
-    TOOL_RUN_TESTS,
+    TOOL_RUN_TESTS, TOOL_SNAPSHOT,
 };
 use std::fs;
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -58,6 +58,8 @@ const MAX_TIMEOUT_SEC: u64 = 3600;
 const MAX_ID_SEGMENT_LEN: usize = 64;
 /// Poll cadence while a run executes (DR-6 poll try_wait).
 const WAIT_POLL_MS: u64 = 20;
+/// `snapshot` ceiling (M-008/F-029): at most 150 reduced nodes per call.
+const MAX_SNAPSHOT_NODES: usize = 150;
 
 /// One tool entry of `ipc.schema.json` (name/description/input_schema/required).
 struct SchemaEntry {
@@ -65,6 +67,12 @@ struct SchemaEntry {
     description: String,
     input_schema: JsonValue,
     required: Vec<String>,
+}
+
+/// The tools this server implements (F-017). The four workspace tools belong
+/// to qa-workspace-mcp, so `tools/list` must never advertise them here.
+fn is_runner_tool(name: &str) -> bool {
+    name == TOOL_RUN_TESTS || name == TOOL_COLLECT_EVIDENCE || name == TOOL_SNAPSHOT
 }
 
 fn main() {
@@ -224,11 +232,14 @@ fn dispatch(
                     )
                 }
             };
-            // The runner exposes exactly its 2 contract tools (AC-9), with
-            // names/descriptions read from the schema (F-017-BR-3).
+            // Names/descriptions/order come from the schema (F-017-BR-3), but a
+            // server advertises only the tools it implements: the runner serves
+            // run_tests, collect_evidence and the additive snapshot tool
+            // (M-008/F-029); the four workspace tools stay with qa-workspace-mcp.
+            // A workspace tool name stays -32601 (AC-10).
             let tools = entries
                 .iter()
-                .filter(|e| e.name == TOOL_RUN_TESTS || e.name == TOOL_COLLECT_EVIDENCE)
+                .filter(|entry| is_runner_tool(&entry.name))
                 .map(entry_to_json)
                 .collect();
             McpResponse::ok(
@@ -314,11 +325,139 @@ fn call_tool(
     match name {
         TOOL_RUN_TESTS => run_tests(req, arguments, workspace_root, evidence_root, runs),
         TOOL_COLLECT_EVIDENCE => collect_evidence(req, arguments, evidence_root, runs),
+        TOOL_SNAPSHOT => snapshot(req, arguments),
         _ => rpc_error(
             req.id.clone(),
             ERROR_METHOD_NOT_FOUND,
             &format!("Unknown tool: {name}"),
         ),
+    }
+}
+
+/// Browser backend seam for `snapshot` (M-008/F-029). The server never fetches
+/// a network page itself: a backend decides how a URL becomes a reduced tree,
+/// and "no backend configured" is a typed tool error — never a panic, never raw
+/// HTML (ADR-003: the LLM only ever sees the reduced tree).
+trait BrowserBackend {
+    fn snapshot(&self, url: &str, include_iframes: bool) -> Result<JsonValue, String>;
+}
+
+/// Deterministic backend for tests and the desktop demo: a JSON fixture
+/// `{"nodes": [...], "meta": {...}}` on disk, truncated to the 150-node cap.
+struct FixtureBackend {
+    path: PathBuf,
+}
+
+impl BrowserBackend for FixtureBackend {
+    fn snapshot(&self, url: &str, include_iframes: bool) -> Result<JsonValue, String> {
+        let text = fs::read_to_string(&self.path)
+            .map_err(|e| format!("snapshot fixture unreadable: {e}"))?;
+        let parsed =
+            json::parse(&text).map_err(|e| format!("snapshot fixture is not JSON: {e}"))?;
+        let nodes = parsed
+            .get("nodes")
+            .and_then(JsonValue::as_array)
+            .ok_or_else(|| "snapshot fixture needs a nodes array".to_owned())?;
+        let total = nodes.len();
+        let kept: Vec<JsonValue> = nodes.iter().take(MAX_SNAPSHOT_NODES).cloned().collect();
+        let fixture_meta = parsed
+            .get("meta")
+            .cloned()
+            .unwrap_or(JsonValue::Object(Vec::new()));
+        log_event("snapshot", "fixture", "ok");
+        Ok(JsonValue::Object(vec![
+            ("nodes".to_owned(), JsonValue::Array(kept)),
+            (
+                "meta".to_owned(),
+                JsonValue::Object(vec![
+                    ("url".to_owned(), JsonValue::String(url.to_owned())),
+                    (
+                        "include_iframes".to_owned(),
+                        JsonValue::Bool(include_iframes),
+                    ),
+                    (
+                        "node_count".to_owned(),
+                        JsonValue::Number(JsonNumber::Int(total.min(MAX_SNAPSHOT_NODES) as i64)),
+                    ),
+                    (
+                        "total_nodes".to_owned(),
+                        JsonValue::Number(JsonNumber::Int(total as i64)),
+                    ),
+                    (
+                        "truncated".to_owned(),
+                        JsonValue::Bool(total > MAX_SNAPSHOT_NODES),
+                    ),
+                    (
+                        "backend".to_owned(),
+                        JsonValue::String("fixture".to_owned()),
+                    ),
+                    ("fixture_meta".to_owned(), fixture_meta),
+                ]),
+            ),
+        ]))
+    }
+}
+
+/// Resolve the backend per call from the environment: tests spawn one server
+/// per scenario, so nothing is cached at process start.
+fn snapshot_backend() -> Result<Box<dyn BrowserBackend>, String> {
+    match std::env::var("QA_SNAPSHOT_BACKEND").ok().as_deref() {
+        Some("fixture") => {
+            let path = std::env::var("QA_SNAPSHOT_FIXTURE").map_err(|_| {
+                "QA_SNAPSHOT_BACKEND=fixture requires QA_SNAPSHOT_FIXTURE".to_owned()
+            })?;
+            if path.is_empty() {
+                return Err("QA_SNAPSHOT_FIXTURE is empty".to_owned());
+            }
+            Ok(Box::new(FixtureBackend {
+                path: PathBuf::from(path),
+            }))
+        }
+        Some(other) => Err(format!("unknown QA_SNAPSHOT_BACKEND {other:?}")),
+        None => Err(
+            "snapshot backend not configured: set QA_SNAPSHOT_BACKEND=fixture and \
+             QA_SNAPSHOT_FIXTURE=<path> (no network snapshot is attempted)"
+                .to_owned(),
+        ),
+    }
+}
+
+/// `snapshot` (M-008/F-029): reduced a11y tree for one URL, ≤150 nodes.
+fn snapshot(req: &McpRequest, arguments: &[(String, JsonValue)]) -> McpResponse {
+    let url = match as_str_field(arguments, "url") {
+        Some(url) if !url.trim().is_empty() => url,
+        _ => {
+            return rpc_error(
+                req.id.clone(),
+                ERROR_INVALID_PARAMS,
+                "snapshot requires a non-empty string url",
+            )
+        }
+    };
+    let include_iframes = match get_field(arguments, "include_iframes") {
+        Some(JsonValue::Bool(flag)) => *flag,
+        Some(_) => {
+            return rpc_error(
+                req.id.clone(),
+                ERROR_INVALID_PARAMS,
+                "include_iframes must be a boolean",
+            )
+        }
+        None => false,
+    };
+    let backend = match snapshot_backend() {
+        Ok(backend) => backend,
+        Err(e) => {
+            log_event("snapshot", "snapshot", "refused");
+            return tool_error(req, &e);
+        }
+    };
+    match backend.snapshot(url, include_iframes) {
+        Ok(content) => tool_ok(req, content),
+        Err(e) => {
+            log_event("snapshot", "snapshot", "error");
+            tool_error(req, &e)
+        }
     }
 }
 
