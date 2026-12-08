@@ -229,11 +229,11 @@ Tài liệu v1.0 (`docs/…Tài Liệu Thiết Kế & Triển Khai Chi Tiết…
 
 ## Kho tham khảo `knowledges/` (chuyển tiếp)
 
-Mỗi dự án tham khảo có một module riêng ở Phần B (KB-101..KB-120). Liên hệ với đặc tả chỉ là đề xuất đối chiếu — chưa có code nội bộ nào tham chiếu kho này.
+Mỗi dự án tham khảo có một module riêng ở Phần B (KB-101..KB-127). Liên hệ với đặc tả chỉ là đề xuất đối chiếu — chưa có code nội bộ nào tham chiếu kho này.
 
 ---
 
-## PHẦN B — KHO THAM KHẢO `knowledges/` (KB-101..KB-120)
+## PHẦN B — KHO THAM KHẢO `knowledges/` (KB-101..KB-127)
 
 > Mỗi module = một dự án mã nguồn mở vendored. Nguồn đọc: README gốc + (khi có) `AGENTS.md` của từng repo.
 > Mục "Liên hệ với QA Studio" chỉ nêu mối liên hệ nhìn thấy được từ nguồn, kèm dẫn chứng; không suy diễn quyết định triển khai.
@@ -460,9 +460,87 @@ Mỗi dự án tham khảo có một module riêng ở Phần B (KB-101..KB-120)
   - *Outputs / Side-effects:* test case, kết quả chạy, report, traceability.
 - **Điểm lưu ý & Rủi ro:** Đối chiếu trực tiếp nhất với toàn bộ MS v2.0 — bộ 5 agent của Testsigma gần như ánh xạ 1-1 với 4 agent của QA Studio (Generator↔TestArchitect, Runner↔RunnerHealer, Healer↔RunnerHealer). Đây là tài liệu tham khảo giá trị nhất trong kho.
 
+### [KB-121] OpenViking — Context Database (filesystem ảo) cho AI agent
+- **Nguồn tham chiếu:** `knowledges/OpenViking/README.md:44`, `knowledges/OpenViking/README.md:89`, `knowledges/OpenViking/README.md:60`
+- **Tags:** `#agent-memory #rag #context-database #filesystem #retrieval #session`
+- **Mục đích cốt lõi:** CSDL ngữ cảnh mã nguồn mở: một filesystem duy nhất chứa mọi thứ agent "biết" — knowledge, memory và skills — truy cập qua URI `viking://` thay vì vector store hộp đen.
+- **Luồng hoạt động:** nạp tài liệu/repo/trang web vào `resources/` → xử lý ngữ nghĩa sinh summary cho từng thư mục → agent duyệt bằng `ls`/`tree`/`read`/`write`/`grep` → `find` (truy vấn trực tiếp) hoặc `search` (lập kế hoạch truy hồi từ session context) → commit session để lưu hội thoại thành file Markdown + trích xuất memory.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* CLI `ov` / `openviking_cli`, gateway, SDK (`sdk/`), integrations cho coding agent; ingest tài liệu, repo, web page, phiên hội thoại.
+  - *Core Logic / Rules:* **3 tầng ngữ cảnh** L0 `.abstract.md` (một câu), L1 `.overview.md` (cấu trúc + điểm chính), L2 nội dung đầy đủ; tìm kiếm theo **phạm vi thư mục** thay vì quét toàn index phẳng; cây `viking://` gồm `resources/` và `user/{id}/{memories,resources,skills,peers}`; Rust crates `ragfs`, `ragfs-python`, `ov_cli` + package Python `openviking/` (`core`, `retrieve`, `ingest`, `parse`, `privacy`, `scheduling`, `server`, `service`…); web studio ở `web-studio/` và `frontend/`.
+  - *Outputs / Side-effects:* memory/preferences dạng file có thể đọc–sửa–merge; `ov compile` (VikingBot) biên dịch tài liệu nguồn thành wiki / knowledge graph / report; benchmark trong `benchmark/`.
+- **Điểm lưu ý & Rủi ro:** **AGPLv3** — dùng làm tham khảo thiết kế, tuyệt đối không copy mã vào sản phẩm (D-10). Điểm đáng đối chiếu với QA Studio: mô hình **L0/L1/L2** rất gần hướng "DOM rút gọn bằng Accessibility Tree" (ADR-003) ở chỗ cho agent xem bản tóm tắt trước khi tải nội dung đầy đủ; cơ chế `privacy/` + `crypto/` cũng là gợi ý cho tầng `SecretMasker` (KB-006/ADR-006); commit session → file Markdown gợi ý cho evidence/audit trail (D-12).
+
+### [KB-122] Awesome Harness Engineering — Danh mục mẫu hình "harness" cho AI agent
+- **Nguồn tham chiếu:** `knowledges/awesome-harness-engineering/README.md:4`, `knowledges/awesome-harness-engineering/README.md:728`
+- **Tags:** `#awesome-list #harness-engineering #agent #evals #memory #mcp #observability`
+- **Mục đích cốt lõi:** Tuyển tập tài nguyên, mẫu hình (patterns) và template để dựng "harness" — lớp bao quanh LLM (quyền, công cụ, vòng lặp, eval) — đủ tin cậy cho agent AI.
+- **Luồng hoạt động:** đọc danh mục theo chủ đề (planning & task decomposition, memory, MCP, permissions, observability, orchestration) → lấy template tương ứng trong `templates/` → áp vào dự án.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* tài liệu/bài viết được tuyển chọn (mỗi mục có dẫn chứng arXiv hoặc blog); `verify_urls.py` kiểm link.
+  - *Core Logic / Rules:* bộ `templates/` gồm `AGENTS.md` (quy ước + quyền công cụ), `PLAN.md` (milestone + verification gate), `IMPLEMENT.md` (log quyết định/độ lệch), `HARNESS_CHECKLIST.md` (checklist trước khi ship), `VERIFICATION_GATES.md` (gate phải fail được — negative control).
+  - *Outputs / Side-effects:* không có runtime; chỉ tài liệu Markdown + script kiểm link.
+- **Điểm lưu ý & Rủi ro:** **CC0 1.0** (public domain) — dùng lại tự do, kể cả template. Giá trị trực tiếp: `VERIFICATION_GATES.md` và `HARNESS_CHECKLIST.md` là khuôn mẫu tốt cho gate "lint + test + invariant" mà QA Studio đang chạy thủ công; cũng là nguồn để soát lại `AGENTS.md` của chính repo này.
+
+### [KB-123] Browser Use — Hạ tầng browser agent mã nguồn mở
+- **Nguồn tham chiếu:** `knowledges/browser-use/README.md:121`, `knowledges/browser-use/README.md:116`
+- **Tags:** `#browser-automation #agent #python #playwright #llm #benchmark`
+- **Mục đích cốt lõi:** Thư viện/hạ tầng agent điều khiển trình duyệt: cho LLM tự quyết định bước tiếp theo thay vì chạy kịch bản selector cố định.
+- **Luồng hoạt động:** cấu hình LLM → agent nhận snapshot trang → gọi action (click/type/navigate) → lặp tới khi xong task; có `browser-use login` để lưu API key, hỗ trợ chạy headless/CI/container.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* Python 3.11+, `pip install 'browser-use==1.0.11'`; prompt nhiệm vụ bằng ngôn ngữ tự nhiên; model qua Pydantic AI (`ChatAnthropic`, `ChatGoogle`, chuỗi `provider:model`).
+  - *Core Logic / Rules:* package `browser_use/` (agent + tools), `skills/` (skill cho agent), `examples/`, `docker/`, `bin/`, `scripts/`, `tests/`; benchmark v2 chấm điểm theo rubric + chi phí.
+  - *Outputs / Side-effects:* thao tác DOM thật trên trình duyệt; trace/kết quả task; cấu hình lưu cục bộ sau khi login.
+- **Điểm lưu ý & Rủi ro:** MIT. Khác Skyvern (KB-101) ở chỗ Browser Use thiên về **thư viện nhúng cho lập trình viên** (Python API) hơn là nền tảng workflow no-code — gần với cách `qa-runner-mcp` sẽ gọi Playwright qua MCP. Có `skills/` riêng: đáng đối chiếu với quy ước skill của QA Studio.
+
+### [KB-124] Anthropic Cybersecurity Skills — 818 skill an ninh mạng theo 6 framework
+- **Nguồn tham chiếu:** `knowledges/skills/anthropic-cybersecurity-skills/README.md:27`, `knowledges/skills/anthropic-cybersecurity-skills/README.md:191`
+- **Tags:** `#skills #security #mitre-attack #nist #agentskills #threat-modeling`
+- **Mục đích cốt lõi:** Thư viện skill an ninh mạng lớn nhất cho agent AI: 818 skill có cấu trúc, trải trên 34 lĩnh vực, ánh xạ 6 framework (MITRE ATT&CK, NIST CSF 2.0, MITRE ATLAS, D3FEND, NIST AI RMF, MITRE F3).
+- **Luồng hoạt động:** agent quét frontmatter của 818 skill (~30 token/skill) → chọn skill liên quan → nạp toàn bộ workflow (500–2.000 token) → thực thi.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* chuẩn `agentskills.io`; dùng được với Claude Code, Copilot, Codex CLI, Cursor, Gemini CLI và 26+ nền tảng; plugin ở `.claude-plugin/`.
+  - *Core Logic / Rules:* `skills/` (SKILL.md từng lĩnh vực), `mappings/` (ánh xạ 6 framework), `docs/`, `tools/`, `assets/`; **progressive disclosure** — frontmatter rẻ, thân skill đắt.
+  - *Outputs / Side-effects:* hướng dẫn/thủ tục bảo mật do agent thực thi; không có runtime server.
+- **Điểm lưu ý & Rủi ro:** **Apache 2.0**. Đáng đối chiếu trực tiếp với M-003 (Security & Ingestion): cách `mappings/` tách "nội dung skill" khỏi "ánh xạ framework" là mẫu tốt để tách `SecretMasker`/policy khỏi logic pipeline; cách đếm token theo frontmatter cũng là kỹ thuật giảm context đáng học.
+
+### [KB-125] Diagram Design — Skill vẽ diagram dạng HTML + SVG tự chứa
+- **Nguồn tham chiếu:** `knowledges/skills/diagram-design/README.md:10`, `knowledges/skills/diagram-design/README.md:263`
+- **Tags:** `#skills #diagram #svg #html #visualization #editorial-design`
+- **Mục đích cốt lõi:** Skill cho agent vẽ diagram theo phong cách editorial: một file HTML + SVG tự chứa, đúng brand; 54 loại diagram; chủ ý **không** dùng Mermaid và không dùng shadow.
+- **Luồng hoạt động:** agent đọc `skills/` để chọn loại diagram + biến thể (minimal light / minimal dark / full-editorial) → sinh HTML+SVG → xuất SVG cho Figma/slide/social card.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* plugin cho Claude Code/Codex/Copilot/Cursor/Factory Droid/Qoder/Pi (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin`…) hoặc `.agents/`; `commands/`, `prompts/`, `scripts/`.
+  - *Core Logic / Rules:* 54 loại diagram × 3 biến thể tĩnh; mỗi biến thể mở trực tiếp bằng browser; SVG export giữ CDATA-wrapped style; palette/typography theo brand.
+  - *Outputs / Side-effects:* file HTML+SVG; có thể kèm asset ảnh (`assets/`, `docs/hero/`).
+- **Điểm lưu ý & Rủi ro:** MIT. Giá trị cho QA Studio: mẫu "artifact tự chứa, không phụ thuộc runtime render" — cùng triết lý với báo cáo HTML evidence (D-12); 3 biến thể light/dark/editorial là cách tổ chức token theme đáng tham khảo cho `apps/desktop-ui`.
+
+### [KB-126] Scientific Agent Skills — 177 skill khoa học + 100+ CSDL
+- **Nguồn tham chiếu:** `knowledges/skills/scientific-agent-skills/README.md:29`, `knowledges/skills/scientific-agent-skills/README.md:637`
+- **Tags:** `#skills #science #bioinformatics #agentskills #databases #research`
+- **Mục đích cốt lõi:** Thư viện skill biến agent thành "AI Scientist": 177 skill đã kiểm chứng + 100+ CSDL khoa học (sinh học, hoá học, y học, phát triển thuốc) theo chuẩn Agent Skills.
+- **Luồng hoạt động:** agent nhận câu hỏi nghiên cứu → chọn skill theo lĩnh vực → gọi CSDL/công cụ tương ứng → tổng hợp kết quả; mỗi skill có `SKILL.md` mô tả cách dùng.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* chuẩn `agentskills.io` + `agent-plugins.org`; tương thích Cursor, Claude Code, Codex, Google Antigravity; cài theo release tag hoặc commit SHA để tái lập.
+  - *Core Logic / Rules:* `skills/` (177 skill, gồm 9 skill tích hợp nền tảng như Benchling, DNAnexus, LatchBio, OMERO, Protocols.io), `tests/` (skill tests), `scripts/` (security scanner chạy trước khi submit), `docs/`.
+  - *Outputs / Side-effects:* kết quả phân tích, script/ghi chú khoa học; có CI `security-scan` + `skill-tests`.
+- **Điểm lưu ý & Rủi ro:** Repo **MIT**, nhưng **mỗi skill có license riêng** trong metadata `SKILL.md` (một số vendored từ `anthropics/skills`) — phải đọc license từng skill trước khi tái dùng, đúng tinh thần D-10. Mẫu đáng học: pipeline scan bảo mật + test cho từng skill.
+
+### [KB-127] agentmemory — Bộ nhớ bền vững cho coding agent (MCP core)
+- **Nguồn tham chiếu:** `knowledges/skills/agentmemory/README.md:7`, `knowledges/skills/agentmemory/README.md:69`
+- **Tags:** `#memory #mcp #hooks #skills #coding-agents #sqlite`
+- **Mục đích cốt lõi:** Bộ nhớ bền vững xuyên phiên và xuyên agent: một memory server dùng chung cho Claude Code, Copilot CLI, Cursor, Gemini CLI, Codex CLI, Hermes, OpenCode và mọi MCP client.
+- **Luồng hoạt động:** hook tự động bắt sự kiện phiên → trích xuất/lưu memory → agent truy hồi qua MCP tool hoặc REST API → cùng một server phục vụ nhiều agent.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* `npx -y @agentmemory/agentmemory@latest`; 12 hook tự động (native plugin cho từng agent); `npx skills add rohitg00/agentmemory` để cài 17 skill hướng dẫn agent khi nào dùng memory.
+  - *Core Logic / Rules:* **54 MCP tool**, **0 CSDL ngoài** (tự chứa), `packages/mcp`, `packages/` khác, `integrations/`, `eval/`, `benchmark/`; plugin cho `.cursor-plugin`, `.claude-plugin`, `.codex-plugin`.
+  - *Outputs / Side-effects:* memory dùng chung giữa các agent; viewer để xem dữ liệu; API REST.
+- **Điểm lưu ý & Rủi ro:** **Apache 2.0**. Đối chiếu: repo này và `skills/ai-memory` (KB-116) giải cùng bài toán bằng hai hướng khác nhau — agentmemory nặng về hook + MCP tool, ai-memory về file-based. Với QA Studio, mô hình "một memory server dùng chung + hook tự động" là gợi ý cho tầng cần lưu ngữ cảnh phiên giữa `AgentRuntime` và `qa-workspace-mcp`.
+
 ---
 
 ### 5. Gaps tổng kết Phần B
 - Các mô tả ở Phần B dựa trên **README + AGENTS.md gốc** (phần mở đầu); chưa đọc sâu toàn bộ mã của từng dự án (khối lượng ~GB) — cấu trúc chi tiết lớp dưới (`forge/`, `metagpt/roles/`, …) chưa được lập chỉ mục.
 - Chưa có bằng chứng mã nội bộ nào trong workspace tham chiếu kho `knowledges/` — mọi liên hệ là đề xuất đối chiếu, không phải phụ thuộc thực tế.
 - Vài repo đang ở trạng thái đặc biệt cần lưu ý khi tái sử dụng: **AutoGen archived** (KB-104), **Vibe Kanban sunsetting** (KB-119), **Testsigma** là bản nguồn `-dev` (có thể chưa phải bản phát hành ổn định).
+- Giấy phép không đồng nhất: **OpenViking AGPLv3** (KB-121) và **Anthropic Cybersecurity Skills** Apache 2.0 nhưng **Scientific Agent Skills** (KB-126) dùng MIT cho repo mà **mỗi skill có license riêng** trong `SKILL.md` (một phần vendored từ `anthropics/skills`) — phải đọc license từng skill trước khi tái dùng (D-10).
