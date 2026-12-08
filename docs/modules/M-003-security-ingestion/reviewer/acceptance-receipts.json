@@ -1,0 +1,26 @@
+[
+  {
+    "ac_id": "AC-19",
+    "stage": "release",
+    "acting_agent": "engineering-code-reviewer",
+    "evidence": {
+      "claim": "Deferral recorded with owner — not a pass claim. max_batches + per-batch progress event unimplemented in services/agent-orchestrator/app (grep 0 hits); owned by M-004 F-013 (design/00-design-plan.md:17). Reopen M-003 via op=reopen when M-004 F-013 lands.",
+      "test_file": "services/agent-orchestrator/tests/test_test_architect.py",
+      "test_name": "test_generate_from_document_stops_at_max_batches_and_emits_progress",
+      "test_run": "strict xfail (deliberate tripwire) — pytest tests/test_test_architect.py collected 13 → 12 passed, 1 xfailed, exit 0, receipt run_call_01_39LlmvqSt3NLdmGqKEVO1490 on bacbfa297; white_box gate exit 0 at 05:06:58Z",
+      "report_ref": "docs/modules/M-003-security-ingestion/reviewer/08-review-report.md; qa/07-qa-report-w2.md §2.2"
+    }
+  },
+  {
+    "ac_id": "AC-24",
+    "stage": "release",
+    "acting_agent": "engineering-code-reviewer",
+    "evidence": {
+      "claim": "Deferral recorded with owner — not a pass claim. Persisted source_type has no closed-set CHECK (app/storage/db.py:27 TEXT NOT NULL; repository.py:161-163 forwards caller value); owned by M-002 F-006. Reopen M-003 when M-002 F-006 lands.",
+      "test_file": "services/agent-orchestrator/tests/test/test_ingestion.py",
+      "test_name": "test_ac24_persisted_source_type_enforces_closed_set",
+      "test_run": "strict xfail (deliberate tripwire) — pytest tests/test/test_secret_masker.py tests/test/test_ingestion.py collected 94 → 93 passed, 1 xfailed, exit 0, receipt run_call_00_ie3E5lNsRGhmTwfz1vbL8708 on bacbfa297; white_box gate exit 0 at 05:06:58Z",
+      "report_ref": "docs/modules/M-003-security-ingestion/reviewer/08-review-report.md; qa/07-qa-report-w2.md §2.2"
+    }
+  }
+]
