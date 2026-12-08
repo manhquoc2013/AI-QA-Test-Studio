@@ -1,0 +1,52 @@
+{
+  "route_id": "LANE-1796730172416-d27f",
+  "intent": {
+    "artifact": "sdlc_board",
+    "operation": "create",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1796730172430,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Đăng ký module M-008 (runtime-platform) và 4 feature F-026..F-029 vào SDLC, code đã implement và test xanh",
+  "reason": "Việc tạo module/feature record và trạng thái là quyền của SDLC instrument (docs/modules/**), không phải của lane code trực tiếp",
+  "signals": [
+    "ai-kit query trả 7 module, không có M-008",
+    "docs/modules/M-008-runtime-platform chưa tồn tại",
+    "code M-008 đã xong: 21 test mới + 109 test cũ xanh",
+    "writer seat bị từ chối ghi _state.md (CLI-owned)"
+  ],
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "edit",
+    "targets": [
+      "docs/modules/M-008-runtime-platform/_state.md",
+      "docs/modules/M-008-runtime-platform/_features/F-026-ws-bridge/feature-brief.md",
+      "docs/modules/M-008-runtime-platform/_features/F-027-project-lifecycle/feature-brief.md",
+      "docs/modules/M-008-runtime-platform/_features/F-028-orchestrator-dag/feature-brief.md",
+      "docs/modules/M-008-runtime-platform/_features/F-029-snapshot-tool/feature-brief.md"
+    ],
+    "estimated_lines": 240,
+    "tier": "S1"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}
