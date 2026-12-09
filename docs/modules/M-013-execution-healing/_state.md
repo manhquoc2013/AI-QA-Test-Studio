@@ -7,7 +7,7 @@ depends-on:
   - M-012
 blocked-by: []
 created: 2026-12-08T12:05:18Z
-last-updated: 2026-12-08T12:07:51Z
+last-updated: 2026-12-09T00:59:33Z
 current-stage: engineering-business-analyst
 stage-starts:
   engineering-business-analyst: 2026-12-08T12:05:18Z
@@ -53,7 +53,7 @@ feature-req: |
   scope-modules: []
   scope-features: []
   dev-unit: ""
-clarification-notes: "Registered proposed from LANE-1796731181134-eda8 (P4). current-stage=engineering-business-analyst and stage-starts are ai-kit-scaffold's entry-stage stamp, not a stage that ran: no BA brief, no verdict, no claim. Feature briefs still carry scaffold placeholders until the BA stage runs."
+clarification-notes: "Campaign & Verdict (M-008 cũ) đã gộp vào M-013 thành F-052/F-053. Nguồn nội dung: nhánh ai-studio/session/ses_dab92c942ffe0LsEeSV1agQ3QF/session (commit 2924a5a08, tip 4a4885640), docs/modules/M-008-campaign-verdict/module-brief.md (BR-1..BR-11, AC-29..AC-41), _features/F-024-campaign-lifecycle/feature-brief.md (AC-29..AC-35), _features/F-025-verdict-and-machine-checks/feature-brief.md (AC-36..AC-41), code services/agent-orchestrator/app/campaigns/{__init__,service,verdict}.py. Brief F-052/F-053 đã scaffold nhưng còn placeholder [CẦN BỔ SUNG] (seat PM không có quyền ghi *-brief.md) — stage BA của M-013 phải điền Description/Acceptance Criteria/Testing Strategy từ nguồn trên. Không chạy stage nào, không claim, không đổi current-stage/stages-queue."
 ---
 # Pipeline State: Execution &amp; Healing
 
