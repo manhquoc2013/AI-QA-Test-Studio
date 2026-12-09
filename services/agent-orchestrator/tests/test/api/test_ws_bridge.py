@@ -23,7 +23,7 @@ from app.api.server import BIND_HOST, create_app
 from app.storage import open_connection
 
 #: The UI contract these names must equal (sop.ts WS_EVENT_NAMES).
-SOP_TS = Path(__file__).resolve().parents[4] / "apps/desktop-ui/src/types/sop.ts"
+SOP_TS = Path(__file__).resolve().parents[5] / "apps/desktop-ui/src/types/sop.ts"
 
 
 def _wait_for(predicate, timeout: float = 3.0) -> None:

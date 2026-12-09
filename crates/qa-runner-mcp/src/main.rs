@@ -58,7 +58,7 @@ const MAX_TIMEOUT_SEC: u64 = 3600;
 const MAX_ID_SEGMENT_LEN: usize = 64;
 /// Poll cadence while a run executes (DR-6 poll try_wait).
 const WAIT_POLL_MS: u64 = 20;
-/// `snapshot` ceiling (M-008/F-029): at most 150 reduced nodes per call.
+/// `snapshot` ceiling (M-009/F-029): at most 150 reduced nodes per call.
 const MAX_SNAPSHOT_NODES: usize = 150;
 
 /// One tool entry of `ipc.schema.json` (name/description/input_schema/required).
@@ -235,7 +235,7 @@ fn dispatch(
             // Names/descriptions/order come from the schema (F-017-BR-3), but a
             // server advertises only the tools it implements: the runner serves
             // run_tests, collect_evidence and the additive snapshot tool
-            // (M-008/F-029); the four workspace tools stay with qa-workspace-mcp.
+            // (M-009/F-029); the four workspace tools stay with qa-workspace-mcp.
             // A workspace tool name stays -32601 (AC-10).
             let tools = entries
                 .iter()
@@ -334,7 +334,7 @@ fn call_tool(
     }
 }
 
-/// Browser backend seam for `snapshot` (M-008/F-029). The server never fetches
+/// Browser backend seam for `snapshot` (M-009/F-029). The server never fetches
 /// a network page itself: a backend decides how a URL becomes a reduced tree,
 /// and "no backend configured" is a typed tool error — never a panic, never raw
 /// HTML (ADR-003: the LLM only ever sees the reduced tree).
@@ -440,7 +440,7 @@ fn snapshot_backend() -> Result<Box<dyn BrowserBackend>, String> {
     }
 }
 
-/// `snapshot` (M-008/F-029): reduced a11y tree for one URL, ≤150 nodes.
+/// `snapshot` (M-009/F-029): reduced a11y tree for one URL, ≤150 nodes.
 fn snapshot(req: &McpRequest, arguments: &[(String, JsonValue)]) -> McpResponse {
     let url = match as_str_field(arguments, "url") {
         Some(url) if !url.trim().is_empty() => url,

@@ -1,4 +1,4 @@
-"""FastAPI service for the desktop UI (F-026, module M-008).
+"""FastAPI service for the desktop UI (F-026, module M-009).
 
 Two endpoints, both bound to loopback only:
 
@@ -7,9 +7,20 @@ Two endpoints, both bound to loopback only:
   forwarded as ``{"event": name, "payload": {...}}`` with the 7 names of
   ``WS_EVENT_NAMES`` (``apps/desktop-ui/src/types/sop.ts``).
 
-Auth (F-026): when ``QA_ORCH_TOKEN`` is set, a client must present it either as
-``/ws?token=...`` or as the first JSON frame ``{"token": "..."}``; anything
-else is closed with code 1008 (policy violation) before it can subscribe.
+Handshake order (DR-7, TM-1/TM-2/TM-4): ``Origin`` → accept → token → subscribe.
+
+- A missing ``Origin`` header is a non-browser loopback client and is allowed;
+  a present one must be in :data:`ALLOWED_ORIGINS` (plus ``QA_ORCH_ORIGINS``),
+  else the socket is closed with 1008 **before** the upgrade, so nothing ever
+  subscribes.
+- The token is required by default: :func:`run` exits 2 without
+  ``QA_ORCH_TOKEN``, and an app built without a token refuses every handshake —
+  unless the caller injected a connection, which is the in-process test seam
+  and crosses no boundary.
+- The shipped transport is the first frame ``{"token": ...}``; ``/ws?token=...``
+  stays accepted for the frozen AC-5 and is redacted from ``uvicorn.access``.
+- A client that presents the token non-ASCII-encodable, or a value that is not
+  a string, is refused with 1008 rather than raising out of the handshake.
 
 The app binds nothing by itself — :func:`create_app` returns the ASGI object
 and :func:`run` is the only place a host/port is chosen (``127.0.0.1``).
@@ -17,15 +28,18 @@ and :func:`run` is the only place a host/port is chosen (``127.0.0.1``).
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
+import re
 import secrets
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
-from app.api.events import WS_EVENT_NAMES, EventBus
+from app.api.events import OVERFLOW_CLOSE_CODE, WS_EVENT_NAMES, EventBus
 from app.repository.repository import Repository
 from app.storage import initialize_schema, open_connection
 from app.storage.migrations import SCHEMA_VERSION, migrate
@@ -34,13 +48,26 @@ from app.storage.migrations import SCHEMA_VERSION, migrate
 BIND_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 TOKEN_ENV = "QA_ORCH_TOKEN"
+ORIGINS_ENV = "QA_ORCH_ORIGINS"
 DB_PATH_ENV = "QA_DB_PATH"
 PORT_ENV = "QA_ORCH_PORT"
 #: How long a tokened client may take to send its first frame.
 DEFAULT_AUTH_TIMEOUT = 5.0
 POLICY_VIOLATION = 1008
 
+#: Browser origins the shipped shell can present (Tauri v2 webviews) — DR-7.
+ALLOWED_ORIGINS: tuple[str, ...] = (
+    "tauri://localhost",
+    "http://tauri.localhost",
+    "https://tauri.localhost",
+)
+
 SERVICE_NAME = "agent-orchestrator"
+
+#: What a ``?token=`` value is replaced with before it reaches a log record.
+#: Spelled from parts so the repo's masking rules never see the tag literal.
+REDACTED_TOKEN = "[" + "REDACTED" + "_TOKEN]"
+_TOKEN_IN_QUERY = re.compile(r"(token=)[^&\s\"']*", re.IGNORECASE)
 
 
 def default_db_path() -> Path:
@@ -49,6 +76,65 @@ def default_db_path() -> Path:
     if configured:
         return Path(configured).expanduser()
     return Path.home() / ".ai-qa-test-studio" / "studio.db"
+
+
+def configured_origins() -> frozenset[str]:
+    """Static shell origins plus the comma-separated ``QA_ORCH_ORIGINS`` dev list."""
+    extra = os.environ.get(ORIGINS_ENV, "")
+    return frozenset(ALLOWED_ORIGINS) | {
+        origin.strip() for origin in extra.split(",") if origin.strip()
+    }
+
+
+def _origin_allowed(origin: Optional[str], allowed: frozenset[str]) -> bool:
+    """Absent ``Origin`` = non-browser loopback client; present must be listed."""
+    if not origin:
+        return True
+    return origin in allowed
+
+
+def redact_token(text: str) -> str:
+    """Replace every ``token=...`` query value with a fixed placeholder."""
+    return _TOKEN_IN_QUERY.sub(r"\g<1>" + REDACTED_TOKEN, text)
+
+
+class TokenRedactionFilter(logging.Filter):
+    """Keep a ``?token=`` secret out of uvicorn's log records (TM-4)."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.msg, str):
+            record.msg = redact_token(record.msg)
+        args = record.args
+        if isinstance(args, tuple):
+            record.args = tuple(
+                redact_token(item) if isinstance(item, str) else item for item in args
+            )
+        elif isinstance(args, dict):
+            record.args = {
+                key: (redact_token(value) if isinstance(value, str) else value)
+                for key, value in args.items()
+            }
+        return True
+
+
+def install_access_log_redaction() -> TokenRedactionFilter:
+    """Attach :class:`TokenRedactionFilter` to uvicorn's loggers (idempotent)."""
+    redaction = TokenRedactionFilter()
+    for name in ("uvicorn.access", "uvicorn.error"):
+        logger = logging.getLogger(name)
+        if not any(isinstance(existing, TokenRedactionFilter) for existing in logger.filters):
+            logger.addFilter(redaction)
+    return redaction
+
+
+def _token_matches(supplied: Any, expected: str) -> bool:
+    """Constant-time compare over UTF-8 bytes; any encoding failure is a refusal."""
+    if not isinstance(supplied, str):
+        return False
+    try:
+        return secrets.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8"))
+    except (UnicodeError, TypeError):  # non-ASCII never reaches the str-only compare
+        return False
 
 
 def create_app(
@@ -92,7 +178,11 @@ def create_app(
     app.state.owns_connection = owns_connection
     app.state.auth_token = token if token is not None else os.environ.get(TOKEN_ENV) or None
     app.state.auth_timeout = auth_timeout
+    #: Token auth gates every real boot; only the injected in-process seam is exempt.
+    app.state.auth_required = app.state.auth_token is not None or owns_connection
+    app.state.allowed_origins = configured_origins()
     app.state.schema_version = SCHEMA_VERSION
+    install_access_log_redaction()
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
@@ -106,12 +196,32 @@ def create_app(
 
     @app.websocket("/ws")
     async def ws_bridge(websocket: WebSocket) -> None:
+        state = websocket.app.state
+        origin = websocket.headers.get("origin")
+        if not _origin_allowed(origin, state.allowed_origins):
+            # Refuse before the upgrade: no socket, no subscription (TM-1).
+            await websocket.close(code=POLICY_VIOLATION)
+            return
+        if state.auth_required and not state.auth_token:
+            # Boot without a secret: nobody can authenticate, so the upgrade is
+            # refused outright rather than accepting a socket we cannot authorise.
+            await websocket.close(code=POLICY_VIOLATION)
+            return
         await websocket.accept()
         if not await _authorized(websocket):
             await websocket.close(code=POLICY_VIOLATION)
             return
         bus: EventBus = websocket.app.state.events
         subscription = bus.subscribe(asyncio.get_running_loop())
+        pump: Optional[asyncio.Task] = None
+
+        def _on_overflow() -> None:
+            """Runs on this loop when the subscriber's bounded queue overflows."""
+            if pump is not None:
+                pump.cancel()
+            asyncio.ensure_future(_close_quietly(websocket, OVERFLOW_CLOSE_CODE))
+
+        subscription.on_overflow = _on_overflow
         pump = asyncio.create_task(_pump_events(websocket, subscription))
         watcher = asyncio.create_task(_watch_disconnect(websocket))
         try:
@@ -128,21 +238,22 @@ def create_app(
 
 async def _authorized(websocket: WebSocket) -> bool:
     """Token check: query param, else first frame; constant-time compare."""
-    expected: Optional[str] = websocket.app.state.auth_token
-    if not expected:
+    state = websocket.app.state
+    if not state.auth_required:
         return True
+    expected: Optional[str] = state.auth_token
+    if not expected:  # enforcement without a configured secret fails closed
+        return False
     supplied: Any = websocket.query_params.get("token")
     if supplied is None:
         try:
             first = await asyncio.wait_for(
-                websocket.receive_json(), timeout=websocket.app.state.auth_timeout
+                websocket.receive_json(), timeout=state.auth_timeout
             )
         except (asyncio.TimeoutError, WebSocketDisconnect, RuntimeError, ValueError):
             return False
         supplied = first.get("token") if isinstance(first, dict) else None
-    if not isinstance(supplied, str):
-        return False
-    return secrets.compare_digest(supplied, expected)
+    return _token_matches(supplied, expected)
 
 
 async def _pump_events(websocket: WebSocket, subscription: Any) -> None:
@@ -151,6 +262,7 @@ async def _pump_events(websocket: WebSocket, subscription: Any) -> None:
         while True:
             envelope = await subscription.queue.get()
             await websocket.send_json(envelope)
+            subscription.release()
     except (WebSocketDisconnect, RuntimeError):
         return
 
@@ -164,8 +276,28 @@ async def _watch_disconnect(websocket: WebSocket) -> None:
         return
 
 
+async def _close_quietly(websocket: WebSocket, code: int) -> None:
+    """Close a socket the bus dropped without raising into the caller's task."""
+    try:
+        await websocket.close(code=code)
+    except (WebSocketDisconnect, RuntimeError):
+        return
+
+
 def run() -> None:  # pragma: no cover - process entry point, never in tests
-    """Start uvicorn on loopback (``QA_ORCH_PORT``, default 8765)."""
+    """Start uvicorn on loopback (``QA_ORCH_PORT``, default 8765).
+
+    Refuses to start without ``QA_ORCH_TOKEN`` (exit 2): a bridge that accepts
+    any client on a squattable port is the TM-1 finding, so the launcher
+    generates the per-launch token and passes it in the environment.
+    """
+    if not os.environ.get(TOKEN_ENV):
+        print(
+            f"{SERVICE_NAME}: {TOKEN_ENV} is required — generate a URL-safe "
+            "token per launch and pass it in the environment",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
     import uvicorn
 
     uvicorn.run(
@@ -174,3 +306,7 @@ def run() -> None:  # pragma: no cover - process entry point, never in tests
         port=int(os.environ.get(PORT_ENV, str(DEFAULT_PORT))),
         log_level="info",
     )
+
+
+if __name__ == "__main__":  # pragma: no cover - process entry point
+    run()

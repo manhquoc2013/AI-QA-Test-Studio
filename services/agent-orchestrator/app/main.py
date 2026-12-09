@@ -1,4 +1,4 @@
-"""agent-orchestrator entry point: persistent storage, schema ladder, bridge (M-008).
+"""agent-orchestrator entry point: persistent storage, schema ladder, bridge (M-009).
 
 The database is a FILE by default — ``QA_DB_PATH`` or
 ``~/.ai-qa-test-studio/studio.db`` — because project CRUD and task checkpoints
