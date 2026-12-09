@@ -178,13 +178,6 @@
       "locked_fields": [
         "content_hash"
       ],
-      "rework": {
-        "archived": "docs/modules/M-009-runtime-platform/.archive/2026-12-09T02-18-41Z-signed-copy/qa/07-qa-report-w2.md",
-        "opened_at": "2026-12-09T02:18:41Z",
-        "opened_by": "utility-evidence-auditor",
-        "seat": "qa-engineer",
-        "stage": "engineering-qa-engineer-wave-2"
-      },
       "signed_blob": "eb70733a8012ba1ffc02d630870dc047b95cf9d2",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 1

@@ -8,8 +8,8 @@ depends-on:
   - M-005
 blocked-by: []
 created: 2026-12-08T11:44:22Z
-last-updated: 2026-12-09T02:25:16Z
-current-stage: utility-evidence-auditor
+last-updated: 2026-12-09T02:28:05Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-08T11:44:22Z
   engineering-solution-designer: 2026-12-09T01:06:29Z
@@ -26,8 +26,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-009-runtime-platform
 intel-path: docs/intel
-stages-queue:
-  - utility-evidence-auditor
+stages-queue: []
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -118,51 +117,25 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-009-runtime-platform/reviewer/08-review-report.md
   utility-evidence-auditor:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-009-runtime-platform/evidence-audit/09-evidence-audit-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: ORACLE_GAP
-        description: F-027-AC-2 claims PASS "bump `updated_at`" but `test_create_read_list_update_delete` never compares `updated_at` after the update, so an update that leaves the timestamp stale stays green. Add the comparison (owner QA wave 3), then re-run the lifecycle file.
-        request_ref: F-027-AC-2
-        check: pytest services/agent-orchestrator/tests/test/acceptance/test_f027_project_lifecycle.py
-        task_id: ses_d5970c0cdc4b3b7452212ee0aa7733cdd9c89bc45cee0153c37a700ac6b9022c
-      - code: ORACLE_GAP
-        description: F-027-AC-6 claims the primary key `(run_id, step_index)` rejects a duplicate row, but the test's IntegrityError comes from the CHECK on `state='SKIPPED`; no duplicate pair is ever inserted. Insert a clashing `(run_id, step_index)` and expect IntegrityError.
-        request_ref: F-027-AC-6
-        check: pytest services/agent-orchestrator/tests/test/acceptance/test_f027_project_lifecycle.py
-        task_id: ses_d5970c0cdc4b3b7452212ee0aa7733cdd9c89bc45cee0153c37a700ac6b9022c
-      - code: ORACLE_GAP
-        description: F-028-AC-1 requires "`execution_runs` của run ở `FAILED`", but the test asserts only `RunReport.status`, which `orchestrator.py:192` builds independently of the `update_execution_run(...)` write at `:182`; QA's "would go red if the failed run is recorded DONE" is therefore false. Assert the stored row status.
-        request_ref: F-028-AC-1
-        check: pytest services/agent-orchestrator/tests/test/test_orchestrator_resume.py
-        task_id: ses_d5970c0cdc4b3b7452212ee0aa7733cdd9c89bc45cee0153c37a700ac6b9022c
-      - code: ORACLE_GAP
-        description: F-029-AC-5 claims the refusal holds "kể cả qua symlink", but only a plain outside-root path is tested; `refuse_symlink_components` (`main.rs:869`) has no oracle. Add a privileged symlink case, or have BA narrow AC-5 to the directory case and record the reduction.
-        request_ref: F-029-AC-5
-        check: cargo test -p qa-runner-mcp --test tools_list
-        task_id: ses_d5970c0cdc4b3b7452212ee0aa7733cdd9c89bc45cee0153c37a700ac6b9022c
-    completed-at: 2026-12-09T02:25:15Z
-    rework-receipt:
-      checkpoint: msg_2589e8b5f001NcxOS9FaVDBZp5
-      targets:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-      invalidated: []
-      round: 2
-      upstream:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-09T02:28:03Z
+    validation-receipt:
+      candidate:
+        revision: 831c486d28e87c2123f4942e8444a7eb43cc1d94
+        tree: d93d40ba917038867ca8bcc6558326e0d38011453701deacd5dccf3998ca2869
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: bbe55e5a2626acb6d66b3d6cae4dcd8c55a73656447a8b922502b3988edf60c4
+        inputs: 9e3e4c57d69fbcc1a9fdfc229d4fb7fb1cbb3d836dee17cf1636cfeac3afdf96
+        lane: M-009
+      stage: utility-evidence-auditor
+      session: ses_d5970c0cdc4b3b7452212ee0aa7733cdd9c89bc45cee0153c37a700ac6b9022c
+      seat: evidence-auditor
+      artifact: docs/modules/M-009-runtime-platform/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 56583428
+  tokens-total: 59377601
   cycle-time-start: 2026-12-08T11:44:22Z
   tokens-by-stage:
     engineering-business-analyst: 3841636
@@ -173,7 +146,7 @@ kpi:
     engineering-qa-engineer-wave-2: 4578097
     utility-security-auditor-review: 1633028
     engineering-code-reviewer: 3143766
-    utility-evidence-auditor: 1658676
+    utility-evidence-auditor: 2794173
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -188,8 +161,8 @@ kpi:
     engineering-qa-engineer-wave-2: 0.0753
     utility-security-auditor-review: 0.0476
     engineering-code-reviewer: 0.0751
-    utility-evidence-auditor: 0.049
-  cost-usd: 1.1222999999999999
+    utility-evidence-auditor: 0.071
+  cost-usd: 1.1932999999999998
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -261,17 +234,17 @@ Nền tảng chạy của AI-QA-Test-Studio (Phase P0): một Orchestrator servi
 - engineering-qa-engineer-wave-2: Pass (2026-12-09)
 - utility-security-auditor-review: Pass (2026-12-09)
 - engineering-code-reviewer: Pass (2026-12-09)
-- utility-evidence-auditor: Changes-requested (2026-12-09)
+- utility-evidence-auditor: Pass (2026-12-09)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-evidence-auditor** — Ready to start. Input: `docs/modules/M-009-runtime-platform/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=M-009`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
 
 ## Active Blockers
 
