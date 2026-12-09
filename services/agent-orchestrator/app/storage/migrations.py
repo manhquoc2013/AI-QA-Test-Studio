@@ -10,6 +10,9 @@ Ladder:
 - v0 → v1: ``task_steps``, the orchestrator's durable step checkpoint table
   (F-028). Both DONE-skip and resume read this table, so it must exist before
   an orchestrator run starts.
+- v1 → v2: the six M-010 SiteModel tables (F-035). Plain ``CREATE TABLE`` on
+  purpose: a pre-existing wrong-shaped table must fail the step instead of being
+  silently skipped, so an older writer cannot leave a half-shaped database.
 
 ``migrate`` is idempotent and additive: running it at v1 does nothing.
 """
@@ -19,7 +22,7 @@ import sqlite3
 from typing import Callable
 
 #: Highest version this build knows how to reach.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 # Brief DDL plus two integrity clauses the ladder needs: NOT NULL on the keys a
 # step row is meaningless without, and ON DELETE CASCADE so dropping a project
@@ -43,8 +46,119 @@ def _v1_task_steps(conn: sqlite3.Connection) -> None:
     conn.execute(_TASK_STEPS_V1)
 
 
+# SiteModel tables (M-010 / F-035). No IF NOT EXISTS: the ladder step either
+# creates the exact shape or fails loudly.
+_SITE_MODEL_V2 = (
+    "CREATE TABLE site_models ("
+    " id TEXT PRIMARY KEY,"
+    " project_id TEXT NOT NULL,"
+    " site_hash TEXT NOT NULL,"
+    " entry_url TEXT NOT NULL,"
+    " schema_version INTEGER NOT NULL,"
+    " created_at TEXT NOT NULL,"
+    " UNIQUE(project_id, site_hash),"
+    " FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE)",
+    "CREATE TABLE pages ("
+    " id TEXT PRIMARY KEY,"
+    " site_model_id TEXT NOT NULL,"
+    " url TEXT NOT NULL,"
+    " canonical_url TEXT NOT NULL,"
+    " title TEXT,"
+    " depth INTEGER NOT NULL DEFAULT 0,"
+    " state TEXT NOT NULL CHECK(state IN ('ok','error','duplicate')),"
+    " status_code INTEGER,"
+    " content_hash TEXT,"
+    " duplicate_of TEXT,"
+    " parent_url TEXT,"
+    " l0_abstract TEXT,"
+    " l1_overview TEXT,"
+    " truncated_reason TEXT,"
+    " UNIQUE(site_model_id, url),"
+    " UNIQUE(site_model_id, id),"
+    " FOREIGN KEY(site_model_id) REFERENCES site_models(id) ON DELETE CASCADE,"
+    " FOREIGN KEY(site_model_id, duplicate_of)"
+    " REFERENCES pages(site_model_id, id) DEFERRABLE INITIALLY DEFERRED)",
+    "CREATE TABLE elements ("
+    " id TEXT PRIMARY KEY,"
+    " site_model_id TEXT NOT NULL,"
+    " page_id TEXT NOT NULL,"
+    " ref TEXT,"
+    " ordinal INTEGER NOT NULL DEFAULT 0,"
+    " role TEXT NOT NULL,"
+    " name TEXT NOT NULL,"
+    " name_source TEXT,"
+    " locators TEXT NOT NULL DEFAULT '[]',"
+    " stable INTEGER NOT NULL CHECK(stable IN (0,1)),"
+    " ambiguous INTEGER NOT NULL CHECK(ambiguous IN (0,1)),"
+    " review_flag INTEGER NOT NULL CHECK(review_flag IN (0,1)),"
+    " required INTEGER NOT NULL CHECK(required IN (0,1)),"
+    " pattern TEXT,"
+    " maxlength INTEGER,"
+    " input_type TEXT,"
+    " options TEXT,"
+    " UNIQUE(page_id, ordinal),"
+    " FOREIGN KEY(site_model_id) REFERENCES site_models(id) ON DELETE CASCADE,"
+    " FOREIGN KEY(page_id) REFERENCES pages(id) ON DELETE CASCADE)",
+    "CREATE TABLE flows ("
+    " id TEXT PRIMARY KEY,"
+    " site_model_id TEXT NOT NULL,"
+    " name TEXT NOT NULL,"
+    " entry_page_id TEXT,"
+    " UNIQUE(site_model_id, name),"
+    " FOREIGN KEY(site_model_id) REFERENCES site_models(id) ON DELETE CASCADE,"
+    " FOREIGN KEY(entry_page_id) REFERENCES pages(id))",
+    "CREATE TABLE flow_edges ("
+    " id TEXT PRIMARY KEY,"
+    " site_model_id TEXT NOT NULL,"
+    " flow_id TEXT NOT NULL,"
+    " from_page_id TEXT NOT NULL,"
+    " to_page_id TEXT,"
+    " to_url TEXT NOT NULL,"
+    " trigger_element_id TEXT,"
+    " external INTEGER NOT NULL DEFAULT 0 CHECK(external IN (0,1)),"
+    " UNIQUE(flow_id, from_page_id, trigger_element_id, to_url),"
+    " FOREIGN KEY(site_model_id) REFERENCES site_models(id) ON DELETE CASCADE,"
+    " FOREIGN KEY(flow_id) REFERENCES flows(id) ON DELETE CASCADE,"
+    " FOREIGN KEY(from_page_id) REFERENCES pages(id),"
+    " FOREIGN KEY(to_page_id) REFERENCES pages(id),"
+    " FOREIGN KEY(trigger_element_id) REFERENCES elements(id))",
+    "CREATE TABLE api_ops ("
+    " id TEXT PRIMARY KEY,"
+    " site_model_id TEXT NOT NULL,"
+    " method TEXT NOT NULL,"
+    " path_template TEXT NOT NULL,"
+    " statuses TEXT NOT NULL DEFAULT '[]',"
+    " call_count INTEGER NOT NULL DEFAULT 0,"
+    " request_schema TEXT,"
+    " response_schema TEXT,"
+    " source TEXT NOT NULL CHECK(source IN ('har','openapi','merged')),"
+    " truncated INTEGER NOT NULL DEFAULT 0 CHECK(truncated IN (0,1)),"
+    " UNIQUE(site_model_id, method, path_template),"
+    " FOREIGN KEY(site_model_id) REFERENCES site_models(id) ON DELETE CASCADE)",
+)
+
+
+def _v2_site_model(conn: sqlite3.Connection) -> None:
+    # DDL does not open an implicit transaction, so group the six tables (and
+    # the version bump in ``migrate``) into one explicit transaction.
+    started = False
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")
+        started = True
+    try:
+        for statement in _SITE_MODEL_V2:
+            conn.execute(statement)
+    except Exception:
+        if started:
+            conn.rollback()
+        raise
+
+
 #: version → the step that reaches it. Ordered ladder, one entry per version.
-_LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {1: _v1_task_steps}
+_LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
+    1: _v1_task_steps,
+    2: _v2_site_model,
+}
 
 
 def current_version(conn: sqlite3.Connection) -> int:
