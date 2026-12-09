@@ -221,3 +221,116 @@ None of these reds a check; each is a named coverage, environment or infrastruct
   test file was edited; `_state.md`, `_evidence.json` and `_run-claim.json` were not touched.
 - Suggested journal line for `docs/JOURNAL.md` (owner: module driver, on release):
   `2026-12-09 — M-009 W2 verification: 42 acceptance tests + 11 white-box commands green on 1543a25d3; F-027 migration atomicity (M-009-F027-01) closed with the xfail markers converted to plain regression tests; F-029 AC-5 symlink clause now has a live oracle via NTFS junction on hosts without symlink privilege.`
+
+## 9. Post-M-010 defect check — two schema-version pins reconciled (2026-12-09)
+
+**Trigger.** After M-010 merged `900b17b9e`, `app/storage/migrations.py` reads
+`SCHEMA_VERSION = 2` with the ladder `1: _v1_task_steps`, `2: _v2_site_model`. Two M-009 oracles
+still pinned the retired literal and reddened in the *unfiltered* white-box gate. Reproduced
+before touching anything, on revision `420d641c2df9bb541a4e239863a60239a6648016`:
+
+```
+$ pytest tests/test/acceptance/test_f027_migration_rollback.py tests/test/api/test_ws_bridge.py -q
+..FF.........                                                            [100%]
+E       assert 2 == 1
+E        +  where 2 = migrations.SCHEMA_VERSION
+tests\test\acceptance\test_f027_migration_rollback.py:71: AssertionError
+E       assert 2 == 1
+E        +  where 2 = <starlette.datastructures.State object at ...>.schema_version
+tests\test\api\test_ws_bridge.py:54: AssertionError
+FAILED tests/test/acceptance/test_f027_migration_rollback.py::test_a_retry_after_a_crash_rebuilds_the_real_task_steps_schema
+FAILED tests/test/api/test_ws_bridge.py::test_healthz_is_200_json
+2 failed, 11 passed in 2.18s
+```
+
+Both reds are the pin, not the behaviour: the ladder and the bridge already reported the correct
+head (`2`) — the assertions named a stale number.
+
+### 9.1 What changed (test-only)
+
+| File | Before | After |
+|---|---|---|
+| `tests/test/acceptance/test_f027_migration_rollback.py:71` | `assert migrations.migrate(conn) == migrations.SCHEMA_VERSION == 1` | `assert migrations.migrate(conn) == migrations.SCHEMA_VERSION` **plus** `assert migrations.current_version(conn) == migrations.SCHEMA_VERSION` (second oracle: the persisted `user_version`, not only `migrate()`'s return) |
+| `tests/test/api/test_ws_bridge.py:54` | `assert app.state.schema_version == 1` | `from app.storage import migrations` and `body["schema_version"] == app.state.schema_version == migrations.SCHEMA_VERSION`, **plus** `migrations.current_version(app.state.connection) == migrations.SCHEMA_VERSION` |
+
+The assertions got *stronger*, not weaker: each now also compares the persisted `PRAGMA
+user_version` of the very connection under test, so a bridge that hardcodes the constant while the
+ladder did not reach it, or a ladder that reports a head it never committed, still reds.
+
+**Rollback premise re-checked (not assumed).** With v2 in the ladder the real `_v2_site_model`
+runs after the restored `_v1_task_steps` in
+`test_a_retry_after_a_crash_rebuilds_the_real_task_steps_schema`. The pre-edit run proves it
+executes and commits: `migrate()` returned `2` (the assertion's left side) rather than raising, so
+v2's six `CREATE TABLE`s succeeded on the base schema's `projects` table. The test's other
+assertions are unchanged and still executed: `task_steps` has exactly the 7 named columns after
+the retry, and the two atomicity tests (`…_keeps_the_last_applied_version` →
+`current_version == 0`, `…_rolls_back_its_ddl_too` → no `task_steps`) keep their `0` because a
+crash inside step 1 never commits — those `0`s are "last fully applied version", not a head pin,
+and were deliberately left alone.
+
+Version-pin sweep over both files and the rest of the suite
+(`grep "schema_version == 1|SCHEMA_VERSION == 1|user_version = 1"` over
+`services/agent-orchestrator/tests`): the only other `user_version = 1` is
+`test_explorer_site_model_store.py:303`, which *deliberately* builds a v1 database to exercise
+M-010's v0/v1→v2 upgrade — a fixture, not a pin, and out of this work order's scope. The
+`"schema_version": 2` literals under `tests/test/generator_*` and
+`test_explorer_site_model_store.py` are the case-set / site-model payload schema
+(`SITE_MODEL_SCHEMA_VERSION`), a different contract from the SQLite ladder, already at 2.
+
+Note on §3: its F-027-AC-5 prose ("`migrate()` returns `1`") describes the wave-2 revision
+`da8b767b8`, where the ladder head *was* 1; M-010 moved the head to 2 and the oracle now reads
+`SCHEMA_VERSION`. No AC text changed.
+
+### 9.2 Receipts on this revision
+
+Exact-file run — from `services/agent-orchestrator`:
+
+```
+$ pytest tests/test/acceptance/test_f027_migration_rollback.py tests/test/api/test_ws_bridge.py -q
+.............                                                            [100%]
+13 passed in 1.34s
+```
+
+exit 0. Typed receipt `run_call_00_ET_9ke0n1U7M7E0vMfYEBOv7689` (`total: 13, passed: 13,
+failed: 0`).
+
+Module gate:
+
+```
+$ ai-kit-gate --scope white_box --module M-009
+```
+
+exit **0**, `white_box: true`, `measured: true`, `subjects: 5`, **11 commands**,
+`failed: []`, `gateFindings: []`, `stale_expected_red: []`; diagnostics at
+`2026-12-09T07:45:59.747Z` (`ran: true`, `pass: true`). The two files this check touched inside
+the gate: `test_ws_bridge.py` **10 pass / 0 fail / 0 skip** (2.23 s) and
+`test_f027_migration_rollback.py` **3 pass / 0 fail / 0 skip** (1.26 s); the other nine commands
+(`test_ipc_contract` 1, three cargo targets ok, `test_f026_hardening` 5, `test_f026_oracle_gaps`
+3, `test_f027_project_lifecycle` 5, `test_orchestrator_resume` 6,
+`test_mcp_runner_client_snapshot` 9) were green as in §2.
+
+**Acceptance receipts for this revision need no extra run.** All 24 entries of
+`qa/acceptance-map.json` resolve to 7 files
+(`test_f026_oracle_gaps.py`, `test_ws_bridge.py`, `test_f027_project_lifecycle.py`,
+`test_orchestrator_resume.py`, `test_mcp_runner_client_snapshot.py`,
+`crates/qa-core-py/tests/contract_shape.rs`, `crates/qa-runner-mcp/tests/tools_list.rs`), and
+every one of those commands executed inside the gate run above — so each AC carries a receipt that
+postdates the edit, and no case had to be run separately. The edited case `test_healthz_is_200_json`
+is the sibling oracle of F-026-AC-1 (which the map traces to
+`test_f026_oracle_gaps.py::test_healthz_body_names_the_service_and_pins_the_schema_version`, also
+green): both now compare the healthz body to `migrations.SCHEMA_VERSION`.
+
+### 9.3 Boundary and hand-off
+
+- Edited exactly the two test files plus this section. No `app/**`, no M-010..M-014 path, no
+  `_state.md` / `_evidence.json`, no commit. `git status --porcelain -- services crates apps`
+  lists only the two test files.
+- The M-009 24-AC verdict of §3 is unchanged by this check: no oracle asserts a weaker property
+  and none lost a clause.
+- Defect-check owner note: `test_f027_migration_rollback.py` is M-009-owned code whose premise now
+  depends on M-010's `_v2_site_model`. If a future ladder step ships with a destructive DDL, this
+  retry test will red first — that is the intended guard, so treat such a red as a migration
+  finding, not a flaky pin.
+- Suggested journal line for `docs/JOURNAL.md` (owner: module driver; this seat's write grant does
+  not include that file):
+  `2026-12-09 — M-009 defect check after M-010 (SCHEMA_VERSION 1→2): removed the last two hardcoded schema-version pins in test_f027_migration_rollback.py and test_ws_bridge.py, replacing them with migrations.SCHEMA_VERSION plus a persisted-user_version oracle; both files green (13 passed on 420d641c2) and M-009 white-box gate exit 0 with 11 commands, failed [].`

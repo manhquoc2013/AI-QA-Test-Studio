@@ -16,6 +16,9 @@ Findings on this revision (d7b8c433):
   of turning them back into XFAIL, so the closure keeps a standing guard.
   Reproduce: ``pytest tests/test/acceptance/test_f027_migration_rollback.py -q``
   (3 passed).
+* Ladder head — M-010 added the v2 site-model step, so the retry below walks
+  v1 *and* v2; every version assertion reads ``migrations.SCHEMA_VERSION``
+  instead of a literal, and no step of the ladder is skipped.
 """
 from __future__ import annotations
 
@@ -68,7 +71,10 @@ def test_a_retry_after_a_crash_rebuilds_the_real_task_steps_schema(tmp_path, mon
         migrations.migrate(conn)
 
     monkeypatch.setitem(migrations._LADDER, 1, original)
-    assert migrations.migrate(conn) == migrations.SCHEMA_VERSION == 1
+    # The retry walks the whole ladder, so it must reach the CURRENT head (the
+    # v2 site-model step ships in the same ladder), never a retired literal.
+    assert migrations.migrate(conn) == migrations.SCHEMA_VERSION
+    assert migrations.current_version(conn) == migrations.SCHEMA_VERSION
     columns = {row[1] for row in conn.execute("PRAGMA table_info(task_steps)").fetchall()}
     assert columns == {
         "run_id", "step_index", "step_name", "state", "attempt", "checkpoint", "updated_at",

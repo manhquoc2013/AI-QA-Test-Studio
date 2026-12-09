@@ -20,7 +20,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from app.api.events import WS_EVENT_NAMES, EventBus, UnknownEventError
 from app.api.server import BIND_HOST, create_app
-from app.storage import open_connection
+from app.storage import migrations, open_connection
 
 #: The UI contract these names must equal (sop.ts WS_EVENT_NAMES).
 SOP_TS = Path(__file__).resolve().parents[5] / "apps/desktop-ui/src/types/sop.ts"
@@ -51,7 +51,13 @@ def test_healthz_is_200_json(app_client):
     body = response.json()
     assert body["status"] == "ok"
     assert body["event_names"] == list(WS_EVENT_NAMES)
-    assert app.state.schema_version == 1
+    assert body["schema_version"] == migrations.SCHEMA_VERSION, (
+        "healthz must report the ladder head, not a pinned literal"
+    )
+    assert app.state.schema_version == migrations.SCHEMA_VERSION
+    assert (
+        migrations.current_version(app.state.connection) == migrations.SCHEMA_VERSION
+    ), "the bridge reports the version the ladder actually reached"
     assert BIND_HOST == "127.0.0.1", "the bridge must bind loopback only"
 
 
