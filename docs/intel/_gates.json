@@ -13,6 +13,57 @@
     "M-007": [
       "cargo check --workspace --all-targets",
       "cargo test -p qa-supervisor --test supervisor_lifecycle"
+    ],
+    "M-009": [
+      "pytest services/agent-orchestrator/tests/test_ipc_contract.py",
+      "cargo test -p qa-runner-mcp --test tools_contract",
+      "cargo test -p qa-runner-mcp --test tools_list",
+      "cargo test -p qa-core-py --test contract_shape",
+      "pytest services/agent-orchestrator/tests/test/api/test_ws_bridge.py",
+      "pytest services/agent-orchestrator/tests/test/api/test_f026_hardening.py",
+      "pytest services/agent-orchestrator/tests/test/api/test_f026_oracle_gaps.py",
+      "pytest services/agent-orchestrator/tests/test/acceptance/test_f027_project_lifecycle.py",
+      "pytest services/agent-orchestrator/tests/test/acceptance/test_f027_migration_rollback.py",
+      "pytest services/agent-orchestrator/tests/test/test_orchestrator_resume.py",
+      "pytest services/agent-orchestrator/tests/test/test_mcp_runner_client_snapshot.py"
     ]
-  }
+  },
+  "retired": [
+    {
+      "field": "white_box_scopes.M-009",
+      "command": "pytest services/agent-orchestrator/tests/api/test_ws_bridge.py",
+      "reason": "M-009 oracles relocated into a singular test/ segment for dev_wave_anchor_floor (byte-identical move); old paths no longer exist",
+      "retired_at": "2026-12-09T01:43:57.744Z"
+    },
+    {
+      "field": "white_box_scopes.M-009",
+      "command": "pytest services/agent-orchestrator/tests/api/test_f026_oracle_gaps.py",
+      "reason": "M-009 oracles relocated into a singular test/ segment for dev_wave_anchor_floor (byte-identical move); old paths no longer exist",
+      "retired_at": "2026-12-09T01:43:57.744Z"
+    },
+    {
+      "field": "white_box_scopes.M-009",
+      "command": "pytest services/agent-orchestrator/tests/acceptance/test_f027_project_lifecycle.py",
+      "reason": "M-009 oracles relocated into a singular test/ segment for dev_wave_anchor_floor (byte-identical move); old paths no longer exist",
+      "retired_at": "2026-12-09T01:43:57.744Z"
+    },
+    {
+      "field": "white_box_scopes.M-009",
+      "command": "pytest services/agent-orchestrator/tests/acceptance/test_f027_migration_rollback.py",
+      "reason": "M-009 oracles relocated into a singular test/ segment for dev_wave_anchor_floor (byte-identical move); old paths no longer exist",
+      "retired_at": "2026-12-09T01:43:57.744Z"
+    },
+    {
+      "field": "white_box_scopes.M-009",
+      "command": "pytest services/agent-orchestrator/tests/test_orchestrator_resume.py",
+      "reason": "M-009 oracles relocated into a singular test/ segment for dev_wave_anchor_floor (byte-identical move); old paths no longer exist",
+      "retired_at": "2026-12-09T01:43:57.744Z"
+    },
+    {
+      "field": "white_box_scopes.M-009",
+      "command": "pytest services/agent-orchestrator/tests/test_mcp_runner_client_snapshot.py",
+      "reason": "M-009 oracles relocated into a singular test/ segment for dev_wave_anchor_floor (byte-identical move); old paths no longer exist",
+      "retired_at": "2026-12-09T01:43:57.744Z"
+    }
+  ]
 }
