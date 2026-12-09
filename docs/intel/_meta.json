@@ -153,6 +153,41 @@
       "signed_blob": "1cbbc1e99c521171fd2d21c829d198ef46d93ee1",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 1
+    },
+    "docs/modules/M-010-page-analysis/_state.md": {
+      "content_hash": "sha256:a0a9c48da3404333bbff1bd28fdb9bf6375d730510bebdb0db21fb2c7f0f1a41",
+      "last_modified": "2026-12-09T03:30:37Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 2
+    },
+    "docs/modules/M-010-page-analysis/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:897eb5c7c63936ebf69850625bfd48460fecdae8113e364486553dbeda4b4928",
+      "last_modified": "2026-12-09T03:40:07Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "4b6398f1b951cb7cca18dc2fffe9cff3c016b031",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 3
+    },
+    "docs/modules/M-010-page-analysis/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:54252f0566a3aec8a04c43ade45b8548035af4d6e829ea33596631d909ca97e0",
+      "last_modified": "2026-12-09T03:41:09Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "rework": {
+        "archived": "docs/modules/M-010-page-analysis/.archive/2026-12-09T03-45-04Z-signed-copy/qa/07-qa-report-w2.md",
+        "opened_at": "2026-12-09T03:45:04Z",
+        "opened_by": "utility-evidence-auditor",
+        "seat": "qa-engineer",
+        "stage": "engineering-qa-engineer-wave-2"
+      },
+      "signed_blob": "3b86808ef1f6548d3c4671b45c08e2368ddf574b",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 2
     }
   },
   "default_reuse_mode": "reuse_if_fresh",
