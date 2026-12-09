@@ -55,7 +55,9 @@ _SERVER_PWD_RE = re.compile(
     r"\bServer\s*=\s*[^;]*;\s*Password\s*=\s*[^;]*;", re.IGNORECASE
 )
 _DB_URI_RE = re.compile(
-    r"\b(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis|rediss|mssql"
+    # No left word boundary: a DSN glued to filler text ("…apostgres://u:p@h")
+    # must still be redacted, and a redactor fails closed (security QA R4).
+    r"(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis|rediss|mssql"
     r"|amqp|amqps)://[^\s\"'<>]+",
     re.IGNORECASE,
 )

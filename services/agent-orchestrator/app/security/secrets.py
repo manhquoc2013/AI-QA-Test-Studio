@@ -211,29 +211,38 @@ def scan_paths(
 
 
 def _scan_file(candidate: Path) -> LeakFinding | None:
-    """Every chunk, with an overlap so a secret spanning a boundary is still seen."""
+    """Scan every byte: the final short chunk included, with an overlap for straddles.
+
+    ``text`` always covers the global range ``[base, base + len(text))``: ``carry`` is
+    the last ``CHUNK_OVERLAP`` bytes already scanned, so a literal split across a
+    chunk boundary is seen whole on the next pass and ``location`` stays exact.
+    """
     base = 0
     carry = ""
     with candidate.open("rb") as handle:
         while True:
             chunk = handle.read(CHUNK_BYTES)
+            text = carry + chunk.decode("utf-8", errors="ignore")
+            if text:
+                masked = mask(text)
+                if masked != text:
+                    offset = next(
+                        (i for i, (a, b) in enumerate(zip(text, masked)) if a != b), 0
+                    )
+                    placeholder = _PLACEHOLDER_RE.search(masked[offset:])
+                    return LeakFinding(
+                        location=f"{candidate.as_posix()}#{base + offset}",
+                        rule=(
+                            placeholder.group(0).strip("[]")
+                            if placeholder
+                            else "masked_value"
+                        ),
+                        preview=mask(text[max(offset - 12, 0) : offset + 24]),
+                    )
             if not chunk:
                 return None
-            text = carry + chunk.decode("utf-8", errors="ignore")
-            masked = mask(text)
-            if masked != text:
-                offset = next((i for i, (a, b) in enumerate(zip(text, masked)) if a != b), 0)
-                placeholder = _PLACEHOLDER_RE.search(masked[offset:])
-                return LeakFinding(
-                    location=f"{candidate.as_posix()}#{max(base + offset - len(carry), 0)}",
-                    rule=(placeholder.group(0).strip("[]") if placeholder else "masked_value"),
-                    preview=mask(text[max(offset - 12, 0) : offset + 24]),
-                )
-            base += len(text) - CHUNK_OVERLAP
             carry = text[-CHUNK_OVERLAP:]
-            if len(chunk) < CHUNK_BYTES:
-                return None
-
+            base += len(text) - len(carry)
 
 def assert_clean(findings: Iterable[LeakFinding] | ScanReceipt) -> None:
     """Raise :class:`SecretLeakDetectedError` unless there is nothing to report."""

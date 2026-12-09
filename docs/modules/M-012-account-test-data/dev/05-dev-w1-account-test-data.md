@@ -1,26 +1,26 @@
-# Dev wave 1 — M-012 Account & Test Data (rework after security + code review)
+# Dev wave 1 — M-012 (rework 3: R4 large-bundle scan)
 
 ## Work orders delivered
-WO-migration-lease, WO-data-contract, WO-data-providers, WO-secret-ref-scan → **implemented**, plus every review finding this stage owns.
+WO-migration-lease, WO-data-contract, WO-data-providers, WO-secret-ref-scan → **implemented**; review round 1 findings closed; round 2 defect `AC21_LARGE_BUNDLE_SCAN_BYPASS` fixed.
 
-## Review → fix
-- **SEC-REVIEW-1/S1**: `EvidenceStore.record` gates text payloads via `assert_clean_text` before `write_bytes` — a literal-bearing bundle raises `SecretLeakDetectedError` and writes no file.
-- **SEC-REVIEW-2/R2**: `_DB_URI_RE` + `redis|rediss|mssql|amqp|amqps`; `_KEY_PLACEHOLDER` + `refresh_token`, `client_secret`, `session(Id)`, `access_token`, `authorization`, `cookie`, `x-api-key` (same 5 placeholders); `_scan_rows` uses `mask_value` on the whole row and dataset rows persist masked.
-- **SCHEMA_CONTRACT_INCOMPLETE**: v3 amended in place (unreleased) — `accounts.status`+`LOCKED`, leases `REVOKED`+`revoke_reason`, `datasets.teardown_receipt`, `LeaseService.revoke(lease_id, reason)`, receipts persisted. New oracle `tests/test/test_account_revoke.py`.
-- **R3/R6**: env refs bounded to `QA_|TEST_|E2E_` minus an infra denylist (`QA_ORCH_TOKEN` refused); refused refs echo `mask(value)`, so no literal reaches a log and AC-23's assertion still holds.
-- **R4/R5**: `scan_paths` scans every 1 MiB chunk with overlap; provider environment gate fails closed.
-- **R8/T6 + risk**: length-prefixed `derive_seed_key`, natural key always from the contract; retry on `unique|one_live_lease|locked|busy`; `renew` commits EXPIRED before raising; leak rule/preview fixed.
+## R4 defect — what changed and why
+- **Root cause (measured, not assumed):** the chunk loop already scanned every chunk (probe found the literal at offsets 0, 1 MiB−9, 1 MiB, 2 MiB and 5 MiB when a quote preceded it), but `_DB_URI_RE` required a **left `\b`**, so a DSN glued to filler text (`"…apostgres://u:p@h"`) never matched — at offset 0 the start-of-string *is* a boundary, which is exactly QA's "same string, found at 0, missed at the tail". Both halves are now fixed.
+- `secret_masker._DB_URI_RE` no longer requires the left boundary (a redactor fails closed; false-positive redaction is harmless). Benign-prose oracle still green.
+- `secrets._scan_file` rewritten so `text` always covers `[base, base+len(text))`: the final short chunk is scanned, `base` advances by the bytes actually new (`len(text) − len(carry)`, correct when `len(text) < CHUNK_OVERLAP`), and `location` is `base + offset` (exact, no carry subtraction).
+- New oracle `tests/test/test_scan_chunks.py` (5 nodes): DSN tail at 2 MiB *glued* (QA's reproduction), 5 MiB, straddling a chunk boundary, short final chunk, and a clean 2 MiB bundle. AC-21's existing nodes untouched and green.
 
-## Tests owed (owner qa-engineer)
-`pytest tests/test/test_data_contract.py tests/test/test_data_providers.py tests/test/test_account_lease.py tests/test/test_secret_ref_scan.py -q` → **24 passed** (run_call_00_D0DgOGtNDblUUP8zE5yB3222).
-Cross-module: those four + `test_account_revoke.py` (new), `test_evidence_store.py`, `test_generator_case_schema.py`, `test_generator_module_gate.py`, `test_secret_masker.py`, `test_storage.py`, `tests/explorer/test_site_model_store.py`, `test_explorer_site_model_store.py` → **84 passed, exit 0** (run_call_01_yUNG7ZHTOuOHQnxNlQhp5809).
+## Files changed
+`app/security/secrets.py`, `app/security/secret_masker.py`, `tests/test/test_scan_chunks.py` (new), this report. No other module touched in this round.
+
+## Tests owed (owner qa-engineer) — real output
+Six-file oracle: `pytest tests/test/test_data_contract.py tests/test/test_data_providers.py tests/test/test_account_lease.py tests/test/test_secret_ref_scan.py tests/test/test_account_revoke.py tests/test_evidence_store.py -q` → **39 passed, exit 0** (run_call_00_ET_NUu86Kkw9qZN9SyRXnZ02671).
+Cross-module (those six + `test_generator_case_schema.py`, `test_generator_module_gate.py`, `test_secret_masker.py`, `test_storage.py`, both site-model pin files, `test_scan_chunks.py`) → **89 passed, exit 0** (run_call_00_P3RYDiNe6NLNv6M9XgZk2385).
 
 ## Build, lint and typecheck
-pytest exit 0 on both runs; LSP clean on edited files. `ruff` not run — AGENTS.md requires `pip install -e ".[dev]"`, absent here (QA gate).
+pytest exit 0 both runs; LSP clean on both edited files. `ruff` still unavailable (needs `pip install -e ".[dev]"` per AGENTS.md) — QA gate.
 
 ## Data and contract changes
-v3 stays expand-only (4 tables, `one_live_lease`, 3 widened CHECKs + 2 columns). Rollback: `DROP INDEX one_live_lease; DROP TABLE datasets, account_leases, accounts, personas; PRAGMA user_version = 2`.
+None in this round (no schema or contract change); v3 DDL and its rollback are unchanged from the previous revision.
 
 ## Method and open risks
-Design D1–D6 with the AC-1 `CONTRACT_ONLY` default (overturnable by solution-designer); `app/evidence/store.py` is outside the ticket list but is the S1 seam the auditor named (10 additive lines).
-Accepted, not fixed here: R7 caller-asserted `holder_id` and cross-process auth (HTTP bearer layer, M-013); provider stubs and `generate_all(binding=)` (M-013 / next wave); analyst's AC-10 vs F-042:103 prod conflict.
+Diagnosis first: a 5-offset probe test located the miss in the masker's boundary, not the chunk arithmetic; the loop was hardened anyway so completeness no longer depends on delimiter context. Remaining accepted risks unchanged: R7 caller-asserted `holder_id` / cross-process auth (M-013), provider stubs and `generate_all(binding=)` (M-013 / next wave), analyst's AC-10 vs F-042:103 prod conflict.

@@ -7,7 +7,7 @@ depends-on:
   - M-011
 blocked-by: []
 created: 2026-12-08T12:05:05Z
-last-updated: 2026-12-09T08:42:10Z
+last-updated: 2026-12-09T08:50:41Z
 current-stage: utility-security-auditor-review
 stage-starts:
   engineering-business-analyst: 2026-12-08T12:05:05Z
@@ -62,7 +62,7 @@ completed-stages:
     artifact: docs/modules/M-012-account-test-data/dev/05-dev-w1-account-test-data.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-09T08:42:10Z
+    completed-at: 2026-12-09T08:50:40Z
   utility-security-auditor-review:
     verdict: Changes-requested
     artifact: docs/modules/M-012-account-test-data/security/06-security-review.md
@@ -141,16 +141,28 @@ completed-stages:
       session: ses_a13bd21aa46f450678caf3d683b4311155e77ef47dfa43d44bb7be87261abc50
       seat: code-reviewer
       artifact: docs/modules/M-012-account-test-data/reviewer/08-review-report.md
+  engineering-qa-engineer-wave-2:
+    verdict: Changes-requested
+    artifact: docs/modules/M-012-account-test-data/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: AC21_LARGE_BUNDLE_SCAN_BYPASS
+        description: "`scan_paths` does not detect a credential beyond the first chunk: a 2 MiB file whose tail holds a DB connection string returns `clean=true`, while the identical string at offset 0 is caught. AC-21 therefore does not hold for realistic evidence bundles, and the oracle cannot see it (its fixtures are sub-kilobyte). R4 was claimed closed by the dev; measured behaviour says it is not. Next action: make the chunk loop scan every chunk (and every short final chunk) with a carry-over, add a test with the literal past the first chunk, re-run the six-file oracle."
+        request_ref: '"R4 (Low, B4): `scan_paths` scans only the first 4 MiB and silently passes the tail (`secrets.py:25,179`). Owner: backend-developer." — AC-21 (Must): a bundle about to publish that contains a literal secret must raise SecretLeakDetectedError and not be published.'
+        check: "`scan_paths` probe: `probe3/2MiB_head.txt` → clean=false (finding `#0`); `probe3/2MiB_tail_no_trailing.txt` → clean=true; `probe3/5MiB_tail_no_trailing.txt` → clean=true. AC-21 node `tests/test/test_secret_ref_scan.py::test_evidence_scan_reports_path_and_offset_and_writes_nothing` stays green on the same revision."
+        task_id: ses_089db7adb56a3168c2540ea2030fdb0588dc5443607e8bb6491c77a8508df196
+    completed-at: 2026-12-09T08:45:51Z
 kpi:
-  tokens-total: 21240372
+  tokens-total: 49737072
   cycle-time-start: 2026-12-08T12:05:05Z
   tokens-by-stage:
     engineering-business-analyst: 1284557
     engineering-qa-engineer-wave-1: 3016191
     engineering-solution-designer: 2919408
     utility-security-auditor-design: 836006
-    engineering-backend-developer-wave-1: 7899617
-    engineering-qa-engineer-wave-2: 2730794
+    engineering-backend-developer-wave-1: 11846525
+    engineering-qa-engineer-wave-2: 4803650
     utility-security-auditor-review: 809531
     engineering-code-reviewer: 1744268
   tokens-by-feature: {}
@@ -163,11 +175,11 @@ kpi:
     engineering-qa-engineer-wave-1: 0.0889
     engineering-solution-designer: 0.0713
     utility-security-auditor-design: 0.0294
-    engineering-backend-developer-wave-1: 0.1021
-    engineering-qa-engineer-wave-2: 0.0553
+    engineering-backend-developer-wave-1: 0.1293
+    engineering-qa-engineer-wave-2: 0.0874
     utility-security-auditor-review: 0.0267
     engineering-code-reviewer: 0.0484
-  cost-usd: 0.46190000000000003
+  cost-usd: 0.8079000000000001
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -212,6 +224,7 @@ clarification-notes: "Registered proposed from LANE-1796731181134-eda8 (P3). cur
 review-rounds:
   utility-security-auditor-review: 1
   engineering-code-reviewer: 1
+  engineering-qa-engineer-wave-2: 1
 requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-09T08:38:43.222Z
 ---
@@ -231,7 +244,7 @@ Tách dữ liệu khỏi kịch bản: persona/account/lease và 4 provider dữ
 - engineering-backend-developer-wave-1: Pass (2026-12-09)
 - utility-security-auditor-review: Changes-requested (2026-12-09)
 - engineering-code-reviewer: Changes-requested (2026-12-09)
-- engineering-qa-engineer-wave-2: running (started 2026-12-09 08:29Z)
+- engineering-qa-engineer-wave-2: Changes-requested (2026-12-09)
 - utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
