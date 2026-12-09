@@ -252,6 +252,20 @@ def test_f032_ac4_a_stable_locator_survives_a_re_render_of_the_same_field():
     assert _get(second_loc, "unique") is True
     assert "Tên đăng nhập" in _get(first_loc, "value")
 
+    # Negative control (evidence audit C7): re-resolution must discriminate. If the
+    # re-rendered page no longer carries the field, no locator may stay stable —
+    # otherwise an implementation that ignores reload_nodes would pass this node.
+    disappeared = {
+        "nodes": [
+            _node("y1", "textbox", "Tên tài khoản"),
+            _node("y2", "button", "Đăng nhập"),
+        ]
+    }
+    withdrawn = _by_name(
+        _elements(_build_with_reload("http://fixture/login", LOGIN, disappeared))
+    )["Tên đăng nhập"]
+    assert not any(_get(loc, "stable") for loc in _as_list(withdrawn, "locators")), withdrawn
+
 
 def test_f032_ac5_hidden_inputs_are_excluded_and_an_empty_page_is_an_empty_model():
     register = _by_name(_elements(_build("http://fixture/register", REGISTER)))

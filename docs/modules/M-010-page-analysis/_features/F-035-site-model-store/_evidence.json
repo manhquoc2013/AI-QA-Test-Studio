@@ -1,0 +1,223 @@
+{
+  "white_box": false,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "at": "2026-12-09T03:47:35.536Z",
+      "ran": true,
+      "pass": false,
+      "summaries": [
+        {
+          "command": "cargo check --workspace --all-targets",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 771
+          }
+        },
+        {
+          "command": "cargo test -p qa-supervisor --test supervisor_lifecycle",
+          "ok": false,
+          "exit_code": 101,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 14886
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_storage.py services/agent-orchestrator/tests/test/test_sop_models.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 13,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 14193
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/acceptance/test_f005_single_writer_queue.py services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 19,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 9404
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_secret_masker.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 14,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 7424
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_secret_masker.py services/agent-orchestrator/tests/test/test_ingestion.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 105,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 5619
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test_test_architect.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 41,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 9357
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test_browser_coder.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test_a11y_snapshot.py services/agent-orchestrator/tests/test_ipc_contract.py services/agent-orchestrator/tests/test_pom_codegen.py services/agent-orchestrator/tests/test_healing_patch_persistence.py services/agent-orchestrator/tests/test_self_healing.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 69,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 13665
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_mcp_binding.py services/agent-orchestrator/tests/test/test_explorer_crawler.py services/agent-orchestrator/tests/test/test_explorer_element_model.py services/agent-orchestrator/tests/test/test_explorer_api_capture.py services/agent-orchestrator/tests/test/test_explorer_flow_graph.py services/agent-orchestrator/tests/test/test_explorer_site_model_store.py services/agent-orchestrator/tests/browser/test_mcp_binding_adapter.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 41,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 7985
+          },
+          "at": "2026-12-09T03:51:04.709Z",
+          "input_revision": "inputs-git:9fa372b0b3515aadf533d560fd24a86d125d0f04ea56e2e19ebf5caaeb58a9be"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/explorer/test_api_capture_har.py services/agent-orchestrator/tests/explorer/test_crawler_fixture.py services/agent-orchestrator/tests/explorer/test_element_form_fixture.py services/agent-orchestrator/tests/explorer/test_flow_graph_samples.py services/agent-orchestrator/tests/explorer/test_site_model_store.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 27,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 4838
+          },
+          "at": "2026-12-09T03:51:18.269Z",
+          "input_revision": "inputs-git:9fa372b0b3515aadf533d560fd24a86d125d0f04ea56e2e19ebf5caaeb58a9be"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/acceptance/test_f027_project_lifecycle.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 5,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1092
+          },
+          "at": "2026-12-09T03:51:25.326Z",
+          "input_revision": "inputs-git:9fa372b0b3515aadf533d560fd24a86d125d0f04ea56e2e19ebf5caaeb58a9be"
+        }
+      ],
+      "commands": 11,
+      "failed": [
+        {
+          "command": "cargo test -p qa-supervisor --test supervisor_lifecycle",
+          "exit_code": 101,
+          "output_tail": "timeout kill must not block on the 30s sleep\n\n\nfailures:\n    drop_leaves_no_orphan_process\n    timeout_kills_tree_including_grandchild\n\ntest result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.38s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s\n     Running tests\\supervisor_lifecycle.rs (D:\\Cache\\cargo-target\\debug\\deps\\supervisor_lifecycle-86f878a3a742b0aa.exe)\nerror: test failed, to rerun pass `-p qa-supervisor --test supervisor_lifecycle`",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 14886
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+        }
+      ],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": true,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_mcp_binding.py services/agent-orchestrator/tests/test/test_explorer_crawler.py services/agent-orchestrator/tests/test/test_explorer_element_model.py services/agent-orchestrator/tests/test/test_explorer_api_capture.py services/agent-orchestrator/tests/test/test_explorer_flow_graph.py services/agent-orchestrator/tests/test/test_explorer_site_model_store.py services/agent-orchestrator/tests/browser/test_mcp_binding_adapter.py": {
+          "at": "2026-12-09T03:51:04.709Z",
+          "input_revision": "inputs-git:9fa372b0b3515aadf533d560fd24a86d125d0f04ea56e2e19ebf5caaeb58a9be",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/explorer/test_api_capture_har.py services/agent-orchestrator/tests/explorer/test_crawler_fixture.py services/agent-orchestrator/tests/explorer/test_element_form_fixture.py services/agent-orchestrator/tests/explorer/test_flow_graph_samples.py services/agent-orchestrator/tests/explorer/test_site_model_store.py": {
+          "at": "2026-12-09T03:51:18.269Z",
+          "input_revision": "inputs-git:9fa372b0b3515aadf533d560fd24a86d125d0f04ea56e2e19ebf5caaeb58a9be",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/acceptance/test_f027_project_lifecycle.py": {
+          "at": "2026-12-09T03:51:25.326Z",
+          "input_revision": "inputs-git:9fa372b0b3515aadf533d560fd24a86d125d0f04ea56e2e19ebf5caaeb58a9be",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
+    }
+  },
+  "at": "2026-12-09T03:47:36.432Z",
+  "merged_at": "2026-12-09T03:51:25.326Z"
+}
