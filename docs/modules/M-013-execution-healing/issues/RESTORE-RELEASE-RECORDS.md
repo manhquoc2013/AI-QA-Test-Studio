@@ -1,0 +1,86 @@
+# M-013 — release records dropped from the main working copy (open blocker)
+
+Opened 2026-12-09 by the roadmap session. M-013's code and tests are present on `main` and
+green; its **release record** is not.
+
+## What is missing
+
+`effd08655 chore(release): record M-013` and `8a7e211ce chore(gates): declare M-013 …` are
+ancestors of `main` HEAD `8f29f9477`, yet the tree no longer carries their content:
+
+```
+git diff --stat HEAD effd08655 -- docs/modules/M-013-execution-healing
+ 42 files changed, 5129 insertions(+), 96 deletions(-)
+```
+
+- `release/10-release-note.md`, `evidence-audit/09-…`, `dev/05-…` and `_evidence.json`
+  (module + 5 features) are absent from the directory entirely.
+- The five `_features/*/feature-brief.md` are back to scaffold placeholders — the real
+  AC-29..AC-54 text is gone.
+- `_state.md` reads `status: in-progress` with no `release-revision` / `released: true`.
+- `docs/intel/_gates.json` carries none of the three M-013 commands added by `8a7e211ce`.
+- `docs/JOURNAL.md` has no `- Released M-013 at b00b5f6fa…` line.
+- `ai-kit query --preset module-snapshot --module M-013` → `proposed`.
+
+M-009, M-010, M-011 and M-012 still hold `release-revision` plus `released: true`, so the
+damage is scoped to M-013.
+
+## Cause (measured, not assumed)
+
+The release commit is an ancestor, so nothing was reverted deliberately: a merge resolved the
+`docs/modules/M-013-execution-healing/**` paths toward the side that had deleted them.
+
+## Why it is still open
+
+Every agent seat is blocked from writing the main working copy:
+
+```
+[foreign_working_tree] Refused before running: this command (git checkout) would change
+another working copy of this project (D:\Works\Tools\AI-QA-Test-Studio), while this session
+works in its own working copy (...\turn-worktree\65f58541eaa7\s-33cafac2c353).
+```
+
+```
+[selection-mismatch] The direct implementation has no active intake accounting owner for
+triage TRI-1796822347584-bde4: no session above this dispatch holds an armed lane for that
+record (superseded, disarmed, or not restored after a restart).
+```
+
+Hand-writing `_state.md` / `_evidence.json` is not an option: those are CLI-owned ledgers and
+every writer tool refuses the path — verbatim:
+
+```
+State files are mutated only via ai-kit-state-update / the claim ledger — never raw writes
+(docs/modules/M-013-execution-healing/_state.md is CLI-owned). Do not retry with another
+writer tool; every one refuses this path.
+```
+
+So the state half needs a seat that holds `ai-kit-state-recover` **and** runs in the main
+working copy: that seat runs `ai-kit-state-recover op=released id=M-013` (or `op=field kind=module
+id=M-013 field=clarification-notes`) after the `git checkout` above, and the projection follows.
+
+## Recovery (run in `D:\Works\Tools\AI-QA-Test-Studio`, byte-exact)
+
+```bat
+git checkout effd08655 -- docs/modules/M-013-execution-healing
+git commit -m "docs(M-013): restore release records dropped by a merge resolution"
+ai-kit-gate --declare white_box --module M-013 "pytest services/agent-orchestrator/tests/test/test_f045_runner_healer.py services/agent-orchestrator/tests/test/test_f046_analyzer.py services/agent-orchestrator/tests/test/test_f047_optimizer.py services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py services/agent-orchestrator/tests/test/test_f053_verdict_rules.py services/agent-orchestrator/tests/test/test_f053_frozen_oracle.py"
+```
+
+Then append to `docs/JOURNAL.md`:
+
+```
+- Released M-013 at b00b5f6fa6a712597f986880065ba03535f326ec.
+```
+
+Finally refresh the projection (`ai-kit-state-recover op=released id=M-013`, or the
+`ai-kit-state-update op=field … clarification-notes` nudge proven on M-004) and confirm
+`module-snapshot --module M-013` reads `verified`.
+
+## Verification after recovery
+
+- `git diff --stat effd08655 -- docs/modules/M-013-execution-healing` shows only the
+  `.archive/**` and `_state.md.bak.*` snapshots, no release content.
+- `_state.md` carries `released: true` and `release-revision: b00b5f6fa…`.
+- No `[CẦN BỔ SUNG]` remains in `_features/*/feature-brief.md`.
+- `module-snapshot --module M-013` → `verified`.
