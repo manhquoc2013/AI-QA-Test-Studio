@@ -54,6 +54,40 @@ def _class_identifier(text: str, fallback: str = "GeneratedPage") -> str:
     return name
 
 
+def page_object_class(text: str, fallback: str = "GeneratedPage") -> str:
+    """The class :func:`generate_page_object` declares for a page name.
+
+    The one derivation both the emitter and any importer must call, so a bound
+    script always imports the class the emitted module actually declares (B3).
+    """
+    return _class_identifier(text, fallback)
+
+
+# A value needs quoting work when it carries a quote, a backslash, a control or a
+# Unicode line separator: anything that could close the literal or start a line (S1-PO).
+_LITERAL_UNSAFE = re.compile(r'["\\\x00-\x1f\x7f-\x9f\u2028\u2029]')
+
+
+def string_literal(value: Any) -> str:
+    """Render ``value`` as a single-line Python string literal (S1-PO / D6).
+
+    A benign value stays in the emitter's historical ``"..."`` form so generated
+    bytes do not change; anything that could escape the literal goes through
+    :func:`repr`, which escapes quotes, backslashes, controls and separators.
+    """
+    text = "" if value is None else str(value)
+    if not _LITERAL_UNSAFE.search(text):
+        return f'"{text}"'
+    return repr(text)
+
+
+def _docstring_literal(text: str) -> str:
+    """Same contract as :func:`string_literal`, for a triple-quoted docstring."""
+    if not _LITERAL_UNSAFE.search(text) and '"""' not in text:
+        return f'"""{text}"""'
+    return repr(text)
+
+
 def _locator_expression(locator: dict[str, Any]) -> str:
     """Render one locator dict into a ``page.<...>`` expression."""
     role = str(locator.get("role") or "").strip()
@@ -61,14 +95,14 @@ def _locator_expression(locator: dict[str, Any]) -> str:
     selector = str(locator.get("selector") or "").strip()
 
     if role:
-        args = f'"{role}"'
+        args = string_literal(role)
         if name:
-            args += f', name="{name}"'
+            args += f", name={string_literal(name)}"
         return f"page.get_by_role({args})"
     if name:
-        return f'page.get_by_text("{name}", exact=False)'
+        return f"page.get_by_text({string_literal(name)}, exact=False)"
     if selector:
-        return f'page.locator("{selector}")'
+        return f"page.locator({string_literal(selector)})"
     raise ValueError("locator needs one of role, name or selector")
 
 
@@ -78,8 +112,14 @@ def generate_page_object(
     *,
     url: str | None = None,
 ) -> str:
-    """Emit a Page Object class with one attribute per named locator."""
-    class_name = _class_identifier(page_name)
+    """Emit a Page Object class with one attribute per named locator.
+
+    Every crawled value (page name, locator role/name/selector, url) is rendered
+    through :func:`string_literal`/:func:`_docstring_literal`, and the finished
+    module must pass :func:`assert_no_injected_nodes`: a crafted accessible name
+    can neither close a literal nor add an import or a name (S1-PO / D6).
+    """
+    class_name = page_object_class(page_name)
     lines = [
         HEADER.rstrip("\n"),
         "",
@@ -87,7 +127,7 @@ def generate_page_object(
         "",
         "",
         f"class {class_name}:",
-        f'    """Page object for {page_name}."""',
+        f"    {_docstring_literal(f'Page object for {page_name}.')}",
         "",
         "    def __init__(self, page: Page) -> None:",
         "        self.page = page",
@@ -106,10 +146,11 @@ def generate_page_object(
         lines += [
             "",
             "    def goto(self) -> None:",
-            f'        self.page.goto("{url}")',
+            f"        self.page.goto({string_literal(url)})",
         ]
     source = "\n".join(lines) + "\n"
-    ast.parse(source)  # never emit a module that does not compile
+    tree = ast.parse(source)  # never emit a module that does not compile
+    assert_no_injected_nodes(tree)
     return source
 
 
