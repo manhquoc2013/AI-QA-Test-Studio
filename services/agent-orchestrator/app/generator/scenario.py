@@ -25,9 +25,15 @@ FLOW_PREFIX = "flow:"
 ID_PREFIX = "id:"
 
 _STEP_LINE = re.compile(r"^(?P<keyword>Given|When|Then|And|But)\s+(?P<body>.*)$")
-_STEP_REF = re.compile(r"\s+@ref=(?P<ref>[^@]*?)(?:\s+@expect=(?P<expect>.*))?$")
 _WHITESPACE = re.compile(r"\s+")
-_DATA_SLUG = re.compile(r"^[A-Za-z0-9_.\-]+$")
+_DATA_SLUG = re.compile(r"^[a-z0-9_.\-]+$")
+_UNESCAPE = re.compile(r"\\(.)")
+
+REF_MARKER = " @ref="
+EXPECT_MARKER = " @expect="
+
+# The closed lint vocabulary of D4b/F-037. Nothing outside this set is emitted.
+LINT_CODES = ("missing_trace", "bad_data_tag", "orphan_step", "empty_then", "syntax")
 
 
 class ScenarioRejected(ValueError):
@@ -169,19 +175,33 @@ def _render_tags(tags: Iterable[str]) -> list[str]:
     return [f"@{_clean(tag)}" for tag in tags]
 
 
+def _escape(value: Any) -> str:
+    """Escape the annotation marker so free text can never forge a step ref.
+
+    Every ``@`` in the text becomes ``\\@`` and every backslash doubles; the
+    annotation the renderer appends is therefore the only unescaped marker on
+    the line (AC-10 round-trip for arbitrary crawled text).
+    """
+    return _clean(value).replace("\\", "\\\\").replace("@", "\\@")
+
+
+def _unescape(value: str) -> str:
+    return _UNESCAPE.sub(r"\1", value)
+
+
 def _render_step(step: Step, indent: str) -> str:
-    text = _clean(step.text)
+    text = _escape(step.text)
     annotation = ""
     if step.element_id is not None:
-        annotation = f" @ref={_clean(step.element_id)}"
+        annotation = REF_MARKER + _escape(step.element_id)
         if step.expected is not None:
-            annotation += f" @expect={_clean(step.expected)}"
+            annotation += EXPECT_MARKER + _escape(step.expected)
     return f"{indent}{step.keyword} {text}{annotation}"
 
 
 def render(doc: FeatureDoc) -> str:
     """Render a :class:`FeatureDoc` to the closed Gherkin subset."""
-    issues = [issue for issue in lint(doc) if issue.code in ("missing_trace", "missing_data", "bad_data_tag")]
+    issues = [issue for issue in lint(doc) if issue.code in BLOCKING_CODES]
     if issues:
         raise ScenarioRejected(
             f"scenario {issues[0].scenario_id!r}: {issues[0].code}",
@@ -206,12 +226,19 @@ def render(doc: FeatureDoc) -> str:
 
 
 def _split_annotation(body: str) -> tuple[str, str | None, str | None]:
-    match = _STEP_REF.search(body)
-    if not match:
-        return body.strip(), None, None
-    text = body[: match.start()].strip()
-    expected = match.group("expect")
-    return text, match.group("ref"), expected
+    marker = body.find(REF_MARKER)
+    if marker < 0:
+        return _unescape(body.strip()), None, None
+    text = _unescape(body[:marker].strip())
+    rest = body[marker + len(REF_MARKER) :]
+    expect_at = rest.find(EXPECT_MARKER)
+    if expect_at < 0:
+        return text, _unescape(rest.strip()), None
+    return (
+        text,
+        _unescape(rest[:expect_at].strip()),
+        _unescape(rest[expect_at + len(EXPECT_MARKER) :]),
+    )
 
 
 def parse_feature(text: str) -> FeatureDoc:
@@ -287,12 +314,22 @@ def parse_feature(text: str) -> FeatureDoc:
     )
 
 
+BLOCKING_CODES = ("missing_trace", "bad_data_tag", "empty_then", "syntax")
+
+
 def lint(doc: FeatureDoc) -> list[LintIssue]:
-    """Structural issues in a document; ``render`` refuses the blocking codes."""
+    """Structural issues in a document, exactly the :data:`LINT_CODES` set.
+
+    ``orphan_step`` (a Then/When that resolves to no SiteModel element) is
+    reported here before generation raises :class:`OrphanStepError` (AC-9);
+    ``render`` refuses only :data:`BLOCKING_CODES`.
+    """
     issues: list[LintIssue] = []
     line = 2 + len(doc.tags)
     if doc.background:
         line += 2 + len(doc.background)
+    if not _clean(doc.title) or not _clean(doc.flow_id):
+        issues.append(LintIssue("syntax", "", 1, "feature title/flow id is empty"))
     for scenario in doc.scenarios:
         line += 1
         scenario_line = line
@@ -300,10 +337,27 @@ def lint(doc: FeatureDoc) -> list[LintIssue]:
         trace = _tag_value(scenario.tags, TRACE_PREFIX)
         data = _tag_value(scenario.tags, DATA_PREFIX)
         has_data_tag = any(str(tag).startswith(DATA_PREFIX) for tag in scenario.tags)
+        if not _clean(scenario.scenario_id) or not _clean(scenario.title):
+            issues.append(
+                LintIssue("syntax", scenario.scenario_id, scenario_line, "scenario header incomplete")
+            )
         if not trace.strip():
             issues.append(LintIssue("missing_trace", scenario.scenario_id, scenario_line))
         if not has_data_tag or not _DATA_SLUG.match(data.strip()):
             issues.append(LintIssue("bad_data_tag", scenario.scenario_id, scenario_line))
-        if not any(step.keyword == "Then" for step in scenario.steps):
-            issues.append(LintIssue("no_assertion", scenario.scenario_id, scenario_line))
+        for offset, step in enumerate(scenario.steps):
+            step_line = scenario_line + 1 + len(scenario.tags) + offset
+            if step.keyword in ("Then", "When") and not _clean(step.element_id):
+                issues.append(
+                    LintIssue(
+                        "orphan_step",
+                        scenario.scenario_id,
+                        step_line,
+                        f"{step.keyword} step binds to no SiteModel element",
+                    )
+                )
+            if step.keyword == "Then" and not (_clean(step.text) or _clean(step.expected)):
+                issues.append(
+                    LintIssue("empty_then", scenario.scenario_id, step_line, "Then asserts nothing")
+                )
     return issues

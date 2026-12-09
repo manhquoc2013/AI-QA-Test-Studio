@@ -135,6 +135,9 @@ def _check_volume(site_model: Mapping[str, Any], case_count: int = 0) -> None:
         raise GenerationLimitExceeded(f"{case_count} cases exceeds MAX_CASES={MAX_CASES}")
 
 
+check_volume = _check_volume
+
+
 def _targets(site_model: Mapping[str, Any]) -> tuple[list[_Target], int]:
     seen: dict[tuple[str, str], _Target] = {}
     dropped = 0

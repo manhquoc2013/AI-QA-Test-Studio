@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable, Mapping
 
 from app.generator import coverage as coverage_module
-from app.generator.canonical import canonical_json, make_case_key, sha256_hex
+from app.generator.canonical import canonical_json, make_case_key, redact, sha256_hex
 from app.generator.scenario import FeatureDoc, Scenario, Step
 from app.schemas.sop_models import Scenario as SopScenario
 from app.schemas.sop_models import SopArtifact, Story, TestStep
@@ -198,6 +198,7 @@ def generate_cases(
     ]
     return CaseSet(
         project_id=project_id,
+        site_hash=hash_value,
         cases=cases,
         per_flow_counts=per_flow,
         duplicates_dropped=dropped,
@@ -208,6 +209,11 @@ def generate_cases(
 
 def _story_id(project_id: str, site_hash: str) -> str:
     return "story_" + sha256_hex(f"{project_id}|{site_hash}")[:16]
+
+
+def _redacted(case: TestCaseArtifact) -> TestCaseArtifact:
+    """The persisted shape of a case: the same artifact with secrets masked (S3)."""
+    return TestCaseArtifact.model_validate(redact(case.model_dump(mode="json")))
 
 
 def _scenario_artifact_id(story_id: str, scenario_id: str) -> str:
@@ -225,10 +231,11 @@ def to_sop_artifact(
 
     One story per generated set; one scenario per Gherkin scenario id.
     """
-    story_key = story_id or _story_id(_clean(project_id), _clean(case_set.project_id))
+    story_key = story_id or _story_id(_clean(project_id), _clean(case_set.site_hash))
     scenarios: dict[str, list[TestCaseArtifact]] = {}
     scenario_titles: dict[str, str] = {}
-    for case in case_set.cases:
+    for raw_case in case_set.cases:
+        case = _redacted(raw_case)
         test_data = case.test_data or {}
         flow_id = _clean(test_data.get("flow_id")) or "flow"
         scenario_key = _clean(test_data.get("scenario_id")) or flow_id
@@ -286,12 +293,13 @@ def persist_case_set(repository: Any, case_set: CaseSet) -> PersistSummary:
     """
     project_id = _clean(case_set.project_id)
     tree = repository.load_tree(project_id) if project_id else {"stories": []}
-    existing = {
-        str(row.get("id"))
+    rows: dict[str, dict[str, Any]] = {
+        str(row.get("id")): row
         for story in tree.get("stories") or []
         for scenario in story.get("scenarios") or []
         for row in scenario.get("cases") or []
     }
+    existing = set(rows)
     new_cases = [case for case in case_set.cases if case.case_id not in existing]
     skipped = len(case_set.cases) - len(new_cases)
     inserted = 0
@@ -299,6 +307,7 @@ def persist_case_set(repository: Any, case_set: CaseSet) -> PersistSummary:
         artifact = to_sop_artifact(
             CaseSet(
                 project_id=project_id,
+                site_hash=case_set.site_hash,
                 cases=new_cases,
                 per_flow_counts=case_set.per_flow_counts,
             ),
@@ -309,11 +318,15 @@ def persist_case_set(repository: Any, case_set: CaseSet) -> PersistSummary:
     updated = 0
     for case in case_set.cases:
         if case.case_id in existing:
+            stored = rows[case.case_id] or {}
+            keep_bound = str(stored.get("binding_status") or "") == "BOUND"
             repository.update_case_binding(
                 case.case_id,
-                payload=case.model_dump(mode="json"),
-                binding_status=case.binding_status,
-                script_path=case.script_path,
+                payload=redact(case.model_dump(mode="json")),
+                binding_status="BOUND" if keep_bound else case.binding_status,
+                script_path=(
+                    stored.get("script_path") if keep_bound else case.script_path
+                ),
             )
             updated += 1
     return PersistSummary(inserted=inserted, updated=updated, skipped=skipped)

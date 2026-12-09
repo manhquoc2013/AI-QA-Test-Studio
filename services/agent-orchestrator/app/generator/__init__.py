@@ -18,6 +18,7 @@ from app.generator.api_test import (
     generate_api_tests,
     render_bind_report,
 )
+from app.browser.pom_codegen import generate_page_object, identifier
 from app.generator.canonical import (
     ArtifactPathError,
     GenerationLimitExceeded,
@@ -25,7 +26,12 @@ from app.generator.canonical import (
     write_if_changed,
 )
 from app.generator.case import CaseSet, generate_cases, persist_case_set, render_case_json
-from app.generator.coverage import CoverageMatrix, build_coverage_matrix, render_coverage_json
+from app.generator.coverage import (
+    CoverageMatrix,
+    build_coverage_matrix,
+    check_volume,
+    render_coverage_json,
+)
 from app.generator.scenario import generate_scenarios, render
 from app.generator.script import BoundScript, write_bound_script
 
@@ -39,6 +45,44 @@ __all__ = [
 
 PAGE_CLASS = "GeneratedPage"
 PAGE_MODULE = "generated_page"
+
+
+def page_module_for(flow_id: str) -> str:
+    """The emitted page-object module for one flow: ``pages/<flow>_page.py``."""
+    return f"{safe_segment(flow_id, max_len=40)}_page"
+
+
+def page_class_for(module: str) -> str:
+    parts = [part for part in str(module).split("_") if part]
+    return "".join(part[:1].upper() + part[1:] for part in parts) or PAGE_CLASS
+
+
+def flow_locators(model: Mapping[str, Any], flow: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Every element on the flow's pages, as ``generate_page_object`` locators."""
+    flow_name = str(flow.get("name") or "")
+    urls: set[str] = set()
+    for edge in model.get("flow_edges") or ():
+        if str(edge.get("flow_name") or "") == flow_name:
+            urls.add(str(edge.get("from_url") or ""))
+            urls.add(str(edge.get("to_url") or ""))
+    locators: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for element in model.get("elements") or ():
+        if urls and str(element.get("page_url") or "") not in urls:
+            continue
+        label = str(element.get("name") or "") or str(element.get("role") or "")
+        attribute = identifier(label, fallback="element")
+        if attribute in seen:
+            continue
+        seen.add(attribute)
+        locators.append(
+            {
+                "locator_name": attribute,
+                "role": element.get("role"),
+                "name": element.get("name"),
+            }
+        )
+    return locators
 
 
 @dataclass(frozen=True)
@@ -62,6 +106,7 @@ def generate_all(
 ) -> GenerationResult:
     """Run the full generation chain into ``artifact_root`` (idempotent)."""
     model = site_model or {}
+    check_volume(model)  # refuse an oversized model before the O(flows x elements) expansion
     root = Path(artifact_root)
     flows = sorted(
         list(model.get("flows") or ()), key=lambda flow: str(flow.get("name") or "")
@@ -81,17 +126,32 @@ def generate_all(
         _write(f"features/{safe_segment(doc.flow_id)}.feature", render(doc))
     _write("cases/case_set.json", render_case_json(case_set))
 
+    page_targets: dict[str, tuple[str, str]] = {}
+    for flow in flows:
+        flow_id = str(flow.get("name") or "flow")
+        module = page_module_for(flow_id)
+        page_targets[flow_id] = (page_class_for(module), module)
+        _write(
+            f"pages/{module}.py",
+            generate_page_object(
+                f"{flow_id} page",
+                flow_locators(model, flow),
+                url=str(flow.get("entry_url") or model.get("entry_url") or ""),
+            ),
+        )
+
     scripts: list[BoundScript] = []
     for case in case_set.cases:
         test_data = case.test_data or {}
         flow_id = str(test_data.get("flow_id") or "flow")
+        page_class, page_module = page_targets.get(flow_id, (PAGE_CLASS, PAGE_MODULE))
         scripts.append(
             write_bound_script(
                 case,
                 root=root,
                 flow_id=flow_id,
-                page_class=PAGE_CLASS,
-                page_module=PAGE_MODULE,
+                page_class=page_class,
+                page_module=page_module,
             )
         )
 

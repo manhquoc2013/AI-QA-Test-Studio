@@ -1,0 +1,45 @@
+[
+  {"ac_id": "F-036-AC-1", "file": "services/agent-orchestrator/tests/test/test_generator_coverage.py", "test_name": "test_every_edge_field_rule_and_api_op_gets_exactly_one_row"},
+  {"ac_id": "F-036-AC-2", "file": "services/agent-orchestrator/tests/test/test_generator_coverage.py", "test_name": "test_edge_with_missing_element_still_yields_a_missing_row"},
+  {"ac_id": "F-036-AC-3", "file": "services/agent-orchestrator/tests/test/test_generator_coverage.py", "test_name": "test_coverage_percentage_matches_rows_and_empty_set_is_zero"},
+  {"ac_id": "F-036-AC-4", "file": "services/agent-orchestrator/tests/test/test_generator_coverage.py", "test_name": "test_missing_rows_are_listable_and_json_serialisable"},
+  {"ac_id": "F-036-AC-5", "file": "services/agent-orchestrator/tests/test/test_generator_coverage.py", "test_name": "test_dangling_scenario_ref_demotes_a_row_to_missing"},
+  {"ac_id": "F-036-AC-6", "file": "services/agent-orchestrator/tests/test/test_generator_coverage.py", "test_name": "test_two_runs_are_byte_identical_and_duplicate_edges_collapse"},
+
+  {"ac_id": "F-037-AC-7", "file": "services/agent-orchestrator/tests/test/test_generator_scenario.py", "test_name": "test_generated_feature_parses_with_trace_and_data_tags"},
+  {"ac_id": "F-037-AC-8", "file": "services/agent-orchestrator/tests/test/test_generator_scenario.py", "test_name": "test_scenario_without_trace_fails_lint_and_writes_nothing"},
+  {"ac_id": "F-037-AC-9", "file": "services/agent-orchestrator/tests/test/test_generator_scenario.py", "test_name": "test_orphan_step_is_refused_and_no_file_is_written"},
+  {"ac_id": "F-037-AC-10", "file": "services/agent-orchestrator/tests/test/test_generator_scenario.py", "test_name": "test_parse_render_roundtrip_is_byte_identical_and_syntax_error_has_line"},
+  {"ac_id": "F-037-AC-11", "file": "services/agent-orchestrator/tests/test/test_generator_scenario.py", "test_name": "test_data_tag_is_none_when_absent_and_must_be_a_slug"},
+  {"ac_id": "F-037-AC-12", "file": "services/agent-orchestrator/tests/test/test_generator_scenario.py", "test_name": "test_two_renders_are_byte_identical_regardless_of_source_order"},
+
+  {"ac_id": "F-038-AC-13", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_case_without_assertion_is_rejected_never_padded_with_skip"},
+  {"ac_id": "F-038-AC-14", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_schema_refuses_missing_ref_objective_steps_and_unknown_type"},
+  {"ac_id": "F-038-AC-15", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_duplicate_case_keys_collapse_and_different_expectations_survive"},
+  {"ac_id": "F-038-AC-16", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_every_case_has_a_resolvable_requirement_ref"},
+  {"ac_id": "F-038-AC-17", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_ten_flows_yield_at_least_fifty_cases_and_five_per_flow"},
+  {"ac_id": "F-038-AC-18", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_regenerating_unchanged_input_gives_zero_byte_diff"},
+  {"ac_id": "F-038-AC-19", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_case_round_trips_through_repository_with_ref_and_assertions"},
+
+  {"ac_id": "F-039-AC-20", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_page_object_output_is_byte_identical_to_golden"},
+  {"ac_id": "F-039-AC-21", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_unbound_generation_still_emits_exactly_one_skip_and_no_assert"},
+  {"ac_id": "F-039-AC-22", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_bound_generation_has_asserts_and_zero_skip"},
+  {"ac_id": "F-039-AC-23", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_fifty_bound_scripts_run_with_zero_skips_and_zero_failures"},
+  {"ac_id": "F-039-AC-24", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_mutated_expectation_makes_the_generated_test_fail"},
+  {"ac_id": "F-039-AC-25", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_regenerating_the_same_case_is_byte_identical_and_not_rewritten"},
+
+  {"ac_id": "F-040-AC-26", "file": "services/agent-orchestrator/tests/test/test_generator_api_test.py", "test_name": "test_each_api_op_gets_an_httpx_test_asserting_status_and_schema"},
+  {"ac_id": "F-040-AC-27", "file": "services/agent-orchestrator/tests/test/test_generator_api_test.py", "test_name": "test_api_op_without_schema_asserts_status_and_is_flagged"},
+  {"ac_id": "F-040-AC-28", "file": "services/agent-orchestrator/tests/test/test_generator_api_test.py", "test_name": "test_every_case_has_a_resolvable_requirement_ref_and_dangling_is_listed"},
+  {"ac_id": "F-040-AC-29", "file": "services/agent-orchestrator/tests/test/test_generator_api_test.py", "test_name": "test_bind_ratio_meets_ninety_five_percent_and_reports_unbound"},
+  {"ac_id": "F-040-AC-30", "file": "services/agent-orchestrator/tests/test/test_generator_api_test.py", "test_name": "test_generated_api_test_never_contains_a_raw_token"},
+
+  {"ac_id": "S1-hostile-text", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_hostile_title_and_step_text_cannot_inject_an_import"},
+  {"ac_id": "S2-path-traversal", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_hostile_flow_id_writes_nothing_outside_the_artifact_root"},
+  {"ac_id": "S2-S3-canonical-choke-point", "file": "services/agent-orchestrator/tests/test/test_generator_canonical.py", "test_name": "test_redact_masks_every_secret_named_key_with_a_frozen_placeholder"},
+  {"ac_id": "S2-artifact-root", "file": "services/agent-orchestrator/tests/test/test_generator_canonical.py", "test_name": "test_artifact_root_and_write_refuse_to_escape_the_artifact_root"},
+  {"ac_id": "S4-hook-no-llm", "file": "services/agent-orchestrator/tests/test/test_generator_hook.py", "test_name": "test_generate_artifacts_never_touches_agent_runtime"},
+  {"ac_id": "S4-module-gate-no-llm", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_chain_completes_with_a_raising_agent_runtime_stub"},
+  {"ac_id": "S4-static-import-guard", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_generator_package_never_imports_agents_or_eval"},
+  {"ac_id": "D1-upsert", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_case_round_trips_through_repository_with_ref_and_assertions"}
+]

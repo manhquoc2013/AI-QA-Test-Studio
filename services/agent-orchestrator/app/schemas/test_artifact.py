@@ -93,6 +93,7 @@ class CaseSet(BaseModel):
     """A generated case set: cases, per-flow counts and every refusal."""
 
     project_id: str = ""
+    site_hash: str = ""
     cases: list[TestCaseArtifact] = Field(default_factory=list)
     per_flow_counts: dict[str, int] = Field(default_factory=dict)
     duplicates_dropped: int = 0
