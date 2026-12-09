@@ -7,7 +7,7 @@ Pins the two promises that outlive the process:
    takes its runs and step rows with it (FK ON DELETE CASCADE).
 2. Storage survives: a file database reopened by a second process image still
    holds the project, and a v0 database (``user_version`` 0, base DDL only)
-   upgrades to v1 and exposes ``task_steps``.
+   walks the ladder from v0 to ``SCHEMA_VERSION`` and exposes ``task_steps``.
 """
 from __future__ import annotations
 
@@ -162,8 +162,10 @@ def test_v0_database_upgrades_to_v1_and_exposes_task_steps(tmp_path):
         is None
     )
 
-    assert migrate(conn) == SCHEMA_VERSION == 1
-    assert current_version(conn) == 1
+    # M-010 added the v2 site-model step, so the ladder head is no longer 1:
+    # compare against the imported constant instead of a stale literal.
+    assert migrate(conn) == SCHEMA_VERSION, "v0 must reach the current ladder head"
+    assert current_version(conn) == SCHEMA_VERSION
     columns = {
         row[1]: row for row in conn.execute("PRAGMA table_info(task_steps)").fetchall()
     }
@@ -204,5 +206,5 @@ def test_v0_database_upgrades_to_v1_and_exposes_task_steps(tmp_path):
             " VALUES ('R-V0', 0, 'duplicate', 'DONE')"
         )
     conn.rollback()
-    assert migrate(conn) == 1, "a second migrate() is a no-op"
+    assert migrate(conn) == SCHEMA_VERSION, "a second migrate() is a no-op"
     conn.close()

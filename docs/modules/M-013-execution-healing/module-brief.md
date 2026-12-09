@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-012"]
 metrics:
-  features-in-scope: 3
+  features-in-scope: 5
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -39,6 +39,8 @@ Nối vòng chạy thật: RunnerHealer chạy suite và chỉ đề xuất patc
 | F-045 | Runner Healer | planned |
 | F-046 | Failure Analyzer | planned |
 | F-047 | Evidence v2 &amp; Optimizer | planned |
+| F-052 | Campaign Lifecycle | planned |
+| F-053 | Verdict &amp; Machine-Certified Checks | planned |
 
 ## Business Rules (scoped)
 

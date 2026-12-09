@@ -154,33 +154,33 @@
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 1
     },
-    "docs/modules/M-009-runtime-platform/_state.md": {
-      "content_hash": "sha256:9733039200c5f3de21cc45f0d4445e0b3e6a4b37ed5e4f4054b6e0071aec8609",
-      "last_modified": "2026-12-09T02:29:28Z",
+    "docs/modules/M-010-page-analysis/_state.md": {
+      "content_hash": "sha256:e69aec9eff77f6d9fcd4e7402e2b707bac80289ad7a2e938a492613924cbd544",
+      "last_modified": "2026-12-09T03:59:25Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
       "version": 3
     },
-    "docs/modules/M-009-runtime-platform/qa/07-qa-report-w1.md": {
-      "content_hash": "sha256:e7957c9d8d239b85b8135ab4e10df28430f66b0ac7a6eacbcfbbc18f7c742768",
-      "last_modified": "2026-12-09T01:51:53Z",
+    "docs/modules/M-010-page-analysis/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:897eb5c7c63936ebf69850625bfd48460fecdae8113e364486553dbeda4b4928",
+      "last_modified": "2026-12-09T03:40:07Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "b3d9f39696664d7cc04132ba4f295529c8fbd6c4",
+      "signed_blob": "4b6398f1b951cb7cca18dc2fffe9cff3c016b031",
       "signed_stage": "engineering-qa-engineer-wave-1",
-      "version": 2
+      "version": 3
     },
-    "docs/modules/M-009-runtime-platform/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:a524b957f441fe98491ba352d4697ee722f042bee9543a05f46ae612e59fda68",
-      "last_modified": "2026-12-09T02:09:20Z",
+    "docs/modules/M-010-page-analysis/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:c1659ed6357d8704f6fefced243934cdfbe1ae547079380efdc9e78dc8ec2043",
+      "last_modified": "2026-12-09T04:02:41Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "eb70733a8012ba1ffc02d630870dc047b95cf9d2",
+      "signed_blob": "fcc70d086e5a3806c4b61729ccc2c66bdb514d91",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 1
+      "version": 3
     }
   },
   "default_reuse_mode": "reuse_if_fresh",
