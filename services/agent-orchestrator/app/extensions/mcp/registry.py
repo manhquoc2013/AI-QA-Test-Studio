@@ -38,6 +38,9 @@ class ServerSpec:
     id: str
     argv: tuple[str, ...]
     env: dict[str, str] = field(default_factory=dict)
+    #: The manifest's own level (``builtin``/``workspace``/``project``) when the
+    #: caller carried one; ``None`` is the audit writer's neutral value.
+    level: Optional[str] = None
     timeout_ms: int = 2000
     interval_ms: int = 5000
     health_tool: str = "initialize"
@@ -84,10 +87,12 @@ def to_spec(source: Any) -> ServerSpec:
     """Accept a dict (loader report / hand-built) or an ``McpManifest``."""
     health = _get(source, "health") or {}
     restart = _get(source, "restart") or {}
+    level = _get(source, "level")
     return ServerSpec(
         id=str(_get(source, "id")),
         argv=_argv_of(source),
         env=dict(_get(source, "env") or {}),
+        level=str(level) if level else None,
         timeout_ms=int(_get(health, "timeout_ms", 2000) or 2000),
         interval_ms=int(_get(health, "interval_ms", 5000) or 5000),
         health_tool=str(_get(health, "tool", "initialize") or "initialize"),
@@ -178,7 +183,11 @@ class McpRegistry:
                     self.loaded[spec.id] = {"started": False, "reason": "opt_in_required"}
 
         for spec in live:  # spawn all first: the lifetimes must overlap (AC-F050-1)
-            self._spawn(spec)
+            try:
+                self._spawn(spec)
+            except Exception:  # an unaudited start is refused, never half-served
+                self.stop()
+                raise
         for spec in live:
             thread = threading.Thread(
                 target=self._monitor, args=(spec,), name=f"mcp-{spec.id}", daemon=True
@@ -189,7 +198,11 @@ class McpRegistry:
         if not self._atexit_registered:
             atexit.register(self.stop)
             self._atexit_registered = True
-        self._audit_row("loaded", None, ", ".join(sorted(self.loaded)), "loaded")
+        try:
+            self._audit_row("loaded", None, ", ".join(sorted(self.loaded)), "loaded")
+        except Exception:  # no audited load ⇒ no running children (BR-6)
+            self.stop()
+            raise
         return self
 
     def stop(self) -> None:
@@ -242,7 +255,10 @@ class McpRegistry:
             record.state = FAILED
             record.detail = {"reason": "spawn_failed", "error": type(exc).__name__}
             self.loaded[spec.id] = {"started": False, "reason": "spawn_failed"}
-            self._audit_row("failed", spec.id, None, "spawn_failed")
+            try:
+                self._audit_row("failed", spec.id, None, "spawn_failed", spec.level)
+            except Exception:  # nothing runs: the refusal is already complete
+                pass
             return
         client = StdioClient(proc)
         with self._lock:
@@ -251,7 +267,13 @@ class McpRegistry:
             record.started = True
             record.misses = 0
         self.loaded[spec.id] = {"started": True, "pid": client.pid}
-        self._audit_row("loaded", spec.id, "spawn", "started")
+        try:
+            # ``loaded`` is the closed-enum event for a successful start; the
+            # level is the manifest's own or the writer's neutral ``None``.
+            self._audit_row("loaded", spec.id, "spawn", "started", spec.level)
+        except Exception:  # an unaudited child is not allowed to keep running
+            self._refuse(spec, client, "audit_failed")
+            raise
 
     def _probe(self, spec: ServerSpec, client: StdioClient) -> bool:
         try:
@@ -304,19 +326,33 @@ class McpRegistry:
     def _restart_or_fail(self, spec: ServerSpec, client: StdioClient) -> Optional[StdioClient]:
         record = self._records[spec.id]
         if record.restarts >= spec.restarts:
-            self._fail(spec, client)
+            try:
+                self._fail(spec, client)
+            except Exception:  # state is already ``failed``: never respawn it
+                pass
             return None
         record.restarts += 1
         record.state = RESTARTING
         record.tools = ()
         kill_tree(client.pid)
         client.close()
-        self._audit_row("restart", spec.id, f"attempt={record.restarts}", "restart")
-        if self._stop.wait(spec.backoff / 1000.0):
-            return None
         with self._lock:
             self._clients.pop(spec.id, None)
-        self._spawn(spec)
+        try:
+            # BR-6 fail-closed: a restart is a per-action fact and always
+            # appends (``append``, never ``append_once``); no row ⇒ no restart.
+            self._audit_row(
+                "restart", spec.id, f"attempt={record.restarts}", "restart", spec.level
+            )
+        except Exception:  # unwritten restart: refuse it, drop the tools
+            self._refuse(spec, client, "audit_failed")
+            return None
+        if self._stop.wait(spec.backoff / 1000.0):
+            return None
+        try:
+            self._spawn(spec)
+        except Exception:  # the respawn was refused closed by ``_spawn``
+            return None
         fresh = self._clients.get(spec.id)
         if fresh is None:
             return None
@@ -333,24 +369,54 @@ class McpRegistry:
             self._clients.pop(spec.id, None)
         self.loaded[spec.id] = {"started": False, "reason": "restart_cap"}
         # ADR-012:26 — dropping the tools is the observable side of fail-closed.
-        self._audit_row("failed", spec.id, "restart_cap", "failed")
+        self._audit_row("failed", spec.id, "restart_cap", "failed", spec.level)
+
+    def _refuse(self, spec: ServerSpec, client: StdioClient, reason: str) -> None:
+        """Fail closed: no unaudited child survives, and its tools are gone."""
+        record = self._records[spec.id]
+        try:
+            kill_tree(client.pid)
+            client.close()
+        except Exception:  # the child is already gone; fail closed regardless
+            pass
+        with self._lock:
+            self._clients.pop(spec.id, None)
+        record.state = FAILED
+        record.pid = None
+        record.started = False
+        record.tools = ()
+        self.loaded[spec.id] = {"started": False, "reason": reason}
 
     def _audit_row(
-        self, event: str, plugin_id: Optional[str], target: Optional[str], decision: str
+        self,
+        event: str,
+        plugin_id: Optional[str],
+        target: Optional[str],
+        decision: str,
+        level: Optional[str] = None,
     ) -> None:
+        """Append exactly one row; a failure propagates to the caller.
+
+        ``event`` is the closed-enum audit event (``loaded``/``restart``/
+        ``failed``) and ``level`` is the manifest's own level or ``None`` — the
+        writer's neutral value. A state word in the ``level`` slot is not a
+        level (``audit.py`` rejects it outside ``LEVELS``), which is why the
+        caller — not this helper — decides what an unwritten row means.
+        """
         if self._audit is None:
             return
         try:
             self._audit.append(
                 event,
-                "info" if decision != "failed" else "warn",
+                level,
                 "mcp",
                 plugin_id,
                 target,
                 decision,
             )
-        except Exception as exc:  # an audit failure must not orphan a child
+        except Exception as exc:  # recorded for the operator, then refused
             self.audit_errors.append(f"{type(exc).__name__}: {exc}")
+            raise
 
 
 def start_servers(

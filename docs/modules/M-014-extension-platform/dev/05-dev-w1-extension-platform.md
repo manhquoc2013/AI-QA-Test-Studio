@@ -24,3 +24,14 @@ Design-plan WO-ext-hooks (C9, D7, D9 / ADR-013): one thin adapter, four no-op-by
 
 ## Open risks
 - none outstanding. Module acceptance commands on the combined handoff remain QA's (`qa-engineer`).
+
+---
+
+# WO-ext-mcp fix round — MCP_RESTART_AUDIT_NOT_WRITTEN (implemented)
+
+- Files changed: `app/extensions/mcp/registry.py` only. `ServerSpec.level` (additive, default `None`) filled by `to_spec`; `_audit_row` now calls `append(event, level, "mcp", plugin_id, target, decision)` — no `"info"/"warn"` in the enum-validated level slot — records to `audit_errors` and **re-raises**. New `_refuse()` fails closed (kill tree, unregister, `failed`, tools dropped). `_spawn` refuses an unaudited success; `start()` `stop()`s and raises; `_restart_or_fail` writes the `restart` row before respawning and on audit failure refuses instead of respawning; restart-cap `failed` row carries `spec.level`.
+- Runs: `pytest -q tests/test/test_ext_mcp_registry.py tests/test/test_ext_audit.py tests/test/test_ext_loader.py` → **20 passed, 1 skipped, exit 0** (`run_call_00_OYHVnP5s78L7jdbLIt3T4727`), re-run verbatim on dispatcher request → **20 passed, 1 skipped, 2 warnings in 6.32s**, exit 0 (`run_call_00_fvml0Ljo7iRwKJNIWDEu5185`). `ruff` not on PATH (not run); no other lint gate declared.
+- Defect-check verdict: the probe's `'info'` level argument **was** the defect, not the code. Re-issued at the fixed seam (`append('restart', None, 'mcp', 'X', 'attempt=1', 'restart')`) the enum accepts `None` (`services/agent-orchestrator/app/extensions/audit.py:81-82`, `_require`; `LEVELS` at `:31`) and only the deliberately broken `write_tx` fails (`AuditWriteFailed`, `:204-205`). `python -c` execution stays outside this seat's shell grants, so the probe stays with QA.
+- Tests owed (QA, AC-F050-3): restart-cap with a real `PluginAuditWriter` ⇒ one `restart` row per attempt (level `None`) + one `failed` row (`decision=restart_cap`), `audit_errors == []`; with a writer raising `AuditWriteFailed` ⇒ restart refused (state `failed`, `list_tools() == []`). Today's suite passes `audit=None`, so it cannot catch the defect.
+- Data/contract: none (no persisted shape; additive defaulted field).
+- Risk — **probe mis-specified by the ticket** (`code-reviewer`/dispatcher): the literal probe passes `'info'` into the writer's `level` slot — the defect itself — so it must still raise `ValueError` from `app/extensions/audit.py:114` (`level=_require(level, LEVELS, "level")`, `LEVELS` at `:31`, `_require` raising at `:80-83`); the fixed seam passes `None`/the plugin level, where the enum accepts and only the write fails (`AuditWriteFailed`). `python -c` probes are outside this seat's shell grants, so QA must execute them.
