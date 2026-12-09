@@ -10,7 +10,6 @@
     "pytest services/agent-orchestrator/tests/test_browser_coder.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test_a11y_snapshot.py services/agent-orchestrator/tests/test_ipc_contract.py services/agent-orchestrator/tests/test_pom_codegen.py services/agent-orchestrator/tests/test_healing_patch_persistence.py services/agent-orchestrator/tests/test_self_healing.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py",
     "pytest services/agent-orchestrator/tests/test/test_mcp_binding.py services/agent-orchestrator/tests/test/test_explorer_crawler.py services/agent-orchestrator/tests/test/test_explorer_element_model.py services/agent-orchestrator/tests/test/test_explorer_api_capture.py services/agent-orchestrator/tests/test/test_explorer_flow_graph.py services/agent-orchestrator/tests/test/test_explorer_site_model_store.py services/agent-orchestrator/tests/browser/test_mcp_binding_adapter.py",
     "pytest services/agent-orchestrator/tests/test/test_storage.py",
-    "pytest services/agent-orchestrator/tests/acceptance/test_f027_project_lifecycle.py",
     "pytest services/agent-orchestrator/tests/explorer/test_api_capture_har.py services/agent-orchestrator/tests/explorer/test_crawler_fixture.py services/agent-orchestrator/tests/explorer/test_element_form_fixture.py services/agent-orchestrator/tests/explorer/test_flow_graph_samples.py services/agent-orchestrator/tests/explorer/test_site_model_store.py"
   ],
   "white_box_scopes": {
@@ -30,6 +29,9 @@
       "pytest services/agent-orchestrator/tests/test/acceptance/test_f027_migration_rollback.py",
       "pytest services/agent-orchestrator/tests/test/test_orchestrator_resume.py",
       "pytest services/agent-orchestrator/tests/test/test_mcp_runner_client_snapshot.py"
+    ],
+    "M-011": [
+      "pytest services/agent-orchestrator/tests/test/test_generator_canonical.py services/agent-orchestrator/tests/test/test_generator_coverage.py services/agent-orchestrator/tests/test/test_generator_scenario.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test/test_generator_hook.py services/agent-orchestrator/tests/test/test_generator_module_gate.py"
     ]
   },
   "retired": [
@@ -68,6 +70,12 @@
       "command": "pytest services/agent-orchestrator/tests/test_mcp_runner_client_snapshot.py",
       "reason": "M-009 oracles relocated into a singular test/ segment for dev_wave_anchor_floor (byte-identical move); old paths no longer exist",
       "retired_at": "2026-12-09T01:43:57.744Z"
+    },
+    {
+      "field": "white_box",
+      "command": "pytest services/agent-orchestrator/tests/acceptance/test_f027_project_lifecycle.py",
+      "reason": "M-009 oracle relocated to tests/test/acceptance/test_f027_project_lifecycle.py (byte-identical move); old path no longer exists — stale global row blocks every module's bounded white-box run",
+      "retired_at": "2026-12-09T07:15:06.356Z"
     }
   ]
 }
