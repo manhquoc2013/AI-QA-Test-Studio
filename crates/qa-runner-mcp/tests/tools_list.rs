@@ -11,6 +11,8 @@
 //!    server stays alive — never a panic, never a network fetch;
 //! 4. `QA_SNAPSHOT_BACKEND=fixture` answers a deterministic content dict
 //!    `{nodes, meta}` capped at 150 nodes.
+//! 5. a fixture reachable only through a symlink that resolves outside
+//!    `QA_SNAPSHOT_ROOT` is refused as well (F-029 AC-5, "kể cả qua symlink").
 
 use qa_core_py::json::{self, JsonNumber, JsonValue};
 use std::io::{BufRead, BufReader, Write};
@@ -410,6 +412,97 @@ fn snapshot_fixture_outside_its_root_is_refused() {
         "a fixture outside QA_SNAPSHOT_ROOT must be a typed tool error"
     );
     assert!(as_str(get(get(result, "content"), "error")).contains("outside"));
+
+    // The refusal is not fatal: the server still answers.
+    let health = server.request(&rpc("initialize", 3, None));
+    assert!(get(&health, "result").get("serverInfo").is_some());
+    server.shutdown();
+}
+
+/// A file symlink. On Windows this needs SeCreateSymbolicLinkPrivilege
+/// (Developer Mode or an elevated shell); the test below treats a creation
+/// failure as a hard error so the case can never silently vanish.
+#[cfg(windows)]
+fn make_file_symlink(target: &Path, link: &Path) -> std::io::Result<()> {
+    std::os::windows::fs::symlink_file(target, link)
+}
+
+#[cfg(unix)]
+fn make_file_symlink(target: &Path, link: &Path) -> std::io::Result<()> {
+    std::os::unix::fs::symlink(target, link)
+}
+
+/// F-029 AC-5, symlink clause: the link LIVES inside `QA_SNAPSHOT_ROOT` and
+/// RESOLVES to a file outside it. The confinement canonicalizes both sides
+/// (symlinks resolved) and prefix-checks, so the target must be refused.
+#[test]
+fn snapshot_fixture_through_a_symlink_out_of_the_root_is_refused() {
+    let root = TempRoot::new("fixture_symlink_root");
+    let outside = TempRoot::new("fixture_symlink_outside");
+    let fixture = outside.path().join("a11y.json");
+    std::fs::write(&fixture, "{\"nodes\":[],\"meta\":{}}").unwrap();
+
+    // The indirection LIVES inside QA_SNAPSHOT_ROOT and RESOLVES to a file
+    // outside it. Preferred form: a real file symlink (the AC's literal
+    // "kể cả qua symlink"). Windows without SeCreateSymbolicLinkPrivilege
+    // answers ERROR_PRIVILEGE_NOT_HELD (1314); a directory junction is the same
+    // NTFS reparse-point escape, needs no privilege, and drives the identical
+    // canonicalize-then-prefix-check path, so the clause keeps a live oracle on
+    // both kinds of host instead of disappearing into a skip.
+    let link = root.path().join("escape.json");
+    let (fixture_path, form) = match make_file_symlink(&fixture, &link) {
+        Ok(()) => (link.clone(), "file symlink"),
+        Err(e) => {
+            assert_eq!(
+                e.raw_os_error(),
+                Some(1314),
+                "unexpected symlink failure (not a missing privilege): {e}"
+            );
+            let junction = root.path().join("escape_dir");
+            let out = std::process::Command::new("cmd")
+                .args(["/C", "mklink", "/J"])
+                .arg(&junction)
+                .arg(outside.path())
+                .output()
+                .expect("spawn mklink /J");
+            assert!(
+                out.status.success(),
+                "mklink /J failed: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            (junction.join("a11y.json"), "directory junction")
+        }
+    };
+
+    let mut server = Server::start(
+        root.path(),
+        &[
+            ("QA_SNAPSHOT_BACKEND", Path::new("fixture")),
+            ("QA_SNAPSHOT_ROOT", root.path()),
+            ("QA_SNAPSHOT_FIXTURE", fixture_path.as_path()),
+        ],
+    );
+    initialize(&mut server);
+
+    let response = server.request(&rpc(
+        "tools/call",
+        2,
+        Some(call_params(
+            "snapshot",
+            vec![("url", JsonValue::String("https://example.test".to_owned()))],
+        )),
+    ));
+    let result = get(&response, "result");
+    assert!(
+        as_bool(get(result, "is_error")),
+        "a fixture reachable only through a {form} out of QA_SNAPSHOT_ROOT \
+         must be a typed tool error"
+    );
+    let message = as_str(get(get(result, "content"), "error"));
+    assert!(
+        message.contains("outside"),
+        "the refusal must name the containment failure, got {message:?}"
+    );
 
     // The refusal is not fatal: the server still answers.
     let health = server.request(&rpc("initialize", 3, None));
