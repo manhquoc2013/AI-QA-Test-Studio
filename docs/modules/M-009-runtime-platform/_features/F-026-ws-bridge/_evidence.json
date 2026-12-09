@@ -4,12 +4,124 @@
   "gates": {},
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-09T02:31:12.223Z",
+      "at": "2026-12-09T02:54:15.648Z",
       "ran": true,
       "pass": true,
-      "commands": 11,
+      "commands": 19,
       "failed": [],
       "summaries": [
+        {
+          "command": "cargo check --workspace --all-targets",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 120
+          }
+        },
+        {
+          "command": "cargo test -p qa-supervisor --test supervisor_lifecycle",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 5695
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_storage.py services/agent-orchestrator/tests/test/test_sop_models.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 13,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1026
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/acceptance/test_f005_single_writer_queue.py services/agent-orchestrator/tests/test/acceptance/test_f006_sqlite_schema.py services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 19,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1142
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_secret_masker.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 14,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 678
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_secret_masker.py services/agent-orchestrator/tests/test/test_ingestion.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 105,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 992
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test_test_architect.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 41,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1952
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test_browser_coder.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test_a11y_snapshot.py services/agent-orchestrator/tests/test_ipc_contract.py services/agent-orchestrator/tests/test_pom_codegen.py services/agent-orchestrator/tests/test_healing_patch_persistence.py services/agent-orchestrator/tests/test_self_healing.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 69,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1406
+          }
+        },
         {
           "command": "pytest services/agent-orchestrator/tests/test_ipc_contract.py",
           "ok": true,
@@ -21,7 +133,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 723
+            "duration_ms": 651
           }
         },
         {
@@ -35,7 +147,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 30880
+            "duration_ms": 30227
           }
         },
         {
@@ -49,7 +161,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 251
+            "duration_ms": 235
           }
         },
         {
@@ -63,7 +175,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 121
+            "duration_ms": 116
           }
         },
         {
@@ -77,7 +189,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1703
+            "duration_ms": 1511
           }
         },
         {
@@ -91,7 +203,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1345
+            "duration_ms": 1855
           }
         },
         {
@@ -105,7 +217,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1495
+            "duration_ms": 1380
           }
         },
         {
@@ -119,7 +231,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1048
+            "duration_ms": 844
           }
         },
         {
@@ -133,7 +245,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 746
+            "duration_ms": 717
           }
         },
         {
@@ -147,7 +259,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 962
+            "duration_ms": 943
           }
         },
         {
@@ -161,12 +273,12 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 720
+            "duration_ms": 674
           }
         }
       ],
       "stale_expected_red": []
     }
   },
-  "at": "2026-12-09T02:31:12.301Z"
+  "at": "2026-12-09T02:54:15.799Z"
 }
