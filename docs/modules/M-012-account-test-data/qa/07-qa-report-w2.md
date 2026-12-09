@@ -3,39 +3,31 @@ module: M-012
 stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
-revision: 7816ffd022671b3696bc45b778c8cd05978e8cc1
+revision: 428532f80db92eaf845de20e0e9165894aa81bb8
 last-updated: 2026-12-09
 ---
 
-# QA wave 2 — Pass at 7816ffd0 (post evidence-audit rework)
+# QA wave 2 — Pass at 428532f80
 
-Revision `7816ffd022671b3696bc45b778c8cd05978e8cc1`; `git status --porcelain -- services/agent-orchestrator` was empty at every run below except the two deliberate QA edits named in §0. cwd `services/agent-orchestrator`, Python 3.12.3.
+Revision `428532f80db92eaf845de20e0e9165894aa81bb8`. `git status --porcelain -- services/agent-orchestrator` printed nothing — every receipt below is the committed delivery. Code is identical to 7816ffd0; the only change since is the committed gate declaration. cwd `services/agent-orchestrator`, Python 3.12.3.
 
-## 0. What changed in this rework (evidence-auditor findings)
-
-| Finding | Fix in my scope |
-|---|---|
-| M1 `EVIDENCE_UNRECORDED` | Declared the M-012 command in `docs/intel/_gates.json` through the gate tool, not by hand: `ai-kit-gate --declare white_box "pytest services/agent-orchestrator/tests/test/test_data_contract.py … test_evidence_store.py services/agent-orchestrator/tests/test/test_scan_chunks.py" --module M-012` → `entity_scope: M-012`, `added: [<that command>]`. Then ran it: §1. The file is now dirty and must be committed by the PM. |
-| M2 `RECEIPT_NOT_REPLAYABLE` | The correct path is `services/agent-orchestrator/tests/test_evidence_store.py` (11 items); `tests/test/` does not exist. That is the path in every command below. The dev's `dev/05-dev-w1-account-test-data.md §5` still quotes the old path — outside my write scope, named here for its owner. |
-| M3 AC-21 map / AC-23 echo | AC-21 now maps three nodes (scanner, pre-write gate, 5 MiB tail), and the AC-23 oracle gained an assertion that a raw credential pasted into the ref position is redacted. Measured message: `invalid secret ref '<placeholder>': unknown scheme 'postgres' …` — the password is absent, so the strengthened oracle is green, not weakened. |
-| C2 dev "89 passed" | Not mine: 39 oracle + 50 generator items, and the generator command is not declared under M-012. Not claimed anywhere in this report. |
-| M4 M-010 pin 2→3 | Out of my scope (M-010 owner / PM note). No assertion was weakened by that re-point; recorded, not fixed. |
-
-## 1. Gate receipt (the one the audit asked for)
+## 1. Gate receipt
 
 ```
 ai-kit-gate --scope white_box --module M-012
-→ gated: true, white_box: true, exit_code: 0, pass: 44, fail: 0, diagnostics.white_box.at 2026-12-09T09:02:18.367Z
-collected 44 items … 44 passed in 4.67s
+→ gated: true, white_box: true, exit_code: 0, pass: 44, fail: 0, skip: 0
+  diagnostics.white_box.at 2026-12-09T09:09:24.285Z, "44 passed" (re-read; the executed run is the same command, 44 passed in 4.67s at 09:04:25Z)
 ```
 
-Declared command (via `--declare`, now under `white_box_scopes["M-012"]`):
+Declared under `white_box_scopes["M-012"]` (commit 428532f80):
 
 ```
 pytest services/agent-orchestrator/tests/test/test_data_contract.py services/agent-orchestrator/tests/test/test_data_providers.py services/agent-orchestrator/tests/test/test_account_lease.py services/agent-orchestrator/tests/test/test_secret_ref_scan.py services/agent-orchestrator/tests/test/test_account_revoke.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test/test_scan_chunks.py
 ```
 
-## 2. Oracle and regression receipts
+Note the correct path: `services/agent-orchestrator/tests/test_evidence_store.py` (11 items); `tests/test/test_evidence_store.py` does not exist.
+
+## 2. Oracle and regression
 
 ```
 pytest tests/test/test_data_contract.py tests/test/test_data_providers.py tests/test/test_account_lease.py tests/test/test_secret_ref_scan.py tests/test/test_account_revoke.py tests/test_evidence_store.py -q
@@ -48,9 +40,9 @@ pytest tests/test/test_explorer_site_model_store.py tests/explorer/test_site_mod
 → 81 passed in 21.20s  (exit 0, run_call_02_buO589lXmCgCxzVjDwoW3784)
 ```
 
-AC-1..AC-24 all green; 44 = 39 + the 5 chunk nodes now mapped to AC-21.
+AC-1..AC-24 green; 44 = 39 oracle nodes + 5 chunk nodes (AC-21 maps three nodes: scanner, pre-write gate, 5 MiB tail).
 
-## 3. AC21 tail / boundary probes — my own measurement
+## 3. AC21 tail / boundary probes — own measurement
 
 | Case | Result | Offset |
 |---|---|---|
@@ -62,7 +54,7 @@ AC-1..AC-24 all green; 44 = 39 + the 5 chunk nodes now mapped to AC-21.
 | literal straddling the 2 MiB boundary | caught | `#2097142` |
 | literal straddling the 1 MiB boundary | caught | `#1048566` |
 
-All seven `clean=false` with exact offsets.
+All seven `clean=false` with exact offsets; no tail silently passes.
 
 ## 4. Data at rest and the other controls
 
@@ -70,7 +62,7 @@ All seven `clean=false` with exact offsets.
 raw_in_db_bytes: false   raw_in_evidence: false   scan_clean: true (26 cells)
 ```
 
-R1 gate raises and writes nothing (ref-only write succeeds); R2 masks ten credential key spellings, `secret_ref` intact, redis/rediss/mssql/postgres DSNs and Cookie/Authorization headers masked; R3 refuses `env://QA_ORCH_TOKEN`, `env://AWS_SECRET_ACCESS_KEY`, `aws://`; R5 empty capability → `ProviderNotAllowedError`, 0 dataset rows; R6 message names the ref, never the value; T6 seed keys distinct (`16af86e9…` vs `6fd57cd1…`); SCHEMA accepts LOCKED, revoke → `('REVOKED','compromised')`, `teardown_receipt` present. Revoke mutation still red (`1 failed, 9 passed`, `test_operator_can_revoke_a_live_lease_and_a_locked_account_is_accepted`, "DID NOT RAISE LeaseLostError").
+R1 gate raises and writes nothing (ref-only write succeeds); R2 masks ten credential key spellings with `secret_ref` intact, plus redis/rediss/mssql/postgres DSNs and Cookie/Authorization headers; R3 refuses `env://QA_ORCH_TOKEN`, `env://AWS_SECRET_ACCESS_KEY`, `aws://`; R5 empty capability → `ProviderNotAllowedError`, 0 dataset rows; R6 message names the ref, never the value (AC-23 now also asserts a raw DSN in the ref position is redacted); T6 seed keys distinct (`16af86e9…` vs `6fd57cd1…`); SCHEMA accepts LOCKED, revoke → `('REVOKED','compromised')`, `teardown_receipt` present. Revoke mutation still red: `1 failed, 9 passed`, `test_operator_can_revoke_a_live_lease_and_a_locked_account_is_accepted`, "DID NOT RAISE LeaseLostError".
 
 ## 5. Remaining findings (routed, none blocking)
 
