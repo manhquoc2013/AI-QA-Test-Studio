@@ -27,7 +27,7 @@ pub const TOOL_LIST_FILES: &str = "list_files";
 pub const TOOL_READ_FILE: &str = "read_file";
 pub const TOOL_PREVIEW_DIFF: &str = "preview_diff";
 pub const TOOL_APPLY_PATCH: &str = "apply_patch";
-/// 7th tool (M-008/F-029, additive): reduced a11y tree, ≤150 nodes.
+/// 7th tool (M-009/F-029, additive): reduced a11y tree, ≤150 nodes.
 pub const TOOL_SNAPSHOT: &str = "snapshot";
 
 /// All 7 contract tool names, in schema order.

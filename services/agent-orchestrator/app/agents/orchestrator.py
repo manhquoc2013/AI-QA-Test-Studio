@@ -1,4 +1,4 @@
-"""Orchestrator DAG with durable checkpoints (F-028, module M-008).
+"""Orchestrator DAG with durable checkpoints (F-028, module M-009).
 
 An ordered plan of :class:`DagStep` runs through ``AgentRuntime`` step actions
 (late-bound: the action receives the run-scoped step key, so a step that calls
