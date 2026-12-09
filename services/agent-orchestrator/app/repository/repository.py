@@ -12,7 +12,7 @@ import sqlite3
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any, Mapping, Optional, Sequence
+from typing import Any, Callable, Mapping, Optional, Sequence
 
 from app.repository.queue import SingleWriterQueue
 from app.schemas.sop_models import SopArtifact
@@ -865,3 +865,27 @@ class Repository:
 
     def close(self) -> None:
         self._queue.close()
+
+    # -- generic seams (M-012): one explicit transaction on the writer thread --
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """The connection reads run on (writes still go through ``write_tx``)."""
+        return self._conn
+
+    def write_tx(self, fn: Callable[[sqlite3.Connection], Any]) -> Any:
+        """Run ``fn(conn)`` inside ONE ``BEGIN IMMEDIATE`` … COMMIT on the writer."""
+        return self._queue.submit(self._write_tx, fn)
+
+    def _write_tx(self, fn: Callable[[sqlite3.Connection], Any]) -> Any:
+        conn = self._conn
+        if conn.in_transaction:
+            conn.rollback()
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            result = fn(conn)
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return result

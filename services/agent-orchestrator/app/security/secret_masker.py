@@ -55,7 +55,11 @@ _SERVER_PWD_RE = re.compile(
     r"\bServer\s*=\s*[^;]*;\s*Password\s*=\s*[^;]*;", re.IGNORECASE
 )
 _DB_URI_RE = re.compile(
-    r"\b(?:postgres|postgresql|mysql|mongodb(?:\+srv)?)://[^\s\"'<>]+", re.IGNORECASE
+    # No left word boundary: a DSN glued to filler text ("…apostgres://u:p@h")
+    # must still be redacted, and a redactor fails closed (security QA R4).
+    r"(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis|rediss|mssql"
+    r"|amqp|amqps)://[^\s\"'<>]+",
+    re.IGNORECASE,
 )
 _KV_VALUE = r"(?:\"[^\"]*\"|'[^']*'|[^\s,;]+)"
 _PWD_KV_RE = re.compile(r"\b(?:password|passwd|pwd)\s*=\s*" + _KV_VALUE, re.IGNORECASE)
@@ -64,10 +68,19 @@ _TOKEN_KV_RE = re.compile(
     r"\b(?:token|api_key|access_token)\s*=\s*" + _KV_VALUE, re.IGNORECASE
 )
 
+# Contextual header rules (M-012 AC-22): a session cookie, a Set-Cookie header
+# and an API-key header are credential shapes even when the value looks random.
+_COOKIE_HEADER_RE = re.compile(r"\b(?:set-cookie|cookie)\s*:\s*[^\r\n]*", re.IGNORECASE)
+_API_KEY_HEADER_RE = re.compile(
+    r"\b(?:x-api-key|x-auth-token)\s*:\s*\S+", re.IGNORECASE
+)
+
 # Order matters: broadest contextual patterns first so a connection string or URI
 # is redacted as one unit before its key=value fragments are scanned.
 _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (_PEM_RE, PRIVATE_KEY),
+    (_COOKIE_HEADER_RE, PASSWORD),
+    (_API_KEY_HEADER_RE, API_KEY),
     (_DB_URI_RE, CONN_STR),
     (_SERVER_PWD_RE, CONN_STR),
     (_JWT_RE, JWT),
@@ -85,9 +98,23 @@ _KEY_PLACEHOLDER = {
     "passwd": PASSWORD,
     "pwd": PASSWORD,
     "secret": PASSWORD,
+    "client_secret": PASSWORD,
+    "clientsecret": PASSWORD,
+    "cookie": PASSWORD,
+    "set-cookie": PASSWORD,
+    "session": PASSWORD,
+    "sessionid": PASSWORD,
+    "session_id": PASSWORD,
     "token": API_KEY,
     "api_key": API_KEY,
+    "apikey": API_KEY,
     "access_token": API_KEY,
+    "access_token_value": API_KEY,
+    "accesstoken": API_KEY,
+    "refresh_token": API_KEY,
+    "refreshtoken": API_KEY,
+    "authorization": API_KEY,
+    "x-api-key": API_KEY,
 }
 
 

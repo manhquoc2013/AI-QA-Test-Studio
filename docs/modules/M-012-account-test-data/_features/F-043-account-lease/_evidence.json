@@ -1,0 +1,45 @@
+{
+  "white_box": true,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "at": "2026-12-09T09:09:24.285Z",
+      "ran": true,
+      "pass": true,
+      "summaries": [
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_data_contract.py services/agent-orchestrator/tests/test/test_data_providers.py services/agent-orchestrator/tests/test/test_account_lease.py services/agent-orchestrator/tests/test/test_secret_ref_scan.py services/agent-orchestrator/tests/test/test_account_revoke.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test/test_scan_chunks.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 44,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 4965
+          },
+          "at": "2026-12-09T09:10:15.475Z",
+          "input_revision": "inputs-git:7acf62f9ea7ca37d2f883403c0538018e9559169cd95d2402bee981ad97ed553"
+        }
+      ],
+      "commands": 1,
+      "failed": [],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": true,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_data_contract.py services/agent-orchestrator/tests/test/test_data_providers.py services/agent-orchestrator/tests/test/test_account_lease.py services/agent-orchestrator/tests/test/test_secret_ref_scan.py services/agent-orchestrator/tests/test/test_account_revoke.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test/test_scan_chunks.py": {
+          "at": "2026-12-09T09:10:15.475Z",
+          "input_revision": "inputs-git:7acf62f9ea7ca37d2f883403c0538018e9559169cd95d2402bee981ad97ed553",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
+    }
+  },
+  "at": "2026-12-09T09:09:24.549Z",
+  "merged_at": "2026-12-09T09:10:15.475Z"
+}

@@ -50,6 +50,9 @@ class TestCaseArtifact(TestCase):
     requirement_ref: str
     assertions: list[Assertion] = Field(default_factory=list)
     case_key: str
+    #: M-012 / F-041: the raw data contract (validated by the binding pass). The
+    #: raw mapping, not the model, so M-011's persisted projection is unchanged.
+    data_contract: dict[str, Any] | None = None
 
     @field_validator("requirement_ref")
     @classmethod
@@ -98,4 +101,6 @@ class CaseSet(BaseModel):
     per_flow_counts: dict[str, int] = Field(default_factory=dict)
     duplicates_dropped: int = 0
     rejected: list[CaseRejection] = Field(default_factory=list)
+    #: AC-1: how many cases landed in each data-contract status.
+    data_contract_counts: dict[str, int] = Field(default_factory=dict)
     shortfalls: list[str] = Field(default_factory=list)
