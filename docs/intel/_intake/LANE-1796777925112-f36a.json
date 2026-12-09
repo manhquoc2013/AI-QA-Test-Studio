@@ -1,0 +1,50 @@
+{
+  "route_id": "LANE-1796777925112-f36a",
+  "intent": {
+    "artifact": "sdlc_board",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1796777925138,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Tạo lại F-052 campaign-lifecycle và F-053 verdict-machine-checks dưới M-013 trong checkout chính, không chạy stage",
+  "reason": "Hai feature F-052/F-053 của M-013 chưa có trong checkout chính (chỉ tồn tại chưa commit ở bản sao phiên cũ) — cần scaffold lại để board SDLC khớp kế hoạch.",
+  "signals": [
+    "main da fast-forward len 83d6a0fa0",
+    "docs/modules/M-013-execution-healing/_features chi co F-045..F-047",
+    "F-052/F-053 da duoc scaffold o ban sao s-1468b6e3801b nhung chua commit nen khong vao main",
+    "clarification-notes cua M-013 trong main chua co nguon Campaign & Verdict"
+  ],
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "edit",
+    "targets": [
+      "docs/modules/M-013-execution-healing/_state.md",
+      "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/feature-brief.md",
+      "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/feature-brief.md"
+    ],
+    "estimated_lines": 40,
+    "tier": "S1"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}
