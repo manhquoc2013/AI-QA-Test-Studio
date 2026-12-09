@@ -1,0 +1,105 @@
+{
+  "request_id": "ses_daac0f38effeKekfT1SpXBynUx/msg_2555ca618001ZuNSRblvJykMPn/call_00_RhsyaQnaDxpraTG0tNP25642",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 3,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796728465464-0d43",
+  "created_at": 1796728465674,
+  "request_summary": "Ghi nhận verified cho F-001..F-004 của M-001 dựa trên bằng chứng gate đã xanh",
+  "change_class": "C1",
+  "handling": "inline_declared_scope",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-001-foundation/_features/F-001-spec-rename/_evidence.json",
+      "docs/modules/M-001-foundation/_features/F-001-spec-rename/feature-brief.md",
+      "docs/modules/M-001-foundation/_state.md"
+    ],
+    "impact_files": [
+      "docs/modules/M-001-foundation/_features/F-001-spec-rename/_evidence.json",
+      "docs/modules/M-001-foundation/_features/F-001-spec-rename/feature-brief.md",
+      "docs/modules/M-001-foundation/_state.md"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "dev_footprint": "unknown",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-001-foundation",
+        "files": [
+          "docs/modules/M-001-foundation/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-001-foundation/_features/F-001-spec-rename/_evidence.json",
+        "files": [
+          "docs/modules/M-001-foundation/_features/F-001-spec-rename/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-001-foundation/_features/F-001-spec-rename/feature-brief.md",
+        "files": [
+          "docs/modules/M-001-foundation/_features/F-001-spec-rename/feature-brief.md"
+        ]
+      }
+    ]
+  },
+  "rationale": "C1: 3 edit-target files in one package, no one-way door — pre-declared write scope required (3 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "Bảng SDLC / ai-kit sdlc query module-status-summary",
+  "blast_radius": 3,
+  "done_oracle": "ai-kit sdlc query --preset module-status-summary trả M-001 status verified; không còn feature của M-001 ở in_development",
+  "verification_commands": [
+    {
+      "command": "ai-kit sdlc query --preset module-status-summary",
+      "cwd": ".",
+      "timeout_ms": 120000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 12,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-001-foundation/_features/F-001-spec-rename/_evidence.json, docs/modules/M-001-foundation/_features/F-001-spec-rename/feature-brief.md, docs/modules/M-001-foundation/_state.md",
+    "groups": []
+  },
+  "change_type": "business_rule",
+  "declared_write_scope": [
+    "docs/modules/M-001-foundation/_features/F-001-spec-rename/_evidence.json",
+    "docs/modules/M-001-foundation/_features/F-001-spec-rename/feature-brief.md",
+    "docs/modules/M-001-foundation/_state.md"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "8a94cd909e454030fa7a843db599df3f7e02ea5d",
+    "dirty": true,
+    "captured_at": 1796728465781
+  },
+  "budget": {
+    "wall_clock_ms": 2160000,
+    "turns": 92,
+    "turns_used": 0
+  },
+  "risk_facts_source": "unassessed",
+  "route": "inline",
+  "route_reason": "C1 with no identified one-way-door risk, inside this session's scope budget"
+}
