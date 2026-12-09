@@ -7,7 +7,7 @@ depends-on:
   - M-009
 blocked-by: []
 created: 2026-12-08T12:00:45Z
-last-updated: 2026-12-09T03:23:15Z
+last-updated: 2026-12-09T03:29:41Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-08T12:00:45Z
@@ -16,6 +16,7 @@ stage-starts:
   engineering-backend-developer-wave-1: 2026-12-09T03:12:10Z
   engineering-qa-engineer-wave-2: 2026-12-09T03:23:15Z
   engineering-code-reviewer: 2026-12-09T03:23:15Z
+  utility-security-auditor-review: 2026-12-09T03:29:41Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -24,7 +25,9 @@ docs-path: docs/modules/M-010-page-analysis
 intel-path: docs/intel
 stages-queue:
   - engineering-qa-engineer-wave-2
+  - utility-security-auditor-review
   - engineering-code-reviewer
+  - utility-evidence-auditor
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -53,13 +56,20 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-09T03:23:14Z
+  utility-security-auditor-design:
+    verdict: Pass
+    artifact: docs/modules/M-010-page-analysis/security/03-threat-model.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-09T03:29:40Z
 kpi:
-  tokens-total: 7100309
+  tokens-total: 12599975
   cycle-time-start: 2026-12-08T12:00:45Z
   tokens-by-stage:
     engineering-business-analyst: 1570133
     engineering-solution-designer: 1964682
     engineering-qa-engineer-wave-1: 2235489
+    engineering-backend-developer-wave-1: 5499666
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -69,15 +79,18 @@ kpi:
     engineering-business-analyst: 0.0512
     engineering-solution-designer: 0.0687
     engineering-qa-engineer-wave-1: 0.0879
-  cost-usd: 0.25439999999999996
+    engineering-backend-developer-wave-1: 0.1089
+  cost-usd: 0.36329999999999996
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
+    engineering-backend-developer-wave-1: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 2
     engineering-solution-designer: 3
     engineering-qa-engineer-wave-1: 3
+    engineering-backend-developer-wave-1: 1
   first-code-at: 2026-12-09T03:10:21.969Z
   first-code-latency-ms: 54576969
   first-code-seat: qa-engineer
@@ -116,8 +129,11 @@ Từ một URL/entry sinh SiteModel (page, element, flow, api op) làm đầu v�
 - engineering-solution-designer: Pass (2026-12-09)
 - engineering-qa-engineer-wave-1: Pass (2026-12-09)
 - engineering-backend-developer-wave-1: Pass (2026-12-09)
+- utility-security-auditor-design: Pass (2026-12-09)
 - engineering-qa-engineer-wave-2: running (started 2026-12-09 03:23Z)
+- utility-security-auditor-review: running (started 2026-12-09 03:29Z)
 - engineering-code-reviewer: running (started 2026-12-09 03:23Z)
+- utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 

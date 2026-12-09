@@ -126,17 +126,49 @@ def _by_name(elements):
     return {_get(element, "name"): element for element in elements}
 
 
+def _visible_inputs(snapshot):
+    """F-032 AC-5 / BR-4: ``hidden``, ``type=hidden``, ``display:none``,
+    ``visibility:hidden`` and ``aria-hidden=true`` are not visible, so they are
+    not inputs of the form model. Kept in one place so AC-1's count and AC-5's
+    absence assertions cannot disagree (they did: r7 counted as visible).
+    """
+    out = []
+    for node in snapshot["nodes"]:
+        if node["role"] not in INTERACTIVE_ROLES:
+            continue
+        attributes = node.get("attributes") or {}
+        if node.get("hidden") is True:
+            continue
+        if str(attributes.get("type") or "").strip().lower() == "hidden":
+            continue
+        if str(attributes.get("display") or "").strip().lower() == "none":
+            continue
+        if str(attributes.get("visibility") or "").strip().lower() in {"hidden", "collapse"}:
+            continue
+        if str(attributes.get("aria-hidden") or "").strip().lower() in {"true", "1"}:
+            continue
+        out.append(node)
+    return out
+
+
+#: Hand-derived from the three fixtures (AC-1 + AC-5), node order preserved:
+#: r6 is ``type=hidden`` and r7 is ``display:none``, so neither appears here.
+EXPECTED_VISIBLE_NAMES = {
+    "/login": ["Tên đăng nhập", "Mật khẩu", "Đăng nhập"],
+    "/register": ["Email", "Tuổi", "Quốc gia", "Tôi đồng ý", "Đăng ký"],
+    "/search": ["Tìm kiếm", "Tìm"],
+}
+
+
 # --------------------------------------------------------------------------
 # F-032 AC-1 .. AC-5
 # --------------------------------------------------------------------------
 def test_f032_ac1_every_visible_input_has_role_name_and_one_stable_locator():
     for path, snapshot in FORMS.items():
         elements = _elements(_build("http://fixture" + path, snapshot))
-        visible = [
-            node
-            for node in snapshot["nodes"]
-            if node["hidden"] is False and node["role"] in INTERACTIVE_ROLES
-        ]
+        visible = _visible_inputs(snapshot)
+        # Independent oracle beside the derived count: the visible names, by hand.
+        assert [_get(element, "name") for element in elements] == EXPECTED_VISIBLE_NAMES[path], path
         assert len(elements) == len(visible), (path, len(elements), len(visible))
 
         for element in elements:
