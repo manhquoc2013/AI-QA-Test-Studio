@@ -7,8 +7,8 @@ depends-on:
   - M-011
 blocked-by: []
 created: 2026-12-08T12:05:05Z
-last-updated: 2026-12-09T08:50:41Z
-current-stage: utility-security-auditor-review
+last-updated: 2026-12-09T09:00:37Z
+current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-08T12:05:05Z
   engineering-solution-designer: 2026-12-09T07:49:51Z
@@ -18,6 +18,7 @@ stage-starts:
   engineering-qa-engineer-wave-2: 2026-12-09T08:29:55Z
   utility-security-auditor-review: 2026-12-09T08:29:55Z
   engineering-code-reviewer: 2026-12-09T08:29:55Z
+  utility-evidence-auditor: 2026-12-09T08:56:49Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -25,9 +26,6 @@ project: ""
 docs-path: docs/modules/M-012-account-test-data
 intel-path: docs/intel
 stages-queue:
-  - utility-security-auditor-review
-  - engineering-qa-engineer-wave-2
-  - engineering-code-reviewer
   - utility-evidence-auditor
 completed-stages:
   consulting-intelligence-extractor:
@@ -64,39 +62,15 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-09T08:50:40Z
   utility-security-auditor-review:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-012-account-test-data/security/06-security-review.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: SEC-REVIEW-1
-        description: "Reviewed boundary B4 (evidence → reviewer/LLM) is unprotected: the leak scan has no write-side call site, so a bundle carrying a raw credential is written to disk and design must-fix S1 remains open. Next action: wrap `EvidenceStore.record`/`record_text` with `scan_paths` before `write_bytes` and call it from the publisher, then run the S1 oracle. The M-013 wiring of the publisher is a separate consumer side and is outside this module's grant."
-        request_ref: 'AC-21: "bundle không được ghi, và run bị đánh dấu failed"'
-        check: 'grep -n "scan_paths\|assert_clean\|SecretLeakDetectedError" services/agent-orchestrator/app/evidence/store.py → no match (exit 1); and record_text(text="authorization: Bearer eyJ…") currently writes the file with no error'
-        task_id: ses_b48e2fc60b761c8934b403b15806c4b30d3d7c7fa1768aec85ce3d3862da7b87
-      - code: SEC-REVIEW-2
-        description: 'AC-22 fails on the connection-string and session/credential-key samples: `_DB_URI_RE` lacks the design-D6 `redis|rediss|mssql` schemes and `_KEY_PLACEHOLDER` covers 7 exact keys only, so `redis://:pw@host` and `{"refresh_token":"…"}` pass `mask` unchanged, survive `_scan_rows`, are persisted raw into `datasets.rows_json` and are invisible to `scan_db`. Design must-fix S3 remains open. Next action: extend the catalogue and serialise dataset rows through `mask_value`.'
-        request_ref: 'AC-22: "mọi mẫu được thay bằng đúng một trong năm placeholder chuẩn"'
-        check: python -c "from app.security.secret_masker import mask; assert mask('redis://:s3cr3t@cache:6379/0')!='redis://:s3cr3t@cache:6379/0'" → exit 1 (D6 scheme extension absent; oracle traced from source, not executed by this seat)
-        task_id: ses_b48e2fc60b761c8934b403b15806c4b30d3d7c7fa1768aec85ce3d3862da7b87
-    completed-at: 2026-12-09T08:38:43Z
-    rework-receipt:
-      checkpoint: msg_259f4756b001JUXytEfRZg2iBf
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated:
-        - engineering-qa-engineer-wave-2
-      round: 1
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-09T08:56:44Z
     validation-receipt:
       candidate:
-        revision: c0aea76c55fa790d8f93dc52c6647b8f0c044d2a
-        tree: c039d7696b7da2ceefa2fb27efd9c5ccbb3848e81768a6b9137a0658557ef783
+        revision: 7816ffd022671b3696bc45b778c8cd05978e8cc1
+        tree: abcbb8e1777b7ccfafff1acc3d5bd3404569d758069838a99e794e03dcd29ab8
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 5c8965d112e9f9dc136d73cb99ecdb7251aac82eb100d16ee9b626038cbf8d7f
         inputs: 00c65cb7d4e809cd98ee0f784ac8c16b9f85d073f411b510f24a0ea908fbeba8
@@ -106,33 +80,15 @@ completed-stages:
       seat: security-auditor
       artifact: docs/modules/M-012-account-test-data/security/06-security-review.md
   engineering-code-reviewer:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-012-account-test-data/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: SCHEMA_CONTRACT_INCOMPLETE
-        description: "Migration v3 ships an incomplete lease/account contract: migrations.py:207 CHECK omits `LOCKED`, migrations.py:214 CHECK omits `REVOKED`, and `LeaseService.revoke`/`_revoke_tx` do not exist in data/lease.py — all three are specified by design:24,26,27 and brief F-043:93,113,134. Failure: an operator cannot revoke a lease held by a dead or compromised run (containment falls back to the 900 s TTL or manual DB surgery), and setting `accounts.status='LOCKED'` raises IntegrityError. Next action: amend `_v3_account_data` before release (only test DBs are at v3) with both status values plus `revoke(lease_id, reason)` via `_revoke_tx` and a test covering revoke and a LOCKED account; alternatively the requirement owner records an accepted reduction in the F-043 brief. The red check below is the static one this seat could execute; a runtime INSERT probe for status='REVOKED'/'LOCKED' is unavailable to it (no test_runner grant, `python` refused)."
-        request_ref: AC-18
-        check: grep -rn "REVOKED\|LOCKED" services/agent-orchestrator/app
-        task_id: ses_a13bd21aa46f450678caf3d683b4311155e77ef47dfa43d44bb7be87261abc50
-    completed-at: 2026-12-09T08:38:45Z
-    rework-receipt:
-      checkpoint: msg_259f4756b001JUXytEfRZg2iBf
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 1
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-09T08:56:48Z
     validation-receipt:
       candidate:
-        revision: c0aea76c55fa790d8f93dc52c6647b8f0c044d2a
-        tree: c039d7696b7da2ceefa2fb27efd9c5ccbb3848e81768a6b9137a0658557ef783
+        revision: 7816ffd022671b3696bc45b778c8cd05978e8cc1
+        tree: abcbb8e1777b7ccfafff1acc3d5bd3404569d758069838a99e794e03dcd29ab8
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 5c8965d112e9f9dc136d73cb99ecdb7251aac82eb100d16ee9b626038cbf8d7f
         inputs: 00c65cb7d4e809cd98ee0f784ac8c16b9f85d073f411b510f24a0ea908fbeba8
@@ -142,29 +98,80 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-012-account-test-data/reviewer/08-review-report.md
   engineering-qa-engineer-wave-2:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-012-account-test-data/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
+    completed-at: 2026-12-09T08:56:27Z
+    validation-receipt:
+      candidate:
+        revision: 7816ffd022671b3696bc45b778c8cd05978e8cc1
+        tree: abcbb8e1777b7ccfafff1acc3d5bd3404569d758069838a99e794e03dcd29ab8
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 5c8965d112e9f9dc136d73cb99ecdb7251aac82eb100d16ee9b626038cbf8d7f
+        inputs: 00c65cb7d4e809cd98ee0f784ac8c16b9f85d073f411b510f24a0ea908fbeba8
+        lane: M-012
+      stage: engineering-qa-engineer-wave-2
+      session: ses_089db7adb56a3168c2540ea2030fdb0588dc5443607e8bb6491c77a8508df196
+      seat: qa-engineer
+      artifact: docs/modules/M-012-account-test-data/qa/07-qa-report-w2.md
+  utility-evidence-auditor:
+    verdict: Changes-requested
+    artifact: docs/modules/M-012-account-test-data/evidence-audit/09-evidence-audit-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
     blockers:
-      - code: AC21_LARGE_BUNDLE_SCAN_BYPASS
-        description: "`scan_paths` does not detect a credential beyond the first chunk: a 2 MiB file whose tail holds a DB connection string returns `clean=true`, while the identical string at offset 0 is caught. AC-21 therefore does not hold for realistic evidence bundles, and the oracle cannot see it (its fixtures are sub-kilobyte). R4 was claimed closed by the dev; measured behaviour says it is not. Next action: make the chunk loop scan every chunk (and every short final chunk) with a carry-over, add a test with the literal past the first chunk, re-run the six-file oracle."
-        request_ref: '"R4 (Low, B4): `scan_paths` scans only the first 4 MiB and silently passes the tail (`secrets.py:25,179`). Owner: backend-developer." — AC-21 (Must): a bundle about to publish that contains a literal secret must raise SecretLeakDetectedError and not be published.'
-        check: "`scan_paths` probe: `probe3/2MiB_head.txt` → clean=false (finding `#0`); `probe3/2MiB_tail_no_trailing.txt` → clean=true; `probe3/5MiB_tail_no_trailing.txt` → clean=true. AC-21 node `tests/test/test_secret_ref_scan.py::test_evidence_scan_reports_path_and_offset_and_writes_nothing` stays green on the same revision."
-        task_id: ses_089db7adb56a3168c2540ea2030fdb0588dc5443607e8bb6491c77a8508df196
-    completed-at: 2026-12-09T08:45:51Z
+      - code: EVIDENCE_UNRECORDED
+        description: 'Every M-012 acceptance claim rests on a command the gate manifest does not declare: `docs/intel/_gates.json` has no M-012 `white_box_scopes` entry, so `ai-kit-gate` refuses the command and M-012 `_evidence.json` can never be certified (`gates: {}`). Fix: declare the corrected six-file command under `white_box_scopes["M-012"]`, then run it through `ai-kit-gate --scope white_box` and record the result.'
+        check: ai-kit-gate --scope white_box --command "pytest services/agent-orchestrator/tests/test/test_data_contract.py services/agent-orchestrator/tests/test/test_data_providers.py services/agent-orchestrator/tests/test/test_account_lease.py services/agent-orchestrator/tests/test/test_secret_ref_scan.py services/agent-orchestrator/tests/test/test_account_revoke.py services/agent-orchestrator/tests/test_evidence_store.py -q" → returncode 1, "not a resolved white_box command; nothing was executed"
+        task_id: ses_c3cac655419110891e58a48446a4f025863ec32be7643f2e697f7374b76ca68d
+      - code: RECEIPT_NOT_REPLAYABLE
+        description: "The receipt quoted in qa/07-qa-report-w2.md §2 and dev/05-dev-w1-account-test-data.md §5 names `tests/test/test_evidence_store.py`, which does not exist; only `tests/test_evidence_store.py` does (11 items). Pytest exits 4 on a missing path, so neither receipt replays as written. Fix: quote the existing path in both artifacts so the declared command is the one that produced 39."
+        check: pytest services/agent-orchestrator/tests/test/test_evidence_store.py
+        task_id: ses_c3cac655419110891e58a48446a4f025863ec32be7643f2e697f7374b76ca68d
+    completed-at: 2026-12-09T09:00:36Z
+    rework-receipt:
+      checkpoint: msg_25a085ccc00177G4vPa4snYFxV
+      targets:
+        - engineering-qa-engineer-wave-2
+        - utility-security-auditor-review
+        - engineering-code-reviewer
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-qa-engineer-wave-2
+        - utility-security-auditor-review
+        - engineering-code-reviewer
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
+    validation-receipt:
+      candidate:
+        revision: 7816ffd022671b3696bc45b778c8cd05978e8cc1
+        tree: abcbb8e1777b7ccfafff1acc3d5bd3404569d758069838a99e794e03dcd29ab8
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 5c8965d112e9f9dc136d73cb99ecdb7251aac82eb100d16ee9b626038cbf8d7f
+        inputs: 00c65cb7d4e809cd98ee0f784ac8c16b9f85d073f411b510f24a0ea908fbeba8
+        lane: M-012
+      stage: utility-evidence-auditor
+      session: ses_c3cac655419110891e58a48446a4f025863ec32be7643f2e697f7374b76ca68d
+      seat: evidence-auditor
+      artifact: docs/modules/M-012-account-test-data/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 49737072
+  tokens-total: 76708786
   cycle-time-start: 2026-12-08T12:05:05Z
   tokens-by-stage:
     engineering-business-analyst: 1284557
     engineering-qa-engineer-wave-1: 3016191
     engineering-solution-designer: 2919408
     utility-security-auditor-design: 836006
-    engineering-backend-developer-wave-1: 11846525
-    engineering-qa-engineer-wave-2: 4803650
-    utility-security-auditor-review: 809531
-    engineering-code-reviewer: 1744268
+    engineering-backend-developer-wave-1: 14707555
+    engineering-qa-engineer-wave-2: 5872321
+    utility-security-auditor-review: 1290256
+    engineering-code-reviewer: 3726011
+    utility-evidence-auditor: 1375571
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -175,11 +182,12 @@ kpi:
     engineering-qa-engineer-wave-1: 0.0889
     engineering-solution-designer: 0.0713
     utility-security-auditor-design: 0.0294
-    engineering-backend-developer-wave-1: 0.1293
-    engineering-qa-engineer-wave-2: 0.0874
-    utility-security-auditor-review: 0.0267
-    engineering-code-reviewer: 0.0484
-  cost-usd: 0.8079000000000001
+    engineering-backend-developer-wave-1: 0.1846
+    engineering-qa-engineer-wave-2: 0.1176
+    utility-security-auditor-review: 0.0453
+    engineering-code-reviewer: 0.0905
+    utility-evidence-auditor: 0.0373
+  cost-usd: 1.2832
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -189,6 +197,7 @@ kpi:
     engineering-qa-engineer-wave-2: etc-ai/deepseek-flash
     utility-security-auditor-review: etc-ai/deepseek-flash
     engineering-code-reviewer: etc-ai/deepseek-flash
+    utility-evidence-auditor: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-qa-engineer-wave-1: 2
@@ -198,6 +207,7 @@ kpi:
     engineering-qa-engineer-wave-2: 1
     utility-security-auditor-review: 2
     engineering-code-reviewer: 2
+    utility-evidence-auditor: 1
   first-code-at: 2026-12-09T07:54:30.259Z
   first-code-latency-ms: 71365259
   first-code-seat: qa-engineer
@@ -225,6 +235,7 @@ review-rounds:
   utility-security-auditor-review: 1
   engineering-code-reviewer: 1
   engineering-qa-engineer-wave-2: 1
+  utility-evidence-auditor: 1
 requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-09T08:38:43.222Z
 ---
@@ -242,20 +253,20 @@ Tách dữ liệu khỏi kịch bản: persona/account/lease và 4 provider dữ
 - engineering-solution-designer: Pass (2026-12-09)
 - utility-security-auditor-design: Pass (2026-12-09)
 - engineering-backend-developer-wave-1: Pass (2026-12-09)
-- utility-security-auditor-review: Changes-requested (2026-12-09)
-- engineering-code-reviewer: Changes-requested (2026-12-09)
-- engineering-qa-engineer-wave-2: Changes-requested (2026-12-09)
-- utility-evidence-auditor: queued
+- utility-security-auditor-review: Pass (2026-12-09)
+- engineering-code-reviewer: Pass (2026-12-09)
+- engineering-qa-engineer-wave-2: Pass (2026-12-09)
+- utility-evidence-auditor: Changes-requested (2026-12-09)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-security-auditor-review** — Ready to start. Input: `docs/modules/M-012-account-test-data/module-brief.md`.
+**utility-evidence-auditor** — Ready to start. Input: `docs/modules/M-012-account-test-data/module-brief.md`.
 
 ## Next Action
 
-Next stage `utility-security-auditor-review` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 

@@ -20,6 +20,8 @@
   {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_secret_ref_scan.py", "test_name": "test_clean_database_scans_clean_and_planted_leaks_are_found"},
   {"ac_id": "AC-20", "file": "services/agent-orchestrator/tests/test/test_secret_ref_scan.py", "test_name": "test_account_row_keeps_the_ref_and_never_the_raw_credential"},
   {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_secret_ref_scan.py", "test_name": "test_evidence_scan_reports_path_and_offset_and_writes_nothing"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_account_revoke.py", "test_name": "test_evidence_write_refuses_a_credential_literal"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_scan_chunks.py", "test_name": "test_credential_at_the_tail_of_a_five_mib_bundle_is_found"},
   {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_secret_ref_scan.py", "test_name": "test_masking_covers_new_secret_forms_without_new_placeholders"},
   {"ac_id": "AC-23", "file": "services/agent-orchestrator/tests/test/test_secret_ref_scan.py", "test_name": "test_secret_ref_errors_are_typed_and_never_echo_the_value"},
   {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_secret_ref_scan.py", "test_name": "test_lease_evidence_serialization_keeps_refs_and_drops_raw_values"}

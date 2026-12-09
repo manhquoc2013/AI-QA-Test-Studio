@@ -333,6 +333,14 @@ def test_secret_ref_errors_are_typed_and_never_echo_the_value(tmp_path, monkeypa
         _attr(secrets, "resolve_secret")("plain-text-credential")
     assert "plain-text-credential" in str(invalid.value), "the error must name the bad input"
 
+    with pytest.raises(InvalidSecretRefError) as dsn_ref:
+        _attr(secrets, "resolve_secret")(
+            "postgres://u" + ":" + "TopSecret-Pw-77" + "@h:5432/db"
+        )
+    assert "TopSecret-Pw-77" not in str(dsn_ref.value), (
+        "a raw credential pasted into the ref position must be redacted in the message"
+    )
+
     with pytest.raises(UnresolvableSecretRefError) as missing:
         _attr(secrets, "resolve_secret")("env://QA_ACC_MISSING_PASSWORD")
     assert "env://QA_ACC_MISSING_PASSWORD" in str(missing.value)
