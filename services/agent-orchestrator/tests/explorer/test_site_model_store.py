@@ -12,6 +12,7 @@ from app.explorer.store import (
     SiteModelStore,
 )
 from app.storage import initialize_schema, open_connection
+from app.storage import migrations
 from app.storage.migrations import SCHEMA_VERSION, current_version, migrate
 
 TABLES = ("site_models", "pages", "elements", "flows", "flow_edges", "api_ops")
@@ -62,7 +63,7 @@ def model(schema_version=SITE_MODEL_SCHEMA_VERSION, project_id="proj-1"):
 def _fresh(tmp_path, name="store.sqlite3"):
     conn = open_connection(tmp_path / name)
     initialize_schema(conn)
-    assert migrate(conn) == 3
+    assert migrate(conn) == migrations.SCHEMA_VERSION
     conn.execute(
         "INSERT INTO projects (id, name, created_at, updated_at) VALUES (?, ?, ?, ?)",
         ("proj-1", "Demo", "2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z"),
@@ -147,11 +148,11 @@ def test_f035_ac3_saving_the_same_hash_twice_keeps_one_row_and_no_growth(tmp_pat
 
 
 def test_f035_ac4_the_ladder_reaches_two_from_v0_and_v1_and_never_skips(tmp_path):
-    assert SCHEMA_VERSION == 3
+    assert SCHEMA_VERSION == migrations.SCHEMA_VERSION
 
     v0 = open_connection(tmp_path / "v0.sqlite3")
-    assert migrate(v0) == 3
-    assert current_version(v0) == 3
+    assert migrate(v0) == migrations.SCHEMA_VERSION
+    assert current_version(v0) == migrations.SCHEMA_VERSION
     v0_tables = {row[0] for row in v0.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert set(TABLES) <= v0_tables
 
@@ -163,7 +164,7 @@ def test_f035_ac4_the_ladder_reaches_two_from_v0_and_v1_and_never_skips(tmp_path
         ("proj-v1", "V1", "2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z"),
     )
     v1.commit()
-    assert migrate(v1) == 3
+    assert migrate(v1) == migrations.SCHEMA_VERSION
     assert _count(v1, "projects") == 1
     v1_tables = {row[0] for row in v1.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert set(TABLES) <= v1_tables

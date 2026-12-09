@@ -1,0 +1,437 @@
+"""Three-level extension loader: builtin < workspace < project (C2 / ADR-009).
+
+The loader is a *reader*: it scans ``<root>/<level>/<group>/*.json``, validates
+each file through ``manifest.parse_manifest``, resolves one winner per
+``(kind, id)`` and reports what happened. It never spawns a process, never opens
+a socket and never writes into the scanned tree (ADR-012 spawn policy), so a
+manifest cannot enable itself just by existing.
+
+Determinism is part of the contract: the same tree yields the same ``digest`` and
+the same audit rows, because load-time events go through ``append_once`` keyed on
+``(event, level, kind, id, version, sha256, project)``. A second load of an
+unchanged tree therefore writes zero rows.
+
+Fail-closed: if the audit log cannot be written (or its append-only triggers are
+gone), the report comes back ``extensions_disabled_audit_failed`` with no loaded
+plugins — an extension that cannot be audited is not enabled.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import warnings
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Iterable, Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from .manifest import ManifestInvalid, PluginEnvelope, parse_manifest
+
+#: Rank order: a higher level shadows a lower one (ADR-009).
+LEVELS: tuple[str, ...] = ("builtin", "workspace", "project")
+RANK = {level: index for index, level in enumerate(LEVELS)}
+#: Manifest groups scanned inside every level.
+GROUPS: tuple[str, ...] = ("rules", "skills", "mcp")
+#: A project may not declare more manifests than this; beyond it, ``over_capacity``.
+MAX_MANIFESTS = 200
+#: Hard stop on directory entries so a 10k-file tree cannot stall startup.
+MAX_SCAN_ENTRIES = 10_000
+#: Builtin samples ship inside the package and are always on the search path.
+PACKAGE_BUILTIN = Path(__file__).resolve().parent / "builtin"
+#: Rejection reasons that mean "this is not a manifest", not "this is a bad one".
+NON_MANIFEST_SUFFIXES = frozenset({".yaml", ".yml", ".toml", ".ini", ".txt", ".md"})
+
+READY = "ready"
+AUDIT_FAILED = "extensions_disabled_audit_failed"
+
+
+class ExtensionsWarning(UserWarning):
+    """A manifest shadowed a builtin id — loaded, but worth a warning."""
+
+
+class RejectedPlugin(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    plugin_id: Optional[str] = None
+    kind: Optional[str] = None
+    level: str
+    path: str
+    rel_path: str
+    reason_code: str
+    detail: str = ""
+
+
+class LoadedPlugin(BaseModel):
+    model_config = ConfigDict(extra="allow", arbitrary_types_allowed=True)
+
+    id: str
+    kind: str
+    level: str
+    path: str
+    rel_path: str
+    manifest_sha256: str
+    manifest: Any = Field(default=None)
+
+    @property
+    def plugin_id(self) -> str:
+        return self.id
+
+
+class Override(BaseModel):
+    """One ``(kind, id)`` that was declared at more than one level."""
+
+    plugin_id: str
+    kind: str
+    loser_level: str
+    winner_level: str
+    loser_path: str
+    winner_path: str
+    manifest_sha256: str
+
+
+class LoadReport(BaseModel):
+    loaded: tuple[LoadedPlugin, ...] = ()
+    rejected: tuple[RejectedPlugin, ...] = ()
+    overrides: tuple[Override, ...] = ()
+    digest: str = ""
+    status: str = READY
+
+
+class LoadOutcome:
+    """What ``load_extensions`` returns: the report plus the fail-closed status."""
+
+    def __init__(self, report: LoadReport, status: str = READY) -> None:
+        self.report = report
+        self.status = status
+        self.loaded = report.loaded
+        self.rejected = report.rejected
+        self.overrides = report.overrides
+        self.digest = report.digest
+
+    def __iter__(self) -> Iterable[LoadedPlugin]:
+        return iter(self.loaded)
+
+
+@dataclass(frozen=True)
+class _Candidate:
+    level: str
+    group: str
+    path: str
+    rel_path: str
+
+
+@dataclass(frozen=True)
+class _Parsed:
+    candidate: _Candidate
+    manifest: PluginEnvelope
+    sha256: str
+
+
+def _level_dirs(base: Path, project_root: Optional[Path]) -> list[tuple[str, Path]]:
+    dirs: list[tuple[str, Path]] = []
+    for directory in (PACKAGE_BUILTIN, base / "builtin"):
+        if directory.is_dir():
+            dirs.append(("builtin", directory))
+    if (base / "workspace").is_dir():
+        dirs.append(("workspace", base / "workspace"))
+    if (base / "project").is_dir():
+        dirs.append(("project", base / "project"))
+    if project_root is not None:
+        # A project may keep its own tree outside the shared extensions root.
+        extra = Path(project_root) / ".qa" / "extensions" / "project"
+        if extra.is_dir():
+            dirs.append(("project", extra))
+    return dirs
+
+
+def _scan(
+    base: Path, project_root: Optional[Path]
+) -> tuple[list[_Candidate], list[RejectedPlugin], bool]:
+    candidates: list[_Candidate] = []
+    rejected: list[RejectedPlugin] = []
+    scanned = 0
+    over_capacity = False
+    for level, directory in _level_dirs(base, project_root):
+        for group in GROUPS:
+            group_dir = directory / group
+            if not group_dir.is_dir():
+                continue
+            try:
+                entries = sorted(os.scandir(group_dir), key=lambda entry: entry.name)
+            except OSError as exc:  # unreadable directory: report, do not abort
+                rejected.append(
+                    RejectedPlugin(
+                        level=level,
+                        path=str(group_dir),
+                        rel_path=f"{group}",
+                        reason_code="unsupported_format",
+                        detail=f"unreadable directory: {exc.errno}",
+                    )
+                )
+                continue
+            for entry in entries:
+                scanned += 1
+                if scanned > MAX_SCAN_ENTRIES:
+                    over_capacity = True
+                    break
+                name = entry.name
+                rel_path = f"{group}/{name}"
+                if name.startswith(".") or name.startswith("._"):
+                    # AppleDouble / editor sidecars are never manifests.
+                    rejected.append(
+                        RejectedPlugin(
+                            level=level,
+                            path=str(entry.path),
+                            rel_path=rel_path,
+                            reason_code="unsupported_format",
+                            detail="hidden or overlay file is not a manifest",
+                        )
+                    )
+                    continue
+                try:
+                    is_link = entry.is_symlink()
+                    is_file = entry.is_file(follow_symlinks=False)
+                except OSError:  # pragma: no cover - vanished mid-scan
+                    continue
+                if is_link:
+                    # Refuse before reading: a link is not a manifest in this tree.
+                    rejected.append(
+                        RejectedPlugin(
+                            level=level,
+                            path=str(entry.path),
+                            rel_path=rel_path,
+                            reason_code="symlink_manifest",
+                            detail="manifest is a symlink; only regular files load",
+                        )
+                    )
+                    continue
+                if not is_file:
+                    continue
+                if Path(name).suffix.lower() in NON_MANIFEST_SUFFIXES or not name.lower().endswith(
+                    ".json"
+                ):
+                    rejected.append(
+                        RejectedPlugin(
+                            level=level,
+                            path=str(entry.path),
+                            rel_path=rel_path,
+                            reason_code="unsupported_format",
+                            detail=f"manifest suffix {Path(name).suffix!r} is not supported",
+                        )
+                    )
+                    continue
+                if len(candidates) >= MAX_MANIFESTS:
+                    over_capacity = True
+                    continue
+                candidates.append(
+                    _Candidate(level=level, group=group, path=str(entry.path), rel_path=rel_path)
+                )
+            if over_capacity:
+                break
+        if over_capacity:
+            break
+    return candidates, rejected, over_capacity
+
+
+def _digest(
+    loaded: Iterable[LoadedPlugin],
+    rejected: Iterable[RejectedPlugin],
+    overrides: Iterable[Override],
+) -> str:
+    payload = {
+        "loaded": sorted(
+            [item.level, item.rel_path, item.kind, item.id, item.manifest_sha256]
+            for item in loaded
+        ),
+        "rejected": sorted([item.level, item.rel_path, item.reason_code] for item in rejected),
+        "overrides": sorted(
+            [item.kind, item.plugin_id, item.loser_level, item.winner_level]
+            for item in overrides
+        ),
+    }
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def _audit(writer: Any) -> bool:
+    if writer is None:
+        return True
+    verify = getattr(writer, "verify_triggers", None)
+    if callable(verify):
+        try:
+            if not verify():
+                return False
+        except Exception:
+            return False
+    return True
+
+
+def _record(writer: Any, *args: Any, **kwargs: Any) -> None:
+    if writer is None:
+        return
+    writer.append_once(*args, **kwargs)
+
+
+def load_extensions(
+    root: os.PathLike[str] | str,
+    *,
+    project_root: Optional[os.PathLike[str] | str] = None,
+    project_id: Optional[str] = None,
+    audit: Any = None,
+) -> LoadOutcome:
+    """Scan, validate, resolve and (optionally) audit one extensions tree."""
+    base = Path(root)
+    project_path = Path(project_root) if project_root is not None else None
+    candidates, rejected, over_capacity = _scan(base, project_path)
+    if over_capacity:
+        rejected.append(
+            RejectedPlugin(
+                level="project",
+                path=str(base),
+                rel_path="",
+                reason_code="over_capacity",
+                detail=f"more than {MAX_MANIFESTS} manifests (or {MAX_SCAN_ENTRIES} entries)",
+            )
+        )
+
+    parsed: list[_Parsed] = []
+    for candidate in candidates:
+        try:
+            raw = Path(candidate.path).read_bytes()
+        except OSError as exc:  # pragma: no cover - raced away between scan and read
+            rejected.append(
+                RejectedPlugin(
+                    level=candidate.level,
+                    path=candidate.path,
+                    rel_path=candidate.rel_path,
+                    reason_code="unsupported_format",
+                    detail=f"unreadable: {exc.errno}",
+                )
+            )
+            continue
+        try:
+            manifest = parse_manifest(raw)
+        except ManifestInvalid as error:
+            rejected.append(
+                RejectedPlugin(
+                    level=candidate.level,
+                    path=candidate.path,
+                    rel_path=candidate.rel_path,
+                    reason_code=error.reason_code,
+                    detail=error.detail,
+                )
+            )
+            continue
+        parsed.append(
+            _Parsed(
+                candidate=candidate,
+                manifest=manifest,
+                sha256=hashlib.sha256(raw).hexdigest(),
+            )
+        )
+
+    # One winner per (kind, id): the highest level wins, and within a level the
+    # later file name wins (``parsed`` is already in scan order).
+    chains: dict[tuple[str, str], list[_Parsed]] = {}
+    for item in parsed:
+        chains.setdefault((item.manifest.kind, item.manifest.id), []).append(item)
+
+    loaded: list[LoadedPlugin] = []
+    overrides: list[Override] = []
+    for (kind, plugin_id), chain in sorted(chains.items()):
+        winner = chain[-1]
+        loaded.append(
+            LoadedPlugin(
+                id=plugin_id,
+                kind=kind,
+                level=winner.candidate.level,
+                path=winner.candidate.path,
+                rel_path=winner.candidate.rel_path,
+                manifest_sha256=winner.sha256,
+                manifest=winner.manifest,
+            )
+        )
+        levels_present = {item.candidate.level for item in chain}
+        if len(levels_present) > 1:
+            loser = min(chain, key=lambda item: RANK[item.candidate.level])
+            overrides.append(
+                Override(
+                    plugin_id=plugin_id,
+                    kind=kind,
+                    loser_level=loser.candidate.level,
+                    winner_level=winner.candidate.level,
+                    loser_path=loser.candidate.path,
+                    winner_path=winner.candidate.path,
+                    manifest_sha256=winner.sha256,
+                )
+            )
+            if loser.candidate.level == "builtin":
+                warnings.warn(
+                    f"plugin {plugin_id!r} shadows the builtin manifest",
+                    ExtensionsWarning,
+                    stacklevel=2,
+                )
+
+    report = LoadReport(
+        loaded=tuple(loaded),
+        rejected=tuple(rejected),
+        overrides=tuple(overrides),
+        digest=_digest(loaded, rejected, overrides),
+        status=READY,
+    )
+
+    if not _audit(audit):
+        return LoadOutcome(report.model_copy(update={"loaded": (), "status": AUDIT_FAILED}), AUDIT_FAILED)
+
+    try:
+        for item in loaded:
+            _record(
+                audit,
+                "loaded",
+                item.level,
+                item.kind,
+                item.id,
+                f"{item.level}:{item.rel_path}",
+                "allow",
+                plugin_version=getattr(item.manifest, "version", None),
+                project_id=project_id,
+                manifest_sha256=item.manifest_sha256,
+            )
+        for item in rejected:
+            _record(
+                audit,
+                "rejected",
+                item.level,
+                item.kind,
+                item.plugin_id,
+                f"{item.level}:{item.rel_path}",
+                "reject",
+                detail={"reason_code": item.reason_code, "detail": item.detail},
+                project_id=project_id,
+            )
+        for item in overrides:
+            _record(
+                audit,
+                "override",
+                item.winner_level,
+                item.kind,
+                item.plugin_id,
+                f"{item.loser_level}:{item.loser_path}->{item.winner_level}",
+                f"shadowed_by:{item.winner_level}",
+                project_id=project_id,
+                manifest_sha256=item.manifest_sha256,
+                detail={
+                    "loser_level": item.loser_level,
+                    "winner_level": item.winner_level,
+                    "winner_sha256": item.manifest_sha256,
+                },
+            )
+    except Exception:
+        # Fail closed: an extension whose load could not be audited is not enabled.
+        return LoadOutcome(
+            report.model_copy(update={"loaded": (), "status": AUDIT_FAILED}), AUDIT_FAILED
+        )
+
+    return LoadOutcome(report, READY)
