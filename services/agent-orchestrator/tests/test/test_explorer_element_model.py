@@ -44,6 +44,17 @@ def _build(page_url, snapshot):
     return module.build_element_model(page_url, snapshot)
 
 
+def _build_with_reload(page_url, snapshot, reload_snapshot):
+    """OD-2: build against a reload snapshot so ``stable`` is earned by re-resolution."""
+    module = _module("app.explorer.element_model")
+    if not hasattr(module, "build_element_model"):
+        raise AssertionError(
+            "M-010 seam app.explorer.element_model.build_element_model is not implemented "
+            "yet (expected-red before dev)"
+        )
+    return module.build_element_model(page_url, snapshot, None, reload_snapshot)
+
+
 def _get(obj, key, default=None):
     if isinstance(obj, dict):
         return obj.get(key, default)
@@ -215,7 +226,6 @@ def test_f032_ac3_shared_role_and_name_flags_both_elements_ambiguous():
 
 
 def test_f032_ac4_a_stable_locator_survives_a_re_render_of_the_same_field():
-    first = _by_name(_elements(_build("http://fixture/login", LOGIN)))["Tên đăng nhập"]
     rerendered = {
         "nodes": [
             _node("x9", "textbox", "Tên đăng nhập", required=True, type="text"),
@@ -223,6 +233,11 @@ def test_f032_ac4_a_stable_locator_survives_a_re_render_of_the_same_field():
             _node("x7", "button", "Đăng nhập"),
         ]
     }
+    # Build against the reload snapshot: stability must be earned by re-resolving
+    # in the re-render, not granted because no reload was supplied (code review).
+    first = _by_name(
+        _elements(_build_with_reload("http://fixture/login", LOGIN, rerendered))
+    )["Tên đăng nhập"]
     second = _by_name(_elements(_build("http://fixture/login", rerendered)))["Tên đăng nhập"]
 
     first_loc = next(loc for loc in _as_list(first, "locators") if _get(loc, "stable"))

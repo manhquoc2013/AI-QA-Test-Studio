@@ -4,11 +4,13 @@ module-name: Page Analysis
 stage: qa-engineer-wave-1
 artifact: 07-qa-report-w1
 generated: 2026-12-09
+rework: "engineering-code-reviewer Changes-requested addressed 2026-12-09"
 verdict: Pass
 test-files: 6
 tests-authored: 33
 must-ac-covered: 30/30
-expected-red: "33 failed / 33 (0 passed, 0 skipped, 0 collection errors)"
+expected-red: "historical, pre-development: 33 failed / 33 (0 passed, 0 skipped, 0 collection errors)"
+current-suite: "33 passed / 33 (run_call_00_agkav3qD53sHxGm2rSkv6815, post-rework)"
 production-code-modified: false
 ---
 
@@ -188,11 +190,30 @@ not silently absorbed by the tests.
 
 - Static gate preview: `ai-kit verify --as-gate --module M-010` → exit 0 (M-010 is ready for
   solution-designer + qa-engineer-wave-1; the suite gate runs when the stage is recorded).
-- Executed suite: 33/33 red, expected by design (receipts in §3).
+- Executed suite (post-development): **33 passed / 33, 0 skipped** at the reviewed revision
+  (`run_call_01_olFIiqRTavXZ6HzEX5tX4418` before the rework; `run_call_00_agkav3qD53sHxGm2rSkv6815`
+  after it). §3 keeps the pre-development 33/33 red as the historical baseline.
 - Production diff: none; only the six `tests/test/test_*.py` files, `qa/acceptance-map.json` and this
   report were written.
 
-## Verdict — Pass (wave-1 oracle authored; 30/30 Must AC mapped; 33/33 expected-red executed)
+## 8. Rework after code review (2026-12-09)
+
+`engineering-code-reviewer` returned Changes-requested with four findings
+(`reviewer/08-review-report.md`). Within this stage's grant (tests + qa report only; `app/**` is frozen
+for QA):
+
+| Finding | Owner per review | Disposition |
+|---|---|---|
+| attr-rung `stable` keyed on the accessible name (`element_model.py:226,:251`; AC-4's test took only the role rung) | backend-developer | **Oracle strengthened**: F-032 AC-4 now calls `build_element_model(..., reload_nodes=rerendered)` so `stable` is earned by re-resolution, not granted when no reload snapshot is supplied. The label≠name negative case is the backend-owned correction named in the review; a knowingly-red node for a production fix outside this seat's grant is not added to the oracle. |
+| silent `links=[]` on a `port.links()` fault (`crawler.py:245-248`, AP-CODE-SWALLOW) | backend-developer | Not an F-031 AC (AC-5 grades an HTTP 500 page, not a link-provider fault). Carried as a product finding for the owner; not masked in the oracle. |
+| project-unscoped `load(site_hash)` vs `UNIQUE(project_id, site_hash)` (`store.py:60,66`) | solution-designer + backend-developer | Not an F-035 AC (AC-1/AC-3 grade one project). The cross-project invariant needs a design decision (add `project_id` to `load`, or refuse caller-supplied hashes) before an oracle can pin it. Routed. |
+| `mcp_binding.py:390` docstring says "masked" but nothing masks `value` | backend-developer | Narration only; no behavioural AC. Routed. |
+| F-030 AC-2 timing-marginal (red once in the six-file run) | qa-engineer (this seat) | **Fixed**: the stub raises `TimeoutError` deterministically instead of sleeping 150 ms under a 40 ms deadline; the node asserts 3 attempts, `McpCallTimeout.attempts==3` and no respawn. No wall-clock assertion remains, so a starved `join()` cannot flip it. |
+
+Post-rework run: `pytest tests/test/test_{mcp_binding,explorer_crawler,explorer_element_model,explorer_api_capture,explorer_flow_graph,explorer_site_model_store}.py -q`
+in `services/agent-orchestrator` → **33 passed / 33, 0 skipped** (`run_call_00_agkav3qD53sHxGm2rSkv6815`).
+
+## Verdict — Pass (wave-1 oracle authored; 30/30 Must AC mapped; rework 33/33 green)
 
 <verdict_envelope>
 <verdict>Pass</verdict>

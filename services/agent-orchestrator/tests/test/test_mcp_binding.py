@@ -259,20 +259,23 @@ def test_f030_ac2_timeout_after_two_retries_raises_typed_error_with_attempts():
 
     calls: list[str] = []
 
-    def slow(tool, arguments):
+    def timed_out(tool, arguments):
+        # A transport-level timeout is a retryable attempt failure.  Raise it
+        # deterministically instead of sleeping under a short deadline: a starved
+        # join() could let a 150 ms sleep finish before the 40 ms check and turn
+        # the node green/flaky (code review: timing-marginal).  The adapter's own
+        # wall-clock deadline is graded by tests/browser/test_mcp_binding_adapter.py.
         calls.append(tool)
-        time.sleep(0.15)
-        return {"status": 200, "url": arguments.get("url"), "title": "", "links": []}
+        raise TimeoutError(f"{tool} attempt exceeded timeout_ms")
 
-    adapter = Adapter(_StubRunner(slow), timeout_ms=40, max_retries=2)
-    started = time.monotonic()
+    runner = _StubRunner(timed_out)
+    adapter = Adapter(runner, timeout_ms=40, max_retries=2)
     with pytest.raises(McpCallTimeout) as info:
         adapter.navigate("http://127.0.0.1:9/never")
-    elapsed = time.monotonic() - started
 
     assert len(calls) == 3, f"expected 1 attempt + 2 retries, got {len(calls)}"
     assert getattr(info.value, "attempts", None) == 3
-    assert elapsed < 2.0, f"adapter hung for {elapsed:.2f}s instead of bounding each attempt"
+    assert runner.restarts == 0, "a timed-out attempt must not respawn the browser process"
 
 
 def test_f030_ac3_snapshot_payload_is_reduced_and_never_carries_raw_html():
