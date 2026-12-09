@@ -98,6 +98,16 @@ class LoadReport(BaseModel):
     digest: str = ""
     status: str = READY
 
+    @property
+    def rules(self) -> tuple[Any, ...]:
+        """Resolved rule manifests in ``(kind, id)`` order — the C6 engine input."""
+        return tuple(item.manifest for item in self.loaded if item.kind == "rule")
+
+    @property
+    def resolved(self) -> tuple[Any, ...]:
+        """Every resolved manifest, whatever its kind (skills/mcp filter their own)."""
+        return tuple(item.manifest for item in self.loaded)
+
 
 class LoadOutcome:
     """What ``load_extensions`` returns: the report plus the fail-closed status."""

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "MCP-LOCAL-FIXTURE",
+  "kind": "mcp",
+  "name": "Local fixture server (declared, not started)",
+  "version": "1.0.0",
+  "requires": {},
+  "permissions": {
+    "fs_read": [],
+    "fs_write": [],
+    "hosts": []
+  },
+  "transport": "stdio",
+  "command": ["python", "-m", "qa_fixture_mcp"],
+  "args": ["--fixture"],
+  "env": {
+    "QA_FIXTURE_LEDGER": "env://QA_FIXTURE_LEDGER"
+  },
+  "health": {
+    "timeout_ms": 2000,
+    "interval_ms": 5000,
+    "tool": "initialize"
+  },
+  "restart": {
+    "max_restarts": 3,
+    "backoff_ms": 500
+  }
+}

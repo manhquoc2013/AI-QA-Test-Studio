@@ -101,5 +101,6 @@ def test_path_glob_limits_scope(tmp_path):
     """C6: a rule only inspects the artifacts its ``paths`` glob matches."""
     engine, _ = _engine(tmp_path, [_rule(pattern=r"TODO\(\)")])
     other = tmp_path / "out" / "gen" / "notes.md"
+    other.parent.mkdir(parents=True, exist_ok=True)
     other.write_text("TODO()\n", encoding="utf-8")
     assert engine.apply("after_generate", {"gen/notes.md": other}) == ()

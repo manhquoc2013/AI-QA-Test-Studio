@@ -7,15 +7,22 @@ status: proposed
 classification: local
 priority: medium
 created: 2026-12-08T12:05:46Z
-last-updated: 2026-12-09T12:27:20Z
+last-updated: 2026-12-09T12:53:35Z
 locked-fields: []
 version: 2
 consumed_by_modules: []
 source-paths:
   - services/agent-orchestrator/app/extensions/manifest.py
   - services/agent-orchestrator/app/extensions/loader.py
+  - services/agent-orchestrator/app/extensions/mcp/__init__.py
+  - services/agent-orchestrator/app/extensions/mcp/registry.py
+  - services/agent-orchestrator/app/extensions/mcp/process.py
+  - services/agent-orchestrator/app/extensions/mcp/client.py
+  - services/agent-orchestrator/app/extensions/mcp_registry.py
+  - services/agent-orchestrator/app/extensions/builtin/mcp/local-fixture.json
   - services/agent-orchestrator/tests/test/test_ext_manifest.py
   - services/agent-orchestrator/tests/test/test_ext_loader.py
+  - services/agent-orchestrator/tests/test/test_ext_mcp_registry.py
 ---
 # Feature: MCP Registry
 

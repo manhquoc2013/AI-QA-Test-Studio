@@ -370,7 +370,9 @@ def test_migration_three_extends_the_ladder_without_if_not_exists(tmp_path):
     v2.commit()
     statements: list[str] = []
     v2.set_trace_callback(statements.append)
-    assert migrate(v2) == 3, "the ladder must bump an existing v2 database to 3"
+    assert migrate(v2) == migrations.SCHEMA_VERSION, (
+        "the ladder must bump an existing v2 database to the current schema version"
+    )
     assert set(TABLES) <= _table_names(v2), f"missing tables: {set(TABLES) - _table_names(v2)}"
 
     creates = [s for s in statements if s.strip().upper().startswith("CREATE TABLE")]
@@ -379,7 +381,9 @@ def test_migration_three_extends_the_ladder_without_if_not_exists(tmp_path):
         f"migration 3 must not use CREATE TABLE IF NOT EXISTS: {creates}"
     )
     begins = [i for i, s in enumerate(statements) if s.strip().upper().startswith("BEGIN IMMEDIATE")]
-    assert len(begins) == 1, f"the v3 step must run in exactly one explicit transaction, got {begins}"
+    assert len(begins) == migrations.SCHEMA_VERSION - 2, (
+        f"each step after v2 must open exactly one explicit transaction, got {begins}"
+    )
     first_create = next(i for i, s in enumerate(statements) if s.strip().upper().startswith("CREATE TABLE"))
     assert begins[0] < first_create, "the DDL must run inside the step's transaction"
     v2.close()
@@ -391,20 +395,20 @@ def test_migration_three_extends_the_ladder_without_if_not_exists(tmp_path):
     v1.commit()
     walk: list[str] = []
     v1.set_trace_callback(walk.append)
-    assert migrate(v1) == 3
+    assert migrate(v1) == migrations.SCHEMA_VERSION
     assert set(TABLES) <= _table_names(v1)
-    assert len([s for s in walk if s.strip().upper().startswith("BEGIN IMMEDIATE")]) == 2, (
-        "v1 -> v3 is two steps, so two explicit transactions"
-    )
+    assert len([s for s in walk if s.strip().upper().startswith("BEGIN IMMEDIATE")]) == (
+        migrations.SCHEMA_VERSION - 1
+    ), "v1 -> current is one step per version bump, so one explicit transaction each"
     v1.close()
 
     # (c) re-running is a no-op
     at3 = db.open_connection(tmp_path / "v3.sqlite")
     db.initialize_schema(at3)
-    assert migrate(at3) == 3
+    assert migrate(at3) == migrations.SCHEMA_VERSION
     repeat: list[str] = []
     at3.set_trace_callback(repeat.append)
-    assert migrate(at3) == 3
+    assert migrate(at3) == migrations.SCHEMA_VERSION
     assert not [s for s in repeat if "CREATE TABLE" in s.upper()], "a second migrate must not re-run DDL"
     assert not [s for s in repeat if s.strip().upper().startswith("BEGIN IMMEDIATE")], (
         "a second migrate must not open a transaction"

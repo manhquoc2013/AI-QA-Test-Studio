@@ -66,5 +66,7 @@
   {"ac_id": "T-13", "file": "services/agent-orchestrator/tests/test/test_ext_hooks.py", "test_name": "test_audit_unavailable_disables_extensions_and_main_exits_2"},
   {"ac_id": "T-13", "file": "services/agent-orchestrator/tests/test/test_ext_hooks.py", "test_name": "test_empty_report_hooks_are_noops"},
   {"ac_id": "T-14", "file": "services/agent-orchestrator/tests/test/test_ext_mcp_registry.py", "test_name": "test_repo_supplied_enablement_does_not_spawn"},
-  {"ac_id": "T-15", "file": "services/agent-orchestrator/tests/test/test_ext_builtin_samples.py", "test_name": "test_builtin_override_records_hash_and_one_row"}
+  {"ac_id": "T-15", "file": "services/agent-orchestrator/tests/test/test_ext_builtin_samples.py", "test_name": "test_builtin_override_records_hash_and_one_row"},
+  {"ac_id": "AC-F050-3", "file": "services/agent-orchestrator/tests/test/test_ext_mcp_registry.py", "test_name": "test_restart_cap_writes_one_row_per_attempt_and_one_failed_row"},
+  {"ac_id": "AC-F050-3", "file": "services/agent-orchestrator/tests/test/test_ext_mcp_registry.py", "test_name": "test_restart_refused_when_the_audit_write_fails"}
 ]

@@ -7,17 +7,26 @@ status: proposed
 classification: local
 priority: medium
 created: 2026-12-08T12:05:47Z
-last-updated: 2026-12-09T12:27:21Z
+last-updated: 2026-12-09T12:53:35Z
 locked-fields: []
 version: 2
 consumed_by_modules: []
 source-paths:
   - services/agent-orchestrator/app/extensions/permissions.py
   - services/agent-orchestrator/app/extensions/audit.py
+  - services/agent-orchestrator/app/extensions/hooks.py
+  - services/agent-orchestrator/app/main.py
+  - services/agent-orchestrator/app/generator/__init__.py
+  - services/agent-orchestrator/app/agents/runtime.py
+  - services/agent-orchestrator/app/evidence/store.py
   - services/agent-orchestrator/app/storage/migrations.py
   - services/agent-orchestrator/tests/test/test_ext_permissions.py
   - services/agent-orchestrator/tests/test/test_ext_audit.py
   - services/agent-orchestrator/tests/test/test_ext_migration_v4.py
+  - services/agent-orchestrator/tests/test/test_ext_hooks.py
+  - services/agent-orchestrator/tests/test/test_ext_builtin_samples.py
+  - services/agent-orchestrator/tests/test/test_account_lease.py
+  - docs/intel/_gates.json
 ---
 # Feature: Permissions & Audit
 

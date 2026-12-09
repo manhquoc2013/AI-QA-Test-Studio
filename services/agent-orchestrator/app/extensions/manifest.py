@@ -246,17 +246,24 @@ def _check_scope_entries(entries: tuple[str, ...], field_name: str) -> None:
             )
 
 
-def _check_pattern(pattern: str) -> None:
+def unsafe_pattern_reason(pattern: str) -> str | None:
+    """Why a rule ``pattern`` may not be compiled, or ``None`` when it is safe.
+
+    One policy, two callers: ``_check_pattern`` refuses such a manifest at the
+    edge (``pattern_unsafe``) and ``rules.pattern.compile_pattern`` refuses it
+    again before ``re.compile`` (defence in depth, T-09).
+    """
     if _BACKREFERENCE_RE.search(pattern):
-        raise ManifestInvalid(
-            "pattern_unsafe", "backreferences are not allowed in a rule pattern", field="pattern"
-        )
+        return "backreferences are not allowed in a rule pattern"
     if _NESTED_QUANTIFIER_RE.search(pattern):
-        raise ManifestInvalid(
-            "pattern_unsafe",
-            "nested quantifier would backtrack catastrophically",
-            field="pattern",
-        )
+        return "nested quantifier would backtrack catastrophically"
+    return None
+
+
+def _check_pattern(pattern: str) -> None:
+    reason = unsafe_pattern_reason(pattern)
+    if reason is not None:
+        raise ManifestInvalid("pattern_unsafe", reason, field="pattern")
 
 
 def _check_env(env: dict[str, str]) -> None:

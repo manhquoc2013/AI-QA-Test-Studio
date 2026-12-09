@@ -1,0 +1,45 @@
+{
+  "white_box": true,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "at": "2026-12-09T12:55:51.232Z",
+      "ran": true,
+      "pass": true,
+      "summaries": [
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_ext_manifest.py services/agent-orchestrator/tests/test/test_ext_loader.py services/agent-orchestrator/tests/test/test_ext_permissions.py services/agent-orchestrator/tests/test/test_ext_audit.py services/agent-orchestrator/tests/test/test_ext_migration_v4.py services/agent-orchestrator/tests/test/test_ext_rule_engine.py services/agent-orchestrator/tests/test/test_ext_skill_registry.py services/agent-orchestrator/tests/test/test_ext_mcp_registry.py services/agent-orchestrator/tests/test/test_ext_hooks.py services/agent-orchestrator/tests/test/test_ext_builtin_samples.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 57,
+            "fail": 0,
+            "skip": 2,
+            "todo": 0,
+            "duration_ms": 12413
+          },
+          "at": "2026-12-09T13:11:23.719Z",
+          "input_revision": "inputs-git:79a16f996f4a1e5f5966bad325e9252386b93b03c19df36e45cfbb7705ebfe7e"
+        }
+      ],
+      "commands": 1,
+      "failed": [],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": true,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_ext_manifest.py services/agent-orchestrator/tests/test/test_ext_loader.py services/agent-orchestrator/tests/test/test_ext_permissions.py services/agent-orchestrator/tests/test/test_ext_audit.py services/agent-orchestrator/tests/test/test_ext_migration_v4.py services/agent-orchestrator/tests/test/test_ext_rule_engine.py services/agent-orchestrator/tests/test/test_ext_skill_registry.py services/agent-orchestrator/tests/test/test_ext_mcp_registry.py services/agent-orchestrator/tests/test/test_ext_hooks.py services/agent-orchestrator/tests/test/test_ext_builtin_samples.py": {
+          "at": "2026-12-09T13:11:23.719Z",
+          "input_revision": "inputs-git:79a16f996f4a1e5f5966bad325e9252386b93b03c19df36e45cfbb7705ebfe7e",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
+    }
+  },
+  "at": "2026-12-09T12:55:51.333Z",
+  "merged_at": "2026-12-09T13:11:23.719Z"
+}

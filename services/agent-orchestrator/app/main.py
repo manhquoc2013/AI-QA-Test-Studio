@@ -12,16 +12,27 @@ module only wires the same storage for a CLI/readiness check.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 from app.agents.runtime import AgentRuntime
 from app.agents.test_architect import TestArchitect
 from app.api.server import default_db_path
+from app.extensions.audit import PluginAuditWriter
+from app.extensions.hooks import load as load_extensions
 from app.llm.adapter import ScriptedLLM
 from app.repository.repo import Repository
 from app.storage import initialize_schema, open_connection
 from app.storage.migrations import migrate
+
+
+def extensions_root() -> Path:
+    """The extension tree root: ``QA_EXTENSIONS_ROOT`` or ``<app-data>/extensions``."""
+    configured = os.environ.get("QA_EXTENSIONS_ROOT")
+    if configured:
+        return Path(configured).expanduser()
+    return default_db_path().parent / "extensions"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,10 +45,31 @@ def main(argv: list[str] | None = None) -> int:
         initialize_schema(conn)
         version = migrate(conn)
         repo = Repository(conn)
+        # M-014 C9/ADR-013: the ONLY load call, before any stage runs, audited
+        # through repo.write_tx. It never spawns an MCP server (ADR-012: spawn is
+        # the operator's opt-in). A manifest error is not a process failure; an
+        # unverifiable/unwritable audit is (fail closed, see below).
+        outcome = load_extensions(
+            extensions_root(), audit=PluginAuditWriter(repo.write_tx)
+        )
         runtime = AgentRuntime(ScriptedLLM([]))
         architect = TestArchitect(runtime, repo)  # wiring proof for GĐ1
     finally:
         conn.close()
+    if getattr(outcome, "status", "ready") != "ready":
+        print(
+            f"extensions: disabled ({outcome.status}) — exiting 2"
+            " (no audit, no evidence of what loaded)"
+        )
+        return 2
+    report = getattr(outcome, "report", outcome)
+    loaded = tuple(getattr(report, "loaded", ()) or ())
+    rejected = tuple(getattr(report, "rejected", ()) or ())
+    servers = sum(1 for item in loaded if getattr(item, "kind", None) == "mcp")
+    print(
+        f"extensions: loaded={len(loaded)} rejected={len(rejected)}"
+        f" mcp={servers} declared, 0 started"
+    )
     print(
         f"agent-orchestrator ready (db={db_path}, schema=v{version},"
         " roles=[TestArchitect])"

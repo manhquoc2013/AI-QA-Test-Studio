@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "S-EVIDENCE-FIRST",
+  "kind": "skill",
+  "name": "Evidence before verdict",
+  "version": "1.0.0",
+  "requires": {
+    "mcp": []
+  },
+  "permissions": {
+    "fs_read": [],
+    "fs_write": [],
+    "hosts": []
+  },
+  "description": "Collect an evidence artifact for every claim before reporting a pass.",
+  "prompt": "Trước khi báo pass, thu thập bằng chứng cho từng khẳng định: nêu evidence path và lệnh đã chạy. Không có bằng chứng thì báo FAILED thay vì đoán.",
+  "token_budget": 2000
+}
