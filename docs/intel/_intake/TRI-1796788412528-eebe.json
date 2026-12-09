@@ -1,0 +1,121 @@
+{
+  "request_id": "ses_daa810144ffeY0w0A34JeCROtd/msg_258ef5b0a001NdnTeMvNs4xlEr/call_00_ET_mX4ojuQzRp2ReyIUyyaV2027",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 2,
+      "packages": 1,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796788412528-eebe",
+  "created_at": 1796788412778,
+  "request_summary": "Sửa 2 test supervisor đang đỏ (drop_leaves_no_orphan_process, timeout_kills_tree_including_grandchild) chặn cổng white-box không lọc",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "crates/qa-supervisor/src/lib.rs",
+      "crates/qa-supervisor/tests/supervisor_lifecycle.rs"
+    ],
+    "impact_files": [
+      "crates/qa-supervisor/src/lib.rs",
+      "crates/qa-supervisor/tests/supervisor_lifecycle.rs"
+    ],
+    "packages": [
+      "crates/qa-supervisor"
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [],
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "crates/qa-supervisor/src",
+        "files": [
+          "crates/qa-supervisor/src/lib.rs"
+        ]
+      },
+      {
+        "root": "crates/qa-supervisor/tests",
+        "files": [
+          "crates/qa-supervisor/tests/supervisor_lifecycle.rs"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: brownfield-extend of a released module — A32 reconcile-add path; never re-scaffold (2 edit-target files / 1 package(s) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "Cổng white-box workspace (`ai-kit-gate --scope white_box`), đang chặn release các module",
+  "blast_radius": 2,
+  "done_oracle": "`cargo test -p qa-supervisor --test supervisor_lifecycle` xanh (0 failed), chạy lặp vẫn xanh; clippy -p qa-supervisor --all-targets -D warnings sạch; cổng white-box không lọc của workspace hết đỏ vì target này.",
+  "verification_commands": [
+    {
+      "command": "cargo test -p qa-supervisor --test supervisor_lifecycle",
+      "cwd": ".",
+      "timeout_ms": 300000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 12,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: crates/qa-supervisor/src/lib.rs, crates/qa-supervisor/tests/supervisor_lifecycle.rs",
+    "groups": []
+  },
+  "change_type": "hotfix",
+  "declared_write_scope": [
+    "crates/qa-supervisor/src/lib.rs",
+    "crates/qa-supervisor/tests/supervisor_lifecycle.rs"
+  ],
+  "seam_claims": [
+    {
+      "file": "crates/qa-supervisor/tests/supervisor_lifecycle.rs",
+      "line": 130,
+      "quote": "fn timeout_kills_tree_including_grandchild() {",
+      "source_hash": "e7fa42f183c9b56aac5d08f7a51c4dab657906ad3570be4122d18dc566024455",
+      "quote_hash": "e1d9910acf8de0394754cd056c2bf513145bb8d2ac85c0a09297a669155c9e23"
+    },
+    {
+      "file": "crates/qa-supervisor/tests/supervisor_lifecycle.rs",
+      "line": 220,
+      "quote": "fn drop_leaves_no_orphan_process() {",
+      "source_hash": "e7fa42f183c9b56aac5d08f7a51c4dab657906ad3570be4122d18dc566024455",
+      "quote_hash": "876c7f55f69b17cf565c07958722ed797d04717ef49f2599d2881acf48010368"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "3a081f9f8eed4e013c9289992e0eaf2834020e29",
+    "dirty": false,
+    "captured_at": 1796788412921
+  },
+  "target_module": "M-007",
+  "owner_candidates": [
+    {
+      "module_id": "M-007",
+      "slug": "tauri-desktop-ui",
+      "overlap": 2,
+      "total": 2
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 5820000,
+    "turns": 334,
+    "turns_used": 0
+  },
+  "risk_facts_source": "unassessed",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}
