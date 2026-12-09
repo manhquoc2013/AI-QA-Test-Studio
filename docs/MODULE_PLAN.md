@@ -36,9 +36,9 @@ cổng đo được và điều kiện vào/ra: `reports/s-1468b6e3801b-c75424cc
 
 | Module | Tên | Feature | Giai đoạn | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|
-| M-009 | Runtime Platform | F-026..F-029 | P0 | M-002, M-005 | code đã giao (`b7d38d0`, `34d6bff`); pipeline đang chạy để đóng bằng chứng |
-| M-010 | Page Analysis & SiteModel | F-030..F-035 | P1 | M-009 | proposed |
-| M-011 | Artifact Generation | F-036..F-040 | P2 | M-010 | proposed |
+| M-009 | Runtime Platform | F-026..F-029 | P0 | M-002, M-005 | **released** `da8b767b8` (2026-12-09) |
+| M-010 | Page Analysis & SiteModel | F-030..F-035 | P1 | M-009 | **released** `3e1b47044` (2026-12-09) — nhánh `ses_daa9d8986…`, chờ land vào main |
+| M-011 | Artifact Generation | F-036..F-040 | P2 | M-010 | BA/design/security-design Pass; QA1 chờ land M-010 vào main |
 | M-012 | Account & Test Data | F-041..F-044 | P3 | M-011 | proposed |
 | M-013 | Execution & Healing | F-045..F-047, F-052..F-053 | P4 | M-012 | proposed |
 | M-014 | Extension Platform | F-048..F-051 | P5 | M-011, M-013 | proposed |
