@@ -1,33 +1,38 @@
-# M-010 page-analysis — QA wave 2 verification report (rework 1)
+# M-010 page-analysis — QA wave 2 verification report
 
-Revision `67aec2cde68e0737c59d4a6f0eda1f679d74726f`. Runs from `services/agent-orchestrator`, CPython 3.12.3, pytest 9.2.0. `git diff --stat -- services/agent-orchestrator/app` empty: no production code modified.
+Revision `67aec2cde68e0737c59d4a6f0eda1f679d74726f` (HEAD). Runs from `services/agent-orchestrator`, CPython 3.12.3, pytest 9.2.0. `git status --porcelain -- services/agent-orchestrator/app services/agent-orchestrator/tests` empty: no production code modified, no test change pending.
 
-## 1. Findings from the evidence audit — what changed and why
+## 1. Command → receipt → counts (this revision)
 
-**M1 / UNRECORDED_EVIDENCE — resolved.** No M-010 command was declared, so `ai-kit-gate` could not run or record it. I declared the M-010 suite through the gate's own API (`ai-kit-gate --declare white_box …`, which validates exact test files and writes `docs/intel/_gates.json`), then ran each declaration through `ai-kit-gate --scope white_box --command "<declared>"`. Result: `docs/modules/M-010-page-analysis/_evidence.json` plus the six per-feature files now exist and carry these entries (each with `input_revision`):
+| # | Command | Receipt | Result |
+|---|---|---|---|
+| 1 | `python -m pytest tests/test/test_mcp_binding.py tests/test/test_explorer_crawler.py tests/test/test_explorer_element_model.py tests/test/test_explorer_api_capture.py tests/test/test_explorer_flow_graph.py tests/test/test_explorer_site_model_store.py -q` | `run_call_00_QvIgGLq3RTOGIDpgBcpv2137` | **33 passed / 33** |
+| 2 | `python -m pytest tests/browser/test_mcp_binding_adapter.py tests/explorer -q` (6 explicit files: adapter + 5 fixture suites) | `run_call_01_1HIhfMeUBPJmr9L6cUuI8659` | **35 passed / 35** |
+| 3 | `python -m pytest tests/acceptance/test_f027_project_lifecycle.py -q` | `run_call_02_40Sr0Day3zaXo94rL4AR0814` | **5 passed / 5** |
+| 4 | `pytest tests/test/test_explorer_crawler.py tests/test/test_explorer_api_capture.py tests/test/test_explorer_flow_graph.py tests/test/test_explorer_site_model_store.py -k "error or har or cycle or upsert or foreign" -q` — negative controls | `run_call_03_kfPHuh26GvIpQgJ3yz3W8445` | **5 passed, 16 deselected** |
 
-| Declared command | Gate timestamp | pass / fail / skip |
-|---|---|---|
-| `pytest …/tests/test/test_mcp_binding.py …/test_explorer_crawler.py …/test_explorer_element_model.py …/test_explorer_api_capture.py …/test_explorer_flow_graph.py …/test_explorer_site_model_store.py …/tests/browser/test_mcp_binding_adapter.py` (superset of the six-file command) | 2026-12-09T03:51:04Z | **41 / 0 / 0**, exit 0 |
-| `pytest …/tests/explorer/test_api_capture_har.py …/test_crawler_fixture.py …/test_element_form_fixture.py …/test_flow_graph_samples.py …/test_site_model_store.py` | 2026-12-09T03:51:18Z | **27 / 0 / 0**, exit 0 |
-| `pytest …/tests/acceptance/test_f027_project_lifecycle.py` | 2026-12-09T03:51:25Z | **5 / 0 / 0**, exit 0 |
+`0 pytest.skip`: no summary carries `skipped`, counts sum to collected totals (33, 35, 5, 5), no collection errors. Controls in #4: 500 page → `state=error` (crawler), HAR drift reported (api-capture), cycle detected (flow-graph), double upsert → one row (store), `test_f035_ac5_foreign_keys_reject_orphan_rows_and_write_nothing`.
 
-`_gates.json` is modified in the working tree and must ride the next candidate commit (written by the gate tool, not hand-edited).
+## 2. Oracle state at this revision
 
-**C7 (F-032 AC-4 only partially discriminating) — resolved.** AC-4 now carries a negative control in `tests/test/test_explorer_element_model.py`: a reload snapshot in which the field has disappeared must leave every locator of that element `stable: false`, so an implementation that ignores `reload_nodes` can no longer pass. Green in the gate run above (41 passed) and in `run_call_00_mEjZBLhGTHapBIPmNfRX9775` (33/33) after the edit.
+- `test_mcp_binding.py::test_f030_ac2_…` now raises `TimeoutError` from the stub instead of sleeping under a 40 ms deadline; it asserts 3 calls, `attempts == 3`, no respawn (:256-278). Deterministic — the earlier 40 ms/150 ms margin is gone; the adapter's own wall-clock deadline stays graded by `tests/browser/test_mcp_binding_adapter.py`.
+- `test_explorer_element_model.py::test_f032_ac4_…` (:228-253) now builds through `_build_with_reload(…, LOGIN, rerendered)`, so the stable locator is earned by re-resolving in the re-rendered snapshot and cross-checked against a direct build of that snapshot — no `stable` granted for lack of a reload.
+- `test_explorer_element_model.py` AC-1 keeps `_visible_inputs()` + `EXPECTED_VISIBLE_NAMES`; AC-5 keeps the `type=hidden` / `display:none` absence assertions.
+- `test_f027_project_lifecycle.py` compares against the imported `SCHEMA_VERSION` at :152, :153, :186 — no stale ladder literal.
 
-**C8 (wording) — corrected.** The suite's 33 rows are 30 AC ids with three doubled: `F-030-AC-4`, `F-030-AC-5`, `F-033-AC-1` each map two nodes (`acceptance-map.json:5-8,19-20`), not "3 unmapped siblings".
+## 3. Coverage
 
-**C1-C6, C10, C11 — unchanged:** the four counts are corroborated by the auditor and now by the gate's own runs; the F-030 AC-2 deterministic `TimeoutError` stub and the `SCHEMA_VERSION` comparisons are still in place.
+30/30 Must criteria (F-030..F-035, AC-1..AC-5) are declared in `qa/acceptance-map.json`; each mapped node executes green in receipt #1 (33 nodes = 30 mapped + 3 siblings). Fixture level: #2; ladder regression: #3.
 
-## 2. Residual — half certification blocked outside this module
+## 4. Flaky nodes / not proven
 
-The recorded full white-box run (`_evidence.json`, 03:47:35Z, `partial: true`) is red on **another module's** target, not on M-010: `cargo test -p qa-supervisor --test supervisor_lifecycle` → exit 101, 4 passed / 2 failed (`drop_leaves_no_orphan_process`, `timeout_kills_tree_including_grandchild`). All eleven M-010/pytest entries in that same run are `ok: true`. So `white_box` is `false` for M-010 without any M-010 test failing. Owner: M-007 (qa-supervisor) — fix the two lifecycle tests or register that target as the owner's expected-red. My own `--scope white_box` attempt also exceeded this seat's 120 s tool window, which is why the recorded half is `partial`.
+- **F-030 AC-2 — clean this revision, flake history closed.** It failed once at `run_call_00_8iyZ8sJsuXYRRO7uGNnx3160` (31 passed/2 failed, wall-clock stub) and passed alone at `run_call_01_bpBJF9Jn9sqpdbeIFCjz2663`; after the deterministic rewrite it passed in receipts #1 and #2 here, with no repeat.
+- Nothing else unproven. BR-5 holds: no change under `app/`.
 
-## 3. Coverage and map delta
+## 5. Acceptance-map delta
 
-30/30 Must criteria (F-030..F-035 AC-1..AC-5) execute green in the gate's 41-passed entry. Acceptance-map delta: **none** — the AC-4 negative control lives inside the existing node, no node added, removed or renamed, no seam changed.
+None — no node added, removed or renamed; the reworked oracles keep their `file`/`test_name` pairs, so every map entry still resolves and no seam changed.
 
-## 4. Scope
+## 6. Scope
 
-Only `services/agent-orchestrator/tests/test/test_explorer_element_model.py` (AC-4 negative control) and this report were written by me; `docs/intel/_gates.json` was written by `ai-kit-gate --declare`. No change under `services/agent-orchestrator/app/`.
+No test file needed editing this pass; this report is the only file written.

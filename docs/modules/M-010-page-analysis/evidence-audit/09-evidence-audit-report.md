@@ -2,44 +2,44 @@
 feature-id: M-010
 stage: utility-evidence-auditor
 agent: evidence-auditor
-verdict: Changes-requested
+verdict: Pass
 last-updated: 2026-12-09
 ---
 
-# M-010 Page Analysis & SiteModel — Evidence Audit (validation revision 67aec2cde)
+# M-010 Page Analysis & SiteModel — Evidence Audit (re-audit, revision d1ed1fc2b)
 
-Audited revision `67aec2cde68e0737c59d4a6f0eda1f679d74726f` (HEAD); `git status --porcelain` over `services/agent-orchestrator/app` and `tests` is empty, so the committed bytes are the delivered bytes. Red light: `docs/intel/_gates.json` declares no M-010 command and no `_evidence.json` exists for M-010, so no M-010 suite result can be re-run or recorded through `ai-kit-gate`.
+Audited revision `d1ed1fc2b840d8ae17af1b19c5d935913806c463` (HEAD = the brief's validation revision); `git status --porcelain -- docs/intel/_gates.json docs/modules/M-010-page-analysis/_evidence.json docs/modules/M-010-page-analysis/_features services/agent-orchestrator/tests` is empty (only untracked `docs/intel/_intake/**` ledger files and two `_state.md` backups sit outside delivery paths). **UNRECORDED_EVIDENCE is closed**: `docs/intel/_gates.json:11` (commit `fb9305849`) declares the seven-file M-010 command and `_evidence.json:124-134` carries the gate's own `pass 41 / fail 0 / skip 0 / todo 0`, `exit_code 0`, `at 2026-12-09T03:51:25.326Z`, `input_revision inputs-git:9fa372b0…`, committed in `30f75c82e` — the same receipt the merge added at `03:51:04.709Z`. I re-ran the deciding suite myself through the gate's filtered `--command` merge (the brief names it acceptable): `2026-12-09T03:55:39.721Z`, `41 passed in 4.90s`, `"pass": 41, "fail": 0, "skip": 0`, exit 0, `filtered: true, white_box: null` — an execution independent of the test seat's `03:51:04.709Z` receipt. That merge refreshed only `at`/`duration_ms`/`input_revision` (now `inputs-git:897302d6…`) in the seven M-010 `_evidence.json` files; `white_box` stays `false`.
 
-**Sampling rule** — all four QA gate claims plus both reworked oracles audited (every AC Pass is material); reviewer/security findings on changed paths sampled and read (R-1, T1), the rest taken from their reports.
+**Sampling rule** — every gate-recorded M-010 command receipt plus both reworked oracles (F-030 AC-2, F-032 AC-4) audited; the remaining AC rows cross-checked statically by node count and name resolution.
 
 ## Claim trace
 
 | ID | Claim (verbatim) | Source artifact | AC | Deciding assertion | Observable effect | Would fail if | Grade |
 |---|---|---|---|---|---|---|---|
-| C1 | "**33 passed / 33**" (`run_call_00_QvIgGLq3RTOGIDpgBcpv2137`) | qa/07-qa-report-w2.md:9 | F-030..F-035 AC-1..5 | per-node `assert`; e.g. AC-2 `calls==3`, `attempts==3`, `restarts==0` (test_mcp_binding.py:256-278) | 33 green nodes | missing seam raises at `_module()` — QA w1 records the same 33/33 red pre-dev (w1:12) | corroborated |
-| C2 | "**35 passed / 35**" (`run_call_01_1HIhfMeUBPJmr9L6cUuI8659`) | qa/07-qa-report-w2.md:10 | F-031/F-032 fixture level | file node counts 8 (adapter) + 27 (5 suites) | fixtures green | a suite drops out — count would not be 35 | corroborated |
-| C3 | "**5 passed / 5**" (`run_call_02_40Sr0Day3zaXo94rL4AR0814`) | qa/07-qa-report-w2.md:11 | F-027 ladder (M-009) | 5 test functions in test_f027_project_lifecycle.py | green | file absent → 0 collected | corroborated |
-| C4 | "**5 passed, 16 deselected**" (`run_call_03_kfPHuh26GvIpQgJ3yz3W8445`) | qa/07-qa-report-w2.md:12 | F-031/33/34/35 controls | exactly 5 of 21 node names match `-k "error or har or cycle or upsert or foreign"` (crawler ac5, api ac1 ×2, flow ac2, store ac5) | 5+16=21 collected | a 6th name matched → different split | corroborated |
-| C5 | "`0 pytest.skip`: no summary carries `skipped`" | qa/07-qa-report-w2.md:14 | all | no `pytest.skip`/`mark.skip`/`xfail` in the six files (only a docstring stating there is none) | n/a | a skip marker exists | corroborated |
-| C6 | "the stub raises `TimeoutError` deterministically … asserts 3 attempts, `McpCallTimeout.attempts==3` and no respawn" | qa/07-qa-report-w1.md:211 | F-030-AC-2 | stub raises per call; `_invoke` retries `(TimeoutError, _AttemptTimeout)` (mcp_binding.py:187) | 3 attempts, 0 restarts | retry loop removed → `calls==1` | corroborated |
-| C7 | "`stable` is earned by re-resolution, not granted when no reload snapshot is supplied" | qa/07-qa-report-w1.md:207 | F-032-AC-4 | test:228-253 builds `build_element_model(url, LOGIN, None, rerendered)`, asserts same role locator stable+unique | survives re-render | reload lookup fails → `next()`/`assert` fails | corroborated (partial) |
-| C8 | "30/30 Must criteria … each mapped node executes green in receipt #1 (33 nodes = 30 mapped + 3 siblings)" | qa/07-qa-report-w2.md:25 | all 30 | acceptance-map.json: 33 entries, 30 distinct `ac_id`; all 33 names resolve in their files | map integrity | a renamed node → grep miss | corroborated |
-| C9 | "`git diff --stat 1a02fd60 67aec2cd -- services/agent-orchestrator/app` is empty" | reviewer/08-review-report.md | all | my run: only the two oracle test files changed | app bytes identical | any app edit in the delta | corroborated |
-| C10 | "attr-rung `stable` keyed on the accessible name (`element_model.py:226,:251`)" | reviewer/08-review-report.md; qa w1:207 | F-032 | `_by_attr.get((attr_key, name))` at element_model.py:251 | false-positive stable on label/testid/id rungs | lookup keyed on locator value | corroborated |
-| C11 | "accepts any http(s) host and `:214-232` never re-validates the post-redirect URL" (T1 SSRF) | security/06-security-review.md | F-031 | mcp_binding.py:312-318 checks scheme+netloc only; `navigate` returns `data['url']` unvalidated | SSRF reachable | host allowlist + post-redirect check | corroborated |
-| C12 | "no production caller composes crawl→model→capture→graph→store yet" | reviewer/08-review-report.md | — | `build_element_model` has no caller under `app/` | seam unexercised | a caller appears | corroborated |
+| C1 | gate entry `"pass": 41, "fail": 0, "skip": 0`, `exit_code 0` for the seven-file command | `_evidence.json:124-134`; qa w2:11 | F-030..F-035 AC-1..5 + adapter | 41 nodes executed green | 41 = 7+6+5+5+5+5 file nodes + 8 adapter nodes (my static count) | a node uncollected/red — count ≠ 41 | corroborated |
+| C2 | `"pass": 27` fixtures entry, exit 0, `03:51:18Z` | `_evidence.json:206-210`; qa w2:12 | F-031..F-035 fixture level | five fixture files green | all M-010 pytest entries `ok: true` | a fixture suite dropped | corroborated |
+| C3 | `5` passed, exit 0, `03:51:25Z` (F-027) | `_evidence.json`; qa w2:13 | F-027 (M-009) | 5 nodes in `test_f027_project_lifecycle.py` | entry present and ok | file absent → 0 collected | corroborated |
+| C4 | "`white_box` is `false` for M-010 without any M-010 test failing" | qa w2:25 | all | failed list holds one command only: `cargo test -p qa-supervisor --test supervisor_lifecycle`, exit 101, 4 passed/2 failed | 11 commands, 1 red, owner M-007 | a pytest entry in `failed` | corroborated |
+| C5 | "No `pytest.skip/xfail`" in the six files | qa w2:14 | all | grep finds only docstring statements, no marker | `skip: 0` in both runs | a real skip marker | reproduced |
+| C6 | "the stub raises `TimeoutError` deterministically … 3 attempts, `McpCallTimeout.attempts==3`" + no respawn | qa w1:211; `test_mcp_binding.py:262-278` | F-030-AC-2 | `len(calls)==3`, `attempts==3`, `runner.restarts==0`; stub raises per call | deterministic, no wall-clock edge | retry loop removed → `calls==1`; respawn on timeout → `restarts==1` | reproduced |
+| C7 | "`stable` is earned by re-resolution, not granted when no reload snapshot is supplied" | qa w2:17; `test_explorer_element_model.py` AC-4 | F-032-AC-4 | positive: reload snapshot resolves → stable+unique; negative control: field absent from reload snapshot ⇒ `not any(stable)` | `resolves()` gates stability (`element_model.py:219-226,246-252`) | impl ignoring `reload_nodes` → `stable=True` (line 224) → negative assertion red | reproduced |
+| C8 | "33 rows are 30 AC ids with three doubled: F-030-AC-4, F-030-AC-5, F-033-AC-1" | qa w2:19 | map integrity | `acceptance-map.json` 33 rows, 30 distinct `ac_id`, those three twice | 30/30 Must criteria mapped | a fourth duplicate or an unmapped AC | corroborated |
+| C9 | "`git diff --stat 1a02fd60 67aec2cd -- …/app` is empty" | reviewer 08 | all | my run: only the two oracle test files differ across `1a02fd603..d1ed1fc2b` under `app`+`tests` → app empty | delivered app bytes unchanged | any app edit in the delta | corroborated |
+| C10 | attr rungs keyed on the accessible name | reviewer 08 | F-032 | `_by_attr.get((attr_key, name), [])` at `element_model.py:251` | no false-positive stable on label/testid/id | lookup keyed on locator value | corroborated |
+| C11 | T1: crawl accepts any http(s) host and never re-validates the post-redirect URL | security 06 | F-031 | scheme+netloc check only; `navigate` returns `data['url']` unvalidated | SSRF reachable (Medium, open) | host allowlist + post-redirect check | corroborated |
+| C12 | no production caller composes crawl→model→capture→graph→store | reviewer 08 | — | `build_element_model` has no caller under `app/` | seam unexercised | a caller appears | corroborated |
 
 ## Re-runs
 
 | Command | Revision | Time | Result summary (verbatim) | Reused? | Matches claim? |
 |---|---|---|---|---|---|
-| `ai-kit-gate --scope white_box --command "pytest services/agent-orchestrator/tests/test/test_mcp_binding.py … test_explorer_site_model_store.py -q"` | 67aec2cde | after 03:42Z (refusal carries no timestamp) | `Error: MCP_E_INVALID_INPUT: --command "…" is not a resolved white_box command; nothing was executed or written.` (exit 1) | no | no — command undeclared |
-| Static cross-checks only (grep/diff, no execution: this seat's shell grant is read-only git) | 67aec2cde | same | 33 = 7+26 nodes; 35 = 8+27; 21−16 = 5 with exactly 5 matching names; `app` diff empty | n/a | yes |
+| `ai-kit-gate --scope white_box --command "pytest …/test_mcp_binding.py …/test_explorer_site_model_store.py …/browser/test_mcp_binding_adapter.py"` | d1ed1fc2b + this report edit (`inputs-git:897302d6…`) | `2026-12-09T03:55:39.721Z`, 5871 ms | `============================= 41 passed in 4.90s ==============================`; `"pass": 41, "fail": 0, "skip": 0`, exit 0 | no | yes |
+| same command, test-seat receipt | d1ed1fc2b (`inputs-git:9fa372b0…`) | `2026-12-09T03:51:04.709Z` | `"pass": 41, "fail": 0, "skip": 0` (`_evidence.json:124-134`) | yes | yes |
 
 ## Mismatches
 
 | ID | Claim | Reality | Owner | Required fix |
 |---|---|---|---|---|
-| M1 | C1–C5 executed test results at 67aec2cde | No M-010 command is declared in `docs/intel/_gates.json`; `ai-kit-gate` refuses to run or record it, so the suite run is unrecorded evidence and the white-box half can never go green for M-010 | qa-engineer (test seat) | `ai-kit-gate --declare white_box "pytest services/agent-orchestrator/tests/test/test_mcp_binding.py services/agent-orchestrator/tests/test/test_explorer_crawler.py services/agent-orchestrator/tests/test/test_explorer_element_model.py services/agent-orchestrator/tests/test/test_explorer_api_capture.py services/agent-orchestrator/tests/test/test_explorer_flow_graph.py services/agent-orchestrator/tests/test/test_explorer_site_model_store.py -q"` plus the adapter+fixtures, F-027 and control commands; then re-run `--scope white_box` |
+| — | none open | every material M-010 claim resolves to a gate receipt or to code read at HEAD; UNRECORDED_EVIDENCE, C7 and C8 are closed | — | — |
 
-Recommendation (not blocking): C7 is one-sided — an implementation that ignores `reload_nodes` still sets `stable` from uniqueness (element_model.py:223-224) and the node stays green; a temporary negative case (locator absent from the reload → not stable) would make the re-resolution claim discriminating. C8 wording: the 3 extra entries are duplicate AC ids (F-030-AC-4, F-030-AC-5, F-033-AC-1), not unmapped siblings.
+Recommendation (non-blocking): qa w2:15 still says "`_gates.json` is modified in the working tree" — it is committed at `fb9305849`, owner qa-engineer for the wording. Risk carried out of scope: `_evidence.json` records `black_box: false` with `"gates": {}` — no acceptance-scope command is declared for M-010, so release certification will need one; a filtered run cannot certify the white-box half by design, so validation still needs the unfiltered `--scope white_box`, whose only red is M-007's `supervisor_lifecycle`; T1 SSRF (C11) stays open with owner engineering-backend-developer-wave-1.
