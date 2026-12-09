@@ -11,13 +11,13 @@ none is a deferred acceptance criterion.
 
 | Item | Value |
 |---|---|
-| Revision under test | `1543a25d39f49362c2feb10dc8cce67caa6b240d` (`git rev-parse HEAD`) — the handed-over validation revision, re-run from scratch in this wave (no wave-1 receipt was reused) |
-| Previous releases of this tree | `831c486d2` (deepened F-027/F-028 oracles, junction-based F-029 symlink case) then `1543a25d3` (docs/evidence/state only) |
+| Revision under test | `da8b767b8b3d71d0fc53ad0d8aa553428af26056` (`git rev-parse HEAD`) — the handed-over validation revision; the battery was executed from scratch on it in this pass (no wave-1 receipt was reused) |
+| Previous releases of this tree | `831c486d2` (deepened F-027/F-028 oracles, junction-based F-029 symlink case), `1543a25d3` (docs/evidence/state only), then `da8b767b8` (docs only — `git diff --stat 1543a25d3..HEAD -- services crates apps` prints nothing, so no implementation byte changed between the two) |
 | Source/test edits in the worktree | none — `git status --porcelain -- services crates apps` prints nothing, so every number below is the committed build |
 | Worktree delta | only engine bookkeeping (`docs/intel/*`, `_evidence.json`, `_state.md`) and the archived wave-2 report; no file that any oracle reads is modified |
 | Python | 3.12.3, pytest 9.2.0, rootdir `services/agent-orchestrator` (`configfile: pyproject.toml`) |
-| Rust | cargo/rustc 1.96.0; the workspace root resolves through the engine's verifier mirror `…\verifier-isolation\d3defc73a0d303ca\v-mxfimmpd-0be744`, and the mirror carries this revision's test files — `tools_list` ran its sixth case (`snapshot_fixture_through_a_symlink_out_of_the_root_is_refused`), which exists only after `831c486d2` |
-| Battery window | `2026-12-09T02:35:12Z` → `2026-12-09T02:36:22Z` (`9:35:12`–`9:36:22` local, UTC+7). Pre-flight `git status --porcelain -- services crates apps docs/intel/_gates.json` was **empty**, and all receipts below were produced inside this window — the battery was re-executed after the stage record was rejected because a concurrent writer (the security-auditor re-record) touched `security/06-security-review.md` while the previous seat's commands ran |
+| Rust | cargo/rustc 1.96.0; the workspace root resolves through the engine's verifier mirror `…\verifier-isolation\d3defc73a0d303ca\v-mxfj332m-0be744`, and the mirror carries this revision's test files — `tools_list` ran its sixth case (`snapshot_fixture_through_a_symlink_out_of_the_root_is_refused`), which exists only after `831c486d2` |
+| Battery window | `2026-12-09T02:47:50Z` → `2026-12-09T02:49:05Z` (`9:47:50`–`9:49:05` local, UTC+7). `git status --porcelain -- services crates apps docs/intel/_gates.json` was **empty before and after** the runs, `git status --porcelain -- …/security` was empty at both ends, and `git rev-parse HEAD` read `da8b767b8` at both ends. Every receipt below was produced inside this window |
 
 ## 2. Battery — verbatim commands and counts
 
@@ -29,22 +29,22 @@ pytest tests/test/api/test_ws_bridge.py tests/test/api/test_f026_hardening.py te
 
 ```
 ..........................................                               [100%]
-42 passed in 1.54s
+42 passed in 1.39s
 ```
 
-exit 0 at `2026-12-09T02:35:12Z`. Typed receipt `run_call_00_OZbC1dEISvUm71maox7q7458`
+exit 0 at `2026-12-09T02:47:50Z`. Typed receipt `run_call_01_ET_6zgz36LZwrHezcF6vjxH0939`
 (`total: 42, passed: 42, failed: 0`). The same eight files were also executed directly as
-`python -m pytest <same eight files> -q` → `42 passed in 1.45s`, exit 0.
+`python -m pytest <same eight files> -q` → `42 passed in 1.64s`, exit 0.
 **0 failed, 0 xfailed, 0 skipped, 0 errors.**
 
 ### 2.2 Cargo targets — from the repo root
 
 | # | Command (verbatim) | Result |
 |---|---|---|
-| 1 | `cargo test -p qa-runner-mcp --test tools_contract` | `test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.19s` — exit 0 |
-| 2 | `cargo test -p qa-runner-mcp --test tools_list` | `test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s` — exit 0 |
+| 1 | `cargo test -p qa-runner-mcp --test tools_contract` | `test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.24s` — exit 0 |
+| 2 | `cargo test -p qa-runner-mcp --test tools_list` | `test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s` — exit 0 |
 | 3 | `cargo test -p qa-core-py --test contract_shape` | `test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s` — exit 0 |
-| 4 | `cargo check --workspace --all-targets` | `Finished \`dev\` profile [unoptimized + debuginfo] target(s) in 1.12s` — exit 0, all five crates checked (`qa-core-py`, `qa-supervisor`, `qa-runner-mcp`, `qa-workspace-mcp`) |
+| 4 | `cargo check --workspace --all-targets` | `Finished \`dev\` profile [unoptimized + debuginfo] target(s) in 1.05s` — exit 0, all five crates checked (`qa-core-py`, `qa-supervisor`, `qa-runner-mcp`, `qa-workspace-mcp`) |
 
 Every target prints `0 ignored`: the contract-name cases are `#[test]` functions, not
 `#[ignore]`d, and could not have passed silently without running.
@@ -63,7 +63,7 @@ ai-kit-gate --scope white_box --module M-009
 ```
 
 exit 0, `white_box: true`, `measured: true`, `subjects: 5`, **11 commands**, `failed: []`,
-`gateFindings: []`, `stale_expected_red: []`; diagnostics at `2026-12-09T02:36:07.330Z`,
+`gateFindings: []`, `stale_expected_red: []`; diagnostics at `2026-12-09T02:48:57.513Z`,
 `ran: true`, `pass: true`. Per command (all `ok: true`, `exit_code: 0`) — sum 42 pytest tests:
 
 | Command | pass | fail | skip | todo |
@@ -80,7 +80,7 @@ exit 0, `white_box: true`, `measured: true`, `subjects: 5`, **11 commands**, `fa
 | `pytest …/test/test_orchestrator_resume.py` | 6 | 0 | 0 | 0 |
 | `pytest …/test/test_mcp_runner_client_snapshot.py` | 9 | 0 | 0 | 0 |
 
-The gate reports `white_box_reused: true`, `white_box_memo_age_ms: 541781` — its memo was
+The gate reports `white_box_reused: true`, `white_box_memo_age_ms: 1311967` — its memo was
 computed ≈`2026-12-09T02:27:05Z`, i.e. after the last source/test commit (`831c486d2`, 02:25:31Z)
 and with `1543a25d3` touching no source or test file. It is corroboration, not the primary
 evidence: every command in §2.1–§2.2 was executed fresh by this seat on this revision, and the
@@ -185,7 +185,7 @@ the battery prints no "skipped" segment at all.
 
 | Claim | Oracle A | Oracle B |
 |---|---|---|
-| 42 acceptance tests green | this seat's battery, `run_call_00_OZbC1dEISvUm71maox7q7458` (42 passed) | `ai-kit-gate --scope white_box --module M-009`, per-file counts summing to 42, `failed: []`, `skip: 0` everywhere |
+| 42 acceptance tests green | this seat's battery, `run_call_01_ET_6zgz36LZwrHezcF6vjxH0939` (42 passed) | `ai-kit-gate --scope white_box --module M-009`, per-file counts summing to 42, `failed: []`, `skip: 0` everywhere |
 | M-009-F027-01 closed | migration test file, 3 passed, no markers | `migrations.py:110` `BEGIN IMMEDIATE` … `COMMIT` under `try/except` in one explicit transaction |
 | F-029 AC-5 symlink clause | Rust test `…symlink_out_of_the_root_is_refused`, PASSED | code path: `canonicalize` on both sides then prefix check (test comment `tools_list.rs:435-451`) |
 | No silent skip of the contract-name case | verbose `PASSED` line | gate `skip: 0` on `test_ws_bridge.py` (10 pass / 0 skip) |
@@ -197,7 +197,7 @@ gate was requested for this module (`black_box: []`).
 
 ## 7. Residual gaps, with owners
 
-None of these reds a check; each is a named coverage or environment limit.
+None of these reds a check; each is a named coverage, environment or infrastructure limit.
 
 | # | Gap | Impact | Owner |
 |---|---|---|---|
@@ -207,11 +207,12 @@ None of these reds a check; each is a named coverage or environment limit.
 | G4 | **TM-6 (Medium) still open** — the client authenticates to the server but not the reverse, so a listener on the UI's endpoint can harvest the token. Carried over from `security/03-threat-model.md`; out of M-009's scope. | Token theft on a mis-bound UI endpoint. | WO-5 frontend + backend-developer |
 | G5 | **Brief/map trace drift.** `F-029-snapshot-tool/feature-brief.md:45` still says `[derived: chưa có test riêng cho client]` although 9 client tests exist; `:44` (AC-5) traces only the outside-root case and omits the symlink case; `F-026-ws-bridge/feature-brief.md:39` traces AC-1 to `test_healthz_is_200_json` (status only) while the typed body clauses are proven by `test_f026_oracle_gaps.py:46`. | Documentation only; the map itself is correct and green. | business-analyst |
 | G6 | **R-5 name sweep in QA-owned files** (`test_ipc_contract.py` still says "six_tools"; the stale comment at `tools_list.rs:2`). Cosmetic. | Reader confusion only. | qa-engineer, next wave |
+| G7 | **`SEAT_MUTATION_SHADOW` (infrastructure, blocks the record — not an AC).** The runtime refuses this seat's Pass with `[seat-mutation] Pass not accepted: 1 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view (docs/modules/M-009-runtime-platform/security/06-security-review.md), and no other writer can be attributed, so the change is charged to this seat (mode=shadow)`. The file itself is **clean**: `git status --porcelain -- docs/modules/M-009-runtime-platform/security` is empty and the file equals HEAD `da8b767b8`. Six consecutive rounds ended on this refusal while every executed run stayed green (last green round 2026-12-09T02:48:57Z), so this is runtime accounting noise, not a product or oracle defect. Resolution is a dispatcher-side deferral, not a code change: `ai-kit-state-recover op=defer_known_defects kind=module id=M-009 target_stage=engineering-qa-engineer-wave-2`. No acceptance criterion is deferred by this item. | The lane cannot record the Pass and so cannot advance to evidence audit/release until the defect is deferred. | software-project-manager |
 
 ## 8. Hygiene and hand-off
 
-- Receipts: pytest `run_call_00_OZbC1dEISvUm71maox7q7458` (42/42), gate diagnostics
-  `2026-12-09T02:36:07.330Z` (11 commands, `pass: true`), cargo runs quoted verbatim in §2.2.
+- Receipts: pytest `run_call_01_ET_6zgz36LZwrHezcF6vjxH0939` (42/42), gate diagnostics
+  `2026-12-09T02:48:57.513Z` (11 commands, `pass: true`), cargo runs quoted verbatim in §2.2.
   Every receipt in this report was produced **in this wave, on this revision**; no wave-1
   receipt was reused.
 - `qa/acceptance-map.json` is unchanged by this wave: 24 entries, no `due_stage`, each `ac_id`

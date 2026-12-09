@@ -5,9 +5,9 @@ topic: cross-module-recurring-friction
 tags: ["retro","friction","cross-module","sprint"]
 ---
 
-Cross-module retro — recurring friction across 5 modules with recorded friction:
-- Stage `engineering-qa-engineer-wave-2` needed rework in 3 modules (M-002, M-003, M-007) — a recurring bottleneck, not a one-off; look at that stage's brief or gate, not just each module.
+Cross-module retro — recurring friction across 6 modules with recorded friction:
+- Stage `engineering-qa-engineer-wave-2` needed rework in 4 modules (M-002, M-003, M-007, M-009) — a recurring bottleneck, not a one-off; look at that stage's brief or gate, not just each module.
+- Stage `engineering-qa-engineer-wave-1` needed rework in 3 modules (M-002, M-003, M-009) — a recurring bottleneck, not a one-off; look at that stage's brief or gate, not just each module.
 - Stage `engineering-code-reviewer` needed rework in 3 modules (M-002, M-003, M-006) — a recurring bottleneck, not a one-off; look at that stage's brief or gate, not just each module.
-- Stage `engineering-qa-engineer-wave-1` needed rework in 2 modules (M-002, M-003) — a recurring bottleneck, not a one-off; look at that stage's brief or gate, not just each module.
 
 These are SYSTEMIC (≥2 modules each). Address the stage/gate/triage rule, not just the next module. The project manager records any decision taken; the next run inherits this via the Knowledge board.
