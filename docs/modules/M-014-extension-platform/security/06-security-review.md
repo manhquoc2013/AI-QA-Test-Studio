@@ -3,52 +3,49 @@ feature-id: M-014
 stage: utility-security-auditor-review
 agent: security-auditor
 verdict: Pass
-last-updated: 2026-12-09
+last-updated: "2026-12-09"
+revised: "rev2 — candidate a61571efef7e (delta = app/extensions/mcp/registry.py only: `_audit_row` level/event slots corrected, an unwritable audit row now refuses the restart). Re-checked S-1/S-3, MF-05, T-10/T-14, the append-only triggers and the T-14 oracle on current bytes."
 ---
-
-# Security review — M-014 extension platform (realised change, rev `c97b99f7`)
-
-**Scope.** Surface: extension ingest → permission gate → MCP spawn/probe → hook seams (agent loop, generator tail, evidence store) → audit + migration v4. Method: OWASP ASVS 5.0 **level 2** (localhost desktop app holding project/run data) for the API-shaped seams, OWASP GenAI LLM Top 10 **2026** (https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) for the prompt/tool-call surface (LLM01, LLM06). Basis: `security/03-threat-model.md` rev2, `design/00-design-plan.md` §closure rev4, ADR-008/010/011/012/013. Read in full: `app/extensions/{permissions,manifest,loader,hooks,audit}.py`, `mcp/{registry,process,client}.py`, `rules/{engine,pattern}.py`, `skills/registry.py`, `main.py`, `agents/runtime.py`, `generator/__init__.py`, `evidence/store.py`, `storage/migrations.py`, `security/secrets.py`, five ext test files. **Out of scope:** Tauri/Rust host (unchanged), OS sandboxing (R8), DB-file attacker (R9). **Unverified on this host:** both symlink nodes (`tests/test/test_ext_loader.py:225-237`, `tests/test/test_ext_permissions.py:103-113`) self-skip under WinError 1314 — their oracles did not execute.
+# Security review — M-014 extension platform (candidate `a61571efef7e`)
+**Scope.** TB1 ingest (`app/extensions/manifest.py:307-350`, `app/extensions/loader.py:142-245`) → TB3 gate (`app/extensions/permissions.py`) → TB2 spawn (`app/extensions/mcp/{registry,process,client}.py`) → TB5 seams (`app/extensions/hooks.py`, `app/main.py:52-64`, `app/generator/__init__.py:193-195`, `app/agents/runtime.py:158-183`, `app/evidence/store.py:123-155`) → TB4 audit (`app/extensions/audit.py`, `app/storage/migrations.py:265-289`). Method: OWASP ASVS 5.0 **level 2** (local desktop app holding project/run data; no new HTTP surface), OWASP GenAI LLM Top 10 **2026** (https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/, LLM01/LLM06) for manifest text → prompt. Supply chain: D1 adds no dependency (ADR-008 §Rejected, `pyproject` unchanged); no advisory feed/SBOM provenance audit — declared gap; git history not scanned (no shell).
+**Out of scope / unverified.** OS sandbox (R8), DB-file attacker (R9), Tauri host. Both symlink oracles self-skip on win32 (`tests/test/test_ext_loader.py:231-234`, `tests/test/test_ext_permissions.py:107-110`) ⇒ the T-01 symlink leg and the T-03 link-swap leg are **unverified on this host, not passed**.
 ## Findings
-| ID | Boundary | Finding (CWE) | CVSS v4.0 | Path, preconditions, controls | Remediation | Owner |
+| ID | Boundary | Finding (CWE) | CVSS v4.0 · severity | Path, preconditions, compensating controls | Remediation | Owner |
 |---|---|---|---|---|---|---|
-| S-1 | TB3 fs | Symlink check is per-entry, not per group dir: `loader._level_dirs` accepts a linked `rules/`/`skills/`/`mcp/` dir via `is_dir()` (follows links), so `.json` reached through it is ingested unflagged (CWE-59) | CVSS:4.0/AV:L/AC:H/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N — **Low** | Needs write access to the scan root; `main.py` scans only `extensions_root()`, never the repo tree, and every manifest still passes `parse_manifest` — impact is ingest provenance, not execution. Downgraded from ingest-default on that evidence. | Reject a group dir whose `is_symlink()` is true | backend-developer |
-| S-2 | TB3 fs | T-01 symlink-manifest and T-03 link-swap legs have **no executed closure oracle on win32** (both tests skip) | n/a — verification gap | `test_ext_loader.py:233`, `test_ext_permissions.py:109` `pytest.skip` on `OSError`; code path read (`loader` rejects `entry.is_symlink()`; `permissions` re-resolves + compares `(st_dev, st_ino)` before returning the fd) | Run both nodes on a POSIX runner and attach the receipt | qa-engineer |
-| S-3 | TB3 fs | Where `os` lacks `O_NOFOLLOW`, the TOCTOU gate degrades to realpath + post-open identity check (CWE-367) | CVSS:4.0/AV:L/AC:H/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N — **Low** | `permissions._open` uses `getattr(os, "O_NOFOLLOW", 0)`; identity check remains; needs local write inside the scope. Chained with S-2 the layered claim is unproven here, not disproven. | Assert the flag's presence or document the Windows fallback | backend-developer |
+| S-1 | TB1/TB3 fs | Symlink refusal is per manifest file, not per group dir: `_level_dirs` and the `group_dir` check use `is_dir()`, which follows a linked `rules/`/`skills/`/`mcp/` directory, so manifests reached through it are ingested unflagged (CWE-59) | `AV:L/AC:H/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N` — **Low** | `app/extensions/loader.py:142-156,168-169`; needs write access to the scan root, `app/main.py:30-35` scans only `extensions_root()` (app-data or `QA_EXTENSIONS_ROOT`), never the repo tree, and each file still passes `parse_manifest` — impact is ingest provenance, not execution. Unchanged from rev `c97b99f7`; downgraded on that evidence | Reject a group dir (and a level dir) whose `is_symlink()` is true | backend-developer |
+| S-2 | TB1 + TB3 | T-01 symlink-manifest and T-03 link-swap legs have **no executed oracle on win32** — both nodes `pytest.skip` on `OSError` (WinError 1314) | n/a — verification gap (Medium) | Code read: `app/extensions/loader.py:204-219` refuses `entry.is_symlink()` before reading; `app/extensions/permissions.py:174-199` re-resolves and compares `(st_dev, st_ino)` before returning the fd | Run both nodes on a POSIX runner and attach the receipt | qa-engineer |
+| S-3 | TB3 fs | Where `os` lacks `O_NOFOLLOW` (win32), the TOCTOU gate degrades to realpath + a post-open identity check; when the leaf does not yet exist that check is skipped entirely, so a link planted between resolve and open on a write-create is not caught (CWE-367) | `AV:L/AC:H/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N` — **Low** | `app/extensions/permissions.py:177-199`: `exists`/`before` are `None` for a new file and the identity comparison is guarded by `before is not None`; requires a local writer racing the process inside the scope. Layered claim unproven here (S-2), not disproven | Refuse when the flag is absent, or assert the parent directory identity after a create | backend-developer |
+| S-4 | TB4 audit | `_fail` kills and closes the child **before** appending its `failed` row, and the caller swallows the raise, so an unwritable audit leaves that kill unrecorded (CWE-778) | `AV:L/AC:H/AT:P/PR:L/UI:N/VC:N/VI:N/VA:N/SC:N/SI:L/SA:N` — **Low** | `app/extensions/mcp/registry.py:328-333,362-372`; failure direction is safe (tool list already dropped, no live child), the error survives only in `audit_errors` (`:417-419`). Audit completeness, not a boundary crossing | Append before the kill, or assert `audit_errors == []` in the failure-path test | backend-developer |
 ## Dismissed candidates
-| Candidate | Why not a finding | Evidence |
+| Candidate | Why it is not a finding | Evidence |
 |---|---|---|
-| T-14 repo enablement spawns a child | No product code reads `.qa/extensions/enabled-mcp.json`; `start()` needs a caller-supplied `enabled` and has **no product caller**; `main.py` never spawns | `mcp/registry.py:4,140,357-361`; grep over `app/**` finds the file in tests only; `test_ext_mcp_registry.py:159-174` writes it and asserts `_spawns == []` |
-| MF-01 / T-02 scope escape | Component-wise match on the `resolve()`+`normcase` path; containment is secondary; absolute/`..` entries refused at C1 | `permissions.check_fs`/`_entry_parts`; `test_ext_permissions.py:100-101` parametrised denies |
-| T-05 F-051 enforces the MCP child | Claim downgraded to R8 in brief + ADR-012:49-53; opt-in and minimal env are the real controls | `03-threat-model.md:18,28,43`; manifest env regex `^(env\|keyring)://` |
-| T-04 DNS/redirect canonicalisation | LDH-only, rejects `<0x21`, `: / [ ]`, port 1..65535, wildcard limited to one label by dot-count | `permissions._canonical_host`/`_host_entry_matches` |
-| T-09 ReDoS | Nested-quantifier/backref screen, 4 KiB line cut, 1000-finding cap; no in-match timeout — accepted in the threat model | `rules/pattern.py`, `rules/engine.py:31,128` |
-| T-13/R11 blocked artifact on disk | Accepted residual (owner code-reviewer, closure `blocked.json` + M-013 sees only `GenerateResult`) | `hooks.after_generate`; `03-threat-model.md:46` |
+| T-14 — a repo-committed `enabled-mcp.json` spawns a child | No product code reads that file; `enabled` is caller-supplied and `start()` has no product caller; the oracle executes and passes | `app/extensions/mcp/registry.py:3-7,141-206`; grep over `app/**`: `.start(` only in tests; `tests/test/test_ext_mcp_registry.py:159-174` (`_spawns(ledger) == []`, state not healthy) |
+| MF-01/T-02 scope escape; T-05 "F-051 enforces the MCP child" | Component-wise match on the resolved+normcased path with containment as a secondary edge; absolute/`..` refused at the edge; the child-enforcement claim is downgraded to R8 | `app/extensions/permissions.py:104-151`, `app/extensions/manifest.py:234-246`, `tests/test/test_ext_permissions.py:91-100`; `app/extensions/mcp/process.py:83` (spawn is operator opt-in) |
+| T-04 host canonicalisation; T-09 ReDoS | LDH-only, rejects `<0x21`, `:`/`/`/`[`/`]`, port 1..65535, wildcard one label by dot-count; unsafe-pattern screen at the edge and before `re.compile`, 4 KiB line / 1 MiB file / 1000 findings | `app/extensions/permissions.py:216-251`, `tests/test/test_ext_permissions.py:118-132` (0 sockets); `app/extensions/rules/pattern.py:32-48`, `app/extensions/rules/engine.py:123-138` |
+| Candidate delta — audit slot regression | Calls now read `_audit_row(event, plugin_id, target, decision, level)` and forward `append(event, level, "mcp", plugin_id, target, decision)`; a state word in the `level` slot now raises `ValueError` inside the writer and refuses, instead of writing a mislabelled row | `app/extensions/mcp/registry.py:202,259,273,344-346,372,390-419`; `app/extensions/audit.py:114,223`; `tests/test/test_ext_mcp_registry.py` (8 passed per QA receipt) |
 ## Per-threat verdicts
 | Threat | Verdict | Evidence |
 |---|---|---|
-| T-01 | Closed-with-gap (S-1, S-2) | `loader._scan`: rejects symlink / non-`.json` / oversize / bad encoding; `test_ext_loader.py:225-237` (skipped here) |
-| T-02 | Closed | `permissions.check_fs` component-wise; `test_ext_permissions.py:100` |
-| T-03 | Unverified on host (S-2, S-3) | `permissions._open` identity check; `test_ext_permissions.py:103-113` (skipped) |
-| T-04 | Closed | `_canonical_host`, `check_net` per hop |
-| T-05 | Downgraded → R8 (accepted) | `03-threat-model.md:28,43` |
-| T-06 | Closed | `registry.start(specs, enabled)` only; `test_ext_mcp_registry.py:147-156` |
-| T-07 | Closed | `process.child_env` allowlist; `secrets.py:26-28,108-109,112-124` denies `ORCH/APP/HOST/AWS/OPENAI/ANTHROPIC` |
-| T-08 | Closed, R10 open | restart clamp 0..3 / 500..30000 (`manifest._check_restart`); snapshot-PID tree kill |
-| T-09 | Closed as specified | `pattern.compile_pattern` + `MAX_LINE_CHARS`, `MAX_FINDINGS` |
-| T-10 | Closed | writer re-entrancy guard; `RuleEngine.enforce` audits before raising (`rules/engine.py:204-211`) |
-| T-11 | Closed, R9 open | v4 triggers; `audit.verify_triggers` fail-closed → `main()`=2 |
-| T-12 | Closed | `SkillRegistry.prepare` order mcp → budget, `>` not `>=`; `runtime.run_step:162-186` gate precedes the single `.complete(` |
-| T-13 | Closed, R11 open | `hooks.after_generate` → `blocked.json`; `runtime.py:186` single `.complete(` |
-| T-14 | Closed (dismissed) | `test_ext_mcp_registry.py:159-174` |
-| T-15 | Closed as design | `manifest_sha256`+level on every row and in the evidence report; builtin override emits exactly one `override` row |
-## MF-01..05 (implemented)
-MF-01 CLOSED (`check_fs` component match, C1 rejects absolute/`..`). MF-02 CLOSED (`child_env` allowlist; no `dict(os.environ)`). MF-03 CLOSED as downgrade to R8. MF-04 CLOSED (`_check_restart` bounds + clamp; no FK/CASCADE on `project_id`). MF-05 CLOSED (`append_once` limited to loaded/override/rejected; re-entrancy raises; audit failure ⇒ 0 plugins + exit 2; `verify_triggers`).
-## Must-fix items
-None — no Critical/High open, every in-scope boundary reviewed. S-1..S-3 are recommendations under a `Pass`.
+| T-01 | Closed-with-gap (S-1, S-2) | `app/extensions/manifest.py:314-350` (suffix, 64 KiB before parse, UTF-8, closed `reason_code`), `app/extensions/loader.py:191-234` (hidden/overlay, symlink, suffix); oracles `tests/test/test_ext_manifest.py`, `tests/test/test_ext_loader.py:225-257` |
+| T-02 | Closed | `app/extensions/permissions.py:141-151` component match, containment as edge; `app/extensions/manifest.py:234-246` `absolute_scope`; `tests/test/test_ext_permissions.py:91-100` |
+| T-03 | Unverified on host (S-2, S-3) | `app/extensions/permissions.py:174-199` identity re-check; oracle skipped `tests/test/test_ext_permissions.py:103-115` |
+| T-04 | Closed | `app/extensions/permissions.py:203-251`; `tests/test/test_ext_permissions.py:118-132` records zero socket constructions on deny |
+| T-05 | Downgraded → R8 (accepted) | `security/03-threat-model.md:18,28`; `app/extensions/mcp/process.py:1-9,83`; brief F-050 §Out of Scope corrected |
+| T-06 | Closed | `app/extensions/mcp/registry.py:141-206` (`enabled` frozenset, `opt_in_required`); `tests/test/test_ext_mcp_registry.py:147-156` |
+| T-07 | Closed | `app/extensions/mcp/process.py:21-32,55-60` allowlist, no `dict(os.environ)`; `app/security/secrets.py:27-28,108-109` denies `ORCH/APP/AWS/OPENAI/ANTHROPIC`; `app/extensions/manifest.py:269-278` env must be a ref |
+| T-08 | Closed, R10 open | `app/extensions/manifest.py:281-293` bounds; `app/extensions/mcp/process.py:39-52` clamp; `app/extensions/mcp/registry.py:326-360` cap; `app/extensions/mcp/process.py:89-117` tree kill |
+| T-09 | Closed as specified (no in-match timeout, accepted) | `app/extensions/rules/pattern.py:22-48`; `app/extensions/rules/engine.py:123-138`; `app/extensions/manifest.py:249-266` |
+| T-10 | Closed — including the delta: an unwritable row refuses the action instead of running it | `app/extensions/audit.py:180-205`; `app/extensions/loader.py:268-278,395-445`; `app/main.py:59-64` (exit 2); `app/extensions/mcp/registry.py:201-205,270-276,341-349` |
+| T-11 | Closed, R9 open | `app/storage/migrations.py:265-289` two `RAISE(ABORT)` triggers, `project_id` no FK; `app/extensions/audit.py:180-191`; `app/extensions/loader.py:268-278`; `tests/test/test_ext_migration_v4.py:105-119,162-188` (no `DROP TRIGGER` in `app/**`) |
+| T-12 | Closed | `app/extensions/hooks.py:174-231` order `requires.mcp`→budget→call; `app/agents/runtime.py:158-183`; `app/extensions/skills/registry.py:182-207`; `app/agents/runtime.py:179` keeps `>` |
+| T-13 | Closed, R11 open | `app/extensions/hooks.py:149-168,338-353`; `app/generator/__init__.py:193-195`; single `.complete(` at `app/agents/runtime.py:186` |
+| T-14 | Closed | `tests/test/test_ext_mcp_registry.py:159-174`; no product caller of `start`/`start_servers` (`app/extensions/mcp/registry.py:422-427` is uncalled) |
+| T-15 | Closed | `app/extensions/loader.py:355-364,424-440` (level + `manifest_sha256` on loaded/override rows); `app/evidence/store.py:138-155` report digest in evidence |
+**MF-01..05:** MF-01 CLOSED — component-wise scope + edge `absolute_scope`; MF-02 CLOSED — allowlist child env, secret-ref-only `env`, no auto-start.
+MF-03 CLOSED as downgrade to R8 (claim removed from F-050 brief, `ADR-012:49-53`); MF-04 CLOSED — restart bounds at the edge + clamp, no FK/CASCADE on `project_id`.
+MF-05 CLOSED — `append_once` limited to loaded/override/rejected, writer-thread re-entrancy raises, audit failure ⇒ 0 plugins + `main()`=2, `verify_triggers()` gates every load.
+**Must-fix:** none — no Critical or High open and every in-scope boundary was traced; S-1..S-4 are recommendations under this `Pass`.
 ## Residuals
-- **R8** (T-05) the in-process guard does not constrain the MCP child — owner project-owner; unchanged.
-- **R9** (T-11) anyone who can write `studio.db` can `DROP TRIGGER`+`DELETE`; mitigated to fail-closed detection at each load; this review found no `DROP TRIGGER` in product code.
-- **R10** (T-08) `taskkill /T` on a PID snapshot, no Job Object; re-parented grandchildren may survive — owner solution-designer.
-- **R11** (T-13) blocked artifact stays on disk; a consumer reading `artifact_root` directly bypasses the gate — owner code-reviewer.
-- **Verification gap** S-2/S-3: T-01 symlink and T-03 TOCTOU oracles skipped here — unverified, not passed, until a POSIX run reports.
+- **R8** (T-05) the in-process guard does not constrain an MCP child — owner project-owner; **R10** (T-08) `taskkill /T` on a PID snapshot, no Job Object — owner solution-designer.
+- **R9** (T-11) a writer to `studio.db` can `DROP TRIGGER`+`DELETE`; detected at each load, no `DROP TRIGGER` in product code — owner security review. **R11** (T-13) a blocked artifact stays on disk; a consumer reading `artifact_root` directly bypasses the gate — owner code-reviewer.
+- **Verification gap S-2** — T-01 symlink and T-03 TOCTOU controls are unverified here; closure = POSIX run of `tests/test/test_ext_loader.py::test_symlink_manifest_rejected` and `tests/test/test_ext_permissions.py::test_symlink_swap_after_check_denied_zero_bytes`.

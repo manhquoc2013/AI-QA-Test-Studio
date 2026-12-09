@@ -310,3 +310,120 @@ def test_duplicate_server_id_single_spawn_and_namespaced_tools(tmp_path, monkeyp
         assert len(tools) == 2
     finally:
         registry.stop()
+
+
+# --- AC-F050-3 audit rows (owed by WO-ext-mcp-restart-audit) -------------------
+
+
+def _audit_db(tmp_path):
+    """A real database at the head schema plus a real ``PluginAuditWriter``."""
+    import sqlite3
+
+    from app.repository.repo import Repository
+    from app.storage import initialize_schema, open_connection
+    from app.storage.migrations import migrate
+
+    conn = open_connection(tmp_path / "studio.db")
+    initialize_schema(conn)
+    migrate(conn)
+    audit = _ext("audit")
+    return conn, sqlite3, audit, audit.PluginAuditWriter(Repository(conn).write_tx)
+
+
+def _audit_rows(conn, sqlite3):
+    conn.row_factory = sqlite3.Row
+    try:
+        return [dict(row) for row in conn.execute("SELECT * FROM plugin_audit").fetchall()]
+    finally:
+        conn.row_factory = None
+
+
+def test_restart_cap_writes_one_row_per_attempt_and_one_failed_row(tmp_path, monkeypatch):
+    """AC-F050-3: every restart/failed attempt leaves exactly one audit row.
+
+    The other restart-cap case builds ``McpRegistry(audit=None)``, so it cannot
+    see an audit write that is rejected and swallowed. This one uses the real
+    ``PluginAuditWriter`` over a real database: one ``restart`` row per attempt
+    (level ``None``), one ``failed`` row with ``decision=restart_cap``, and no
+    swallowed error.
+    """
+    payload = _server("s1", tools=("ping",), max_restarts=3)
+    payload["env"]["STUB_FAIL_AFTER_INIT"] = "env://QA_STUB_FAIL"
+    monkeypatch.setenv("QA_STUB_FAIL", "1")
+    outcome, ledger = _load(tmp_path, [payload], monkeypatch)
+    specs = _specs(outcome)
+    assert specs, outcome
+
+    conn, sqlite3, audit, writer = _audit_db(tmp_path)
+    registry = _ext("mcp_registry").McpRegistry(audit=writer)
+    try:
+        registry.start(specs, enabled=frozenset({"s1"}))
+        assert _wait(
+            lambda: registry.loaded.get("s1", {}).get("reason") == "restart_cap",
+            timeout=15.0,
+        )
+        assert registry.audit_errors == [], registry.audit_errors
+        rows = _audit_rows(conn, sqlite3)
+
+        restarts = [row for row in rows if row["event"] == "restart"]
+        failed = [row for row in rows if row["event"] == "failed"]
+        # one row per attempt: three attempts, three rows, never deduped
+        assert len(restarts) == 3, restarts
+        assert all(row["level"] is None for row in restarts), restarts
+        assert all(row["plugin_id"] == "s1" for row in restarts), restarts
+        assert {row["target"] for row in restarts} == {"attempt=1", "attempt=2", "attempt=3"}
+        assert len(failed) == 1, failed
+        assert failed[0]["plugin_id"] == "s1"
+        # The registry's own contract (registry.py:372): ``target`` carries the
+        # reason, ``decision`` the closed-enum event value; the restart-cap row is
+        # told apart from a spawn failure by target ``restart_cap`` vs ``spawn_failed``.
+        assert failed[0]["target"] == "restart_cap"
+        assert failed[0]["decision"] == "failed"
+        assert failed[0]["level"] is None
+        # audit reaches the log and the state is closed: tools gone, spawns bounded.
+        assert _state(registry, "s1") == "failed"
+        assert registry.list_tools() == []
+        assert len(_spawns(ledger)) == 4  # 1 start + 3 restarts, no more
+    finally:
+        registry.stop()
+        conn.close()
+
+
+def test_restart_refused_when_the_audit_write_fails(tmp_path, monkeypatch):
+    """AC-F050-3 / BR-6 fail-closed: an unwritten restart is refused, not taken."""
+    payload = _server("s1", tools=("ping",), max_restarts=3)
+    payload["env"]["STUB_FAIL_AFTER_INIT"] = "env://QA_STUB_FAIL"
+    monkeypatch.setenv("QA_STUB_FAIL", "1")
+    outcome, ledger = _load(tmp_path, [payload], monkeypatch)
+    specs = _specs(outcome)
+    assert specs, outcome
+
+    audit = _ext("audit")
+
+    class _RestartWriteFails:
+        """Accepts every row except ``restart`` — that one fails closed."""
+
+        def __init__(self):
+            self.events = []
+
+        def append(self, event, *args, **kwargs):
+            self.events.append(event)
+            if event == "restart":
+                raise audit.AuditWriteFailed("plugin_audit write failed: restart")
+            return None
+
+    writer = _RestartWriteFails()
+    registry = _ext("mcp_registry").McpRegistry(audit=writer)
+    try:
+        registry.start(specs, enabled=frozenset({"s1"}))
+        assert _wait(lambda: _state(registry, "s1") == "failed", timeout=15.0)
+        assert "restart" in writer.events, writer.events
+        assert registry.audit_errors, "the refused restart must be reported, not swallowed"
+        assert registry.audit_errors[0].startswith("AuditWriteFailed")
+        assert registry.loaded.get("s1") == {"started": False, "reason": "audit_failed"}
+        assert registry.list_tools() == []
+        spawns = len(_spawns(ledger))
+        time.sleep(0.5)  # a refused restart must not respawn behind our back
+        assert len(_spawns(ledger)) == spawns == 1, (spawns, registry.audit_errors)
+    finally:
+        registry.stop()
