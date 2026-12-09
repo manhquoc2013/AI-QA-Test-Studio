@@ -1,38 +1,42 @@
 # M-010 page-analysis — QA wave 2 verification report
 
-Revision `67aec2cde68e0737c59d4a6f0eda1f679d74726f` (HEAD). Runs from `services/agent-orchestrator`, CPython 3.12.3, pytest 9.2.0. `git status --porcelain -- services/agent-orchestrator/app services/agent-orchestrator/tests` empty: no production code modified, no test change pending.
+Revision `3e1b4704481dffff4dd15f60d529052ce36b3232` (HEAD), cwd `services/agent-orchestrator`, CPython 3.12.3 / pytest 9.2.0. `git status --porcelain -- services/agent-orchestrator/app services/agent-orchestrator/tests` empty: no production code modified, no test change pending. Only delta since last certification: the F-030 AC-3 oracle repair in `tests/browser/test_mcp_binding_adapter.py` (7 lines).
 
-## 1. Command → receipt → counts (this revision)
+## 1. Command → receipt → counts
 
-| # | Command | Receipt | Result |
-|---|---|---|---|
-| 1 | `python -m pytest tests/test/test_mcp_binding.py tests/test/test_explorer_crawler.py tests/test/test_explorer_element_model.py tests/test/test_explorer_api_capture.py tests/test/test_explorer_flow_graph.py tests/test/test_explorer_site_model_store.py -q` | `run_call_00_QvIgGLq3RTOGIDpgBcpv2137` | **33 passed / 33** |
-| 2 | `python -m pytest tests/browser/test_mcp_binding_adapter.py tests/explorer -q` (6 explicit files: adapter + 5 fixture suites) | `run_call_01_1HIhfMeUBPJmr9L6cUuI8659` | **35 passed / 35** |
-| 3 | `python -m pytest tests/acceptance/test_f027_project_lifecycle.py -q` | `run_call_02_40Sr0Day3zaXo94rL4AR0814` | **5 passed / 5** |
-| 4 | `pytest tests/test/test_explorer_crawler.py tests/test/test_explorer_api_capture.py tests/test/test_explorer_flow_graph.py tests/test/test_explorer_site_model_store.py -k "error or har or cycle or upsert or foreign" -q` — negative controls | `run_call_03_kfPHuh26GvIpQgJ3yz3W8445` | **5 passed, 16 deselected** |
+| # | Command | Receipt | Result | Skips |
+|---|---|---|---|---|
+| 1 | `pytest tests/test/test_mcp_binding.py tests/test/test_explorer_crawler.py tests/test/test_explorer_element_model.py tests/test/test_explorer_api_capture.py tests/test/test_explorer_flow_graph.py tests/test/test_explorer_site_model_store.py -q` | `run_call_00_R5zB1jDCjKi0rLlRyr3B8323` | exit 0 — 33 passed / 33 (3.94 s) | 0 |
+| 2 | `pytest tests/browser/test_mcp_binding_adapter.py tests/explorer/test_crawler_fixture.py tests/explorer/test_element_form_fixture.py tests/explorer/test_api_capture_har.py tests/explorer/test_flow_graph_samples.py tests/explorer/test_site_model_store.py -q` | `run_call_00_fJhOavLJojzB9rmYknj71641` | exit 0 — 35 passed / 35 (4.04 s) | 0 |
+| 3 | `pytest tests/acceptance/test_f027_project_lifecycle.py -q` | `run_call_01_1OFpY6yKcg6nfAaRLNI70807` | exit 0 — 5 passed / 5 (0.31 s) | 0 |
+| 4 | `pytest tests/test/test_explorer_crawler.py tests/test/test_explorer_api_capture.py tests/test/test_explorer_flow_graph.py tests/test/test_explorer_site_model_store.py -k "error or har or cycle or upsert or foreign" -q` | `run_call_00_GwcIiZkSirRVIEiQ6Lzb9613` | exit 0 — 5 passed, 16 deselected / 21 | 0 |
 
-`0 pytest.skip`: no summary carries `skipped`, counts sum to collected totals (33, 35, 5, 5), no collection errors. Controls in #4: 500 page → `state=error` (crawler), HAR drift reported (api-capture), cycle detected (flow-graph), double upsert → one row (store), `test_f035_ac5_foreign_keys_reject_orphan_rows_and_write_nothing`.
+Zero skips: each run reports `passed == total` (1–3) or `passed + deselected == collected` (4), with no `skipped`, `xfail` or `error` line. All four were executed fresh in this pass by this seat; none is another session's reused run.
 
-## 2. Oracle state at this revision
+## 2. F-030 AC-3 oracle repair (only delta)
 
-- `test_mcp_binding.py::test_f030_ac2_…` now raises `TimeoutError` from the stub instead of sleeping under a 40 ms deadline; it asserts 3 calls, `attempts == 3`, no respawn (:256-278). Deterministic — the earlier 40 ms/150 ms margin is gone; the adapter's own wall-clock deadline stays graded by `tests/browser/test_mcp_binding_adapter.py`.
-- `test_explorer_element_model.py::test_f032_ac4_…` (:228-253) now builds through `_build_with_reload(…, LOGIN, rerendered)`, so the stable locator is earned by re-resolving in the re-rendered snapshot and cross-checked against a direct build of that snapshot — no `stable` granted for lack of a reload.
-- `test_explorer_element_model.py` AC-1 keeps `_visible_inputs()` + `EXPECTED_VISIBLE_NAMES`; AC-5 keeps the `type=hidden` / `display:none` absence assertions.
-- `test_f027_project_lifecycle.py` compares against the imported `SCHEMA_VERSION` at :152, :153, :186 — no stale ladder literal.
+`test_f030_ac3_a_hung_tool_times_out_after_three_attempts` (lines 105–120): `attempts == 3` kept (the AC) and `elapsed < 5.0` kept; `runner.calls == 3` → `<= 3` with the reason pinned — the stdio stub locks before counting and the hung worker holds that lock 30 s, so a deadline-aborted retry may not record a delivered call (observed 2), while each attempt respawns the aborted provider (observed spawns 3). Green in receipt #2 (35/35), alongside `DEFAULT_TIMEOUT_MS == 5000` / `DEFAULT_MAX_RETRIES == 2`.
 
-## 3. Coverage
+`risk:` `calls <= 3` no longer independently proves per-attempt delivery; `attempts == 3` and `elapsed < 5 s` carry that. Owner of any strengthening: qa-engineer (count before locking restores a strict equality without a wall-clock margin).
 
-30/30 Must criteria (F-030..F-035, AC-1..AC-5) are declared in `qa/acceptance-map.json`; each mapped node executes green in receipt #1 (33 nodes = 30 mapped + 3 siblings). Fixture level: #2; ladder regression: #3.
+## 3. Must-AC coverage — 30/30
 
-## 4. Flaky nodes / not proven
+6 features × 5 Must ACs. The acceptance map carries 33 rows over those 30 (F-030 AC-4/AC-5 and F-033 AC-1 have two nodes) — exactly the 33 tests receipt #1 executed.
 
-- **F-030 AC-2 — clean this revision, flake history closed.** It failed once at `run_call_00_8iyZ8sJsuXYRRO7uGNnx3160` (31 passed/2 failed, wall-clock stub) and passed alone at `run_call_01_bpBJF9Jn9sqpdbeIFCjz2663`; after the deterministic rewrite it passed in receipts #1 and #2 here, with no repeat.
-- Nothing else unproven. BR-5 holds: no change under `app/`.
+| Feature | ACs | Map rows | File (receipt #1) | Result |
+|---|---|---|---|---|
+| F-030 | 1–5 | 7 | `tests/test/test_mcp_binding.py` | passed |
+| F-031 | 1–5 | 5 | `tests/test/test_explorer_crawler.py` | passed |
+| F-032 | 1–5 | 5 | `tests/test/test_explorer_element_model.py` | passed |
+| F-033 | 1–5 | 6 | `tests/test/test_explorer_api_capture.py` | passed |
+| F-034 | 1–5 | 5 | `tests/test/test_explorer_flow_graph.py` | passed |
+| F-035 | 1–5 | 5 | `tests/test/test_explorer_site_model_store.py` | passed |
 
-## 5. Acceptance-map delta
+Receipt #2 is the second oracle per AC against real fixture servers and the stdio stub: 35/35. Receipt #3: upstream F-027 project-lifecycle acceptance suite 5/5 — the F-035 `v2` migration did not regress it.
+Negative controls (receipt #4): 5 selected / 16 deselected — `…_http_500_page_stays_inventory_state_error…`, `…_captured_operations_equal_the_har_operation_set`, `…_missing_operation_is_reported_as_har_drift`, `…_a_to_b_to_a_cycle_is_reported…`, `test_f035_ac5_foreign_keys_reject_orphan_rows_and_write_nothing`. `upsert` matches no id in these four files (kept verbatim from the brief). All 5 green.
 
-None — no node added, removed or renamed; the reworked oracles keep their `file`/`test_name` pairs, so every map entry still resolves and no seam changed.
+## 4. Acceptance-map delta, scope, verdict
 
-## 6. Scope
-
-No test file needed editing this pass; this report is the only file written.
+- **Delta: none** — `qa/acceptance-map.json` unchanged at `3e1b47044`; the repaired AC-3 node keeps its name; no row added, removed or renamed, so every entry resolves to an executed test.
+- **Scope** — wrote only `docs/modules/M-010-page-analysis/qa/07-qa-report-w2.md`; no change under `app/` or `tests/` (BR-5 holds).
+- **Pass** — revision `3e1b47044`: 33/33, 35/35, 5/5 and 5/5 green with zero skips; 30/30 Must ACs mapped and executed.
