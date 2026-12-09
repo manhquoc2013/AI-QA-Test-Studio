@@ -14,7 +14,7 @@ UNBOUND (§11 GĐ1).
 """
 from __future__ import annotations
 
-from typing import Callable, Iterable
+from typing import Any, Callable, Iterable
 
 from app.agents import keys
 from app.agents.runtime import AgentRuntime
@@ -84,6 +84,29 @@ class TestArchitect:
                 case.review_flag = "ASSUMPTION_NEEDS_REVIEW"
         self._repository.save_artifact(artifact)
         return artifact
+
+    def generate_artifacts(self, project_id: str, site_model: Any) -> Any:
+        """SiteModel -> test artifacts, with no model call on the path (M-011 D5).
+
+        The SiteModel already carries every requirement, so generation is
+        deterministic: coverage, Gherkin, cases, bound scripts and API tests are
+        written under the project's artifact root and the case set is persisted.
+        ``self._runtime`` is never touched.
+        """
+        from app.generator import generate_all, persist_case_set
+        from app.generator.canonical import artifact_root
+
+        project = self._repository.get_project(project_id) or {}
+        workspace = str(project.get("workspace_path") or "").strip()
+        if not workspace:
+            raise ValueError(f"project {project_id!r} has no workspace_path to generate into")
+        result = generate_all(
+            site_model,
+            project_id=project_id,
+            artifact_root=artifact_root(workspace, project_id),
+        )
+        persist_case_set(self._repository, result.case_set)
+        return result
 
     def generate_from_document(
         self,
