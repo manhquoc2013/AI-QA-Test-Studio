@@ -170,6 +170,24 @@
       "signed_blob": "b3d9f39696664d7cc04132ba4f295529c8fbd6c4",
       "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 2
+    },
+    "docs/modules/M-009-runtime-platform/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:a524b957f441fe98491ba352d4697ee722f042bee9543a05f46ae612e59fda68",
+      "last_modified": "2026-12-09T02:09:20Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "rework": {
+        "archived": "docs/modules/M-009-runtime-platform/.archive/2026-12-09T02-18-41Z-signed-copy/qa/07-qa-report-w2.md",
+        "opened_at": "2026-12-09T02:18:41Z",
+        "opened_by": "utility-evidence-auditor",
+        "seat": "qa-engineer",
+        "stage": "engineering-qa-engineer-wave-2"
+      },
+      "signed_blob": "eb70733a8012ba1ffc02d630870dc047b95cf9d2",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
     }
   },
   "default_reuse_mode": "reuse_if_fresh",

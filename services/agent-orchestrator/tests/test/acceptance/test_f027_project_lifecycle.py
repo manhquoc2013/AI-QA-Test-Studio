@@ -62,13 +62,28 @@ def test_create_read_list_update_delete(db):
         second["project_id"],
     }, "list_projects returns every project"
 
+    # BR-3 stamps are second-granular (``repository._utcnow``), so a same-second
+    # update is invisible: pin the row into the past, then assert the bump moves it.
+    conn.execute(
+        "UPDATE projects SET created_at = '2020-01-01T00:00:00Z',"
+        " updated_at = '2020-01-01T00:00:00Z' WHERE id = ?",
+        (created["project_id"],),
+    )
+    conn.commit()
+    before_update = repository.get_project(created["project_id"])
+    assert before_update["updated_at"] == "2020-01-01T00:00:00Z"
+
     updated = repository.update_project(
         created["project_id"], name="Dự án đổi tên", workspace_path="/tmp/ws"
     )
     assert updated["name"] == "Dự án đổi tên"
     assert updated["workspace_path"] == "/tmp/ws"
     assert updated["target_url"] == "https://example.test", "untouched columns survive"
-    assert updated["created_at"] == created["created_at"]
+    assert updated["created_at"] == before_update["created_at"], "created_at is never rewritten"
+    assert ISO_UTC.match(updated["updated_at"])
+    assert (
+        updated["updated_at"] != before_update["updated_at"]
+    ), "update must bump updated_at"
 
     assert repository.delete_project(created["project_id"]) is True
     assert repository.get_project(created["project_id"]) == {}
@@ -179,6 +194,14 @@ def test_v0_database_upgrades_to_v1_and_exposes_task_steps(tmp_path):
         conn.execute(
             "INSERT INTO task_steps (run_id, step_index, step_name, state)"
             " VALUES ('R-MISSING', 0, 'orphan', 'PENDING')"
+        )
+    # AC-6's primary-key clause: a second row for the same (run_id, step_index)
+    # must be refused by the key itself. state='DONE' is legal, so the CHECK and
+    # the FK (exercised by the two cases above) cannot be what rejects it.
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute(
+            "INSERT INTO task_steps (run_id, step_index, step_name, state)"
+            " VALUES ('R-V0', 0, 'duplicate', 'DONE')"
         )
     conn.rollback()
     assert migrate(conn) == 1, "a second migrate() is a no-op"

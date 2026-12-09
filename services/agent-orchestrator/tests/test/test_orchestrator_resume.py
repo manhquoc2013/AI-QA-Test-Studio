@@ -75,12 +75,20 @@ def test_resume_skips_done_steps_and_completes_the_rest(env):
     first = orchestrator.run("R-RESUME", plan, project_id=project["project_id"])
     assert first.status == FAILED
     assert first.failed_step == 2
+    # AC-1 reads the durable row, not only the returned report: RunReport is
+    # built at orchestrator.py:192 independently of the update_execution_run
+    # write at :182, so asserting the stored status is what proves the AC.
+    stored = repository.get_execution_run("R-RESUME")
+    assert stored["status"] == FAILED, "the crashed run is FAILED in execution_runs"
     assert calls == [0, 1, 2], "the crash stops the plan at step 3"
     states = [row["state"] for row in repository.get_task_steps("R-RESUME")]
     assert states == [DONE, DONE, FAILED, "PENDING"]
 
     resumed = orchestrator.resume("R-RESUME")
     assert resumed.status == DONE
+    assert repository.get_execution_run("R-RESUME")["status"] == DONE, (
+        "the completed run is DONE in execution_runs, not only in the report"
+    )
     assert calls == [0, 1, 2, 2, 3], "steps 1-2 are never re-run; 3 is retried"
     assert resumed.skipped == (0, 1)
     assert resumed.executed == (2, 3)
