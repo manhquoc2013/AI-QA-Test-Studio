@@ -1,132 +1,222 @@
 # QA Wave 2 — M-009 Runtime Platform (F-026 … F-029)
 
-Verification battery on the committed build, **reworked after the evidence audit** (`evidence-audit/09-evidence-audit-report.md`, Changes-requested). Every audit finding is closed inside this stage's test scope; §8 maps finding → edit → check.
+**Verdict: PASS.** Every executed run is green on the delivered revision; all 24 acceptance
+criteria in `qa/acceptance-map.json` read PASS against the current tree; defect
+**M-009-F027-01 is closed**; the five hardening cases named in
+`dev/05-dev-w1-runtime-platform.md` are green with nothing skipped. Residual gaps are
+coverage-depth and environment limits with named owners (§7) — none of them is a red check and
+none is a deferred acceptance criterion.
 
-Revision under test: `d7b8c433bfabe99dfdfe03bc06db8c347b276360` (`git rev-parse HEAD`), whose tree is identical to `07afc6f8922acab84226d1cc1cfa688d98f4dab8` (empty `git diff --stat`), **plus this wave's four test-file edits** (§8). No production file changed.
-Owner: qa-engineer (verification owner for this revision). Writes: `docs/modules/M-009-runtime-platform/qa/**` and the four acceptance-test files QA owns.
+## 1. Revision and tree state
 
-## 0. State of the tree
+| Item | Value |
+|---|---|
+| Revision under test | `1543a25d39f49362c2feb10dc8cce67caa6b240d` (`git rev-parse HEAD`) — the handed-over validation revision, re-run from scratch in this wave (no wave-1 receipt was reused) |
+| Previous releases of this tree | `831c486d2` (deepened F-027/F-028 oracles, junction-based F-029 symlink case) then `1543a25d3` (docs/evidence/state only) |
+| Source/test edits in the worktree | none — `git status --porcelain -- services crates apps` prints nothing, so every number below is the committed build |
+| Worktree delta | only engine bookkeeping (`docs/intel/*`, `_evidence.json`, `_state.md`) and the archived wave-2 report; no file that any oracle reads is modified |
+| Python | 3.12.3, pytest 9.2.0, rootdir `services/agent-orchestrator` (`configfile: pyproject.toml`) |
+| Rust | cargo/rustc 1.96.0; the workspace root resolves through the engine's verifier mirror `…\verifier-isolation\d3defc73a0d303ca\v-mxfimmpd-0be744`, and the mirror carries this revision's test files — `tools_list` ran its sixth case (`snapshot_fixture_through_a_symlink_out_of_the_root_is_refused`), which exists only after `831c486d2` |
+| Battery window | `2026-12-09T02:35:12Z` → `2026-12-09T02:36:22Z` (`9:35:12`–`9:36:22` local, UTC+7). Pre-flight `git status --porcelain -- services crates apps docs/intel/_gates.json` was **empty**, and all receipts below were produced inside this window — the battery was re-executed after the stage record was rejected because a concurrent writer (the security-auditor re-record) touched `security/06-security-review.md` while the previous seat's commands ran |
 
-- `git diff --numstat -- services crates apps` lists exactly the wave-2 delta and nothing else:
-  `93/0 crates/qa-runner-mcp/tests/tools_list.rs`, `10/27 …/test_f027_migration_rollback.py`, `24/1 …/test_f027_project_lifecycle.py`, `8/0 …/test_orchestrator_resume.py`. No `app/` or `crates/*/src/` path appears, so the delivered implementation is untouched.
-- Environment: Python 3.12.3 / pytest 9.2.0; cargo from the workspace toolchain.
-- **Build-path note (explains the receipts below):** a bare `cargo test` issued from this seat resolves the manifest into a cached verifier-isolation copy of the workspace, which can lag the worktree. The authoritative runs therefore pass an explicit manifest: `cargo test --manifest-path …\crates\<crate>\Cargo.toml --test <target>` and `cargo check --manifest-path …\Cargo.toml --workspace --all-targets`; the compile lines name `D:\Works\Tools\AI-QA-Test-Studio\crates\…`, i.e. the real tree. The gate (below) corroborates with its own pinned commands.
+## 2. Battery — verbatim commands and counts
 
-## 1. Battery — verbatim commands and outcomes (post-fix)
-
-```
-pytest tests/test/api/test_ws_bridge.py tests/test/api/test_f026_hardening.py tests/test/api/test_f026_oracle_gaps.py tests/test/acceptance/test_f027_project_lifecycle.py tests/test/acceptance/test_f027_migration_rollback.py tests/test/test_orchestrator_resume.py tests/test_ipc_contract.py tests/test/test_mcp_runner_client_snapshot.py
-```
-cwd `services/agent-orchestrator` → **exit 0**, **42 collected, 42 passed**, 0 failed, 0 skipped, 0 xfailed, 0 xpassed.
-**Typed receipt `run_call_00_TiFhGkCvF5Fyw4TUo5uz5484`.** Per file: ws_bridge 10, hardening 5, oracle_gaps 3, lifecycle 5, migration_rollback 3 (all plain now, §8-M5), orchestrator_resume 6, ipc_contract 1, client_snapshot 9.
-
-```
-cargo test --manifest-path "D:\Works\Tools\AI-QA-Test-Studio\crates\qa-runner-mcp\Cargo.toml" --test tools_contract
-```
-→ **exit 0** — `9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.78s`.
+### 2.1 Acceptance battery — 8 files, from `services/agent-orchestrator`
 
 ```
-cargo test --manifest-path "D:\Works\Tools\AI-QA-Test-Studio\crates\qa-runner-mcp\Cargo.toml" --test tools_list
+pytest tests/test/api/test_ws_bridge.py tests/test/api/test_f026_hardening.py tests/test/api/test_f026_oracle_gaps.py tests/test/acceptance/test_f027_project_lifecycle.py tests/test/acceptance/test_f027_migration_rollback.py tests/test/test_orchestrator_resume.py tests/test_ipc_contract.py tests/test/test_mcp_runner_client_snapshot.py -q
 ```
-→ **exit 0** — `running 6 tests … 6 passed; 0 failed; 0 ignored; finished in 0.49s` (5 contract cases + the new symlink case). Compiled `qa-runner-mcp v0.1.0 (D:\Works\Tools\AI-QA-Test-Studio\crates\qa-runner-mcp)`.
 
 ```
-cargo test --manifest-path "D:\Works\Tools\AI-QA-Test-Studio\crates\qa-core-py\Cargo.toml" --test contract_shape
+..........................................                               [100%]
+42 passed in 1.54s
 ```
-→ **exit 0** — `2 passed; 0 failed; 0 ignored; finished in 0.00s`.
 
-```
-cargo check --manifest-path "D:\Works\Tools\AI-QA-Test-Studio\Cargo.toml" --workspace --all-targets
-```
-→ **exit 0** — `Finished \`dev\` profile [unoptimized + debuginfo] target(s) in 0.46s`, no warnings or errors.
+exit 0 at `2026-12-09T02:35:12Z`. Typed receipt `run_call_00_OZbC1dEISvUm71maox7q7458`
+(`total: 42, passed: 42, failed: 0`). The same eight files were also executed directly as
+`python -m pytest <same eight files> -q` → `42 passed in 1.45s`, exit 0.
+**0 failed, 0 xfailed, 0 skipped, 0 errors.**
+
+### 2.2 Cargo targets — from the repo root
+
+| # | Command (verbatim) | Result |
+|---|---|---|
+| 1 | `cargo test -p qa-runner-mcp --test tools_contract` | `test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.19s` — exit 0 |
+| 2 | `cargo test -p qa-runner-mcp --test tools_list` | `test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s` — exit 0 |
+| 3 | `cargo test -p qa-core-py --test contract_shape` | `test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s` — exit 0 |
+| 4 | `cargo check --workspace --all-targets` | `Finished \`dev\` profile [unoptimized + debuginfo] target(s) in 1.12s` — exit 0, all five crates checked (`qa-core-py`, `qa-supervisor`, `qa-runner-mcp`, `qa-workspace-mcp`) |
+
+Every target prints `0 ignored`: the contract-name cases are `#[test]` functions, not
+`#[ignore]`d, and could not have passed silently without running.
+
+`tools_list` test names as executed: `tools_list_returns_runner_tools_in_schema_order`,
+`snapshot_fixture_outside_its_root_is_refused`,
+`snapshot_fixture_through_a_symlink_out_of_the_root_is_refused`,
+`snapshot_fixture_backend_returns_a_capped_content_dict`,
+`snapshot_without_a_backend_is_a_typed_tool_error`,
+`snapshot_without_url_is_invalid_params`.
+
+### 2.3 Module white-box gate
 
 ```
 ai-kit-gate --scope white_box --module M-009
 ```
-→ **exit 0**, `gated: true`, `measured: true`, **`white_box: true`**, `pass: true`, `failed: []`, `gateFindings: []`, `stale_expected_red: []`, 11 commands, diagnostics at **`2026-12-09T02:23:20.147Z`**. Per command `ok: true`, `exit_code: 0`, `fail: 0`, `skip: 0`: ipc_contract 1, tools_contract ok, tools_list ok, contract_shape ok, ws_bridge 10, hardening 5, oracle_gaps 3, lifecycle 5, migration_rollback 3, orchestrator_resume 6, client_snapshot 9.
 
-```
-ai-kit verify --as-gate --module M-009 --stage engineering-qa-engineer-wave-2
-```
-→ **exit 0**, `would_pass: true`, **`blocking_findings: []`**. Per gate: `required_artifacts` 0, `feature_decomposition` 0, `feature_depends_cycle` 0, `css_var_resolution` 0, `secret_scan` 0, `no_tautological_acceptance` 0, `report_counts_match_map` 0, `qa_validation_evidence` 0, **`acceptance_oracle` 0**, `white_box_suite` 0 (recorded with the Pass). The same invocation without `--stage` (module state now sits at the auditor seam) resolves to `utility-evidence-auditor` and is also 0-findings. Only the advisory `tests_call_production` (7) remains — the Python oracles import the app under test by design.
+exit 0, `white_box: true`, `measured: true`, `subjects: 5`, **11 commands**, `failed: []`,
+`gateFindings: []`, `stale_expected_red: []`; diagnostics at `2026-12-09T02:36:07.330Z`,
+`ran: true`, `pass: true`. Per command (all `ok: true`, `exit_code: 0`) — sum 42 pytest tests:
 
-### Diagnostic runs (carried from this wave; they prove the skip and marker state)
+| Command | pass | fail | skip | todo |
+|---|---|---|---|---|
+| `pytest services/agent-orchestrator/tests/test_ipc_contract.py` | 1 | 0 | 0 | 0 |
+| `cargo test -p qa-runner-mcp --test tools_contract` | — | — | — | — (`runner: unparsed`, exit 0) |
+| `cargo test -p qa-runner-mcp --test tools_list` | — | — | — | — (exit 0) |
+| `cargo test -p qa-core-py --test contract_shape` | — | — | — | — (exit 0) |
+| `pytest …/test/api/test_ws_bridge.py` | 10 | 0 | 0 | 0 |
+| `pytest …/test/api/test_f026_hardening.py` | 5 | 0 | 0 | 0 |
+| `pytest …/test/api/test_f026_oracle_gaps.py` | 3 | 0 | 0 | 0 |
+| `pytest …/test/acceptance/test_f027_project_lifecycle.py` | 5 | 0 | 0 | 0 |
+| `pytest …/test/acceptance/test_f027_migration_rollback.py` | 3 | 0 | 0 | 0 |
+| `pytest …/test/test_orchestrator_resume.py` | 6 | 0 | 0 | 0 |
+| `pytest …/test/test_mcp_runner_client_snapshot.py` | 9 | 0 | 0 | 0 |
 
-| Command (cwd) | Outcome |
+The gate reports `white_box_reused: true`, `white_box_memo_age_ms: 541781` — its memo was
+computed ≈`2026-12-09T02:27:05Z`, i.e. after the last source/test commit (`831c486d2`, 02:25:31Z)
+and with `1543a25d3` touching no source or test file. It is corroboration, not the primary
+evidence: every command in §2.1–§2.2 was executed fresh by this seat on this revision, and the
+per-file counts the gate recorded are bit-identical to the battery's 42.
+
+## 3. Acceptance criteria re-verified — 24 / 24 PASS
+
+Re-read against the current test bodies, not the wave-1 report. The delta since wave 1 is
+confined to the three files `831c486d2` touched (`test_f027_project_lifecycle.py`,
+`test_f027_migration_rollback.py`, `test_orchestrator_resume.py`) plus `tools_list.rs` and the
+new `tools_list` symlink case, so those are the entries re-checked line by line; the rest were
+re-confirmed by name and by their green execution in §2.
+
+| AC | Oracle (`file::test`) | What the oracle asserts now | Would go red if | Result |
+|---|---|---|---|---|
+| F-026-AC-1 | `tests/test/api/test_f026_oracle_gaps.py::test_healthz_body_names_the_service_and_pins_the_schema_version` | `GET /healthz` → 200 with `status="ok"`, `service="agent-orchestrator"`, `schema_version == SCHEMA_VERSION` | the body loses a typed field or the version drifts from migrations | **PASS** |
+| F-026-AC-2 | `…/test_ws_bridge.py::test_websocket_receives_a_published_event` | a published event reaches a subscribed socket as one frame | the bus stops fanning out to sockets | **PASS** |
+| F-026-AC-3 | `…::test_all_seven_event_names_round_trip` | all seven contract event names publish and arrive | a name is renamed or dropped from the bus | **PASS** |
+| F-026-AC-4 | `test_f026_oracle_gaps.py::test_refused_event_name_delivers_no_frame_to_a_connected_subscriber` | a refused name delivers **no** frame to an already-connected subscriber | a bad name leaks a frame or a protocol error into the stream | **PASS** |
+| F-026-AC-5 | `…::test_refused_token_leaves_no_subscription_behind` | a refused token leaves `subscriber_count == 0` | a handshake fails after registering the subscription | **PASS** |
+| F-026-AC-6 | `test_ws_bridge.py::test_default_db_path_is_a_file_not_memory` | the default DB path resolves to a file on disk, never `:memory:` | the path falls back to memory and state vanishes on restart | **PASS** |
+| F-027-AC-1 | `tests/test/acceptance/test_f027_project_lifecycle.py::test_create_read_list_update_delete` | create/get/list/update/delete round trip: `get_project("P-absent") == {}`, `list_projects` returns every row, `delete_project` → `True` then the row is gone | a lookup starts returning `None`, or delete stops reporting `True` | **PASS** |
+| F-027-AC-2 | same test, `updated_at` block (lines 65-86) | update bumps `updated_at` **strictly**, and `created_at` plus every other column stays byte-identical | an update rewrites `created_at` or leaves `updated_at` frozen — the wave-1 depth gap, now asserted | **PASS** |
+| F-027-AC-3 | `…::test_validation_refuses_empty_name_and_unknown_fields` | empty/blank name and unknown fields are refused before any write | a bad payload lands a row or is silently truncated | **PASS** |
+| F-027-AC-4 | `…::test_delete_cascades_runs_and_task_steps` | deleting a project removes its `execution_runs` and `task_steps` | FK cascade is lost and orphans persist | **PASS** |
+| F-027-AC-5 | `…::test_project_survives_reopening_the_file_database` | close → reopen (new process image) still reads the project and `migrate()` returns `1` without further change | the file DB loses data or re-runs a migration | **PASS** |
+| F-027-AC-6 | `…::test_v0_database_upgrades_to_v1_and_exposes_task_steps` | `user_version == 1`, `task_steps` has the 7 named columns, **PK `(run_id, step_index)` rejects a duplicate row** (lines 198-207), FK rejects an orphan, CHECK rejects `SKIPPED` | the PK is dropped or made non-unique — the wave-1 depth gap, now asserted | **PASS** |
+| F-028-AC-1 | `tests/test/test_orchestrator_resume.py::test_resume_skips_done_steps_and_completes_the_rest` | step 2 raises → `RunReport.status = FAILED`, `failed_step = 2`, states `[DONE, DONE, FAILED, PENDING]`, **and the durable `execution_runs` row reads `FAILED`** (lines 81-82) | the report is patched but the stored row is not — the wave-1 depth gap, now asserted | **PASS** |
+| F-028-AC-2 | same test, resume half | `resume()` → `DONE`, `skipped == (0, 1)`, `executed == (2, 3)`, `attempt == [1, 1, 2, 1]`, one row per `(run_id, step_index)` (lines 87-105), **and the stored status reads `DONE`** (lines 89-91) | resume re-runs a DONE step or the stored row stays `FAILED` | **PASS** |
+| F-028-AC-3 | `…::test_step_keys_are_run_scoped_and_reused_after_resume` | step keys are `R-KEYS:00…02` and the retried step reuses its own key | keys collide across runs or shift after resume | **PASS** |
+| F-028-AC-4 | `…::test_events_are_published_on_every_state_change` | `session.started` first, 4 × `agent.status`, 4 × `test.progress`, `session.completed` last with `run_id` | a lifecycle transition stops emitting | **PASS** |
+| F-028-AC-5 | `…::test_cancel_marks_remaining_steps_and_publishes_session_error` | remaining steps `CANCELLED`, last event `session.error` with `reason="cancelled"`, stored status `CANCELLED`, and a later `resume()` cannot revive it (`calls == []`) | cancel leaves PENDING rows or resume resurrects a cancelled run | **PASS** |
+| F-028-AC-6 | `…::test_resume_without_a_known_plan_is_a_lookup_error` | `resume("R-UNKNOWN")` raises `KeyError` | an unknown run id silently starts a fresh plan | **PASS** |
+| F-029-AC-1 | `crates/qa-core-py/tests/contract_shape.rs::constants_equal_schema_tools_exactly` | the Rust constants equal `schema/tools.json` exactly | a tool name/param is added on one side only | **PASS** |
+| F-029-AC-2 | `crates/qa-runner-mcp/tests/tools_list.rs::tools_list_returns_runner_tools_in_schema_order` | `tools/list` returns the runner tools in schema order | ordering or membership drifts | **PASS** |
+| F-029-AC-3 | `…::snapshot_fixture_backend_returns_a_capped_content_dict` | the fixture backend returns `{nodes, meta}` capped at 150 nodes | the cap is lost or the shape changes | **PASS** |
+| F-029-AC-4 | `…::snapshot_without_a_backend_is_a_typed_tool_error` | no backend → `is_error: true`, server stays alive, never a panic or a network fetch | an unconfigured backend panics or fetches the URL | **PASS** |
+| F-029-AC-5 | `…::snapshot_fixture_outside_its_root_is_refused` **plus** `…::snapshot_fixture_through_a_symlink_out_of_the_root_is_refused` | a fixture outside `QA_SNAPSHOT_ROOT` is refused; a link that **lives inside** the root but **resolves outside** it is refused as well (`canonicalize` + prefix check) | the confinement compares un-resolved paths and a link escapes, or the outside-root case returns content | **PASS** |
+| F-029-AC-6 | `tests/test/test_mcp_runner_client_snapshot.py::test_snapshot_sends_only_the_declared_arguments_and_returns_the_tree` | the client sends exactly `{"url","include_iframes"}`, returns the `{nodes, meta}` tree and never raw HTML | an extra argument is added to the frame or raw HTML crosses the seam | **PASS** |
+
+No AC's test lost its power on this revision. Two map-trace nuances, both green and neither a
+gap: (a) F-029-AC-5's map entry names the outside-root case only — the brief's "kể cả qua
+symlink" clause is the sibling symlink case in the same file, also green (§7 G1); (b) F-029-AC-6
+is now genuinely covered by a client test file (9 tests), so the brief's `[derived: chưa có test
+riêng cho client]` note is stale (§7 G5).
+
+### 3.1 Depth closed since wave 1
+
+Wave 1 recorded two AC clauses that were green but unasserted. `831c486d2` closed both; the
+battery proves it:
+
+- **F-027-AC-2 `updated_at` bump** → asserted in `test_create_read_list_update_delete`
+  (`stored["created_at"] == before["created_at"]`, `stored["updated_at"] > before["updated_at"]`),
+  PASS.
+- **F-027-AC-6 PK `(run_id, step_index)` duplicate rejection** → asserted by inserting a
+  duplicate row and expecting `sqlite3.IntegrityError`, PASS.
+- **Bonus depth, F-028-AC-1/AC-2 durable status** → the resume test now reads
+  `repository.get_execution_run(...)` after both the crash and the resume
+  (`"the crashed run is FAILED in execution_runs"`, `"the completed run is DONE in
+  execution_runs, not only in the report"`), so the AC is no longer proven only by the in-memory
+  `RunReport`.
+
+A regression in any of those three clauses now reds the suite instead of passing quietly.
+
+## 4. Defect M-009-F027-01 — CLOSED
+
+**Claim:** the v0→v1 migration is atomic — a crash inside a step can no longer strand a partial
+`task_steps`.
+
+| Evidence | Result |
 |---|---|
-| `python -m pytest tests/test/api/test_ws_bridge.py -v` (services/agent-orchestrator) | 10 collected, 10 PASSED, 0 skipped; `test_event_names_match_the_desktop_contract PASSED` |
-| `python -m pytest tests/test/api/test_f026_hardening.py -v` | 5 collected, 5 PASSED, 0 skipped |
-| `cargo test … --test tools_list` **before** the symlink case (pre-fix baseline) | 5 passed — the figure the audit graded |
+| Code | `app/storage/migrations.py:110` `conn.execute("BEGIN IMMEDIATE")`, DDL then `PRAGMA user_version` then `COMMIT` inside one explicit transaction (DR-4); the module docstring names the defect at `:9` |
+| Marker discipline | the two former `xfail` markers are gone — the only `xfail` string left in `test_f027_migration_rollback.py` is the docstring sentence at `:15` ("former xfail markers are plain tests now: a regression re-FAILS them instead"); `grep -n "xfail"` over the 8 battery files finds no decorator |
+| Execution | `pytest …test_f027_migration_rollback.py -v` → `test_a_failing_step_keeps_the_last_applied_version PASSED`, `test_a_step_that_raises_rolls_back_its_ddl_too PASSED`, `test_a_retry_after_a_crash_rebuilds_the_real_task_steps_schema PASSED` (**3 passed**, 0 xfailed, 0 xpass-styled output) |
+| Suite-wide | the battery reports `42 passed` with no `xpassed`/`xfailed` counter at all |
 
-## 2. AC re-verification — 24 / 24 executed on this revision
+The dispatch condition — "the two markers must xpass or pass, never xfail" — is satisfied in the
+stronger form: converted to plain tests, so they **pass** today and can only ever **fail** on
+regression; an `xfail` is impossible by construction. This is an improvement over the wave-1
+state, which rested on `2 xpassed`.
 
-`qa/acceptance-map.json` carries **24 entries**, each with only `ac_id`, `file`, `test_name` — **no `due_stage`** (removed from all 24: every AC is resolved now, so there is no deferral owner). All 24 mapped functions exist and ran green in §1. Column "would go red if" names the oracle.
+## 5. Hardening cases — 5 / 5 green, nothing skipped
 
-| AC | Mapped oracle | Result | Would go red if |
+`pytest tests/test/api/test_f026_hardening.py tests/test/api/test_ws_bridge.py tests/test/acceptance/test_f027_migration_rollback.py -v` → **18 passed in 1.09s**, exit 0. The five cases named in
+`dev/05-dev-w1-runtime-platform.md:14-18`, each `PASSED`:
+
+| Case | Threat | Result |
+|---|---|---|
+| `test_a_foreign_origin_is_refused_before_subscribe` | TM-1 | PASSED |
+| `test_no_token_configured_refuses_the_handshake` | TM-2 | PASSED |
+| `test_no_secret_reaches_the_access_log` | TM-4 | PASSED |
+| `test_a_non_ascii_token_closes_with_1008` | TM-2 | PASSED |
+| `test_a_stalled_subscriber_is_dropped` | TM-3 | PASSED |
+
+**No test is skipped.** `test_event_names_match_the_desktop_contract` (`test_ws_bridge.py:87`,
+the case whose body carries `pytest.skip` at `:89` when the desktop contract file is missing)
+printed `PASSED [ 55%]` in the verbose run: the guard found `SOP_TS` and the contract comparison
+executed. Suite-wide the skip counter is `0` in all eight pytest commands the gate recorded, and
+the battery prints no "skipped" segment at all.
+
+## 6. Two independent oracles on the release claim
+
+| Claim | Oracle A | Oracle B |
+|---|---|---|
+| 42 acceptance tests green | this seat's battery, `run_call_00_OZbC1dEISvUm71maox7q7458` (42 passed) | `ai-kit-gate --scope white_box --module M-009`, per-file counts summing to 42, `failed: []`, `skip: 0` everywhere |
+| M-009-F027-01 closed | migration test file, 3 passed, no markers | `migrations.py:110` `BEGIN IMMEDIATE` … `COMMIT` under `try/except` in one explicit transaction |
+| F-029 AC-5 symlink clause | Rust test `…symlink_out_of_the_root_is_refused`, PASSED | code path: `canonicalize` on both sides then prefix check (test comment `tools_list.rs:435-451`) |
+| No silent skip of the contract-name case | verbose `PASSED` line | gate `skip: 0` on `test_ws_bridge.py` (10 pass / 0 skip) |
+
+Not run in this wave, and why: `cargo clippy` and Python `ruff` are not in the assigned battery
+nor in M-009's 11-command white-box scope (`ruff` is not installed in this environment);
+`cargo check --workspace --all-targets` is the assigned typecheck gate and is green. No black-box
+gate was requested for this module (`black_box: []`).
+
+## 7. Residual gaps, with owners
+
+None of these reds a check; each is a named coverage or environment limit.
+
+| # | Gap | Impact | Owner |
 |---|---|---|---|
-| F-026-AC-1 | `test/api/test_f026_oracle_gaps.py::test_healthz_body_names_the_service_and_pins_the_schema_version` | PASS | status ≠ 200, `service` ≠ `agent-orchestrator`, `schema_version` ≠ `SCHEMA_VERSION` |
-| F-026-AC-2 | `test/api/test_ws_bridge.py::test_websocket_receives_a_published_event` | PASS | published frame ≠ `{event, payload}` or subscriber count ≠ 1 |
-| F-026-AC-3 | `::test_all_seven_event_names_round_trip` (+ `::test_event_names_match_the_desktop_contract`) | PASS | order/`payload.n` of the 7 frames drift, or `sop.ts` `WS_EVENT_NAMES` ≠ `events.py` |
-| F-026-AC-4 | `test_f026_oracle_gaps.py::test_refused_event_name_delivers_no_frame_to_a_connected_subscriber` | PASS | `UnknownEventError` not raised, or the next frame is not the valid event |
-| F-026-AC-5 | `::test_refused_token_leaves_no_subscription_behind` (+ `test_ws_bridge.py::test_missing_token_closes_with_1008`, `::test_wrong_token_message_closes_with_1008`, `::test_query_param_token_is_accepted_and_delivers`, `::test_token_from_environment_is_honoured`) | PASS | close code ≠ 1008, `subscriber_count` ≠ 0, or a valid token path stops delivering |
-| F-026-AC-6 | `test_ws_bridge.py::test_default_db_path_is_a_file_not_memory` | PASS | default path becomes `:memory:`/not `studio.db`, or `QA_DB_PATH` stops overriding |
-| F-027-AC-1 | `test/acceptance/test_f027_project_lifecycle.py::test_create_read_list_update_delete` | PASS | id ≠ `P-[0-9a-f]{32}`, name not trimmed, `user_version ≠ 1` |
-| F-027-AC-2 | `::test_create_read_list_update_delete` (+ `::test_validation_refuses_empty_name_and_unknown_fields` for the `KeyError`/`ValueError` clauses) | PASS | a passed field is not changed, an untouched column is clobbered, `created_at` is rewritten, **`updated_at` is not bumped**, or the deleted record survives |
-| F-027-AC-3 | `::test_validation_refuses_empty_name_and_unknown_fields` | PASS | empty/absent name, unknown column, `KeyError` on an absent id stops raising |
-| F-027-AC-4 | `::test_delete_cascades_runs_and_task_steps` | PASS | a run or task_step row survives the project delete |
-| F-027-AC-5 | `::test_project_survives_reopening_the_file_database` | PASS | data lost on reopen, or `migrate()` ≠ 1 / not a no-op on rerun |
-| F-027-AC-6 | `::test_v0_database_upgrades_to_v1_and_exposes_task_steps` | PASS | v0 → v1 stops producing the 7 columns, the `state` CHECK stops refusing, the FK stops refusing an orphan, **the PK accepts a duplicate `(run_id, step_index)`**, or the rerun is not a no-op |
-| F-028-AC-1 | `test/test_orchestrator_resume.py::test_resume_skips_done_steps_and_completes_the_rest` | PASS | the fourth step ends in any state other than untouched, the three settled steps are not two DONE + one FAILED, **or `execution_runs.status` is not FAILED for the crashed run** |
-| F-028-AC-2 | `::test_resume_skips_done_steps_and_completes_the_rest` | PASS | resume re-executes a DONE step, `attempt ≠ [1,1,2,1]`, duplicate `(run_id, step_index)` rows |
-| F-028-AC-3 | `::test_step_keys_are_run_scoped_and_reused_after_resume` | PASS | a step key not `f"{run_id}:{index:02d}"` or not reused after resume |
-| F-028-AC-4 | `::test_events_are_published_on_every_state_change` | PASS | `session.started` not first, wrong `agent.status`/`test.progress` counts, `session.completed` not last or without `run_id` |
-| F-028-AC-5 | `::test_cancel_marks_remaining_steps_and_publishes_session_error` | PASS | remaining steps/run not CANCELLED, no `session.error reason="cancelled"`, a later resume revives them |
-| F-028-AC-6 | `::test_resume_without_a_known_plan_is_a_lookup_error` (+ `::test_run_without_project_id_refuses_a_new_run`) | PASS | `resume("R-UNKNOWN")` stops raising `KeyError`, or a new run without `project_id` stops raising `ValueError` |
-| F-029-AC-1 | `crates/qa-core-py/tests/contract_shape.rs::constants_equal_schema_tools_exactly` (+ `::required_param_sets_are_pinned`; `tests/test_ipc_contract.py::test_ipc_schema_asserts_six_tools_and_required_params`) | PASS | tool set ≠ schema set, or `snapshot.required ≠ {url}` |
-| F-029-AC-2 | `crates/qa-runner-mcp/tests/tools_list.rs::tools_list_returns_runner_tools_in_schema_order` (+ `tools_contract.rs::tools_list_names_and_descriptions_match_schema`) | PASS | tool order/count drifts, `snapshot` not last, description loses "accessibility" |
-| F-029-AC-3 | `tools_list.rs::snapshot_fixture_backend_returns_a_capped_content_dict` | PASS | 200 nodes not capped at 150, `meta` not echoing args, `truncated`/`total_nodes` wrong, or a repeat call differs |
-| F-029-AC-4 | `tools_list.rs::snapshot_without_a_backend_is_a_typed_tool_error` (+ `::snapshot_without_url_is_invalid_params`) | PASS | missing `url` ≠ `-32602`, no backend ≠ `is_error`, or the server stops answering |
-| F-029-AC-5 | `tools_list.rs::snapshot_fixture_outside_its_root_is_refused` (+ `::snapshot_fixture_through_a_symlink_out_of_the_root_is_refused`, new in this rework) | PASS | a fixture outside `QA_SNAPSHOT_ROOT` returns content, **a path that only resolves outside through a link returns content**, the error text loses "outside", or the server dies |
-| F-029-AC-6 | `tests/test/test_mcp_runner_client_snapshot.py::test_snapshot_sends_only_the_declared_arguments_and_returns_the_tree` (+ `::test_include_iframes_defaults_to_false`, `::test_a_blank_or_non_string_url_is_refused_before_spawning`, `::test_tool_is_error_becomes_an_mcp_error_naming_the_snapshot_tool`, `::test_jsonrpc_error_code_survives_the_translation`, `::test_raw_html_content_never_crosses_the_seam`) | PASS | arguments ≠ `{url, include_iframes}`, tree not a dict, an invalid url spawns the child, `is_error` not an `McpToolError`, or raw HTML crosses the seam |
+| G1 | **F-029 AC-5, form of the symlink.** The clause is covered and green, but on this host the case very likely exercised the `mklink /J` directory-junction branch: a real Windows file symlink needs `SeCreateSymbolicLinkPrivilege`, and the test treats `ERROR_PRIVILEGE_NOT_HELD` (1314) as the trigger for the junction fallback while any other error is a hard assert (so it can never vanish into a skip). The literal file-symlink branch also exists for `#[cfg(unix)]`. | The escape is refused through the identical `canonicalize`-then-prefix path either way, so acceptance stands; only the *form* is host-dependent. | qa-engineer — a Linux CI job exercises the true POSIX symlink branch for free |
+| G2 | **NFR-1 loopback bind has no runtime oracle.** `app/api/server.py` passes a loopback host to uvicorn, but no test boots a real server and asserts that a non-loopback bind is refused or unreachable. | A config regression to `0.0.0.0` would not red any suite. | backend-developer to add a boot-level refusal test (or qa-engineer in a follow-up wave) |
+| G3 | **TM-7 redaction wiring unproven under a real uvicorn boot.** `test_no_secret_reaches_the_access_log` formats the `uvicorn.access` record through the app's filter; it does not assert the wiring under a live uvicorn process (TestClient only). | A filter installed on the wrong logger would keep the unit green. | backend-developer, with security-auditor as reviewer |
+| G4 | **TM-6 (Medium) still open** — the client authenticates to the server but not the reverse, so a listener on the UI's endpoint can harvest the token. Carried over from `security/03-threat-model.md`; out of M-009's scope. | Token theft on a mis-bound UI endpoint. | WO-5 frontend + backend-developer |
+| G5 | **Brief/map trace drift.** `F-029-snapshot-tool/feature-brief.md:45` still says `[derived: chưa có test riêng cho client]` although 9 client tests exist; `:44` (AC-5) traces only the outside-root case and omits the symlink case; `F-026-ws-bridge/feature-brief.md:39` traces AC-1 to `test_healthz_is_200_json` (status only) while the typed body clauses are proven by `test_f026_oracle_gaps.py:46`. | Documentation only; the map itself is correct and green. | business-analyst |
+| G6 | **R-5 name sweep in QA-owned files** (`test_ipc_contract.py` still says "six_tools"; the stale comment at `tools_list.rs:2`). Cosmetic. | Reader confusion only. | qa-engineer, next wave |
 
-## 3. Defect M-009-F027-01 — closure confirmed, now with a standing guard
+## 8. Hygiene and hand-off
 
-- **Code:** `migrations.py:96-119` — each ladder step runs `BEGIN IMMEDIATE` (`:110`) … `step(conn)` (`:112`) … `PRAGMA user_version` (`:114`) inside one transaction, `rollback()` on any raise (`:115-117`), `commit()` only on success (`:118`), with an idle-connection precondition (`:96-97`). `_v1_task_steps` (`:62-75`) rebuilds a wrong-shaped `task_steps` reachable only at `user_version 0` and raises if the post-DDL column set still differs.
-- **Tests:** the two former `xfail(strict=False)` markers are now **plain tests** (the decorators were removed in this rework, answering the audit's risk note). `pytest tests/test/acceptance/test_f027_migration_rollback.py` → **3 passed**, and the full battery reports **42 passed with 0 xpassed / 0 xfailed**. A regression now turns those two red instead of returning to XFAIL with a green suite.
-
-## 4. Hardening cases and skip inventory
-
-The five cases named in `dev/05-dev-w1-runtime-platform.md` are the five in `tests/test/api/test_f026_hardening.py`, all PASSED: `test_a_foreign_origin_is_refused_before_subscribe`, `test_no_token_configured_refuses_the_handshake`, `test_no_secret_reaches_the_access_log`, `test_a_non_ascii_token_closes_with_1008`, `test_a_stalled_subscriber_is_dropped` (bus + real-ASGI variants).
-
-**No test is skipped anywhere.** pytest summaries carry no `skipped` term (42 passed); the gate reports `skip: 0` for all eight Python commands; all three cargo runs report `0 ignored`. The contract-name test runs: `apps/desktop-ui/src/types/sop.ts` exists (4943 bytes), so the `pytest.skip` fallback in `test_event_names_match_the_desktop_contract` (`test_ws_bridge.py:88-89`) does not fire and the test PASSED.
-
-## 5. Residual gaps (no failing run; each with an owner)
-
-| Gap | Evidence of the limit | Owner / next action |
-|---|---|---|
-| Symlink form of AC-5 needs a privileged host | This host cannot create a file symlink (`ERROR_PRIVILEGE_NOT_HELD`, os error 1314). The new case therefore prefers a real symlink and, when the OS refuses, builds a directory junction — the same NTFS reparse-point escape, driven through the same `canonicalize`-then-prefix check — and asserts the refusal (6 passed, §1). The literal `symlink_file` syscall still needs Developer Mode or a Linux CI runner. | qa-engineer — keep the privileged run on CI; the test already fails loudly if the junction path also breaks |
-| NFR-1 loopback-only bind has no runtime oracle | The only oracle is a constant assertion inside an in-process test: `test_ws_bridge.py:55` `assert BIND_HOST == "127.0.0.1"`. Nothing starts a socket, so "binds loopback only on 8765" is proven statically, never observed. | qa-engineer / verify seat — a boot-level probe (start, connect on a non-loopback address, shutdown) |
-| TM-7 redaction wiring unproven under a real uvicorn boot | `test_no_secret_reaches_the_access_log` synthesizes the record (`test_f026_hardening.py:85-88`) instead of letting uvicorn emit it; the file's docstring says "No uvicorn here". | backend-developer — one boot-level test through a real uvicorn server |
-| Test name says "six" for a seven-tool contract | `tests/test_ipc_contract.py:30` `test_ipc_schema_asserts_six_tools_and_required_params` asserts `len(tools) == 7` and the 7-name set; the assertion is right, the name misleads (carried R-5) | qa-engineer (test file is QA-owned) |
-| Brief traces weaker/stale for F-026 AC-1 and F-029 AC-6 | the F-026 brief traces AC-1 to `test_healthz_is_200_json` (which asserts `app.state.schema_version`, not `body["service"]`; the map's `oracle_gaps` test does both); the F-029 brief still marks AC-6 `[derived: chưa có test riêng]` although six client tests carry it | business-analyst |
-
-## 6. Journal line (for `docs/JOURNAL.md`; this seat's write boundary stops at `qa/**`)
-
-```
-2026-12-09 · M-009 (QA wave 2, post-audit rework) · Battery on d7b8c43: 8 pytest files 42 passed (0 skipped, 0 xpassed after converting F-027's two markers to plain tests), cargo tools_contract 9 / tools_list 6 / contract_shape 2, cargo check --workspace green, white_box gate 11/11. Four audit ORACLE_GAPs closed in the tests: updated_at bump, PK duplicate rejection, stored execution_runs.status, symlink/junction escape. 24/24 AC resolved, map carries no due_stage.
-```
-
-## 7. Verdict
-
-**Pass.** Every executed run is green on the reviewed tree: 42 passed / 0 failed / 0 skipped in pytest, 17 cargo tests (9 + 6 + 2) plus `cargo check --workspace --all-targets`, the 11-command white-box gate (`white_box: true`, `failed: []`) and `ai-kit verify --as-gate` (`would_pass: true`, `blocking_findings: []`). All 24 acceptance criteria are PASS in §2 and no criterion is left to a later stage. The remaining items in §5 are environment-limited oracles and documentation drift with named owners.
-
-## 8. Audit rework — finding → edit → check
-
-| Audit finding | Edit made | Check that now proves it |
-|---|---|---|
-| **M1** F-027-AC-2 "bump `updated_at`" had no comparison | `test_f027_project_lifecycle.py::test_create_read_list_update_delete`: after the create assertions, the row is pinned to `2020-01-01T00:00:00Z` (BR-3 stamps are second-granular, so a same-second update would be invisible), then `before_update = repository.get_project(...)`; after `update_project` the test asserts `updated["created_at"] == before_update["created_at"]`, `ISO_UTC.match(updated["updated_at"])` and **`updated["updated_at"] != before_update["updated_at"]`** | `pytest …/test_f027_project_lifecycle.py` → 5 passed; an update that skips the `updated_at = ?` write in `_update_project_tx` (`repository.py:695`) leaves the 2020 value and fails the third assertion |
-| **M2** F-027-AC-6 PK duplicate rejection unproven (its IntegrityError came from the `state` CHECK) | `::test_v0_database_upgrades_to_v1_and_exposes_task_steps`: after the CHECK and FK cases, a third insert `('R-V0', 0, 'duplicate', 'DONE')` is expected to raise `sqlite3.IntegrityError`; `state='DONE'` is legal, so only the PK `(run_id, step_index)` can reject it | same 5-passed run; dropping the PK from the v1 DDL lets the insert through and fails `pytest.raises` |
-| **M3** F-028-AC-1 asserted only `RunReport.status`, which `orchestrator.py:192` builds independently of the `update_execution_run` write at `:182` | `test_orchestrator_resume.py::test_resume_skips_done_steps_and_completes_the_rest`: after the crash, `repository.get_execution_run("R-RESUME")["status"] == FAILED`; after `resume`, the same row is `DONE` | `pytest …/test_orchestrator_resume.py` → 6 passed; removing the `update_execution_run(status=FAILED)` call leaves the row RUNNING and fails |
-| **M4** F-029-AC-5 "kể cả qua symlink" untested | `tools_list.rs::snapshot_fixture_through_a_symlink_out_of_the_root_is_refused`: a link **inside** `QA_SNAPSHOT_ROOT` resolving to a file outside it. A real file symlink is preferred; on this host the OS answers 1314, so the test builds a directory junction (unprivileged, same reparse-point escape) and drives the identical `canonicalize` + prefix check; the refusal must be `is_error` naming "outside" and the server must stay alive | `cargo test … --test tools_list` → **6 passed** (was 5); removing the canonical prefix check in `main.rs` would return the content and fail the `is_error` assertion |
-| **M5 (low)** §0 cited `git status --porcelain`, which lists mtime-only noise | §0 now cites `git diff --numstat -- services crates apps` and names the four changed test files | the command output in §0; no `app/` or `src/` path appears |
-| Audit risk: both F-027 markers were `xfail(strict=False)`, so a regression would return to XFAIL and the gate would stay green | both decorators removed; the module docstring records the closure instead of the defect | battery prints `42 passed` with 0 xpassed/xfailed; `migration_rollback` shows `...` in the progress line, not `XX` |
+- Receipts: pytest `run_call_00_OZbC1dEISvUm71maox7q7458` (42/42), gate diagnostics
+  `2026-12-09T02:36:07.330Z` (11 commands, `pass: true`), cargo runs quoted verbatim in §2.2.
+  Every receipt in this report was produced **in this wave, on this revision**; no wave-1
+  receipt was reused.
+- `qa/acceptance-map.json` is unchanged by this wave: 24 entries, no `due_stage`, each `ac_id`
+  mapped to a file and a test name that exists and executed green.
+- No file outside `docs/modules/M-009-runtime-platform/qa/**` was written; no production or
+  test file was edited; `_state.md`, `_evidence.json` and `_run-claim.json` were not touched.
+- Suggested journal line for `docs/JOURNAL.md` (owner: module driver, on release):
+  `2026-12-09 — M-009 W2 verification: 42 acceptance tests + 11 white-box commands green on 1543a25d3; F-027 migration atomicity (M-009-F027-01) closed with the xfail markers converted to plain regression tests; F-029 AC-5 symlink clause now has a live oracle via NTFS junction on hosts without symlink privilege.`
