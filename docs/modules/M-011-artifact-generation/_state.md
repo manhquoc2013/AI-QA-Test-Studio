@@ -7,7 +7,7 @@ depends-on:
   - M-010
 blocked-by: []
 created: 2026-12-08T12:04:48Z
-last-updated: 2026-12-09T07:06:23Z
+last-updated: 2026-12-09T07:06:32Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-08T12:04:48Z
@@ -63,7 +63,8 @@ completed-stages:
     artifact: docs/modules/M-011-artifact-generation/dev/05-dev-w1-artifact-generation.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-09T07:06:23Z
+    completed-at: 2026-12-09T07:06:30Z
+    handoff-checkpoint: msg_2599fddb1001y76QEeUlNBNOm1
   engineering-code-reviewer:
     verdict: Changes-requested
     artifact: docs/modules/M-011-artifact-generation/reviewer/08-review-report.md
@@ -182,14 +183,14 @@ completed-stages:
       seat: qa-engineer
       artifact: docs/modules/M-011-artifact-generation/qa/07-qa-report-w2.md
 kpi:
-  tokens-total: 37992253
+  tokens-total: 61653593
   cycle-time-start: 2026-12-08T12:04:48Z
   tokens-by-stage:
     engineering-business-analyst: 1879131
     engineering-solution-designer: 3358873
     utility-security-auditor-design: 2637899
     engineering-qa-engineer-wave-1: 5763636
-    engineering-backend-developer-wave-1: 7843375
+    engineering-backend-developer-wave-1: 11830670
     engineering-code-reviewer: 2965154
     utility-security-auditor-review: 1178687
     engineering-qa-engineer-wave-2: 4435374
@@ -203,11 +204,11 @@ kpi:
     engineering-solution-designer: 0.0731
     utility-security-auditor-design: 0.1569
     engineering-qa-engineer-wave-1: 0.1211
-    engineering-backend-developer-wave-1: 0.1158
+    engineering-backend-developer-wave-1: 0.1513
     engineering-code-reviewer: 0.0653
     utility-security-auditor-review: 0.0368
     engineering-qa-engineer-wave-2: 0.085
-  cost-usd: 0.917
+  cost-usd: 1.2196
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash

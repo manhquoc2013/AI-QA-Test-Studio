@@ -262,6 +262,115 @@ def test_hostile_flow_id_writes_nothing_outside_the_artifact_root(tmp_path):
 
 
 # ---------------------------------------------------------------------------
+# S1-PO — a hostile crawled value can never inject into the page-object module
+# ---------------------------------------------------------------------------
+HOSTILE_CRAWLED_NAME = 'x") ; __import__("os").system("calc") ; ("'
+
+
+def test_page_object_emission_stays_inert_for_hostile_crawled_values():
+    pom = _pom()
+    hostile_name = HOSTILE_CRAWLED_NAME
+    hostile_page = 'Đăng nhập"""\u2028import os'
+    hostile_url = 'https://example.test/"; __import__("os").system("calc"); #'
+    source = _attr(pom, "generate_page_object")(
+        hostile_page,
+        [
+            {"locator_name": "x", "role": "button", "name": hostile_name},
+            {"locator_name": "legacy", "selector": 'a"]\nimport os\n#'},
+        ],
+        url=hostile_url,
+    )
+    tree = ast.parse(source)  # a crawled value can never break the emitted module
+    modules, names, _ = _imports_and_names(source)
+    assert modules == {"playwright"}, sorted(modules)
+    forbidden = {"os", "subprocess", "sys", "__import__", "eval", "exec", "system", "builtins"}
+    assert not (names & forbidden), sorted(names & forbidden)
+
+    def dotted(call):
+        parts, node = [], call.func
+        while isinstance(node, ast.Attribute):
+            parts.append(node.attr)
+            node = node.value
+        return ".".join([node.id] + list(reversed(parts))) if isinstance(node, ast.Name) else "<expr>"
+
+    calls = {dotted(node) for node in ast.walk(tree) if isinstance(node, ast.Call)}
+    assert calls <= {
+        "page.get_by_role",
+        "page.get_by_text",
+        "page.locator",
+        "page.goto",
+        "self.page.goto",
+    }, sorted(calls)
+
+    constants = {
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    }
+    assert hostile_name in constants, "the crawled name must survive as one inert string"
+    assert ("Page object for " + hostile_page + ".") in constants
+    assert hostile_url in constants
+    assert "\u2028" not in source, "U+2028 must be escaped, not emitted raw"
+
+
+# ---------------------------------------------------------------------------
+# B3 — the class a generated script imports is the class its page module declares
+# ---------------------------------------------------------------------------
+def test_generated_scripts_import_the_class_their_page_module_declares(tmp_path):
+    generator = _module("app.generator")
+    canonical = _module("app.generator.canonical")
+    pom = _pom()
+    named = ["Đăng nhập", "login page"]
+    model = _site_model(flows=2)
+    mapping = {str(model["flows"][i]["name"]): named[i] for i in range(len(named))}
+    for flow in model["flows"]:
+        flow["name"] = mapping.get(str(flow["name"]), flow["name"])
+    for edge in model["flow_edges"]:
+        edge["flow_name"] = mapping.get(str(edge.get("flow_name")), edge.get("flow_name"))
+
+    root = _attr(canonical, "artifact_root")(str(tmp_path), "project-b3")
+    _attr(generator, "generate_all")(model, project_id="project-b3", artifact_root=root)
+
+    scripts = sorted(Path(root, "tests", "generated").rglob("*.py"))
+    assert scripts, "the chain must emit bound scripts"
+    checked = 0
+    for script in scripts:
+        tree = ast.parse(script.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not (
+                isinstance(node, ast.ImportFrom)
+                and node.module
+                and node.module.startswith("pages")
+            ):
+                continue
+            page_file = Path(root, *node.module.split(".")).with_suffix(".py")
+            assert page_file.is_file(), f"{script.name} imports a missing module {node.module}"
+            declared = {
+                item.name
+                for item in ast.parse(page_file.read_text(encoding="utf-8")).body
+                if isinstance(item, ast.ClassDef)
+            }
+            for alias in node.names:
+                assert alias.name in declared, (script.name, node.module, alias.name, declared)
+                checked += 1
+    assert checked >= len(scripts), (checked, len(scripts))
+
+    for name in named:
+        module = _attr(generator, "page_module_for")(name)
+        klass = _attr(generator, "page_class_for")(name)
+        assert klass.isidentifier(), (name, klass)
+        page_file = Path(root, "pages", f"{module}.py")
+        assert page_file.is_file(), (name, module)
+        declared = {
+            item.name
+            for item in ast.parse(page_file.read_text(encoding="utf-8")).body
+            if isinstance(item, ast.ClassDef)
+        }
+        assert klass in declared, (name, klass, declared)
+        assert klass == _attr(pom, "page_object_class")(f"{name} page")
+
+
+# ---------------------------------------------------------------------------
 # AC-23 / AC-24 — run the emitted files under a stub playwright + page app
 # ---------------------------------------------------------------------------
 _STUB_FILES = {
