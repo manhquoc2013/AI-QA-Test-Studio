@@ -196,8 +196,10 @@ def test_invalid_manifest_keeps_main_exit_zero(tmp_path, monkeypatch):
     assert main_module.main([str(tmp_path / "main.db")]) == 0
 
 
-def test_empty_report_hooks_are_noops(tmp_path):
+def test_empty_report_hooks_are_noops(tmp_path, monkeypatch):
     """D1: with no extensions the hooks are inert and the artifact root is untouched."""
+    # Isolate the package builtin samples so "no extensions" means zero plugins.
+    monkeypatch.setattr(_ext("loader"), "PACKAGE_BUILTIN", tmp_path / "no-builtin")
     conn, repo = _db(tmp_path)
     writer = _ext("audit").PluginAuditWriter(repo.write_tx)
     hooks = _ext("hooks")

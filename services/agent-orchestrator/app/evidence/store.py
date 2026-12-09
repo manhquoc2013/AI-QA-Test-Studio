@@ -56,6 +56,16 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _extension_entry(item: Any) -> dict[str, Any]:
+    """One manifest/attempt as plain JSON (pydantic models included)."""
+    dump = getattr(item, "model_dump", None)
+    if callable(dump):
+        payload = dump()
+        if isinstance(payload, dict):
+            return payload
+    return {"value": str(item)}
+
+
 class EvidenceStore:
     def __init__(self, root: Path | str) -> None:
         self.root = Path(root).resolve()
@@ -109,6 +119,40 @@ class EvidenceStore:
 
     def record_text(self, *, kind: str, filename: str, text: str, **ids: str) -> EvidenceRecord:
         return self.record(kind=kind, filename=filename, data=text.encode("utf-8"), **ids)
+
+    def write_extension_report(
+        self,
+        *,
+        project_id: str,
+        run_id: str,
+        case_id: str,
+        report: Any,
+        extra: Any = None,
+    ) -> EvidenceRecord:
+        """Post-run seam (M-014 C9/ADR-013): the extension load report as evidence.
+
+        Provenance only — the digest binds the loaded manifest set to this run, so
+        a later audit can prove which extensions produced it. Bounded to 200
+        entries per side: a report is a receipt, not a data export.
+        """
+        loaded = tuple(getattr(report, "loaded", ()) or ())
+        rejected = tuple(getattr(report, "rejected", ()) or ())
+        payload = {
+            "report_digest": getattr(report, "digest", ""),
+            "status": getattr(report, "status", ""),
+            "loaded": [_extension_entry(item) for item in loaded[:200]],
+            "rejected": [_extension_entry(item) for item in rejected[:200]],
+        }
+        if extra is not None:
+            payload["extra"] = extra
+        return self.record_text(
+            kind="extension",
+            filename="extensions.json",
+            text=json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True),
+            project_id=project_id,
+            run_id=run_id,
+            case_id=case_id,
+        )
 
     def list_evidence(self, *, project_id: str, run_id: str, case_id: str) -> list[dict[str, Any]]:
         directory = self.case_dir(project_id, run_id, case_id)

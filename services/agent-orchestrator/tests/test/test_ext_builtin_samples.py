@@ -96,7 +96,11 @@ def test_builtin_override_records_hash_and_one_row(tmp_path):
     loaded = [_as_dict(item) for item in _items(first, "loaded") or ()]
     ids = [_attr(item, "id") for item in loaded]
     assert len(ids) == 3
-    target = next(ident for ident in ids if ident)
+    # Shadow a builtin RULE: the override manifest below declares ``kind: rule``,
+    # so the target must be the rule sample for the (kind, id) chain to collide.
+    target = next(
+        _attr(item, "id") for item in loaded if _attr(item, "kind") == "rule"
+    )
 
     (builtin_dir / "override.json").write_text(
         json.dumps(

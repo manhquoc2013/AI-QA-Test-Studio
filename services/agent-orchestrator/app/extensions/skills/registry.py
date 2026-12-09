@@ -1,0 +1,213 @@
+"""Skill registry: resolve skill ids, then gate each step before the LLM call (C7/D7).
+
+The registry is deliberately *pure*: it never imports ``AgentRuntime``, never
+calls the model and never touches a socket. A caller hands it the resolved
+manifests (``LoadReport.resolved``), the observed MCP states and the charge the
+runtime is about to spend, and gets back either the prepared skills or a
+``SkillUnavailable`` naming why the step may not run.
+
+Gate order is frozen by T-12/ADR-013 and is the whole point of this module:
+
+1. ``requires.mcp`` — every required server must be ``healthy``;
+2. budget — ``charge`` may not exceed the remaining budget nor any selected
+   skill's own ``token_budget`` (``>``, so an exact-budget step still runs);
+3. only then does the caller reach ``runtime.complete(...)``.
+
+Checking the budget first would report a token problem for a step that could
+never have run at all, hiding the real cause from the operator.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Iterable, Mapping, Optional
+
+#: The only MCP state that satisfies a ``requires.mcp`` declaration; everything
+#: else (``starting``, ``restarting``, ``failed``, ``stopped``, absent) is
+#: fail-closed (C8/D6).
+HEALTHY = "healthy"
+#: Reasons a skill set may not be used. Closed set — callers branch on these.
+MCP_NOT_HEALTHY = "mcp_not_healthy"
+BUDGET_EXCEEDED = "budget_exceeded"
+UNKNOWN_SKILL = "unknown_skill"
+
+
+class SkillUnavailable(Exception):
+    """A step may not proceed; ``reason`` is the branch key, ``missing`` names what failed."""
+
+    def __init__(
+        self,
+        reason: str,
+        *,
+        missing: Iterable[str] = (),
+        skill_id: Optional[str] = None,
+        detail: str = "",
+    ) -> None:
+        self.reason = reason
+        self.missing = tuple(missing)
+        self.skill_id = skill_id
+        self.detail = detail
+        parts = [reason]
+        if skill_id:
+            parts.append(f"skill={skill_id}")
+        if self.missing:
+            parts.append("missing=" + ",".join(self.missing))
+        if detail:
+            parts.append(detail)
+        super().__init__(": ".join(parts))
+
+
+@dataclass(frozen=True)
+class PreparedSkills:
+    """The skills a step may use, and the budget left after charging for it."""
+
+    skills: tuple[Any, ...]
+    charge: int
+    remaining_budget: int
+    budget: int
+
+    @property
+    def ids(self) -> tuple[str, ...]:
+        return tuple(skill.id for skill in self.skills)
+
+    @property
+    def remaining_after(self) -> int:
+        """What the runtime has left once this attempt's charge is spent."""
+        return self.remaining_budget - self.charge
+
+    @property
+    def prompt(self) -> str:
+        """The selected skills' instructions, in selection order."""
+        return "\n\n".join(
+            text
+            for skill in self.skills
+            for text in (getattr(skill, "prompt", None), getattr(skill, "instructions", None))
+            if text
+        )
+
+    def __iter__(self):
+        return iter(self.skills)
+
+    def __len__(self) -> int:
+        return len(self.skills)
+
+
+def _skill_manifests(source: Any) -> list[Any]:
+    """Accept a ``LoadReport``, a ``LoadOutcome`` or a plain manifest iterable."""
+    report = getattr(source, "report", source)
+    loaded = getattr(report, "loaded", None)
+    if loaded is not None:
+        return [
+            item.manifest
+            for item in loaded
+            if getattr(item, "kind", None) == "skill" and item.manifest is not None
+        ]
+    resolved = getattr(report, "resolved", report)
+    try:
+        items = list(resolved)
+    except TypeError:
+        return []
+    return [item for item in items if getattr(item, "kind", None) == "skill"]
+
+
+def _required_servers(skill: Any) -> tuple[str, ...]:
+    requires = getattr(skill, "requires", None) or {}
+    if not isinstance(requires, Mapping):
+        return ()
+    servers = requires.get("mcp") or ()
+    if isinstance(servers, str):  # a single name is a one-element list, not 6 servers
+        return (servers,)
+    return tuple(str(server) for server in servers)
+
+
+class SkillRegistry:
+    """The resolved skills of one load, keyed by id (D2 already picked the winner)."""
+
+    def __init__(self, source: Any = ()) -> None:
+        skills = _skill_manifests(source)
+        self._skills: dict[str, Any] = {}
+        for skill in skills:
+            # Later duplicates cannot occur after the loader's resolve; keeping the
+            # first anyway makes the registry idempotent on any input order.
+            self._skills.setdefault(skill.id, skill)
+
+    @property
+    def ids(self) -> tuple[str, ...]:
+        return tuple(sorted(self._skills))
+
+    def get(self, skill_id: str) -> Any:
+        return self._skills.get(skill_id)
+
+    def __contains__(self, skill_id: object) -> bool:
+        return skill_id in self._skills
+
+    def __len__(self) -> int:
+        return len(self._skills)
+
+    def __iter__(self):
+        return iter(self._skills.values())
+
+    def prepare(
+        self,
+        skill_ids: Iterable[str] = (),
+        *,
+        mcp_states: Optional[Mapping[str, str]] = None,
+        charge: int = 0,
+        remaining_budget: int,
+    ) -> PreparedSkills:
+        """Return the prepared skills or raise ``SkillUnavailable`` (never call the LLM).
+
+        ``charge`` is this attempt's cost, computed by the runtime from the exact
+        prompt it is about to send (the retry suffix included), so the registry
+        cannot disagree with the runtime about what a call costs (T-13).
+        """
+        if isinstance(charge, bool) or not isinstance(charge, int) or charge < 0:
+            raise ValueError(f"charge must be a non-negative int, got {charge!r}")
+
+        wanted = tuple(skill_ids or ())
+        selected: list[Any] = []
+        unknown: list[str] = []
+        for skill_id in wanted:
+            skill = self._skills.get(skill_id)
+            if skill is None:
+                unknown.append(str(skill_id))
+            else:
+                selected.append(skill)
+        if unknown:
+            raise SkillUnavailable(
+                UNKNOWN_SKILL,
+                missing=unknown,
+                detail="no such skill in the load report",
+            )
+
+        # 1. requires.mcp first: an unavailable server is the more fundamental cause.
+        states = mcp_states or {}
+        unavailable: list[str] = []
+        for skill in selected:
+            for server in _required_servers(skill):
+                if states.get(server) != HEALTHY and server not in unavailable:
+                    unavailable.append(server)
+        if unavailable:
+            raise SkillUnavailable(
+                MCP_NOT_HEALTHY,
+                missing=unavailable,
+                skill_id=selected[0].id if selected else None,
+                detail="required MCP server is not healthy",
+            )
+
+        # 2. budget second: the hard ceiling is the tighter of the runtime's
+        #    remaining budget and every selected skill's own token_budget.
+        budgets = [remaining_budget] + [skill.token_budget for skill in selected]
+        budget = min(budgets)
+        if charge > budget:
+            raise SkillUnavailable(
+                BUDGET_EXCEEDED,
+                missing=(),
+                skill_id=selected[0].id if selected else None,
+                detail=f"charge {charge} exceeds budget {budget}",
+            )
+        return PreparedSkills(
+            skills=tuple(selected),
+            charge=charge,
+            remaining_budget=remaining_budget,
+            budget=budget,
+        )

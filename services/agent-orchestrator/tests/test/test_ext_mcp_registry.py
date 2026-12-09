@@ -32,7 +32,7 @@ def _ext(name):
         pytest.fail(f"missing implementation seam app.extensions.{name}: {exc}")
 
 
-def _server(ident, *, tools, extra_env=None, max_restarts=3, interval_ms=50):
+def _server(ident, *, tools, extra_env=None, max_restarts=3, interval_ms=100):
     command = [sys.executable, str(STUB)]
     env = {
         "STUB_NAME": "env://QA_STUB_NAME",
@@ -52,11 +52,14 @@ def _server(ident, *, tools, extra_env=None, max_restarts=3, interval_ms=50):
         "command": command,
         "env": env,
         "health": {"timeout_ms": 2000, "interval_ms": interval_ms, "tool": "initialize"},
-        "restart": {"max_restarts": max_restarts, "backoff_ms": 10},
+        "restart": {"max_restarts": max_restarts, "backoff_ms": 500},
     }
 
 
 def _load(tmp_path, servers, monkeypatch, *, ledger=None, tools=("ping",), name="stub"):
+    # Isolate the package builtin samples (C2/D1: always on the search path) so
+    # each oracle exercises only its own fixture and counts are exact.
+    monkeypatch.setattr(_ext("loader"), "PACKAGE_BUILTIN", tmp_path / "no-builtin")
     root = tmp_path / "ext"
     directory = root / "project" / "mcp"
     directory.mkdir(parents=True, exist_ok=True)
@@ -220,11 +223,30 @@ def test_restart_cap_fails_closed_and_drops_tools(tmp_path, monkeypatch):
     payload["env"]["STUB_FAIL_AFTER_INIT"] = "env://QA_STUB_FAIL"
     monkeypatch.setenv("QA_STUB_FAIL", "1")
     outcome, ledger = _load(tmp_path, [payload], monkeypatch)
+
+    # C1: a manifest that asks for more than 3 restarts is refused at the door.
+    reasons = [getattr(item, "reason_code", None) for item in getattr(outcome, "rejected", ())]
+    assert "restart_out_of_range" in reasons
+    assert _specs(outcome) == []
+
+    # ADR-008/ADR-012 defence in depth: the same manifest-shaped dict handed
+    # straight to the registry (C1 never ran) is clamped, not trusted, so it
+    # still spawns at most 4 times before failing closed.
+    module = _ext("mcp_registry")
+    assert module.to_spec(payload).restarts == 3
     registry, _ = _registry()
     try:
-        registry.start(_specs(outcome), enabled=frozenset({"s1"}))
-        assert _wait(lambda: _state(registry, "s1") == "failed", timeout=12.0)
-        assert len(_spawns(ledger)) <= 4  # 1 initial + at most 3 restarts
+        registry.start([payload], enabled=frozenset({"s1"}))
+        # ``_fail`` publishes ``loaded`` after it kills the last child, so wait on
+        # that last fact (state flips to ``failed`` a moment earlier).
+        assert _wait(
+            lambda: registry.loaded.get("s1", {}).get("reason") == "restart_cap",
+            timeout=15.0,
+        )
+        assert _state(registry, "s1") == "failed"
+        spawns = len(_spawns(ledger))
+        assert 2 <= spawns <= 4, (spawns, registry.loaded)  # 1 + at most 3 restarts
+        assert registry.loaded["s1"] == {"started": False, "reason": "restart_cap"}
         assert registry.list_tools() == []
     finally:
         registry.stop()

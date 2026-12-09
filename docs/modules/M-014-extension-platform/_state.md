@@ -8,7 +8,7 @@ depends-on:
   - M-013
 blocked-by: []
 created: 2026-12-08T12:05:32Z
-last-updated: 2026-12-09T12:27:25Z
+last-updated: 2026-12-09T12:56:00Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-08T12:05:32Z
@@ -64,15 +64,16 @@ completed-stages:
     artifact: docs/modules/M-014-extension-platform/dev/05-dev-w1-extension-platform.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-09T12:27:25Z
+    completed-at: 2026-12-09T12:55:59Z
 kpi:
-  tokens-total: 28616210
+  tokens-total: 33398076
   cycle-time-start: 2026-12-08T12:05:32Z
   tokens-by-stage:
     engineering-business-analyst: 2451225
     engineering-solution-designer: 4534582
     utility-security-auditor-design: 1865337
     engineering-qa-engineer-wave-1: 3550013
+    engineering-backend-developer-wave-1: 4781866
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -83,17 +84,20 @@ kpi:
     engineering-solution-designer: 0.0997
     utility-security-auditor-design: 0.0654
     engineering-qa-engineer-wave-1: 0.0954
-  cost-usd: 0.7509000000000001
+    engineering-backend-developer-wave-1: 0.0875
+  cost-usd: 0.8384000000000001
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     utility-security-auditor-design: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
+    engineering-backend-developer-wave-1: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 2
     engineering-solution-designer: 2
     utility-security-auditor-design: 1
     engineering-qa-engineer-wave-1: 1
+    engineering-backend-developer-wave-1: 1
   first-code-at: 2026-12-09T12:16:30.473Z
   first-code-latency-ms: 87058473
   first-code-seat: qa-engineer

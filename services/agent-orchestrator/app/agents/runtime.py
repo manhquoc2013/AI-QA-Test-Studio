@@ -115,6 +115,20 @@ class AgentRuntime:
     def tokens_used(self) -> int:
         return self._tokens_used
 
+    @property
+    def remaining_budget(self) -> int | None:
+        """Budget left for the next attempt; ``None`` when the runtime is unbounded."""
+        if self._budget is None:
+            return None
+        return max(self._budget - self._tokens_used, 0)
+
+    def attempt_charge(
+        self, system: str, user: str, max_tokens: int | None = None
+    ) -> int:
+        """Exact pre-call cost of one attempt (ADR-013: the hook reuses this
+        formula, so the gate and the runtime cannot disagree about a charge)."""
+        return estimate_tokens(system, user) + (max_tokens or 0)
+
     def run_step(
         self,
         step_key: str,
@@ -141,7 +155,27 @@ class AgentRuntime:
                 # the retry suffix carries error text, so it is masked too:
                 # everything sent to the LLM passes the masker, no exception
                 prompt_user = mask(masked_user + _retry_suffix(errors))
-            charge = estimate_tokens(masked_system, prompt_user) + (max_tokens or 0)
+            charge = self.attempt_charge(masked_system, prompt_user, max_tokens)
+            # M-014 / ADR-013 (C9/D7): the extension gate sees THIS attempt's
+            # charge and the remaining budget — ``requires.mcp`` first, then the
+            # budget. No extension set => no-op, so M-004 behaviour is unchanged.
+            from app.extensions.hooks import before_step as _ext_before_step
+
+            try:
+                _ext_before_step(
+                    None,
+                    self,
+                    step_key=step_key,
+                    system=masked_system,
+                    user=prompt_user,
+                    max_tokens=max_tokens,
+                )
+            except StepFailed:
+                # the refusal is a recorded step failure, like the budget check
+                self.records.append(
+                    StepRecord(step_key, "FAILED", attempts, self._tokens_used)
+                )
+                raise
             if self._budget is not None and self._tokens_used + charge > self._budget:
                 self.records.append(
                     StepRecord(step_key, "FAILED", attempts, self._tokens_used)

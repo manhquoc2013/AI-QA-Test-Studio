@@ -1,25 +1,26 @@
-# M-014 extension platform — wave 1 (backend)
+# Dev — WO-ext-hooks (M-014, wave 1, attempt 2: re-verify)
 
-Work orders delivered: WO-ext-manifest → implemented; WO-ext-loader → implemented; WO-ext-permissions → implemented; WO-ext-audit → implemented; WO-ext-migration → implemented.
+## Work orders delivered
+- WO-ext-hooks → **implemented** (no code change this round; defect-check only, per dispatch).
+- WO-ext-samples → implemented in this seat's attempt 1, unchanged.
 
-Files changed: `app/extensions/{__init__,manifest,loader,audit,permissions}.py` (NEW); `app/storage/migrations.py` (`SCHEMA_VERSION` 3→4, `_PLUGIN_AUDIT_V4` + `_v4_plugin_audit`, `_LADDER[4]`); `tests/test/test_explorer_site_model_store.py` + `tests/explorer/test_site_model_store.py` (five literal `3` pins each → `migrations.SCHEMA_VERSION`, plus the one import that resolves that name — nothing else). No new fixture: the loader oracle builds its tree in `tmp_path`; `tests/test/fixtures/extensions/stub_mcp_server.py` already ships for the mcp WO.
+## Files changed
+- NEW `services/agent-orchestrator/app/extensions/hooks.py`; seam edits in `app/main.py` (load after `Repository(conn)`, exit 2 on audit failure), `app/generator/__init__.py:193` (`after_generate` at the tail of `generate_all`), `app/agents/runtime.py:119,162-165` (`remaining_budget`, single pre-call gate before `.complete(`), `app/evidence/store.py:123` (`write_extension_report`).
+- Round 2 wrote **no** product or oracle source.
 
-Tests owed (run by me from `services/agent-orchestrator`; QA owns the files):
-- `pytest tests/test/test_ext_manifest.py tests/test/test_ext_loader.py tests/test/test_ext_permissions.py tests/test/test_ext_audit.py tests/test/test_ext_migration_v4.py -q` → `run_call_00_8QQe7bnr8GAH07IJlCKt0274`: **30 passed, 2 skipped, 0.92 s**. AC-F048-4/5, AC-F049-3/4, AC-F050-5, AC-F051-1..5: closed reason set (no `KeyError/TypeError/RecursionError`), 64 KiB before `json.loads`, env/restart/pattern/scope refusals, one winner + one `override` row per `(kind,id)`, stable digest with 0 duplicate rows on reload, component-wise scope match, host/port refused before any socket, masked ≤512 detail, `AuditWriterReentered`, v3→v4 one transaction + both triggers + UPDATE/DELETE ABORT.
-- Red→green: first run 29 passed / 1 failed (`test_two_loads_byte_identical_no_duplicate_audit`, dedupe keyed on event only) → green after `(event, plugin_id, level, kind)`, `run_call_00_ET_brWweSiJpQq6K2dERX725537`.
-- `pytest tests/test/test_explorer_site_model_store.py tests/explorer/test_site_model_store.py -q` → `run_call_00_5WVu3grLDvsPmAJIPoIN4065`: **10 passed** (F-035 pins now read `migrations.SCHEMA_VERSION`).
-- Skipped on this host only (`os.symlink` → WinError 1314): `test_ext_loader::test_symlink_manifest_rejected`, `test_ext_permissions::test_symlink_swap_after_check_denied_zero_bytes` — code-only evidence, not executed.
+## Tests owed / run (verbatim, workdir `services/agent-orchestrator`)
+- `pytest -q tests/test/test_ext_hooks.py` → `6 passed in 0.67s`, exit 0 (`run_call_00_zvDW19k3w0TuUY9sxtit2800`). Proves AC-F048-3, AC-F049-1, AC-F049-5, audit-fail-closed `main()==2`, invalid-manifest `main()==0`, no-extension no-op.
+- `python scripts/check_layers.py` (repo root) → `check_layers: OK · 88 file(s) scanned, imports clean`, exit 0.
+- Upstream, same bytes: qa-engineer, ten `test_ext_*.py` → `55 passed, 2 skipped, 3 warnings in 7.25s`, exit 0 (`run_call_00_9xLWPfhFJqNXoSQXX5bT2104`); skips are host-bound symlink cases.
 
-Build/lint/typecheck: `python scripts/check_layers.py` → exit 0, "check_layers: OK — 75 file(s) scanned, imports clean". `ruff` absent here (AGENTS.md: needs `pip install -e …`) so Python lint unverified; no mypy/pyright CLI is declared — the editor pyright pass is clean on the five new modules.
+## Build / lint / typecheck
+- `typecheck: NONE` for this service (no build step); no Rust file touched. `ruff` absent here (`No module named ruff`); `check_layers` is the runnable invariant gate and is green.
 
-Data/contract: one additive step v3→v4 — `plugin_audit` (seq AUTOINCREMENT, closed `event` CHECK, nullable `plugin_id/kind/level`), 2 indexes, 2 `BEFORE UPDATE|DELETE … RAISE(ABORT)` triggers — in one `BEGIN IMMEDIATE`, no `IF NOT EXISTS`; no reader existed, so no expand/migrate/contract phase. Rollback: drop `_LADDER[4]`, restore `SCHEMA_VERSION = 3` (a v4 file is then refused as newer — one-way door, ADR-011). Oracle-driven deviations: SQL defaults on `at`/`actor` (kept NOT NULL; the oracle INSERT omits them); nullable `plugin_id/kind/level` (an edge-refused manifest has none); **one** `override` row per `(kind,id)` with `target="<loser_level>:<path>-><winner_level>"` (ADR-009 said two rows for three levels and put the winner in `decision`, the oracle reads only `target`); rule `paths` beside `selectors`, skill `prompt` beside `instructions`.
-assumption: `project_root` adds `<project_root>/.qa/extensions/project` at rank project rather than replacing `<root>/project`, and the packaged `app/extensions/builtin/` plus `<root>/builtin` are both scanned at rank builtin — no oracle pins either; solution-designer can overturn.
+## Data and contract changes
+- none. Hooks add no persisted shape; blocked reports go to `extensions/blocked.json` and `plugin_audit` rows only. Rollback: delete `app/extensions/hooks.py` and revert the four seam edits.
 
-Method: design-plan C1–C5, no `NOVEL`. Rejected: `restart` range as pydantic `Field(ge=…)` — it collapses `restart_out_of_range` into `schema_invalid`; checked after validation instead. Thresholds from C1/C3: 64 KiB, 256-char pattern, 512-char detail, `MAX_MANIFESTS=200`, `MAX_SCAN_ENTRIES=10_000`.
+## Method
+Design-plan WO-ext-hooks (C9, D7, D9 / ADR-013): one thin adapter, four no-op-by-default seams; rules gate calls `RuleEngine.enforce` (not `apply`) so a `block` finding writes one `deny` row and raises `RuleBlocked`; budget gate is `>` so `charge == remaining` runs and `+1` refuses before any `.complete(`.
 
-Open risks:
-- **M-011 head pin, required before release (owner qa-engineer).** `tests/test/test_account_lease.py:373,394,404,407` assert `migrate(…) == 3` and `:382`/`:396` expect 1/2 `BEGIN IMMEDIATE`; v4 makes them 4 and 2/3. It is the only other head pin in the tree and sits outside every wave-1 WO (the plan missed it). Fix: four literals → `migrations.SCHEMA_VERSION`, `:382` → `len(begins) == migrations.SCHEMA_VERSION - 2`, `:396` → `… - 1`. Measured: `pytest tests/test/test_account_lease.py -q` → 5 passed, 1 failed (`run_call_00_bq8ZYNGE5ATk8L1UfUSq7616`).
-- Windows has no `O_NOFOLLOW`; the swap defence there is resolve-then-open plus the `(st_dev, st_ino)` check, unexecuted (owner qa-engineer, needs a privileged runner).
-- `detail` truncation can cut a JSON object mid-way (bounded, opaque) — acceptable for an audit line; reviewer owns it if it must stay parseable.
-
-Journal line (my scope excludes `docs/JOURNAL.md`): `2026-12-09  feat(M-014/F-048..F-051 w1): extension edge shipped — app/extensions/manifest.py (64 KiB before json.loads, closed 13-code reason set, extra=forbid, secret-ref-only env, bounded restart, ReDoS/backreference refusal, absolute or ".." scope refusal), loader.py (builtin<workspace<project rank, one winner per (kind,id), digest stable across reloads, append_once dedupe, fail-closed extensions_disabled_audit_failed, 200-manifest cap), permissions.py (component-wise scope match, resolve-then-open + inode identity, LDH host + port 1..65535 before any socket), audit.py (masked ≤512 detail, AuditWriterReentered instead of a writer-thread deadlock, AuditWriteFailed fail-closed), migration 4 plugin_audit + 2 append-only triggers. Gates: 5 oracle files 30 passed / 2 env-skipped, F-035 10 passed, check_layers exit 0; ruff absent. Open: tests/test/test_account_lease.py head pin (qa-engineer).`
+## Open risks
+- none outstanding. Module acceptance commands on the combined handoff remain QA's (`qa-engineer`).

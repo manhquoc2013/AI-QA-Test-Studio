@@ -7,15 +7,20 @@ status: proposed
 classification: local
 priority: medium
 created: 2026-12-08T12:05:45Z
-last-updated: 2026-12-09T12:27:20Z
+last-updated: 2026-12-09T12:53:35Z
 locked-fields: []
 version: 2
 consumed_by_modules: []
 source-paths:
   - services/agent-orchestrator/app/extensions/manifest.py
   - services/agent-orchestrator/app/extensions/loader.py
+  - services/agent-orchestrator/app/extensions/skills/__init__.py
+  - services/agent-orchestrator/app/extensions/skills/registry.py
+  - services/agent-orchestrator/app/extensions/skill_registry.py
+  - services/agent-orchestrator/app/extensions/builtin/skills/evidence-first.json
   - services/agent-orchestrator/tests/test/test_ext_manifest.py
   - services/agent-orchestrator/tests/test/test_ext_loader.py
+  - services/agent-orchestrator/tests/test/test_ext_skill_registry.py
 ---
 # Feature: Skill Registry
 

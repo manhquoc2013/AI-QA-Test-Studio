@@ -237,8 +237,10 @@ def test_symlink_manifest_rejected(tmp_path):
     assert any("symlink" in json.dumps(_as_dict(item), default=str) for item in rejected)
 
 
-def test_yaml_and_overlay_files_rejected(tmp_path):
+def test_yaml_and_overlay_files_rejected(tmp_path, monkeypatch):
     """T-01: only ``*.json`` is a manifest; yaml/hidden overlays are refused."""
+    # Isolate the package builtin samples so the count reflects this tree alone.
+    monkeypatch.setattr(_ext("loader"), "PACKAGE_BUILTIN", tmp_path / "no-builtin")
     root = tmp_path / "ext"
     conn, writer = _db(tmp_path)
     directory = root / "project" / "rules"

@@ -1,0 +1,365 @@
+"""MCP server lifecycle registry (C8/D6, ADR-012).
+
+``McpRegistry.start(specs, *, enabled)`` is the **only** spawn path in the
+product. Nothing here reads ``.qa/extensions/enabled-mcp.json``: ``enabled`` is
+the operator's own decision, resolved by the caller from a location that is not
+version-controlled with the plugin manifests (T-05/T-06/T-14). A repo that ships
+an enable file therefore still spawns nothing on a clean clone.
+"""
+from __future__ import annotations
+
+import atexit
+import threading
+import time
+from dataclasses import dataclass, field
+from typing import Any, Iterable, Mapping, Optional, Sequence
+
+from .client import McpClientError, McpRpcError, StdioClient
+from .process import child_env, clamp_backoff, clamp_restarts, kill_tree, spawn
+
+STARTING = "starting"
+HEALTHY = "healthy"
+UNHEALTHY = "unhealthy"
+RESTARTING = "restarting"
+FAILED = "failed"
+STOPPED = "stopped"
+DECLARED = "declared"
+
+#: ADR-012 §Decision — at most two servers, both spawned before either is probed.
+MAX_CONCURRENT_SERVERS = 2
+#: Two consecutive misses are "unhealthy" (NFR-2: detected inside 2 cycles).
+MISS_LIMIT = 2
+
+
+@dataclass
+class ServerSpec:
+    """One ``mcp`` manifest, normalised — dict input is what the loader hands over."""
+
+    id: str
+    argv: tuple[str, ...]
+    env: dict[str, str] = field(default_factory=dict)
+    timeout_ms: int = 2000
+    interval_ms: int = 5000
+    health_tool: str = "initialize"
+    max_restarts: int = 0
+    backoff_ms: int = 500
+
+    @property
+    def timeout_s(self) -> float:
+        return max(float(self.timeout_ms), 1.0) / 1000.0
+
+    @property
+    def interval_s(self) -> float:
+        return max(float(self.interval_ms), 10.0) / 1000.0
+
+    @property
+    def restarts(self) -> int:
+        return clamp_restarts(self.max_restarts)
+
+    @property
+    def backoff(self) -> int:
+        return clamp_backoff(self.backoff_ms)
+
+
+def _get(source: Any, name: str, default: Any = None) -> Any:
+    if isinstance(source, Mapping):
+        return source.get(name, default)
+    return getattr(source, name, default)
+
+
+def _argv_of(spec: Any) -> tuple[str, ...]:
+    argv = _get(spec, "argv")
+    if argv:
+        return tuple(str(part) for part in argv)
+    command = _get(spec, "command")
+    args = tuple(str(part) for part in (_get(spec, "args") or ()))
+    if isinstance(command, str):
+        return (command, *args)
+    if command:
+        return (*[str(part) for part in command], *args)
+    return ()
+
+
+def to_spec(source: Any) -> ServerSpec:
+    """Accept a dict (loader report / hand-built) or an ``McpManifest``."""
+    health = _get(source, "health") or {}
+    restart = _get(source, "restart") or {}
+    return ServerSpec(
+        id=str(_get(source, "id")),
+        argv=_argv_of(source),
+        env=dict(_get(source, "env") or {}),
+        timeout_ms=int(_get(health, "timeout_ms", 2000) or 2000),
+        interval_ms=int(_get(health, "interval_ms", 5000) or 5000),
+        health_tool=str(_get(health, "tool", "initialize") or "initialize"),
+        max_restarts=int(_get(restart, "max_restarts", 0) or 0),
+        backoff_ms=int(_get(restart, "backoff_ms", 500) or 500),
+    )
+
+
+@dataclass
+class ServerRecord:
+    """What ``list_servers()`` exposes; plain fields, no locking needed to read."""
+
+    id: str
+    state: str = DECLARED
+    pid: Optional[int] = None
+    started: bool = False
+    restarts: int = 0
+    misses: int = 0
+    detail: dict[str, Any] = field(default_factory=dict)
+    tools: tuple[str, ...] = ()
+
+
+class McpRegistry:
+    """Owns the children of one load: starts opted-in servers, watches, stops."""
+
+    def __init__(self, audit: Any = None) -> None:
+        self._audit = audit
+        self.audit_errors: list[str] = []
+        self._lock = threading.RLock()
+        self._records: dict[str, ServerRecord] = {}
+        self._clients: dict[str, StdioClient] = {}
+        self._threads: dict[str, threading.Thread] = {}
+        self._stop = threading.Event()
+        self.loaded: dict[str, dict[str, Any]] = {}
+        self.rejected: list[dict[str, Any]] = []
+        self._atexit_registered = False
+
+    # -- public seam ------------------------------------------------------
+
+    def __enter__(self) -> "McpRegistry":
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.stop()
+
+    def start(
+        self,
+        specs: Iterable[Any] = (),
+        *,
+        enabled: Iterable[str] = frozenset(),
+    ) -> "McpRegistry":
+        """Spawn every opted-in server (never the others), then probe each.
+
+        ``enabled`` is operator consent: an id absent from it is recorded with
+        ``{"started": false}`` and produces no child process.
+        """
+        self._stop.clear()
+        wanted = {str(item) for item in enabled}
+        normalised: list[ServerSpec] = []
+        with self._lock:
+            self.loaded = {}
+            self.rejected = []
+            for raw in specs:
+                spec = to_spec(raw)
+                if spec.id in self._records:
+                    # One spec per id (AC-F050-5): a duplicate is refused, not merged.
+                    self.rejected.append({"id": spec.id, "decision": "duplicate_id"})
+                    continue
+                normalised.append(spec)
+
+        known = {spec.id for spec in normalised}
+        for ident in sorted(wanted - known):
+            self.rejected.append({"id": ident, "decision": "unknown_server"})
+
+        opted_in = [spec for spec in normalised if spec.id in wanted]
+        overflow = opted_in[MAX_CONCURRENT_SERVERS:]
+        for spec in overflow:
+            self.rejected.append({"id": spec.id, "decision": "over_capacity"})
+        live = opted_in[:MAX_CONCURRENT_SERVERS]
+
+        with self._lock:
+            for spec in normalised:
+                record = ServerRecord(id=spec.id)
+                self._records.setdefault(spec.id, record)
+                if spec.id in wanted and spec not in live:
+                    self.loaded[spec.id] = {"started": False, "reason": "not_started"}
+                if spec.id not in wanted:
+                    self.loaded[spec.id] = {"started": False, "reason": "opt_in_required"}
+
+        for spec in live:  # spawn all first: the lifetimes must overlap (AC-F050-1)
+            self._spawn(spec)
+        for spec in live:
+            thread = threading.Thread(
+                target=self._monitor, args=(spec,), name=f"mcp-{spec.id}", daemon=True
+            )
+            self._threads[spec.id] = thread
+            thread.start()
+
+        if not self._atexit_registered:
+            atexit.register(self.stop)
+            self._atexit_registered = True
+        self._audit_row("loaded", None, ", ".join(sorted(self.loaded)), "loaded")
+        return self
+
+    def stop(self) -> None:
+        """Tree-kill every child; idempotent, and the monitor threads never respawn."""
+        self._stop.set()
+        with self._lock:
+            clients = list(self._clients.items())
+            threads = list(self._threads.values())
+            self._clients.clear()
+            self._threads.clear()
+        for ident, client in clients:
+            kill_tree(client.pid)
+            client.close()
+            record = self._records.get(ident)
+            if record is not None:
+                record.state = STOPPED
+                record.pid = None
+                record.tools = ()
+                record.started = False
+        for thread in threads:
+            if thread.is_alive() and thread is not threading.current_thread():
+                thread.join(timeout=2.0)
+
+    def list_servers(self) -> list[ServerRecord]:
+        with self._lock:
+            return list(self._records.values())
+
+    def server(self, ident: str) -> Optional[ServerRecord]:
+        with self._lock:
+            return self._records.get(ident)
+
+    def list_tools(self) -> list[str]:
+        """Namespaced tool names of healthy servers only; a failed server drops its tools."""
+        with self._lock:
+            names: list[str] = []
+            for record in self._records.values():
+                if record.state == HEALTHY:
+                    names.extend(record.tools)
+            return names
+
+    # -- lifecycle --------------------------------------------------------
+
+    def _spawn(self, spec: ServerSpec) -> None:
+        record = self._records[spec.id]
+        record.state = STARTING
+        try:
+            env = child_env(spec.env)
+            proc = spawn(spec.argv, env)
+        except Exception as exc:  # unresolvable secret, bad argv, spawn refused
+            record.state = FAILED
+            record.detail = {"reason": "spawn_failed", "error": type(exc).__name__}
+            self.loaded[spec.id] = {"started": False, "reason": "spawn_failed"}
+            self._audit_row("failed", spec.id, None, "spawn_failed")
+            return
+        client = StdioClient(proc)
+        with self._lock:
+            self._clients[spec.id] = client
+            record.pid = client.pid
+            record.started = True
+            record.misses = 0
+        self.loaded[spec.id] = {"started": True, "pid": client.pid}
+        self._audit_row("loaded", spec.id, "spawn", "started")
+
+    def _probe(self, spec: ServerSpec, client: StdioClient) -> bool:
+        try:
+            client.request(spec.health_tool, {}, timeout=spec.timeout_s)
+        except McpClientError:
+            return False
+        return True
+
+    def _refresh_tools(self, spec: ServerSpec, client: StdioClient) -> None:
+        record = self._records[spec.id]
+        try:
+            result = client.request("tools/list", {}, timeout=spec.timeout_s)
+        except McpRpcError:
+            record.tools = ()
+            return
+        except McpClientError:
+            record.tools = ()
+            return
+        names = []
+        for tool in result.get("tools") or ():
+            name = _get(tool, "name")
+            if name:
+                # AC-F050-5: two servers may both expose "ping"; namespace per server.
+                names.append(f"{spec.id}:{name}")
+        record.tools = tuple(names)
+
+    def _monitor(self, spec: ServerSpec) -> None:
+        client = self._clients.get(spec.id)
+        if client is None:
+            return
+        record = self._records[spec.id]
+        while not self._stop.is_set():
+            if client.alive() and self._probe(spec, client):
+                record.misses = 0
+                if record.state != HEALTHY:
+                    record.state = HEALTHY
+                    self._refresh_tools(spec, client)
+            else:
+                record.misses += 1
+                if record.misses == 1:
+                    record.state = UNHEALTHY
+                if record.misses >= MISS_LIMIT:
+                    client = self._restart_or_fail(spec, client)
+                    if client is None:
+                        return
+            if self._stop.wait(spec.interval_s):
+                return
+        record.state = STOPPED
+
+    def _restart_or_fail(self, spec: ServerSpec, client: StdioClient) -> Optional[StdioClient]:
+        record = self._records[spec.id]
+        if record.restarts >= spec.restarts:
+            self._fail(spec, client)
+            return None
+        record.restarts += 1
+        record.state = RESTARTING
+        record.tools = ()
+        kill_tree(client.pid)
+        client.close()
+        self._audit_row("restart", spec.id, f"attempt={record.restarts}", "restart")
+        if self._stop.wait(spec.backoff / 1000.0):
+            return None
+        with self._lock:
+            self._clients.pop(spec.id, None)
+        self._spawn(spec)
+        fresh = self._clients.get(spec.id)
+        if fresh is None:
+            return None
+        record.misses = 0
+        return fresh
+
+    def _fail(self, spec: ServerSpec, client: StdioClient) -> None:
+        record = self._records[spec.id]
+        record.state = FAILED
+        record.tools = ()
+        kill_tree(client.pid)
+        client.close()
+        with self._lock:
+            self._clients.pop(spec.id, None)
+        self.loaded[spec.id] = {"started": False, "reason": "restart_cap"}
+        # ADR-012:26 — dropping the tools is the observable side of fail-closed.
+        self._audit_row("failed", spec.id, "restart_cap", "failed")
+
+    def _audit_row(
+        self, event: str, plugin_id: Optional[str], target: Optional[str], decision: str
+    ) -> None:
+        if self._audit is None:
+            return
+        try:
+            self._audit.append(
+                event,
+                "info" if decision != "failed" else "warn",
+                "mcp",
+                plugin_id,
+                target,
+                decision,
+            )
+        except Exception as exc:  # an audit failure must not orphan a child
+            self.audit_errors.append(f"{type(exc).__name__}: {exc}")
+
+
+def start_servers(
+    specs: Sequence[Any], enabled: Iterable[str], *, audit: Any = None
+) -> McpRegistry:
+    """Convenience for callers that want the registry started in one expression."""
+    registry = McpRegistry(audit=audit)
+    return registry.start(specs, enabled=enabled)
+
+
+def now() -> float:
+    return time.monotonic()

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "R-API-STATUS",
+  "kind": "rule",
+  "name": "API assertion names an explicit status",
+  "version": "1.0.0",
+  "requires": {},
+  "permissions": {
+    "fs_read": ["tests"],
+    "fs_write": [],
+    "hosts": []
+  },
+  "trigger": "after_generate",
+  "severity": "warn",
+  "pattern": "assert\\s+response\\.status_code\\s*==\\s*\\d{3}",
+  "paths": ["**/*.py"]
+}

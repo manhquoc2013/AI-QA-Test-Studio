@@ -176,7 +176,7 @@ def generate_all(
     report = compute_bind_report(case_set.cases, scripts, api_set, model)
     _write("bind_report.json", render_bind_report(report))
 
-    return GenerationResult(
+    result = GenerationResult(
         project_id=str(project_id),
         site_hash=str(model.get("site_hash") or ""),
         artifact_root=root,
@@ -187,3 +187,10 @@ def generate_all(
         bind_report=report,
         written=tuple(written),
     )
+    # M-014 / ADR-013 D9: the rule gate runs at the tail of generation, BEFORE
+    # M-013 executes this result. No active extension set => no-op, so the
+    # artifact tree and the return value stay byte-identical for M-011/M-013.
+    from app.extensions.hooks import after_generate
+
+    after_generate(None, result)
+    return result
