@@ -121,6 +121,23 @@ def _scenario_case(
         requirement_ref=target,
         assertions=[assertion],
         case_key=case_key,
+        data_contract=_default_contract(doc, scenario),
+    )
+
+
+def _default_contract(doc: FeatureDoc, scenario: Any) -> dict[str, Any]:
+    """AC-1: generation never leaves a case without a data decision.
+
+    The scenario's mandatory ``@data:`` tag names the dataset kind; the persona
+    is still open, so the case enters the set as ``CONTRACT_ONLY`` and the
+    binding pass (or the reviewer) closes it. ``review_flag`` stays VERIFIED, so
+    M-011's released projection is unchanged.
+    """
+    from app.schemas.test_data import DEFAULT_PROVIDER, DataContract, contract_dict
+
+    dataset_kind = _tag_value(getattr(scenario, "tags", ()), "data:").strip() or "fixture"
+    return contract_dict(
+        DataContract(provider=DEFAULT_PROVIDER, dataset_kind=dataset_kind, status="CONTRACT_ONLY")
     )
 
 
@@ -129,6 +146,7 @@ def generate_cases(
     site_model: Mapping[str, Any],
     *,
     site_hash: str = "",
+    binding: Any = None,
 ) -> CaseSet:
     """Turn scenario documents into a traceable, assertion-bearing case set."""
     docs = _normalise(scenarios)
@@ -196,7 +214,7 @@ def generate_cases(
         for flow, count in sorted(per_flow.items())
         if count < MIN_CASES_PER_FLOW
     ]
-    return CaseSet(
+    case_set = CaseSet(
         project_id=project_id,
         site_hash=hash_value,
         cases=cases,
@@ -205,6 +223,12 @@ def generate_cases(
         rejected=rejected,
         shortfalls=shortfalls,
     )
+    from app.data.binding import bind_case_set, status_counts
+
+    case_set.data_contract_counts = status_counts(case_set.cases)
+    if binding is not None:
+        case_set = bind_case_set(case_set, binding)
+    return case_set
 
 
 def _story_id(project_id: str, site_hash: str) -> str:

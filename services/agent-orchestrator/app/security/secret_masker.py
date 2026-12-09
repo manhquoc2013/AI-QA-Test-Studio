@@ -64,10 +64,19 @@ _TOKEN_KV_RE = re.compile(
     r"\b(?:token|api_key|access_token)\s*=\s*" + _KV_VALUE, re.IGNORECASE
 )
 
+# Contextual header rules (M-012 AC-22): a session cookie, a Set-Cookie header
+# and an API-key header are credential shapes even when the value looks random.
+_COOKIE_HEADER_RE = re.compile(r"\b(?:set-cookie|cookie)\s*:\s*[^\r\n]*", re.IGNORECASE)
+_API_KEY_HEADER_RE = re.compile(
+    r"\b(?:x-api-key|x-auth-token)\s*:\s*\S+", re.IGNORECASE
+)
+
 # Order matters: broadest contextual patterns first so a connection string or URI
 # is redacted as one unit before its key=value fragments are scanned.
 _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (_PEM_RE, PRIVATE_KEY),
+    (_COOKIE_HEADER_RE, PASSWORD),
+    (_API_KEY_HEADER_RE, API_KEY),
     (_DB_URI_RE, CONN_STR),
     (_SERVER_PWD_RE, CONN_STR),
     (_JWT_RE, JWT),

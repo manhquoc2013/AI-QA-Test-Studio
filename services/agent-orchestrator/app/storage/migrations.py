@@ -26,7 +26,7 @@ import sqlite3
 from typing import Callable
 
 #: Highest version this build knows how to reach.
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 # Brief DDL plus two integrity clauses the ladder needs: NOT NULL on the keys a
 # step row is meaningless without, and ON DELETE CASCADE so dropping a project
@@ -186,9 +186,75 @@ def _v2_site_model(conn: sqlite3.Connection) -> None:
 
 
 #: version → the step that reaches it. Ordered ladder, one entry per version.
+#: Migration 3 (M-012 / F-043): personas, accounts, the single-live-lease index
+#: and datasets. No ``IF NOT EXISTS``: a partially applied step must fail loudly.
+_ACCOUNT_DATA_V3: tuple[str, ...] = (
+    "CREATE TABLE personas ("
+    " persona_key TEXT PRIMARY KEY,"
+    " display_name TEXT NOT NULL,"
+    " tenant TEXT NOT NULL,"
+    " environment TEXT NOT NULL,"
+    " roles_json TEXT NOT NULL DEFAULT '[]',"
+    " secret_ref TEXT NOT NULL,"
+    " version INTEGER NOT NULL DEFAULT 1,"
+    " created_at TEXT,"
+    " updated_at TEXT)",
+    "CREATE TABLE accounts ("
+    " account_id TEXT PRIMARY KEY,"
+    " persona_ref TEXT NOT NULL,"
+    " environment TEXT NOT NULL,"
+    " secret_ref TEXT NOT NULL,"
+    " status TEXT NOT NULL CHECK(status IN ('ACTIVE','DISABLED','RETIRED')),"
+    " created_at TEXT,"
+    " updated_at TEXT)",
+    "CREATE TABLE account_leases ("
+    " lease_id TEXT PRIMARY KEY,"
+    " account_id TEXT NOT NULL,"
+    " holder_id TEXT NOT NULL,"
+    " status TEXT NOT NULL CHECK(status IN ('LEASED','RELEASED','EXPIRED')),"
+    " acquired_at TEXT NOT NULL,"
+    " expires_at TEXT NOT NULL,"
+    " heartbeat_at TEXT,"
+    " lease_ttl_s INTEGER NOT NULL DEFAULT 900,"
+    " released_at TEXT,"
+    " FOREIGN KEY(account_id) REFERENCES accounts(account_id) ON DELETE CASCADE)",
+    "CREATE UNIQUE INDEX one_live_lease"
+    " ON account_leases(account_id) WHERE status = 'LEASED'",
+    "CREATE TABLE datasets ("
+    " dataset_key TEXT PRIMARY KEY,"
+    " provider TEXT NOT NULL,"
+    " dataset_kind TEXT NOT NULL,"
+    " seed_key TEXT NOT NULL,"
+    " rows_json TEXT NOT NULL DEFAULT '[]',"
+    " secret_refs_json TEXT NOT NULL DEFAULT '[]',"
+    " status TEXT NOT NULL CHECK(status IN ('ACTIVE','TORN_DOWN','LEAKED')),"
+    " leak_reason TEXT,"
+    " created_at TEXT,"
+    " torn_down_at TEXT,"
+    " UNIQUE(provider, dataset_kind, seed_key))",
+)
+
+
+def _v3_account_data(conn: sqlite3.Connection) -> None:
+    # ``migrate`` already opened the step's BEGIN IMMEDIATE; a direct call keeps
+    # the same one-transaction guarantee for tests that use the step alone.
+    started = False
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")
+        started = True
+    try:
+        for statement in _ACCOUNT_DATA_V3:
+            conn.execute(statement)
+    except Exception:
+        if started:
+            conn.rollback()
+        raise
+
+
 _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _v1_task_steps,
     2: _v2_site_model,
+    3: _v3_account_data,
 }
 
 
