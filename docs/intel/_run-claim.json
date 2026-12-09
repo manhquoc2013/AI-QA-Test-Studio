@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-09T02:53:14.321Z",
+  "last_modified_at": "2026-12-09T07:34:43.068Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -177,36 +177,42 @@
         "M-009"
       ],
       "topo_level": 2,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-b6185f714ef78979",
+      "claimed_at": "2026-12-09T02:57:33.203Z",
+      "heartbeat_at": "2026-12-09T04:04:10.532Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-09T02:57:33.203Z",
+      "completed_at": "2026-12-09T04:04:10.532Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Page Analysis &amp; SiteModel",
       "slug": "page-analysis",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-011": {
       "depends_on": [
         "M-010"
       ],
       "topo_level": 3,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-04b43a2423b0ac8f",
+      "claimed_at": "2026-12-09T06:29:22.372Z",
+      "heartbeat_at": "2026-12-09T07:34:43.066Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-09T04:05:29.422Z",
+      "completed_at": "2026-12-09T07:34:43.066Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 2,
       "name": "Artifact Generation",
       "slug": "artifact-generation",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-012": {
       "depends_on": [
@@ -375,7 +381,29 @@
       ],
       "failed_modules": [],
       "skipped_modules": []
+    },
+    "tab-b6185f714ef78979": {
+      "started_at": "2026-12-09T02:57:33.203Z",
+      "last_seen": "2026-12-09T04:04:10.532Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-010"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-04b43a2423b0ac8f": {
+      "started_at": "2026-12-09T04:05:29.422Z",
+      "last_seen": "2026-12-09T07:34:43.066Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-011"
+      ],
+      "failed_modules": [
+        "M-011"
+      ],
+      "skipped_modules": []
     }
   },
-  "version": 579
+  "version": 707
 }

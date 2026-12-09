@@ -1,0 +1,44 @@
+{
+  "white_box": false,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "ran": true,
+      "pass": false,
+      "summaries": [
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_generator_canonical.py services/agent-orchestrator/tests/test/test_generator_coverage.py services/agent-orchestrator/tests/test/test_generator_scenario.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test/test_generator_hook.py services/agent-orchestrator/tests/test/test_generator_module_gate.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 50,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 19992
+          },
+          "at": "2026-12-09T07:33:17.418Z",
+          "input_revision": "inputs-git:ac534b31af8a955e36cf1b02a598195524f6e4273e41a4862062f9ed384c23fa"
+        }
+      ],
+      "commands": 1,
+      "failed": [],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": false,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_generator_canonical.py services/agent-orchestrator/tests/test/test_generator_coverage.py services/agent-orchestrator/tests/test/test_generator_scenario.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test/test_generator_hook.py services/agent-orchestrator/tests/test/test_generator_module_gate.py": {
+          "at": "2026-12-09T07:33:17.418Z",
+          "input_revision": "inputs-git:ac534b31af8a955e36cf1b02a598195524f6e4273e41a4862062f9ed384c23fa",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
+    }
+  },
+  "at": "2026-12-09T07:30:42.815Z",
+  "merged_at": "2026-12-09T07:33:17.418Z"
+}

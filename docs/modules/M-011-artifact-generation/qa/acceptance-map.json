@@ -41,5 +41,7 @@
   {"ac_id": "S4-hook-no-llm", "file": "services/agent-orchestrator/tests/test/test_generator_hook.py", "test_name": "test_generate_artifacts_never_touches_agent_runtime"},
   {"ac_id": "S4-module-gate-no-llm", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_chain_completes_with_a_raising_agent_runtime_stub"},
   {"ac_id": "S4-static-import-guard", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_generator_package_never_imports_agents_or_eval"},
-  {"ac_id": "D1-upsert", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_case_round_trips_through_repository_with_ref_and_assertions"}
+  {"ac_id": "D1-upsert", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_case_round_trips_through_repository_with_ref_and_assertions"},
+  {"ac_id": "S1-page-object-injection", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_page_object_emission_stays_inert_for_hostile_crawled_values"},
+  {"ac_id": "B3-page-class-bind", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_generated_scripts_import_the_class_their_page_module_declares"}
 ]

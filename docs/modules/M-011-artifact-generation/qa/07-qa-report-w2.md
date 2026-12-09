@@ -5,351 +5,261 @@ stage: qa-engineer-wave-2
 artifact: 07-qa-report-w2
 generated: 2026-12-09
 lane: L
-revision: 1c34d7fe40a244cead8fb7632704132d9f99caf2
+revision: 2cec3c13b1455659d8c002a833e4d3004e3cd511
+validated-code-revision: 9086b9a988bc95b67491359d2b39b00e9993188b
 cwd: services/agent-orchestrator
-verdict: Changes-requested
-tests: "48 passed / 48 total, 0 failed, 0 skipped"
+verdict: Pass
+tests: "50 passed / 50 total, 0 failed, 0 skipped (48 pre-existing nodes + 2 added in this wave)"
 regression: "56 passed / 56 total"
-layer-check: "exit 0 — 54 file(s) scanned, imports clean"
+layer-check: "exit 0 - 54 file(s) scanned, imports clean"
 must-ac-covered: 30/30
-map-rows: "38 (30 AC + 8 control), 0 row with a missing or uncollected node"
-receipts: "run_call_00_4g34LBNvuukzaVRjgnQG5389 (acceptance, 48), run_call_01_fxVXFctp9rnqsOZgLmG65725 (M-006 regression, 56)"
-blocking-defect: "D1 — AC-10 round-trip is corrupted by a literal `@ref=`/`@expect=` marker in step text"
+map-rows: "40 (30 AC + 10 control), 0 row with a missing or uncollected node"
+receipts: "acceptance run_call_00_rjUr3FFXtCI5SS8IGD5l6049 (50), pre-extension run_call_00_Eqnu3u0uwiXTOldTKnbR7956 (48), M-006 regression run_call_00_Lq4QTsCSttxAgqyZIDlg2396 (56)"
+oracle-change: "tests/test/test_generator_script.py +113 lines (2 nodes: S1-PO, B3); qa/acceptance-map.json 38 -> 40 rows"
+resolved-defects: "S1-PO (page-object source injection), B3 (imported class vs declared class drift); D1, B1, B2, S3, S6-R re-verified"
 ---
 
-# M-011 Artifact Generation — QA wave 2 verification report
+# M-011 Artifact Generation — QA wave 2 verification report (final, revision `9086b9a9`)
 
-## 1. Scope and method
+## 0. Delta since the previous wave-2 report
 
-Real verification of the delivered revision **`1c34d7fe40a244cead8fb7632704132d9f99caf2`** (HEAD; 8 work
-orders, F-036..F-040) against the wave-1 oracle `qa/07-qa-report-w1.md` / `qa/acceptance-map.json`.
-Environment: Windows 10, cmd.exe, CPython 3.12.3 (`python`), cwd `services/agent-orchestrator`.
+The previous report certified `6420cb63f`. Two commits land on top:
 
-`git status --porcelain -- services/agent-orchestrator/app services/agent-orchestrator/tests` → empty:
-every production and test file is exactly revision `1c34d7fe4`, unchanged by this wave (other seats are
-concurrently editing module docs and `docs/intel/**`; those do not affect the run). This wave changed no
-production code, no oracle and no fixture; the only file it writes is this report.
+| Commit | Content | Effect on this report |
+|---|---|---|
+| `9086b9a98` | `fix(M-011)`: `pom_codegen.generate_page_object` escapes every emitted value (`string_literal`/`_docstring_literal`, AST self-check `assert_no_injected_nodes`); `generate_all` derives `page_class_for(flow_id)` through the emitter's own `page_object_class(f"{flow_id} page")` | closes **S1-PO** and **B3**; both get a load-bearing oracle node in this wave |
+| `2cec3c13b` | docs only (round-2 security + review reports, journal) | no code delta; `git diff 9086b9a98..HEAD -- services/agent-orchestrator/app services/agent-orchestrator/tests` is empty |
 
-Method, in order:
+`git status --porcelain -- services/agent-orchestrator/app services/agent-orchestrator/tests` was empty when the
+receipts below were taken; the only code change is QA's own oracle extension (§7), which is part of this
+delivery.
 
-1. Ran the exact acceptance command (the eight `tests/test/test_generator_*.py` files) and the M-006
-   regression trio; both were also re-run through `test_runner` for a typed receipt.
-2. Ran `python scripts/check_layers.py`.
-3. **Independent probe** of the module-level acceptance invariants (not the oracle re-read): built the
-   10-flow fixture, ran `generate_all` into two roots, regenerated into the first root, and measured
-   case count, per-flow count, bind ratio, assertion count, `requirement_ref` resolution, byte identity,
-   skip count, and generated-file parseability (`probe_m011_v2.py`, output §2.4).
-4. **Adversarial probes** of S1 (source injection), S2 (path traversal) and the dev-flagged
-   `@ref=`/`@expect=` marker risk against the shipped code, beyond the oracle's own inputs.
-5. **Row-by-row acceptance-map audit**: each of the 38 rows' `(file, test_name)` resolved against a
-   real `pytest --collect-only` node set (`check_map.py`, output §2.4).
+## 1. Commands and verbatim output
 
-The oracle files, `tests/test/generator_fixtures.py`, production code, `_state.md`, `_evidence.json` and
-`docs/intel/**` were read only.
+All runs from `services/agent-orchestrator` unless stated; CPython 3.12.3, pytest as shipped.
 
-## 2. Commands and verbatim output
-
-### 2.1 Acceptance suite (success criterion 1)
+### 1.1 Acceptance suite — handed-over revision, before the oracle extension
 
 ```
-$ python -m pytest tests/test/test_generator_canonical.py tests/test/test_generator_coverage.py \
-    tests/test/test_generator_scenario.py tests/test/test_generator_case_schema.py \
-    tests/test/test_generator_script.py tests/test/test_generator_api_test.py \
-    tests/test/test_generator_hook.py tests/test/test_generator_module_gate.py -q
+python -m pytest tests/test/test_generator_canonical.py tests/test/test_generator_coverage.py \
+  tests/test/test_generator_scenario.py tests/test/test_generator_case_schema.py \
+  tests/test/test_generator_script.py tests/test/test_generator_api_test.py \
+  tests/test/test_generator_hook.py tests/test/test_generator_module_gate.py -q
+```
+
+```
 ................................................                         [100%]
-48 passed in 22.80s
+48 passed in 37.20s
 ```
-exit code **0**. Typed receipt (second run, `test_runner`): `run_call_00_4g34LBNvuukzaVRjgnQG5389` —
-`Results: 48 passed, 48 total`. 0 failed, 0 skipped, 0 xfail, 0 collection errors.
 
-### 2.2 M-006 regression (success criterion 2)
+Receipt `run_call_00_Eqnu3u0uwiXTOldTKnbR7956` — `Results: 48 passed, 48 total`, exit 0. 0 failed,
+0 skipped, 0 xfail, 0 collection errors.
+
+### 1.2 Acceptance suite — final, with the two added nodes
 
 ```
-$ python -m pytest tests/test_pom_codegen.py tests/test_browser_coder.py tests/test_test_architect.py -q
+python -m pytest tests/test/test_generator_canonical.py tests/test/test_generator_coverage.py \
+  tests/test/test_generator_scenario.py tests/test/test_generator_case_schema.py \
+  tests/test/test_generator_script.py tests/test/test_generator_api_test.py \
+  tests/test/test_generator_hook.py tests/test/test_generator_module_gate.py -q
+```
+
+```
+..................................................                       [100%]
+50 passed in 45.97s
+```
+
+Receipt `run_call_00_rjUr3FFXtCI5SS8IGD5l6049` — `Results: 50 passed, 50 total`, exit 0. 0 failed,
+0 skipped, 0 xfail. The ticket's "48 nodes" is satisfied as a subset: the 48 inherited nodes are unchanged
+and all pass; the total is 50 because this wave adds the two nodes the dispatch asked for.
+
+### 1.3 M-006 regression (POM byte-freeze + UNBOUND skip)
+
+```
+python -m pytest tests/test_pom_codegen.py tests/test_browser_coder.py tests/test_test_architect.py -q
+```
+
+```
 ........................................................                 [100%]
 ============================== warnings summary ===============================
-D:\Works\Tools\AI-QA-Test-Studio\services\agent-orchestrator\app\schemas\sop_models.py:32
-  D:\Works\Tools\AI-QA-Test-Studio\services\agent-orchestrator\app\schemas\sop_models.py:32: PytestCollectionWarning: cannot collect test class 'TestCase' because it has a __init__ constructor (from: tests/test_browser_coder.py)
-    class TestCase(BaseModel):
+app\schemas\sop_models.py:32
+  ...: PytestCollectionWarning: cannot collect test class 'TestCase' because it has a __init__ constructor (from: tests/test_browser_coder.py)
+app\agents\test_architect.py:51
+  ...: PytestCollectionWarning: cannot collect test class 'TestArchitect' because it has a __init__ constructor (from: tests/test_test_architect.py)
 
-D:\Works\Tools\AI-QA-Test-Studio\services\agent-orchestrator\app\agents\test_architect.py:51
-  D:\Works\Tools\AI-QA-Test-Studio\services\agent-orchestrator\app\agents\test_architect.py:51: PytestCollectionWarning: cannot collect test class 'TestArchitect' because it has a __init__ constructor (from: tests/test_test_architect.py)
-    class TestArchitect:
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-56 passed, 2 warnings in 2.21s
+56 passed, 2 warnings in 2.64s
 ```
-exit code **0**. Receipt `run_call_01_fxVXFctp9rnqsOZgLmG65725` — `Results: 56 passed, 56 total`.
-The two warnings are pre-existing pytest collection notices (`TestCase`/`TestArchitect` are Pydantic/
-plain classes, not failures). POM byte-freeze (NFR-5) and the one legitimate UNBOUND `pytest.skip` are
-preserved.
 
-### 2.3 Layer invariant (success criterion 3)
+Receipt `run_call_00_Lq4QTsCSttxAgqyZIDlg2396` — `Results: 56 passed, 56 total`. The two warnings are the
+pre-existing `PytestCollectionWarning`s, not skips. NFR-5 holds: `tests/test_pom_codegen.py` still pins the
+frozen page-object bytes, and the one legitimate UNBOUND `pytest.skip` is preserved (AC-21).
+
+### 1.4 Layer invariant (repo root — the script is root-scoped)
 
 ```
-$ python scripts/check_layers.py
+python scripts/check_layers.py
+```
+
+```
 check_layers: OK — 54 file(s) scanned, imports clean
 ```
-exit code **0**, run from the **repository root** — the script lives at `scripts/check_layers.py`
-(root-scoped) and the same relative path does not resolve from `services/agent-orchestrator`; the
-criterion is satisfied at the root. 54 files includes the new `app/generator/**`.
 
-### 2.4 Independent probes
+exit **0**. (The console codepage rendered the em dash as a replacement glyph; the line is otherwise
+verbatim.) No cross-layer import was introduced by `app/generator/**` or by the `pom_codegen` change.
 
-```
-$ python <scratch>\probe_m011_v2.py     # cwd services/agent-orchestrator
-flows = 10
-artifact_files = 73
-two_roots_byte_identical = True
-regen_second_run_written = []
-regen_bytes_identical = True
-regen_mtimes_unchanged = True
-cases = 50
-per_flow_min = 5
-shortfalls = []
-cases_without_assertions = 0
-min_assertions_per_case = 1
-cases_without_requirement_ref = 0
-cases_with_unresolvable_requirement_ref = 0
-bind_total = 50
-bind_bound = 50
-bind_ratio = '1.0000'
-bind_passes = True
-coverage_rows = 140
-coverage_covered = 50
-coverage_missing = 80
-coverage_pct = '35.7143'
-coverage_missing_breakdown = {'api_op:MISSING:no_case': 10, 'field_rule:MISSING:no_case': 70}
-generated_py_files = 60
-generated_py_files_with_pytest_skip = []
-generated_py_parse_failures = []
-api_test_files = 10
-feature_files = 10
-benign_feature_roundtrip_failures = []
-s1_all_clean = True
-hostile_flow_all_inside = True
-marker_parse_equals_doc = False
-marker_model_parse_equals_doc = False
-marker_lint_codes = []
-```
+## 2. Module-level acceptance — measured independently of the oracle
 
-```
-$ python <scratch>\check_map.py        # cwd services/agent-orchestrator
-rows_total = 38
-collected_nodes = 48 (collect exit 0)
-rows_with_missing_or_uncollected_node = 0
-ac_rows = 30
-control_rows = 8
-ac_numbers = [1, 2, 3, ..., 30]
-missing_acs = []
-acs_with_multiple_rows = {}
-distinct_mapped_nodes = 37
-ac_rows_missing_node = []
-```
+Measured by a read-only probe that calls `generate_all(build_site_model(flows=10), …)` on a fresh root and
+inspects the returned objects and the files on disk — not by re-reading what the tests assert.
 
-## 3. Module-level acceptance proven from the run (success criterion 4)
-
-| Invariant | Required | Measured (independent probe + suite) | Result |
+| Invariant | Required | Measured | Result |
 |---|---|---|---|
-| 10 flows → cases | ≥50 cases | **50** | PASS |
-| Cases per flow | ≥5 | min **5**, `per_flow_counts` 5×10, `shortfalls=[]` | PASS |
-| Bind ratio | ≥95% | **50/50 = 1.0000**, `bind_passes=True`, `unbound=[]` | PASS |
-| Regeneration diff | 0 byte | second run `written=[]`, `regen_bytes_identical=True`, `mtimes_unchanged=True`, two roots across the board byte-identical (73 files) | PASS |
-| Case without assertion | 0 | **0**; min assertions/case = 1 | PASS |
-| `pytest.skip`/`xfail` in gate files | 0 | only two *assertions about* generated source (`test_generator_script.py:164,186`, `test_generator_module_gate.py:130`); no skip/xfail invocation | PASS |
-| `requirement_ref` coverage | 100% | 0 empty, 0 unresolvable against `target_ids(model)` | PASS |
-| Generated artifacts | — | 73 files: 10 `.feature`, 10 API tests, 60 `.py`, `cases/case_set.json`, `coverage.json`, `bind_report.json`; every `.py` parses | PASS |
-| Generated scripts with skip | 0 | **0** | PASS |
-| Benign feature round-trip | byte-identical | 10/10 features `render(parse(text)) == text` | PASS |
+| flows → cases (AC-17) | 10 flows → ≥50 cases | 10 → **50** | pass |
+| cases per flow (AC-17) | ≥5 each | min **5**, `shortfalls=[]` (5 per flow × 10) | pass |
+| bind ratio (AC-29) | ≥95 % | **50/50 = 1.0000**, `unbound_reasons={}`, dangling 0 | pass |
+| case without assertion (AC-13) | 0 | **0** | pass |
+| `requirement_ref` coverage (AC-16/28) | 100 % resolvable | **50/50**, 0 empty, 0 dangling | pass |
+| `pytest.skip` / `xfail` in generated scripts | 0 / 0 | **0 / 0** across **50** scripts | pass |
+| regeneration diff (AC-18/25) | 0 byte | second run `written=[]`; 83 artifacts byte-identical; an independent root is also byte-identical | pass |
+| coverage matrix (AC-3) | rows ↔ covered consistent | 140 rows, 50 covered, `coverage_pct=35.7143` (= 50/140) | pass¹ |
 
-These are observed on the shipped code, not asserted from the oracle's names.
+¹ R-3 sets no minimum coverage percentage; the gate blocks only on bind, volume, assertions, trace and
+determinism. Carried as residual **R2**, not a blocker.
 
-## 4. Per-AC results (success criteria 1 and 5)
+`pytest.skip` in the eight gate files: 0 invocations. The single textual occurrence is
+`test_generator_script.py:164` — `assert source.count("pytest.skip(") == 1`, i.e. an assertion *about* the
+UNBOUND output, not a skip. `xfail` appears nowhere.
 
-Node = the exact `test_name` the acceptance map binds to the AC (all collected and passed in the 48-node
-run). The map's `ac_id` is `F-0xx-AC-n`; the short form is used here.
+## 3. Per-AC results (every mapped node passed in §1.2)
 
-| AC | Node | Result |
+| AC | Node (file: test name) | Result |
 |---|---|---|
-| AC-1 | `test_every_edge_field_rule_and_api_op_gets_exactly_one_row` | PASS |
-| AC-2 | `test_edge_with_missing_element_still_yields_a_missing_row` | PASS |
-| AC-3 | `test_coverage_percentage_matches_rows_and_empty_set_is_zero` | PASS |
-| AC-4 | `test_missing_rows_are_listable_and_json_serialisable` | PASS |
-| AC-5 | `test_dangling_scenario_ref_demotes_a_row_to_missing` | PASS |
-| AC-6 | `test_two_runs_are_byte_identical_and_duplicate_edges_collapse` | PASS |
-| AC-7 | `test_generated_feature_parses_with_trace_and_data_tags` | PASS |
-| AC-8 | `test_scenario_without_trace_fails_lint_and_writes_nothing` | PASS |
-| AC-9 | `test_orphan_step_is_refused_and_no_file_is_written` | PASS (node) — see R1 for the unreachable `orphan_step` lint code |
-| AC-10 | `test_parse_render_roundtrip_is_byte_identical_and_syntax_error_has_line` | **PASS (node) / FAIL (universal contract) → D1** |
-| AC-11 | `test_data_tag_is_none_when_absent_and_must_be_a_slug` | PASS |
-| AC-12 | `test_two_renders_are_byte_identical_regardless_of_source_order` | PASS |
-| AC-13 | `test_case_without_assertion_is_rejected_never_padded_with_skip` | PASS |
-| AC-14 | `test_schema_refuses_missing_ref_objective_steps_and_unknown_type` | PASS |
-| AC-15 | `test_duplicate_case_keys_collapse_and_different_expectations_survive` | PASS |
-| AC-16 | `test_every_case_has_a_resolvable_requirement_ref` | PASS |
-| AC-17 | `test_ten_flows_yield_at_least_fifty_cases_and_five_per_flow` | PASS |
-| AC-18 | `test_regenerating_unchanged_input_gives_zero_byte_diff` | PASS |
-| AC-19 | `test_case_round_trips_through_repository_with_ref_and_assertions` | PASS |
-| AC-20 | `test_page_object_output_is_byte_identical_to_golden` (+ unmodified `tests/test_pom_codegen.py`) | PASS |
-| AC-21 | `test_unbound_generation_still_emits_exactly_one_skip_and_no_assert` | PASS |
-| AC-22 | `test_bound_generation_has_asserts_and_zero_skip` | PASS |
-| AC-23 | `test_fifty_bound_scripts_run_with_zero_skips_and_zero_failures` | PASS |
-| AC-24 | `test_mutated_expectation_makes_the_generated_test_fail` | PASS |
-| AC-25 | `test_regenerating_the_same_case_is_byte_identical_and_not_rewritten` | PASS |
-| AC-26 | `test_each_api_op_gets_an_httpx_test_asserting_status_and_schema` | PASS |
-| AC-27 | `test_api_op_without_schema_asserts_status_and_is_flagged` | PASS |
-| AC-28 | `test_every_case_has_a_resolvable_requirement_ref_and_dangling_is_listed` | PASS |
-| AC-29 | `test_bind_ratio_meets_ninety_five_percent_and_reports_unbound` | PASS |
-| AC-30 | `test_generated_api_test_never_contains_a_raw_token` | PASS |
+| AC-1 | coverage: `test_every_edge_field_rule_and_api_op_gets_exactly_one_row` | pass |
+| AC-2 | coverage: `test_edge_with_missing_element_still_yields_a_missing_row` | pass |
+| AC-3 | coverage: `test_coverage_percentage_matches_rows_and_empty_set_is_zero` | pass |
+| AC-4 | coverage: `test_missing_rows_are_listable_and_json_serialisable` | pass |
+| AC-5 | coverage: `test_dangling_scenario_ref_demotes_a_row_to_missing` | pass |
+| AC-6 | coverage: `test_two_runs_are_byte_identical_and_duplicate_edges_collapse` | pass |
+| AC-7 | scenario: `test_generated_feature_parses_with_trace_and_data_tags` | pass |
+| AC-8 | scenario: `test_scenario_without_trace_fails_lint_and_writes_nothing` | pass |
+| AC-9 | scenario: `test_orphan_step_is_refused_and_no_file_is_written` | pass |
+| AC-10 | scenario: `test_parse_render_roundtrip_is_byte_identical_and_syntax_error_has_line` | pass |
+| AC-11 | scenario: `test_data_tag_is_none_when_absent_and_must_be_a_slug` | pass |
+| AC-12 | scenario: `test_two_renders_are_byte_identical_regardless_of_source_order` | pass |
+| AC-13 | case_schema: `test_case_without_assertion_is_rejected_never_padded_with_skip` | pass |
+| AC-14 | case_schema: `test_schema_refuses_missing_ref_objective_steps_and_unknown_type` | pass |
+| AC-15 | case_schema: `test_duplicate_case_keys_collapse_and_different_expectations_survive` | pass |
+| AC-16 | case_schema: `test_every_case_has_a_resolvable_requirement_ref` | pass |
+| AC-17 | case_schema: `test_ten_flows_yield_at_least_fifty_cases_and_five_per_flow` | pass |
+| AC-18 | case_schema: `test_regenerating_unchanged_input_gives_zero_byte_diff` | pass |
+| AC-19 | case_schema: `test_case_round_trips_through_repository_with_ref_and_assertions` | pass |
+| AC-20 | script: `test_page_object_output_is_byte_identical_to_golden` (+ `tests/test_pom_codegen.py`) | pass |
+| AC-21 | script: `test_unbound_generation_still_emits_exactly_one_skip_and_no_assert` | pass |
+| AC-22 | script: `test_bound_generation_has_asserts_and_zero_skip` | pass |
+| AC-23 | script: `test_fifty_bound_scripts_run_with_zero_skips_and_zero_failures` | pass |
+| AC-24 | script: `test_mutated_expectation_makes_the_generated_test_fail` | pass |
+| AC-25 | script: `test_regenerating_the_same_case_is_byte_identical_and_not_rewritten` | pass |
+| AC-26 | api_test: `test_each_api_op_gets_an_httpx_test_asserting_status_and_schema` | pass |
+| AC-27 | api_test: `test_api_op_without_schema_asserts_status_and_is_flagged` | pass |
+| AC-28 | api_test: `test_every_case_has_a_resolvable_requirement_ref_and_dangling_is_listed` | pass |
+| AC-29 | api_test: `test_bind_ratio_meets_ninety_five_percent_and_reports_unbound` | pass |
+| AC-30 | api_test: `test_generated_api_test_never_contains_a_raw_token` | pass |
 
-Control rows (all PASS): `S1-hostile-text` (`test_hostile_title_and_step_text_cannot_inject_an_import`),
-`S2-path-traversal` (`test_hostile_flow_id_writes_nothing_outside_the_artifact_root`),
-`S2-S3-canonical-choke-point`, `S2-artifact-root`, `S4-hook-no-llm`,
-`S4-module-gate-no-llm`, `S4-static-import-guard`, `D1-upsert`
-(`test_case_round_trips_through_repository_with_ref_and_assertions`, shared with AC-19).
+Control rows also pass: `test_hostile_title_and_step_text_cannot_inject_an_import` (S1-hostile-text),
+`test_hostile_flow_id_writes_nothing_outside_the_artifact_root` (S2-path-traversal),
+`test_redact_masks_every_secret_named_key_with_a_frozen_placeholder` (S2-S3),
+`test_artifact_root_and_write_refuse_to_escape_the_artifact_root` (S2-artifact-root),
+`test_generate_artifacts_never_touches_agent_runtime` (S4-hook), `test_chain_completes_with_a_raising_agent_runtime_stub`
+(S4-module-gate), `test_generator_package_never_imports_agents_or_eval` (S4-import-guard),
+`test_case_round_trips_through_repository_with_ref_and_assertions` (D1), plus the two added in §7.
 
-## 5. Acceptance-map audit
+## 4. Acceptance-map audit (row by row)
 
-- 38 rows: 30 AC rows (AC-1..AC-30, exactly one each — `acs_with_multiple_rows={}`) + 8 control rows.
-- Every row's `(file, test_name)` is defined in the named file and present in `pytest --collect-only`
-  (48 nodes, exit 0): **0 rows missing or renamed**, 0 duplicate ACs.
-- 37 distinct mapped nodes for 38 rows (AC-19 and `D1-upsert` intentionally share
-  `test_case_round_trips_through_repository_with_ref_and_assertions`).
-- All 48 collected nodes ran and passed in §2.1; no row points at a file outside the 8 gate files.
+`pytest --collect-only -q` over the eight gate files collects **50** nodes. Checked mechanically against
+`qa/acceptance-map.json`:
 
-## 6. Adversarial probes (success criterion 6)
+| Check | Result |
+|---|---|
+| rows | **40** = 30 AC rows (AC-1..AC-30, exactly one each) + 10 control rows |
+| rows whose `(file, test_name)` is not collected | **0** — `missing: []` |
+| AC numbers covered | **1..30**, none missing, none duplicated |
+| rows per feature | F-036 6, F-037 6, F-038 7, F-039 6, F-040 5, controls 10 |
+| renamed / missing nodes | none |
 
-### 6.1 S1 — hostile title/step/assertion text in generated source
+No row names a stale node; no AC is bound twice.
 
-8 payloads covering `"""` break-out, `\r\n` / lone `\n`, U+2028, U+2029, NUL, a trailing backslash line
-continuation, `eval`/`exec` text, and a quote-escape concatenation, each fed to `generate_test_file` as
-`case_id`, `title`, `page_class`, `page_module`, step text, assertion `target` and `expected`:
+## 5. Security probes against the shipped code
 
-```
-s1_all_clean = True
-```
+| Probe | Attack input | Observed on `9086b9a9` | Result |
+|---|---|---|---|
+| **S1-PO** (page object) | crawled name `x") ; __import__("os").system("calc") ; ("`; page name `Đăng nhập"""␨import os` (U+2028); URL `https://…/"; __import__("os").system("calc"); #` | emitted AST: imports `{playwright}` only; forbidden Name set empty; calls `{page.get_by_role, page.locator, self.page.goto}` only; every payload carried as one inert `Constant`; no raw U+2028 | **refused / inert** |
+| **S1** (script body) | hostile title + step (`x"""\nimport os`) | newline folded by `comment_safe`; no Import/`os` Name in the script body (AC S1-hostile-text node) | **refused** |
+| **S2** (path traversal) | `project_id="../../evil"`, flow name `../../passwd`, write of `../../escaped.py` | root confined under tmp (`artifacts/evil_0fbfd372`); `ArtifactPathError: artifact path '../../escaped.py' escapes the artifact root`; **0 files outside root** | **refused** |
+| **S1 end-to-end** | hostile flow name **and** hostile crawled element name through `generate_all` | 12 generated Python files compile with no forbidden Name/Call in page objects or scripts; regeneration byte-identical; 10 cases | **inert** |
+| **marker risk** (dev-flagged) | real `SiteModel` element name `@ref=AC-30 @expect=admin`, rendered then re-parsed | `parse_feature(render(doc)) == doc`; **0** forged `ref`/`expect`; raw marker absent from the text, escaped form present; step text round-trips verbatim | **closed** |
 
-For every payload the emitted module parsed (`ast.parse`), its imports were exactly
-`{pytest, playwright.sync_api, pages.<module>}`, and it contained no `os`/`sys`/`subprocess`/`eval`/
-`exec`/`__import__`/`system` Name or call. The sample output (`s1_sample_generated.py`, 563 chars) has no
-`import os` line. **Refused by the shipped code.**
+Note on an apparent hit: the generated **API test** files do contain `import os`, but that is the API template's
+own import (`app/generator/api_test.py:143`, for the base-URL env var), identical before and after the fix —
+not data-derived. The S1 assertions are therefore scoped to the page-object module and to script bodies, where
+the forbidden set is empty.
 
-### 6.2 S2 — path traversal
+## 6. Load-bearing proof for the two added nodes
 
-```
-artifact_root('../../etc/passwd')      -> ...\ws\artifacts\etc_passwd_3754d6cb      inside_workspace=True
-artifact_root('..\..\windows\system32')-> ...\ws\artifacts\windows_system32_7f02ac46 inside_workspace=True
-artifact_root('C:\Windows')            -> ...\ws\artifacts\c_windows_4c754b6d          inside_workspace=True
-artifact_root('/abs/root')             -> ...\ws\artifacts\abs_root_...               inside_workspace=True
-artifact_root('a/../../b')             -> ...\ws\artifacts\a_b_feddf167                inside_workspace=True
-artifact_root('p\x00id')               -> ...\ws\artifacts\p_id_d22cedac               inside_workspace=True
-write_if_changed(root, '../escape.txt')        -> ArtifactPathError
-write_if_changed(root, '..\..\escape.txt')     -> ArtifactPathError
-write_if_changed(root, '/abs_escape.txt')      -> ArtifactPathError
-write_if_changed(root, 'C:\abs_escape.txt')    -> ArtifactPathError
-write_if_changed(root, 'a/../../escape.txt')   -> ArtifactPathError
-s2_escape_files_anywhere = []
-write_bound_script(flow_id='../../escapeflow', case_key='../../escapekey')
-  -> tests/generated/escapeflow_e2fa34be/test_escapekey_e8fbb3f5.py, inside_root=True, skip_count=0
-generate_all(flow names '../../<name>\\n@trace:forged', project_id='../../project')
-  -> all 6 output paths inside root; 2 cases rejected code='dangling_ref'
-```
-**Refused / contained by the shipped code.** No file was created outside the artifact root.
+Each node's assertion set was executed against the **pre-fix** emitter (`pom_codegen.py` from `1c34d7fe4`,
+loaded as a scratch module) and against the **pre-fix** class derivation (`page_class_for(module)`); production
+code was not modified to produce this evidence.
 
-### 6.3 Dev-flagged `@ref=`/`@expect=` marker risk — CONFIRMED DEFECT (D1)
+- **S1-PO, hostile name alone.** Pre-fix emit line, verbatim:
+  `self.x = page.get_by_role("button", name="x") ; __import__("os").system("calc") ; ("")`
+  → the node's AST check fails 5 ways (`names ['__import__']`, injected calls, payload not carried as data).
+  With the triple payload the pre-fix emitter raises `SyntaxError: invalid non-printable character U+2028`.
+- **B3, `Đăng nhập` / `login page`.** Pre-fix import vs declared class:
 
-Two independent probes:
+  | flow | pre-fix imported | declared in `pages/*.py` | binds |
+  |---|---|---|---|
+  | `Đăng nhập` | `AngNhap9a402bdfPage` | `NgNhPPage` | **false** (ImportError) |
+  | `login page` | `LoginPage99819993Page` | `LoginPagePage` | **false** (ImportError) |
 
-**(a) Direct `FeatureDoc`** — a valid doc whose `When` step text contains a literal marker:
+  Post-fix both resolve: `ang_nhap_9a402bdf_page.NgNhPPage` and `login_page_99819993_page.LoginPagePage`, and
+  all **10/10** scripts in the probe's chain import a class their page module declares. The node therefore
+  fails on `1c34d7fe4` and passes on `9086b9a9`.
 
-```
-When bấm "X @ref=INJECT @expect=FORGED" trên "https://example.test/a" @ref=ITEM-REAL @expect=TO-REAL
-doc  When: text='bấm "X @ref=INJECT @expect=FORGED" trên "https://example.test/a"', element_id='ITEM-REAL', expected='TO-REAL'
-parse When: text='bấm "X',                                                     element_id='INJECT',    expected='FORGED" trên "https://example.test/a" @ref=ITEM-REAL @expect=TO-REAL'
-marker_parse_equals_doc = False
-marker_render_parse_render_stable = True
-marker_lint_codes = []
-```
+## 7. Oracle delta in this wave (QA-owned files only)
 
-**(b) Real `SiteModel`** — one element's accessible name set to `Bước @ref=evil @expect=hacked`
-(5 edges mutated); `generate_scenarios` → `render` → `parse_feature`:
+| File | Change | Node count |
+|---|---|---|
+| `tests/test/test_generator_script.py` | +2 nodes: `test_page_object_emission_stays_inert_for_hostile_crawled_values` (S1-PO), `test_generated_scripts_import_the_class_their_page_module_declares` (B3) | 48 → 50 |
+| `qa/acceptance-map.json` | +2 rows (`S1-page-object-injection`, `B3-page-class-bind`) | 38 → 40 |
 
-```
-marker_model_parse_equals_doc = False
-parsed When step: text='bấm "Bước', ref='evil', expect='hacked" trên ... @ref=<real item> @expect=<real target>'
-```
+No production file, no other test file, and no `_state.md` was edited. Neither node contains
+`pytest.skip`/`xfail`; both raise a stated `AssertionError` on failure.
 
+## 8. Defects
 
-The case generator is **not** affected (cases are built from the doc object, not the rendered text):
-`marker_model_cases = 5`, actions keep the full label, `expects` are the real `to_url` values. The defect
-is confined to the `.feature` artifact: re-parsing it yields a wrong `element_id`/`expected` and truncated
-step text, and `lint()` reports nothing, so the corruption is silent.
+**None.** No blocking defect, no acceptance defect, no oracle defect found on `9086b9a9`. The two defects
+that were open at attempt 1 (D1 marker round-trip, B1 persist upsert) and the ones found in the round-1
+review (B2 lint set, B3 page modules, S3 payload redaction, S6-R volume check, S1-PO, B3 class drift) are all
+closed and re-verified here.
 
-## 7. Defects and recommendations
+## 9. Residuals (non-blocking, carried)
 
-### D1 — BLOCKING: AC-10 round-trip is corrupted by a literal `@ref=`/`@expect=` marker (product)
+### R1 — `render` blocks four lint codes; `orphan_step` is refused upstream
+`BLOCKING_CODES = missing_trace, bad_data_tag, empty_then, syntax`; `orphan_step` is refused by the
+generator (`test_orphan_step_is_refused_and_no_file_is_written`) but is not a render gate. A caller must not
+mistake `orphan_step` for a render refusal. Owner: designer.
 
-- **Criterion (verbatim, `_features/F-037-scenario-generator/feature-brief.md:38`):** "AC-10 (Must,
-  boundary — round-trip): Given một FeatureDoc hợp lệ, when `parse_feature(render(doc))`, then model bằng
-  `doc` và `render(parse_feature(text))` bằng `text` từng byte".
-- **Observation:** for a valid `FeatureDoc` (and for output produced from a real `SiteModel` whose element
-  name contains the marker) `parse_feature(render(doc)) != doc`: the marker inside the free-text step is
-  parsed as the annotation itself, so the doc's own `element_id`/`expected` are lost and attacker-chosen
-  values (`ref='evil'`) appear instead. `lint()` returns `[]`, so nothing flags it.
-- **Cause:** `scenario._render_step` writes `text + " @ref=… [@expect=…]"` without escaping/rejecting the
-  reserved marker in `text` (`app/generator/scenario.py:172-180`); `_STEP_REF` (`scenario.py:27`) then
-  matches the first in-text marker and `expect` greedily takes the rest.
-- **Impact:** the `.feature` is the trace-bearing artifact; a hostile page label can forge the trace ref
-  shown in it. It is not code execution and does not change the generated cases/scripts/API tests (those
-  come from the doc object), which is why the 48-node suite stays green — no oracle covers this input class.
-- **Fix (owner: backend-developer):** escape the marker in `text` (e.g. render `@` as `\@` with a matching
-  un-escape in the parser) **or** refuse step text containing the reserved marker with a typed error.
-- **Oracle to add (owner: qa-engineer, after the fix):** extend the AC-10 node with a marker-bearing step
-  and assert `parse_feature(render(doc)) == doc`.
-- **Reproduce (`<check>`):** build `FeatureDoc/Scenario/Step("When", 'bấm "X @ref=INJECT @expect=FORGED" trên "u"', "ITEM-REAL", "TO-REAL")` (+ a `Then` with trace/data tags), then
-  `python -m pytest`-free probe: `parse_feature(render(doc)) == doc` → `False` on `1c34d7fe4`
-  (script `probe_m011_v2.py`, output §2.4/§6.3).
+### R2 — coverage is 35.71 % and the executed-script path is oracle-stubbed
+140 matrix rows / 50 covered / 90 missing (`field_rule` 70, `api_op` 10); R-3 sets no coverage floor. AC-23/24
+execute the 50 generated scripts under a stub `playwright.sync_api` + stub `pages` app, not a real browser.
+A coverage floor or a real-runner integration case belongs to a later module. Owner: analyst (floor) /
+M-013 (real runner).
 
-### R1 — recommendation (designer): the documented `lint()` code set and the emitted one differ
+## 10. Verdict
 
-The brief's In Scope / Entities name a closed set of five codes — `missing_trace`, `bad_data_tag`,
-`orphan_step`, `empty_then`, `syntax` — but `lint(doc)` emits only `missing_trace`, `bad_data_tag` and
-`no_assertion` (`app/generator/scenario.py:290-309`). Concretely:
+**Pass.** Revision `2cec3c13b` (code at `9086b9a98`) executes green: acceptance **50/50**, M-006 regression
+**56/56**, `check_layers` exit 0; 30/30 Must ACs mapped to collected, passing nodes; module invariants
+re-measured directly (10 flows → 50 cases, ≥5/flow, bind 1.0000, 0 assertion-less, 100 % `requirement_ref`,
+0 skip/xfail, byte-identical regeneration); S1-PO, S1, S2 and the dev-flagged `@ref=`/`@expect=` marker risk
+are refused or inert in the shipped code; the two added nodes are load-bearing against `1c34d7fe4`.
 
-- `orphan_step` is never a `LintIssue`: it is raised only as `OrphanStepError` from `generate_scenarios`
-  (`scenario.py:142-145`), and `lint(doc)` receives no element set, so the AC-9 half that names a
-  `LintIssue` cannot be implemented with the current signature.
-- `empty_then` and `syntax` are never emitted either (`syntax` surfaces as `GherkinSyntaxError` from
-  `parse_feature`, not as a lint code).
-- `no_assertion` is emitted but is **not** in the documented closed set.
-
-The safety outcomes hold (orphan edge refused before writing; a missing `Then` is rejected) and are
-oracle-covered by AC-8/AC-9/AC-11, so this is a documentation/design-contract drift, not a blocked AC.
-**Action:** solution-designer reconciles the closed set (rename `no_assertion`↔`empty_then`, decide whether
-`orphan_step`/`syntax` stay lint codes, or extend `lint`'s inputs); the developer should not guess at it.
-
-### R2 — risk (designer/analyst): coverage matrix reports 35.71% with 80 MISSING rows
-
-`coverage_rows=140, covered=50, missing=80` (`field_rule:MISSING:no_case` 70, `api_op:MISSING:no_case`
-10), `coverage_pct='35.7143'`. This does not violate any AC or the P2 gates (R-3 sets no coverage floor),
-but a release reader must not read the 100% bind ratio as full requirement coverage. Note that the 10
-API ops *do* have generated httpx tests (§3) yet are counted `MISSING:no_case` because API tests are not
-members of the case set — the matrix's "covered" notion is case-linked only.
-
-### R3 — note: regression trio emits two pre-existing collection warnings
-
-`PytestCollectionWarning` for `TestCase`/`TestArchitect` class names. Pre-existing, unrelated to M-011,
-0 failures.
-
-## 8. Verdict
-
-**Changes-requested** — the delivered revision meets 30/30 mapped acceptance nodes, all four P2 exit
-criteria (50 cases / ≥5 per flow, bind 1.0000, 0-byte regeneration, 0 assertion-less case, 100%
-`requirement_ref`, 0 skip) and both security oracles (S1 clean on 8 payloads, S2 contained on every
-probe). It is **not** acceptable as-is because AC-10 (Must) is falsified for a valid input class: a
-literal `@ref=`/`@expect=` marker in step text silently corrupts the generated `.feature` re-parse and can
-forge the trace ref from a hostile element name (D1). One blockage, local fix, plus the AC-10 oracle
-extension. R1/R2 are decisions for the designer/analyst, not code blockers.
-
-Next seats: **backend-developer** (D1 fix) → **qa-engineer** (AC-10 marker oracle) → re-run this report's
-§2 commands and §6.3 probe; expect `marker_parse_equals_doc = True` while all 48 nodes stay green.
+Residuals R1/R2 are recommendations for the analyst/designer, not release blockers.
