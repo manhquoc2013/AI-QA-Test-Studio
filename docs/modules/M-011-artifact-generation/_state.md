@@ -7,7 +7,7 @@ depends-on:
   - M-010
 blocked-by: []
 created: 2026-12-08T12:04:48Z
-last-updated: 2026-12-09T07:34:35Z
+last-updated: 2026-12-09T07:42:07Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-08T12:04:48Z
@@ -204,7 +204,7 @@ feature-req: |
   scope-modules: []
   scope-features: []
   dev-unit: ""
-clarification-notes: "Registered proposed from LANE-1796731181134-eda8 (P2). current-stage=engineering-business-analyst and stage-starts are ai-kit-scaffold's entry-stage stamp, not a stage that ran: no BA brief, no verdict, no claim. Feature briefs still carry scaffold placeholders until the BA stage runs."
+clarification-notes: Registered proposed from LANE-1796731181134-eda8 (P2). Released at a8c2a85d1dbd5e9727d2bbb980dd2d1d8ddc7188; open risks at docs/intel/_work/software-project-manager/M-011-release-risks.md.
 review-rounds:
   utility-security-auditor-design: 1
   engineering-code-reviewer: 1
