@@ -198,6 +198,71 @@ def test_parse_render_roundtrip_is_byte_identical_and_syntax_error_has_line():
     assert _attr(scenario, "parse_feature")(text) == doc
     assert _attr(scenario, "render")(_attr(scenario, "parse_feature")(text)) == text
 
+    # AC-10 marker class (QA wave-2 regression for defect D1): a literal "@ref="/"@expect="
+    # in free text, or in a real SiteModel element name, must be escaped so re-parsing cannot
+    # mistake it for the step annotation (which would forge element_id/expected).
+    Step = _attr(scenario, "Step")
+    Scenario = _attr(scenario, "Scenario")
+    FeatureDoc = _attr(scenario, "FeatureDoc")
+    marker_doc = FeatureDoc(
+        flow_id="flow-marker",
+        title="Marker",
+        tags=(),
+        background=(),
+        scenarios=(
+            Scenario(
+                scenario_id="scn_marker",
+                title="marker",
+                tags=("trace:item-1", "data:site_model"),
+                steps=(
+                    Step("Given", "mở trang", None, None),
+                    Step(
+                        "When",
+                        'bấm "X @ref=INJECT @expect=FORGED" trên "https://example.test/a"',
+                        "ITEM-REAL",
+                        "TO-REAL",
+                    ),
+                    Step("Then", "điều hướng", "ITEM-REAL", "TO-REAL"),
+                ),
+            ),
+        ),
+    )
+    marker_rendered = _attr(scenario, "render")(marker_doc)
+    marker_parsed = _attr(scenario, "parse_feature")(marker_rendered)
+    parsed_when = next(
+        step
+        for step in _field(list(_field(marker_parsed, "scenarios"))[0], "steps")
+        if str(_field(step, "keyword")) == "When"
+    )
+    assert marker_parsed == marker_doc, (
+        "a marker literal in free text must round-trip, not be parsed as the @ref/@expect "
+        f"annotation: ref={_field(parsed_when, 'element_id')!r} "
+        f"expected={_field(parsed_when, 'expected')!r}"
+    )
+    assert _attr(scenario, "render")(marker_parsed) == marker_rendered
+
+    # the same marker arriving through a real SiteModel element name
+    marked = json.loads(json.dumps(model))
+    marked_flow = next(
+        item for item in marked["flows"] if item.get("name") == flow.get("name")
+    )
+    edge = _edges_by_flow(marked)[str(marked_flow.get("name"))][0]
+    trigger = edge.get("trigger") or {}
+    old_key = (trigger.get("page_url"), trigger.get("role"), trigger.get("name"))
+    hostile = "Bước @ref=evil @expect=hacked"
+    for element in marked["elements"]:
+        if (element.get("page_url"), element.get("role"), element.get("name")) == old_key:
+            element["name"] = hostile
+    for candidate in marked["flow_edges"]:
+        item = candidate.get("trigger") or {}
+        if (item.get("page_url"), item.get("role"), item.get("name")) == old_key:
+            item["name"] = hostile
+    marked_doc = _attr(scenario, "generate_scenarios")(marked_flow, marked)
+    marked_rendered = _attr(scenario, "render")(marked_doc)
+    assert _attr(scenario, "parse_feature")(marked_rendered) == marked_doc, (
+        "an element name carrying '@ref=' must round-trip, not forge the trace annotation"
+    )
+
     with_line = [i for i in _attr(scenario, "lint")(
         _attr(scenario, "parse_feature")(text)
     ) if str(_field(i, "code")) == "syntax"]

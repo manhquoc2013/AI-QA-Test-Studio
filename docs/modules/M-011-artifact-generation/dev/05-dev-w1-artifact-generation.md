@@ -1,32 +1,30 @@
-# Dev wave 1 — M-011 Artifact Generation (rework)
+# M-011 dev wave 1 — blocker fix (S1-PO injection, B3 page-class bind)
+
+Revision: HEAD `6420cb63f` + working-tree change (2 files, +72/−17). Supersedes the wave-1 record for these two blockers; the eight WO-gen-* deliveries stand.
 
 ## Work orders delivered
-WO-gen-canonical, coverage, scenario, case, script, api, hook, gate → `implemented`; all review findings below fixed inside this stage's scope. QA oracles untouched (git: only `app/**` modified).
+WO-gen-script → `implemented` (this revision: B3 class derivation + S1-PO page-object escaping). WO-gen-case / -canonical / -coverage / -scenario / -api / -hook / -gate → `implemented`, unchanged, re-measured green.
 
-## Files changed (rework)
-`app/generator/case.py` (site_hash-carrying `CaseSet`, story id from `(project_id, site_hash)`, BOUND status/`script_path` preserved, `redact()` on both repository payloads), `scenario.py` (marker escaping + closed lint set), `coverage.py` (public `check_volume`), `__init__.py` (volume check before expansion, per-flow page objects emitted and imported), `app/schemas/test_artifact.py` (`CaseSet.site_hash`).
+## Files changed
+- `app/browser/pom_codegen.py`: new `page_object_class()` (the one derivation `generate_page_object` calls), `string_literal()`/`_docstring_literal()` (benign value keeps historical `"..."` / `"""..."""` bytes; `"`, `\`, C0/C1, U+2028/2029 go through `repr`); locator role/name/selector, class docstring and `goto(url)` routed through them; `assert_no_injected_nodes(tree)` runs after `ast.parse` (S1-PO).
+- `app/generator/__init__.py`: `page_name_for()` is the single page name; `page_module_for()` = `identifier(safe_segment(...)_page)` so written stem = imported stem; `page_class_for(flow_id)` = `page_object_class(page_name_for(flow_id))` — the emitter's own call (B3); the page loop passes that identical `page_name` to `generate_page_object`.
 
-## Findings answered (independent probe, session scratch `rework_probe.py`)
-- B1 persist: first `[inserted=50, updated=0, skipped=0]`, identical second `[0, 50, 50]`, changed `site_hash` `[50, 0, 0]` — no `IntegrityError`; a pre-set BOUND row keeps `binding_status=BOUND` and its `script_path`.
-- B2 lint: clean doc `[]`; missing trace → `missing_trace`; `data:Baseline` → `bad_data_tag`; unbound Then → `orphan_step`; empty Then → `empty_then`; empty title → `syntax`; union ⊆ `LINT_CODES` (`no_assertion` removed, `_DATA_SLUG` lowercase-only).
-- B3 runnable scripts: `generate_all` writes 10 `pages/<flow>_page.py` objects via frozen `generate_page_object`; 50 scripts, 10 distinct imports, `page_imports_missing=[]`.
-- S3 payload: a case carrying `password=…` persists with `secret_in_payload=false`, `masked_in_payload=true`.
-- S6-R: `check_volume` now runs before any expansion; nothing is written before refusal.
-- AC-10 marker: a step text with ` @ref=… @expect=FORGED` round-trips `marker_roundtrip=true` with the real `element_id`/`expected`; backslash-bearing text also round-trips.
+## Tests owed to the test seat (QA oracle; I did not edit it)
+- `tests/test/test_generator_script.py` (AC-20/AC-22): crafted accessible name ⇒ page-object AST imports only `playwright`, no `os`/`__import__` Name, benign golden byte-identical.
+- `tests/test/test_generator_module_gate.py` (AC-21/AC-29): add an oracle flow with a space/diacritic; assert every generated script's `from pages.X import Y` resolves to a `pages/X.py` declaring `Y`.
 
-## Tests I ran
-- `pytest` 8 generator oracles → **48 passed / 48** (`run_call_00_tlpZ63MbLLKmEgHcsnSd9073`); prior run after same code path `run_call_00_yty0wAOriUVEaI5wRMf13568` 48 passed.
-- `pytest` M-006 trio (`test_pom_codegen`, `test_browser_coder`, `test_test_architect`) → **56 passed** (`run_call_00_ET_8tvkT4abkDrfNrfw6j4S8202`).
-- `python scripts/check_layers.py` → exit 0, "54 file(s) scanned, imports clean".
-- lint/typecheck: **skipped** — no ruff/typechecker installed (`No module named ruff`) and the service declares no lint/typecheck script.
+## Build, lint, typecheck
+- `pytest` 8 × `tests/test/test_generator_*.py -q` → **48 passed, 48 total**, exit 0 (receipt `run_call_00_NSTcQ0pDXfTuVsCPdEIA6726`).
+- `pytest tests/test_pom_codegen.py tests/test_browser_coder.py tests/test_test_architect.py -q` → **56 passed, 56 total**, exit 0 (receipt `run_call_00_5wYvd7N34FFnFu8Cw1bc2413`).
+- `python scripts/check_layers.py` at repo root → `check_layers: OK — 54 file(s) scanned, imports clean`, exit 0.
+- Probe `python <scratch>/probe_blockers.py` (cwd `services/agent-orchestrator`) → `RESULT: PASS`: benign output byte-identical to HEAD (6 fixtures); hostile name/role/selector/docstring stay inert string data, one import `playwright.sync_api`, 0 forbidden Names; 50/50 scripts import their page file's declared class; `Đăng nhập`→`NgNhPPage`, `Thanh toán`→`ThanhToNPage`, `login page`→`LoginPagePage`, `123 checkout`→`Page123CheckoutPage`; 10 QA-fixture flows unchanged.
+- `python -m ruff` absent (dev extra not installed): Python lint unverified here — CI owns it. Pyright diagnostics clean after the last edit.
 
 ## Data and contract changes
-No migration. `CaseSet` gained `site_hash`; the story lineage is `(project_id, site_hash)` so a new SiteModel revision starts a new story rather than colliding. `coverage.json` still renders `duplicate_targets_dropped: 0` (input counter stays in-process) to keep AC-6/AC-18 byte-identical — kept deliberately, documented in `coverage.py`.
+`none` — benign emitted bytes unchanged, no schema or stored state.
 
 ## Method
-Design D1–D6; QA's pinned id derivations. Rendering escapes `\` and `@` in free text, so the annotation marker is the only unescaped one — a parse-side un-escape restores the exact text.
+Design D6 already required escaping + `assert_no_injected_nodes`, and AC-21 freezes `generate_page_object`'s benign bytes: so I escaped only unsafe values rather than dropping locators, and made the class name one shared derivation instead of a second CamelCase. Rejected: drop-with-reason (loses the locator), folding diacritics in `_class_identifier` (breaks the M-006 `test_generator_script.py:142` golden replace).
 
-## Open risks / notes
-- bind_report reason vocabulary still differs from design D2 wording (reviewer recommendation, non-blocking) — owner: solution-designer.
-- AC-23's execution evidence is QA's stub playwright/page app (oracle-owned) — owner: QA.
-- Pyright (editor LSP) flags `list[TestCaseArtifact]` → `list[TestCase]` invariance in `to_sop_artifact`; runtime-valid via pydantic, no configured typecheck gate — owner: none (cosmetic).
+## Open risks
+`pages` importability at pytest runtime is unchanged/unproven end-to-end (owner qa-engineer); `ruff` absent (owner CI).

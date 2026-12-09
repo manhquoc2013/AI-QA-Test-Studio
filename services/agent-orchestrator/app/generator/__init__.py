@@ -18,7 +18,7 @@ from app.generator.api_test import (
     generate_api_tests,
     render_bind_report,
 )
-from app.browser.pom_codegen import generate_page_object, identifier
+from app.browser.pom_codegen import generate_page_object, identifier, page_object_class
 from app.generator.canonical import (
     ArtifactPathError,
     GenerationLimitExceeded,
@@ -47,14 +47,27 @@ PAGE_CLASS = "GeneratedPage"
 PAGE_MODULE = "generated_page"
 
 
+def page_name_for(flow_id: str) -> str:
+    """The page name both the emitter and the importer derive the class from (B3)."""
+    return f"{flow_id} page"
+
+
 def page_module_for(flow_id: str) -> str:
-    """The emitted page-object module for one flow: ``pages/<flow>_page.py``."""
-    return f"{safe_segment(flow_id, max_len=40)}_page"
+    """The emitted page-object module for one flow: ``pages/<flow>_page.py``.
+
+    ``identifier`` makes the written stem equal to what a generated script
+    imports, so a flow id that folds to a leading digit or a hyphen still binds.
+    """
+    return identifier(f"{safe_segment(flow_id, max_len=40)}_page", fallback=PAGE_MODULE)
 
 
-def page_class_for(module: str) -> str:
-    parts = [part for part in str(module).split("_") if part]
-    return "".join(part[:1].upper() + part[1:] for part in parts) or PAGE_CLASS
+def page_class_for(flow_id: str) -> str:
+    """The class the emitted page object declares for ``flow_id`` (B3).
+
+    Derived with the emitter's own function over the identical page name, so the
+    imported class can never drift from the declared one.
+    """
+    return page_object_class(page_name_for(flow_id), fallback=PAGE_CLASS)
 
 
 def flow_locators(model: Mapping[str, Any], flow: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -129,12 +142,13 @@ def generate_all(
     page_targets: dict[str, tuple[str, str]] = {}
     for flow in flows:
         flow_id = str(flow.get("name") or "flow")
+        page_name = page_name_for(flow_id)
         module = page_module_for(flow_id)
-        page_targets[flow_id] = (page_class_for(module), module)
+        page_targets[flow_id] = (page_class_for(flow_id), module)
         _write(
             f"pages/{module}.py",
             generate_page_object(
-                f"{flow_id} page",
+                page_name,
                 flow_locators(model, flow),
                 url=str(flow.get("entry_url") or model.get("entry_url") or ""),
             ),
