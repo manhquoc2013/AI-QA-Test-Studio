@@ -63,10 +63,13 @@ def derive_seed_key(
     case_key: Any, persona_ref: Any, provider: Any, dataset_kind: Any
 ) -> str:
     """BR-3: deterministic from (case_key, persona_ref, provider, dataset_kind)."""
-    material = "|".join(
+    # Length-prefixed fields: a free-form value can never shift a "|" boundary
+    # into a collision with another (persona_ref, dataset_kind) pair (security T6).
+    parts = [
         str(part if part is not None else "").strip()
         for part in (case_key, persona_ref, provider, dataset_kind)
-    )
+    ]
+    material = "".join(f"{len(part)}:{part}" for part in parts)
     return sha256(material.encode("utf-8")).hexdigest()
 
 

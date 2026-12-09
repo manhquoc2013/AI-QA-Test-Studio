@@ -1,0 +1,30 @@
+---
+feature-id: M-012-account-test-data
+stage: engineering-code-reviewer
+agent: code-reviewer
+verdict: Changes-requested
+last-updated: 2026-12-09
+---
+
+## Gates cited
+- QA wave 2 `qa/07-qa-report-w2.md` on c0aea76: **Pass**, 24/24 AC nodes PASS + mutation probe — cited, not re-run (acceptance execution is QA's); dev receipts 24 passed (`run_call_01_ET_YJqVt1wCC3FkqaVDXPiZ1454`) and 55 passed (`run_call_00_EwvwLUPKO9UcBootDURd7775`), code unchanged since (`git status --porcelain services/agent-orchestrator` → empty).
+- Scoped checks I ran: `git show --stat c0aea76` → 42 files, +5476/−82; `grep -rn "REVOKED\|LOCKED" services/agent-orchestrator/app` → **0 matches**; `grep -rn "def revoke" app` → only `security/secrets.py:25`. Not run: pytest / ruff — this seat holds no `test_runner` and `python` is refused by its ruleset, so the blocker rests on static proof plus QA's receipt.
+
+## Scope inspected
+`app/{storage/migrations.py, repository/{repository,lease_repository}.py, data/{lease,accounts,personas,datasets,secrets,binding}.py, data/providers/*.py, security/{secrets,secret_masker}.py, schemas/{test_data,test_artifact}.py, generator/case.py}`; `tests/test/test_account_lease.py` read in full (AC-13 concurrency + AC-18 ladder are real SQL/thread oracles), the other three test files by node. Not read: `app/api/**` (no M-012 surface) and the evidence pipeline (untouched by this diff).
+
+## Findings
+| label | impact × likelihood | path:line | failure scenario | evidence | required correction | owner |
+|---|---|---|---|---|---|---|
+| blocking: lease/account state machine incomplete in the v3 DDL | high × likely | `storage/migrations.py:207,214`; `data/lease.py` (no `revoke`) | an operator cannot revoke a lease held by a dead or compromised run (containment falls back to the 900 s TTL or manual DB surgery); `accounts.status='LOCKED'` — an operator capability — raises IntegrityError; the REVOKED terminal state is unrepresentable; once a v3 DB is released SQLite cannot ALTER a CHECK, so the fix costs a v4 rebuild | 0 matches for REVOKED/LOCKED in the whole app package; design:24,26,27 specifies both states, `_revoke_tx` and `revoke(lease_id, reason)`; brief F-043:93,113,134; AC-18 owns the v3 gate (F-043:34) yet pins only table existence, not the enum values, so the 24/24 AC run is green | add `LOCKED` and `REVOKED` to the v3 CHECK lists and implement `revoke(lease_id, reason)` via `_revoke_tx` with a test, in `_v3_account_data` before release (only test DBs are at v3); alternatively the requirement owner records an accepted reduction in the brief | backend-developer (reduction: design/analyst owner) |
+| suggestion: `datasets.teardown_receipt` never persisted | medium × possible | `storage/migrations.py:223-233` | the reviewer role cannot read cleanup proof from the dataset row; the receipt exists only in the returned object | brief F-042:94 (In Scope) and F-042:113 (reviewer role); column absent from the v3 `datasets` DDL | add the TEXT column in the same v3 amendment | backend-developer |
+| suggestion: security T3 left unfixed and undeclared | medium × possible | `security/secret_masker.py:94`; `data/providers/__init__.py:64` | the key catalogue is 7 exact snake_case keys, so `refresh_token`, `client_secret`, `sessionId`, `Authorization` and camelCase `accessToken` pass `mask`; `_scan_rows` and `scan_db` reuse the same text patterns, so such a value is persisted raw in `rows_json` and outbound to an LLM — not reachable today (4/4 providers are constant stubs) but reachable the moment M-013 wires a target | T3 was assigned to WO-data-providers + WO-secret-ref-scan (this wave); the dev open-risk list `dev/05-dev-w1-account-test-data.md:24-27` omits T3 | add the normalised key rule to the masker and the scan catalogue, or the security owner accepts it as a residual with a named acceptor | backend-developer / security owner |
+| suggestion: seed_key derivation is ambiguous | low × possible | `schemas/test_data.py:62-70` | `persona_ref="a\|b"` + `dataset_kind="c"` collides with `persona_ref="a"` + `dataset_kind="b\|c"`, letting a crafted contract reuse another case's dataset (security T6) | `derive_seed_key` joins with `"|"`; T6 was assigned to WO-data-contract this wave; dev risk list omits it | hash canonical JSON of the four fields | backend-developer |
+| suggestion: renew-on-expired undoes its own mark | low × likely | `data/lease.py:148-150` with `repository/repository.py:880-890` | the `EXPIRED` update is raised through `_write_tx`, which rolls it back, so the row stays `LEASED` while the message says "expired and was reclaimed"; anyone reading `account_leases` is misled until the next acquire reclaims it (AC-15 passes because acquisition reclaims first) | code path | commit the mark, then raise; or return a sentinel the caller converts after commit | backend-developer |
+| nit: leak-rule label garbled, dead field | low × likely | `security/secrets.py:108-113,58` | `rule` renders as `pw=[REDACTED_PASSWORD` (json split + `strip("[]")`), and `LeakFinding.preview` is never populated — misleading operator text | code | take the placeholder from the masker's own match; drop or populate `preview` | backend-developer |
+
+Verdict: **Changes-requested** — one blocker on the persisted lease/account contract, invisible to AC-13…AC-18; QA's Pass on this revision is compatible with it, so release holds until the v3 step is corrected or its owner accepts the reduction. Security residuals T1 (no write-side scan call site) and T2 (unbounded `SecretRef` namespace) remain with M-013 and security design as recorded.
+
+## Untested edges
+- Cross-process lease contention is unexercised (the AC-13 oracle uses threads); `_attempt` maps only `UNIQUE`/`one_live_lease` to a retry, so a `database is locked` after `busy_timeout` surfaces as an untyped `OperationalError` instead of the AC-14 contract.
+- `app/api/**` exposes no M-012 endpoint, so no HTTP surface, authorization or masking-at-the-boundary was verified; M-011's renderer/evidence path was not re-run, and the `data_contract` key now present on every generated case was accepted on QA's regression receipt alone.

@@ -85,6 +85,17 @@ class EvidenceStore:
         directory = self.case_dir(project_id, run_id, case_id)
         safe_name = _segment(filename, "filename")
         destination = directory / safe_name
+        # M-012 / F-044 (design S1): a bundle never carries a credential literal.
+        # Text payloads are gated before the write; binary blobs are left as-is.
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            text = ""
+        if text:
+            from app.security.secrets import assert_clean_text
+
+            relative = str(destination.relative_to(self.root)).replace("\\", "/")
+            assert_clean_text(text, relative)
         destination.write_bytes(data)
         record = EvidenceRecord(
             kind=kind,

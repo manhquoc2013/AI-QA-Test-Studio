@@ -55,7 +55,9 @@ _SERVER_PWD_RE = re.compile(
     r"\bServer\s*=\s*[^;]*;\s*Password\s*=\s*[^;]*;", re.IGNORECASE
 )
 _DB_URI_RE = re.compile(
-    r"\b(?:postgres|postgresql|mysql|mongodb(?:\+srv)?)://[^\s\"'<>]+", re.IGNORECASE
+    r"\b(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis|rediss|mssql"
+    r"|amqp|amqps)://[^\s\"'<>]+",
+    re.IGNORECASE,
 )
 _KV_VALUE = r"(?:\"[^\"]*\"|'[^']*'|[^\s,;]+)"
 _PWD_KV_RE = re.compile(r"\b(?:password|passwd|pwd)\s*=\s*" + _KV_VALUE, re.IGNORECASE)
@@ -94,9 +96,23 @@ _KEY_PLACEHOLDER = {
     "passwd": PASSWORD,
     "pwd": PASSWORD,
     "secret": PASSWORD,
+    "client_secret": PASSWORD,
+    "clientsecret": PASSWORD,
+    "cookie": PASSWORD,
+    "set-cookie": PASSWORD,
+    "session": PASSWORD,
+    "sessionid": PASSWORD,
+    "session_id": PASSWORD,
     "token": API_KEY,
     "api_key": API_KEY,
+    "apikey": API_KEY,
     "access_token": API_KEY,
+    "access_token_value": API_KEY,
+    "accesstoken": API_KEY,
+    "refresh_token": API_KEY,
+    "refreshtoken": API_KEY,
+    "authorization": API_KEY,
+    "x-api-key": API_KEY,
 }
 
 

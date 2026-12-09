@@ -19,6 +19,7 @@ LEASE_COLUMNS = (
     "heartbeat_at",
     "lease_ttl_s",
     "released_at",
+    "revoke_reason",
 )
 
 
@@ -45,9 +46,10 @@ class LeaseRepository:
         ).fetchone()
 
     def insert_lease(self, row: tuple[Any, ...]) -> None:
+        columns = LEASE_COLUMNS[: len(row)]
         self._conn.execute(
-            f"INSERT INTO account_leases ({', '.join(LEASE_COLUMNS)})"
-            f" VALUES ({', '.join('?' for _ in LEASE_COLUMNS)})",
+            f"INSERT INTO account_leases ({', '.join(columns)})"
+            f" VALUES ({', '.join('?' for _ in columns)})",
             row,
         )
 
@@ -61,6 +63,12 @@ class LeaseRepository:
         self._conn.execute(
             "UPDATE account_leases SET status = 'RELEASED', released_at = ? WHERE lease_id = ?",
             (released_at, lease_id),
+        )
+
+    def mark_revoked(self, lease_id: str, reason: str) -> None:
+        self._conn.execute(
+            "UPDATE account_leases SET status = 'REVOKED', revoke_reason = ? WHERE lease_id = ?",
+            (reason, lease_id),
         )
 
     def touch(self, lease_id: str, heartbeat_at: str, expires_at: str) -> None:

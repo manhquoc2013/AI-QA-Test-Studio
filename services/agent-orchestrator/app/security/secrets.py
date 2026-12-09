@@ -22,7 +22,13 @@ from app.security.secret_masker import mask
 
 SECRET_SCHEMES: tuple[str, ...] = ("env", "keyring")
 _REF_RE = re.compile(r"^(?P<scheme>[a-z][a-z0-9+.-]*)://(?P<key>.+)$")
-_MAX_SCAN_BYTES = 4 * 1024 * 1024
+#: Only these environment namespaces may be opened (security review R3 / T2):
+#: the app's own bearer token is ``QA_ORCH_TOKEN`` and stays unreachable.
+ENV_KEY_PREFIXES: tuple[str, ...] = ("QA_", "TEST_", "E2E_")
+ENV_KEY_DENY = re.compile(r"(^|_)(ORCH|APP|HOST|AWS|OPENAI|ANTHROPIC)(_|$)", re.IGNORECASE)
+CHUNK_BYTES = 1024 * 1024
+CHUNK_OVERLAP = 512
+_PLACEHOLDER_RE = re.compile(r"\[REDACTED_[A-Z_]+\]")
 
 
 class InvalidSecretRefError(ValueError):
@@ -68,23 +74,39 @@ class ScanReceipt:
 def parse_secret_ref(value: Any) -> SecretRef:
     """``env://NAME`` / ``keyring://service/key``; anything else is refused."""
     if not isinstance(value, str) or not value.strip():
-        raise InvalidSecretRefError(f"invalid secret ref {value!r}: expected scheme://key")
+        raise InvalidSecretRefError(
+            f"invalid secret ref {_echo(value)!r}: expected scheme://key"
+        )
     text = value.strip()
     match = _REF_RE.match(text)
     if match is None:
         raise InvalidSecretRefError(
-            f"invalid secret ref {text!r}: expected scheme://key (a literal is not a ref)"
+            f"invalid secret ref {_echo(text)!r}: expected scheme://key (a literal is not a ref)"
         )
     scheme = match.group("scheme").lower()
     key = match.group("key").strip()
     if scheme not in SECRET_SCHEMES:
         raise InvalidSecretRefError(
-            f"invalid secret ref {text!r}: unknown scheme {scheme!r}"
+            f"invalid secret ref {_echo(text)!r}: unknown scheme {scheme!r}"
             f" (expected one of {list(SECRET_SCHEMES)})"
         )
     if not key or key.startswith("/") or ".." in key.split("/"):
-        raise InvalidSecretRefError(f"invalid secret ref {text!r}: bad key path")
+        raise InvalidSecretRefError(f"invalid secret ref {_echo(text)!r}: bad key path")
+    if scheme == "env" and not _env_key_allowed(key):
+        raise InvalidSecretRefError(
+            f"invalid secret ref {_echo(text)!r}: environment key outside the allowed"
+            f" namespace {list(ENV_KEY_PREFIXES)}"
+        )
     return SecretRef(scheme=scheme, key=key)
+
+
+def _echo(value: Any) -> str:
+    """Echo a refused ref for the operator, but never a credential literal."""
+    return mask(str(value))
+
+
+def _env_key_allowed(key: str) -> bool:
+    return key.startswith(ENV_KEY_PREFIXES) and ENV_KEY_DENY.search(key) is None
 
 
 def resolve_secret(ref: Any, store: Any = None) -> str:
@@ -109,8 +131,11 @@ def _finding_for(location: str, text: str) -> LeakFinding | None:
     masked = mask(text)
     if masked == text:
         return None
-    match = next((placeholder for placeholder in json.dumps(masked).split('"') if "REDACTED" in placeholder), "")
-    return LeakFinding(location=location, rule=match.strip("[]") or "masked_value")
+    placeholder = _PLACEHOLDER_RE.search(masked)
+    rule = placeholder.group(0).strip("[]") if placeholder else "masked_value"
+    offset = next((i for i, (a, b) in enumerate(zip(text, masked)) if a != b), 0)
+    preview = mask(text[max(offset - 12, 0) : offset + 24])
+    return LeakFinding(location=location, rule=rule, preview=preview)
 
 
 def _scan_text(location: str, text: str) -> LeakFinding | None:
@@ -168,32 +193,46 @@ def scan_db(conn: Any, *, raise_on_findings: bool = True) -> ScanReceipt:
 def scan_paths(
     paths: Iterable[Any], *, raise_on_findings: bool = True
 ) -> ScanReceipt:
-    """Scan files or directories read-only; location is ``path#offset``."""
+    """Scan files or directories read-only, every chunk; location is ``path#offset``."""
     findings: list[LeakFinding] = []
     scanned = 0
     for target in paths:
         path = Path(target)
         candidates = [path] if path.is_file() else sorted(p for p in path.rglob("*") if p.is_file())
         for candidate in candidates:
-            try:
-                raw = candidate.read_bytes()[:_MAX_SCAN_BYTES]
-            except OSError:
-                continue
+            found = _scan_file(candidate)
             scanned += 1
-            text = raw.decode("utf-8", errors="ignore")
-            masked = mask(text)
-            if masked == text:
-                continue
-            offset = next(
-                (index for index, (a, b) in enumerate(zip(text, masked)) if a != b), 0
-            )
-            findings.append(
-                LeakFinding(location=f"{candidate.as_posix()}#{offset}", rule="masked_value")
-            )
+            if found is not None:
+                findings.append(found)
     receipt = ScanReceipt(clean=not findings, findings=findings, scanned=scanned)
     if findings and raise_on_findings:
         raise SecretLeakDetectedError(findings)
     return receipt
+
+
+def _scan_file(candidate: Path) -> LeakFinding | None:
+    """Every chunk, with an overlap so a secret spanning a boundary is still seen."""
+    base = 0
+    carry = ""
+    with candidate.open("rb") as handle:
+        while True:
+            chunk = handle.read(CHUNK_BYTES)
+            if not chunk:
+                return None
+            text = carry + chunk.decode("utf-8", errors="ignore")
+            masked = mask(text)
+            if masked != text:
+                offset = next((i for i, (a, b) in enumerate(zip(text, masked)) if a != b), 0)
+                placeholder = _PLACEHOLDER_RE.search(masked[offset:])
+                return LeakFinding(
+                    location=f"{candidate.as_posix()}#{max(base + offset - len(carry), 0)}",
+                    rule=(placeholder.group(0).strip("[]") if placeholder else "masked_value"),
+                    preview=mask(text[max(offset - 12, 0) : offset + 24]),
+                )
+            base += len(text) - CHUNK_OVERLAP
+            carry = text[-CHUNK_OVERLAP:]
+            if len(chunk) < CHUNK_BYTES:
+                return None
 
 
 def assert_clean(findings: Iterable[LeakFinding] | ScanReceipt) -> None:
@@ -201,6 +240,13 @@ def assert_clean(findings: Iterable[LeakFinding] | ScanReceipt) -> None:
     found = list(findings.findings if isinstance(findings, ScanReceipt) else findings)
     if found:
         raise SecretLeakDetectedError(found)
+
+
+def assert_clean_text(text: str, location: str) -> None:
+    """Pre-write gate (design S1): refuse a payload the masker would redact."""
+    finding = _scan_text(location, text)
+    if finding is not None:
+        raise SecretLeakDetectedError([finding])
 
 
 def redact_mapping(payload: Mapping[str, Any]) -> dict[str, Any]:

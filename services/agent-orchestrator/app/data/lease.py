@@ -14,6 +14,7 @@ from typing import Any
 from uuid import uuid4
 
 from app.repository.lease_repository import LeaseRepository
+from app.security.secret_masker import mask
 
 ISO = "%Y-%m-%dT%H:%M:%SZ"
 GRACE_S = 120
@@ -95,7 +96,8 @@ class LeaseService:
                 lambda conn: self._acquire_once(conn, pool, holder_id, ttl_s)
             )
         except Exception as exc:  # the index refused the race: retry inside wait_ms
-            if "one_live_lease" in str(exc) or "UNIQUE" in str(exc).upper():
+            message = str(exc).lower()
+            if "one_live_lease" in message or "unique" in message or "locked" in message or "busy" in message:
                 return None
             raise
 
@@ -138,26 +140,49 @@ class LeaseService:
         return row
 
     def renew(self, lease_id: str, holder_id: str, ttl_s: int = 0) -> Lease:
-        def op(conn: Any) -> Lease:
+        def op(conn: Any) -> Lease | str:
             row = self._current(conn, lease_id, holder_id)
             now = _now()
-            if row[3] != "LEASED":
-                raise LeaseLostError(f"lease {lease_id!r} is {row[3].lower()}; it cannot be renewed")
+            if row[3] in ("REVOKED", "RELEASED"):
+                return f"lease {lease_id!r} is {row[3].lower()}; it cannot be renewed"
             ttl = int(ttl_s or row[7])
             expired = _parse(row[5]) <= now or _parse(row[6]) <= now - timedelta(seconds=self._grace_s)
             if expired:
+                # Stamp EXPIRED and COMMIT, then fail: the row must not read LEASED
+                # while the holder is told the lease was reclaimed.
                 conn.execute("UPDATE account_leases SET status='EXPIRED' WHERE lease_id=?", (row[0],))
-                raise LeaseLostError(f"lease {lease_id!r} expired and was reclaimed")
+                return f"lease {lease_id!r} expired and was reclaimed"
             LeaseRepository(conn).touch(row[0], _stamp(now), _stamp(now + timedelta(seconds=ttl)))
             return self._lease(row[0], row[1], row[2], "renewed", row[4], now, ttl)
 
-        return self._repository.write_tx(op)
+        outcome = self._repository.write_tx(op)
+        if isinstance(outcome, str):
+            raise LeaseLostError(outcome)
+        return outcome
+
+    def revoke(self, lease_id: str, reason: str = "") -> Lease:
+        """Operator escape hatch: end any live lease immediately (F-043 role table)."""
+
+        def op(conn: Any) -> Lease | str:
+            row = LeaseRepository(conn).lease(str(lease_id))
+            if row is None:
+                return f"lease {lease_id!r} does not exist"
+            now = _now()
+            if row[3] != "LEASED":
+                return self._lease(row[0], row[1], row[2], "already_released", row[4], now, row[7])
+            LeaseRepository(conn).mark_revoked(row[0], mask(str(reason)) or "revoked by operator")
+            return self._lease(row[0], row[1], row[2], "revoked", row[4], now, row[7])
+
+        outcome = self._repository.write_tx(op)
+        if isinstance(outcome, str):
+            raise LeaseLostError(outcome)
+        return outcome
 
     def release(self, lease_id: str, holder_id: str) -> Lease:
         def op(conn: Any) -> Lease:
             row = self._current(conn, lease_id, holder_id)
             now = _now()
-            if row[3] == "EXPIRED":
+            if row[3] in ("EXPIRED", "REVOKED"):
                 raise LeaseLostError(f"lease {lease_id!r} expired; it cannot be released")
             if row[3] == "RELEASED":
                 return self._lease(row[0], row[1], row[2], "already_released", row[4], now, row[7])

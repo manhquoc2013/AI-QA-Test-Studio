@@ -204,19 +204,20 @@ _ACCOUNT_DATA_V3: tuple[str, ...] = (
     " persona_ref TEXT NOT NULL,"
     " environment TEXT NOT NULL,"
     " secret_ref TEXT NOT NULL,"
-    " status TEXT NOT NULL CHECK(status IN ('ACTIVE','DISABLED','RETIRED')),"
+    " status TEXT NOT NULL CHECK(status IN ('ACTIVE','LOCKED','DISABLED','RETIRED')),"
     " created_at TEXT,"
     " updated_at TEXT)",
     "CREATE TABLE account_leases ("
     " lease_id TEXT PRIMARY KEY,"
     " account_id TEXT NOT NULL,"
     " holder_id TEXT NOT NULL,"
-    " status TEXT NOT NULL CHECK(status IN ('LEASED','RELEASED','EXPIRED')),"
+    " status TEXT NOT NULL CHECK(status IN ('LEASED','RELEASED','EXPIRED','REVOKED')),"
     " acquired_at TEXT NOT NULL,"
     " expires_at TEXT NOT NULL,"
     " heartbeat_at TEXT,"
     " lease_ttl_s INTEGER NOT NULL DEFAULT 900,"
     " released_at TEXT,"
+    " revoke_reason TEXT,"
     " FOREIGN KEY(account_id) REFERENCES accounts(account_id) ON DELETE CASCADE)",
     "CREATE UNIQUE INDEX one_live_lease"
     " ON account_leases(account_id) WHERE status = 'LEASED'",
@@ -229,6 +230,7 @@ _ACCOUNT_DATA_V3: tuple[str, ...] = (
     " secret_refs_json TEXT NOT NULL DEFAULT '[]',"
     " status TEXT NOT NULL CHECK(status IN ('ACTIVE','TORN_DOWN','LEAKED')),"
     " leak_reason TEXT,"
+    " teardown_receipt TEXT,"
     " created_at TEXT,"
     " torn_down_at TEXT,"
     " UNIQUE(provider, dataset_kind, seed_key))",

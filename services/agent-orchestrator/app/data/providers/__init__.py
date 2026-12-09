@@ -25,7 +25,7 @@ from app.data.providers.base import (
 from app.data.providers.db_fixture import DbFixtureProvider
 from app.data.providers.generated import GeneratedProvider
 from app.data.providers.static_fixture import StaticFixtureProvider
-from app.security.secret_masker import mask
+from app.security.secret_masker import mask, mask_value
 
 from app.data.providers import base as _base
 
@@ -63,11 +63,12 @@ def _environments(capability: Any) -> set[str]:
 
 def _scan_rows(rows: Any) -> None:
     for row in rows or ():
-        for value in (row.values() if isinstance(row, Mapping) else ()):
-            if isinstance(value, str) and mask(value) != value:
-                raise ProviderSecretRefusedError(
-                    "provider rows carry a credential literal; use a secret_ref"
-                )
+        # ``mask_value`` also covers secret-named keys (refresh_token, sessionId, …),
+        # not only textual shapes (security review R2 / design S3).
+        if mask_value(row) != row:
+            raise ProviderSecretRefusedError(
+                "provider rows carry a credential literal; use a secret_ref"
+            )
 
 
 def _decode(rows_json: str) -> tuple[list[dict[str, Any]], list[str]]:
@@ -107,7 +108,7 @@ class DatasetService:
         provider = self._provider(provider_name)
         capability = provider.capability(environment=environment)
         allowed = _environments(capability)
-        if allowed and environment not in allowed:
+        if environment not in allowed:  # fail closed: no declared environment, no write
             raise ProviderNotAllowedError(
                 f"provider {provider_name!r} is not allowed in environment {environment!r}"
             )
@@ -135,11 +136,14 @@ class DatasetService:
                 )
 
         dataset = provider.provision(contract, seed_key=seed_key, environment=environment)
-        if not getattr(dataset, "dataset_key", ""):
-            dataset = _replace_dataset(dataset, dataset_key)
+        # BR-3: the natural key comes from the contract, never from the backend.
+        dataset = _replace_dataset(dataset, dataset_key)
         _scan_rows(dataset.rows)
         payload = json.dumps(
-            {"rows": list(dataset.rows), "secret_refs": list(dataset.secret_refs)},
+            {
+                "rows": mask_value(list(dataset.rows)),
+                "secret_refs": list(dataset.secret_refs),
+            },
             ensure_ascii=False,
             sort_keys=True,
         )
@@ -183,11 +187,13 @@ class DatasetService:
             provider.teardown(dataset)
         except Exception as exc:  # a dirty dataset must never read as cleaned
             reason = mask(str(exc)) or type(exc).__name__
+            receipt_json = _receipt_json(False, "failed", reason)
 
             def mark_leaked(txn: Any) -> None:
                 txn.execute(
-                    "UPDATE datasets SET status='LEAKED', leak_reason=? WHERE dataset_key=?",
-                    (reason, dataset_key),
+                    "UPDATE datasets SET status='LEAKED', leak_reason=?, teardown_receipt=?"
+                    " WHERE dataset_key=?",
+                    (reason, receipt_json, dataset_key),
                 )
 
             self._repository.write_tx(mark_leaked)
@@ -201,15 +207,23 @@ class DatasetService:
 
         def mark_clean(txn: Any) -> None:
             txn.execute(
-                "UPDATE datasets SET status='TORN_DOWN', torn_down_at=?, leak_reason=NULL"
+                "UPDATE datasets SET status='TORN_DOWN', torn_down_at=?, leak_reason=NULL,"
+                " teardown_receipt=?"
                 " WHERE dataset_key=?",
-                (_now(), dataset_key),
+                (_now(), _receipt_json(True, "cleaned"), dataset_key),
             )
 
         self._repository.write_tx(mark_clean)
         return TeardownReceipt(
             dataset_key=dataset_key, cleaned=True, checked=["datasets", "provider"], status="cleaned"
         )
+
+
+def _receipt_json(cleaned: bool, status: str, reason: str | None = None) -> str:
+    """The persisted receipt of a teardown (F-042:94) is the cleanup proof."""
+    return json.dumps(
+        {"cleaned": cleaned, "status": status, "reason": reason}, sort_keys=True
+    )
 
 
 def _replace_dataset(dataset: Dataset, dataset_key: str) -> Dataset:
