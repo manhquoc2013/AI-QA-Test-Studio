@@ -17,8 +17,12 @@ Ladder:
 - v1 → v2: the six M-010 SiteModel tables (F-035). Plain ``CREATE TABLE`` on
   purpose: a pre-existing wrong-shaped table must fail the step instead of being
   silently skipped, so an older writer cannot leave a half-shaped database.
+- v2 → v3: the M-011 account-lease tables.
+- v3 → v4: ``plugin_audit``, the append-only plugin event log (F-051 / ADR-011).
+  Additive only — no reader of the new table exists yet, so there is no
+  expand/migrate/contract phase. UPDATE and DELETE are refused by triggers.
 
-``migrate`` is idempotent and additive: running it at v1 does nothing.
+``migrate`` is idempotent and additive: running it at the head version does nothing.
 """
 from __future__ import annotations
 
@@ -26,7 +30,7 @@ import sqlite3
 from typing import Callable
 
 #: Highest version this build knows how to reach.
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 # Brief DDL plus two integrity clauses the ladder needs: NOT NULL on the keys a
 # step row is meaningless without, and ON DELETE CASCADE so dropping a project
@@ -253,10 +257,59 @@ def _v3_account_data(conn: sqlite3.Connection) -> None:
         raise
 
 
+# Append-only plugin event log (ADR-011). ``seq`` is the monotonic row id the
+# audit writer reads back; ``at``/``actor`` carry SQL defaults so a direct
+# ``INSERT`` that omits them (tests, manual forensics) still records who/when
+# while staying NOT NULL. ``plugin_id``/``kind``/``level`` are nullable on
+# purpose: a manifest rejected at the edge may have neither.
+_PLUGIN_AUDIT_V4 = (
+    "CREATE TABLE plugin_audit ("
+    " seq INTEGER PRIMARY KEY AUTOINCREMENT,"
+    " plugin_id TEXT,"
+    " plugin_version TEXT,"
+    " event TEXT NOT NULL CHECK(event IN"
+    " ('loaded','rejected','override','deny','restart','failed')),"
+    " level TEXT CHECK(level IS NULL OR level IN ('builtin','workspace','project')),"
+    " kind TEXT CHECK(kind IS NULL OR kind IN ('rule','skill','mcp')),"
+    " target TEXT,"
+    " decision TEXT,"
+    " detail TEXT,"
+    " project_id TEXT,"
+    " manifest_sha256 TEXT,"
+    " actor TEXT NOT NULL DEFAULT 'system:loader',"
+    " at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')))",
+    "CREATE INDEX plugin_audit_event_at ON plugin_audit(event, at)",
+    "CREATE INDEX plugin_audit_plugin_event ON plugin_audit(plugin_id, event)",
+    # T-11: the event log is append-only; SQLite refuses the mutation itself so
+    # no product code path can rewrite history.
+    "CREATE TRIGGER plugin_audit_no_update BEFORE UPDATE ON plugin_audit"
+    " BEGIN SELECT RAISE(ABORT, 'plugin_audit is append-only'); END",
+    "CREATE TRIGGER plugin_audit_no_delete BEFORE DELETE ON plugin_audit"
+    " BEGIN SELECT RAISE(ABORT, 'plugin_audit is append-only'); END",
+)
+
+
+def _v4_plugin_audit(conn: sqlite3.Connection) -> None:
+    # Same one-transaction contract as v3: ``migrate`` already opened the step's
+    # BEGIN IMMEDIATE; a direct call opens its own so the DDL never half-commits.
+    started = False
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")
+        started = True
+    try:
+        for statement in _PLUGIN_AUDIT_V4:
+            conn.execute(statement)
+    except Exception:
+        if started:
+            conn.rollback()
+        raise
+
+
 _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _v1_task_steps,
     2: _v2_site_model,
     3: _v3_account_data,
+    4: _v4_plugin_audit,
 }
 
 

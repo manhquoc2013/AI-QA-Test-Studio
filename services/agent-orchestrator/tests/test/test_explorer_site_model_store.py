@@ -31,6 +31,8 @@ import sqlite3
 
 import pytest
 
+from app.storage import migrations
+
 
 TABLES = ("site_models", "pages", "elements", "flows", "flow_edges", "api_ops")
 
@@ -288,12 +290,12 @@ def test_f035_ac3_saving_the_same_site_hash_twice_keeps_one_row_and_one_child_se
 
 
 def test_f035_ac4_ladder_reaches_two_from_v0_and_v1_and_v2_step_is_not_if_not_exists(tmp_path):
-    assert _schema_version() == 3
+    assert _schema_version() == migrations.SCHEMA_VERSION
 
     # v0 -> 2
     v0 = _open()(tmp_path / "v0.sqlite3")
-    assert _migrate()(v0) == 3
-    assert v0.execute("PRAGMA user_version").fetchone()[0] == 3
+    assert _migrate()(v0) == migrations.SCHEMA_VERSION
+    assert v0.execute("PRAGMA user_version").fetchone()[0] == migrations.SCHEMA_VERSION
     names = {row[0] for row in v0.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert set(TABLES) <= names
 
@@ -302,8 +304,8 @@ def test_f035_ac4_ladder_reaches_two_from_v0_and_v1_and_v2_step_is_not_if_not_ex
     _init()(v1)
     v1.execute("PRAGMA user_version = 1")
     _insert_project(v1, project_id="proj-v1")
-    assert _migrate()(v1) == 3
-    assert v1.execute("PRAGMA user_version").fetchone()[0] == 3
+    assert _migrate()(v1) == migrations.SCHEMA_VERSION
+    assert v1.execute("PRAGMA user_version").fetchone()[0] == migrations.SCHEMA_VERSION
     assert _count(v1, "projects") == 1
     v1_names = {row[0] for row in v1.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert set(TABLES) <= v1_names
