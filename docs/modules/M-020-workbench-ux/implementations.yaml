@@ -1,0 +1,21 @@
+module_id: M-020
+module_name: "Workbench UX & Configuration Center"
+type: bounded-context
+slug: workbench-ux
+
+# Map logical module → physical implementations across apps/services/libs.
+# Updated by `from-code` Phase 5 (auto-detect) or `dev` agent (manual).
+implementations:
+  apps: []
+  services: []
+  libs: []
+  packages: []
+
+# Stakeholder roster (BA fills business-owner; tech-lead fills tech-lead)
+stakeholders:
+  business-owner: ""
+  tech-lead: ""
+  qa-lead: ""
+
+# Cross-references
+depends_on: ["M-007","M-015","M-016","M-017","M-018","M-019"]
