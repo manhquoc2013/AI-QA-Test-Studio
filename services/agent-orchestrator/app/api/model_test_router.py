@@ -12,7 +12,8 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
-from app.api.model_providers_router import current_layer, resolve_scope
+from app.api.model_providers_router import resolve_scope
+from app.models.bindings import read_providers
 from app.models.provider_probe import ProbeCache, ProbeResult, probe_provider
 
 router = APIRouter(tags=["models"])
@@ -31,9 +32,11 @@ async def test_provider(
     provider_id: str, request: Request, refresh: bool = False
 ) -> JSONResponse:
     ctx = resolve_scope(request, {})
-    items, revision = current_layer(request, ctx)
+    providers, revision = read_providers(
+        request.app.state.settings, scope=ctx.scope, scope_id=ctx.scope_id
+    )
     provider = next(
-        (item for item in items if isinstance(item, dict) and item.get("id") == provider_id),
+        (item for item in providers if item.get("id") == provider_id),
         None,
     )
     if provider is None:

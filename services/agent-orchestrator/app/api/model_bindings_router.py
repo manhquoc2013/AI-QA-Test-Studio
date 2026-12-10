@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.model_providers_router import (
     failure,
+    layer_revision,
     read_body,
     require_if_revision,
     resolve_scope,
@@ -54,8 +55,15 @@ def _view(bindings: dict[str, Any], revision: int) -> dict[str, Any]:
 
 @router.get("/bindings")
 async def get_bindings(request: Request) -> JSONResponse:
+    """The effective map, with the *layer's* revision as the write precondition.
+
+    The value comes from the ladder (an inherited global map is visible), but
+    ``revision``/``ETag`` describe the exact ``(key, scope, scope_id)`` row the
+    ``PUT`` will CAS, so a scoped read -> write cycle cannot livelock on 409.
+    """
     ctx = resolve_scope(request, {})
-    bindings, revision = read_bindings(_store(request), scope=ctx.scope, scope_id=ctx.scope_id)
+    bindings, _ = read_bindings(_store(request), scope=ctx.scope, scope_id=ctx.scope_id)
+    revision = layer_revision(request, ctx, BINDINGS_KEY)
     etag = f'"{revision}"'
     body = _view(bindings, revision)
     body["scope"] = ctx.scope
@@ -101,9 +109,10 @@ async def resolve_role(request: Request, role: str) -> JSONResponse:
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "unknown_role", "message": str(exc)}) from None
     except ModelNotConfigured as exc:
+        status = 404 if exc.code == "binding_unbound" else 422
         raise HTTPException(
-            status_code=404,
-            detail={"code": "model_not_configured", "role": exc.role, "message": str(exc)},
+            status_code=status,
+            detail={"code": exc.code, "role": exc.role, "message": str(exc)},
         ) from None
 
     def _one(item: Any) -> dict[str, Any]:

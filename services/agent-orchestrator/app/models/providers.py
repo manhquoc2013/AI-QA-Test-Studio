@@ -161,7 +161,7 @@ def validate_base_url(raw: Any, provider_id: str | None = None) -> str:
     return text
 
 
-def validate_headers(raw: Any, provider_id: str | None = None) -> dict[str, str]:
+def validate_headers(raw: Any, provider_id: str | None = None) -> dict[str, Any]:
     """The closed allowlist of extra request headers (F-057-AC-4)."""
     if raw is None:
         return {}
@@ -173,7 +173,7 @@ def validate_headers(raw: Any, provider_id: str | None = None) -> dict[str, str]
             provider_id=provider_id,
             expected="object",
         )
-    out: dict[str, str] = {}
+    out: dict[str, Any] = {}
     for name, value in raw.items():
         label = str(name).lower() if isinstance(name, str) else ""
         if label not in HEADER_ALLOWLIST:
@@ -184,22 +184,8 @@ def validate_headers(raw: Any, provider_id: str | None = None) -> dict[str, str]
                 provider_id=provider_id,
                 allowed=sorted(HEADER_ALLOWLIST),
             )
-        # Inside the allowlist a literal is refused by value; outside it the name
-        # already refused the header, so no value is inspected (nor echoed).
-        refuse_if_literal({label: value}, field="headers", provider_id=provider_id)
-        if (
-            not isinstance(value, str)
-            or not value.strip()
-            or len(value) > MAX_TEXT
-            or any(ch in value for ch in "\r\n")
-        ):
-            raise refuse(
-                "invalid_type",
-                "a header value must be one line of 1..2048 characters",
-                field="headers",
-                provider_id=provider_id,
-                expected="string",
-            )
+        # Inside the allowlist the value is inspected; outside it the name already
+        # refused the header, so no value is read (nor echoed).
         if label in out:
             raise refuse(
                 "invalid_type",
@@ -207,8 +193,81 @@ def validate_headers(raw: Any, provider_id: str | None = None) -> dict[str, str]
                 field="headers",
                 provider_id=provider_id,
             )
-        out[label] = value.strip()
+        out[label] = _header_value(value, provider_id)
     return out
+
+
+#: A bare header value that is long and drawn from one alphabet looks like a key
+#: rather than configuration: 16+ hex chars, or 32+ chars of base64/64-url.
+_HEX_VALUE = re.compile(r"^[0-9a-fA-F]{16,}$")
+_OPAQUE_VALUE = re.compile(r"^[A-Za-z0-9+/=_.-]{32,}$")
+
+
+def _header_value(value: Any, provider_id: str | None) -> Any:
+    """A header value is a ref object or mask-clean plain configuration.
+
+    F-057-AC-4 / BR-F057-4: the value passes through the masker and a
+    credential-shaped plain string is refused outright, so no raw credential can
+    reach ``app_settings.value_json`` or its audit copy — not even one the
+    masker's patterns miss (a 32-char hex key under ``x-tenant``).
+    """
+    if isinstance(value, dict):
+        if set(value) != {"$secret"} or not isinstance(value.get("$secret"), str):
+            raise refuse(
+                "invalid_secret_ref",
+                'a header value object must be {"$secret": "<env|keyring>://<key>"}',
+                field="headers",
+                provider_id=provider_id,
+                expected="secret_ref",
+            )
+        try:
+            locator = parse_secret_ref(value["$secret"])
+        except InvalidSecretRefError:
+            raise refuse(
+                "invalid_secret_ref",
+                "the header secret ref must be env://<NAME> or keyring://<service>/<key>",
+                field="headers",
+                provider_id=provider_id,
+                expected="secret_ref",
+            ) from None
+        return {"$secret": f"{locator.scheme}://{locator.key}"}
+    if not isinstance(value, str):
+        raise refuse(
+            "invalid_type",
+            "a header value must be one line of 1..2048 characters",
+            field="headers",
+            provider_id=provider_id,
+            expected="string",
+        )
+    text = value.strip()
+    if not text or len(text) > MAX_TEXT or any(ch in text for ch in "\r\n"):
+        raise refuse(
+            "invalid_type",
+            "a header value must be one line of 1..2048 characters",
+            field="headers",
+            provider_id=provider_id,
+            expected="string",
+        )
+    if "://" in text:
+        # A ref spelling that is not a ref: never store it as if it were plain.
+        raise refuse(
+            "invalid_secret_ref",
+            "a header value with a scheme must be a valid env:// or keyring:// ref",
+            field="headers",
+            provider_id=provider_id,
+            expected="secret_ref",
+        )
+    refuse_if_literal({"value": text}, field="headers", provider_id=provider_id)
+    if _HEX_VALUE.match(text) or _OPAQUE_VALUE.match(text):
+        raise refuse(
+            "invalid_secret_ref",
+            "a credential-shaped header value is refused: send it as a ref "
+            '({"$secret": "env://<NAME>"}) instead of a literal',
+            field="headers",
+            provider_id=provider_id,
+            expected="secret_ref",
+        )
+    return text
 
 
 def validate_secret_ref(raw: Any, provider_id: str | None = None) -> str:
@@ -320,9 +379,15 @@ def validate_provider(provider_id: Any, payload: Any) -> dict[str, Any]:
 
 
 def mask_provider(record: dict[str, Any]) -> dict[str, Any]:
-    """The only shape a provider leaves in: the ref is reduced to its scheme."""
+    """The only shape a provider leaves in: every ref is reduced to its scheme."""
     masked = dict(record)
     masked["secret_ref"] = mask_ref(record.get("secret_ref"))
+    headers = record.get("headers")
+    if isinstance(headers, dict):
+        masked["headers"] = {
+            name: (mask_ref(value["$secret"]) if isinstance(value, dict) and "$secret" in value else value)
+            for name, value in headers.items()
+        }
     return masked
 
 

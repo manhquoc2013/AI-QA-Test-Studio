@@ -19,12 +19,25 @@ from app.models.bindings import ROLES, read_bindings, read_providers
 
 
 class ModelNotConfigured(RuntimeError):
-    """The role has no usable model: unbound, unknown provider, or no secret."""
+    """The role has no usable model: unbound, unknown provider, or no secret.
 
-    def __init__(self, role: str, reason: str, *, provider_id: str | None = None) -> None:
+    ``code`` is the wire code the resolve projection reports: ``binding_unbound``
+    (404), ``provider_unknown`` / ``provider_disabled`` (422), or
+    ``model_not_configured`` for a credential that cannot be opened.
+    """
+
+    def __init__(
+        self,
+        role: str,
+        reason: str,
+        *,
+        provider_id: str | None = None,
+        code: str = "model_not_configured",
+    ) -> None:
         self.role = role
         self.reason = reason
         self.provider_id = provider_id
+        self.code = code
         where = f"provider {provider_id}: " if provider_id else ""
         super().__init__(f"role {role} has no usable model: {where}{reason}")
 
@@ -61,6 +74,7 @@ def resolve_binding(
         raise ModelNotConfigured(
             name,
             "no binding is configured — choose a provider and model for this role",
+            code="binding_unbound",
         )
     providers, _ = read_providers(settings, scope=scope, scope_id=scope_id)
     by_id: dict[str, dict] = {
@@ -72,11 +86,15 @@ def resolve_binding(
             name,
             "the bound provider is not configured",
             provider_id=raw_pid if isinstance(raw_pid, str) else None,
+            code="provider_unknown",
         )
     provider_id = raw_pid
     provider = by_id[provider_id]
     if provider.get("enabled") is not True:
-        raise ModelNotConfigured(name, "the bound provider is disabled", provider_id=provider_id)
+        raise ModelNotConfigured(
+            name, "the bound provider is disabled", provider_id=provider_id,
+            code="provider_disabled",
+        )
     resolved = ResolvedBinding(
         role=name,
         provider_id=provider_id,
@@ -96,12 +114,14 @@ def resolve_binding(
                 name,
                 "the bound fallback provider is not configured",
                 provider_id=str(fallback_id) if fallback_id else None,
+                code="provider_unknown",
             )
         if fallback_provider.get("enabled") is not True:
             raise ModelNotConfigured(
                 name,
                 "the bound fallback provider is disabled",
                 provider_id=fallback_provider["id"],
+                code="provider_disabled",
             )
         return ResolvedBinding(
             role=resolved.role,

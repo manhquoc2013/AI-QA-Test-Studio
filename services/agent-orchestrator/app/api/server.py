@@ -192,13 +192,17 @@ def _models_health(app: FastAPI) -> dict[str, Any]:
     never reaches the keyring.
     """
     registry = getattr(app.state, "settings_registry", None)
-    keys = [spec.key for spec in registry] if registry is not None else []
-    if not any(key.startswith("models.") for key in keys):
+    keys = {spec.key for spec in registry} if registry is not None else set()
+    required = {"models.providers", "models.bindings"}
+    if not required.issubset(keys):
+        # A partial registration must never make healthz 500 (F-026-AC-1): answer
+        # the block without resolving a key the catalog does not declare.
+        missing = sorted(required - keys)
         return {
             "status": "not_registered",
             "missing_roles": [],
             "providers": 0,
-            "message": "model connection keys are not registered in this process",
+            "message": "model connection keys are not registered: " + ", ".join(missing),
         }
     return app.state.llm_factory.status()
 
@@ -270,9 +274,12 @@ def create_app(    *,
     app.state.settings = SettingsStore(app.state.repository, registry, app.state.events)
     #: M-016/F-060: one factory over the live store — a settings write changes the
     #: next client without a restart. It opens no secret until ``client_for``.
-    app.state.llm_factory = LLMFactory(app.state.settings)
+    probe_cache = ProbeCache()
     #: F-058: the 60 s probe cache lives with the app, not with a module global.
-    app.state.probe_cache = ProbeCache()
+    app.state.probe_cache = probe_cache
+    app.state.llm_factory = LLMFactory(app.state.settings, probe_cache=probe_cache)
+    #: Design seam name (design-plan line 21); M-017 composes here.
+    app.state.model_factory = app.state.llm_factory
     install_access_log_redaction()
 
     # TM-1: the gate is attached at the mount only, so every /settings route is

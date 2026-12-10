@@ -51,6 +51,19 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 _OPENER = urllib.request.build_opener(_NoRedirect())
+#: The transport seam M-004's oracles replace (``urllib.request.urlopen``); kept
+#: as a value so a replacement is detected instead of silently ignored.
+_MODULE_URLOPEN = urllib.request.urlopen
+
+
+class _UrlopenAdapter:
+    """Adapts a bare ``urlopen`` callable to the opener surface (M-004's seam)."""
+
+    def __init__(self, urlopen: Any) -> None:
+        self._urlopen = urlopen
+
+    def open(self, request: Any, timeout: float) -> Any:
+        return self._urlopen(request, timeout=timeout)
 
 
 class LLMClient(Protocol):
@@ -101,14 +114,32 @@ class OpenAICompatibleClient:
     #: The adapter can carry a provider reasoning-effort hint (M-017/F-063).
     supports_reasoning_effort = True
 
+    def _transport(self) -> Any:
+        """The opener used for the one outbound request.
+
+        Order: an injected ``opener`` (M-004's seam, passed by a test), then a
+        caller that replaced ``urllib.request.urlopen`` (the seam M-004 pinned),
+        then the redirect-safe module opener (TM-3). The replacement path keeps
+        the D6/AC-15 and AC-13 request-shape oracles observing the same call.
+        """
+        if self._opener is not None:
+            return self._opener
+        urlopen = urllib.request.urlopen
+        if urlopen is not _MODULE_URLOPEN:
+            return _UrlopenAdapter(urlopen)
+        return _OPENER
+
     def __init__(
         self,
         base_url: str,
         api_key: str,
         model: str | None = None,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
+        opener: Any = None,
     ) -> None:
         self._url = f"{base_url.rstrip('/')}/chat/completions"
+        #: An injected transport (``opener.open(request, timeout=...)``) wins.
+        self._opener = opener
         self._api_key = api_key
         self._model = model
         self._timeout = timeout
@@ -147,7 +178,7 @@ class OpenAICompatibleClient:
             method="POST",
         )
         try:
-            with _OPENER.open(request, timeout=self._timeout) as response:
+            with self._transport().open(request, timeout=self._timeout) as response:
                 body = response.read().decode("utf-8")
         except urllib.error.HTTPError as exc:
             # never echo the request (it carries the Authorization header)

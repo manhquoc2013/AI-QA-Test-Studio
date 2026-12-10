@@ -28,7 +28,6 @@ from app.llm.adapter import (
 )
 from app.security.secrets import UnresolvableSecretRefError, parse_secret_ref, resolve_secret
 
-PROBE_TIMEOUT_SECONDS = 5.0
 #: The wall clock the route promises (5 s) with headroom for the request's own
 #: overhead, so a hung endpoint is answered strictly inside the budget.
 PROBE_DEADLINE_SECONDS = 4.5

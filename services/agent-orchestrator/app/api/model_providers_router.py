@@ -25,6 +25,7 @@ from app.models.providers import (
     validate_provider,
     validate_provider_id,
 )
+from app.models.bindings import read_providers
 from app.settings.registry import SettingValueError, UnknownSettingKey
 from app.settings.resolve import ScopeContext, ScopeError, check_scope
 from app.settings.store import MissingRow, SettingsStore, StaleRevision
@@ -156,16 +157,36 @@ def current_layer(request: Request, ctx: ScopeContext) -> tuple[list[Any], int]:
     return (value if isinstance(value, list) else []), int(row[1])
 
 
+def layer_revision(request: Request, ctx: ScopeContext, key: str) -> int:
+    """The revision of one exact ``(key, scope, scope_id)`` row — the CAS cursor.
+
+    A read may serve a value inherited from a wider layer, but the revision it
+    publishes must be the one the following ``PUT`` compares against, or a
+    scoped read -> write cycle would be refused with ``current_revision=0``.
+    """
+    row = request.app.state.connection.execute(
+        "SELECT revision FROM app_settings WHERE key = ? AND scope = ? AND scope_id = ?",
+        (key, ctx.scope, ctx.scope_id),
+    ).fetchone()
+    return int(row[0]) if row is not None else 0
+
+
 @router.get("/providers")
 async def list_providers(request: Request) -> JSONResponse:
-    """Every provider at the requested layer, each with its ref reduced to scheme."""
+    """Every provider the ladder resolves here, each ref reduced to its scheme.
+
+    The list comes from the resolve ladder (a provider stored at ``global`` is
+    visible at project scope, which is what the factory uses), the revision from
+    this layer — the precondition the next ``PUT`` will CAS.
+    """
     ctx = resolve_scope(request, {})
-    items, revision = current_layer(request, ctx)
+    items, _ = read_providers(_store(request), scope=ctx.scope, scope_id=ctx.scope_id)
+    revision = layer_revision(request, ctx, PROVIDERS_KEY)
     etag = f'"{revision}"'
     return JSONResponse(
         status_code=200,
         content={
-            "items": [mask_provider(item) for item in items if isinstance(item, dict)],
+            "items": [mask_provider(item) for item in items],
             "revision": revision,
             "etag": etag,
             "scope": ctx.scope,

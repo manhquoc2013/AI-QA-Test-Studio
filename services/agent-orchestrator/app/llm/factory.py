@@ -89,6 +89,9 @@ def _complete(
 class LLMFactory:
     """Builds the client and the runtime for one agent role."""
 
+    #: F-058: how long one provider probe result stays valid.
+    probe_ttl = 60.0
+
     def __init__(
         self,
         settings: Any,
@@ -96,11 +99,13 @@ class LLMFactory:
         scope: str = "global",
         scope_id: str = "",
         secret_store: Any = None,
+        probe_cache: Any = None,
     ) -> None:
         self._settings = settings
         self._scope = scope
         self._scope_id = scope_id
         self._secret_store = secret_store
+        self._probe_cache = probe_cache
 
     # -- bindings ----------------------------------------------------------
 
@@ -116,6 +121,34 @@ class LLMFactory:
 
     def runtime_for(self, role: str) -> AgentRuntime:
         return AgentRuntime(self.client_for(role))
+
+    # -- probe (design seam: ``model_factory.probe(provider_id)``) ----------
+
+    def probe(self, provider_id: str, *, refresh: bool = False) -> Any:
+        """One bounded connection test for a configured provider (F-058).
+
+        Read-only: no row, no audit entry, and nothing leaves this process but
+        the single request. The cache is the app's, so a route and an in-process
+        caller see the same 60 s window.
+        """
+        from app.models.provider_probe import ProbeCache, probe_provider
+
+        providers, revision = read_providers(
+            self._settings, scope=self._scope, scope_id=self._scope_id
+        )
+        provider = next((item for item in providers if item.get("id") == provider_id), None)
+        if provider is None:
+            raise KeyError(provider_id)
+        if self._probe_cache is None:
+            self._probe_cache = ProbeCache(self.probe_ttl)
+        key = (provider_id, revision, str(provider.get("model", "")))
+        if not refresh:
+            cached = self._probe_cache.get(key)
+            if cached is not None:
+                return cached
+        result = probe_provider(provider)
+        self._probe_cache.put(key, result)
+        return result
 
     # -- readiness (TM-4: no secret is opened here) -------------------------
 
