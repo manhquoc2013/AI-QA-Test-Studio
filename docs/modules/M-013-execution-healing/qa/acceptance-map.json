@@ -1,0 +1,45 @@
+[
+  {"ac_id": "AC-29", "feature": "F-052", "file": "services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py", "test_name": "test_ac29_design_persists_campaign_with_sorted_case_set_hash"},
+  {"ac_id": "AC-29", "feature": "F-052", "file": "services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py", "test_name": "test_ac29_case_set_hash_is_order_insensitive"},
+  {"ac_id": "AC-30", "feature": "F-052", "file": "services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py", "test_name": "test_ac30_start_moves_designed_to_running_and_rejects_a_second_start"},
+  {"ac_id": "AC-31", "feature": "F-052", "file": "services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py", "test_name": "test_ac31_record_case_result_pins_build_and_derives_verdict"},
+  {"ac_id": "AC-32", "feature": "F-052", "file": "services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py", "test_name": "test_ac32_resolve_build_sha_reads_this_git_workspace"},
+  {"ac_id": "AC-33", "feature": "F-052", "file": "services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py", "test_name": "test_ac33_resume_reuses_pass_and_flags_fail_as_missing"},
+  {"ac_id": "AC-34", "feature": "F-052", "file": "services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py", "test_name": "test_ac34_status_reports_counts_and_aggregate_verdict"},
+  {"ac_id": "AC-35", "feature": "F-052", "file": "services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py", "test_name": "test_ac35_legacy_database_upgrades_in_place_without_losing_rows"},
+
+  {"ac_id": "AC-36", "feature": "F-053", "file": "services/agent-orchestrator/tests/test/test_f053_verdict_rules.py", "test_name": "test_ac36_derive_verdict_applies_the_seven_rules_in_order"},
+  {"ac_id": "AC-37", "feature": "F-053", "file": "services/agent-orchestrator/tests/test/test_f053_verdict_rules.py", "test_name": "test_ac37_aggregate_verdict_priority"},
+  {"ac_id": "AC-38", "feature": "F-053", "file": "crates/qa-runner-mcp/tests/checks_http_response.rs", "test_name": "ac38_one_http_check_yields_one_machine_result_with_status_and_detail"},
+  {"ac_id": "AC-38", "feature": "F-053", "file": "crates/qa-runner-mcp/tests/checks_http_response.rs", "test_name": "ac38_without_checks_the_response_carries_no_check_results_key"},
+  {"ac_id": "AC-38", "feature": "F-053", "file": "crates/qa-runner-mcp/tests/checks_http_response.rs", "test_name": "ac38_malformed_checks_is_invalid_params"},
+  {"ac_id": "AC-39", "feature": "F-053", "file": "crates/qa-runner-mcp/tests/checks_http_response.rs", "test_name": "ac39_https_and_remote_hosts_are_unsupported"},
+  {"ac_id": "AC-39", "feature": "F-053", "file": "crates/qa-runner-mcp/tests/checks_http_response.rs", "test_name": "ac39_redirect_is_not_followed"},
+  {"ac_id": "AC-40", "feature": "F-053", "file": "crates/qa-runner-mcp/tests/checks_http_response.rs", "test_name": "ac40_query_string_is_not_echoed_in_the_result"},
+  {"ac_id": "AC-41", "feature": "F-053", "file": "services/agent-orchestrator/tests/test/test_f053_frozen_oracle.py", "test_name": "test_ac41_checks_is_additive_and_runner_tool_shape_is_unchanged"},
+  {"ac_id": "AC-41", "feature": "F-053", "file": "services/agent-orchestrator/tests/test/test_f053_frozen_oracle.py", "test_name": "test_ac41_tools_contract_oracle_was_not_rewritten_to_fit_the_new_tool"},
+
+  {"ac_id": "AC-42", "feature": "F-045", "file": "services/agent-orchestrator/tests/test/test_f045_runner_healer.py", "test_name": "test_ac42_fifty_cases_run_for_real_and_every_one_leaves_a_row"},
+  {"ac_id": "AC-43", "feature": "F-045", "file": "services/agent-orchestrator/tests/test/test_f045_runner_healer.py", "test_name": "test_ac43_heal_loop_stops_after_max_attempts_retries"},
+  {"ac_id": "AC-44", "feature": "F-045", "file": "services/agent-orchestrator/tests/test/test_f045_runner_healer.py", "test_name": "test_ac44_high_confidence_writes_one_pending_patch_and_touches_no_source"},
+  {"ac_id": "AC-45", "feature": "F-045", "file": "services/agent-orchestrator/tests/test/test_f045_runner_healer.py", "test_name": "test_ac45_confidence_boundaries_decide_the_heal_outcome"},
+  {"ac_id": "AC-46", "feature": "F-045", "file": "services/agent-orchestrator/tests/test/test_f045_runner_healer.py", "test_name": "test_ac46_product_assertion_failure_is_never_healed"},
+
+  {"ac_id": "AC-47", "feature": "F-046", "file": "services/agent-orchestrator/tests/test/test_f046_analyzer.py", "test_name": "test_ac47_twenty_labelled_failures_are_classified_20_out_of_20"},
+  {"ac_id": "AC-48", "feature": "F-046", "file": "services/agent-orchestrator/tests/test/test_f046_analyzer.py", "test_name": "test_ac48_labels_point_at_evidence_whose_sha256_matches_the_file"},
+  {"ac_id": "AC-48", "feature": "F-046", "file": "services/agent-orchestrator/tests/test/test_f046_analyzer.py", "test_name": "test_ac48_bundle_without_evidence_raises_insufficient_evidence"},
+  {"ac_id": "AC-49", "feature": "F-046", "file": "services/agent-orchestrator/tests/test/test_f046_analyzer.py", "test_name": "test_ac49_locator_result_carries_the_selector_and_writes_no_source"},
+  {"ac_id": "AC-50", "feature": "F-046", "file": "services/agent-orchestrator/tests/test/test_f046_analyzer.py", "test_name": "test_ac50_product_failure_keeps_fail_and_creates_no_patch"},
+
+  {"ac_id": "AC-51", "feature": "F-047", "file": "services/agent-orchestrator/tests/test/test_f047_evidence_v2.py", "test_name": "test_ac51_full_bundle_has_trace_video_screenshot_log_with_hash_and_size"},
+  {"ac_id": "AC-52", "feature": "F-047", "file": "services/agent-orchestrator/tests/test/test_f047_evidence_v2.py", "test_name": "test_ac52_report_html_is_self_contained_and_opens_offline"},
+  {"ac_id": "AC-53", "feature": "F-047", "file": "services/agent-orchestrator/tests/test/test_f047_optimizer.py", "test_name": "test_ac53_selected_contains_every_failure_and_is_smaller_than_the_full_set"},
+  {"ac_id": "AC-54", "feature": "F-047", "file": "services/agent-orchestrator/tests/test/test_f047_evidence_v2.py", "test_name": "test_ac54_bundle_without_trace_is_incomplete"},
+
+  {"ac_id": "SEC-F1", "criterion": "F-1 child env isolation (WO-5/WO-6)", "file": "services/agent-orchestrator/tests/test/test_f045_runner_healer.py", "test_name": "test_f1_canary_env_var_never_reaches_the_spawned_child"},
+  {"ac_id": "SEC-F2", "criterion": "F-2 report escaping + CSP (WO-7)", "file": "services/agent-orchestrator/tests/test/test_f047_evidence_v2.py", "test_name": "test_f2_injected_markup_in_the_log_is_escaped_and_csp_is_present"},
+  {"ac_id": "SEC-F3a", "criterion": "F-3 tenant boundary: design()", "file": "services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py", "test_name": "test_f3_cross_project_case_is_refused_by_design"},
+  {"ac_id": "SEC-F3b", "criterion": "F-3 tenant boundary: record_case_result", "file": "services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py", "test_name": "test_f3_case_outside_the_pinned_set_is_refused_by_record"},
+  {"ac_id": "SEC-F3c", "criterion": "F-3 tenant boundary: insert_healing_patch", "file": "services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py", "test_name": "test_f3_foreign_run_is_refused_by_insert_healing_patch"},
+  {"ac_id": "SEC-F4", "criterion": "F-4 code-adding proposal refused (WO-9)", "file": "services/agent-orchestrator/tests/test/test_f045_runner_healer.py", "test_name": "test_f4_proposal_adding_an_import_is_refused_and_recorded"}
+]
