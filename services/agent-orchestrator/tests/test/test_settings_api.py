@@ -12,11 +12,13 @@ secret refs, event) and §6. Seams:
 * ``create_app(..., settings_keys=..., events=...)`` and the seven ``/settings*``
   routes; ``GET /settings?...&key=`` returns exactly one item and an ETag.
 
-AC-F056-5 states ``{"$secret": "env://OPENAI_API_KEY"}`` yields 200, while
-BR-F056-4 orders the API to reuse ``parse_secret_ref`` whose ``ENV_KEY_DENY``
-(``app/security/secrets.py:26-27``, M-012 security R3/T2) refuses ``OPENAI``.
-The oracle holds the frozen reuse rule; the report carries the contradiction as
-the one open decision for the analyst.
+AC-F056-5 was amended after the wave-1 review: ``{"$secret":
+"env://OPENAI_API_KEY"}`` now orders 422 ``invalid_secret_ref``, because
+BR-F056-4 reuses ``parse_secret_ref`` whose ``ENV_KEY_DENY``
+(``app/security/secrets.py:26-27``, M-012 security R3/T2) refuses ``OPENAI``,
+and the AC forbids "fixing" that by loosening the deny list. This file also
+holds the §6 security-gate oracles TM-5 (credential literal on a non-secret
+key) and TM-6 (the request cannot choose the audit actor).
 """
 from __future__ import annotations
 
@@ -352,7 +354,7 @@ def test_every_change_appends_one_audit_row_with_old_and_new_values():
             for row in rows:
                 assert row["key"] == "svc.grad"
                 assert row["scope"] == "project" and row["scope_id"] == "P1"
-                assert row["actor"], row
+                assert row["actor"] == "local:operator", row
                 assert row["at"], row
     finally:
         conn.close()
@@ -429,6 +431,35 @@ def test_an_audit_write_failure_rolls_the_change_back():
         conn.close()
 
 
+# -- TM-6: the audit actor is the store's, never the request's ----------------
+
+
+def test_the_request_cannot_choose_the_audit_actor():
+    """TM-6/§6: there is no wire field for the actor; the store stamps its own."""
+    conn = _conn()
+    try:
+        _seed_project(conn)
+        with TestClient(_app(conn, _keys())) as client:
+            response = client.put(
+                "/settings/svc.grad",
+                json={
+                    "scope": "project",
+                    "scope_id": "P1",
+                    "value": "x",
+                    "if_revision": 0,
+                    "actor": "mallory",
+                    "updated_by": "mallory",
+                },
+            )
+            assert response.status_code == 200, response.text
+            rows = _audit(conn)
+            assert len(rows) == 1, rows
+            assert rows[0]["actor"] == "local:operator", rows
+            assert "mallory" not in json.dumps(rows), rows
+    finally:
+        conn.close()
+
+
 # -- F-056-AC-4 + NFR-5 ------------------------------------------------------
 
 
@@ -447,11 +478,13 @@ def test_the_audit_table_refuses_update_and_delete_from_any_connection(tmp_path:
             try:
                 attempts = 0
                 for _ in range(20):
-                    with pytest.raises(sqlite3.IntegrityError):
+                    with pytest.raises(sqlite3.IntegrityError) as update_error:
                         raw.execute("UPDATE app_settings_audit SET actor = 'tampered'")
+                    assert "append-only" in str(update_error.value), update_error.value
                     raw.rollback()
-                    with pytest.raises(sqlite3.IntegrityError):
+                    with pytest.raises(sqlite3.IntegrityError) as delete_error:
                         raw.execute("DELETE FROM app_settings_audit")
+                    assert "append-only" in str(delete_error.value), delete_error.value
                     raw.rollback()
                     attempts += 2
                 assert attempts == 40
@@ -513,8 +546,8 @@ def test_secret_refs_are_stored_as_refs_and_a_literal_is_refused(caplog: Any):
             ).fetchone()[0]
             assert json.loads(stored) == {"$secret": KEYRING_REF}
 
-            # The frozen reuse rule wins over AC-F056-5's literal env name: the
-            # shared validator denies OPENAI (M-012 security R3/T2). Open decision.
+            # AC-F056-5 (amended): the denied namespace is refused with the named
+            # code, and the refusal writes nothing — no row bump, no audit row.
             denied = _put(
                 client,
                 "svc.secret",
@@ -522,9 +555,16 @@ def test_secret_refs_are_stored_as_refs_and_a_literal_is_refused(caplog: Any):
                 if_revision=1,
             )
             assert denied.status_code == 422, denied.text
+            assert _code(denied) == "invalid_secret_ref", denied.text
+            assert _row_count(conn) == 1 and len(_audit(conn)) == 1, "a refusal wrote"
 
             legal_env = _put(client, "svc.secret", {"$secret": ENV_REF}, if_revision=1)
             assert legal_env.status_code == 200, legal_env.text
+            assert json.loads(
+                conn.execute(
+                    "SELECT value_json FROM app_settings WHERE key = 'svc.secret'"
+                ).fetchone()[0]
+            ) == {"$secret": ENV_REF}, "the stored value must be the ref itself"
 
             # A non-secret key never accepts a ref object.
             mismatched = _put(client, "svc.grad", {"$secret": ENV_REF}, if_revision=0)
@@ -534,11 +574,13 @@ def test_secret_refs_are_stored_as_refs_and_a_literal_is_refused(caplog: Any):
             revision = conn.execute(
                 "SELECT revision FROM app_settings WHERE key = 'svc.secret'"
             ).fetchone()[0]
+            last_ref = ""
             for index in range(20):
                 ref = {"$secret": f"env://QA_STUDIO_MODEL_{index}"}
                 response = _put(client, "svc.secret", ref, if_revision=revision)
                 assert response.status_code == 200, response.text
                 revision = response.json()["revision"]
+                last_ref = ref["$secret"]
                 assert RAW_SECRET not in response.text
 
             listing = _resolve(client, "svc.secret")
@@ -547,14 +589,21 @@ def test_secret_refs_are_stored_as_refs_and_a_literal_is_refused(caplog: Any):
                 params={"scope": "project", "scope_id": "P1"},
             )
             audit = client.get("/settings/audit")
+
+            # The ref in the row *now* must be absent from every read and the masked
+            # form present. Checking a locator the twenty writes overwrote would pass
+            # vacuously: the string is no longer in the database at all.
             for response in (listing, explain, audit):
                 assert response.status_code == 200, response.text
-                assert "qa-studio/openai" not in response.text, response.text
+                assert last_ref not in response.text, response.text
+                assert RAW_SECRET not in response.text, response.text
             secret_entry = _item(listing, "svc.secret")
-            assert secret_entry.get("is_set") is True or "$secret" in json.dumps(secret_entry)
+            assert "env://***" in json.dumps(secret_entry), secret_entry
+            assert last_ref not in json.dumps(secret_entry), secret_entry
 
             receipt = secrets_module.scan_db(conn, raise_on_findings=False)
             assert receipt.clean is True, receipt.findings
+            assert receipt.scanned > 0, "no TEXT column scanned: the leak oracle is vacuous"
             assert RAW_SECRET not in caplog.text
 
             # A read must not open the keyring: resolve the ref out of band only.
@@ -568,6 +617,29 @@ def test_secret_refs_are_stored_as_refs_and_a_literal_is_refused(caplog: Any):
                 assert _resolve(client, "svc.secret").status_code == 200
             finally:
                 secrets_module.resolve_secret = original
+    finally:
+        conn.close()
+
+
+# -- TM-5: a credential literal is refused whatever the key's type ------------
+
+
+def test_a_maskable_literal_on_a_non_secret_key_is_refused_as_secret_literal():
+    """TM-5/§6: the probe runs on the value, not on the key's ``secret`` flag."""
+    conn = _conn()
+    try:
+        _seed_project(conn)
+        with TestClient(_app(conn, _keys())) as client:
+            response = _put(
+                client,
+                "svc.obj",
+                {"password": "hunter2-not-in-the-env"},
+                if_revision=0,
+            )
+            assert response.status_code == 422, response.text
+            assert _code(response) == "secret_literal", response.text
+            assert "hunter2" not in response.text, response.text
+            assert _row_count(conn) == 0 and _audit(conn) == []
     finally:
         conn.close()
 
@@ -671,6 +743,12 @@ def test_validate_is_a_dry_run_that_reports_instead_of_writing():
                 json={"key": "svc.absent", "scope": "project", "scope_id": "P1", "value": 1},
             )
             assert unknown.status_code == 422, unknown.text
+            # AC-F056-7 names both absent fields: no ``key`` and no ``value``.
+            no_key = client.post(
+                "/settings/validate",
+                json={"scope": "project", "scope_id": "P1", "value": 1},
+            )
+            assert no_key.status_code == 422, no_key.text
             no_value = client.post(
                 "/settings/validate",
                 json={"key": "svc.count", "scope": "project", "scope_id": "P1"},

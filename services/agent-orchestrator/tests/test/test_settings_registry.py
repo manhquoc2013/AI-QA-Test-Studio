@@ -196,6 +196,36 @@ def test_schema_returns_every_registered_key_once_with_a_closed_type_set():
         conn.close()
 
 
+# -- TM-3: a secret default is a ref, or the catalog never builds -------------
+
+
+def test_a_secret_default_must_be_a_ref_and_a_legal_one_leaves_masked():
+    """TM-3/§6: a literal secret default fails at boot; a ref default is masked."""
+    api = _registry()
+    literal = _key(key="svc.bad", type="secret", secret=True, default="sk-live-abc")
+
+    with pytest.raises(api.SecretDefaultNotAllowed) as raised:
+        _catalog([literal])
+    assert "svc.bad" in str(raised.value)
+
+    conn = _conn()
+    try:
+        with pytest.raises(api.SecretDefaultNotAllowed):
+            _create_app(conn, [literal])
+    finally:
+        conn.close()
+
+    legal = _key(
+        key="svc.secret",
+        type="secret",
+        secret=True,
+        default={"$secret": "env://QA_STUDIO_MODEL"},
+    )
+    entry = {item["key"]: item for item in _catalog([legal]).schema()}["svc.secret"]
+    assert entry["default"] == {"$secret": "env://***", "is_set": True}, entry
+    assert "QA_STUDIO_MODEL" not in str(entry), entry
+
+
 # -- F-054-AC-2 --------------------------------------------------------------
 
 
