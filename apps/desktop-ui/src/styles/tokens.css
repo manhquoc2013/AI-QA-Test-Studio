@@ -1,69 +1,195 @@
 /*
- * Design tokens + shell layout (ADR-014, F-023 AC-1').
+ * Design tokens + shell layout (ADR-014, F-023 AC-1', M-020/F-070 v2).
  *
- * One token set for the whole app: colour roles for light/dark, a 4px spacing
- * scale, radius, and a type ramp chosen for Vietnamese (line-height 1.45 so
- * stacked diacritics never clip). Components must reference these tokens, not
- * raw hex values. The shell is rail + topbar + three panes, locked to 100vh.
+ * ONE name layer: every token is a `--theme-*` custom property declared in this
+ * file (token contract §0/§1). Light and dark are two value sets of the same
+ * names — there is no v1 alias and no palette layer behind them. Colour roles
+ * for light/dark, a 4px spacing scale, radius, and a type ramp chosen for
+ * Vietnamese (line-height 1.45 so stacked diacritics never clip). Components
+ * must reference these tokens, not raw hex values; `node scripts/check-tokens.mjs`
+ * enforces the namespace, the role coverage and the contrast floor. The shell is
+ * rail + topbar + three panes, locked to 100vh.
  */
 
 :root {
-  /* Surfaces */
-  --surface-canvas: #f6f7f8;
-  --surface-panel: #ffffff;
-  --surface-inset: #f0f2f4;
+  color-scheme: light;
 
-  /* Borders */
-  --border-1: #d8dde3;
-  --border-2: #e6eaee;
+  /* Surfaces */
+  --theme-bg-canvas: #f6f7f8;
+  --theme-bg-panel: #ffffff;
+  --theme-bg-inset: #f0f2f4;
+  --theme-bg-overlay: rgba(13, 17, 23, 0.45);
+
+  /* Lines */
+  --theme-line-1: #d8dde3;
+  --theme-line-2: #e6eaee;
 
   /* Text */
-  --text-1: #16191d;
-  --text-2: #4a5058;
-  --text-3: #6b7280;
+  --theme-fg-1: #16191d;
+  --theme-fg-2: #4a5058;
+  --theme-fg-3: #6b7280;
 
-  /* Roles */
-  --accent: #0f766e;
-  --accent-soft: #e6f4f1;
-  --accent-contrast: #ffffff;
-  --danger: #b42318;
-  --warning: #b54708;
-  --success: #067647;
-  --focus-ring: #2563eb;
-  --overlay: rgba(13, 17, 23, 0.45);
-  --shadow-2: 0 12px 32px rgba(13, 17, 23, 0.18);
+  /* Accent */
+  --theme-accent: #0f766e;
+  --theme-accent-soft: #e6f4f1;
+  --theme-accent-fg: #ffffff;
 
-  /* Spacing (4px scale) */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
+  /* Status */
+  --theme-danger: #b42318;
+  --theme-danger-soft: #fdecea;
+  --theme-warning: #b54708;
+  --theme-warning-soft: #fdf1e3;
+  --theme-success: #067647;
+  --theme-success-soft: #e7f6ee;
+
+  /* Interaction */
+  --theme-focus: #2563eb;
+  --theme-shadow-floating: 0 12px 32px rgba(13, 17, 23, 0.18);
+
+  /* Spacing (4px scale) — theme-independent, declared once here */
+  --theme-space-1: 4px;
+  --theme-space-2: 8px;
+  --theme-space-3: 12px;
+  --theme-space-4: 16px;
+  --theme-space-5: 20px;
+  --theme-space-6: 24px;
 
   /* Radius */
-  --radius-1: 6px;
-  --radius-2: 10px;
-  --radius-pill: 999px;
+  --theme-radius-sm: 6px;
+  --theme-radius-md: 10px;
+  --theme-radius-pill: 999px;
 
   /* Type: system stack covering Vietnamese */
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system,
+  --theme-font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system,
     "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-md: 14px;
-  --text-lg: 16px;
-  --text-xl: 20px;
-  --line-body: 1.45;
+  --theme-font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --theme-text-xs: 12px;
+  --theme-text-sm: 13px;
+  --theme-text-md: 14px;
+  --theme-text-lg: 16px;
+  --theme-text-xl: 20px;
+  --theme-line-body: 1.45;
 }
 
 /*
- * Dark mode is deferred to M-020/F-070: the existing pane components still
- * carry light-only literal colours, so enabling the dark role map now would
- * render them unreadable. The role names above are already theme-neutral, so
- * adding the dark block later is a token-only change.
+ * Theme map (M-020/F-070, token contract §2). `:root` above is light. The media
+ * block applies the dark role map when the OS asks for dark and no theme
+ * attribute forces light — hence `:root:not([data-theme="light"])`, so the
+ * cascade is media < `[data-theme="dark"]` < `[data-theme="light"]` at equal
+ * specificity by source order. Every colour role (20) is declared in all three
+ * theme blocks — a missing role is a bug, not an inherited value. `color-scheme`
+ * rides with every block so native controls (scrollbar, select, caret) follow.
  */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --theme-bg-canvas: #0d1014;
+    --theme-bg-panel: #14181d;
+    --theme-bg-inset: #1b2027;
+    --theme-bg-overlay: rgba(0, 0, 0, 0.6);
+
+    /* Lines */
+    --theme-line-1: #2c333c;
+    --theme-line-2: #232a32;
+
+    /* Text */
+    --theme-fg-1: #e8ecf1;
+    --theme-fg-2: #a9b3bf;
+    --theme-fg-3: #8a94a1;
+
+    /* Accent */
+    --theme-accent: #2dd4bf;
+    --theme-accent-soft: #123431;
+    --theme-accent-fg: #04211e;
+
+    /* Status */
+    --theme-danger: #ff7b72;
+    --theme-danger-soft: #3a1512;
+    --theme-warning: #e3a008;
+    --theme-warning-soft: #3a2a0a;
+    --theme-success: #3fb950;
+    --theme-success-soft: #0f2e1c;
+
+    /* Interaction */
+    --theme-focus: #7aa2ff;
+    --theme-shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --theme-bg-canvas: #0d1014;
+  --theme-bg-panel: #14181d;
+  --theme-bg-inset: #1b2027;
+  --theme-bg-overlay: rgba(0, 0, 0, 0.6);
+
+  /* Lines */
+  --theme-line-1: #2c333c;
+  --theme-line-2: #232a32;
+
+  /* Text */
+  --theme-fg-1: #e8ecf1;
+  --theme-fg-2: #a9b3bf;
+  --theme-fg-3: #8a94a1;
+
+  /* Accent */
+  --theme-accent: #2dd4bf;
+  --theme-accent-soft: #123431;
+  --theme-accent-fg: #04211e;
+
+  /* Status */
+  --theme-danger: #ff7b72;
+  --theme-danger-soft: #3a1512;
+  --theme-warning: #e3a008;
+  --theme-warning-soft: #3a2a0a;
+  --theme-success: #3fb950;
+  --theme-success-soft: #0f2e1c;
+
+  /* Interaction */
+  --theme-focus: #7aa2ff;
+  --theme-shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --theme-bg-canvas: #f6f7f8;
+  --theme-bg-panel: #ffffff;
+  --theme-bg-inset: #f0f2f4;
+  --theme-bg-overlay: rgba(13, 17, 23, 0.45);
+
+  /* Lines */
+  --theme-line-1: #d8dde3;
+  --theme-line-2: #e6eaee;
+
+  /* Text */
+  --theme-fg-1: #16191d;
+  --theme-fg-2: #4a5058;
+  --theme-fg-3: #6b7280;
+
+  /* Accent */
+  --theme-accent: #0f766e;
+  --theme-accent-soft: #e6f4f1;
+  --theme-accent-fg: #ffffff;
+
+  /* Status */
+  --theme-danger: #b42318;
+  --theme-danger-soft: #fdecea;
+  --theme-warning: #b54708;
+  --theme-warning-soft: #fdf1e3;
+  --theme-success: #067647;
+  --theme-success-soft: #e7f6ee;
+
+  /* Interaction */
+  --theme-focus: #2563eb;
+  --theme-shadow-floating: 0 12px 32px rgba(13, 17, 23, 0.18);
+}
 
 *,
 *::before,
@@ -79,16 +205,16 @@ body,
 
 body {
   margin: 0;
-  background: var(--surface-canvas);
-  color: var(--text-1);
-  font-family: var(--font-sans);
-  font-size: var(--text-md);
-  line-height: var(--line-body);
+  background: var(--theme-bg-canvas);
+  color: var(--theme-fg-1);
+  font-family: var(--theme-font-sans);
+  font-size: var(--theme-text-md);
+  line-height: var(--theme-line-body);
   -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--theme-focus);
   outline-offset: 2px;
 }
 
@@ -110,10 +236,10 @@ body {
   grid-template-columns: 56px 280px minmax(0, 1fr) 340px;
   grid-template-rows: 48px minmax(0, 1fr);
   overflow: hidden;
-  background: var(--surface-canvas);
-  color: var(--text-1);
-  font-family: var(--font-sans);
-  line-height: var(--line-body);
+  background: var(--theme-bg-canvas);
+  color: var(--theme-fg-1);
+  font-family: var(--theme-font-sans);
+  line-height: var(--theme-line-body);
 }
 
 .app-rail {
@@ -121,10 +247,10 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-2) 0;
-  background: var(--surface-panel);
-  border-right: 1px solid var(--border-1);
+  gap: var(--theme-space-1);
+  padding: var(--theme-space-2) 0;
+  background: var(--theme-bg-panel);
+  border-right: 1px solid var(--theme-line-1);
   overflow: hidden;
 }
 
@@ -136,32 +262,32 @@ body {
   place-items: center;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius-1);
+  border-radius: var(--theme-radius-sm);
   background: transparent;
-  color: var(--text-2);
+  color: var(--theme-fg-2);
   cursor: pointer;
 }
 
 .app-rail__btn:hover {
-  background: var(--surface-inset);
-  color: var(--text-1);
+  background: var(--theme-bg-inset);
+  color: var(--theme-fg-1);
 }
 
 .app-rail__btn[aria-current="page"] {
-  background: var(--accent-soft);
-  border-color: var(--border-1);
-  color: var(--accent);
+  background: var(--theme-accent-soft);
+  border-color: var(--theme-line-1);
+  color: var(--theme-accent);
 }
 
 .app-topbar {
   grid-column: 2 / -1;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--theme-space-3);
   min-width: 0;
-  padding: 0 var(--space-3);
-  background: var(--surface-panel);
-  border-bottom: 1px solid var(--border-1);
+  padding: 0 var(--theme-space-3);
+  background: var(--theme-bg-panel);
+  border-bottom: 1px solid var(--theme-line-1);
 }
 
 .app-topbar__title {
@@ -170,7 +296,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-sm);
+  font-size: var(--theme-text-sm);
   font-weight: 600;
 }
 
@@ -179,27 +305,27 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-2);
-  font-size: var(--text-xs);
+  color: var(--theme-fg-2);
+  font-size: var(--theme-text-xs);
 }
 
 .app-topbar__spacer {
   flex: 1 1 auto;
-  min-width: var(--space-2);
+  min-width: var(--theme-space-2);
 }
 
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--theme-space-2);
   height: 24px;
   flex-shrink: 0;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-pill);
-  background: var(--surface-panel);
-  color: var(--text-2);
-  font-size: var(--text-xs);
+  padding: 0 var(--theme-space-2);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-pill);
+  background: var(--theme-bg-panel);
+  color: var(--theme-fg-2);
+  font-size: var(--theme-text-xs);
   white-space: nowrap;
 }
 
@@ -213,30 +339,30 @@ body {
   height: 8px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--text-3);
+  background: var(--theme-fg-3);
 }
 
 .status-pill[data-state="open"] .status-pill__dot {
-  background: var(--success);
+  background: var(--theme-success);
 }
 
 .status-pill[data-state="connecting"] .status-pill__dot {
-  background: var(--warning);
+  background: var(--theme-warning);
 }
 
 .status-pill[data-state="closed"] .status-pill__dot,
 .status-pill[data-state="error"] .status-pill__dot {
-  background: var(--danger);
+  background: var(--theme-danger);
 }
 
 .app-pane {
   min-height: 0;
-  background: var(--surface-panel);
+  background: var(--theme-bg-panel);
 }
 
 .app-pane--explorer {
   overflow-y: auto;
-  border-right: 1px solid var(--border-1);
+  border-right: 1px solid var(--theme-line-1);
 }
 
 .app-pane--workspace {
@@ -249,7 +375,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-left: 1px solid var(--border-1);
+  border-left: 1px solid var(--theme-line-1);
 }
 
 .app-empty {
@@ -257,39 +383,39 @@ body {
   display: grid;
   align-content: center;
   justify-items: start;
-  gap: var(--space-2);
-  padding: var(--space-6);
-  background: var(--surface-panel);
+  gap: var(--theme-space-2);
+  padding: var(--theme-space-6);
+  background: var(--theme-bg-panel);
 }
 
 .app-empty__title {
   margin: 0;
-  font-size: var(--text-xl);
+  font-size: var(--theme-text-xl);
   font-weight: 600;
 }
 
 .app-empty__body {
   margin: 0;
   max-width: 52ch;
-  color: var(--text-2);
-  font-size: var(--text-sm);
+  color: var(--theme-fg-2);
+  font-size: var(--theme-text-sm);
 }
 
 .app-empty__action {
-  margin-top: var(--space-2);
+  margin-top: var(--theme-space-2);
   height: 32px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-1);
-  background: var(--surface-panel);
-  color: var(--text-1);
+  padding: 0 var(--theme-space-3);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-panel);
+  color: var(--theme-fg-1);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--theme-text-sm);
   cursor: pointer;
 }
 
 .app-empty__action:hover {
-  background: var(--surface-inset);
+  background: var(--theme-bg-inset);
 }
 
 @media (max-width: 1200px) {
@@ -339,8 +465,8 @@ body {
   z-index: 50;
   display: grid;
   place-items: center;
-  padding: var(--space-6);
-  background: var(--overlay);
+  padding: var(--theme-space-6);
+  background: var(--theme-bg-overlay);
 }
 
 .settings-overlay__backdrop {
@@ -358,26 +484,26 @@ body {
   max-height: min(720px, 100%);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  background: var(--surface-panel);
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-2);
-  box-shadow: var(--shadow-2);
+  background: var(--theme-bg-panel);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-md);
+  box-shadow: var(--theme-shadow-floating);
   overflow: hidden;
 }
 
 .settings-dialog__head {
   display: flex;
   align-items: baseline;
-  gap: var(--space-3);
+  gap: var(--theme-space-3);
   min-width: 0;
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border-1);
+  padding: var(--theme-space-3) var(--theme-space-4);
+  border-bottom: 1px solid var(--theme-line-1);
 }
 
 .settings-dialog__title {
   margin: 0;
   flex-shrink: 0;
-  font-size: var(--text-lg);
+  font-size: var(--theme-text-lg);
   font-weight: 600;
 }
 
@@ -388,20 +514,20 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-3);
-  font-size: var(--text-xs);
+  color: var(--theme-fg-3);
+  font-size: var(--theme-text-xs);
 }
 
 .settings-dialog__close {
   flex-shrink: 0;
   height: 28px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-1);
-  background: var(--surface-panel);
-  color: var(--text-1);
+  padding: 0 var(--theme-space-2);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-panel);
+  color: var(--theme-fg-1);
   font: inherit;
-  font-size: var(--text-xs);
+  font-size: var(--theme-text-xs);
   cursor: pointer;
 }
 
@@ -415,22 +541,22 @@ body {
 .settings-nav {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3);
-  border-right: 1px solid var(--border-1);
-  background: var(--surface-inset);
+  gap: var(--theme-space-1);
+  padding: var(--theme-space-3);
+  border-right: 1px solid var(--theme-line-1);
+  background: var(--theme-bg-inset);
   overflow-y: auto;
 }
 
 .settings-nav__btn {
   height: 32px;
-  padding: 0 var(--space-2);
+  padding: 0 var(--theme-space-2);
   border: 1px solid transparent;
-  border-radius: var(--radius-1);
+  border-radius: var(--theme-radius-sm);
   background: transparent;
-  color: var(--text-2);
+  color: var(--theme-fg-2);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--theme-text-sm);
   text-align: left;
   white-space: nowrap;
   flex-shrink: 0;
@@ -438,33 +564,33 @@ body {
 }
 
 .settings-nav__btn:hover {
-  background: var(--surface-panel);
-  color: var(--text-1);
+  background: var(--theme-bg-panel);
+  color: var(--theme-fg-1);
 }
 
 .settings-nav__btn[aria-current="page"] {
-  background: var(--surface-panel);
-  border-color: var(--border-1);
-  color: var(--accent);
+  background: var(--theme-bg-panel);
+  border-color: var(--theme-line-1);
+  color: var(--theme-accent);
   font-weight: 600;
 }
 
 .settings-content {
   min-height: 0;
-  padding: var(--space-4);
+  padding: var(--theme-space-4);
   overflow-y: auto;
 }
 
 .settings-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--theme-space-3);
   max-width: 640px;
 }
 
 .settings-content__title {
   margin: 0;
-  font-size: var(--text-md);
+  font-size: var(--theme-text-md);
   font-weight: 600;
 }
 
@@ -472,7 +598,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--theme-space-2);
 }
 
 .settings-badge {
@@ -480,103 +606,103 @@ body {
   height: 22px;
   display: inline-flex;
   align-items: center;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-pill);
-  color: var(--text-2);
-  font-size: var(--text-xs);
+  padding: 0 var(--theme-space-2);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-pill);
+  color: var(--theme-fg-2);
+  font-size: var(--theme-text-xs);
 }
 
 .settings-facts {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--theme-space-2);
   margin: 0;
 }
 
 .settings-facts > div {
   display: grid;
   grid-template-columns: 160px minmax(0, 1fr);
-  gap: var(--space-2);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--border-2);
+  gap: var(--theme-space-2);
+  padding: var(--theme-space-2) 0;
+  border-bottom: 1px solid var(--theme-line-2);
 }
 
 .settings-facts dt {
-  color: var(--text-2);
-  font-size: var(--text-sm);
+  color: var(--theme-fg-2);
+  font-size: var(--theme-text-sm);
 }
 
 .settings-facts dd {
   margin: 0;
-  font-size: var(--text-sm);
+  font-size: var(--theme-text-sm);
 }
 
 .settings-field {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--theme-space-1);
 }
 
 .settings-field__label {
-  font-size: var(--text-sm);
+  font-size: var(--theme-text-sm);
   font-weight: 600;
 }
 
 .settings-field__hint,
 .settings-field__error {
   margin: 0;
-  color: var(--text-3);
-  font-size: var(--text-xs);
+  color: var(--theme-fg-3);
+  font-size: var(--theme-text-xs);
 }
 
 .settings-field__error {
-  color: var(--danger);
+  color: var(--theme-danger);
 }
 
 .settings-input {
   width: 100%;
   height: 32px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-1);
-  background: var(--surface-panel);
-  color: var(--text-1);
+  padding: 0 var(--theme-space-2);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-panel);
+  color: var(--theme-fg-1);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--theme-text-sm);
 }
 
 .settings-input--mono {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-family: var(--theme-font-mono);
+  font-size: var(--theme-text-xs);
 }
 
 .settings-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--theme-space-3);
 }
 
 .settings-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  padding-top: var(--space-1);
+  gap: var(--theme-space-2);
+  padding-top: var(--theme-space-1);
 }
 
 .settings-btn {
   height: 32px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-1);
-  background: var(--surface-panel);
-  color: var(--text-1);
+  padding: 0 var(--theme-space-3);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-panel);
+  color: var(--theme-fg-1);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--theme-text-sm);
   cursor: pointer;
 }
 
 .settings-btn:hover:not(:disabled) {
-  background: var(--surface-inset);
+  background: var(--theme-bg-inset);
 }
 
 .settings-btn:disabled {
@@ -585,33 +711,33 @@ body {
 }
 
 .settings-btn--primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-contrast);
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-accent-fg);
 }
 
 .settings-btn--primary:hover:not(:disabled) {
-  background: var(--accent);
+  background: var(--theme-accent);
 }
 
 .settings-note {
-  font-size: var(--text-xs);
-  color: var(--text-2);
+  font-size: var(--theme-text-xs);
+  color: var(--theme-fg-2);
 }
 
 .settings-empty {
   max-width: 52ch;
   margin: 0;
-  padding: var(--space-4);
-  border: 1px dashed var(--border-1);
-  border-radius: var(--radius-1);
-  color: var(--text-2);
-  font-size: var(--text-sm);
+  padding: var(--theme-space-4);
+  border: 1px dashed var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  color: var(--theme-fg-2);
+  font-size: var(--theme-text-sm);
 }
 
 .settings-provider-list {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--theme-space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -621,28 +747,28 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-1);
-  font-size: var(--text-xs);
+  gap: var(--theme-space-2);
+  padding: var(--theme-space-2);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  font-size: var(--theme-text-xs);
 }
 
 .settings-provider-list__url {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-2);
-  font-family: var(--font-mono);
+  color: var(--theme-fg-2);
+  font-family: var(--theme-font-mono);
 }
 
 .settings-link-btn {
-  padding: 0 var(--space-1);
+  padding: 0 var(--theme-space-1);
   border: 0;
   background: transparent;
-  color: var(--text-2);
+  color: var(--theme-fg-2);
   font: inherit;
-  font-size: var(--text-xs);
+  font-size: var(--theme-text-xs);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -655,7 +781,7 @@ body {
   .settings-nav {
     flex-direction: row;
     border-right: 0;
-    border-bottom: 1px solid var(--border-1);
+    border-bottom: 1px solid var(--theme-line-1);
     overflow-x: auto;
   }
 

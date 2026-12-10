@@ -247,7 +247,7 @@ export function App() {
                 display: "flex",
                 gap: 4,
                 padding: "8px 12px 0",
-                borderBottom: "1px solid var(--border-1)",
+                borderBottom: "1px solid var(--theme-line-1)",
                 flexShrink: 0,
                 overflowX: "auto",
               }}
@@ -263,17 +263,17 @@ export function App() {
                   onClick={() => setActiveTab(tab)}
                   style={{
                     padding: "6px 12px",
-                    border: "1px solid var(--border-1)",
+                    border: "1px solid var(--theme-line-1)",
                     borderBottom: "none",
-                    borderRadius: "var(--radius-1) var(--radius-1) 0 0",
+                    borderRadius: "var(--theme-radius-sm) var(--theme-radius-sm) 0 0",
                     background:
                       activeTab === tab
-                        ? "var(--surface-panel)"
-                        : "var(--surface-inset)",
-                    color: "var(--text-1)",
+                        ? "var(--theme-bg-panel)"
+                        : "var(--theme-bg-inset)",
+                    color: "var(--theme-fg-1)",
                     cursor: "pointer",
-                    fontSize: "var(--text-sm)",
-                    lineHeight: "var(--line-body)",
+                    fontSize: "var(--theme-text-sm)",
+                    lineHeight: "var(--theme-line-body)",
                     whiteSpace: "nowrap",
                     flexShrink: 0,
                   }}

@@ -1,0 +1,88 @@
+{
+  "request_id": "ses_da176d019ffekHIjSXOLQfcMGI/msg_25e970a2c001KoLdM7yu06NpPk/call_00_GrrtuitqziaH0Il06rwf0191",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 1,
+      "packages": 1,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796883288791-4e4e",
+  "created_at": 1796883290521,
+  "request_summary": "Cập nhật assertion oracle app_shell.test.ts theo tên theme token v2 sau khi F-070 rename",
+  "change_class": "C0",
+  "handling": "inline",
+  "evidence": {
+    "edit_target_files": [
+      "apps/desktop-ui/tests/app_shell.test.ts"
+    ],
+    "impact_files": [
+      "apps/desktop-ui/tests/app_shell.test.ts"
+    ],
+    "packages": [
+      "apps/desktop-ui"
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "dev_footprint": "frontend"
+  },
+  "rationale": "C0: 1 edit-target files in one package, no one-way door (1 edit-target files / 1 package(s) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "Cổng acceptance app_shell.test.ts của apps/desktop-ui",
+  "blast_radius": 1,
+  "done_oracle": "assertion của oracle shell nhắc đúng token mới `var(--theme-shadow-floating)` thay cho `var(--shadow-2)`; `node --test tests/app_shell.test.ts` xanh trên cây F-070 v2; không nới lỏng bất kỳ assertion nào khác.",
+  "verification_commands": [
+    {
+      "command": "node --test tests/app_shell.test.ts",
+      "cwd": "apps/desktop-ui",
+      "timeout_ms": 120000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 17,
+    "status": "empty",
+    "reason": "no test file reached from the changed files",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "seam_claims": [
+    {
+      "file": "apps/desktop-ui/tests/app_shell.test.ts",
+      "line": 152,
+      "quote": "  assert.match(css, /\\.settings-dialog\\s*\\{[^}]*box-shadow:\\s*var\\(--shadow-2\\)/);",
+      "source_hash": "d0961e31c5326448478124eec782c1a45b3cb97bf679c86eb5c4fba60cc941ef",
+      "quote_hash": "b0c96da7e0d7c72802c71d7f989d3c55479772bded01556baa2b897749833897"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "09a94e903c23c849d412beebfecf56ddf5bad5e7",
+    "dirty": true,
+    "captured_at": 1796883290784
+  },
+  "target_module": "M-020",
+  "budget": {
+    "wall_clock_ms": 1260000,
+    "turns": 52,
+    "turns_used": 0
+  },
+  "no_single_gate_reason": "Đây là một assert nguồn-text trong test TS; cổng là chính `node --test tests/app_shell.test.ts`, khai ở verification_commands.",
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "inline",
+  "route_reason": "C0 with no identified one-way-door risk, inside this session's scope budget"
+}

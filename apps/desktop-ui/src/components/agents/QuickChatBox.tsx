@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button, TextInput } from "../../ui";
 
 interface QuickChatBoxProps {
   onSend: (message: string) => void;
@@ -23,43 +24,23 @@ export function QuickChatBox({ onSend, disabled = false }: QuickChatBoxProps) {
   return (
     <form
       aria-label="Quick Chat"
-      style={{
-        display: "flex",
-        gap: 8,
-        padding: 12,
-        flexShrink: 0,
-        borderTop: "1px solid #ddd",
-      }}
+      className="ui-chat"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
       }}
     >
-      <input
-        type="text"
+      <TextInput
         value={value}
         disabled={disabled}
+        fill
         onChange={(e) => setValue(e.target.value)}
         placeholder="Nhắn cho agent..."
         aria-label="Tin nhắn nhanh cho agent"
-        style={{
-          flex: 1,
-          minWidth: 0,
-          padding: "6px 10px",
-          boxSizing: "border-box",
-        }}
       />
-      <button
-        type="submit"
-        disabled={disabled || value.trim() === ""}
-        style={{
-          padding: "6px 14px",
-          flexShrink: 0,
-          cursor: disabled ? "not-allowed" : "pointer",
-        }}
-      >
+      <Button type="submit" variant="primary" disabled={disabled || value.trim() === ""}>
         Gửi
-      </button>
+      </Button>
     </form>
   );
 }

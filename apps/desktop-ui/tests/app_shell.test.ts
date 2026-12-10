@@ -149,7 +149,7 @@ test("settings_popup_and_provider_catalog", () => {
 
   const css = readRel("../src/styles/tokens.css");
   assert.match(css, /\.settings-overlay\s*\{[^}]*position:\s*fixed/);
-  assert.match(css, /\.settings-dialog\s*\{[^}]*box-shadow:\s*var\(--shadow-2\)/);
+  assert.match(css, /\.settings-dialog\s*\{[^}]*box-shadow:\s*var\(--theme-shadow-floating\)/);
 });
 
 // AC-7: empty project state -> TestTree renders an empty state, no crash.

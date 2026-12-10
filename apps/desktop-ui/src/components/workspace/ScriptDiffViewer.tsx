@@ -1,3 +1,5 @@
+import { Button, StateView } from "../../ui";
+
 interface ScriptDiffViewerProps {
   filePath: string | null;
   unifiedDiff: string | null;
@@ -18,11 +20,11 @@ export function ScriptDiffViewer({
 }: ScriptDiffViewerProps) {
   if (!filePath || !unifiedDiff) {
     return (
-      <div style={panelStyle}>
-        <p role="status" style={{ color: "#666" }}>
-          Chưa có diff nào chờ duyệt. Diff xuất hiện khi RunnerHealerAgent đạt
-          ngưỡng tin cậy &gt;= 0.85.
-        </p>
+      <div className="ui-pane-scroll">
+        <StateView
+          state="empty"
+          description="Chưa có diff nào chờ duyệt. Diff xuất hiện khi RunnerHealerAgent đạt ngưỡng tin cậy &gt;= 0.85."
+        />
       </div>
     );
   }
@@ -30,75 +32,32 @@ export function ScriptDiffViewer({
   const lines = unifiedDiff.split("\n");
 
   return (
-    <section style={panelStyle} aria-label={`Diff ${filePath}`}>
-      <h2 style={{ fontSize: 15, margin: "0 0 8px" }}>{filePath}</h2>
-      <pre
-        style={{
-          ...preStyle,
-          maxHeight: "60%",
-          fontSize: 12,
-          lineHeight: 1.4,
-        }}
-      >
+    <section className="ui-pane-scroll ui-stack" aria-label={`Diff ${filePath}`}>
+      <h2 className="ui-heading">{filePath}</h2>
+      <pre className="ui-code ui-code--scroll">
         {lines.map((line, i) => (
           <div
             key={i}
-            style={{
-              color: line.startsWith("+")
-                ? "#1a7f37"
+            className={
+              line.startsWith("+")
+                ? "ui-diff__add"
                 : line.startsWith("-")
-                  ? "#cf222e"
-                  : undefined,
-            }}
+                  ? "ui-diff__del"
+                  : undefined
+            }
           >
             {line || " "}
           </div>
         ))}
       </pre>
-      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <button type="button" onClick={onApprove} style={approveStyle}>
+      <div className="ui-actions">
+        <Button type="button" variant="primary" onClick={onApprove}>
           Duyệt và áp dụng
-        </button>
-        <button type="button" onClick={onReject} style={rejectStyle}>
+        </Button>
+        <Button type="button" variant="danger" onClick={onReject}>
           Từ chối
-        </button>
+        </Button>
       </div>
     </section>
   );
 }
-
-const panelStyle: React.CSSProperties = {
-  padding: 16,
-  overflowY: "auto",
-  height: "100%",
-  boxSizing: "border-box",
-  display: "flex",
-  flexDirection: "column",
-};
-
-const preStyle: React.CSSProperties = {
-  background: "#f6f8fa",
-  border: "1px solid #ddd",
-  padding: 10,
-  overflow: "auto",
-  margin: 0,
-  flexShrink: 0,
-};
-
-const approveStyle: React.CSSProperties = {
-  padding: "6px 14px",
-  background: "#1a7f37",
-  color: "white",
-  border: "none",
-  borderRadius: 6,
-  cursor: "pointer",
-};
-
-const rejectStyle: React.CSSProperties = {
-  padding: "6px 14px",
-  background: "white",
-  color: "#cf222e",
-  border: "1px solid #cf222e",
-  borderRadius: 6,
-  cursor: "pointer",
-};
