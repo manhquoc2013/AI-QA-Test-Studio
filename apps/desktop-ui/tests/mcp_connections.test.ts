@@ -38,6 +38,16 @@ test("F-064-AC-7: the panel drives the connection routes and sends if_revision",
   }
 });
 
+test("F-064-AC-7: every field the criterion names is rendered per row", () => {
+  const panel = read(panelPath, "McpConnections.tsx");
+  // feature-brief.md:43 — tên, cấp manifest, state, số tool, restarts, lý do lỗi,
+  // và một điều khiển start/stop mỗi dòng.
+  for (const field of ["name", "level", "state", "tools_count", "restarts", "reason", "last_error"]) {
+    assert.match(panel, new RegExp(`row\\.${field}`), `row.${field} is rendered`);
+  }
+  assert.match(panel, /<Switch[\s\S]{0,200}ariaLabel=/, "each row carries its own start/stop control");
+});
+
 test("F-064-AC-7: the panel stays on existing src/ui primitives", () => {
   const panel = read(panelPath, "McpConnections.tsx");
   assert.match(panel, /from\s+["'][^"']*ui\//, "imports the existing ui primitives");
