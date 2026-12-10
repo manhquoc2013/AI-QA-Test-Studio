@@ -101,10 +101,11 @@ npm ci --prefix apps/desktop-ui
 npm run typecheck --prefix apps/desktop-ui
 ```
 
-`apps/desktop-ui/package.json` hiện chỉ khai script `typecheck`; **chưa có** script `build`, trong
-khi job `desktop-ui` của `.github/workflows/ci.yml:95` gọi `npm run build` — job đó sẽ đỏ cho tới
-khi có bundler (Vite/Tauri) hoặc bước build được bỏ khỏi CI. Shell Tauri (`src-tauri`) chưa được
-dựng; M-007 giao phần React + `qa-supervisor` và ghi rõ phần Tauri là deferred.
+`apps/desktop-ui/package.json` chỉ khai script `typecheck`; M-007 đặt `tsc --noEmit` làm
+done-signal và xếp dev server/bundling/packaging vào non-goals, nên job `desktop-ui` của
+`.github/workflows/ci.yml` dừng ở typecheck — bước `build` đã được bỏ và chỉ thêm lại cùng lúc với
+một script `build` thật. Shell Tauri (`src-tauri`) chưa được dựng; M-007 giao phần React +
+`qa-supervisor` và ghi rõ phần Tauri là deferred.
 
 **Cổng bất biến & projection**
 
@@ -126,13 +127,13 @@ script bọc lại.
 | `AGENTS.md` | Hướng dẫn cho agent/người mới: lệnh thật từng tầng, quy ước bắt buộc, cạm bẫy môi trường |
 | `INDEX.md` · `KNOWLEDGE_BASE.md` | Chỉ mục tri thức + mục `KB-xxx` chi tiết (kể cả thư viện tham khảo `knowledges/`) |
 | `docs/modules/M-NNN-*/` | SDLC state từng module: `_state.md`, feature brief, BA/design/QA/review/security/release |
-| `docs/adr/ADR-007..013` | Quyết định kiến trúc đã chấp nhận (AutoGen, extension platform, rule gate, …) |
+| `docs/adr/ADR-001..013` | Quyết định kiến trúc đã chấp nhận: cây a11y, SQLite WAL/FTS5, cấm HTML thô, dual-loop healing, single-writer queue, SecretMasker, bỏ AutoGen, extension platform, rule gate |
 | `docs/JOURNAL.md` | Nhật ký kỹ thuật: thay đổi đã giao, sự cố, quyết định đảo ngược, số đo thật |
 | `docs/releases/v1.0.0.md` | Biên bản đóng release v1.0.0 |
 | `docs/intel/` | Projection `ai-kit` — **không sửa tay** |
 
-Lưu ý: numbering ADR bắt đầu từ `ADR-007`; các ADR-001..006 được nhắc trong văn bản nhưng chưa có
-tệp tương ứng trong `docs/adr/`.
+Lưu ý: ADR-001..006 không có bản gốc trên đĩa trước 2026-12-10; chúng được dựng lại từ đặc tả và
+code đang cưỡng chế quyết định (xem mục *Ghi chú biên soạn* cuối mỗi tệp). ADR-007..013 có từ trước.
 
 ## Quy ước đóng góp
 
