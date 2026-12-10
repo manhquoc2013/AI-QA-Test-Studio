@@ -39,6 +39,11 @@
     ],
     "M-014": [
       "pytest services/agent-orchestrator/tests/test/test_ext_manifest.py services/agent-orchestrator/tests/test/test_ext_loader.py services/agent-orchestrator/tests/test/test_ext_permissions.py services/agent-orchestrator/tests/test/test_ext_audit.py services/agent-orchestrator/tests/test/test_ext_migration_v4.py services/agent-orchestrator/tests/test/test_ext_rule_engine.py services/agent-orchestrator/tests/test/test_ext_skill_registry.py services/agent-orchestrator/tests/test/test_ext_mcp_registry.py services/agent-orchestrator/tests/test/test_ext_hooks.py services/agent-orchestrator/tests/test/test_ext_builtin_samples.py"
+    ],
+    "M-013": [
+      "pytest services/agent-orchestrator/tests/test/test_f045_runner_healer.py services/agent-orchestrator/tests/test/test_f046_analyzer.py services/agent-orchestrator/tests/test/test_f047_optimizer.py services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py services/agent-orchestrator/tests/test/test_f053_verdict_rules.py services/agent-orchestrator/tests/test/test_f053_frozen_oracle.py",
+      "cargo test -p qa-runner-mcp --test checks_http_response",
+      "cargo test -p qa-runner-mcp --test tools_contract"
     ]
   },
   "retired": [
