@@ -357,3 +357,79 @@ def test_every_models_route_is_401_before_any_statement(tmp_path: Any) -> None:
                 assert response.headers.get("www-authenticate") == "Bearer"
                 assert statements == [], (verb, path, statements[:3])
     conn.set_trace_callback(None)
+
+
+# -- TM-2: a header value is a ref or a mask-clean literal, never a credential --
+
+
+def test_tm2_a_bare_credential_shaped_header_value_is_422_with_zero_rows(
+    tmp_path: Any,
+) -> None:
+    import json
+
+    from app.security.secrets import scan_db
+
+    _, conn, client = make_app(tmp_path)
+    shaped = [
+        "Bearer " + BEARER,
+        "sk-" + hashlib.md5(b"m016-tm2").hexdigest()[:20],
+        "abcdef0123456789abcdef0123456789",  # 32 hex characters: the shape rule
+    ]
+    codes: set[str] = set()
+    for value in shaped:
+        refused = put(client, "p1", provider(headers={"x-tenant": value}))
+        assert refused.status_code == 422, (value, refused.text)
+        code = code_of(refused)
+        # a recognised credential literal -> secret_literal; a credential-shaped
+        # bare string the masker cannot vouch for -> invalid_secret_ref
+        assert code in ("secret_literal", "invalid_secret_ref"), (value, refused.text)
+        codes.add(code or "")
+        assert value not in refused.text, "the refused value was echoed"
+    assert "invalid_secret_ref" in codes, "the header shape rule did not fire"
+
+    assert rows(conn, "app_settings") == 0
+    assert audit_rows(conn) == 0
+    assert scan_db(conn, raise_on_findings=False).clean is True
+
+    # the supported spelling is a $secret ref: stored canonically, masked on read
+    accepted = put(client, "p1", provider(headers={"x-tenant": {"$secret": ENV_REF}}))
+    assert accepted.status_code == 200, accepted.text
+    stored = stored_value(conn)
+    assert stored[0]["headers"]["x-tenant"] == {"$secret": ENV_REF}, stored
+    listed = client.get("/models/providers")
+    item = listed.json()["items"][0]
+    assert "$secret" in json.dumps(item["headers"]), item
+    assert ENV_REF not in json.dumps(item), "a read republished the ref verbatim"
+
+
+# -- reviewer blocker 2: a global provider is visible and testable at project ---
+
+
+def test_a_provider_stored_at_global_is_listed_and_probed_from_project_scope(
+    tmp_path: Any,
+) -> None:
+    from fastapi.testclient import TestClient
+
+    conn = open_connection(tmp_path / "models.sqlite")
+    app, conn, client = make_app(tmp_path)
+    # the app schema is created by create_app; project scope needs a registered project
+    conn.execute(
+        "INSERT INTO projects (id, name, created_at, updated_at, workspace_path)"
+        " VALUES (?, ?, ?, ?, ?)",
+        ("P1", "P1", "2026-12-10T00:00:00Z", "2026-12-10T00:00:00Z", "d:/ws/P1"),
+    )
+    conn.commit()
+    client = TestClient(app)
+    _PROV_REV["n"] = 0
+
+    assert put(client, "p1", provider(base_url="http://127.0.0.1:9/v1")).status_code == 200
+
+    params = {"scope": "project", "scope_id": "P1"}
+    listed = client.get("/models/providers", params=params)
+    assert listed.status_code == 200, listed.text
+    assert [item["id"] for item in listed.json()["items"]] == ["p1"], listed.text
+    assert listed.json()["revision"] == 0, "the layer's CAS cursor, not the global row's"
+
+    probed = client.post("/models/providers/p1/test", params=params)
+    assert probed.status_code == 200, probed.text
+    assert probed.json().get("code") != "not_found", probed.text

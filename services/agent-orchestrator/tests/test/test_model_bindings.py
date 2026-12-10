@@ -19,6 +19,7 @@ from __future__ import annotations
 import importlib
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
@@ -41,8 +42,9 @@ MAX_TOKENS_CEILING = 32768
 class _Endpoint:
     """A loopback OpenAI-compatible endpoint with a scripted status."""
 
-    def __init__(self, status: int = 200) -> None:
+    def __init__(self, status: int = 200, delay: float = 0.0) -> None:
         self.status = status
+        self.delay = delay
         self.hits = 0
         outer = self
 
@@ -54,6 +56,8 @@ class _Endpoint:
                 length = int(self.headers.get("Content-Length") or 0)
                 if length:
                     self.rfile.read(length)
+                if outer.delay:
+                    time.sleep(outer.delay)
                 payload = json.dumps({"choices": [{"message": {"content": "pong"}}]}).encode()
                 self.send_response(outer.status)
                 self.send_header("Content-Type", "application/json")
@@ -364,6 +368,82 @@ def test_fallback_runs_at_most_once_and_only_on_5xx_or_timeout(tmp_path: Any) ->
         primary.close()
         fallback.close()
         auth.close()
+
+
+def test_fallback_runs_once_when_the_primary_times_out(tmp_path: Any) -> None:
+    """F-059-AC-4, positive trigger: a timeout (not just a 5xx) fails over once."""
+    _, _, client = make_app(tmp_path)
+    slow = _Endpoint(status=200, delay=2.5)
+    backup = _Endpoint(status=200)
+    try:
+        # provider timeout=1 is the spec's allowed minimum; the endpoint answers at 2.5 s
+        seed_providers(client, {"slow": slow.url, "backup": backup.url}, timeout=1)
+        assert put_bindings(
+            client,
+            {
+                "optimizer": binding(
+                    "slow", fallback={"provider_id": "backup", "model": "gpt-4o-mini"}
+                )
+            },
+        ).status_code == 200
+
+        from app.llm.factory import LLMFactory
+
+        factory = LLMFactory(client.app.state.settings)
+        runtime = factory.runtime_for("optimizer")
+        complete = getattr(runtime, "complete", None) or getattr(runtime, "llm").complete
+        answer = complete(system="s", user="u")
+        assert str(answer).strip()
+        assert slow.hits == 1, "the primary was tried exactly once"
+        assert backup.hits == 1, "a timeout triggers exactly one fallback attempt"
+    finally:
+        slow.close()
+        backup.close()
+
+
+# -- reviewer blocker 1: a scoped GET etag must be accepted by the scoped PUT --
+
+
+def _seed_project(conn: Any, project_id: str = "P1") -> None:
+    conn.execute(
+        "INSERT INTO projects (id, name, created_at, updated_at, workspace_path)"
+        " VALUES (?, ?, ?, ?, ?)",
+        (project_id, project_id, "2026-12-10T00:00:00Z", "2026-12-10T00:00:00Z", f"d:/ws/{project_id}"),
+    )
+    conn.commit()
+
+
+def test_a_scoped_bindings_read_etag_is_accepted_by_the_scoped_put(tmp_path: Any) -> None:
+    """Blocker `bindings-etag-cas`: the GET at project scope publishes the *layer's*
+    revision, so the following PUT must succeed instead of 409-ing on `current_revision=0`."""
+    _, conn, client = make_app(tmp_path)
+    _seed_project(conn)
+    seed_providers(client)
+    assert put_bindings(client, {role: binding("p1") for role in ROLES}).status_code == 200
+
+    params = {"scope": "project", "scope_id": "P1"}
+    read = client.get("/models/bindings", params=params)
+    assert read.status_code == 200, read.text
+    body = read.json()
+    # the value is inherited from global, the precondition is the project layer's row
+    assert body["bindings"]["analyzer"]["provider_id"] == "p1"
+    assert body["revision"] == 0, body
+    assert body["etag"] == '"0"', body
+
+    written = client.put(
+        "/models/bindings",
+        json={
+            "bindings": {role: binding("p1", max_tokens=2048) for role in ROLES},
+            "if_revision": body["revision"],
+            **params,
+        },
+    )
+    assert written.status_code == 200, written.text
+    assert written.json()["revision"] == 1
+
+    again = client.get("/models/bindings", params=params).json()
+    assert again["revision"] == 1
+    assert again["bindings"]["analyzer"]["max_tokens"] == 2048
 
 
 # -- F-059-AC-5 --------------------------------------------------------------

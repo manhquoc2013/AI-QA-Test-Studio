@@ -489,3 +489,24 @@ def test_tm3_the_factory_client_never_sends_the_key_to_a_redirect_target(
         assert target.hits == 0, "the redirect target received the credential"
     finally:
         hop.close()
+
+
+def test_tm3_an_injected_opener_still_refuses_the_redirect(endpoint: Any) -> None:
+    """The `opener=` seam must not become a way around TM-3: injecting the
+    production opener keeps the one-request, no-replay behaviour."""
+    from app.llm.adapter import _OPENER, LLMHTTPError, OpenAICompatibleClient
+
+    target = endpoint(200)
+    hop = Redirector(target.port)
+    try:
+        runtime = OpenAICompatibleClient(
+            hop.url, RAW_SECRET, "gpt-4o-mini", timeout=5, opener=_OPENER
+        )
+        with pytest.raises(LLMHTTPError) as raised:
+            runtime.complete(system="s", user="u")
+        assert raised.value.status_code == 302, raised.value.status_code
+        assert hop.hits == 1, "exactly one outbound request"
+        assert hop.seen_authorization == [f"Bearer {RAW_SECRET}"]
+        assert target.hits == 0, "the redirect target received the credential"
+    finally:
+        hop.close()

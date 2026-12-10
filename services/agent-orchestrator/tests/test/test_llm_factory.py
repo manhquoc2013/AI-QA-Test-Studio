@@ -308,3 +308,59 @@ def test_tm5_a_missing_keyring_backend_is_model_not_configured(
     assert "p1" in text, text
     assert "keyring" in text, text
     assert RAW_SECRET not in text
+
+
+# -- N-3: the resolve projection, and reads that never open a secret ---------
+
+
+def test_the_resolve_route_projects_one_role_and_names_no_key(tmp_path: Any) -> None:
+    _, _, client = make_app(tmp_path)
+    provision_all_roles(client)
+
+    resolved = client.get("/models/bindings/resolve", params={"role": "analyzer"})
+    assert resolved.status_code == 200, resolved.text
+    body = resolved.json()
+    assert body["role"] == "analyzer", body
+    assert body["provider_id"] == "p1", body
+    assert body["model"] == "gpt-4o-mini", body
+    assert body["secret_ref"] == {"$secret": "env://***"}, body
+    assert "fallback" in body, body
+    assert RAW_SECRET not in resolved.text
+    assert ENV_REF not in resolved.text, "the projection republished the ref verbatim"
+
+
+def test_the_resolve_route_answers_404_unbound_and_422_unknown_role(tmp_path: Any) -> None:
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    _, _, client = make_app(empty)
+
+    unbound = client.get("/models/bindings/resolve", params={"role": "analyzer"})
+    assert unbound.status_code == 404, unbound.text
+    assert unbound.json()["detail"]["code"] == "binding_unbound", unbound.text
+
+    unknown = client.get("/models/bindings/resolve", params={"role": "reviewer"})
+    assert unknown.status_code == 422, unknown.text
+    assert unknown.json()["detail"]["code"] == "unknown_role", unknown.text
+
+
+def test_healthz_never_resolves_a_secret(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    """TM-4: a read of /healthz must not open the keyring or the environment."""
+    _, _, client = make_app(tmp_path)
+    provision_all_roles(client)
+
+    import app.llm.factory as factory_module
+    import app.security.secrets as secrets_module
+
+    calls: list[Any] = []
+
+    def _spy(*args: Any, **kwargs: Any) -> Any:
+        calls.append((args, kwargs))
+        raise AssertionError("a read path resolved a secret")
+
+    monkeypatch.setattr(secrets_module, "resolve_secret", _spy)
+    monkeypatch.setattr(factory_module, "resolve_secret", _spy)
+
+    health = client.get("/healthz")
+    assert health.status_code == 200, health.text
+    assert calls == [], "a read of /healthz resolved a secret"
+    assert health.json()["models"]["status"] == "ready", health.text
