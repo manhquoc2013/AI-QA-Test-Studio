@@ -162,6 +162,11 @@ class SettingsStore:
         actor: str = DEFAULT_ACTOR,
     ) -> WriteResult:
         """Upsert ``value`` at ``(scope, scope_id)`` against ``if_revision``."""
+        # F-054-AC-4: an unregistered key is refused BEFORE a transaction exists.
+        # The in-transaction lookup below stays the authority, so nothing can be
+        # smuggled in between; the catalog is immutable at runtime, so this
+        # pre-check cannot go stale.
+        self._catalog.get(key)
         wanted = _revision_argument(if_revision)
 
         def _tx(conn: Any) -> WriteResult:
@@ -219,6 +224,7 @@ class SettingsStore:
         actor: str = DEFAULT_ACTOR,
     ) -> int:
         """Drop the stored value; an absent row is a 404, not a silent success."""
+        self._catalog.get(key)  # F-054-AC-4: refuse before any transaction opens
         wanted = None if if_revision is None else _revision_argument(if_revision)
         captured: dict[str, Any] = {}
 

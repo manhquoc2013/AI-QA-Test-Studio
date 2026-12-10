@@ -177,6 +177,17 @@ def check_scope(conn: Any, scope: Any, scope_id: Any = "") -> ScopeContext:
             expected="<existing workspace path>",
         )
     needle = normalize_workspace_id(sid)
+    if not needle:
+        # A path such as "/" normalizes to "", which no workspace layer may use:
+        # the v6 CHECK reserves scope_id = '' for the global layer, so this would
+        # otherwise surface as a 500 on the first workspace-scope PUT.
+        raise ScopeError(
+            "invalid_scope_id",
+            f"workspace {sid!r} normalizes to an empty id",
+            scope=scope,
+            scope_id=sid,
+            expected="<existing workspace path>",
+        )
     for row in conn.execute("SELECT id, workspace_path FROM projects").fetchall():
         if row[1] and normalize_workspace_id(row[1]) == needle:
             return ScopeContext(scope=scope, scope_id=needle, workspace_id=needle)
