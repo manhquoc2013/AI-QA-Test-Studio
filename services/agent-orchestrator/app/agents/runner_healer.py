@@ -1,0 +1,309 @@
+"""Runner + healer: execute a campaign's cases for real and triage failures
+(M-013 / F-045).
+
+Every case runs as a real child process through the ``qa-runner-mcp`` binary
+(BR-12). Each run leaves one ``execution_runs`` row and a hash-verified evidence
+manifest. A failure is healed only when its payload says ``error_kind=locator``:
+the heal loop is bounded by ``max_attempts``, a confidence at or above the
+run-loop threshold marks the case HEALED, and only a persist-tier proposal
+(>= 0.85) inserts one PENDING_APPROVAL patch — the source file is never edited
+here (BR-13/BR-14).
+"""
+from __future__ import annotations
+
+import json
+import re
+import uuid
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable, Optional
+
+from app.browser.playwright_binding import McpRunnerClient, RunResult
+from app.browser.self_healing import (
+    PERSIST_DIFF_THRESHOLD,
+    RUN_LOOP_THRESHOLD,
+    tier_for,
+    unified_diff,
+)
+from app.evidence.store import PROCESS_EVIDENCE_KINDS
+from app.campaigns.verdict import (
+    FAIL,
+    PASS,
+    UNKNOWN,
+    derive_verdict,
+)
+from app.security.secret_masker import mask
+
+HealProvider = Callable[[str, int], Optional[dict[str, Any]]]
+
+#: A patch may add no code that reaches the shell, filesystem or process model.
+_FORBIDDEN_CALL = re.compile(
+    r"\b(subprocess|os|sys|eval|exec|compile|open|__import__|globals|getattr|setattr|vars|builtins)\b"
+)
+#: Strip quotes/plus/space so ``"__imp" + "ort__"`` is read as one token.
+_CONCAT_STRIP = re.compile(r"""["'+\s]""")
+
+
+def _utcnow() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _added_lines(old_source: str, new_source: str) -> list[str]:
+    # Multiset, not set (SEC/review R-8): a line identical to one already in the
+    # file but present one time too many is still an added line.
+    before = Counter(old_source.splitlines())
+    added: list[str] = []
+    for line in new_source.splitlines():
+        if before[line] > 0:
+            before[line] -= 1
+        else:
+            added.append(line)
+    return added
+
+
+def _diff_is_safe(old_source: str, new_source: str) -> bool:
+    """Refuse a patch that adds an import, a dunder access or a shell/process/
+    filesystem call, or that only deletes lines.
+
+    SEC-M13-06: this is deliberately an ADVISORY deny-list — a human
+    ``PENDING_APPROVAL`` review is the compensating control, because a static
+    text check cannot bound arbitrary Python. The evasions named by the review
+    are closed here: a dunder token (``__import__`` aliased or fetched through a
+    string key) and a forbidden name split by string concatenation.
+    """
+    added = _added_lines(old_source, new_source)
+    if _added_lines(new_source, old_source) and not added:
+        return False  # a deletion-only patch cannot re-point a locator
+    for line in added:
+        stripped = line.strip()
+        if stripped.startswith("import ") or stripped.startswith("from "):
+            return False
+        if "__" in stripped:
+            return False
+        if _FORBIDDEN_CALL.search(stripped):
+            return False
+        if "+" in stripped and _FORBIDDEN_CALL.search(_CONCAT_STRIP.sub("", stripped)):
+            return False
+    return True
+
+
+class RunnerHealer:
+    def __init__(
+        self,
+        repo: Any,
+        evidence: Any,
+        *,
+        runner_binary: str | Path,
+        workspace_root: str | Path | None = None,
+        max_attempts: int = 2,
+        heal_provider: HealProvider | None = None,
+    ) -> None:
+        self.repo = repo
+        self.evidence = evidence
+        self.runner_binary = runner_binary
+        self.workspace_root = Path(workspace_root) if workspace_root else None
+        self.max_attempts = max(0, int(max_attempts))
+        self.heal_provider = heal_provider
+
+    # -- campaign -------------------------------------------------------------
+    def run_campaign(self, campaign_id: str) -> dict[str, dict[str, Any]]:
+        campaign = self.repo.get_campaign(None, campaign_id)
+        self._assert_runner_contained(campaign["project_id"])
+        case_ids = self.repo.list_campaign_case_ids(campaign_id)
+        client = McpRunnerClient(self.runner_binary, workspace_root=self.workspace_root)
+        results: dict[str, dict[str, Any]] = {}
+        try:
+            for case_id in sorted(case_ids):
+                results[case_id] = self._run_case(client, campaign, case_id)
+        finally:
+            client.close()
+        self.repo.update_campaign_status(
+            campaign_id, "completed", project_id=campaign["project_id"], ended_at=_utcnow()
+        )
+        return results
+
+    # -- one case -------------------------------------------------------------
+    def _run_case(self, client: McpRunnerClient, campaign: dict[str, Any], case_id: str) -> dict[str, Any]:
+        project_id = campaign["project_id"]
+        payload = self._payload(case_id)
+        run_id = f"RUN-{uuid.uuid4().hex[:16]}"
+        run = client.run_tests(
+            command=str(payload["command"]),
+            args=[str(a) for a in payload.get("args", [])],
+            cwd=payload.get("cwd") or (str(self.workspace_root) if self.workspace_root else None),
+            timeout_sec=int(payload.get("timeout_sec", 60)),
+            run_id=run_id,
+            project_id=project_id,
+            case_id=case_id,
+        )
+        evidence_dir = self._record_evidence(project_id, run, case_id)
+
+        attempts = 1
+        status = PASS if run.green else FAIL
+        proposal: dict[str, Any] | None = None
+        if not run.green and payload.get("error_kind") == "locator" and self.heal_provider is not None:
+            for attempt_index in range(1, self.max_attempts + 1):
+                attempts += 1
+                candidate = self.heal_provider(case_id, attempt_index + 1)
+                if not candidate:
+                    continue
+                confidence = float(candidate.get("confidence", 0.0))
+                if confidence < RUN_LOOP_THRESHOLD:
+                    continue
+                proposal = candidate
+                status = "HEALED"
+                break
+
+        verdict = self._verdict(run)
+        summary = run.stdout_tail[-500:]
+        if verdict == PASS:
+            # SCR-2 / NFR-3: bundle completeness is judged here, at write time,
+            # against this case's evidence profile — a process case owes its
+            # ``log`` only. A missing or tampered artefact is never PASS
+            # evidence, so the case records UNKNOWN instead.
+            bundle = self.evidence.verify_bundle(
+                project_id, run.run_id, case_id, required=PROCESS_EVIDENCE_KINDS
+            )
+            if bundle["status"] != "complete":
+                summary = f"evidence incomplete: missing {bundle['missing']} | {summary}"
+                verdict = UNKNOWN
+
+        def record(case_status: str) -> dict[str, Any]:
+            return self.repo.record_case_result(
+                project_id=project_id,
+                campaign_id=campaign["campaign_id"],
+                case_id=case_id,
+                run_id=run.run_id,
+                verdict=verdict,
+                exit_code=run.exit_code,
+                duration_ms=run.duration_ms,
+                summary_text=summary,
+                evidence_dir=str(evidence_dir),
+                check_results_json=(
+                    None if run.check_results is None
+                    else json.dumps(run.check_results, ensure_ascii=False)
+                ),
+                case_status=case_status,
+            )
+
+        recorded = record(status)
+        if proposal is not None and float(proposal["confidence"]) >= PERSIST_DIFF_THRESHOLD:
+            if not self._persist_patch(recorded["run_id"], project_id, case_id, proposal):
+                # F-4: a proposal that adds code/imports is refused and the
+                # refusal is recorded on the case result; no patch row exists.
+                status = "patch_refused"
+                recorded = record(status)
+
+        return {"attempts": attempts, "status": status, "run_id": recorded["run_id"]}
+
+    # -- helpers --------------------------------------------------------------
+    def _assert_runner_contained(self, project_id: str) -> None:
+        """F-6 (design:24): the binary must be an absolute path outside the
+        project's declared ``workspace_path`` — otherwise a project the pipeline
+        can write to could ship the interpreter that "verifies" it. With no
+        declared ``workspace_path`` containment has no anchor (design:59), so
+        only the absolute-path requirement applies."""
+        binary = Path(self.runner_binary)
+        if not binary.is_absolute():
+            raise ValueError(
+                f"runner_binary must be an absolute path, got {self.runner_binary!r}"
+            )
+        row = self.repo._conn.execute(
+            "SELECT workspace_path FROM projects WHERE id = ?", (project_id,)
+        ).fetchone()
+        declared = row[0] if row is not None else None
+        if not declared:
+            return
+        root, target = Path(declared).resolve(), binary.resolve()
+        if target == root or root in target.parents:
+            raise ValueError(
+                f"runner_binary {str(binary)!r} lies inside project workspace "
+                f"{declared!r}"
+            )
+
+
+    def _payload(self, case_id: str) -> dict[str, Any]:
+        row = self.repo._conn.execute(
+            "SELECT payload_json FROM test_cases WHERE id = ?", (case_id,)
+        ).fetchone()
+        if row is None:
+            raise KeyError(f"unknown case {case_id!r}")
+        payload = json.loads(row[0] or "{}")
+        if not isinstance(payload, dict) or "command" not in payload:
+            raise ValueError(f"case {case_id!r} has no runnable command payload")
+        return payload
+
+    def _record_evidence(self, project_id: str, run: RunResult, case_id: str) -> Path:
+        log = "\n".join(
+            [
+                f"run_id={run.run_id}",
+                f"case_id={case_id}",
+                f"exit_code={run.exit_code}",
+                f"timed_out={run.timed_out}",
+                "--- stdout_tail ---",
+                run.stdout_tail,
+                "--- stderr_tail ---",
+                run.stderr_tail,
+            ]
+        )
+        self.evidence.record_text(
+            kind="log",
+            filename="runner_log.txt",
+            text=mask(log),
+            project_id=project_id,
+            run_id=run.run_id,
+            case_id=case_id,
+        )
+        return self.evidence.case_dir(project_id, run.run_id, case_id)
+
+    @staticmethod
+    def _verdict(run: RunResult) -> str:
+        # SCR-1 / design:24 / BR-5 — no verdict bypasses ``derive_verdict``.
+        # A missing count is UNKNOWN even when the child exited 0: exit status
+        # alone is never PASS evidence. The single asymmetry is the fail-closed
+        # direction (AC-46): a non-zero exit with no parsed counts is positive
+        # evidence of failure, so UNKNOWN becomes FAIL instead of letting a
+        # real product defect escape as "unknown".
+        verdict = derive_verdict(
+            passed=run.passed,
+            failed=run.failed,
+            skipped=run.skipped or 0,
+            exit_code=run.exit_code,
+            timed_out=run.timed_out,
+        )
+        if (
+            verdict == UNKNOWN
+            and run.passed is None
+            and run.failed is None
+            and not run.timed_out
+            and run.exit_code not in (None, 0)
+        ):
+            return FAIL
+        return verdict
+
+    def _persist_patch(
+        self, run_id: str, project_id: str, case_id: str, proposal: dict[str, Any]
+    ) -> bool:
+        old_source = str(proposal.get("old_source", ""))
+        new_source = str(proposal.get("new_source", ""))
+        file_path = str(proposal.get("file_path", ""))
+        if not _diff_is_safe(old_source, new_source):
+            return False
+        diff = unified_diff(old_source, new_source, file_path)
+        if not diff.strip():
+            return False
+        confidence = float(proposal["confidence"])
+        tier = tier_for(confidence)
+        tier_value = tier.value if hasattr(tier, "value") else str(tier)
+        self.repo.insert_healing_patch(
+            run_id=run_id,
+            case_id=case_id,
+            confidence=confidence,
+            loop_tier=tier_value,
+            old_selector=str(proposal["old_selector"]),
+            new_selector=str(proposal["new_selector"]),
+            unified_diff=diff,
+            project_id=project_id,
+        )
+        return True

@@ -45,6 +45,23 @@ ERROR_INVALID_PARAMS = -32602
 
 DEFAULT_TIMEOUT_SEC = 60
 
+#: F-1: the runner child gets exactly these parent names, never ``os.environ``.
+#: Anything else (a token, a proxy password, a cloud key) never crosses the seam.
+_ENV_ALLOWLIST: tuple[str, ...] = (
+    "PATH",
+    "SYSTEMROOT",
+    "SYSTEMDRIVE",
+    "PATHEXT",
+    "COMSPEC",
+    "TEMP",
+    "TMP",
+    "HOME",
+    "USERPROFILE",
+    "LANG",
+    "LC_ALL",
+    "PYTHONIOENCODING",
+)
+
 #: Runner log lines: one ``key=value`` per fact so a grep finds the run.
 _LOG_KIND = "runner_log"
 
@@ -76,6 +93,8 @@ class RunResult:
     duration_ms: int
     evidence_dir: str
     stderr_tail: str = ""
+    skipped: int | None = None
+    check_results: list[dict[str, Any]] | None = None
 
     @property
     def green(self) -> bool:
@@ -133,7 +152,7 @@ class McpRunnerClient:
     # -- lifecycle ---------------------------------------------------------
 
     def _env(self) -> dict[str, str]:
-        env = dict(os.environ)
+        env = {name: os.environ[name] for name in _ENV_ALLOWLIST if name in os.environ}
         if self._workspace_root:
             env["QA_WORKSPACE_ROOT"] = self._workspace_root
         if self._evidence_root:
@@ -257,12 +276,15 @@ class McpRunnerClient:
         run_id: str | None = None,
         project_id: str | None = None,
         case_id: str | None = None,
+        checks: list[dict[str, Any]] | None = None,
     ) -> RunResult:
         arguments: dict[str, Any] = {"command": command, "timeout_sec": int(timeout_sec)}
         if args:
             arguments["args"] = [str(a) for a in args]
         if cwd:
             arguments["cwd"] = str(cwd)
+        if checks is not None:
+            arguments["checks"] = checks
         for key, value in (("run_id", run_id), ("project_id", project_id), ("case_id", case_id)):
             if value:
                 arguments[key] = str(value)
@@ -287,6 +309,12 @@ class McpRunnerClient:
             duration_ms=_as_int(content.get("duration_ms")) or 0,
             evidence_dir=str(content.get("evidence_dir") or ""),
             stderr_tail=str(content.get("stderr_tail") or ""),
+            skipped=_as_int(content.get("skipped")),
+            check_results=(
+                content.get("check_results")
+                if isinstance(content.get("check_results"), list)
+                else None
+            ),
         )
 
     def collect_evidence(self, run_id: str) -> list[str]:

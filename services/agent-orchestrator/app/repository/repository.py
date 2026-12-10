@@ -61,6 +61,22 @@ _RUN_KEYS: tuple[str, ...] = (
     "run_id", "project_id", "case_id", "runner_type", "status", "exit_code",
     "duration_ms", "summary_text", "evidence_dir", "created_at")
 
+# M-013/F-052 — campaign lifecycle over the v3 schema (storage.db
+# ensure_campaign_schema). Additive-only: the legacy _RUN_SELECT stays the M-006
+# shape; campaign-aware reads use _RUN_SELECT_V2 on top of the five new columns.
+BUILD_IDENTITIES: tuple[str, ...] = ("git", "caller_supplied", "unresolved")
+CAMPAIGN_STATUSES: tuple[str, ...] = ("designed", "running", "completed", "cancelled")
+_CAMPAIGN_SELECT: str = (
+    "id, project_id, build_identity, build_sha, case_set_hash, status,"
+    " started_at, ended_at, created_at"
+)
+_CAMPAIGN_KEYS: tuple[str, ...] = (
+    "campaign_id", "project_id", "build_identity", "build_sha", "case_set_hash",
+    "status", "started_at", "ended_at", "created_at")
+_RUN_SELECT_V2: str = _RUN_SELECT + ", campaign_id, build_sha, verdict, check_results_json"
+_RUN_KEYS_V2: tuple[str, ...] = _RUN_KEYS + (
+    "campaign_id", "build_sha", "verdict", "check_results_json")
+
 # M-008/F-027 — project lifecycle over the M-002 `projects` table (0 DDL), and
 # F-028 — task_steps, the checkpoint table migrated in by storage/migrations.py v1.
 _PROJECT_SELECT: str = (
@@ -298,6 +314,7 @@ class Repository:
         new_selector: Optional[str],
         unified_diff: str,
         patch_id: Optional[str] = None,
+        project_id: Optional[str] = None,
     ) -> dict[str, Any]:
         """Persist one healing patch, ALWAYS as ``PENDING_APPROVAL`` (D4, AC-20).
 
@@ -318,15 +335,32 @@ class Repository:
         target = patch_id or _new_id("HP")
         return self._queue.submit(
             self._insert_healing_patch_tx, target, run_id, case_id, score, tier,
-            old_selector, new_selector, unified_diff,
+            old_selector, new_selector, unified_diff, project_id,
         )
 
     def _insert_healing_patch_tx(
         self, patch_id: str, run_id: str, case_id: str, confidence: float, loop_tier: str,
         old_selector: Optional[str], new_selector: Optional[str], unified_diff: str,
+        project_id: Optional[str] = None,
     ) -> dict[str, Any]:
         conn = self._conn
         try:
+            # F-3/F-7: resolve the run's project (and whether it is a campaign
+            # run) and enforce ownership. For a campaign run the keyword is
+            # required — omitting it may never skip the guard; it stays optional
+            # only for a legacy M-006 run with no campaign_id.
+            owner = conn.execute(
+                "SELECT project_id, campaign_id FROM execution_runs WHERE id = ?", (run_id,)
+            ).fetchone()
+            if owner is None:
+                raise KeyError(f"unknown run_id {run_id!r}")
+            if project_id is None:
+                if owner[1] is not None:
+                    raise ValueError(
+                        f"insert_healing_patch requires project_id for campaign run {run_id!r}"
+                    )
+            elif owner[0] != project_id:
+                raise ValueError(f"run {run_id!r} belongs to another project")
             conn.execute(
                 f"INSERT INTO healing_patches ({_HEALING_SELECT})"
                 " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -447,11 +481,272 @@ class Repository:
         return _row(_RUN_KEYS, row)
 
     def get_execution_run(self, run_id: str) -> dict[str, Any]:
-        """One run, or ``{}`` when the id is unknown (read, never queued)."""
+        """One run, or ``{}`` when the id is unknown (read, never queued).
+
+        Campaign-aware shape (v2 columns included), so a caller can read the
+        authoritative ``verdict`` without a second query.
+        """
         row = self._conn.execute(
-            f"SELECT {_RUN_SELECT} FROM execution_runs WHERE id = ?", (run_id,)
+            f"SELECT {_RUN_SELECT_V2} FROM execution_runs WHERE id = ?", (run_id,)
         ).fetchone()
-        return _row(_RUN_KEYS, row)
+        return _row(_RUN_KEYS_V2, row)
+
+    # -- M-013/F-052: campaigns -------------------------------------------------
+    # Every write goes through the single-writer queue (one transaction); each
+    # method resolves project_id from the campaign row rather than trusting a
+    # caller-supplied tenant key (F-3).
+
+    def create_campaign(
+        self,
+        *,
+        project_id: str,
+        build_identity: str,
+        build_sha: Optional[str],
+        case_set_hash: str,
+        case_ids: Sequence[str],
+        status: str = "designed",
+        campaign_id: Optional[str] = None,
+        created_at: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Insert a campaign and its pinned case set in one transaction."""
+        if build_identity not in BUILD_IDENTITIES:
+            raise ValueError(
+                f"build_identity must be one of {BUILD_IDENTITIES}, got {build_identity!r}"
+            )
+        if status not in CAMPAIGN_STATUSES:
+            raise ValueError(f"status must be one of {CAMPAIGN_STATUSES}, got {status!r}")
+        ids = tuple(str(case) for case in case_ids)
+        if not ids:
+            raise ValueError("a campaign pins at least one case")
+        if len(set(ids)) != len(ids):
+            raise ValueError("case_ids must be unique")
+        target = campaign_id or _new_id("CMP")
+        return self._queue.submit(
+            self._create_campaign_tx, target, project_id, build_identity, build_sha,
+            case_set_hash, ids, status, created_at or _utcnow(),
+        )
+
+    def _create_campaign_tx(
+        self, campaign_id: str, project_id: str, build_identity: str,
+        build_sha: Optional[str], case_set_hash: str, case_ids: tuple[str, ...],
+        status: str, created_at: str,
+    ) -> dict[str, Any]:
+        conn = self._conn
+        try:
+            conn.execute(
+                "INSERT INTO campaigns (id, project_id, build_identity, build_sha,"
+                " case_set_hash, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (campaign_id, project_id, build_identity, build_sha, case_set_hash,
+                 status, created_at),
+            )
+            conn.executemany(
+                "INSERT INTO campaign_cases (campaign_id, case_id) VALUES (?, ?)",
+                [(campaign_id, case_id) for case_id in case_ids],
+            )
+            row = conn.execute(
+                f"SELECT {_CAMPAIGN_SELECT} FROM campaigns WHERE id = ?", (campaign_id,)
+            ).fetchone()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return _row(_CAMPAIGN_KEYS, row)
+
+    def get_campaign(self, project_id: Optional[str], campaign_id: str) -> dict[str, Any]:
+        """One campaign; resolves the tenant and enforces it when supplied.
+
+        ``KeyError`` for an unknown id or a campaign owned by another project.
+        """
+        row = self._conn.execute(
+            f"SELECT {_CAMPAIGN_SELECT} FROM campaigns WHERE id = ?", (campaign_id,)
+        ).fetchone()
+        if row is None:
+            raise KeyError(f"unknown campaign_id {campaign_id!r}")
+        campaign = _row(_CAMPAIGN_KEYS, row)
+        if project_id is not None and campaign["project_id"] != project_id:
+            raise KeyError(f"campaign {campaign_id!r} belongs to another project")
+        return campaign
+
+    def list_campaign_case_ids(self, campaign_id: str) -> list[str]:
+        """The campaign's pinned case set (read, never queued)."""
+        rows = self._conn.execute(
+            "SELECT case_id FROM campaign_cases WHERE campaign_id = ? ORDER BY case_id",
+            (campaign_id,),
+        ).fetchall()
+        return [row[0] for row in rows]
+
+    def update_campaign_status(
+        self,
+        campaign_id: str,
+        status: str,
+        *,
+        project_id: Optional[str] = None,
+        started_at: Optional[str] = None,
+        ended_at: Optional[str] = None,
+    ) -> dict[str, Any]:
+        if status not in CAMPAIGN_STATUSES:
+            raise ValueError(f"status must be one of {CAMPAIGN_STATUSES}, got {status!r}")
+        return self._queue.submit(
+            self._update_campaign_status_tx, campaign_id, status, project_id,
+            started_at, ended_at,
+        )
+
+    def _update_campaign_status_tx(
+        self, campaign_id: str, status: str, project_id: Optional[str],
+        started_at: Optional[str], ended_at: Optional[str],
+    ) -> dict[str, Any]:
+        conn = self._conn
+        try:
+            owner = conn.execute(
+                "SELECT project_id FROM campaigns WHERE id = ?", (campaign_id,)
+            ).fetchone()
+            if owner is None:
+                raise KeyError(f"unknown campaign_id {campaign_id!r}")
+            if project_id is not None and owner[0] != project_id:
+                raise KeyError(f"campaign {campaign_id!r} belongs to another project")
+            sets = ["status = ?"]
+            params: list[Any] = [status]
+            if started_at is not None:
+                sets.append("started_at = ?")
+                params.append(started_at)
+            if ended_at is not None:
+                sets.append("ended_at = ?")
+                params.append(ended_at)
+            params.append(campaign_id)
+            conn.execute(
+                f"UPDATE campaigns SET {', '.join(sets)} WHERE id = ?", tuple(params)
+            )
+            row = conn.execute(
+                f"SELECT {_CAMPAIGN_SELECT} FROM campaigns WHERE id = ?", (campaign_id,)
+            ).fetchone()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return _row(_CAMPAIGN_KEYS, row)
+
+    def record_case_result(
+        self,
+        *,
+        project_id: str,
+        campaign_id: str,
+        case_id: str,
+        verdict: str,
+        run_id: Optional[str] = None,
+        exit_code: Optional[int] = None,
+        duration_ms: Optional[int] = None,
+        summary_text: Optional[str] = None,
+        evidence_dir: Optional[str] = None,
+        check_results_json: Optional[str] = None,
+        failure_branch: Optional[str] = None,
+        runner_type: str = "playwright",
+        case_status: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """One case result, one transaction: run row + ``test_cases.last_run_status``.
+
+        Refuses a foreign case (not pinned to the campaign) with the DB
+        untouched. A second result for the same ``(campaign, case)`` UPSERTs
+        that row (last write wins), so a re-run can flip the case verdict.
+        """
+        target = run_id or _new_id("RUN")
+        return self._queue.submit(
+            self._record_case_result_tx, target, project_id, campaign_id, case_id,
+            verdict, exit_code, duration_ms, summary_text, evidence_dir,
+            check_results_json, failure_branch, runner_type, case_status or verdict,
+        )
+
+    def _record_case_result_tx(
+        self, run_id: str, project_id: str, campaign_id: str, case_id: str,
+        verdict: str, exit_code: Optional[int], duration_ms: Optional[int],
+        summary_text: Optional[str], evidence_dir: Optional[str],
+        check_results_json: Optional[str], failure_branch: Optional[str],
+        runner_type: str, case_status: str,
+    ) -> dict[str, Any]:
+        conn = self._conn
+        try:
+            campaign = conn.execute(
+                "SELECT project_id, build_sha FROM campaigns WHERE id = ?", (campaign_id,)
+            ).fetchone()
+            if campaign is None:
+                raise KeyError(f"unknown campaign_id {campaign_id!r}")
+            if campaign[0] != project_id:
+                raise KeyError(f"campaign {campaign_id!r} belongs to another project")
+            pinned = conn.execute(
+                "SELECT 1 FROM campaign_cases WHERE campaign_id = ? AND case_id = ?",
+                (campaign_id, case_id),
+            ).fetchone()
+            if pinned is None:
+                raise KeyError(
+                    f"case {case_id!r} is not pinned to campaign {campaign_id!r}"
+                )
+            # One row per (campaign, case): a re-record REPLACES that row's
+            # outcome rather than appending a second one (AC-34: a case flips
+            # FAIL→PASS on re-record and status() sees the last result).
+            existing = conn.execute(
+                "SELECT id FROM execution_runs WHERE campaign_id = ? AND case_id = ?",
+                (campaign_id, case_id),
+            ).fetchone()
+            if existing is not None:
+                stored_run_id = existing[0]
+                conn.execute(
+                    "UPDATE execution_runs SET runner_type = ?, status = ?, exit_code = ?,"
+                    " duration_ms = ?, summary_text = ?, evidence_dir = ?, verdict = ?,"
+                    " check_results_json = ?, failure_branch = ? WHERE id = ?",
+                    (runner_type, verdict, exit_code, duration_ms, summary_text,
+                     evidence_dir, verdict, check_results_json, failure_branch,
+                     stored_run_id),
+                )
+            else:
+                stored_run_id = run_id
+                conn.execute(
+                    "INSERT INTO execution_runs (id, project_id, case_id, runner_type,"
+                    " status, exit_code, duration_ms, summary_text, evidence_dir,"
+                    " created_at, campaign_id, build_sha, verdict, check_results_json,"
+                    " failure_branch) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (stored_run_id, project_id, case_id, runner_type, verdict, exit_code,
+                     duration_ms, summary_text, evidence_dir, _utcnow(), campaign_id,
+                     campaign[1], verdict, check_results_json, failure_branch),
+                )
+            conn.execute(
+                "UPDATE test_cases SET last_run_status = ? WHERE id = ?",
+                (case_status, case_id),
+            )
+            row = conn.execute(
+                f"SELECT {_RUN_SELECT_V2} FROM execution_runs WHERE id = ?",
+                (stored_run_id,),
+            ).fetchone()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return _row(_RUN_KEYS_V2, row)
+
+    def list_campaign_runs(self, project_id: str, campaign_id: str) -> list[dict[str, Any]]:
+        """This campaign's runs in evaluation order (read, never queued)."""
+        rows = self._conn.execute(
+            f"SELECT {_RUN_SELECT_V2} FROM execution_runs"
+            " WHERE campaign_id = ? AND project_id = ? ORDER BY created_at, id",
+            (campaign_id, project_id),
+        ).fetchall()
+        return [_row(_RUN_KEYS_V2, row) for row in rows]
+
+    def list_project_case_runs(self, project_id: str) -> list[dict[str, Any]]:
+        """Every campaign run in a project, with its campaign's ``case_set_hash``.
+
+        The join is what lets resume/optimizer decide "same pinned set" without
+        trusting a caller-supplied hash.
+        """
+        rows = self._conn.execute(
+            "SELECT r.id, r.project_id, r.case_id, r.runner_type, r.status,"
+            " r.exit_code, r.duration_ms, r.summary_text, r.evidence_dir, r.created_at,"
+            " r.campaign_id, r.build_sha, r.verdict, r.check_results_json,"
+            " c.case_set_hash, c.build_identity"
+            " FROM execution_runs r JOIN campaigns c ON c.id = r.campaign_id"
+            " WHERE c.project_id = ? ORDER BY r.created_at, r.rowid",
+            (project_id,),
+        ).fetchall()
+        keys = _RUN_KEYS_V2 + ("case_set_hash", "build_identity")
+        return [_row(keys, row) for row in rows]
 
     def update_execution_run(
         self,

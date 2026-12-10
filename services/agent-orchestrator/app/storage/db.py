@@ -73,6 +73,48 @@ _DDL_STATEMENTS: tuple[str, ...] = (
 )
 
 
+class _NamedRow:
+    """A result row readable by column name AND comparable to its value tuple.
+
+    M-002 readers index positionally and compare ``fetchone() == (value,)``;
+    the M-013 campaign/verdict readers need ``row["column"]``. This factory
+    satisfies both without changing a single stored byte.
+    """
+
+    __slots__ = ("_keys", "_values")
+
+    def __init__(self, cursor: sqlite3.Cursor, row: tuple) -> None:
+        self._keys = tuple(column[0] for column in (cursor.description or ()))
+        self._values = tuple(row)
+
+    def __getitem__(self, key):
+        if isinstance(key, str):
+            return self._values[self._keys.index(key)]
+        return self._values[key]
+
+    def __iter__(self):
+        return iter(self._values)
+
+    def __len__(self) -> int:
+        return len(self._values)
+
+    def keys(self) -> list[str]:
+        return list(self._keys)
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, _NamedRow):
+            return self._values == other._values
+        if isinstance(other, (tuple, list)):
+            return self._values == tuple(other)
+        return NotImplemented
+
+    def __hash__(self) -> int:
+        return hash(self._values)
+
+    def __repr__(self) -> str:
+        return f"_NamedRow({self._values!r})"
+
+
 def open_connection(path: PathLike) -> sqlite3.Connection:
     """Open a connection with the §4.1 PRAGMAs applied on every connect.
 
@@ -80,6 +122,10 @@ def open_connection(path: PathLike) -> sqlite3.Connection:
     on its own thread over the caller-created connection (§13, design-plan:11).
     """
     conn = sqlite3.connect(path, check_same_thread=False)
+    # Named access for every reader (``row["verdict"]``) while integer indexing
+    # keeps working for ``_row(keys, row)``; the campaign/verdict readers rely on
+    # it, and it changes no stored byte.
+    conn.row_factory = _NamedRow
     try:
         for name, value in _PRAGMAS:
             conn.execute(f"PRAGMA {name} = {value}")
@@ -93,8 +139,93 @@ def initialize_schema(conn: sqlite3.Connection) -> None:
     """Idempotent §4.1 DDL — safe to run on every startup (BR-4)."""
     for statement in _DDL_STATEMENTS:
         conn.execute(statement)
+    # A freshly-created DB carries the campaign COLUMNS (M-013/F-052), so a
+    # seeded execution_runs row can name its verdict without a separate migrate.
+    # The campaign tables are created lazily by ensure_campaign_schema, keeping
+    # this function's exact §4.1 table set unchanged.
+    ensure_campaign_columns(conn)
     conn.commit()
 
 
 init_schema = initialize_schema  # design-plan contract name
 open = open_connection  # design-plan contract name
+
+
+# -- M-013/F-052 campaign schema (design OD-3, outside the ladder) ------------
+# Additive over the §4.1 base: two tables, one index, five execution_runs columns.
+# Defined once here, re-exported by app.campaigns.service and applied lazily by
+# CampaignService: the campaign tables are NEVER a ladder step, because a database
+# may already carry them (created lazily) before it ever reaches the ladder head,
+# and a plain CREATE TABLE step would then abort the whole migrate().
+_CAMPAIGN_DDL: tuple[str, ...] = (
+    "CREATE TABLE IF NOT EXISTS campaigns ("
+    " id TEXT PRIMARY KEY,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " build_identity TEXT NOT NULL CHECK (build_identity IN"
+    " ('git','caller_supplied','unresolved')),"
+    " build_sha TEXT,"
+    " case_set_hash TEXT NOT NULL,"
+    " status TEXT NOT NULL CHECK (status IN"
+    " ('designed','running','completed','cancelled')),"
+    " started_at TEXT, ended_at TEXT, created_at TEXT NOT NULL)",
+    "CREATE INDEX IF NOT EXISTS idx_campaigns_project_status"
+    " ON campaigns(project_id, status)",
+    # The pinned case set lives beside the campaign: status()/resume() must know
+    # which cases "missing" refers to, and record_case_result refuses a foreign
+    # case. The campaign's case_set_hash is the canonical form of these rows.
+    "CREATE TABLE IF NOT EXISTS campaign_cases ("
+    " campaign_id TEXT NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,"
+    " case_id TEXT NOT NULL REFERENCES test_cases(id) ON DELETE CASCADE,"
+    " PRIMARY KEY (campaign_id, case_id))",
+)
+
+#: ``(name, declaration)`` for the five additive execution_runs columns
+#: (design OD-3). ``verdict DEFAULT 'UNKNOWN'`` makes every pre-campaign row
+#: readable as "no verdict", never a guessed PASS/FAIL.
+_CAMPAIGN_RUN_COLUMNS: tuple[tuple[str, str], ...] = (
+    # No SQL FK here: initialize_schema must leave the exact §4.1 table set
+    # (a base DB has no campaigns table, and SQLite rejects an insert whose
+    # FK target is absent). Campaign membership and project equality are
+    # enforced in Repository.record_case_result inside one transaction.
+    ("campaign_id", "TEXT"),
+    ("build_sha", "TEXT"),
+    ("verdict", "TEXT NOT NULL DEFAULT 'UNKNOWN'"),
+    ("check_results_json", "TEXT"),
+    ("failure_branch", "TEXT"),
+)
+
+
+def ensure_campaign_columns(conn: sqlite3.Connection) -> None:
+    """Add the five campaign columns to ``execution_runs`` exactly once.
+
+    Kept separate from the table DDL so ``initialize_schema`` can give a fresh
+    DB the columns without changing its exact §4.1 table set (M-002 baseline).
+    """
+    tables = {
+        row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+    }
+    if "execution_runs" not in tables:
+        # A v0 database migrates straight to the head before the §4.1 base
+        # exists; initialize_schema adds execution_runs (and these columns) later.
+        return
+    present = {row[1] for row in conn.execute("PRAGMA table_info(execution_runs)")}
+    for name, declaration in _CAMPAIGN_RUN_COLUMNS:
+        if name not in present:
+            conn.execute(f"ALTER TABLE execution_runs ADD COLUMN {name} {declaration}")
+
+
+def ensure_campaign_schema(conn: sqlite3.Connection) -> None:
+    """Idempotently expand a DB to the campaign schema (project scope free).
+
+    Safe to run on every ``CampaignService.design`` and on a legacy database:
+    ``CREATE ... IF NOT EXISTS`` and a ``PRAGMA table_info`` guard mean a second
+    call changes nothing and no existing row is reinterpreted (AC-35).
+    """
+    try:
+        for statement in _CAMPAIGN_DDL:
+            conn.execute(statement)
+        ensure_campaign_columns(conn)
+    except Exception:
+        conn.rollback()
+        raise
+    conn.commit()

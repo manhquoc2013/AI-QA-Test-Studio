@@ -39,6 +39,32 @@
           "case_id": {
             "type": "string",
             "description": "Evidence path segment; charset [A-Za-z0-9._-]."
+          },
+          "checks": {
+            "type": "array",
+            "description": "Additive machine checks answered after the run (F-053). Each entry is an HTTP GET against a loopback endpoint; remote hosts, non-loopback addresses and TLS resolve to UNSUPPORTED, and a malformed entry is -32602.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": { "type": "integer", "minimum": 0 },
+                "kind": { "type": "string", "const": "http_response" },
+                "url": { "type": "string", "description": "http:// URL on a loopback host; the query string is never echoed in the result." },
+                "method": { "type": "string", "const": "GET" },
+                "expected_status": { "type": "integer" },
+                "json_pointers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pointer": { "type": "string", "description": "RFC 6901 JSON pointer, e.g. /items/0/id." },
+                      "equals": {}
+                    },
+                    "required": ["pointer", "equals"]
+                  }
+                }
+              },
+              "required": ["index", "kind", "url", "method", "expected_status"]
+            }
           }
         },
         "required": ["command", "timeout_sec"]
