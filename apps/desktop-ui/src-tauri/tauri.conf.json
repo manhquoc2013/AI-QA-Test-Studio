@@ -24,7 +24,11 @@
       "icons/icon.png",
       "icons/icon.ico"
     ],
-    "resources": ["binaries/orchestrator.exe"],
+    "resources": [
+      "binaries/orchestrator.exe",
+      "binaries/qa-runner-mcp.exe",
+      "binaries/qa-workspace-mcp.exe"
+    ],
     "windows": {
       "nsis": {
         "installMode": "currentUser",

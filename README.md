@@ -159,10 +159,12 @@ powershell -NoProfile -File scripts/build-installer.ps1     # sidecar + installe
 
 Installer ra ở `apps/desktop-ui/src-tauri/target/release/bundle/nsis/*-setup.exe` (hoặc
 `$CARGO_TARGET_DIR/release/bundle/nsis/…` khi biến đó được đặt — máy này: `D:\Cache\cargo-target`). Mở file đó (hoặc
-shortcut sau khi cài) là đủ — không cần cài Python/Node/Rust trên máy người dùng: shell tự chọn một
-**cổng loopback còn trống**, sinh token cho mỗi lần chạy, khởi động `orchestrator.exe` đi kèm
-(sidecar PyInstaller, DB ở `%APPDATA%/com.aiqa.teststudio/studio.db`), chờ cổng mở rồi bơm
-`{port, token}` vào webview trước khi UI chạy.
+shortcut sau khi cài) là đủ — không cần cài Python/Node/Rust trên máy người dùng: bộ cài chứa **ba
+binary** `orchestrator.exe`, `qa-runner-mcp.exe`, `qa-workspace-mcp.exe`; shell tự chọn một **cổng
+loopback còn trống**, sinh token cho mỗi lần chạy, khởi động orchestrator (DB ở
+`%APPDATA%/com.aiqa.teststudio/studio.db`, workspace ở `…/workspace`), orchestrator tự spawn hai MCP
+server qua stdio và báo trạng thái trong `/healthz` (`"mcp":{"runner":"ready","workspace":"ready"}`),
+rồi shell bơm `{port, token}` vào webview trước khi UI chạy.
 
 Chi tiết chống trùng cổng: shell bind `127.0.0.1:0` để OS cấp cổng trống, truyền cổng đó cho sidecar
 qua `QA_ORCH_PORT`, chờ tới khi cổng thật sự accept kết nối; nếu sidecar chết hoặc không bind trong

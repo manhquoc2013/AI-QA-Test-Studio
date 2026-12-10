@@ -73,8 +73,15 @@ fn sidecar_path(resource_dir: &Path) -> PathBuf {
     resource_dir.join("binaries").join("orchestrator.exe")
 }
 
-fn spawn_orchestrator(exe: &Path, db_path: &Path) -> Result<Orchestrator, String> {
+fn spawn_orchestrator(
+    exe: &Path,
+    db_path: &Path,
+    workspace_root: &Path,
+) -> Result<Orchestrator, String> {
     let token = new_token();
+    // The MCP servers are bundled next to the sidecar and started by it; the
+    // shell only tells the service where they are.
+    let bin_dir = exe.parent().unwrap_or_else(|| Path::new("."));
     let mut last_error = String::from("no attempt made");
     for _ in 0..MAX_PORT_ATTEMPTS {
         let port = free_loopback_port().map_err(|err| err.to_string())?;
@@ -82,6 +89,9 @@ fn spawn_orchestrator(exe: &Path, db_path: &Path) -> Result<Orchestrator, String
             .env(TOKEN_ENV, &token)
             .env(PORT_ENV, port.to_string())
             .env(DB_PATH_ENV, db_path)
+            .env("QA_RUNNER_MCP_BIN", bin_dir.join("qa-runner-mcp.exe"))
+            .env("QA_WORKSPACE_MCP_BIN", bin_dir.join("qa-workspace-mcp.exe"))
+            .env("QA_WORKSPACE_ROOT", workspace_root)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -120,15 +130,17 @@ pub fn run() {
             if let Ok(resource_dir) = app.path().resource_dir() {
                 let exe = sidecar_path(&resource_dir);
                 if exe.is_file() {
-                    let db_path = app
+                    let app_data = app
                         .path()
                         .app_data_dir()
-                        .map(|dir| dir.join("studio.db"))
-                        .unwrap_or_else(|_| PathBuf::from("studio.db"));
+                        .unwrap_or_else(|_| PathBuf::from("."));
+                    let db_path = app_data.join("studio.db");
+                    let workspace_root = app_data.join("workspace");
                     if let Some(parent) = db_path.parent() {
                         let _ = std::fs::create_dir_all(parent);
                     }
-                    match spawn_orchestrator(&exe, &db_path) {
+                    let _ = std::fs::create_dir_all(&workspace_root);
+                    match spawn_orchestrator(&exe, &db_path, &workspace_root) {
                         Ok(orchestrator) => {
                             script = Some(format!(
                                 "window.__AI_QA_RUNTIME__ = {{ port: {}, token: {:?} }};",
