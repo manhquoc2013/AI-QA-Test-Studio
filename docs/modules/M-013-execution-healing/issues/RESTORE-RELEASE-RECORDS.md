@@ -1,7 +1,18 @@
 # M-013 — release records dropped from the main working copy (open blocker)
 
-Opened 2026-12-09 by the roadmap session. M-013's code and tests are present on `main` and
-green; its **release record** is not.
+Opened 2026-12-09 by the roadmap session. Correction (2026-12-10): **the merge dropped the
+module's code too**, not just its documents. `main` has no `app/campaigns/`, no
+`app/agents/{analyzer,optimizer,runner_healer}.py` and none of the seven `tests/test/test_f0{45,46,47,52,53}*.py`
+files, and its migration ladder jumps from `_ACCOUNT_DATA_V3` (M-012) straight to
+`_v4_plugin_audit` (M-014) — the `campaigns` schema step is gone. 13 code/test files are
+missing; `git diff --name-status 8f29f9477 effd08655 -- services/agent-orchestrator` lists
+them as `A`.
+
+Consequence: `ai-kit sdlc gate --module M-013 --declare white_box "<7 pytest files>"` is
+refused with `unbounded-test-command` / `empty-scope` precisely because those files do not
+exist in `main`. The gate cannot be declared until the code is back.
+
+The release record below is missing as well — that is the smaller half of the same incident.
 
 ## What is missing
 
