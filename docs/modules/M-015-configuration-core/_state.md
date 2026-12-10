@@ -2,14 +2,14 @@
 feature-id: M-015
 feature-name: Configuration Core
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on:
   - M-002
   - M-009
 blocked-by: []
 created: 2026-12-10T05:47:59Z
-last-updated: 2026-12-10T07:50:40Z
-current-stage: utility-evidence-auditor
+last-updated: 2026-12-10T07:57:05Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:47:59Z
   engineering-solution-designer: 2026-12-10T06:12:07Z
@@ -26,8 +26,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-015-configuration-core
 intel-path: docs/intel
-stages-queue:
-  - utility-evidence-auditor
+stages-queue: []
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -63,16 +62,52 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-10T07:14:53Z
+  engineering-qa-engineer-wave-2:
+    verdict: Pass
+    artifact: docs/modules/M-015-configuration-core/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-10T07:53:14Z
+    validation-receipt:
+      candidate:
+        revision: 90cd51d0e517d3a13b1fb8cf5831cee68e3b80a8
+        tree: 58c8da23528358ca8eaba1bc28c3895142a53983bbff55adbb619cf5ef252b0c
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 017758820b1001f4d893424c7897c6018fa876d678eb8934d6aba88ae7db9f49
+        inputs: f0b3d6665a86ee7a27eff642f3042bffb5e754605c8199b2a87b6f51b60c85ff
+        lane: M-015
+      stage: engineering-qa-engineer-wave-2
+      session: ses_fadb89163ef85c92517cdc0dcecd3d54265fed527b8e06c8933ada98e600a868
+      seat: qa-engineer
+      artifact: docs/modules/M-015-configuration-core/qa/07-qa-report-w2.md
+  utility-evidence-auditor:
+    verdict: Pass
+    artifact: docs/modules/M-015-configuration-core/evidence-audit/09-evidence-audit-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-10T07:57:00Z
+    validation-receipt:
+      candidate:
+        revision: 90cd51d0e517d3a13b1fb8cf5831cee68e3b80a8
+        tree: 58c8da23528358ca8eaba1bc28c3895142a53983bbff55adbb619cf5ef252b0c
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 017758820b1001f4d893424c7897c6018fa876d678eb8934d6aba88ae7db9f49
+        inputs: f0b3d6665a86ee7a27eff642f3042bffb5e754605c8199b2a87b6f51b60c85ff
+        lane: M-015
+      stage: utility-evidence-auditor
+      session: ses_97cb4a2981a45a4a5d9dee850a9cdf25a51fe0c5b70601f755f210f9ef12989f
+      seat: evidence-auditor
+      artifact: docs/modules/M-015-configuration-core/evidence-audit/09-evidence-audit-report.md
   utility-security-auditor-review:
     verdict: Pass
     artifact: docs/modules/M-015-configuration-core/security/06-security-review.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-10T07:40:34Z
+    completed-at: 2026-12-10T07:56:50Z
     validation-receipt:
       candidate:
-        revision: 23bd0a5bbd2493ff88d29d5713e0b26284c63e45
-        tree: 3efa3b13e5586ad1cc059cda0e2875b0b3fae17163abb5e57aac3379aec1849a
+        revision: 90cd51d0e517d3a13b1fb8cf5831cee68e3b80a8
+        tree: 58c8da23528358ca8eaba1bc28c3895142a53983bbff55adbb619cf5ef252b0c
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 017758820b1001f4d893424c7897c6018fa876d678eb8934d6aba88ae7db9f49
         inputs: f0b3d6665a86ee7a27eff642f3042bffb5e754605c8199b2a87b6f51b60c85ff
@@ -86,11 +121,11 @@ completed-stages:
     artifact: docs/modules/M-015-configuration-core/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-10T07:40:39Z
+    completed-at: 2026-12-10T07:56:56Z
     validation-receipt:
       candidate:
-        revision: 23bd0a5bbd2493ff88d29d5713e0b26284c63e45
-        tree: 3efa3b13e5586ad1cc059cda0e2875b0b3fae17163abb5e57aac3379aec1849a
+        revision: 90cd51d0e517d3a13b1fb8cf5831cee68e3b80a8
+        tree: 58c8da23528358ca8eaba1bc28c3895142a53983bbff55adbb619cf5ef252b0c
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 017758820b1001f4d893424c7897c6018fa876d678eb8934d6aba88ae7db9f49
         inputs: f0b3d6665a86ee7a27eff642f3042bffb5e754605c8199b2a87b6f51b60c85ff
@@ -99,74 +134,8 @@ completed-stages:
       session: ses_b429f80f2edf04d0a924c0f2352a36cc58ee531cffcb2d6f047e8f4b26ab7cf4
       seat: code-reviewer
       artifact: docs/modules/M-015-configuration-core/reviewer/08-review-report.md
-  engineering-qa-engineer-wave-2:
-    verdict: Pass
-    artifact: docs/modules/M-015-configuration-core/qa/07-qa-report-w2.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-10T07:48:31Z
-    validation-receipt:
-      candidate:
-        revision: 23bd0a5bbd2493ff88d29d5713e0b26284c63e45
-        tree: 3efa3b13e5586ad1cc059cda0e2875b0b3fae17163abb5e57aac3379aec1849a
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 017758820b1001f4d893424c7897c6018fa876d678eb8934d6aba88ae7db9f49
-        inputs: f0b3d6665a86ee7a27eff642f3042bffb5e754605c8199b2a87b6f51b60c85ff
-        lane: M-015
-      stage: engineering-qa-engineer-wave-2
-      session: ses_fadb89163ef85c92517cdc0dcecd3d54265fed527b8e06c8933ada98e600a868
-      seat: qa-engineer
-      artifact: docs/modules/M-015-configuration-core/qa/07-qa-report-w2.md
-  utility-evidence-auditor:
-    verdict: Changes-requested
-    artifact: docs/modules/M-015-configuration-core/evidence-audit/09-evidence-audit-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    blockers:
-      - code: ORACLE_NOT_DISCRIMINATING
-        description: "F-054-AC-1's named case cannot fail on the clause it certifies: it compares each `type` against `set(SETTING_TYPES)`, the product's own tuple (`services/agent-orchestrator/tests/test/test_settings_registry.py:181-184`), so a narrowed or reordered shipped set stays green. Pin the literal `(\"string\",\"int\",\"number\",\"bool\",\"enum\",\"object\",\"list\",\"secret\")`. The shipped tuple is already correct (`services/agent-orchestrator/app/settings/registry.py:25-34`), so strengthening this assertion changes nothing a conforming client observes."
-        check: services/agent-orchestrator/tests/test/test_settings_registry.py::test_schema_returns_every_registered_key_once_with_a_closed_type_set
-        task_id: ses_97cb4a2981a45a4a5d9dee850a9cdf25a51fe0c5b70601f755f210f9ef12989f
-      - code: ORACLE_NOT_DISCRIMINATING
-        description: F-054-AC-7 requires the v6 step to apply in exactly one `BEGIN IMMEDIATE`; no assertion traces `migrate()`, and the test's `_migrate_to` helper opens its own transaction (`services/agent-orchestrator/tests/test/test_settings_registry.py:417-432`), so a two-transaction or transaction-less step stays green. Trace `migrate(conn)` and assert `BEGIN IMMEDIATE` precedes the `CREATE TABLE app_settings`. The migration itself already behaves correctly, so the strengthened assertion changes nothing a conforming client observes.
-        check: services/agent-orchestrator/tests/test/test_settings_registry.py::test_schema_v6_is_one_additive_step_with_the_documented_table_shape
-        task_id: ses_97cb4a2981a45a4a5d9dee850a9cdf25a51fe0c5b70601f755f210f9ef12989f
-      - code: AC_NAMES_WRONG_ENTRY_POINT
-        description: "F-054-AC-2's clause \"`main()` exits non-zero\" cannot be evidenced: `services/agent-orchestrator/app/main.py:38-77` is M-009's readiness CLI — builds no catalog, `return 0` — while the refusal lives in `server.run()` (`services/agent-orchestrator/app/api/server.py:372-377`) and no test observes an exit code. Reword the clause to the serving entry point, then probe the exit code with a duplicate-key boot. The serving path already refuses, so the reword and the probe change nothing a conforming client observes."
-        check: services/agent-orchestrator/tests/test/test_settings_registry.py::test_a_duplicate_key_fails_fast_naming_the_key_and_no_app_serves
-        task_id: ses_97cb4a2981a45a4a5d9dee850a9cdf25a51fe0c5b70601f755f210f9ef12989f
-    completed-at: 2026-12-10T07:50:39Z
-    rework-receipt:
-      checkpoint: msg_25eeed18e00188xABTVVDZ6h7Z
-      targets:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-      invalidated: []
-      round: 1
-      upstream:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
-    validation-receipt:
-      candidate:
-        revision: 23bd0a5bbd2493ff88d29d5713e0b26284c63e45
-        tree: 3efa3b13e5586ad1cc059cda0e2875b0b3fae17163abb5e57aac3379aec1849a
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 017758820b1001f4d893424c7897c6018fa876d678eb8934d6aba88ae7db9f49
-        inputs: f0b3d6665a86ee7a27eff642f3042bffb5e754605c8199b2a87b6f51b60c85ff
-        lane: M-015
-      stage: utility-evidence-auditor
-      session: ses_97cb4a2981a45a4a5d9dee850a9cdf25a51fe0c5b70601f755f210f9ef12989f
-      seat: evidence-auditor
-      artifact: docs/modules/M-015-configuration-core/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 94218111
+  tokens-total: 117720005
   cycle-time-start: 2026-12-10T05:47:59Z
   tokens-by-stage:
     engineering-business-analyst: 3015266
@@ -174,10 +143,10 @@ kpi:
     utility-security-auditor-design: 1302764
     engineering-qa-engineer-wave-1: 11123198
     engineering-backend-developer-wave-1: 10667617
-    utility-security-auditor-review: 1810251
-    engineering-code-reviewer: 6374309
-    engineering-qa-engineer-wave-2: 5245598
-    utility-evidence-auditor: 3751647
+    utility-security-auditor-review: 2411802
+    engineering-code-reviewer: 7643932
+    engineering-qa-engineer-wave-2: 8102208
+    utility-evidence-auditor: 5343952
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -189,11 +158,11 @@ kpi:
     utility-security-auditor-design: 0.0506
     engineering-qa-engineer-wave-1: 0.172
     engineering-backend-developer-wave-1: 0.1703
-    utility-security-auditor-review: 0.0644
-    engineering-code-reviewer: 0.1247
-    engineering-qa-engineer-wave-2: 0.0765
-    utility-evidence-auditor: 0.0872
-  cost-usd: 1.8745
+    utility-security-auditor-review: 0.0727
+    engineering-code-reviewer: 0.136
+    engineering-qa-engineer-wave-2: 0.1075
+    utility-evidence-auditor: 0.1076
+  cost-usd: 2.2983000000000002
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -221,7 +190,8 @@ escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
-  utility-security-auditor-review: 1
+  utility-security-auditor-review: 2
+  engineering-code-reviewer: 1
 locked-fields: []
 version: 2
 finalizers: []
@@ -243,12 +213,78 @@ review-rounds:
   utility-evidence-auditor: 1
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-10T07:09:12.541Z
-  utility-security-auditor-review: 2026-12-10T07:38:32.474Z
-  engineering-code-reviewer: 2026-12-10T07:38:32.474Z
+  utility-security-auditor-review: 2026-12-10T07:53:19.633Z
+  engineering-code-reviewer: 2026-12-10T07:53:19.633Z
   engineering-qa-engineer-wave-2: 2026-12-10T07:38:32.474Z
   utility-evidence-auditor: 2026-12-10T07:38:32.474Z
 reopened-at: 2026-12-10T07:38:32Z
 reopened-reason: stage_rollback via update_state
+reopen-resolution:
+  reopened-at: 2026-12-10T07:38:32Z
+  closed-at: 2026-12-10T07:57:00Z
+  re-recorded:
+    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
+    - "utility-evidence-auditor: Pass (dispatched)"
+    - "utility-security-auditor-review: Pass (dispatched)"
+    - "engineering-code-reviewer: Pass (dispatched)"
+release-revision: 90cd51d0e517d3a13b1fb8cf5831cee68e3b80a8
+release-close-records:
+  docs/intel/knowledge/lesson/m-015-rework.md:
+    sha256: d6cf5e33964b56b05d4808b2ab8333b2757016e517f3ba47a8cf9a04d8ea379e
+    shared: false
+  docs/intel/knowledge/retro/recurring-themes.md:
+    sha256: 3b2cddd5a111843277bdc54329810e0780f86769ea6de3cece7a733d13d5bf6b
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-006--19547a.md:
+    sha256: 7b6c13bf13c6ead17681e3405d19cc0343f44093445b1364108d3ce3f96a5196
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-005--1a841e.md:
+    sha256: 17f14d37784c2189f967039d7ff99ebb64419d54b68a2b2526928e7d792ba88a
+    shared: false
+  docs/intel/knowledge/gotcha/ai-kit-projection-refresh--29417a.md:
+    sha256: fe63cc76ec36a60ec289002d49e454ada86e8914316bb901faaa014cfe1597cc
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-004--786b8c.md:
+    sha256: 3f46723c185c88c47914d4e1f943ab67985d878aa39e5101d182e62902789478
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-011--790d31.md:
+    sha256: 4f8d290a8ce317c105ac4eab570e3996ab68d98c86ed0052c4894143c6cf542f
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-009--9f0529.md:
+    sha256: 0adcf2ab4e6577ef682489e369bb777e5bf171ea71c00dda660465ed61dfdffb
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-015--bfad2e.md:
+    sha256: c6276307a2cc8dfaab404ace3b3cfa3bf1a3740ba47e9415c636ff0326f612c8
+    shared: false
+  docs/intel/knowledge/gotcha/m-011-feature-status-needs-state-tool--c19f47.md:
+    sha256: 70a6c2821de54b7c67f983af5d643c87fa0bc7b1ff573db3bcd7dbbd09987c1e
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-001--c73388.md:
+    sha256: 8ceed411adad2c88aa1ba593db441e3a30ac8f84bd03200bd8f6dc736d64ba05
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-003--ce2ced.md:
+    sha256: 987ff7408a422afa51e5500c8b6b135e901bf33190fb44ac7dccfff6d90f2744
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-012--faa7eb.md:
+    sha256: 24b105b4b79701b8d9601301e5d48bfb43b12f2d4d8ed141bfdf1dc0cd62e570
+    shared: false
+  docs/modules/M-015-configuration-core/release/10-release-note.md:
+    sha256: 5c1646e8471ab6b1d82f72ccacb17adc2e5e36739dd02f701242d036000aeb34
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_resolve.py services/agent-orchestrator/tests/test/test_settings_api.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_ext_migration_v4.py
+        ok: true
+        exit_code: 0
+contract-closure: "ticket closure for M-015: 0 accepted / 0 cancelled / 0 failed of 10 work item(s), plus 9 certified by this release record; 1 orchestrator run contract(s) of the releasing session deferred (tct_1eb51646-9fb4-4bc7-827c-0b673167139a) — they settle when that run ends and are certified by this release record on the next closure"
 ---
 # Pipeline State: Configuration Core
 
@@ -264,20 +300,20 @@ Một store cấu hình có kiểu (bảng app_settings, ladder v6) làm nền c
 - utility-security-auditor-design: Pass (2026-12-10)
 - engineering-qa-engineer-wave-1: Pass (2026-12-10)
 - engineering-backend-developer-wave-1: Pass (2026-12-10)
+- engineering-qa-engineer-wave-2: Pass (2026-12-10)
+- utility-evidence-auditor: Pass (2026-12-10)
 - utility-security-auditor-review: Pass (2026-12-10)
 - engineering-code-reviewer: Pass (2026-12-10)
-- engineering-qa-engineer-wave-2: Pass (2026-12-10)
-- utility-evidence-auditor: Changes-requested (2026-12-10)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-evidence-auditor** — Ready to start. Input: `docs/modules/M-015-configuration-core/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 

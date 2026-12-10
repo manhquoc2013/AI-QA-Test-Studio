@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-09T13:12:20.432Z",
+  "last_modified_at": "2026-12-10T07:57:06.961Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -277,6 +277,150 @@
       "claimed_pid": null,
       "claimed_host": null,
       "claimed_host_id": null
+    },
+    "M-021": {
+      "depends_on": [
+        "M-002",
+        "M-009"
+      ],
+      "topo_level": 2,
+      "status": "failed",
+      "claimed_by": "tab-stalledclose",
+      "claimed_at": "2026-12-10T06:05:52.401Z",
+      "heartbeat_at": "2026-12-10T06:05:52.584Z",
+      "current_stage": null,
+      "started_at": "2026-12-10T06:05:52.401Z",
+      "completed_at": "2026-12-10T06:05:52.584Z",
+      "auto_pass_count": 0,
+      "attempt": 1,
+      "name": "Configuration Core",
+      "slug": "configuration-core",
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
+    },
+    "M-015": {
+      "depends_on": [
+        "M-002",
+        "M-009"
+      ],
+      "topo_level": 2,
+      "status": "done",
+      "claimed_by": "tab-86ec2ebb43cc907b",
+      "claimed_at": "2026-12-10T06:05:30.195Z",
+      "heartbeat_at": "2026-12-10T07:57:06.960Z",
+      "current_stage": null,
+      "started_at": "2026-12-10T06:05:30.195Z",
+      "completed_at": "2026-12-10T07:57:06.960Z",
+      "auto_pass_count": 0,
+      "attempt": 1,
+      "name": "Configuration Core",
+      "slug": "configuration-core",
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
+    },
+    "M-016": {
+      "depends_on": [
+        "M-015",
+        "M-004"
+      ],
+      "topo_level": 3,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Model Connections",
+      "slug": "model-connections",
+      "risk_path": "M"
+    },
+    "M-017": {
+      "depends_on": [
+        "M-016",
+        "M-004"
+      ],
+      "topo_level": 4,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Adaptive Reasoning",
+      "slug": "adaptive-reasoning",
+      "risk_path": "M"
+    },
+    "M-018": {
+      "depends_on": [
+        "M-015",
+        "M-014"
+      ],
+      "topo_level": 7,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "MCP Connections & Policies",
+      "slug": "mcp-connections-policies",
+      "risk_path": "M"
+    },
+    "M-019": {
+      "depends_on": [
+        "M-015",
+        "M-014",
+        "M-018"
+      ],
+      "topo_level": 8,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Skill Packages",
+      "slug": "skill-packages",
+      "risk_path": "M"
+    },
+    "M-020": {
+      "depends_on": [
+        "M-007",
+        "M-015",
+        "M-016",
+        "M-017",
+        "M-018",
+        "M-019"
+      ],
+      "topo_level": 9,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Workbench UX & Configuration Center",
+      "slug": "workbench-ux",
+      "risk_path": "M"
     }
   },
   "tabs": {
@@ -442,7 +586,27 @@
       ],
       "failed_modules": [],
       "skipped_modules": []
+    },
+    "tab-86ec2ebb43cc907b": {
+      "started_at": "2026-12-10T06:05:30.195Z",
+      "last_seen": "2026-12-10T07:57:06.960Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-015"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-stalledclose": {
+      "started_at": "2026-12-10T06:05:52.401Z",
+      "last_seen": "2026-12-10T06:05:52.584Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [
+        "M-021"
+      ],
+      "skipped_modules": []
     }
   },
-  "version": 962
+  "version": 1064
 }
