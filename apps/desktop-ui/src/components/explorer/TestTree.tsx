@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import type { SopArtifact, TestCase, RunStatus, BindingStatus } from "../../types/sop";
+import { Badge, StateView, TextInput } from "../../ui";
+import type { BadgeTone } from "../../ui";
 
 interface TestTreeProps {
   artifact: SopArtifact | null;
@@ -14,19 +16,20 @@ const RUN_STATUS_LABEL: Record<RunStatus, string> = {
   SKIPPED: "SKIP",
 };
 
+/** Last-run status → badge tone; the colour is a role pair, never a literal. */
+const RUN_STATUS_TONE: Record<RunStatus, BadgeTone> = {
+  PENDING: "neutral",
+  PASSED: "success",
+  FAILED: "danger",
+  HEALED: "info",
+  SKIPPED: "neutral",
+};
+
 function CaseBadge({ status }: { status: BindingStatus }) {
   return (
-    <span
-      style={{
-        fontSize: 11,
-        border: "1px solid currentColor",
-        borderRadius: 4,
-        padding: "0 4px",
-        color: status === "BOUND" ? "#1a7f37" : "#9a6700",
-      }}
-    >
+    <Badge size="sm" tone={status === "BOUND" ? "success" : "warning"}>
       {status === "BOUND" ? "BOUND" : "UNBOUND"}
-    </span>
+    </Badge>
   );
 }
 
@@ -62,58 +65,53 @@ export function TestTree({ artifact, onSelectCase }: TestTreeProps) {
   const isEmpty = visibleStories.length === 0;
 
   return (
-    <nav aria-label="Test Explorer" style={paneStyle}>
-      <div style={headerStyle}>
-        <strong>Test Explorer</strong>
+    <nav aria-label="Test Explorer" className="ui-panel ui-panel--fill">
+      <div className="ui-panel__head">
+        <strong className="ui-panel__title">Test Explorer</strong>
       </div>
-      <div style={{ padding: "8px 12px" }}>
-        <input
+      <div className="ui-panel__filter">
+        <TextInput
           type="search"
+          inputSize="sm"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Lọc case theo tiêu đề hoặc case_id..."
           aria-label="Lọc test case"
-          style={{ width: "100%", boxSizing: "border-box", padding: 6 }}
         />
       </div>
-      <div style={{ overflowY: "auto", flex: 1, minHeight: 0 }}>
+      <div className="ui-panel__body">
         {isEmpty ? (
-          <p role="status" style={{ padding: 12, color: "#666" }}>
-            Chưa có Story/Scenario/Test Case nào. Nhập chat hoặc import tài liệu
-            để TestArchitectAgent sinh case đầu tiên.
-          </p>
+          <StateView
+            state="empty"
+            role="status"
+            description="Chưa có Story/Scenario/Test Case nào. Nhập chat hoặc import tài liệu để TestArchitectAgent sinh case đầu tiên."
+            className="ui-list__empty"
+          />
         ) : (
           visibleStories.map((story) => (
             <details key={story.story_id} open>
-              <summary style={groupStyle}>
+              <summary className="ui-tree__group">
                 {story.story_id} — {story.title}
               </summary>
               {story.scenarios.map((scenario) => (
                 <details key={scenario.scenario_id}>
-                  <summary style={{ ...groupStyle, paddingLeft: 28 }}>
+                  <summary className="ui-tree__group ui-tree__group--nested">
                     {scenario.scenario_id} — {scenario.title}
                   </summary>
-                  <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                  <ul className="ui-list">
                     {scenario.test_cases.map((tc) => (
-                      <li key={tc.case_id} style={{ paddingLeft: 44 }}>
+                      <li key={tc.case_id} className="ui-tree__item">
                         <button
                           type="button"
                           onClick={() => onSelectCase?.(tc)}
-                          style={{
-                            all: "unset",
-                            cursor: "pointer",
-                            display: "flex",
-                            gap: 6,
-                            alignItems: "center",
-                            padding: "4px 0",
-                          }}
+                          className="ui-tree__case"
                         >
                           <CaseBadge status={tc.binding_status} />
-                          <span style={{ fontSize: 13 }}>{tc.title}</span>
+                          <span className="ui-tree__case-title">{tc.title}</span>
                           {tc.last_run_status ? (
-                            <span style={{ fontSize: 11, color: "#555" }}>
+                            <Badge size="sm" tone={RUN_STATUS_TONE[tc.last_run_status]}>
                               {RUN_STATUS_LABEL[tc.last_run_status]}
-                            </span>
+                            </Badge>
                           ) : null}
                         </button>
                       </li>
@@ -128,23 +126,3 @@ export function TestTree({ artifact, onSelectCase }: TestTreeProps) {
     </nav>
   );
 }
-
-const paneStyle: React.CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  height: "100%",
-  minHeight: 0,
-  overflow: "hidden",
-};
-
-const headerStyle: React.CSSProperties = {
-  padding: "10px 12px",
-  borderBottom: "1px solid #ddd",
-  flexShrink: 0,
-};
-
-const groupStyle: React.CSSProperties = {
-  padding: "6px 12px",
-  fontSize: 13,
-  cursor: "pointer",
-};

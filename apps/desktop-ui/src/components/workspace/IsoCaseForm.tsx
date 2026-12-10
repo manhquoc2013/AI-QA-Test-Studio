@@ -1,4 +1,5 @@
 import type { TestCase, RunStatus } from "../../types/sop";
+import { Button, StateView } from "../../ui";
 
 interface IsoCaseFormProps {
   testCase: TestCase | null;
@@ -13,25 +14,26 @@ interface IsoCaseFormProps {
 export function IsoCaseForm({ testCase, onSave }: IsoCaseFormProps) {
   if (!testCase) {
     return (
-      <div style={panelStyle}>
-        <p role="status" style={{ color: "#666" }}>
-          Chọn một test case trong Test Explorer để xem/sửa form ISO 29119.
-        </p>
+      <div className="ui-pane-scroll">
+        <StateView
+          state="empty"
+          description="Chọn một test case trong Test Explorer để xem/sửa form ISO 29119."
+        />
       </div>
     );
   }
 
   return (
     <form
-      style={panelStyle}
+      className="ui-pane-scroll"
       aria-label={`Test case ${testCase.case_id}`}
       onSubmit={(e) => {
         e.preventDefault();
         onSave?.(testCase);
       }}
     >
-      <h2 style={{ fontSize: 16, margin: "0 0 8px" }}>{testCase.title}</h2>
-      <dl style={{ fontSize: 13, lineHeight: 1.5 }}>
+      <h2 className="ui-heading">{testCase.title}</h2>
+      <dl className="ui-dl">
         <dt>Case ID</dt>
         <dd>{testCase.case_id}</dd>
         <dt>Objective</dt>
@@ -46,7 +48,7 @@ export function IsoCaseForm({ testCase, onSave }: IsoCaseFormProps) {
         <dd>{testCase.review_flag}</dd>
         <dt>Preconditions</dt>
         <dd>
-          <ul style={listStyle}>
+          <ul className="ui-list">
             {testCase.preconditions.map((p, i) => (
               <li key={i}>{p}</li>
             ))}
@@ -54,11 +56,11 @@ export function IsoCaseForm({ testCase, onSave }: IsoCaseFormProps) {
         </dd>
         <dt>Test data</dt>
         <dd>
-          <pre style={preStyle}>{JSON.stringify(testCase.test_data, null, 2)}</pre>
+          <pre className="ui-code">{JSON.stringify(testCase.test_data, null, 2)}</pre>
         </dd>
         <dt>Steps</dt>
         <dd>
-          <ol style={listStyle}>
+          <ol className="ui-list ui-list--ordered">
             {testCase.steps.map((step) => (
               <li key={step.step_no}>
                 <strong>{step.action}</strong>
@@ -72,7 +74,7 @@ export function IsoCaseForm({ testCase, onSave }: IsoCaseFormProps) {
         </dd>
         <dt>Postconditions</dt>
         <dd>
-          <ul style={listStyle}>
+          <ul className="ui-list">
             {testCase.postconditions.map((p, i) => (
               <li key={i}>{p}</li>
             ))}
@@ -85,25 +87,11 @@ export function IsoCaseForm({ testCase, onSave }: IsoCaseFormProps) {
           </>
         ) : null}
       </dl>
-      <button type="submit" style={{ padding: "6px 14px" }}>
-        Lưu thay đổi
-      </button>
+      <div className="ui-actions">
+        <Button type="submit" variant="primary">
+          Lưu thay đổi
+        </Button>
+      </div>
     </form>
   );
 }
-
-const panelStyle: React.CSSProperties = {
-  padding: 16,
-  overflowY: "auto",
-  height: "100%",
-  boxSizing: "border-box",
-};
-
-const listStyle: React.CSSProperties = { margin: "4px 0", paddingLeft: 18 };
-
-const preStyle: React.CSSProperties = {
-  background: "#f5f5f5",
-  padding: 8,
-  overflowX: "auto",
-  fontSize: 12,
-};

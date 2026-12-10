@@ -1,4 +1,5 @@
 import type { EvidenceItem } from "../../types/sop";
+import { Badge, StateView } from "../../ui";
 
 interface EvidenceTabProps {
   items: EvidenceItem[];
@@ -13,60 +14,35 @@ interface EvidenceTabProps {
 export function EvidenceTab({ items, runId }: EvidenceTabProps) {
   if (items.length === 0) {
     return (
-      <div style={panelStyle}>
-        <p role="status" style={{ color: "#666" }}>
-          {runId
-            ? "Run này chưa có bằng chứng nào được thu thập."
-            : "Chưa có run nào. Bằng chứng (screenshot, snapshot, log) xuất hiện sau khi chạy test."}
-        </p>
+      <div className="ui-pane-scroll">
+        <StateView
+          state="empty"
+          description={
+            runId
+              ? "Run này chưa có bằng chứng nào được thu thập."
+              : "Chưa có run nào. Bằng chứng (screenshot, snapshot, log) xuất hiện sau khi chạy test."
+          }
+        />
       </div>
     );
   }
 
   return (
-    <section style={panelStyle} aria-label="Evidence">
-      <h2 style={{ fontSize: 15, margin: "0 0 8px" }}>
-        Bằng chứng {runId ? `— run ${runId}` : ""}
-      </h2>
-      <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+    <section className="ui-pane-scroll" aria-label="Evidence">
+      <h2 className="ui-heading">Bằng chứng {runId ? `— run ${runId}` : ""}</h2>
+      <ul className="ui-list">
         {items.map((item, i) => (
-          <li
-            key={`${item.run_id}-${item.case_id}-${i}`}
-            style={{
-              display: "flex",
-              gap: 8,
-              alignItems: "baseline",
-              padding: "6px 0",
-              borderBottom: "1px solid #eee",
-            }}
-          >
-            <span
-              style={{
-                fontSize: 11,
-                border: "1px solid #999",
-                borderRadius: 4,
-                padding: "0 4px",
-                flexShrink: 0,
-              }}
-            >
+          <li key={`${item.run_id}-${item.case_id}-${i}`} className="ui-list__item">
+            <Badge size="sm" tone="neutral">
               {item.kind}
-            </span>
-            <span style={{ fontSize: 13, minWidth: 0, overflowWrap: "anywhere" }}>
+            </Badge>
+            <span className="ui-row__main" title={item.path}>
               {item.path}
             </span>
-            <span style={{ fontSize: 11, color: "#666", flexShrink: 0 }}>
-              {item.case_id}
-            </span>
+            <span className="ui-row__meta">{item.case_id}</span>
           </li>
         ))}
       </ul>
     </section>
   );
 }
-
-const panelStyle: React.CSSProperties = {
-  padding: 16,
-  overflowY: "auto",
-  height: "100%",
-  boxSizing: "border-box",
-};
