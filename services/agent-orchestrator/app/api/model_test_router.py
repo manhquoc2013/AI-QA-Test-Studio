@@ -1,0 +1,62 @@
+"""Bounded connection test route (M-016 / F-058).
+
+``POST /models/providers/{id}/test`` answers in at most 5 s with one of the five
+probe codes, caches for 60 s keyed on the provider's revision, and never echoes
+the credential, the endpoint or the request (TM-4/F-058-AC-5). ``?refresh=true``
+spends one more request; the write path is untouched, so a probe adds no row and
+no audit entry (F-058-AC-6).
+"""
+from __future__ import annotations
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
+
+from app.api.model_providers_router import current_layer, resolve_scope
+from app.models.provider_probe import ProbeCache, ProbeResult, probe_provider
+
+router = APIRouter(tags=["models"])
+
+
+def _cache(request: Request) -> ProbeCache:
+    cache = getattr(request.app.state, "probe_cache", None)
+    if cache is None:
+        cache = ProbeCache()
+        request.app.state.probe_cache = cache
+    return cache
+
+
+@router.post("/providers/{provider_id}/test")
+async def test_provider(
+    provider_id: str, request: Request, refresh: bool = False
+) -> JSONResponse:
+    ctx = resolve_scope(request, {})
+    items, revision = current_layer(request, ctx)
+    provider = next(
+        (item for item in items if isinstance(item, dict) and item.get("id") == provider_id),
+        None,
+    )
+    if provider is None:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "code": "not_found",
+                "key": "models.providers",
+                "scope": ctx.scope,
+                "scope_id": ctx.scope_id,
+                "id": provider_id,
+            },
+        )
+    key = (provider_id, revision, str(provider.get("model", "")))
+    cache = _cache(request)
+    if not refresh:
+        cached = cache.get(key)
+        if cached is not None:
+            body = cached.as_dict()
+            body["cached"] = True
+            return JSONResponse(status_code=200, content=body)
+    result: ProbeResult = await run_in_threadpool(probe_provider, provider)
+    cache.put(key, result)
+    body = result.as_dict()
+    body["cached"] = False
+    return JSONResponse(status_code=200, content=body)

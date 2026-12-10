@@ -119,6 +119,16 @@ class AgentRuntime:
         return self._tokens_used
 
     @property
+    def llm(self) -> LLMClient:
+        """The client this runtime drives (M-016/F-060: inspectable binding seam)."""
+        return self._llm
+
+    @property
+    def client(self) -> LLMClient:
+        """Alias kept for callers that name the model backend ``client``."""
+        return self._llm
+
+    @property
     def remaining_budget(self) -> int | None:
         """Budget left for the next attempt; ``None`` when the runtime is unbounded."""
         if self._budget is None:

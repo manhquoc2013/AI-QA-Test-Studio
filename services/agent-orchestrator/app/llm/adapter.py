@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import socket
 import urllib.error
 import urllib.request
 from typing import Any, Protocol, Sequence
@@ -19,6 +20,37 @@ DEFAULT_TIMEOUT_SECONDS = 60.0
 
 class LLMError(RuntimeError):
     """Transport or payload failure from the LLM side; AgentRuntime retries it."""
+
+
+class LLMTimeoutError(LLMError):
+    """No answer inside the timeout (M-016/F-059-AC-4: fallback-eligible)."""
+
+
+class LLMHTTPError(LLMError):
+    """The endpoint answered a non-2xx status; the status is the classifier."""
+
+    def __init__(self, status_code: int) -> None:
+        self.status_code = status_code
+        super().__init__(f"HTTP {status_code} from chat completions endpoint")
+
+
+class LLMTransportError(LLMError):
+    """DNS/TLS/socket/redirect failure; ``reason`` is the underlying exception."""
+
+    def __init__(self, reason: Any) -> None:
+        self.reason = reason
+        super().__init__(f"chat completions request failed: {reason}")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """TM-3: a 3xx is answered as-is — the request (and its Authorization header)
+    is never re-sent to the redirect target."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect())
 
 
 class LLMClient(Protocol):
@@ -115,21 +147,28 @@ class OpenAICompatibleClient:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=self._timeout) as response:
+            with _OPENER.open(request, timeout=self._timeout) as response:
                 body = response.read().decode("utf-8")
         except urllib.error.HTTPError as exc:
             # never echo the request (it carries the Authorization header)
-            raise LLMError(f"HTTP {exc.code} from chat completions endpoint") from exc
+            raise LLMHTTPError(exc.code) from exc
         except urllib.error.URLError as exc:
-            raise LLMError(f"chat completions request failed: {exc.reason}") from exc
-        except (TimeoutError, ConnectionError) as exc:
-            # D6/AC-15: a read timeout or a dropped connection escapes urllib
-            # un-wrapped. Map it here so AgentRuntime (runtime.py:155) retries an
-            # LLMError instead of dying on a TimeoutError. The URL names the
-            # endpoint; the key, the prompt and the request body never appear.
-            raise LLMError(
+            reason = exc.reason
+            if isinstance(reason, (TimeoutError, socket.timeout)):
+                raise LLMTimeoutError(
+                    f"chat completions request to {self._url} failed: {reason}"
+                ) from exc
+            raise LLMTransportError(reason) from exc
+        except (TimeoutError,) as exc:
+            # D6/AC-15: a read timeout escapes urllib un-wrapped. Map it here so
+            # AgentRuntime (runtime.py:155) retries an LLMError instead of dying
+            # on a TimeoutError. The URL names the endpoint; the key, the prompt
+            # and the request body never appear.
+            raise LLMTimeoutError(
                 f"chat completions request to {self._url} failed: {exc}"
             ) from exc
+        except ConnectionError as exc:
+            raise LLMTransportError(exc) from exc
         try:
             data = json.loads(body)
             content = data["choices"][0]["message"]["content"]

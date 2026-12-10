@@ -42,7 +42,11 @@ from typing import Any, Iterable, Optional
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 
 from app.api.events import OVERFLOW_CLOSE_CODE, WS_EVENT_NAMES, EventBus
+from app.api.models_router import router as models_router
 from app.api.settings_router import router as settings_router
+from app.llm.factory import LLMFactory
+from app.models.model_keys import MODEL_SETTING_KEYS
+from app.models.provider_probe import ProbeCache
 from app.repository.repository import Repository
 from app.mcp.lifecycle import McpLifecycle
 from app.settings.registry import DEFAULT_SETTING_KEYS, RegistryCatalog, SettingKey
@@ -180,8 +184,26 @@ def _require_settings_token(request: Request) -> None:
         )
 
 
-def create_app(
-    *,
+def _models_health(app: FastAPI) -> dict[str, Any]:
+    """M-016/F-060 readiness for ``/healthz``.
+
+    TM-4: counts and role names only — no ref value, no ``base_url``, no
+    role -> provider id, and ``status()`` opens no secret, so an anonymous probe
+    never reaches the keyring.
+    """
+    registry = getattr(app.state, "settings_registry", None)
+    keys = [spec.key for spec in registry] if registry is not None else []
+    if not any(key.startswith("models.") for key in keys):
+        return {
+            "status": "not_registered",
+            "missing_roles": [],
+            "providers": 0,
+            "message": "model connection keys are not registered in this process",
+        }
+    return app.state.llm_factory.status()
+
+
+def create_app(    *,
     db_path: str | Path | None = None,
     connection: Any | None = None,
     events: EventBus | None = None,
@@ -246,21 +268,31 @@ def create_app(
     app.state.schema_version = SCHEMA_VERSION
     app.state.settings_registry = registry
     app.state.settings = SettingsStore(app.state.repository, registry, app.state.events)
+    #: M-016/F-060: one factory over the live store — a settings write changes the
+    #: next client without a restart. It opens no secret until ``client_for``.
+    app.state.llm_factory = LLMFactory(app.state.settings)
+    #: F-058: the 60 s probe cache lives with the app, not with a module global.
+    app.state.probe_cache = ProbeCache()
     install_access_log_redaction()
 
     # TM-1: the gate is attached at the mount only, so every /settings route is
     # refused with 401 before its body runs a single statement.
     app.include_router(settings_router, dependencies=[Depends(_require_settings_token)])
+    # M-016: the whole /models subtree behind the same single gate, so TM-1's 401
+    # for providers, the connection probe and bindings runs zero statements too.
+    app.include_router(models_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
+        models = _models_health(app)
         return {
-            "status": "ok",
+            "status": "degraded" if models["status"] in ("degraded", "unconfigured") else "ok",
             "service": SERVICE_NAME,
             "schema_version": app.state.schema_version,
             "event_names": list(WS_EVENT_NAMES),
             "clients": app.state.events.subscriber_count,
             "mcp": app.state.mcp.status(),
+            "models": models,
         }
 
     @app.websocket("/ws")
@@ -370,7 +402,7 @@ def run() -> None:  # pragma: no cover - process entry point, never in tests
     import uvicorn
 
     uvicorn.run(
-        create_app(),
+        create_app(settings_keys=MODEL_SETTING_KEYS),
         host=BIND_HOST,
         port=int(os.environ.get(PORT_ENV, str(DEFAULT_PORT))),
         log_level="info",

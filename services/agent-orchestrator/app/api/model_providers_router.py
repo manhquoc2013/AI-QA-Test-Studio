@@ -1,0 +1,263 @@
+"""Provider HTTP routes (M-016 / F-057): three routes over the M-015 store.
+
+The token gate is *not* here: it is attached once, at the mount in
+``app.api.server``, so a 401 is raised before any route body runs a statement
+(TM-1). The record is validated by :mod:`app.models.providers` first and written
+exactly once through ``SettingsStore.put`` — the compare-and-set, the audit row
+and ``settings.changed`` all come from that one call, so a refusal leaves zeros.
+
+The body/scope/precondition helpers below are public because the binding and
+probe routes share them: one spelling of "one precondition, one layer, one wire
+error shape" across the whole ``/models`` subtree.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import JSONResponse
+
+from app.models.providers import (
+    PROVIDERS_KEY,
+    find_index,
+    mask_provider,
+    validate_provider,
+    validate_provider_id,
+)
+from app.settings.registry import SettingValueError, UnknownSettingKey
+from app.settings.resolve import ScopeContext, ScopeError, check_scope
+from app.settings.store import MissingRow, SettingsStore, StaleRevision
+
+router = APIRouter(tags=["models"])
+
+_BODY_REFUSED = {"code": "invalid_type", "field": "body", "expected": "object"}
+
+
+def failure(exc: Exception) -> HTTPException:
+    """Map a store/validation exception onto its wire answer."""
+    if isinstance(exc, SettingValueError):
+        detail = exc.as_dict()
+        detail.setdefault("message", str(exc))
+        return HTTPException(status_code=422, detail=detail)
+    if isinstance(exc, ScopeError):
+        detail = {"code": getattr(exc, "code", "unknown_scope")}
+        for name in ("scope", "scope_id", "expected"):
+            value = getattr(exc, name, None)
+            if value is not None:
+                detail[name] = value
+        detail.setdefault("message", str(exc))
+        return HTTPException(status_code=422, detail=detail)
+    if isinstance(exc, UnknownSettingKey):
+        return HTTPException(status_code=422, detail={"code": "unknown_key", "key": exc.key})
+    if isinstance(exc, StaleRevision):
+        return HTTPException(
+            status_code=409,
+            detail={
+                "code": "stale_revision",
+                "current_revision": exc.current_revision,
+                "etag": exc.etag,
+                "message": "if_revision is behind the stored revision; re-read and retry",
+            },
+        )
+    if isinstance(exc, MissingRow):
+        return HTTPException(
+            status_code=404,
+            detail={
+                "code": "not_found",
+                "key": exc.key,
+                "scope": exc.scope,
+                "scope_id": exc.scope_id,
+            },
+        )
+    raise exc
+
+
+async def read_body(request: Request, *, optional: bool = False) -> dict[str, Any]:
+    raw = await request.body()
+    if not raw.strip():
+        if optional:
+            return {}
+        raise HTTPException(status_code=422, detail=dict(_BODY_REFUSED))
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        raise HTTPException(status_code=422, detail=dict(_BODY_REFUSED)) from None
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=422, detail=dict(_BODY_REFUSED))
+    return body
+
+
+def require_if_revision(request: Request, body: dict[str, Any]) -> int:
+    """One precondition per write: body ``if_revision``, ``If-Match``, or query."""
+    if "if_revision" in body:
+        raw: Any = body["if_revision"]
+    elif request.headers.get("if-match"):
+        raw = request.headers["if-match"].strip().strip('"')
+    elif "if_revision" in request.query_params:
+        raw = request.query_params["if_revision"]
+    else:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "invalid_type",
+                "field": "if_revision",
+                "expected": "If-Match header or if_revision (one is required)",
+            },
+        )
+    if isinstance(raw, bool):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_type", "field": "if_revision", "expected": "int >= 0"},
+        )
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_type", "field": "if_revision", "expected": "int >= 0"},
+        ) from None
+    if value < 0:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_type", "field": "if_revision", "expected": "int >= 0"},
+        )
+    return value
+
+
+def resolve_scope(request: Request, body: dict[str, Any]) -> ScopeContext:
+    scope = body.get("scope", request.query_params.get("scope", "global"))
+    scope_id = body.get("scope_id", request.query_params.get("scope_id", ""))
+    if not isinstance(scope, str) or not isinstance(scope_id, str):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_type", "field": "scope", "expected": "string"},
+        )
+    try:
+        return check_scope(request.app.state.connection, scope, scope_id)
+    except ScopeError as exc:
+        raise failure(exc) from None
+
+
+def _store(request: Request) -> SettingsStore:
+    return request.app.state.settings
+
+
+def current_layer(request: Request, ctx: ScopeContext) -> tuple[list[Any], int]:
+    """The value and revision of *this* layer of ``models.providers``."""
+    row = request.app.state.connection.execute(
+        "SELECT value_json, revision FROM app_settings"
+        " WHERE key = ? AND scope = ? AND scope_id = ?",
+        (PROVIDERS_KEY, ctx.scope, ctx.scope_id),
+    ).fetchone()
+    if row is None:
+        return [], 0
+    value = json.loads(row[0])
+    return (value if isinstance(value, list) else []), int(row[1])
+
+
+@router.get("/providers")
+async def list_providers(request: Request) -> JSONResponse:
+    """Every provider at the requested layer, each with its ref reduced to scheme."""
+    ctx = resolve_scope(request, {})
+    items, revision = current_layer(request, ctx)
+    etag = f'"{revision}"'
+    return JSONResponse(
+        status_code=200,
+        content={
+            "items": [mask_provider(item) for item in items if isinstance(item, dict)],
+            "revision": revision,
+            "etag": etag,
+            "scope": ctx.scope,
+            "scope_id": ctx.scope_id,
+        },
+        headers={"ETag": etag},
+    )
+
+
+@router.put("/providers/{provider_id}")
+async def put_provider(provider_id: str, request: Request) -> JSONResponse:
+    """Upsert one record: validate the whole value, then one CAS write."""
+    body = await read_body(request)
+    ctx = resolve_scope(request, body)
+    if_revision = require_if_revision(request, body)
+    try:
+        record = validate_provider(provider_id, body)
+    except SettingValueError as exc:
+        raise failure(exc) from None
+    items, _ = current_layer(request, ctx)
+    index = find_index(items, record["id"])
+    if index >= 0:
+        items[index] = record
+    else:
+        items.append(record)
+    try:
+        result = _store(request).put(
+            key=PROVIDERS_KEY,
+            scope=ctx.scope,
+            scope_id=ctx.scope_id,
+            value=items,
+            if_revision=if_revision,
+        )
+    except (SettingValueError, ScopeError, UnknownSettingKey, StaleRevision, MissingRow) as exc:
+        raise failure(exc) from None
+    return JSONResponse(
+        status_code=200,
+        content={
+            "provider": mask_provider(record),
+            "revision": result.revision,
+            "etag": result.etag,
+        },
+        headers={"ETag": result.etag},
+    )
+
+
+@router.delete("/providers/{provider_id}")
+async def delete_provider(provider_id: str, request: Request) -> JSONResponse:
+    """Remove one record; the last removal drops the row and leaves one audit entry."""
+    body = await read_body(request, optional=True)
+    ctx = resolve_scope(request, body)
+    if_revision = require_if_revision(request, body)
+    try:
+        pid = validate_provider_id(provider_id)
+    except SettingValueError as exc:
+        raise failure(exc) from None
+    items, _ = current_layer(request, ctx)
+    index = find_index(items, pid)
+    if index < 0:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "code": "not_found",
+                "key": PROVIDERS_KEY,
+                "scope": ctx.scope,
+                "scope_id": ctx.scope_id,
+                "id": pid,
+            },
+        )
+    remaining = items[:index] + items[index + 1 :]
+    try:
+        if remaining:
+            result = _store(request).put(
+                key=PROVIDERS_KEY,
+                scope=ctx.scope,
+                scope_id=ctx.scope_id,
+                value=remaining,
+                if_revision=if_revision,
+            )
+            revision, etag = result.revision, result.etag
+        else:
+            _store(request).delete(
+                key=PROVIDERS_KEY,
+                scope=ctx.scope,
+                scope_id=ctx.scope_id,
+                if_revision=if_revision,
+            )
+            revision, etag = 0, '"0"'
+    except (SettingValueError, ScopeError, UnknownSettingKey, StaleRevision, MissingRow) as exc:
+        raise failure(exc) from None
+    return JSONResponse(
+        status_code=200,
+        content={"deleted": pid, "revision": revision, "etag": etag},
+        headers={"ETag": etag},
+    )
