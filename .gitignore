@@ -82,6 +82,11 @@ docs/_build/
 .pybuilder/
 target/
 
+# Tauri shell build outputs (M-007 F-023). The frozen sidecar and the installer
+# are build artifacts: rebuild them with `scripts/build-installer.ps1`.
+apps/desktop-ui/src-tauri/binaries/
+apps/desktop-ui/src-tauri/target/
+
 # Jupyter Notebook
 .ipynb_checkpoints
 

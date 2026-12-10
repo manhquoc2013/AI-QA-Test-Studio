@@ -1,0 +1,26 @@
+[package]
+name = "ai-qa-test-studio"
+version = "0.1.0"
+description = "Desktop shell for AI QA Test Studio (M-007 F-023): hosts the bundled React UI"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+# Tauri v2's mobile/desktop entry points share one library crate.
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+
+# The repository root is a workspace of std-only crates (qa-core-py,
+# qa-runner-mcp, qa-workspace-mcp, qa-supervisor). This shell depends on the
+# Tauri dependency tree, so it must NOT be a member of that workspace: an empty
+# [workspace] table makes it its own workspace root.
+[workspace]

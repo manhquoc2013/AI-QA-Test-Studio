@@ -149,11 +149,28 @@ Sản phẩm nằm trong thư mục target của cargo: mặc định `<repo>/ta
 `--release` thì vào `debug`. `qa-core-py` là lib hợp đồng dùng chung (không sinh binary);
 `qa-supervisor` là lib std-only cho vòng đời tiến trình con, không có entry point riêng.
 
-**UI không có bước build.** `apps/desktop-ui/package.json` chỉ khai `typecheck` (`tsc --noEmit`), và
-M-007 đặt đúng lệnh đó làm done-signal, xếp dev server/bundling/packaging vào non-goals. `index.html`
-trỏ `/src/main.tsx`, nên **không mở trực tiếp bằng trình duyệt được**: muốn có bản chạy phải thêm
-bundler (Vite) và/hoặc shell Tauri `src-tauri` (đang deferred). Vì thế job `desktop-ui` của
-`.github/workflows/ci.yml` dừng ở typecheck, không có bước `build`.
+**Desktop app (Tauri v2 + Vite).** `apps/desktop-ui` bundle bằng Vite (`npm run build` → `dist/`),
+và `apps/desktop-ui/src-tauri` là shell Tauri nhúng bundle đó.
+
+```powershell
+npm run tauri dev --prefix apps/desktop-ui                 # chạy app để test logic
+powershell -NoProfile -File scripts/build-installer.ps1     # sidecar + installer NSIS
+```
+
+Installer ra ở `apps/desktop-ui/src-tauri/target/release/bundle/nsis/*-setup.exe` (hoặc
+`$CARGO_TARGET_DIR/release/bundle/nsis/…` khi biến đó được đặt — máy này: `D:\Cache\cargo-target`). Mở file đó (hoặc
+shortcut sau khi cài) là đủ — không cần cài Python/Node/Rust trên máy người dùng: shell tự chọn một
+**cổng loopback còn trống**, sinh token cho mỗi lần chạy, khởi động `orchestrator.exe` đi kèm
+(sidecar PyInstaller, DB ở `%APPDATA%/com.aiqa.teststudio/studio.db`), chờ cổng mở rồi bơm
+`{port, token}` vào webview trước khi UI chạy.
+
+Chi tiết chống trùng cổng: shell bind `127.0.0.1:0` để OS cấp cổng trống, truyền cổng đó cho sidecar
+qua `QA_ORCH_PORT`, chờ tới khi cổng thật sự accept kết nối; nếu sidecar chết hoặc không bind trong
+20 giây thì giết nó và thử cổng khác (tối đa 3 lần). Không có cổng cố định nào trong bản đóng gói,
+nên 8765 hay bất kỳ cổng nào đang bận trên máy khách đều không ảnh hưởng.
+
+Job `desktop-ui` trong CI chạy `typecheck` + `build` (Vite); bước đóng gói installer chạy cục bộ vì
+cần sidecar và NSIS.
 
 ## Kiểm thử
 

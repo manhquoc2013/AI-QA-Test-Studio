@@ -1,0 +1,259 @@
+{
+  "request_id": "ses_da201cfffffeAR3dTkxRqFBylK/msg_25e3bb481001hyUuUpIodgxCaX/call_00_8BqToRtkqboCLiYTLpvb5067",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 12,
+      "packages": 1,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "deploy",
+        "boundary"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796877303916-cec2",
+  "created_at": 1796877304384,
+  "request_summary": "Activate M-007's deferred Tauri v2 shell: add src-tauri + Vite bundler to apps/desktop-ui so a single installer (NSIS) can be produced, and wire a real build into CI.",
+  "change_class": "C3",
+  "handling": "reduced_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      ".github/workflows/ci.yml",
+      ".gitignore",
+      "apps/desktop-ui/index.html",
+      "apps/desktop-ui/package.json",
+      "apps/desktop-ui/src-tauri/build.rs",
+      "apps/desktop-ui/src-tauri/Cargo.toml",
+      "apps/desktop-ui/src-tauri/icons/icon.ico",
+      "apps/desktop-ui/src-tauri/src/lib.rs",
+      "apps/desktop-ui/src-tauri/src/main.rs",
+      "apps/desktop-ui/src-tauri/tauri.conf.json",
+      "apps/desktop-ui/vite.config.ts",
+      "README.md"
+    ],
+    "impact_files": [
+      ".github/workflows/ci.yml",
+      ".gitignore",
+      "apps/desktop-ui/index.html",
+      "apps/desktop-ui/package.json",
+      "apps/desktop-ui/src-tauri/build.rs",
+      "apps/desktop-ui/src-tauri/Cargo.toml",
+      "apps/desktop-ui/src-tauri/icons/icon.ico",
+      "apps/desktop-ui/src-tauri/src/lib.rs",
+      "apps/desktop-ui/src-tauri/src/main.rs",
+      "apps/desktop-ui/src-tauri/tauri.conf.json",
+      "apps/desktop-ui/vite.config.ts",
+      "README.md"
+    ],
+    "packages": [
+      ".",
+      "apps/desktop-ui"
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [
+      {
+        "group": "deploy",
+        "path": ".github/workflows/ci.yml"
+      },
+      {
+        "group": "boundary",
+        "path": "apps/desktop-ui/package.json"
+      },
+      {
+        "group": "boundary",
+        "path": "apps/desktop-ui/src-tauri/Cargo.toml"
+      },
+      {
+        "group": "deploy",
+        "path": "apps/desktop-ui/src-tauri/tauri.conf.json"
+      }
+    ],
+    "risk_effects": [
+      {
+        "group": "deploy",
+        "path": "apps/desktop-ui/src-tauri/tauri.conf.json"
+      },
+      {
+        "group": "boundary",
+        "path": "apps/desktop-ui/src-tauri/Cargo.toml"
+      }
+    ],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 134,
+      "areas": 5,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "frontend",
+    "write_parts": [
+      {
+        "root": ".github/workflows",
+        "files": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "root": ".gitignore",
+        "files": [
+          ".gitignore"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/index.html",
+        "files": [
+          "apps/desktop-ui/index.html"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/package.json",
+        "files": [
+          "apps/desktop-ui/package.json"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src-tauri/build.rs",
+        "files": [
+          "apps/desktop-ui/src-tauri/build.rs"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src-tauri/Cargo.toml",
+        "files": [
+          "apps/desktop-ui/src-tauri/Cargo.toml"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src-tauri/icons",
+        "files": [
+          "apps/desktop-ui/src-tauri/icons/icon.ico"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src-tauri/src/lib.rs",
+        "files": [
+          "apps/desktop-ui/src-tauri/src/lib.rs"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src-tauri/src/main.rs",
+        "files": [
+          "apps/desktop-ui/src-tauri/src/main.rs"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/src-tauri/tauri.conf.json",
+        "files": [
+          "apps/desktop-ui/src-tauri/tauri.conf.json"
+        ]
+      },
+      {
+        "root": "apps/desktop-ui/vite.config.ts",
+        "files": [
+          "apps/desktop-ui/vite.config.ts"
+        ]
+      },
+      {
+        "root": "README.md",
+        "files": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: deploy:.github/workflows/ci.yml, boundary:apps/desktop-ui/package.json, boundary:apps/desktop-ui/src-tauri/Cargo.toml +1 more — breadth-shaped surface (api/deploy/boundary) beyond the ≤3-file single-package concession (12 files / 1 package(s)) floors at C3; pipeline reach: no pipeline seat may edit .github/workflows/ci.yml — the root session that ran this triage makes those edits itself (or the operator, for any its own grants refuse) and the pipeline brief must exclude them; the rest of the footprint routes as classified (12 edit-target files / 1 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "npm run tauri build (apps/desktop-ui) -> target/release/bundle/nsis/*.exe",
+  "blast_radius": 12,
+  "done_oracle": "`npm run build --prefix apps/desktop-ui` emits apps/desktop-ui/dist with index.html; `cargo check` in apps/desktop-ui/src-tauri resolves the tauri v2 dependency and builds the shell; tauri.conf.json declares beforeBuildCommand/frontendDist and a windows NSIS bundle target.",
+  "verification_commands": [
+    {
+      "command": "npm run build --prefix apps/desktop-ui",
+      "cwd": ".",
+      "timeout_ms": 300000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 12,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: .github/workflows/ci.yml, .gitignore, apps/desktop-ui/index.html, apps/desktop-ui/package.json, apps/desktop-ui/src-tauri/build.rs, apps/desktop-ui/src-tauri/Cargo.toml, apps/desktop-ui/src-tauri/icons/icon.ico, apps/desktop-ui/src-tauri/src/lib.rs, apps/desktop-ui/src-tauri/src/main.rs, apps/desktop-ui/src-tauri/tauri.conf.json, apps/desktop-ui/vite.config.ts, README.md",
+    "groups": []
+  },
+  "change_type": "scope_expansion",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "apps/desktop-ui/package.json",
+      "line": 7,
+      "quote": "    \"typecheck\": \"tsc --noEmit\"",
+      "source_hash": "4d8c33960263ade25837ed057739c993449d519e7fce184eef7aa6ecac8cb3b4",
+      "quote_hash": "abddd4e68f197f94313023e3fb152672f78e6917c1ab6b7d51382c92af0e71ac"
+    },
+    {
+      "file": "apps/desktop-ui/index.html",
+      "line": 18,
+      "quote": "    <script type=\"module\" src=\"/src/main.tsx\"></script>",
+      "source_hash": "2169791bdda437587306eddf46f471f410ef2c285d075944922c96f9200bef7c",
+      "quote_hash": "5b8f8842201e19a04a9ee4d3e2b6e63c084e7c006148c2cc097650d3629c5677"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "line": 93,
+      "quote": "        run: npm run typecheck --prefix apps/desktop-ui",
+      "source_hash": "ec75d4fcbaaa16c20bf6c986c1f734f204dc534bad46b8cbc3f93159a8d75c0e",
+      "quote_hash": "5c0e4311921da8e5bab0bd09736562940d1e77aff13fae795b8ba4501e32c201"
+    },
+    {
+      "file": "Cargo.toml",
+      "line": 3,
+      "quote": "    \"crates/qa-core-py\",",
+      "source_hash": "d7b84f406ccb45eff0a5c050892d9aeb62acf1ac7b78a8fca949e5f916eb365e",
+      "quote_hash": "128f057dd85209c37a64e9d505189432d57ec98ab7755587e082bbc659e1c4b6"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "988b5070aeff2b6c7a1fe0054f4c1891c9eafc94",
+    "dirty": true,
+    "captured_at": 1796877304554
+  },
+  "owner_candidates": [
+    {
+      "module_id": "M-007",
+      "slug": "tauri-desktop-ui",
+      "overlap": 2,
+      "total": 12
+    }
+  ],
+  "pipeline_unreachable": [
+    ".github/workflows/ci.yml"
+  ],
+  "budget": {
+    "wall_clock_ms": 16380000,
+    "turns": 966,
+    "turns_used": 0
+  },
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 reduced pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}

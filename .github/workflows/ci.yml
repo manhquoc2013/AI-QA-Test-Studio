@@ -91,11 +91,11 @@ jobs:
         run: npm ci --prefix apps/desktop-ui
       - name: typecheck
         run: npm run typecheck --prefix apps/desktop-ui
-      # Không có bước build: `apps/desktop-ui` chỉ khai script `typecheck`, và
-      # M-007 (docs/modules/M-007-tauri-desktop-ui/ba/00-lean-spec.md:11-12) đặt
-      # `tsc --noEmit` làm done-signal, xếp dev server/bundling/packaging vào non-goals.
-      # Khi có bundler (Vite) hoặc shell Tauri, thêm bước build ở đây cùng lúc với
-      # script `build` trong apps/desktop-ui/package.json — không thêm trước.
+      # Build thật (Vite) — M-007 F-023: `src-tauri` là shell Tauri v2, bundle UI
+      # vào `dist` rồi nhúng vào app. Đóng gói installer (NSIS) là bước riêng,
+      # chạy cục bộ bằng `npm run tauri build` vì cần sidecar orchestrator.exe.
+      - name: build (vite)
+        run: npm run build --prefix apps/desktop-ui
 
   invariants:
     name: invariant-checks

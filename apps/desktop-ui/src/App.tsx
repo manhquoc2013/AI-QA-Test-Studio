@@ -9,6 +9,7 @@ import {
 } from "./components/agents/AgentStreamPanel";
 import { QuickChatBox } from "./components/agents/QuickChatBox";
 import { useWebSocket } from "./hooks/useWebSocket";
+import { orchestratorWsUrl, runtimeConfig } from "./runtime";
 import type {
   EvidenceItem,
   HealingPatch,
@@ -16,7 +17,7 @@ import type {
   TestCase,
 } from "./types/sop";
 
-const WS_URL = "ws://127.0.0.1:8000/ws";
+const RUNTIME = runtimeConfig();
 
 type WorkspaceTab = "case" | "diff" | "evidence";
 
@@ -42,7 +43,10 @@ export function App() {
   const [stream, setStream] = useState<StreamEntry[]>([]);
   const entryIdRef = useRef(0);
 
-  const { connectionState, subscribe, send } = useWebSocket(WS_URL);
+  const { connectionState, subscribe, send } = useWebSocket(
+    orchestratorWsUrl(RUNTIME),
+    RUNTIME.token,
+  );
 
   useEffect(() => {
     return subscribe((event) => {
