@@ -22,7 +22,7 @@ from __future__ import annotations
 import importlib
 import json
 import sqlite3
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from fastapi.testclient import TestClient
@@ -287,10 +287,29 @@ def test_an_unregistered_key_is_422_unknown_key_and_writes_nothing():
         _seed_project(conn)
         app = _app(conn, _keys())
         with TestClient(app) as client:
-            changed = _put(client, "svc.no_such_key", 1)
-            assert changed.status_code == 422, changed.text
-            assert _code(changed) == "unknown_key", changed.text
-            assert "svc.no_such_key" in changed.text
+            # F-054-AC-4 / design §3: the refusal happens before a transaction
+            # exists, so no statement runs first (fix at 5a4b4fe85). The trace is
+            # the oracle: an empty list here, a live `BEGIN` in the control below.
+            statements: list[str] = []
+            connection = cast(Any, client).app.state.connection
+            connection.set_trace_callback(statements.append)
+            try:
+                changed = _put(client, "svc.no_such_key", 1)
+                assert changed.status_code == 422, changed.text
+                assert _code(changed) == "unknown_key", changed.text
+                assert "svc.no_such_key" in changed.text
+                assert statements == [], f"a statement ran before the 422: {statements}"
+
+                removed = client.delete(
+                    "/settings/no_such_key",
+                    params={"scope": "project", "scope_id": "P1"},
+                    headers={"If-Match": '"0"'},
+                )
+                assert removed.status_code == 422, removed.text
+                assert _code(removed) == "unknown_key", removed.text
+                assert statements == [], f"a statement ran before the 422: {statements}"
+            finally:
+                connection.set_trace_callback(None)
 
             dry = client.post(
                 "/settings/validate",
@@ -304,6 +323,18 @@ def test_an_unregistered_key_is_422_unknown_key_and_writes_nothing():
             assert dry.status_code == 422, dry.text
             assert _code(dry) == "unknown_key", dry.text
             assert _rows(conn) == (0, 0)
+
+            # Control: the same trace on an accepted write must see a transaction,
+            # otherwise "no statements" would be a dead probe.
+            connection.set_trace_callback(statements.append)
+            try:
+                accepted = _put(client, "svc.int", 1)
+                assert accepted.status_code == 200, accepted.text
+                assert statements, "the trace saw nothing: the probe is dead"
+                assert statements[0].lstrip().upper().startswith("BEGIN"), statements
+            finally:
+                connection.set_trace_callback(None)
+            assert _rows(conn) == (1, 1)
     finally:
         conn.close()
 

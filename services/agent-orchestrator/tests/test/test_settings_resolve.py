@@ -388,6 +388,9 @@ def test_scope_identity_is_validated_before_any_write():
                 (("project", ""), {"invalid_scope_id"}),
                 (("project", "P-missing"), {"unknown_scope_id"}),
                 (("workspace", "d:/ws/not-a-project-path"), {"unknown_scope_id"}),
+                # A path that normalizes to "" must be a 422, not the v6 CHECK as a
+                # 500 (fix at 5a4b4fe85); no earlier case used such a scope_id.
+                (("workspace", "/"), {"invalid_scope_id"}),
             ]
             for (scope, scope_id), allowed_codes in cases:
                 response = _put(client, "svc.grad", "v", scope, scope_id)

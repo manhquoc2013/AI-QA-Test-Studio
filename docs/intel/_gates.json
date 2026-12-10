@@ -44,6 +44,10 @@
       "pytest services/agent-orchestrator/tests/test/test_f045_runner_healer.py services/agent-orchestrator/tests/test/test_f046_analyzer.py services/agent-orchestrator/tests/test/test_f047_optimizer.py services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py services/agent-orchestrator/tests/test/test_f053_verdict_rules.py services/agent-orchestrator/tests/test/test_f053_frozen_oracle.py",
       "cargo test -p qa-runner-mcp --test checks_http_response",
       "cargo test -p qa-runner-mcp --test tools_contract"
+    ],
+    "M-015": [
+      "pytest services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_resolve.py services/agent-orchestrator/tests/test/test_settings_api.py",
+      "pytest services/agent-orchestrator/tests/test/test_ext_migration_v4.py"
     ]
   },
   "retired": [
