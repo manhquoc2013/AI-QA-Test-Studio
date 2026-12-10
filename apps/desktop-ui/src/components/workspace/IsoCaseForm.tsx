@@ -60,7 +60,7 @@ export function IsoCaseForm({ testCase, onSave }: IsoCaseFormProps) {
         </dd>
         <dt>Steps</dt>
         <dd>
-          <ol className="ui-list">
+          <ol className="ui-list ui-list--ordered">
             {testCase.steps.map((step) => (
               <li key={step.step_no}>
                 <strong>{step.action}</strong>

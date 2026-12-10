@@ -74,11 +74,15 @@
 /*
  * Theme map (M-020/F-070, token contract §2). `:root` above is light. The media
  * block applies the dark role map when the OS asks for dark and no theme
- * attribute forces light — hence `:root:not([data-theme="light"])`, so the
- * cascade is media < `[data-theme="dark"]` < `[data-theme="light"]` at equal
- * specificity by source order. Every colour role (20) is declared in all three
- * theme blocks — a missing role is a bug, not an inherited value. `color-scheme`
- * rides with every block so native controls (scrollbar, select, caret) follow.
+ * attribute forces light — hence `:root:not([data-theme="light"])`. That guard,
+ * not source order, is what makes forced light win: the media selector is
+ * (0,2,0) here, the two attribute blocks are (0,1,0), and their only overlapping
+ * case renders the same dark values, so the higher specificity is harmless today.
+ * Do not rely on "equal specificity" reasoning if another block is added — keep
+ * every dark block behind its own guard or the override order changes silently.
+ * Every colour role (20) is declared in all three theme blocks — a missing role
+ * is a bug, not an inherited value. `color-scheme` rides with every block so
+ * native controls (scrollbar, select, caret) follow.
  */
 
 @media (prefers-color-scheme: dark) {

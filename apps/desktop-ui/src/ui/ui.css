@@ -653,6 +653,13 @@
   min-height: 0;
 }
 
+/* Fills its column and owns the only scroll box: the head/filter stay pinned
+   and only .ui-panel__body scrolls (one scroll container, never nested). */
+.ui-panel--fill {
+  height: 100%;
+  overflow: hidden;
+}
+
 .ui-panel--bottom-rule {
   border-bottom: 1px solid var(--theme-line-1);
 }
@@ -729,6 +736,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Ordered variant keeps UA numbering for <ol> content (F-070 §4 behaviour kept). */
+.ui-list--ordered {
+  list-style: decimal;
+  padding-left: var(--theme-space-5);
 }
 
 .ui-list__item {
