@@ -186,7 +186,9 @@ fn get<'a>(value: &'a JsonValue, key: &str) -> &'a JsonValue {
 }
 
 fn as_str(value: &JsonValue) -> &str {
-    value.as_str().unwrap_or_else(|| panic!("not a string: {value:?}"))
+    value
+        .as_str()
+        .unwrap_or_else(|| panic!("not a string: {value:?}"))
 }
 
 fn as_bool(value: &JsonValue) -> bool {
@@ -230,10 +232,16 @@ fn tools_list_returns_runner_tools_in_schema_order() {
         .as_array()
         .expect("result.tools")
         .to_vec();
-    let names: Vec<String> = tools.iter().map(|t| as_str(get(t, "name")).to_owned()).collect();
+    let names: Vec<String> = tools
+        .iter()
+        .map(|t| as_str(get(t, "name")).to_owned())
+        .collect();
 
     let expected: Vec<String> = EXPECTED_TOOLS.iter().map(|name| name.to_string()).collect();
-    assert_eq!(names, expected, "tools/list must publish the runner's 3 tools");
+    assert_eq!(
+        names, expected,
+        "tools/list must publish the runner's 3 tools"
+    );
     let schema_order: Vec<String> = schema_tool_names()
         .into_iter()
         .filter(|name| EXPECTED_TOOLS.contains(&name.as_str()))
@@ -254,7 +262,9 @@ fn tools_list_returns_runner_tools_in_schema_order() {
         "snapshot requires url (include_iframes stays optional)"
     );
     assert!(
-        as_str(get(snapshot, "description")).to_lowercase().contains("accessibility"),
+        as_str(get(snapshot, "description"))
+            .to_lowercase()
+            .contains("accessibility"),
         "the description states it returns a reduced accessibility tree"
     );
     server.shutdown();
@@ -266,11 +276,7 @@ fn snapshot_without_url_is_invalid_params() {
     let mut server = Server::start(root.path(), &[]);
     initialize(&mut server);
 
-    let response = server.request(&rpc(
-        "tools/call",
-        2,
-        Some(call_params("snapshot", vec![])),
-    ));
+    let response = server.request(&rpc("tools/call", 2, Some(call_params("snapshot", vec![]))));
     let code = match get(&response, "error") {
         JsonValue::Object(_) => as_int(get(get(&response, "error"), "code")),
         other => panic!("expected a JSON-RPC error, got {other:?}"),
@@ -302,11 +308,9 @@ fn snapshot_without_a_backend_is_a_typed_tool_error() {
         as_bool(get(result, "is_error")),
         "an unconfigured backend is a tool error, not a success"
     );
-    assert!(
-        as_str(get(get(result, "content"), "error"))
-            .to_lowercase()
-            .contains("not configured")
-    );
+    assert!(as_str(get(get(result, "content"), "error"))
+        .to_lowercase()
+        .contains("not configured"));
 
     let health = server.request(&rpc("initialize", 3, None));
     assert!(get(&health, "result").get("serverInfo").is_some());
@@ -345,7 +349,10 @@ fn snapshot_fixture_backend_returns_a_capped_content_dict() {
         Some(call_params(
             "snapshot",
             vec![
-                ("url", JsonValue::String("https://example.test/login".to_owned())),
+                (
+                    "url",
+                    JsonValue::String("https://example.test/login".to_owned()),
+                ),
                 ("include_iframes", JsonValue::Bool(true)),
             ],
         )),
@@ -354,7 +361,11 @@ fn snapshot_fixture_backend_returns_a_capped_content_dict() {
     assert!(!as_bool(get(result, "is_error")));
     let content = get(result, "content");
     let returned = get(content, "nodes").as_array().expect("content.nodes");
-    assert_eq!(returned.len(), 150, "the fixture's 200 nodes are capped at 150");
+    assert_eq!(
+        returned.len(),
+        150,
+        "the fixture's 200 nodes are capped at 150"
+    );
     let meta = get(content, "meta");
     assert_eq!(as_str(get(meta, "url")), "https://example.test/login");
     assert!(as_bool(get(meta, "include_iframes")));
@@ -369,7 +380,10 @@ fn snapshot_fixture_backend_returns_a_capped_content_dict() {
         3,
         Some(call_params(
             "snapshot",
-            vec![("url", JsonValue::String("https://example.test/login".to_owned()))],
+            vec![(
+                "url",
+                JsonValue::String("https://example.test/login".to_owned()),
+            )],
         )),
     ));
     let first_nodes = get(content, "nodes").as_array().unwrap();

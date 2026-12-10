@@ -154,13 +154,7 @@ fn main() {
             &format!("{} {}", id_label(&req.id), req.method),
             "received",
         );
-        let response = dispatch(
-            &req,
-            &schema,
-            &workspace_root,
-            &evidence_root,
-            &mut runs,
-        );
+        let response = dispatch(&req, &schema, &workspace_root, &evidence_root, &mut runs);
         emit(&mut output, &response);
     }
 }
@@ -214,7 +208,10 @@ fn dispatch(
         "initialize" => {
             let info = JsonValue::Object(vec![
                 ("name".to_owned(), JsonValue::String(SERVER_NAME.to_owned())),
-                ("version".to_owned(), JsonValue::String(SERVER_VERSION.to_owned())),
+                (
+                    "version".to_owned(),
+                    JsonValue::String(SERVER_VERSION.to_owned()),
+                ),
             ]);
             McpResponse::ok(
                 req.id.clone(),
@@ -422,9 +419,7 @@ fn snapshot_backend() -> Result<Box<dyn BrowserBackend>, String> {
             let canonical = fs::canonicalize(&path)
                 .map_err(|e| format!("QA_SNAPSHOT_FIXTURE does not exist: {e}"))?;
             if !path_is_within(&canonical, &canonical_root) {
-                return Err(
-                    "QA_SNAPSHOT_FIXTURE resolves outside QA_SNAPSHOT_ROOT".to_owned()
-                );
+                return Err("QA_SNAPSHOT_FIXTURE resolves outside QA_SNAPSHOT_ROOT".to_owned());
             }
             if !canonical.is_file() {
                 return Err("QA_SNAPSHOT_FIXTURE is not a regular file".to_owned());
@@ -507,9 +502,7 @@ fn run_tests(
                 &format!("timeout_sec must be an integer in 1..={MAX_TIMEOUT_SEC}"),
             )
         }
-        None => {
-            return rpc_error(id, ERROR_INVALID_PARAMS, "timeout_sec must be an integer")
-        }
+        None => return rpc_error(id, ERROR_INVALID_PARAMS, "timeout_sec must be an integer"),
     };
     let args: Vec<String> = match get_field(arguments, "args") {
         None => Vec::new(),
@@ -529,9 +522,13 @@ fn run_tests(
             }
             out
         }
-        Some(_) => {
-            return rpc_error(id, ERROR_INVALID_PARAMS, "args must be an array of strings")
-        }
+        Some(_) => return rpc_error(id, ERROR_INVALID_PARAMS, "args must be an array of strings"),
+    };
+    // Additive machine checks (F-053). A malformed shape is -32602 BEFORE any
+    // spawn, so a bad request never starts a child.
+    let checks = match parse_checks(arguments) {
+        Ok(value) => value,
+        Err(message) => return rpc_error(id, ERROR_INVALID_PARAMS, &message),
     };
     // cwd confinement (TM-3): must exist, be a dir, and stay inside
     // QA_WORKSPACE_ROOT when the spawner set it (DR-4).
@@ -590,6 +587,28 @@ fn run_tests(
     // Literal argv, no shell (TM-3): Command::new never interprets `&&`, `|`,
     // metacharacters — they reach the child as plain arguments.
     let mut cmd = Command::new(command);
+    // F-1: the case child starts from a cleared environment. Only the names the
+    // child needs to resolve its own program get through — never a parent token
+    // or credential.
+    cmd.env_clear();
+    for name in [
+        "PATH",
+        "SystemRoot",
+        "SystemDrive",
+        "PATHEXT",
+        "COMSPEC",
+        "TEMP",
+        "TMP",
+        "HOME",
+        "USERPROFILE",
+        "LANG",
+        "LC_ALL",
+        "PYTHONIOENCODING",
+    ] {
+        if let Ok(value) = std::env::var(name) {
+            cmd.env(name, value);
+        }
+    }
     cmd.args(&args)
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout_file))
@@ -611,8 +630,10 @@ fn run_tests(
 
     let child = Arc::new(Mutex::new(child));
     let timed_out = Arc::new(AtomicBool::new(false));
+    let finished = Arc::new(AtomicBool::new(false));
     let monitor_child = Arc::clone(&child);
     let monitor_flag = Arc::clone(&timed_out);
+    let monitor_finished = Arc::clone(&finished);
     let deadline = Duration::from_secs(timeout_sec);
 
     // Timeout monitor (dispatch: thread + child.kill(); DR-6 poll try_wait):
@@ -620,7 +641,19 @@ fn run_tests(
     // and kills. Main polls try_wait() — the Some(status) it gets IS the
     // reap, so no zombie survives (TM-4).
     let monitor = std::thread::spawn(move || {
-        std::thread::sleep(deadline);
+        // Wake as soon as the main loop reaps the child. Sleeping the whole
+        // deadline here would block join() below for that long, stretching a
+        // millisecond run to its full timeout (a 50-case campaign would then
+        // take 50 * timeout_sec).
+        let step = Duration::from_millis(50);
+        let mut waited = Duration::ZERO;
+        while waited < deadline {
+            if monitor_finished.load(Ordering::SeqCst) {
+                return;
+            }
+            std::thread::sleep(step);
+            waited += step;
+        }
         let mut guard = match monitor_child.lock() {
             Ok(g) => g,
             Err(_) => return,
@@ -644,6 +677,7 @@ fn run_tests(
         }
         std::thread::sleep(Duration::from_millis(WAIT_POLL_MS));
     };
+    finished.store(true, Ordering::SeqCst);
     let _ = monitor.join(); // taskkill (when run) completes before we report
     let was_timeout = timed_out.load(Ordering::SeqCst);
     let duration_ms = start.elapsed().as_millis();
@@ -684,12 +718,337 @@ fn run_tests(
             JsonValue::Number(JsonNumber::Int(failed as i64)),
         ));
     }
+    if let Some(specs) = &checks {
+        fields.push((
+            "check_results".to_owned(),
+            JsonValue::Array(run_checks(specs)),
+        ));
+    }
     log_event(
         "run_tests",
         command,
         if was_timeout { "timeout" } else { "ok" },
     );
     tool_ok(req, JsonValue::Object(fields))
+}
+
+// -- F-053 machine checks (AC-38..AC-41) --------------------------------------
+// A check is an HTTP request against a loopback endpoint; the answer is PASS /
+// FAIL / UNSUPPORTED. Remote hosts, non-loopback addresses and TLS are refused
+// before a socket is opened, redirects are never followed, and the query string
+// never enters the result.
+
+struct CheckSpec {
+    index: i64,
+    url: String,
+    expected_status: i64,
+    pointers: Vec<(String, String)>,
+}
+
+fn object_field<'a>(fields: &'a [(String, JsonValue)], name: &str) -> Option<&'a JsonValue> {
+    fields
+        .iter()
+        .find(|(key, _)| key == name)
+        .map(|(_, value)| value)
+}
+
+fn json_as_str(value: &JsonValue) -> Option<&str> {
+    match value {
+        JsonValue::String(text) => Some(text.as_str()),
+        _ => None,
+    }
+}
+
+fn parse_checks(arguments: &[(String, JsonValue)]) -> Result<Option<Vec<CheckSpec>>, String> {
+    let raw = match get_field(arguments, "checks") {
+        None => return Ok(None),
+        Some(JsonValue::Array(items)) => items,
+        Some(_) => return Err("checks must be an array".to_owned()),
+    };
+    let mut specs = Vec::with_capacity(raw.len());
+    for item in raw {
+        let fields = match item {
+            JsonValue::Object(fields) => fields,
+            _ => return Err("each check must be an object".to_owned()),
+        };
+        let index = object_field(fields, "index")
+            .and_then(as_i64)
+            .ok_or_else(|| "check.index must be an integer".to_owned())?;
+        let kind = object_field(fields, "kind")
+            .and_then(json_as_str)
+            .ok_or_else(|| "check.kind is required".to_owned())?;
+        if kind != "http_response" {
+            return Err("check.kind must be http_response".to_owned());
+        }
+        let url = object_field(fields, "url")
+            .and_then(json_as_str)
+            .ok_or_else(|| "check.url must be a string".to_owned())?;
+        if url.is_empty() {
+            return Err("check.url must not be empty".to_owned());
+        }
+        let method = object_field(fields, "method")
+            .and_then(json_as_str)
+            .ok_or_else(|| "check.method is required".to_owned())?;
+        if method != "GET" {
+            return Err("check.method must be GET".to_owned());
+        }
+        let expected_status = object_field(fields, "expected_status")
+            .and_then(as_i64)
+            .ok_or_else(|| "check.expected_status must be an integer".to_owned())?;
+        let mut pointers = Vec::new();
+        if let Some(value) = object_field(fields, "json_pointers") {
+            let list = match value {
+                JsonValue::Array(list) => list,
+                _ => return Err("check.json_pointers must be an array".to_owned()),
+            };
+            for pointer_value in list {
+                let pointer_fields = match pointer_value {
+                    JsonValue::Object(fields) => fields,
+                    _ => return Err("json pointer entries must be objects".to_owned()),
+                };
+                let pointer = object_field(pointer_fields, "pointer")
+                    .and_then(json_as_str)
+                    .ok_or_else(|| "json pointer.pointer must be a string".to_owned())?;
+                let equals = object_field(pointer_fields, "equals")
+                    .ok_or_else(|| "json pointer.equals is required".to_owned())?;
+                let expected = json::to_string(equals)
+                    .map_err(|_| "json pointer.equals is not serialisable".to_owned())?;
+                pointers.push((pointer.to_owned(), expected));
+            }
+        }
+        specs.push(CheckSpec {
+            index,
+            url: url.to_owned(),
+            expected_status,
+            pointers,
+        });
+    }
+    Ok(Some(specs))
+}
+
+fn run_checks(specs: &[CheckSpec]) -> Vec<JsonValue> {
+    specs.iter().map(check_result).collect()
+}
+
+fn check_result(spec: &CheckSpec) -> JsonValue {
+    let (status, detail, observed) = evaluate_http(spec);
+    let mut fields = vec![
+        (
+            "index".to_owned(),
+            JsonValue::Number(JsonNumber::Int(spec.index)),
+        ),
+        (
+            "kind".to_owned(),
+            JsonValue::String("http_response".to_owned()),
+        ),
+        ("source".to_owned(), JsonValue::String("machine".to_owned())),
+        ("status".to_owned(), JsonValue::String(status.to_owned())),
+        ("detail".to_owned(), JsonValue::String(detail)),
+    ];
+    if let Some(code) = observed {
+        fields.push((
+            "observed_status".to_owned(),
+            JsonValue::Number(JsonNumber::Int(code as i64)),
+        ));
+    }
+    JsonValue::Object(fields)
+}
+
+fn evaluate_http(spec: &CheckSpec) -> (&'static str, String, Option<u16>) {
+    use std::io::{Read, Write};
+    use std::net::{TcpStream, ToSocketAddrs};
+
+    let (host, port, path_with_query, path_only) = match parse_http_url(&spec.url) {
+        Ok(parts) => parts,
+        Err(reason) => return ("UNSUPPORTED", reason, None),
+    };
+    let addrs: Vec<_> = match (host.as_str(), port).to_socket_addrs() {
+        Ok(iter) => iter.collect(),
+        Err(error) => return ("FAIL", format!("resolve failed: {error}"), None),
+    };
+    if addrs.is_empty() || !addrs.iter().all(|addr| addr.ip().is_loopback()) {
+        return ("UNSUPPORTED", "non-loopback address".to_owned(), None);
+    }
+    let mut stream = match TcpStream::connect_timeout(&addrs[0], std::time::Duration::from_secs(5))
+    {
+        Ok(stream) => stream,
+        Err(error) => return ("FAIL", format!("connect failed: {error}"), None),
+    };
+    let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+    let _ = stream.set_write_timeout(Some(std::time::Duration::from_secs(5)));
+    let request = format!(
+        "GET {path_with_query} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\nAccept: */*\r\n\r\n"
+    );
+    if stream.write_all(request.as_bytes()).is_err() {
+        return ("FAIL", "request write failed".to_owned(), None);
+    }
+    let mut buffer: Vec<u8> = Vec::new();
+    let mut chunk = [0u8; 4096];
+    loop {
+        match stream.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(n) => {
+                buffer.extend_from_slice(&chunk[..n]);
+                if buffer.len() > 1_048_576 {
+                    break;
+                }
+            }
+            Err(_) => break,
+        }
+    }
+    let text = String::from_utf8_lossy(&buffer);
+    let observed = text
+        .lines()
+        .next()
+        .and_then(|line| line.split_whitespace().nth(1))
+        .and_then(|code| code.parse::<u16>().ok());
+    let observed = match observed {
+        Some(code) => code,
+        None => {
+            return (
+                "FAIL",
+                format!("GET {path_only} returned no HTTP status"),
+                None,
+            )
+        }
+    };
+    if i64::from(observed) != spec.expected_status {
+        return (
+            "FAIL",
+            format!(
+                "GET {path_only} -> {observed}, expected {}",
+                spec.expected_status
+            ),
+            Some(observed),
+        );
+    }
+    if !spec.pointers.is_empty() {
+        let body = text.split("\r\n\r\n").nth(1).unwrap_or("");
+        let document = match json::parse(body) {
+            Ok(value) => value,
+            Err(_) => {
+                return (
+                    "FAIL",
+                    format!("GET {path_only} body is not JSON"),
+                    Some(observed),
+                )
+            }
+        };
+        for (pointer, expected) in &spec.pointers {
+            let actual =
+                resolve_pointer(&document, pointer).and_then(|value| json::to_string(value).ok());
+            if actual.as_deref() != Some(expected.as_str()) {
+                return (
+                    "FAIL",
+                    format!("json pointer {pointer} did not equal the expected value"),
+                    Some(observed),
+                );
+            }
+        }
+    }
+    (
+        "PASS",
+        format!("GET {path_only} -> {observed}"),
+        Some(observed),
+    )
+}
+
+/// Split an ``http://`` URL into (host, port, path+query, path-only). Returns
+/// the UNSUPPORTED detail when the scheme, host or address is out of scope.
+fn parse_http_url(url: &str) -> Result<(String, u16, String, String), String> {
+    if url.len() >= 8 && url[..8].eq_ignore_ascii_case("https://") {
+        return Err("TLS (https) is unsupported by the loopback-only check".to_owned());
+    }
+    let rest = match url.get(..7) {
+        Some(prefix) if prefix.eq_ignore_ascii_case("http://") => &url[7..],
+        _ => return Err("url must use http://".to_owned()),
+    };
+    let split = rest.find(['/', '?', '#']);
+    let (authority, tail) = match split {
+        Some(index) => (&rest[..index], &rest[index..]),
+        None => (rest, ""),
+    };
+    if authority.contains('@') {
+        return Err("userinfo is not allowed in a check url".to_owned());
+    }
+    let (host, port) = split_host_port(authority)?;
+    if !is_loopback_host(&host) {
+        let reason = if host.parse::<std::net::Ipv4Addr>().is_ok() {
+            "non-loopback address"
+        } else {
+            "remote host"
+        };
+        return Err(reason.to_owned());
+    }
+    let path_with_query = if tail.is_empty() {
+        "/".to_owned()
+    } else if tail.starts_with('/') {
+        tail.to_owned()
+    } else {
+        format!("/{tail}")
+    };
+    let path_only = path_with_query.split(['?', '#']).next().unwrap_or("/");
+    let path_only = if path_only.is_empty() {
+        "/".to_owned()
+    } else {
+        path_only.to_owned()
+    };
+    Ok((host, port, path_with_query, path_only))
+}
+
+fn split_host_port(authority: &str) -> Result<(String, u16), String> {
+    if let Some(rest) = authority.strip_prefix('[') {
+        let end = rest
+            .find(']')
+            .ok_or_else(|| "malformed IPv6 host".to_owned())?;
+        let host = rest[..end].to_owned();
+        let after = &rest[end + 1..];
+        let port = if let Some(numbers) = after.strip_prefix(':') {
+            numbers.parse::<u16>().map_err(|_| "bad port".to_owned())?
+        } else if after.is_empty() {
+            80
+        } else {
+            return Err("malformed authority".to_owned());
+        };
+        return Ok((host, port));
+    }
+    if let Some(index) = authority.rfind(':') {
+        let (host, port_text) = authority.split_at(index);
+        let numbers = &port_text[1..];
+        if !numbers.is_empty() && numbers.chars().all(|c| c.is_ascii_digit()) {
+            return Ok((
+                host.to_owned(),
+                numbers.parse::<u16>().map_err(|_| "bad port".to_owned())?,
+            ));
+        }
+    }
+    Ok((authority.to_owned(), 80))
+}
+
+fn is_loopback_host(host: &str) -> bool {
+    if host.eq_ignore_ascii_case("localhost") || host == "::1" {
+        return true;
+    }
+    match host.parse::<std::net::Ipv4Addr>() {
+        Ok(address) => address.is_loopback(),
+        Err(_) => false,
+    }
+}
+
+fn resolve_pointer<'a>(document: &'a JsonValue, pointer: &str) -> Option<&'a JsonValue> {
+    if pointer.is_empty() {
+        return Some(document);
+    }
+    let mut current = document;
+    for token in pointer.split('/').skip(1) {
+        let token = token.replace("~1", "/").replace("~0", "~");
+        current = match current {
+            JsonValue::Object(fields) => &fields.iter().find(|(key, _)| key == &token)?.1,
+            JsonValue::Array(items) => items.get(token.parse::<usize>().ok()?)?,
+            _ => return None,
+        };
+    }
+    Some(current)
 }
 
 fn collect_evidence(
@@ -755,9 +1114,10 @@ fn collect_evidence(
 fn kill_tree(pid: u32) {
     #[cfg(windows)]
     {
-        let system_root =
-            std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_owned());
-        let taskkill = Path::new(&system_root).join("System32").join("taskkill.exe");
+        let system_root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_owned());
+        let taskkill = Path::new(&system_root)
+            .join("System32")
+            .join("taskkill.exe");
         let pid_arg = pid.to_string();
         let killed = Command::new(taskkill)
             .args(["/PID", pid_arg.as_str(), "/T", "/F"])
@@ -774,7 +1134,11 @@ fn kill_tree(pid: u32) {
                 &pid.to_string(),
                 &format!("taskkill_exit_{status}"),
             ),
-            Err(e) => log_event("kill_tree", &pid.to_string(), &format!("taskkill_error_{e}")),
+            Err(e) => log_event(
+                "kill_tree",
+                &pid.to_string(),
+                &format!("taskkill_error_{e}"),
+            ),
         }
     }
     #[cfg(not(windows))]
@@ -786,8 +1150,7 @@ fn kill_tree(pid: u32) {
 /// Load the 6-tool schema (F-016-BR-1 single source) from the
 /// CARGO_MANIFEST_DIR-relative path.
 fn load_schema() -> Result<Vec<SchemaEntry>, String> {
-    let text =
-        fs::read_to_string(SCHEMA_PATH).map_err(|e| format!("read {SCHEMA_PATH}: {e}"))?;
+    let text = fs::read_to_string(SCHEMA_PATH).map_err(|e| format!("read {SCHEMA_PATH}: {e}"))?;
     let root = json::parse(&text).map_err(|e| format!("parse schema: {e}"))?;
     let tools = root
         .get("tools")
@@ -856,8 +1219,8 @@ fn confine_cwd(cwd: &Path, workspace_root: &Option<PathBuf>) -> Result<PathBuf, 
         return Err("cwd is not a directory".to_owned());
     }
     if let Some(root) = workspace_root {
-        let canonical_root = fs::canonicalize(root)
-            .map_err(|e| format!("QA_WORKSPACE_ROOT does not exist: {e}"))?;
+        let canonical_root =
+            fs::canonicalize(root).map_err(|e| format!("QA_WORKSPACE_ROOT does not exist: {e}"))?;
         if !path_is_within(&canonical, &canonical_root) {
             return Err("cwd is outside QA_WORKSPACE_ROOT".to_owned());
         }
@@ -879,16 +1242,15 @@ fn build_evidence_dir(root: &Path, segments: &[&str]) -> Result<PathBuf, String>
             Ok(md) if md.file_type().is_symlink() => {
                 return Err(format!("symlink component refused: {seg}"))
             }
-            Ok(md) if !md.is_dir() => {
-                return Err(format!("non-directory component: {seg}"))
-            }
+            Ok(md) if !md.is_dir() => return Err(format!("non-directory component: {seg}")),
             Ok(_) => {}
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => return Err(format!("inspect segment {seg}: {e}")),
         }
     }
     fs::create_dir_all(&cur).map_err(|e| format!("create evidence dir: {e}"))?;
-    let canonical = fs::canonicalize(&cur).map_err(|e| format!("canonicalize evidence dir: {e}"))?;
+    let canonical =
+        fs::canonicalize(&cur).map_err(|e| format!("canonicalize evidence dir: {e}"))?;
     if !path_is_within(&canonical, &canonical_root) {
         return Err("evidence dir resolves outside the evidence root".to_owned());
     }
@@ -1082,7 +1444,10 @@ fn app_data_dir() -> PathBuf {
             }
         }
         if let Ok(home) = std::env::var("HOME") {
-            return PathBuf::from(home).join(".local").join("share").join("ai-qa-test-studio");
+            return PathBuf::from(home)
+                .join(".local")
+                .join("share")
+                .join("ai-qa-test-studio");
         }
     }
     // Last resort: a local dir; AI_QA_EVIDENCE_ROOT is the supported seam.
@@ -1169,12 +1534,9 @@ fn log_event(event: &str, detail: &str, outcome: &str) {
 /// Write one response as a single escaped line + flush (design:23 framing —
 /// json::to_string escapes every raw \n inside strings).
 fn emit(out: &mut impl Write, resp: &McpResponse) {
-    match json::to_string(&resp.to_value()) {
-        Ok(text) => {
-            let _ = out.write_all(text.as_bytes());
-            let _ = out.write_all(b"\n");
-            let _ = out.flush();
-        }
-        Err(_) => {}
+    if let Ok(text) = json::to_string(&resp.to_value()) {
+        let _ = out.write_all(text.as_bytes());
+        let _ = out.write_all(b"\n");
+        let _ = out.flush();
     }
 }
