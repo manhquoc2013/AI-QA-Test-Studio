@@ -16,7 +16,7 @@ Mục tiêu (module-brief, nguyên văn): "Một store cấu hình có kiểu (b
 - **Actors:** module tiêu thụ (khai `SettingKey` lúc import); settings store + `Repository`/`SingleWriterQueue` (M-009, đường ghi duy nhất); operator/QA (HTTP); auditor (đọc audit); M-020 (reader `schema`/`explain`, nghe event); `EventBus` (publish); `secrets` (M-012/F-044: ref + che dấu).
 - **Main:** dựng registry (fail-fast) → `GET /settings/schema` → `GET`/`explain` tính ladder → `PUT`: precondition → validate kiểu + secret-ref → một transaction row+audit → commit → publish `settings.changed` → 200 kèm `ETag`.
 - **Alternate:** `if_revision=0` trên key/scope chưa có row ⇒ tạo `revision=1`; xoá override ⇒ row mất, giá trị kế thừa trở lại; `POST /settings/validate` chạy đúng chuỗi validate nhưng dừng trước bước ghi.
-- **Error:** 409 revision cũ (kèm `current_revision`/ETag, 0 ghi) · 422 key lạ/kiểu sai/`scope` sai/`scope_id` không tồn tại/secret-ref sai · 428 thiếu precondition khi `DELETE` · 404 xoá row không tồn tại · boot dừng nêu tên key khi registry trùng hoặc untyped.
+- **Error:** 409 revision cũ (kèm `current_revision`/ETag, 0 ghi) · 422 key lạ/kiểu sai/`scope` sai/`scope_id` không tồn tại/secret-ref sai · 428 thiếu precondition khi `DELETE` · 404 xoá row không tồn tại · boot dừng nêu tên key khi registry trùng hoặc untyped — `create_app()` dựng catalog trước khi mở DB (`app/api/server.py:198-200`) nên `server.run()` không phục vụ route nào và thoát non-zero.
 ## Acceptance Index
 
 | Feature | AC (ưu tiên) — taxonomy edge của nhánh lỗi | Đích kiểm | Đối chứng âm |

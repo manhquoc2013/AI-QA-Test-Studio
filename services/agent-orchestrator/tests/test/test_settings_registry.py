@@ -178,8 +178,21 @@ def test_schema_returns_every_registered_key_once_with_a_closed_type_set():
             assert len(items) == len(by_key) == 4, items
             assert set(by_key) == {"svc.int", "svc.enum", "svc.obj", "svc.secret"}
 
-            closed_types = set(_registry().SETTING_TYPES)
-            assert closed_types, "SETTING_TYPES must be a non-empty closed set"
+            # F-054-AC-1 pins the literal set: reading it back from the product
+            # stayed green under a narrowed or reordered declaration (evidence
+            # audit ORACLE_NOT_DISCRIMINATING). The shipped tuple is this literal.
+            declared = tuple(_registry().SETTING_TYPES)
+            assert declared == (
+                "string",
+                "int",
+                "number",
+                "bool",
+                "enum",
+                "object",
+                "list",
+                "secret",
+            ), declared
+            closed_types = set(declared)
             for entry in items:
                 assert entry["type"] in closed_types, entry
                 assert entry.get("allowed_scopes"), entry
@@ -454,7 +467,31 @@ def test_schema_v6_is_one_additive_step_with_the_documented_table_shape():
         before = _schema_objects(conn)
         assert "app_settings" not in before, "the pre-step database must not have the table"
 
-        assert migrations.migrate(conn) == head
+        # F-054-AC-7: the v6 step is one BEGIN IMMEDIATE ... COMMIT opened by the
+        # product. `_migrate_to` opens its own transaction, so only tracing
+        # migrate() can tell a transaction-less step from a correct one
+        # (evidence audit ORACLE_NOT_DISCRIMINATING).
+        statements: list[str] = []
+        conn.set_trace_callback(statements.append)
+        try:
+            assert migrations.migrate(conn) == head
+        finally:
+            conn.set_trace_callback(None)
+        begins = [
+            index
+            for index, sql in enumerate(statements)
+            if sql.strip().upper().startswith("BEGIN IMMEDIATE")
+        ]
+        creates = [
+            index
+            for index, sql in enumerate(statements)
+            if "CREATE TABLE" in sql.upper() and "APP_SETTINGS" in sql.upper()
+        ]
+        assert len(begins) == 1, statements
+        assert creates and begins[0] < creates[0], (
+            "the v6 CREATE TABLE must run inside the step's BEGIN IMMEDIATE",
+            statements,
+        )
         after = _schema_objects(conn)
 
         # 1. Every object that existed before keeps its exact DDL text.
