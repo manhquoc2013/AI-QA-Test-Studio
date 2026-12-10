@@ -42,4 +42,20 @@ Restamp note: the dispatch's literal spellings are not runnable from this seat �
 | R2 | M-012 bundle green (prior report pinned its red to `test_data_contract`) | 43/1 — `test_account_lease.py::test_migration_three_extends_the_ladder_without_if_not_exists` → `assert not ["CREATE TABLE IF NOT EXISTS campaigns (…)"…]`: v4 delegates to the idempotent base DDL. The `OperationalError` nodes are R1's, not this bundle's | M-012 (F-043 test owner); introduced by M-013/F-052 v4 | scope the assertion to the v3 step, or amend the ladder contract to allow IF NOT EXISTS |
 | R3 | M-016 bundle red in the full run | **not red**: alone it is `69 passed in 45.37s` (13:19:14Z). The full-run entry `runner: unparsed, exit_code 1, duration_ms 32402` is the gate call itself being killed mid-command — no per-command budget exists (M-018's 83.6 s run passes the same harness) | gate invocation window (no module) | run the white-box half in a window that outlives the longest declared command |
 
-R1 and R2 predate M-018 and belong to the M-015 and M-012 lanes respectively: they live in `migrations.py` / `test_account_lease.py` / the explorer ladder tests, none of which any M-018 commit touched (`git diff 437101fdc f465a823a` over them is empty). No M-018-attributable red remains — M-018's own three declared commands (22 + 36 + 4 nodes) and the four F-064-AC-7 rows are reproduced green on this revision. The four receipts are verified but **staged**, not applied: this dispatch denies `evidence-audit/acceptance-receipts.json`, so the array is at `docs/intel/_work/evidence-auditor/m018-f064-ac7-acceptance-receipts.md` for the dispatcher/qa-engineer to append. The white-box half stays `false` in `_evidence.json` until R1/R2 are cleared by their owners — a filtered run may lower it but never certify it.
+R1 and R2 predate M-018 and belong to the M-015 and M-012 lanes respectively: they live in `migrations.py` / `test_account_lease.py` / the explorer ladder tests, none of which any M-018 commit touched (`git diff 437101fdc f465a823a` over them is empty). No M-018-attributable red remains — M-018's own three declared commands (22 + 36 + 4 nodes) and the four F-064-AC-7 rows are reproduced green on this revision. The four receipts are verified and **applied** — `evidence-audit/acceptance-receipts.json` holds them (see the append below). The white-box half stays `false` in `_evidence.json` until R1/R2 are cleared by their owners — a filtered run may lower it but never certify it.
+
+**Applied 2026-12-10:** `evidence-audit/acceptance-receipts.json` now exists — the four F-064-AC-7 receipts above are written verbatim to it, closing F-064-AC-7's measured rung at `f465a823a`.
+
+### Re-run on the moved lane head `73dc5cf3dace32c61651e0263449146fc2d6936b`
+
+HEAD moved past `f465a823a`; `git diff f465a823a 73dc5cf3d` over `services/agent-orchestrator/{app,tests}` + `apps/desktop-ui/{src,tests}` is one file, `tests/test/test_mcp_lifecycle.py` (+28 = QA's `test_boot_is_inert_without_the_mcp_settings_keys`) — no product file. The worktree `M` entries over M-018 product files are CRLF-only (`--ignore-cr-at-eol` diff empty).
+
+| Command | Revision | Time | Result summary (verbatim) | Reused? | Matches claim? |
+|---|---|---|---|---|---|
+| `pytest …/test_mcp_lifecycle.py …/test_mcp_policy.py` | 73dc5cf3d | 13:33:36Z | `37 passed in 83.43s (0:01:23)` | no | yes (36 at `f465a823a` + the new oracle) |
+| `pytest …/test_mcp_connections.py` | 73dc5cf3d | 13:33:58Z | `22 passed in 18.68s` | no | yes |
+| `node --test apps/desktop-ui/tests/mcp_connections.test.ts` | 73dc5cf3d | 13:34:02Z | `pass 4, fail 0, skip 0, todo 0` | no | yes |
+
+M-018's evidence on the current head: **59 passed / 0 failed / 0 skipped** (pytest) + **4 passed / 0 failed** (node). The new oracle checks the effect — boots `create_app()` without the keys, `/healthz` 200 with `mcp.connections: []`, both `/mcp` routers 503 `not_registered` — so it discriminates the unguarded-lifespan regression of `437101fdc` rather than watching a mock.
+
+R1 (`test_f035_ac4_*`, `no such table: main.projects`) and R2 (M-012 `test_migration_three_extends_the_ladder`) remain other lanes' debt; no M-018-attributable red exists.
