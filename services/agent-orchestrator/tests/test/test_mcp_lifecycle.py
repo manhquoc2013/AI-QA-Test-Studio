@@ -519,3 +519,31 @@ def test_persisted_opt_in_resumes_on_boot(tmp_path: Path, monkeypatch: Any) -> N
         time.sleep(0.6)
         assert len(_spawns(ledger)) == before + 1, _spawns(ledger)
         assert _wait(lambda: _entry(_health(client), "MCP-X")["state"] == "running"), _health(client)
+
+
+# -- Inert without the MCP keys (regression: fix f465a823a) -------------------
+
+
+def test_boot_is_inert_without_the_mcp_settings_keys(tmp_path: Path) -> None:
+    """A catalog without the MCP keys must never resolve them at boot.
+
+    ``create_app()`` defaults to ``DEFAULT_SETTING_KEYS = ()``. Before the fix the
+    lifespan applied persisted opt-ins unconditionally, so resolving
+    ``mcp.connections`` raised and every ``create_app()`` that does not install the
+    M-018 keys (M-015, M-009, M-016 suites) failed at boot. The guard is
+    ``keys_registered(app)`` — the same probe the ``/healthz`` block and both
+    ``_settings()`` doors use — so the three faces are asserted together: the app
+    boots, ``/healthz`` carries an empty ``mcp.connections``, and both ``/mcp``
+    routers answer 503 ``not_registered`` instead of raising ``UnknownSettingKey``.
+    """
+    connection = open_connection(tmp_path / "inert.db")
+    app = create_app(connection=connection, settings_keys=())
+    with TestClient(app) as client:
+        health = client.get(HEALTH_ROUTE)
+        assert health.status_code == 200, health.text
+        assert health.json()["mcp"]["connections"] == [], health.json()["mcp"]
+
+        for route in (CONNECTIONS_ROUTE, POLICY_ROUTE):
+            response = client.get(route)
+            assert response.status_code == 503, (route, response.status_code, response.text)
+            assert response.json()["detail"]["code"] == "not_registered", response.text
