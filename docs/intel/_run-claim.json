@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-10T07:57:06.961Z",
+  "last_modified_at": "2026-12-10T10:55:43.389Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -278,28 +278,6 @@
       "claimed_host": null,
       "claimed_host_id": null
     },
-    "M-021": {
-      "depends_on": [
-        "M-002",
-        "M-009"
-      ],
-      "topo_level": 2,
-      "status": "failed",
-      "claimed_by": "tab-stalledclose",
-      "claimed_at": "2026-12-10T06:05:52.401Z",
-      "heartbeat_at": "2026-12-10T06:05:52.584Z",
-      "current_stage": null,
-      "started_at": "2026-12-10T06:05:52.401Z",
-      "completed_at": "2026-12-10T06:05:52.584Z",
-      "auto_pass_count": 0,
-      "attempt": 1,
-      "name": "Configuration Core",
-      "slug": "configuration-core",
-      "risk_path": "M",
-      "claimed_pid": null,
-      "claimed_host": null,
-      "claimed_host_id": null
-    },
     "M-015": {
       "depends_on": [
         "M-002",
@@ -328,18 +306,21 @@
         "M-004"
       ],
       "topo_level": 3,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-0b03adfee9ea880c",
+      "claimed_at": "2026-12-10T09:42:04.435Z",
+      "heartbeat_at": "2026-12-10T10:55:43.387Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-10T09:42:04.435Z",
+      "completed_at": "2026-12-10T10:55:43.387Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Model Connections",
       "slug": "model-connections",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-017": {
       "depends_on": [
@@ -606,7 +587,17 @@
         "M-021"
       ],
       "skipped_modules": []
+    },
+    "tab-0b03adfee9ea880c": {
+      "started_at": "2026-12-10T09:42:04.435Z",
+      "last_seen": "2026-12-10T10:55:43.388Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-016"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
     }
   },
-  "version": 1064
+  "version": 1122
 }

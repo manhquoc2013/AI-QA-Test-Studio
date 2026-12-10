@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Module | M-016-model-connections |
-| Validation revision | `1101cab97697402e03922d0c58ad0d6afaf7a2fa` (= HEAD) |
+| Validation revision | `0cbd5d6945e69a29e50d3357033f807cbe88d80f` (= HEAD; product code byte-identical to the reviewed `1101cab97`, tests-only delta) |
 | Supersedes | the wave-2 report recorded on `c1aed5285` (pre-rework; deleted by commit `1101cab97`) |
 | Product source changed by this stage | none (test files + `qa/acceptance-map.json` only) |
 | Working directory for every test command | `services/agent-orchestrator` |

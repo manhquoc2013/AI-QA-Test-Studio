@@ -287,8 +287,55 @@
       "signed_blob": "ae3bbdf69e8269a5580f5b890eb5abf38a15b930",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 3
+    },
+    "docs/modules/M-016-model-connections/_state.md": {
+      "content_hash": "sha256:145a27d2271a6780bb9f66f45e1855994ada5089ebb6491e5db58d34b84f77d9",
+      "last_modified": "2026-12-10T10:52:05Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 2
+    },
+    "docs/modules/M-016-model-connections/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:4d4cb90c5c13dc1fdc0191895ffac0358f47840830722b581bb952540b41073c",
+      "last_modified": "2026-12-10T09:53:45Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "7607e49c72dddb3c6bdda4c5158916d0a5197a57",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 1
+    },
+    "docs/modules/M-016-model-connections/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:b66c457a348002d10f8d28084befa1125452a7cc66679e1c7278060edc874d9d",
+      "last_modified": "2026-12-10T10:54:06Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "a77ba027008b5a2f1f222863452265c975753cf0",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 2
     }
   },
+  "audit_log": [
+    {
+      "aggregate_id": "M-021",
+      "backup_dir": ".ai-kit/backups/delete-module-M-021-2026-12-10T08-11-26-953Z",
+      "cascade": "foreground",
+      "folder_removed": true,
+      "force": false,
+      "ledger_rows_removed": [
+        "M-021"
+      ],
+      "maps_updated": {
+        "feature-map.yaml": false,
+        "module-map.yaml": false
+      },
+      "op": "delete_module",
+      "owned_features": [],
+      "timestamp": "2026-12-10T08:11:26Z"
+    }
+  ],
   "default_reuse_mode": "reuse_if_fresh",
   "schema_version": "1.0"
 }
