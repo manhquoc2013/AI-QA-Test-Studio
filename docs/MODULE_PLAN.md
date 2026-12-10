@@ -37,11 +37,14 @@ cổng đo được và điều kiện vào/ra: `reports/s-1468b6e3801b-c75424cc
 | Module | Tên | Feature | Giai đoạn | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|
 | M-009 | Runtime Platform | F-026..F-029 | P0 | M-002, M-005 | **released** `da8b767b8` (2026-12-09) |
-| M-010 | Page Analysis & SiteModel | F-030..F-035 | P1 | M-009 | **released** `3e1b47044` (2026-12-09) — nhánh `ses_daa9d8986…`, chờ land vào main |
-| M-011 | Artifact Generation | F-036..F-040 | P2 | M-010 | BA/design/security-design Pass; QA1 chờ land M-010 vào main |
-| M-012 | Account & Test Data | F-041..F-044 | P3 | M-011 | proposed |
-| M-013 | Execution & Healing | F-045..F-047, F-052..F-053 | P4 | M-012 | proposed |
-| M-014 | Extension Platform | F-048..F-051 | P5 | M-011, M-013 | proposed |
+| M-010 | Page Analysis & SiteModel | F-030..F-035 | P1 | M-009 | **released** `3e1b47044` (2026-12-09) — đã có trên `main` |
+| M-011 | Artifact Generation | F-036..F-040 | P2 | M-010 | **released** `a8c2a85d1` (2026-12-09); gate white-box chạy lại 2026-12-10 (`ai-kit sdlc gate --module M-011 --scope white_box`, 50 passed) |
+| M-012 | Account & Test Data | F-041..F-044 | P3 | M-011 | **released** `428532f80` (2026-12-09) |
+| M-013 | Execution & Healing | F-045..F-047, F-052..F-053 | P4 | M-012 | **released** `b00b5f6fa` (2026-12-09); nhánh release không land vào `main` — code phục hồi ở `132e96688`, gate ghi lại ở `64d8fd083` |
+| M-014 | Extension Platform | F-048..F-051 | P5 | M-011, M-013 | **released** `1d9a6dd20` (2026-12-09) |
+
+M-009..M-014 đều đã đóng stage và release; nợ kỹ thuật còn lại của từng module nằm trong
+`docs/modules/M-NNN-*/issues/` (riêng M-014: `issues/RISK-open-residuals.md`).
 
 `proposed` = đã có record SDLC nhưng **chưa mở stage nào**: ràng buộc 2026-12-08 là không tạo module
 `in-progress` khi chưa có code thực tế bắt đầu. F-052/F-053 là phạm vi Campaign & Verdict (campaign

@@ -24,12 +24,12 @@ knowledges/                 thư viện tham khảo (KHÔNG import, KHÔNG copy 
 
 | Tầng | Lệnh | Trạng thái trong sandbox này |
 |---|---|---|
-| Python service | `python -m pytest services/agent-orchestrator/tests/test_storage.py -q` | chạy được (Python 3.12.3; sandbox win32 này không có `python3` — gọi thẳng `python`). Test thật nằm ở `services/agent-orchestrator/tests/` và `tests/acceptance/`; `test_skeleton.py` chưa từng có trong git |
-| Python lint | `python3 -m ruff check services/agent-orchestrator/app services/agent-orchestrator/tests` | cần `pip install -e "services/agent-orchestrator[dev]"` |
-| Invariant check | `python3 scripts/check_layers.py` | chạy được (exit 0 = sạch, exit 1 = vi phạm) |
+| Python service | `python -m pytest services/agent-orchestrator/tests/test/test_storage.py -q` | chạy được (Python 3.12.3; sandbox win32 này không có `python3` — gọi thẳng `python`). Test thật nằm ở `services/agent-orchestrator/tests/test/` và `services/agent-orchestrator/tests/test/acceptance/`; `test_skeleton.py` chưa từng có trong git |
+| Python lint | `python -m ruff check services/agent-orchestrator/app services/agent-orchestrator/tests` | cần `pip install -e "services/agent-orchestrator[dev]"` (máy này **chưa** cài ruff — lint là cổng chưa chạy được, xem `docs/modules/M-014-extension-platform/issues/RISK-open-residuals.md` mục LINT) |
+| Invariant check | `python scripts/check_layers.py` | chạy được (exit 0 = sạch, exit 1 = vi phạm) |
 | Knowledges (tham khảo) | `powershell -File scripts/fetch-knowledges.ps1 -DryRun` → bỏ `-DryRun` để clone/pull; `-Only <name>` để chọn một repo | chạy được; nguồn upstream khai trong `scripts/knowledges-sources.json` (27 repo). `knowledges/` không nằm trong git |
 | Desktop UI | `npm ci --prefix apps/desktop-ui` → `npm run typecheck --prefix apps/desktop-ui` → `npm run build --prefix apps/desktop-ui` | Node 26.13 / npm 11.20 chạy được; cần mạng cho `npm ci` |
-| Rust workspace | `cargo fmt --all -- --check` → `cargo clippy --workspace --all-targets -- -D warnings` → `cargo check --workspace --all-targets` → `cargo test --workspace` | chạy được — toolchain đã cài (cargo/rustc 1.96.0), `cargo`/`rustc` trả về bình thường. Đo 2026-12-07: `cargo check` ~9.5s, `cargo test --test <target>` 0.3–1.2s, exit 0. Lưu ý: `--workspace` chỉ chạy được khi `crates/qa-runner-mcp` và `crates/qa-workspace-mcp` đã có trên đĩa (hai crate này M-005 đang tạo, chưa commit) |
+| Rust workspace | `cargo fmt --all -- --check` → `cargo clippy --workspace --all-targets -- -D warnings` → `cargo check --workspace --all-targets` → `cargo test --workspace` | chạy được — toolchain đã cài (cargo/rustc 1.96.0). `--workspace` gồm `crates/qa-core-py`, `crates/qa-runner-mcp`, `crates/qa-workspace-mcp` (M-005) và `crates/qa-supervisor`; cả bốn crate đã có trên đĩa ở `main` |
 
 ## Quy ước bắt buộc
 
@@ -46,7 +46,8 @@ knowledges/                 thư viện tham khảo (KHÔNG import, KHÔNG copy 
 - **DOM rút gọn bằng Accessibility Tree**, không đưa HTML thô vào LLM (ADR-003).
 - **SQLite ở WAL**, `synchronous=NORMAL`, `foreign_keys=ON`, `busy_timeout=5000`;
   FTS5 cho tìm kiếm tài liệu (mục 4.1 của đặc tả).
-- **Bằng chứng kiểm thử** ghi ra `~/.ai-qa-test-studio/evidence/` (D-12).
+- **Bằng chứng kiểm thử** ghi ra `~/.ai-qa-test-studio/evidence/` (D-12) — thư mục này chỉ xuất
+  hiện sau lần chạy đầu tiên của runner, không có sẵn trong repo.
 - **Không sửa** `docs/intel/**` bằng tay; trạng thái SDLC do `ai-kit` quản lý.
 
 ## SDLC

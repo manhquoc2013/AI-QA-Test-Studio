@@ -1,4 +1,18 @@
-# M-013 — release records dropped from the main working copy (open blocker)
+# M-013 — release records dropped from the main working copy (resolved 2026-12-10)
+
+## Status: resolved
+
+Both halves of the incident are closed on `main`:
+
+| Half | Restored by | Evidence |
+|---|---|---|
+| Release documents (`release/`, `evidence-audit/`, `dev/`, `_evidence.json`, feature-briefs, `_state.md` frontmatter) | `ba626acf0`, `6690d55f3` | `_state.md` carries `released: true` and `release-revision: b00b5f6fa…`; no `[CẦN BỔ SUNG]` left in `_features/*/feature-brief.md` |
+| Source + tests + migration step | `132e96688` (from the release candidate `effd08655`) | `app/campaigns/{__init__,service,verdict}.py`, `app/agents/{analyzer,optimizer,runner_healer}.py`, 7 `tests/test/test_f0{45,46,47,52,53}*` files, and `_v4_campaigns` at `services/agent-orchestrator/app/storage/migrations.py:295` |
+| White-box gate declaration + receipt | `64d8fd083` | gate re-ran green; `pytest` on the 7 M-013 files → 83 passed (2026-12-10) |
+
+`ai-kit query --preset module-snapshot --module M-013` reads `verified`. The one item still
+outstanding is not this incident: `contract-closure` on `_state.md` lists orchestrator run
+contract `tct_dc88504a-…` as deferred until that run ends.
 
 Opened 2026-12-09 by the roadmap session. Correction (2026-12-10): **the merge dropped the
 module's code too**, not just its documents. `main` has no `app/campaigns/`, no
