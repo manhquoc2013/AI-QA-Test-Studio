@@ -48,6 +48,9 @@
     "M-015": [
       "pytest services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_resolve.py services/agent-orchestrator/tests/test/test_settings_api.py",
       "pytest services/agent-orchestrator/tests/test/test_ext_migration_v4.py"
+    ],
+    "M-016": [
+      "pytest services/agent-orchestrator/tests/test/test_model_providers.py services/agent-orchestrator/tests/test/test_model_connection_test.py services/agent-orchestrator/tests/test/test_model_bindings.py services/agent-orchestrator/tests/test/test_llm_factory.py services/agent-orchestrator/tests/test/test_settings_api.py"
     ]
   },
   "retired": [
