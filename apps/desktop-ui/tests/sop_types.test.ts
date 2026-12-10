@@ -14,7 +14,7 @@ const readRel = (rel: string): string =>
   readFileSync(new URL(rel, import.meta.url), "utf8");
 
 test("sop_types_match_section_4_2_contract", () => {
-  // Runtime half: the closed set of §10.1 event names is exactly 7.
+  // Runtime half: the closed set of §10.1 event names is exactly 8.
   assert.deepEqual(
     [...WS_EVENT_NAMES].sort(),
     [
@@ -23,6 +23,7 @@ test("sop_types_match_section_4_2_contract", () => {
       "session.completed",
       "session.error",
       "session.started",
+      "settings.changed",
       "sop.updated",
       "test.progress",
     ].sort(),
