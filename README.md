@@ -63,51 +63,117 @@ docs/                       đặc tả, kế hoạch module, ADR, SDLC state, J
 test/acceptance/            acceptance map cấp repo
 ```
 
-## Bắt đầu nhanh
+## Yêu cầu
 
-Yêu cầu: Python ≥ 3.12, Rust toolchain (cargo/rustc), Node ≥ 20. Toolchain trong sandbox này:
-Python 3.12.3, cargo 1.96.0, Node 24.16.0, ruff 0.17.6 (đo bằng `--version`). Các lệnh dưới đây
-là lệnh thật của từng tầng, đã đối chiếu với `package.json`, `pyproject.toml`, `Cargo.toml` và
-điểm vào `app/api/server.py`.
+| Thành phần | Tối thiểu | Đã đo trong sandbox này |
+|---|---|---|
+| Python | 3.12 | 3.12.3 |
+| Rust (cargo/rustc) | stable, edition 2021 | 1.96.0 |
+| Node / npm | Node 20 / npm 10 | Node 24.16.0 / npm 11.13.0 |
+| ruff (lint Python) | 0.17 | 0.17.6 |
 
-**Python service**
+Trên Windows gọi `python` (sandbox này không có `python3`). Mọi lệnh dưới đây chạy từ thư mục gốc
+repo trừ khi ghi rõ `cd`.
+
+## Cài đặt
+
+**1. Service Python**
 
 ```powershell
 python -m pip install -e "services/agent-orchestrator[dev]"
 python -m pip install ruff                      # [dev] không kéo ruff
-cd services/agent-orchestrator
-python -m pytest tests -q                       # toàn bộ suite
-python -m ruff check app tests                  # ruleset pin trong pyproject.toml
 ```
 
-Chạy dịch vụ: `python -m app.api.server` trong `services/agent-orchestrator`. Process **từ chối
-khởi động nếu thiếu `QA_ORCH_TOKEN`** (exit 2) — launcher sinh token mỗi lần chạy rồi truyền qua
-environment. Cổng mặc định `127.0.0.1:8765` (`QA_ORCH_PORT`), DB `QA_DB_PATH` hoặc
-`~/.ai-qa-test-studio/studio.db`.
+**2. Rust**
 
-**Rust workspace**
+Toolchain stable (edition 2021). Kiểm tra bằng `cargo --version`. Không cần cài crate thủ công:
+`cargo build`/`cargo test` tự tải dependency — các crate trong repo hiện zero external dependency.
+
+**3. Desktop UI**
+
+```powershell
+npm ci --prefix apps/desktop-ui
+```
+
+Cần mạng cho `npm ci`. Không có bước build (xem **Build**).
+
+## Chạy
+
+**Orchestrator (dịch vụ chính).** Từ `services/agent-orchestrator`:
+
+```powershell
+cd services/agent-orchestrator
+$env:QA_ORCH_TOKEN = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object {[char]$_})
+python -m app.api.server
+```
+
+Process **từ chối khởi động nếu thiếu `QA_ORCH_TOKEN`** (exit 2) — launcher sinh token mỗi lần chạy
+rồi truyền qua environment; đây là biện pháp chống chiếm cổng (TM-1), không phải tuỳ chọn. Dịch vụ
+chỉ bind `127.0.0.1`.
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `QA_ORCH_TOKEN` | — (bắt buộc) | token mỗi lần chạy; client gửi ở frame WS đầu tiên `{"token": …}` (hoặc `?token=` cho AC-5) |
+| `QA_ORCH_PORT` | `8765` | cổng HTTP/WS |
+| `QA_ORCH_ORIGINS` | — | origin bổ sung được phép, ngoài `ALLOWED_ORIGINS` |
+| `QA_DB_PATH` | `~/.ai-qa-test-studio/studio.db` | tệp SQLite |
+| `QA_EXTENSIONS_ROOT` | `<app-data>/extensions` | cây extension |
+
+Hai route: `GET /healthz` (200 + JSON, kiểm tra sống) và `WS /ws` (một socket mỗi cửa sổ UI,
+handshake `Origin` → accept → token → subscribe). Kiểm tra nhanh:
+
+```powershell
+curl.exe http://127.0.0.1:8765/healthz
+```
+
+**MCP servers.** Trong luồng bình thường không chạy tay: orchestrator spawn `qa-runner-mcp` /
+`qa-workspace-mcp` như tiến trình con, nói JSON-RPC 2.0 trên stdio (mỗi frame một dòng JSON), truyền
+`QA_WORKSPACE_ROOT` và `AI_QA_EVIDENCE_ROOT`; server không nhận tham số CLI và thoát khi stdin EOF
+(`crates/qa-runner-mcp/src/main.rs:78-102`). Phải build trước (mục **Build**) — `McpRunnerClient`
+nhận đường dẫn binary lúc khởi tạo.
+
+**UI.** Chưa có lệnh chạy UI — xem **Build**. Bản React hiện chỉ được kiểm bằng `typecheck`.
+
+## Build
+
+| Thành phần | Lệnh | Sản phẩm |
+|---|---|---|
+| MCP runner | `cargo build -p qa-runner-mcp --release` | `target/release/qa-runner-mcp(.exe)` |
+| MCP workspace | `cargo build -p qa-workspace-mcp --release` | `target/release/qa-workspace-mcp(.exe)` |
+| Cả workspace | `cargo build --workspace --release` | hai binary trên; `qa-core-py`, `qa-supervisor` chỉ là lib |
+| Python service | `python -m pip install -e "services/agent-orchestrator"` | cài editable bằng setuptools (không bundle) |
+| Desktop UI | *không có* | — |
+
+Sản phẩm nằm trong thư mục target của cargo: mặc định `<repo>/target/{debug,release}`, hoặc
+`$CARGO_TARGET_DIR/{debug,release}` khi biến đó được đặt (máy này: `D:\Cache\cargo-target`). Bỏ
+`--release` thì vào `debug`. `qa-core-py` là lib hợp đồng dùng chung (không sinh binary);
+`qa-supervisor` là lib std-only cho vòng đời tiến trình con, không có entry point riêng.
+
+**UI không có bước build.** `apps/desktop-ui/package.json` chỉ khai `typecheck` (`tsc --noEmit`), và
+M-007 đặt đúng lệnh đó làm done-signal, xếp dev server/bundling/packaging vào non-goals. `index.html`
+trỏ `/src/main.tsx`, nên **không mở trực tiếp bằng trình duyệt được**: muốn có bản chạy phải thêm
+bundler (Vite) và/hoặc shell Tauri `src-tauri` (đang deferred). Vì thế job `desktop-ui` của
+`.github/workflows/ci.yml` dừng ở typecheck, không có bước `build`.
+
+## Kiểm thử
+
+```powershell
+cd services/agent-orchestrator
+python -m pytest tests -q                         # toàn bộ suite Python
+python -m ruff check app tests                    # ruleset pin trong pyproject.toml
+```
 
 ```powershell
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo check --workspace --all-targets
 cargo test --workspace
-```
-
-**Desktop UI**
-
-```powershell
-npm ci --prefix apps/desktop-ui
 npm run typecheck --prefix apps/desktop-ui
 ```
 
-`apps/desktop-ui/package.json` chỉ khai script `typecheck`; M-007 đặt `tsc --noEmit` làm
-done-signal và xếp dev server/bundling/packaging vào non-goals, nên job `desktop-ui` của
-`.github/workflows/ci.yml` dừng ở typecheck — bước `build` đã được bỏ và chỉ thêm lại cùng lúc với
-một script `build` thật. Shell Tauri (`src-tauri`) chưa được dựng; M-007 giao phần React +
-`qa-supervisor` và ghi rõ phần Tauri là deferred.
+`tests/test/test_f045_runner_healer.py` chạy trên binary thật: nếu `target/debug` trống, nó tự gọi
+`cargo build -p qa-runner-mcp`.
 
-**Cổng bất biến & projection**
+## Cổng bất biến & projection
 
 ```powershell
 python scripts/check_layers.py                       # exit 0 = sạch
