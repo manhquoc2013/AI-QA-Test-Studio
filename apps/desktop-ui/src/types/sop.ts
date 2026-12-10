@@ -93,7 +93,8 @@ export interface EvidenceItem {
 
 // ---------------------------------------------------------------------------
 // §10.1 — WebSocket events from the Python orchestrator to the desktop UI.
-// Exactly these 7 event names; anything else is ignored (F-025-BR-1).
+// Exactly these 8 event names — the 7 §10.1 events plus M-015 `settings.changed`;
+// anything else is ignored (F-025-BR-1).
 // ---------------------------------------------------------------------------
 
 /** §10.1 session.started modes. */
@@ -140,7 +141,23 @@ export interface SessionErrorPayload {
   message: string;
 }
 
-/** The 7 recognized §10.1 events, discriminated by `event`. */
+/** M-015 resolve ladder — mirrors `LADDER` in app/settings/resolve.py:21, widest first. */
+export type SettingsScope = "global" | "workspace" | "project";
+
+/**
+ * M-015 `settings.changed` — one committed write, published by
+ * `SettingsStore._publish` (app/settings/store.py:279-287). `scope_id` is the
+ * canonical layer id from `check_scope`: "" for global, a normalized workspace
+ * path for workspace, the project id for project — always a string, never null.
+ */
+export interface SettingsChangedPayload {
+  key: string;
+  scope: SettingsScope;
+  scope_id: string;
+  revision: number;
+}
+
+/** The 8 recognized events, discriminated by `event` (the 8th is M-015 `settings.changed`). */
 export type WsEvent =
   | { event: "session.started"; payload: SessionStartedPayload }
   | { event: "agent.status"; payload: AgentStatusPayload }
@@ -148,7 +165,8 @@ export type WsEvent =
   | { event: "test.progress"; payload: TestProgressPayload }
   | { event: "healing.diff_ready"; payload: HealingPatch }
   | { event: "session.completed"; payload: SessionCompletedPayload }
-  | { event: "session.error"; payload: SessionErrorPayload };
+  | { event: "session.error"; payload: SessionErrorPayload }
+  | { event: "settings.changed"; payload: SettingsChangedPayload };
 
 /** The closed set of §10.1 event names. */
 export const WS_EVENT_NAMES = [
@@ -159,11 +177,12 @@ export const WS_EVENT_NAMES = [
   "healing.diff_ready",
   "session.completed",
   "session.error",
+  "settings.changed",
 ] as const;
 
 export type WsEventName = (typeof WS_EVENT_NAMES)[number];
 
-/** Structured error payload shape used by session.error (§10.1). */
+/** Payload type of one `WsEvent` member. */
 export type WsEventPayload<T extends WsEventName> = Extract<
   WsEvent,
   { event: T }

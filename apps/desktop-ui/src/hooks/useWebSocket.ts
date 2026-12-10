@@ -35,7 +35,7 @@ export function parseWsEvent(raw: string): WsEvent | null {
     typeof candidate.payload === "object" && candidate.payload !== null
       ? candidate.payload
       : {};
-  // Only the 7 §10.1 names ever reach here (isEventName); the cast is closed.
+  // Only the 8 §10.1 names ever reach here (isEventName); the cast is closed.
   return { event: candidate.event, payload } as WsEvent;
 }
 
@@ -48,8 +48,9 @@ export interface UseWebSocketResult {
 }
 
 /**
- * Connects to the orchestrator WebSocket bridge, dispatches exactly the 7
- * §10.1 events, and reconnects with increasing backoff. Never throws when the
+ * Connects to the orchestrator WebSocket bridge, dispatches exactly the 8
+ * events (the 7 §10.1 events plus M-015 `settings.changed`), and reconnects
+ * with increasing backoff. Never throws when the
  * socket is closed (AC-18): send/close failures are swallowed by design.
  */
 export function useWebSocket(

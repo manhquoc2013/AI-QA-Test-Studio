@@ -17,7 +17,7 @@ import { WS_EVENT_NAMES } from "../src/types/sop.ts";
 const readRel = (rel: string): string =>
   readFileSync(new URL(rel, import.meta.url), "utf8");
 
-const SEVEN = [
+const EIGHT = [
   "session.started",
   "agent.status",
   "sop.updated",
@@ -25,12 +25,13 @@ const SEVEN = [
   "healing.diff_ready",
   "session.completed",
   "session.error",
+  "settings.changed",
 ];
 
-// AC-16: exactly the 7 §10.1 events are recognized and dispatched typed.
-test("parse_ws_event_recognizes_exactly_seven_events", () => {
+// AC-16: exactly the 8 §10.1 events are recognized and dispatched typed.
+test("parse_ws_event_recognizes_exactly_eight_events", () => {
   // Runtime half: the closed name set the recognizer consumes.
-  assert.deepEqual([...WS_EVENT_NAMES].sort(), [...SEVEN].sort());
+  assert.deepEqual([...WS_EVENT_NAMES].sort(), [...EIGHT].sort());
 
   // Gate half: only names in the closed set pass isEventName, and only a
   // parsed event is dispatched to listeners.

@@ -1,0 +1,156 @@
+{
+  "request_id": "ses_da176d019ffekHIjSXOLQfcMGI/msg_25efe9c32001e0kpauMhJTzghS/call_00_QJyvtkWicrzzRBKq1KU10752",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 3,
+      "packages": 1,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "api"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796890077783-ae6d",
+  "created_at": 1796890078059,
+  "request_summary": "Hoàn tất mirror WS 8 sự kiện: union payload settings.changed + cập nhật 2 oracle desktop-ui đang pin 7 tên",
+  "change_class": "C2",
+  "handling": "reduced_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "apps/desktop-ui/src/types/sop.ts",
+      "apps/desktop-ui/tests/sop_types.test.ts",
+      "apps/desktop-ui/tests/use_web_socket.test.ts"
+    ],
+    "impact_files": [
+      "apps/desktop-ui/src/types/sop.ts",
+      "apps/desktop-ui/tests/sop_types.test.ts",
+      "apps/desktop-ui/tests/use_web_socket.test.ts"
+    ],
+    "packages": [
+      "apps/desktop-ui"
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [
+      {
+        "group": "api",
+        "path": "declared:public_api"
+      }
+    ],
+    "dev_footprint": "frontend"
+  },
+  "rationale": "C2: bounded one-way door: api:declared:public_api — reduced-pipeline floor for ≤3 files in one real package (3 edit-target files / 1 package(s) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "Frame WS `settings.changed` từ orchestrator → union `WsEvent`/payload ở desktop-ui",
+  "blast_radius": 3,
+  "done_oracle": "`WsEvent` có member `settings.changed` với payload `{key, scope, scope_id, revision}` khớp `app/settings/store.py:279-287`; hai oracle desktop-ui pin đúng 8 tên; `npm run typecheck` xanh, `node --test tests/sop_types.test.ts tests/use_web_socket.test.ts` xanh, `pytest test_ws_bridge.py` xanh.",
+  "verification_commands": [
+    {
+      "command": "npm run typecheck",
+      "cwd": "apps/desktop-ui",
+      "timeout_ms": 180000
+    },
+    {
+      "command": "node --test tests/sop_types.test.ts tests/use_web_socket.test.ts",
+      "cwd": "apps/desktop-ui",
+      "timeout_ms": 120000
+    },
+    {
+      "command": "python -m pytest services/agent-orchestrator/tests/test/api/test_ws_bridge.py -q",
+      "cwd": ".",
+      "timeout_ms": 180000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 30,
+    "status": "selected",
+    "groups": [
+      {
+        "package": "apps/desktop-ui",
+        "runner": "bun",
+        "commands": [
+          "bun test --cwd apps/desktop-ui ./tests/sop_types.test.ts ./tests/use_web_socket.test.ts"
+        ],
+        "tests": [
+          {
+            "file": "tests/sop_types.test.ts",
+            "by": "changed",
+            "hops": 0
+          },
+          {
+            "file": "tests/use_web_socket.test.ts",
+            "by": "changed",
+            "hops": 0
+          }
+        ]
+      }
+    ]
+  },
+  "change_type": "implementation",
+  "independent_checks": [
+    "software.verification",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "apps/desktop-ui/src/types/sop.ts",
+      "line": 149,
+      "quote": "  | { event: \"healing.diff_ready\"; payload: HealingPatch }",
+      "source_hash": "a8505238b17188e05ea446946c0003b6f2b13b0f66ec6ba471111973c3ef0452",
+      "quote_hash": "0b0fe2fcbeb7135302799427c4a34f7b9d6b6ab382b03c0674e7029d6dc28cf0"
+    },
+    {
+      "file": "apps/desktop-ui/tests/sop_types.test.ts",
+      "line": 17,
+      "quote": "  // Runtime half: the closed set of §10.1 event names is exactly 7.",
+      "source_hash": "4170c1ff806cfa5f7fdd6e4fb7fbebc63f7e2fce9e248e344e493200d3db84e0",
+      "quote_hash": "26c5cadd9f805b540311397a50883bc9fe5bb1e0816d73138afe3041f4f3ad37"
+    },
+    {
+      "file": "apps/desktop-ui/tests/use_web_socket.test.ts",
+      "line": 20,
+      "quote": "const SEVEN = [",
+      "source_hash": "48dd4f5027219be39d08c797c9616f7754c6ac6df2307f14a4b82c81ae81d592",
+      "quote_hash": "6d6ff4b148a1062f04e7627778a7ef8323d27ffaa695831a5a1f355f1cff9191"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "2d1f32c2dc3f008c6e79cf8d39e8342eb46d3260",
+    "dirty": true,
+    "captured_at": 1796890078166
+  },
+  "target_module": "M-020",
+  "owner_candidates": [
+    {
+      "module_id": "M-007",
+      "slug": "tauri-desktop-ui",
+      "overlap": 1,
+      "total": 3
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 6120000,
+    "turns": 344,
+    "turns_used": 0
+  },
+  "no_single_gate_reason": "Hai package (apps/desktop-ui + services tests) nhưng chỉ đọc phía services; cổng khai đủ trong verification_commands.",
+  "risk_facts": [
+    "public_api"
+  ],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C2 reduced pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}
