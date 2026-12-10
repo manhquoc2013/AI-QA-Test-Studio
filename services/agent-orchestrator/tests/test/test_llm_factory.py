@@ -272,3 +272,39 @@ def test_no_resolved_secret_reaches_any_log_record(
     client.get("/models/bindings")
     assert RAW_SECRET not in caplog.text
     assert scan_db(conn, raise_on_findings=False).clean is True
+
+
+# -- TM-5: a missing keyring backend is a configuration answer ---------------
+
+
+def test_tm5_a_missing_keyring_backend_is_model_not_configured(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app, _, client = make_app(tmp_path)
+    ref = "keyring://qa-studio/openai/api_key"
+    assert save_provider(client, "p1", provider(secret_ref=ref)).status_code == 200
+    assert client.put(
+        "/models/bindings",
+        json={"bindings": {"analyzer": {"provider_id": "p1", "model": "gpt-4o-mini",
+                                        "max_tokens": 1024, "fallback": None}},
+              "if_revision": 0},
+    ).status_code == 200
+
+    import app.data.secrets as data_secrets
+
+    def _missing_keyring(self: Any) -> Any:
+        raise ImportError("No module named 'keyring'")
+
+    monkeypatch.setattr(data_secrets.KeyringSecretStore, "_backend", _missing_keyring)
+
+    from app.llm.binding_resolver import ModelNotConfigured
+    from app.llm.factory import LLMFactory
+
+    factory = LLMFactory(app.state.settings)
+    with pytest.raises(ModelNotConfigured) as raised:
+        factory.runtime_for("analyzer")
+    text = str(raised.value)
+    assert "analyzer" in text, text
+    assert "p1" in text, text
+    assert "keyring" in text, text
+    assert RAW_SECRET not in text

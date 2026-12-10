@@ -379,3 +379,113 @@ def test_a_second_test_within_a_minute_is_cached_and_refresh_bypasses_it(
     third = run_test_route(client, "p1").json()
     assert third["cached"] is False
     assert server.hits == 3
+
+
+# -- TM-3: a redirect never replays the credential ---------------------------
+
+
+class Redirector:
+    """Loopback endpoint answering every request with a 302 to another endpoint.
+
+    It records the ``Authorization`` it received on the first hop, so the test can
+    prove the header was present *and* that the target was never reached: a
+    vacuous pass (nothing sent at all) would leave ``hits`` at zero and this list
+    empty, which the assertions below reject.
+    """
+
+    def __init__(self, target_port: int) -> None:
+        self.hits = 0
+        self.seen_authorization: list[str] = []
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def _answer(self) -> None:
+                outer.hits += 1
+                outer.seen_authorization.append(self.headers.get("Authorization") or "")
+                # Drain the body before closing: an unread request turns into a RST.
+                length = int(self.headers.get("Content-Length") or 0)
+                if length:
+                    self.rfile.read(length)
+                self.send_response(302)
+                self.send_header(
+                    "Location", f"http://127.0.0.1:{target_port}/v1/chat/completions"
+                )
+                self.send_header("Content-Length", "0")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.close_connection = True
+
+            do_POST = _answer
+            do_GET = _answer
+
+            def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+                return
+
+        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self._server.daemon_threads = False
+        self._server.block_on_close = True
+        self.port = self._server.server_address[1]
+        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+        self._thread.start()
+
+    @property
+    def url(self) -> str:
+        return f"http://127.0.0.1:{self.port}/v1"
+
+    def close(self) -> None:
+        self._server.shutdown()
+        self._server.server_close()
+
+
+def test_tm3_the_probe_never_sends_the_key_to_a_redirect_target(
+    tmp_path: Any, endpoint: Any
+) -> None:
+    _, _, client = make_app(tmp_path)
+    target = endpoint(200)
+    hop = Redirector(target.port)
+    try:
+        assert save(client, "p1", hop.url).status_code == 200
+        body = run_test_route(client, "p1").json()
+
+        # the credential did leave for the first hop ...
+        assert hop.hits == 1, hop.hits
+        assert hop.seen_authorization == [f"Bearer {RAW_SECRET}"], hop.seen_authorization
+        # ... and the redirect was refused instead of replayed
+        assert target.hits == 0, "the redirect target received the credential"
+        assert body["ok"] is False, body
+        assert body["code"] == "TRANSPORT", body
+        assert RAW_SECRET not in json.dumps(body)
+    finally:
+        hop.close()
+
+
+def test_tm3_the_factory_client_never_sends_the_key_to_a_redirect_target(
+    tmp_path: Any, endpoint: Any
+) -> None:
+    app, _, client = make_app(tmp_path)
+    target = endpoint(200)
+    hop = Redirector(target.port)
+    try:
+        assert save(client, "p1", hop.url).status_code == 200
+        assert client.put(
+            "/models/bindings",
+            json={
+                "bindings": {"analyzer": {"provider_id": "p1", "model": "gpt-4o-mini",
+                                          "max_tokens": 1024, "fallback": None}},
+                "if_revision": 0,
+            },
+        ).status_code == 200
+
+        from app.llm.adapter import LLMHTTPError
+        from app.llm.factory import LLMFactory
+
+        runtime = LLMFactory(app.state.settings).runtime_for("analyzer")
+        complete = getattr(runtime, "complete", None) or getattr(runtime, "llm").complete
+        with pytest.raises(LLMHTTPError) as raised:
+            complete(system="s", user="u")
+        assert raised.value.status_code == 302, raised.value.status_code
+        assert hop.hits == 1
+        assert hop.seen_authorization == [f"Bearer {RAW_SECRET}"]
+        assert target.hits == 0, "the redirect target received the credential"
+    finally:
+        hop.close()
