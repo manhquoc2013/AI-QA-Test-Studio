@@ -49,7 +49,7 @@ from app.models.model_keys import MODEL_SETTING_KEYS
 from app.mcp.connection_keys import MCP_SETTING_KEYS
 from app.mcp.policy import Ledger as McpLedger
 from app.mcp.runtime import McpConnectionsRuntime, RunBindings
-from app.api.mcp_connections_router import health_rows
+from app.api.mcp_connections_router import health_rows, keys_registered
 from app.api.mcp_connections_router import router as mcp_connections_router
 from app.api.mcp_policy_router import router as mcp_policy_router
 from app.models.provider_probe import ProbeCache
@@ -254,7 +254,11 @@ def create_app(    *,
         # report, then the single ``McpRegistry.start`` door is used; a record
         # the restart cap disabled stays ``enabled=false`` (F-064-AC-4) and
         # bundled ids are excluded inside the gate (no double spawn).
-        _app.state.mcp_connections.start()
+        # Inert when the catalog is not installed: ``create_app()`` defaults to
+        # ``DEFAULT_SETTING_KEYS = ()`` and resolving ``mcp.connections`` would
+        # raise, so the boot apply is gated exactly like the ``/healthz`` block.
+        if keys_registered(_app):
+            _app.state.mcp_connections.start()
         try:
             yield
         finally:

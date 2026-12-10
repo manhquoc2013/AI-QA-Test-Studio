@@ -23,6 +23,7 @@ from app.extensions.manifest import ManifestInvalid, parse_manifest
 from app.mcp.connection_keys import (
     CONNECTIONS_KEY,
     McpRefusal,
+    POLICY_KEY,
     PUT_FIELDS,
     find,
     read_connections,
@@ -33,8 +34,30 @@ from app.settings.store import StaleRevision
 
 router = APIRouter(prefix="/mcp", tags=["mcp"])
 
+#: Both keys this module resolves; resolving one the catalog lacks raises.
+MCP_KEYS: tuple[str, ...] = (CONNECTIONS_KEY, POLICY_KEY)
+
+
+def keys_registered(app: Any) -> bool:
+    """This module is inert unless its catalog is installed (F-066-AC-1 guard).
+
+    ``create_app()`` defaults to ``DEFAULT_SETTING_KEYS = ()``; resolving an
+    unregistered key raises ``UnknownSettingKey``, so every *automatic* edge (boot
+    apply, ``/healthz``) asks the catalog first — the ``_models_health`` pattern at
+    ``server.py:200-203``. Without it a module that adds keys makes the whole
+    service unbootable for every other module's suite (evidence audit
+    REGRESSION_BOOT_UNGUARDED_KEY).
+    """
+    registry = getattr(app.state, "settings_registry", None)
+    if registry is None:
+        return False
+    keys = {spec.key for spec in registry}
+    return all(key in keys for key in MCP_KEYS)
+
 
 def _settings(request: Request) -> Any:
+    if not keys_registered(request.app):
+        raise HTTPException(status_code=503, detail={"code": "not_registered"})
     return request.app.state.settings
 
 
@@ -263,6 +286,8 @@ def _policy_rules_of(app: Any) -> list[dict]:
 
 def health_rows(app: Any) -> list[dict[str, Any]]:
     """``/healthz`` ``mcp.connections``: the same projection, one row per connection."""
+    if not keys_registered(app):
+        return []
     runtime = app.state.mcp_connections
     records, _revision = read_connections(app.state.settings, scope="global", scope_id="")
     loaded = runtime.loaded()

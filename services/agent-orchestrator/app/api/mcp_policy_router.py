@@ -27,6 +27,10 @@ CALL_FIELDS = frozenset({"connection", "tool", "arguments", "run_id", "role"})
 
 
 def _settings(request: Request) -> Any:
+    from app.api.mcp_connections_router import keys_registered
+
+    if not keys_registered(request.app):
+        raise HTTPException(status_code=503, detail={"code": "not_registered"})
     return request.app.state.settings
 
 
