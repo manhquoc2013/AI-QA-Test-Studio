@@ -8,6 +8,8 @@ Endpoints, all bound to loopback only:
   ``WS_EVENT_NAMES`` (``apps/desktop-ui/src/types/sop.ts``).
 - ``/settings`` — the seven settings routes of ``settings_router`` (M-015),
   mounted behind one token dependency: TM-1's 401 lands before any statement.
+- ``GET /projects`` — read-only project list for the workbench switcher
+  (M-020/F-071), behind the same token dependency.
 
 Handshake order (DR-7, TM-1/TM-2/TM-4): ``Origin`` → accept → token → subscribe.
 
@@ -261,6 +263,19 @@ def create_app(
             "event_names": list(WS_EVENT_NAMES),
             "clients": app.state.events.subscriber_count,
             "mcp": app.state.mcp.status(),
+        }
+
+    @app.get("/projects", dependencies=[Depends(_require_settings_token)])
+    def projects(request: Request) -> dict[str, Any]:
+        """The project list the workbench switcher reads (M-020/F-071).
+
+        Read-only and never queued: `list_projects` uses the caller's connection
+        (§13). The token gate is the same dependency that guards `/settings`, so
+        an unauthenticated call is a 401 before the table is touched.
+        """
+        rows = request.app.state.repository.list_projects()
+        return {
+            "items": [{"id": row["project_id"], "name": row["name"]} for row in rows],
         }
 
     @app.websocket("/ws")
