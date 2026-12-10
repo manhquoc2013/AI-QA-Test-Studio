@@ -452,6 +452,17 @@ body {
     grid-column: 1 / -1;
   }
 
+  /* At phone width the switcher and the settings button must stay readable,
+     so the product title yields instead of crushing them to "Ch…". */
+  .app-topbar__title {
+    display: none;
+  }
+
+  /* The connection pill keeps its coloured dot; the label would clip the row. */
+  .status-pill__label {
+    display: none;
+  }
+
   .app-pane--explorer {
     display: none;
   }
@@ -712,6 +723,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: var(--theme-space-1);
+  flex-shrink: 0;
   height: 28px;
   padding: 0 var(--theme-space-2);
   border: 1px solid var(--theme-line-1);

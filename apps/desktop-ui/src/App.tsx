@@ -256,7 +256,9 @@ export function App() {
         </button>
         <span className="status-pill" data-state={connectionState}>
           <span className="status-pill__dot" />
-          Máy chủ: {CONNECTION_LABELS[connectionState] ?? connectionState}
+          <span className="status-pill__label">
+            Máy chủ: {CONNECTION_LABELS[connectionState] ?? connectionState}
+          </span>
         </span>
       </header>
 
