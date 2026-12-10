@@ -1,0 +1,179 @@
+{
+  "route_id": "ROU-1796881393831-d28d",
+  "created_at": "2026-12-10T05:43:13.831Z",
+  "declared": {
+    "summary": "Mở P6.0 và đăng ký 6 module M-015..M-020 cùng 20 feature F-054..F-073 vào docs/modules và projection ai-kit (13 → 19 module): settings store, model connections, adaptive reasoning, MCP policies, skill packages, workbench UX.",
+    "askKind": "work",
+    "goal": "software",
+    "advisoryOnly": false,
+    "newInitiative": true
+  },
+  "evidence": {
+    "workspaceExists": true,
+    "vcs": {
+      "present": true,
+      "commitCount": 248,
+      "hasRemote": true,
+      "dirtyManagedPaths": [],
+      "siblingWorktrees": [
+        "C:/Users/quoctm/.local/share/ai-studio/turn-worktree/65f58541eaa7/s-1468b6e3801b",
+        "C:/Users/quoctm/.local/share/ai-studio/turn-worktree/65f58541eaa7/s-2eed5c7abd90",
+        "C:/Users/quoctm/.local/share/ai-studio/turn-worktree/65f58541eaa7/s-2fe51131f384",
+        "C:/Users/quoctm/.local/share/ai-studio/turn-worktree/65f58541eaa7/s-33cafac2c353",
+        "C:/Users/quoctm/.local/share/ai-studio/turn-worktree/65f58541eaa7/s-8fe2ad1ed3fc",
+        "C:/Users/quoctm/.local/share/ai-studio/turn-worktree/65f58541eaa7/s-f876a1483d2f"
+      ],
+      "worktreeCheckpoint": false
+    },
+    "sync": {
+      "fetched": true,
+      "behindCount": 0,
+      "behindTouchesManaged": false,
+      "incomingDirtyOverlap": [],
+      "incomingAnyBotAuthor": false,
+      "checkpointBaseOrphaned": false
+    },
+    "crossBranchIdCollision": false,
+    "inputs": {
+      "canonicalCount": 0,
+      "strategicGenreHint": false,
+      "strayOfficeDocs": [
+        "docs/intel/_tests/_exports/suite.xlsx"
+      ]
+    },
+    "code": {
+      "manifestCount": 8,
+      "sourceFileCount": 50,
+      "newestMs": 1796881281000
+    },
+    "intel": {
+      "present": false,
+      "catalogState": "absent",
+      "tier1Complete": false,
+      "newestMs": 1796881281000,
+      "semanticMismatch": false,
+      "lineage": "unstamped"
+    },
+    "modules": {
+      "present": true,
+      "anyNonTerminal": false,
+      "allTerminal": true
+    },
+    "mono": {
+      "isMono": false,
+      "greenfieldServiceAmongMature": false
+    },
+    "ledger": {
+      "rows": [
+        {
+          "id": "M-001",
+          "staging": false,
+          "claimedBy": "tab-590f368d25748661",
+          "heartbeatAgeMs": 237514661,
+          "live": false
+        },
+        {
+          "id": "M-002",
+          "staging": false,
+          "claimedBy": "tab-390b2ce2ecee4290",
+          "heartbeatAgeMs": 189223176,
+          "live": false
+        },
+        {
+          "id": "M-003",
+          "staging": false,
+          "claimedBy": "tab-9d04b13ddca50504",
+          "heartbeatAgeMs": 170083978,
+          "live": false
+        },
+        {
+          "id": "M-004",
+          "staging": false,
+          "claimedBy": "tab-29cf0c91c2e0a4d8",
+          "heartbeatAgeMs": 164121872,
+          "live": false
+        },
+        {
+          "id": "M-005",
+          "staging": false,
+          "claimedBy": "tab-1f7a27115c3d4a5d",
+          "heartbeatAgeMs": 262295007,
+          "live": false
+        },
+        {
+          "id": "M-006",
+          "staging": false,
+          "claimedBy": "tab-1c31af304a200693",
+          "heartbeatAgeMs": 245018374,
+          "live": false
+        },
+        {
+          "id": "M-007",
+          "staging": false,
+          "claimedBy": "tab-e032d2f6717fdf33",
+          "heartbeatAgeMs": 243616893,
+          "live": false
+        },
+        {
+          "id": "M-009",
+          "staging": false,
+          "claimedBy": "tab-e398ca066bfad084",
+          "heartbeatAgeMs": 96595525,
+          "live": false
+        },
+        {
+          "id": "M-010",
+          "staging": false,
+          "claimedBy": "tab-b6185f714ef78979",
+          "heartbeatAgeMs": 92339313,
+          "live": false
+        },
+        {
+          "id": "M-011",
+          "staging": false,
+          "claimedBy": "tab-04b43a2423b0ac8f",
+          "heartbeatAgeMs": 79706779,
+          "live": false
+        },
+        {
+          "id": "M-012",
+          "staging": false,
+          "claimedBy": "tab-42a1175902d9e7f5",
+          "heartbeatAgeMs": 73953933,
+          "live": false
+        },
+        {
+          "id": "M-013",
+          "staging": false,
+          "claimedBy": "tab-3218be2b7924ecfb",
+          "heartbeatAgeMs": 64710864,
+          "live": false
+        },
+        {
+          "id": "M-014",
+          "staging": false,
+          "claimedBy": "tab-fde3ef5c2d54f98e",
+          "heartbeatAgeMs": 59449414,
+          "live": false
+        }
+      ],
+      "stagingClaimLive": false,
+      "clockSkewAheadMs": 0
+    },
+    "checkpoints": [],
+    "sessionOwnedArtifactPresent": false
+  },
+  "directive": {
+    "kind": "enter_flow",
+    "flow": "from-code",
+    "goal": "software",
+    "rule": "R14c",
+    "reason": "source code is the only input — reverse-engineering intake"
+  },
+  "resolution": {
+    "dispatch": "software-project-manager",
+    "owner_role": "delivery",
+    "line": "software",
+    "reason": "business line \"software\" resolved from the registry; its delivery_owner takes the work"
+  }
+}
