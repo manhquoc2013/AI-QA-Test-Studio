@@ -418,9 +418,11 @@ Trước khi gửi bất kỳ chuỗi nào (nội dung chat, chunk tài liệu, 
 
 ---
 
-## 8. Đặc Tả Giao Diện Desktop 3 Cột (Tauri v2 + React + TypeScript)
+## 8. Đặc Tả Giao Diện Desktop — Rail + Topbar + 3 Cột (Tauri v2 + React + TypeScript)
 
-Cửa sổ ứng dụng khóa chiều cao `100vh`, không lồng nhiều vùng cuộn hỗn loạn, chia thành **3 cột rõ ràng**:
+Cửa sổ ứng dụng khóa chiều cao `100vh`, không lồng nhiều vùng cuộn hỗn loạn. Shell gồm **rail điều hướng 56px**
+(Dự án · Lượt chạy · Hiện vật · Tiện ích · Cấu hình), **topbar 48px** (tên app, project switcher, nút
+**Cấu hình**, trạng thái kết nối) và **3 cột rõ ràng** bên dưới topbar (ADR-014):
 
 1. **Cột Trái — Test Explorer (Kho Story / Scenario / Case):**
    * Thanh công cụ dự án: chọn Project, nút **`Import Doc`**, **`Sync UI`**, **`Run Selected`**, **`Run Suite`**.
@@ -433,6 +435,11 @@ Cửa sổ ứng dụng khóa chiều cao `100vh`, không lồng nhiều vùng c
 3. **Cột Phải — Multi-Agent Stream & Quick Chat:**
    * Ô nhập chat tự do (hỗ trợ gõ nhanh yêu cầu sinh test case, đính kèm file/tài liệu, ra lệnh đồng bộ UI hoặc chạy test).
    * Bảng theo dõi tiến độ từng Agent (`Orchestrator`, `TestArchitect`, `BrowserCoder`, `RunnerHealer`), số batch đã lưu và nút **`Pause`**, **`Resume`**, **`Stop`**.
+
+* **Cấu hình là popup**, không phải cột thứ tư và không phải route chiếm workspace: overlay + dialog tối đa
+  880×720 mở từ rail hoặc topbar, đóng bằng `Esc`/nút/backdrop, có focus trap. Nội dung: Chung · Nhà cung cấp
+  model · MCP · Kỹ năng (M-020/F-072). Rail/topbar/popup dùng token trong
+  `apps/desktop-ui/src/styles/tokens.css`; component không dùng mã màu trực tiếp.
 
 ---
 

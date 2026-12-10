@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TestTree } from "./components/explorer/TestTree";
 import { IsoCaseForm } from "./components/workspace/IsoCaseForm";
 import { ScriptDiffViewer } from "./components/workspace/ScriptDiffViewer";
@@ -8,6 +8,7 @@ import {
   type StreamEntry,
 } from "./components/agents/AgentStreamPanel";
 import { QuickChatBox } from "./components/agents/QuickChatBox";
+import { SettingsDialog } from "./components/settings/SettingsDialog";
 import { useWebSocket } from "./hooks/useWebSocket";
 import { orchestratorWsUrl, runtimeConfig } from "./runtime";
 import type {
@@ -27,10 +28,104 @@ const TAB_LABELS: Record<WorkspaceTab, string> = {
   evidence: "Evidence",
 };
 
+type SectionId = "projects" | "runs" | "artifacts" | "extensions";
+
+const RAIL_SECTIONS: ReadonlyArray<{ id: SectionId; label: string }> = [
+  { id: "projects", label: "Dự án" },
+  { id: "runs", label: "Lượt chạy" },
+  { id: "artifacts", label: "Hiện vật" },
+  { id: "extensions", label: "Tiện ích" },
+];
+
+const CONNECTION_LABELS: Record<string, string> = {
+  open: "Đã kết nối",
+  connecting: "Đang kết nối",
+  closed: "Mất kết nối",
+  error: "Lỗi kết nối",
+};
+
+function RailIcon({ name, label }: { name: SectionId; label: string }): ReactNode {
+  const common = {
+    width: 18,
+    height: 18,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+    focusable: false,
+  };
+  switch (name) {
+    case "projects":
+      return (
+        <svg {...common}>
+          <title>{label}</title>
+          <rect x="3" y="4" width="7" height="7" rx="1.5" />
+          <rect x="14" y="4" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      );
+    case "runs":
+      return (
+        <svg {...common}>
+          <title>{label}</title>
+          <path d="M7 5.5v13l11-6.5-11-6.5z" />
+        </svg>
+      );
+    case "artifacts":
+      return (
+        <svg {...common}>
+          <title>{label}</title>
+          <path d="M7 3h7l4 4v14H7z" />
+          <path d="M14 3v4h4" />
+        </svg>
+      );
+    case "extensions":
+      return (
+        <svg {...common}>
+          <title>{label}</title>
+          <rect x="4" y="4" width="7" height="7" rx="1.5" />
+          <rect x="13" y="13" width="7" height="7" rx="1.5" />
+          <path d="M13 4h7v7" />
+          <path d="M4 13h7v7" />
+        </svg>
+      );
+  }
+}
+
+function GearIcon(): ReactNode {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      focusable={false}
+    >
+      <title>Cấu hình</title>
+      <path d="M4 7h10" />
+      <path d="M18 7h2" />
+      <circle cx="16" cy="7" r="2" />
+      <path d="M4 17h2" />
+      <path d="M10 17h10" />
+      <circle cx="8" cy="17" r="2" />
+    </svg>
+  );
+}
+
 /**
- * 3-column desktop shell locked to 100vh (F-023 AC-1..AC-4): left Test
- * Explorer, middle tabbed Workspace, right Agent Stream + Quick Chat.
- * Each column scrolls independently; no nested mixed-scroll region (AC-6).
+ * Desktop shell (F-023 AC-1', ADR-014): 56px rail + 48px topbar above a
+ * three-pane workbench — left Test Explorer, middle tabbed Workspace, right
+ * Agent Stream + Quick Chat. Locked to 100vh; panes scroll independently.
+ * Settings is a modal popup, not a fourth column.
  */
 export function App() {
   const [artifact, setArtifact] = useState<SopArtifact | null>(null);
@@ -41,6 +136,8 @@ export function App() {
   // qa-runner-mcp collect_evidence lands; the tab renders from this state.
   const [evidence] = useState<EvidenceItem[]>([]);
   const [stream, setStream] = useState<StreamEntry[]>([]);
+  const [section, setSection] = useState<SectionId>("projects");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const entryIdRef = useRef(0);
 
   const { connectionState, subscribe, send } = useWebSocket(
@@ -79,127 +176,167 @@ export function App() {
     });
   }, [subscribe]);
 
-  return (
-    <div
-      style={{
-        height: "100vh",
-        display: "grid",
-        gridTemplateColumns: "280px 1fr 340px",
-        overflow: "hidden",
-        fontFamily: "system-ui, sans-serif",
-        color: "#1f2328",
-        background: "white",
-      }}
-    >
-      {/* Left: Test Explorer — scrolls on its own (AC-1, AC-2, AC-6) */}
-      <aside
-        style={{
-          borderRight: "1px solid #ddd",
-          overflowY: "auto",
-          minHeight: 0,
-        }}
-      >
-        <TestTree artifact={artifact} onSelectCase={setSelectedCase} />
-      </aside>
+  const activeSection =
+    RAIL_SECTIONS.find((item) => item.id === section) ?? {
+      id: "projects" as const,
+      label: "Dự án",
+    };
 
-      {/* Middle: Workspace with tab switching (AC-3, AC-6) */}
-      <main
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          minHeight: 0,
-          overflow: "hidden",
-        }}
-      >
-        <div
-          role="tablist"
-          aria-label="Workspace"
-          style={{
-            display: "flex",
-            gap: 4,
-            padding: "8px 12px 0",
-            borderBottom: "1px solid #ddd",
-            flexShrink: 0,
-          }}
+  return (
+    <div className="app-shell">
+      <nav className="app-rail" aria-label="Điều hướng chính">
+        {RAIL_SECTIONS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="app-rail__btn"
+            aria-label={item.label}
+            title={item.label}
+            aria-current={section === item.id ? "page" : undefined}
+            onClick={() => setSection(item.id)}
+          >
+            <RailIcon name={item.id} label={item.label} />
+          </button>
+        ))}
+        <button
+          type="button"
+          className="app-rail__btn"
+          aria-label="Cấu hình"
+          title="Cấu hình"
+          aria-haspopup="dialog"
+          aria-expanded={settingsOpen}
+          onClick={() => setSettingsOpen(true)}
+          style={{ marginTop: "auto" }}
         >
-          {(Object.keys(TAB_LABELS) as WorkspaceTab[]).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              id={`workspace-tab-${tab}`}
-              aria-selected={activeTab === tab}
-              aria-controls={`workspace-panel-${tab}`}
-              onClick={() => setActiveTab(tab)}
+          <GearIcon />
+        </button>
+      </nav>
+
+      <header className="app-topbar">
+        <span className="app-topbar__title">AI QA Test Studio</span>
+        <span className="app-topbar__project">Chưa chọn dự án</span>
+        <span className="app-topbar__spacer" />
+        <button
+          type="button"
+          className="settings-btn"
+          aria-haspopup="dialog"
+          aria-expanded={settingsOpen}
+          onClick={() => setSettingsOpen(true)}
+        >
+          Cấu hình
+        </button>
+        <span className="status-pill" data-state={connectionState}>
+          <span className="status-pill__dot" />
+          Máy chủ: {CONNECTION_LABELS[connectionState] ?? connectionState}
+        </span>
+      </header>
+
+      {section === "projects" ? (
+        <>
+          {/* Left: Test Explorer — scrolls on its own (AC-1, AC-2, AC-6) */}
+          <aside className="app-pane app-pane--explorer">
+            <TestTree artifact={artifact} onSelectCase={setSelectedCase} />
+          </aside>
+
+          {/* Middle: Workspace with tab switching (AC-3, AC-6) */}
+          <main className="app-pane app-pane--workspace">
+            <div
+              role="tablist"
+              aria-label="Workspace"
               style={{
-                padding: "6px 12px",
-                border: "1px solid #ddd",
-                borderBottom: "none",
-                borderRadius: "6px 6px 0 0",
-                background: activeTab === tab ? "white" : "#f6f8fa",
-                cursor: "pointer",
-                fontSize: 13,
+                display: "flex",
+                gap: 4,
+                padding: "8px 12px 0",
+                borderBottom: "1px solid var(--border-1)",
+                flexShrink: 0,
+                overflowX: "auto",
               }}
             >
-              {TAB_LABELS[tab]}
-            </button>
-          ))}
-        </div>
-        <div
-          role="tabpanel"
-          id={`workspace-panel-${activeTab}`}
-          aria-labelledby={`workspace-tab-${activeTab}`}
-          style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
-        >
-          {activeTab === "case" && (
-            <IsoCaseForm
-              testCase={selectedCase}
-              onSave={(tc) => setSelectedCase(tc)}
-            />
-          )}
-          {activeTab === "diff" && (
-            <ScriptDiffViewer
-              filePath={pendingDiff?.file_path ?? null}
-              unifiedDiff={pendingDiff?.unified_diff ?? null}
-              onApprove={() => setPendingDiff(null)}
-              onReject={() => setPendingDiff(null)}
-            />
-          )}
-          {activeTab === "evidence" && (
-            <EvidenceTab items={evidence} runId={null} />
-          )}
-        </div>
-      </main>
+              {(Object.keys(TAB_LABELS) as WorkspaceTab[]).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  id={`workspace-tab-${tab}`}
+                  aria-selected={activeTab === tab}
+                  aria-controls={`workspace-panel-${tab}`}
+                  onClick={() => setActiveTab(tab)}
+                  style={{
+                    padding: "6px 12px",
+                    border: "1px solid var(--border-1)",
+                    borderBottom: "none",
+                    borderRadius: "var(--radius-1) var(--radius-1) 0 0",
+                    background:
+                      activeTab === tab
+                        ? "var(--surface-panel)"
+                        : "var(--surface-inset)",
+                    color: "var(--text-1)",
+                    cursor: "pointer",
+                    fontSize: "var(--text-sm)",
+                    lineHeight: "var(--line-body)",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  {TAB_LABELS[tab]}
+                </button>
+              ))}
+            </div>
+            <div
+              role="tabpanel"
+              id={`workspace-panel-${activeTab}`}
+              aria-labelledby={`workspace-tab-${activeTab}`}
+              style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
+            >
+              {activeTab === "case" && (
+                <IsoCaseForm
+                  testCase={selectedCase}
+                  onSave={(tc) => setSelectedCase(tc)}
+                />
+              )}
+              {activeTab === "diff" && (
+                <ScriptDiffViewer
+                  filePath={pendingDiff?.file_path ?? null}
+                  unifiedDiff={pendingDiff?.unified_diff ?? null}
+                  onApprove={() => setPendingDiff(null)}
+                  onReject={() => setPendingDiff(null)}
+                />
+              )}
+              {activeTab === "evidence" && (
+                <EvidenceTab items={evidence} runId={null} />
+              )}
+            </div>
+          </main>
 
-      {/* Right: Agent Stream + Quick Chat (AC-4) */}
-      <aside
-        style={{
-          borderLeft: "1px solid #ddd",
-          display: "flex",
-          flexDirection: "column",
-          minHeight: 0,
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            padding: "6px 12px",
-            fontSize: 11,
-            color: connectionState === "open" ? "#1a7f37" : "#9a6700",
-            borderBottom: "1px solid #ddd",
-            flexShrink: 0,
-          }}
-        >
-          Orchestrator: {connectionState}
-        </div>
-        <AgentStreamPanel entries={stream} />
-        <QuickChatBox
-          onSend={(message) =>
-            send(JSON.stringify({ event: "chat.message", text: message }))
-          }
-          disabled={connectionState !== "open"}
-        />
-      </aside>
+          {/* Right: Agent Stream + Quick Chat (AC-4) */}
+          <aside className="app-pane app-pane--inspector">
+            <AgentStreamPanel entries={stream} />
+            <QuickChatBox
+              onSend={(message) =>
+                send(JSON.stringify({ event: "chat.message", text: message }))
+              }
+              disabled={connectionState !== "open"}
+            />
+          </aside>
+        </>
+      ) : (
+        <section className="app-empty" aria-label={activeSection.label}>
+          <h2 className="app-empty__title">{activeSection.label}</h2>
+          <p className="app-empty__body">
+            Khu vực này sẽ được mở ở giai đoạn P6. Trong lúc đó workbench vẫn là
+            màn hình làm việc chính.
+          </p>
+          <button
+            type="button"
+            className="app-empty__action"
+            onClick={() => setSection("projects")}
+          >
+            Quay lại Workbench
+          </button>
+        </section>
+      )}
+
+      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 }

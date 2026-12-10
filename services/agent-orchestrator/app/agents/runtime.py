@@ -20,10 +20,11 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from math import ceil
-from typing import TypeVar, cast
+from typing import Any, TypeVar, cast
 
 from pydantic import BaseModel, ValidationError
 
+from app.agents.complexity import decide_effort
 from app.llm.adapter import LLMClient, LLMError
 from app.security.secret_masker import mask
 
@@ -110,6 +111,8 @@ class AgentRuntime:
         self._tokens_used = 0
         self._replay: dict[str, BaseModel] = {}
         self.records: list[StepRecord] = []
+        # (step_key, level, score) per attempt — M-017 explainability, no user input.
+        self.reasoning_decisions: list[tuple[str, str, int]] = []
 
     @property
     def tokens_used(self) -> int:
@@ -182,10 +185,24 @@ class AgentRuntime:
                 )
                 raise StepFailed(step_key, "budget_exceeded", attempts, tuple(errors))
             self._tokens_used += charge
+            decision = decide_effort(
+                system=masked_system,
+                user=prompt_user,
+                task_class=step_key.split(".", 1)[0],
+                retry_count=attempt_no - 1,
+            )
+            self.reasoning_decisions.append(
+                (step_key, decision.level, decision.score)
+            )
+            call_kwargs: dict[str, Any] = {
+                "system": masked_system,
+                "user": prompt_user,
+                "max_tokens": max_tokens,
+            }
+            if getattr(self._llm, "supports_reasoning_effort", False):
+                call_kwargs["reasoning_effort"] = decision.effort
             try:
-                raw = self._llm.complete(
-                    system=masked_system, user=prompt_user, max_tokens=max_tokens
-                )
+                raw = self._llm.complete(**call_kwargs)
             except LLMError as exc:
                 # DD-3: mask at collection, not only on the way out to the LLM
                 errors.append(mask(f"llm transport error: {exc}"))

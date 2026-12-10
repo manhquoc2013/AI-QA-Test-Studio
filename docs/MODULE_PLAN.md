@@ -75,6 +75,13 @@ JSON có schema nên không module nào khác chạm `migrations.py`. P6.0 phả
 topbar + 3 pane) và sửa §8/F-023 AC cùng `apps/desktop-ui/tests/app_shell.test.ts` trước khi M-020 viết
 code. Đăng ký module/feature qua `ai-kit-scaffold` ở seat điều phối, không chạy qua shell.
 
+**Trạng thái P6.0 (2026-12-10):** ADR-014..ADR-017 đã Accepted; §8 + F-023 AC-1 đã sửa (rail + topbar +
+3 pane, Settings là popup); `apps/desktop-ui/src/styles/tokens.css` + shell + popup settings + catalog
+provider đã land; `app/agents/complexity.py` chọn mức suy nghĩ tự động, adapter nhận `reasoning_effort`
+(ADR-016). **Đăng ký module/feature còn treo**: `_state.md` chỉ ghi được qua `ai-kit-state-update` /
+`ai-kit-scaffold`, seat này không giữ hai tool đó — cần một seat điều phối scaffold M-015..M-020 /
+F-054..F-073 rồi rebuild projection để số module thành 19.
+
 ## 2. Thứ tự phụ thuộc
 
 ```text
