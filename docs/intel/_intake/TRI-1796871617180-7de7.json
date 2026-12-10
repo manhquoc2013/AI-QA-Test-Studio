@@ -1,0 +1,100 @@
+{
+  "request_id": "ses_da23873a7ffe2DqESp3z2kNLuy/msg_25de4eff60011gg3qeLPpsEEZv/call_00_khuawwkvs7dTxWVhrANT7062",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 2,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796871617180-7de7",
+  "created_at": 1796871618630,
+  "request_summary": "Xây entry point rebuild projection hợp lệ cho seat orchestrator (script + tài liệu), thay cho mẹo state write đánh dirty; kèm báo cáo lỗi `ai-kit sdlc nightly` nightly:unhandled:internal.",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "AGENTS.md",
+      "scripts/rebuild-projection.ps1"
+    ],
+    "impact_files": [
+      "AGENTS.md",
+      "scripts/rebuild-projection.ps1"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [],
+    "dev_footprint": "unknown",
+    "write_parts": [
+      {
+        "root": ".",
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "root": "scripts",
+        "files": [
+          "scripts/rebuild-projection.ps1"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: brownfield-extend of a released module — A32 reconcile-add path; never re-scaffold (2 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "Seat orchestrator chạy script ở repo root sau khi docs/modules/** thay đổi; AGENTS.md mục \"Lệnh thật của từng tầng\" hướng dẫn lệnh đó.",
+  "blast_radius": 2,
+  "done_oracle": "Chạy `powershell -File scripts/rebuild-projection.ps1` khi projection cũ sẽ in rebuilt_at trước/sau, làm projection khớp docs (13/13 module verified) và exit 0; chạy khi đã sạch cũng exit 0 và không đổi gì. Không cần state write, không sửa `docs/modules/**` bằng tay, không đổi mã sản phẩm.",
+  "verification_commands": [
+    {
+      "command": "powershell -NoProfile -File scripts/rebuild-projection.ps1",
+      "cwd": ".",
+      "timeout_ms": 180000
+    },
+    {
+      "command": "ai-kit sdlc query --workspace . --sql \"select status,count(*) as n from modules group by status\"",
+      "cwd": ".",
+      "timeout_ms": 120000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 12,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: AGENTS.md, scripts/rebuild-projection.ps1",
+    "groups": []
+  },
+  "declared_write_scope": [
+    "AGENTS.md",
+    "scripts/rebuild-projection.ps1"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "60c3cdf7bd6abac1d252f6a783a6a0aa07eec727",
+    "dirty": false,
+    "captured_at": 1796871619433
+  },
+  "budget": {
+    "wall_clock_ms": 5700000,
+    "turns": 330,
+    "turns_used": 0
+  },
+  "risk_facts_source": "unassessed",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}
