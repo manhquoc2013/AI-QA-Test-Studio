@@ -1,0 +1,287 @@
+{
+  "request_id": "ses_daa810144ffeY0w0A34JeCROtd/msg_25af52d750017D6y17hsc0atRh/call_00_eg2ZY1diJq9d5yFBQwT98090",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 23,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796822347584-bde4",
+  "created_at": 1796822347775,
+  "request_summary": "Khôi phục 23 tệp tài liệu release M-013 bị merge làm rơi khỏi cây chính, từ commit effd08655",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-013-execution-healing/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/feature-brief.md",
+      "docs/modules/M-013-execution-healing/_features/F-046-analyzer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-046-analyzer/feature-brief.md",
+      "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/feature-brief.md",
+      "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/feature-brief.md",
+      "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/feature-brief.md",
+      "docs/modules/M-013-execution-healing/_state.md",
+      "docs/modules/M-013-execution-healing/ba/00-lean-spec.md",
+      "docs/modules/M-013-execution-healing/design/00-design-plan.md",
+      "docs/modules/M-013-execution-healing/dev/05-dev-w1-execution-healing.md",
+      "docs/modules/M-013-execution-healing/evidence-audit/09-evidence-audit-report.md",
+      "docs/modules/M-013-execution-healing/qa/07-qa-report-w1.md",
+      "docs/modules/M-013-execution-healing/qa/07-qa-report-w2.md",
+      "docs/modules/M-013-execution-healing/qa/acceptance-map.json",
+      "docs/modules/M-013-execution-healing/release/10-release-note.md",
+      "docs/modules/M-013-execution-healing/reviewer/08-review-report.md",
+      "docs/modules/M-013-execution-healing/security/03-threat-model.md",
+      "docs/modules/M-013-execution-healing/security/06-security-review.md"
+    ],
+    "impact_files": [
+      "docs/modules/M-013-execution-healing/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/feature-brief.md",
+      "docs/modules/M-013-execution-healing/_features/F-046-analyzer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-046-analyzer/feature-brief.md",
+      "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/feature-brief.md",
+      "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/feature-brief.md",
+      "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/feature-brief.md",
+      "docs/modules/M-013-execution-healing/_state.md",
+      "docs/modules/M-013-execution-healing/ba/00-lean-spec.md",
+      "docs/modules/M-013-execution-healing/design/00-design-plan.md",
+      "docs/modules/M-013-execution-healing/dev/05-dev-w1-execution-healing.md",
+      "docs/modules/M-013-execution-healing/evidence-audit/09-evidence-audit-report.md",
+      "docs/modules/M-013-execution-healing/qa/07-qa-report-w1.md",
+      "docs/modules/M-013-execution-healing/qa/07-qa-report-w2.md",
+      "docs/modules/M-013-execution-healing/qa/acceptance-map.json",
+      "docs/modules/M-013-execution-healing/release/10-release-note.md",
+      "docs/modules/M-013-execution-healing/reviewer/08-review-report.md",
+      "docs/modules/M-013-execution-healing/security/03-threat-model.md",
+      "docs/modules/M-013-execution-healing/security/06-security-review.md"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "dev_footprint": "unknown",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-013-execution-healing/_evidence.json",
+        "files": [
+          "docs/modules/M-013-execution-healing/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/_evidence.json",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/feature-brief.md",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-046-analyzer/_evidence.json",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-046-analyzer/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-046-analyzer/feature-brief.md",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-046-analyzer/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/_evidence.json",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/feature-brief.md",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/_evidence.json",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/feature-brief.md",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/_evidence.json",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/feature-brief.md",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_state.md",
+        "files": [
+          "docs/modules/M-013-execution-healing/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/ba",
+        "files": [
+          "docs/modules/M-013-execution-healing/ba/00-lean-spec.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/design",
+        "files": [
+          "docs/modules/M-013-execution-healing/design/00-design-plan.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/dev",
+        "files": [
+          "docs/modules/M-013-execution-healing/dev/05-dev-w1-execution-healing.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/evidence-audit",
+        "files": [
+          "docs/modules/M-013-execution-healing/evidence-audit/09-evidence-audit-report.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/qa/07-qa-report-w1.md",
+        "files": [
+          "docs/modules/M-013-execution-healing/qa/07-qa-report-w1.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/qa/07-qa-report-w2.md",
+        "files": [
+          "docs/modules/M-013-execution-healing/qa/07-qa-report-w2.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/qa/acceptance-map.json",
+        "files": [
+          "docs/modules/M-013-execution-healing/qa/acceptance-map.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/release",
+        "files": [
+          "docs/modules/M-013-execution-healing/release/10-release-note.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/reviewer",
+        "files": [
+          "docs/modules/M-013-execution-healing/reviewer/08-review-report.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/security/03-threat-model.md",
+        "files": [
+          "docs/modules/M-013-execution-healing/security/03-threat-model.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/security/06-security-review.md",
+        "files": [
+          "docs/modules/M-013-execution-healing/security/06-security-review.md"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: 23 edit-target files exceed the inline gate (23 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "docs/modules/M-013-execution-healing/ trong D:/Works/Tools/AI-QA-Test-Studio; `ai-kit query --preset module-snapshot --module M-013`",
+  "blast_radius": 23,
+  "done_oracle": "Cây main chứa lại đủ tài liệu release M-013 từ effd08655: _state.md released + release-revision b00b5f6fa; release note, _evidence.json module + 5 feature, 5 feature brief có AC thật, qa/security/reviewer/evidence-audit/ba/design/dev; _gates.json có lệnh M-013; JOURNAL có dòng release; module-snapshot M-013 = verified.",
+  "verification_commands": [
+    {
+      "command": "git diff --stat effd08655 -- docs/modules/M-013-execution-healing",
+      "cwd": ".",
+      "timeout_ms": 60000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 12,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-013-execution-healing/_evidence.json, docs/modules/M-013-execution-healing/_features/F-045-runner-healer/_evidence.json, docs/modules/M-013-execution-healing/_features/F-045-runner-healer/feature-brief.md, docs/modules/M-013-execution-healing/_features/F-046-analyzer/_evidence.json, docs/modules/M-013-execution-healing/_features/F-046-analyzer/feature-brief.md, docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/_evidence.json, docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/feature-brief.md, docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/_evidence.json, docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/feature-brief.md, docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/_evidence.json, docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/feature-brief.md, docs/modules/M-013-execution-healing/_state.md, docs/modules/M-013-execution-healing/ba/00-lean-spec.md, docs/modules/M-013-execution-healing/design/00-design-plan.md, docs/modules/M-013-execution-healing/dev/05-dev-w1-execution-healing.md, docs/modules/M-013-execution-healing/evidence-audit/09-evidence-audit-report.md, docs/modules/M-013-execution-healing/qa/07-qa-report-w1.md, docs/modules/M-013-execution-healing/qa/07-qa-report-w2.md, docs/modules/M-013-execution-healing/qa/acceptance-map.json, docs/modules/M-013-execution-healing/release/10-release-note.md, docs/modules/M-013-execution-healing/reviewer/08-review-report.md, docs/modules/M-013-execution-healing/security/03-threat-model.md, docs/modules/M-013-execution-healing/security/06-security-review.md",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "declared_write_scope": [
+    "docs/modules/M-013-execution-healing/_evidence.json",
+    "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/_evidence.json",
+    "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/feature-brief.md",
+    "docs/modules/M-013-execution-healing/_features/F-046-analyzer/_evidence.json",
+    "docs/modules/M-013-execution-healing/_features/F-046-analyzer/feature-brief.md",
+    "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/_evidence.json",
+    "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/feature-brief.md",
+    "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/_evidence.json",
+    "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/feature-brief.md",
+    "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/_evidence.json",
+    "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/feature-brief.md",
+    "docs/modules/M-013-execution-healing/_state.md",
+    "docs/modules/M-013-execution-healing/ba/00-lean-spec.md",
+    "docs/modules/M-013-execution-healing/design/00-design-plan.md",
+    "docs/modules/M-013-execution-healing/dev/05-dev-w1-execution-healing.md",
+    "docs/modules/M-013-execution-healing/evidence-audit/09-evidence-audit-report.md",
+    "docs/modules/M-013-execution-healing/qa/07-qa-report-w1.md",
+    "docs/modules/M-013-execution-healing/qa/07-qa-report-w2.md",
+    "docs/modules/M-013-execution-healing/qa/acceptance-map.json",
+    "docs/modules/M-013-execution-healing/release/10-release-note.md",
+    "docs/modules/M-013-execution-healing/reviewer/08-review-report.md",
+    "docs/modules/M-013-execution-healing/security/03-threat-model.md",
+    "docs/modules/M-013-execution-healing/security/06-security-review.md"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "6150b028f0d96439fa555f24f8be2dcfd3e1ff8b",
+    "dirty": true,
+    "captured_at": 1796822347879
+  },
+  "target_module": "M-013",
+  "budget": {
+    "wall_clock_ms": 6960000,
+    "turns": 372,
+    "turns_used": 0
+  },
+  "no_single_gate_reason": "Khôi phục nguyên văn tài liệu đã release từ git; không có mã nguồn mới nên không có lệnh test mới — kiểm chứng là `git diff effd08655 -- <path>` rỗng cho từng tệp.",
+  "risk_facts_source": "unassessed",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}

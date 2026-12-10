@@ -151,12 +151,10 @@ init_schema = initialize_schema  # design-plan contract name
 open = open_connection  # design-plan contract name
 
 
-# -- M-013/F-052 campaign schema (design OD-3, outside the ladder) ------------
-# Additive over the §4.1 base: two tables, one index, five execution_runs columns.
-# Defined once here, re-exported by app.campaigns.service and applied lazily by
-# CampaignService: the campaign tables are NEVER a ladder step, because a database
-# may already carry them (created lazily) before it ever reaches the ladder head,
-# and a plain CREATE TABLE step would then abort the whole migrate().
+# -- M-013/F-052 campaign schema (design OD-3, ladder v4) ----------------------
+# Additive over the §4.1 base: one table, one index, five execution_runs columns.
+# Defined once here, re-exported by app.campaigns.service and called by
+# storage/migrations.py v3, so a fresh DB, a migrated DB and a legacy DB converge.
 _CAMPAIGN_DDL: tuple[str, ...] = (
     "CREATE TABLE IF NOT EXISTS campaigns ("
     " id TEXT PRIMARY KEY,"
@@ -205,8 +203,8 @@ def ensure_campaign_columns(conn: sqlite3.Connection) -> None:
         row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
     }
     if "execution_runs" not in tables:
-        # A v0 database migrates straight to the head before the §4.1 base
-        # exists; initialize_schema adds execution_runs (and these columns) later.
+        # A v0 database migrates straight to v3 before the §4.1 base exists;
+        # initialize_schema adds execution_runs (and these columns) later.
         return
     present = {row[1] for row in conn.execute("PRAGMA table_info(execution_runs)")}
     for name, declaration in _CAMPAIGN_RUN_COLUMNS:
@@ -217,7 +215,7 @@ def ensure_campaign_columns(conn: sqlite3.Connection) -> None:
 def ensure_campaign_schema(conn: sqlite3.Connection) -> None:
     """Idempotently expand a DB to the campaign schema (project scope free).
 
-    Safe to run on every ``CampaignService.design`` and on a legacy database:
+    Safe to run on every ``CampaignService.design`` and on a legacy v2 database:
     ``CREATE ... IF NOT EXISTS`` and a ``PRAGMA table_info`` guard mean a second
     call changes nothing and no existing row is reinterpreted (AC-35).
     """
