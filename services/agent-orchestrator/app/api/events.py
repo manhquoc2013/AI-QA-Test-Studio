@@ -27,7 +27,7 @@ MAX_QUEUE_SIZE = 256
 #: RFC 6455 "Try Again Later" — the code a dropped laggard is closed with.
 OVERFLOW_CLOSE_CODE = 1013
 
-#: The 7 names of ``WS_EVENT_NAMES`` (sop.ts:156-162) — the only legal events.
+#: The 8 names of ``WS_EVENT_NAMES`` (sop.ts:156-162 + M-015) — the only legal events.
 WS_EVENT_NAMES: tuple[str, ...] = (
     "session.started",
     "agent.status",
@@ -36,6 +36,7 @@ WS_EVENT_NAMES: tuple[str, ...] = (
     "healing.diff_ready",
     "session.completed",
     "session.error",
+    "settings.changed",
 )
 
 

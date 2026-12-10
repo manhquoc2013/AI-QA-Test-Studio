@@ -1,11 +1,13 @@
 """FastAPI service for the desktop UI (F-026, module M-009).
 
-Two endpoints, both bound to loopback only:
+Endpoints, all bound to loopback only:
 
 - ``GET /healthz`` — liveness probe, 200 + JSON.
 - ``WS /ws`` — one socket per UI window; every :class:`EventBus` publish is
-  forwarded as ``{"event": name, "payload": {...}}`` with the 7 names of
+  forwarded as ``{"event": name, "payload": {...}}`` with the 8 names of
   ``WS_EVENT_NAMES`` (``apps/desktop-ui/src/types/sop.ts``).
+- ``/settings`` — the seven settings routes of ``settings_router`` (M-015),
+  mounted behind one token dependency: TM-1's 401 lands before any statement.
 
 Handshake order (DR-7, TM-1/TM-2/TM-4): ``Origin`` → accept → token → subscribe.
 
@@ -35,13 +37,16 @@ import secrets
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Iterable, Optional
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 
 from app.api.events import OVERFLOW_CLOSE_CODE, WS_EVENT_NAMES, EventBus
+from app.api.settings_router import router as settings_router
 from app.repository.repository import Repository
 from app.mcp.lifecycle import McpLifecycle
+from app.settings.registry import DEFAULT_SETTING_KEYS, RegistryCatalog, SettingKey
+from app.settings.store import SettingsStore
 from app.storage import initialize_schema, open_connection
 from app.storage.migrations import SCHEMA_VERSION, migrate
 
@@ -152,6 +157,29 @@ def _token_matches(supplied: Any, expected: str) -> bool:
         return False
 
 
+def _require_settings_token(request: Request) -> None:
+    """TM-1: the settings gate, mounted once; it touches no database.
+
+    A router-level dependency runs before the endpoint body, so a missing or
+    wrong bearer token is a 401 rather than a 500 — and never a read.
+    """
+    state = request.app.state
+    if not state.auth_required:
+        return
+    expected = state.auth_token
+    failures = {"WWW-Authenticate": "Bearer"}
+    if not expected:  # enforcement without a configured secret fails closed
+        raise HTTPException(
+            status_code=401, detail={"code": "unauthorized", "expected": "bearer"}, headers=failures
+        )
+    header = request.headers.get("authorization") or ""
+    scheme, _, supplied = header.partition(" ")
+    if scheme.lower() != "bearer" or not _token_matches(supplied.strip(), expected):
+        raise HTTPException(
+            status_code=401, detail={"code": "unauthorized", "expected": "bearer"}, headers=failures
+        )
+
+
 def create_app(
     *,
     db_path: str | Path | None = None,
@@ -159,6 +187,7 @@ def create_app(
     events: EventBus | None = None,
     token: Optional[str] = None,
     auth_timeout: float = DEFAULT_AUTH_TIMEOUT,
+    settings_keys: Iterable[SettingKey] | None = None,
 ) -> FastAPI:
     """Build the ASGI app around a persistent SQLite database.
 
@@ -166,6 +195,9 @@ def create_app(
     connection keeps ownership of it (this app will not close it), so the
     same file database can be reopened between two apps.
     """
+    # F-054-AC-2/AC-3: a bad catalog fails here — before a database is opened or a
+    # schema is touched — so no route can ever serve an ambiguous set of keys.
+    registry = RegistryCatalog(DEFAULT_SETTING_KEYS if settings_keys is None else settings_keys)
     owns_connection = connection is None
     if connection is None:
         path = Path(db_path).expanduser() if db_path is not None else default_db_path()
@@ -212,7 +244,13 @@ def create_app(
     app.state.auth_required = app.state.auth_token is not None or owns_connection
     app.state.allowed_origins = configured_origins()
     app.state.schema_version = SCHEMA_VERSION
+    app.state.settings_registry = registry
+    app.state.settings = SettingsStore(app.state.repository, registry, app.state.events)
     install_access_log_redaction()
+
+    # TM-1: the gate is attached at the mount only, so every /settings route is
+    # refused with 401 before its body runs a single statement.
+    app.include_router(settings_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:

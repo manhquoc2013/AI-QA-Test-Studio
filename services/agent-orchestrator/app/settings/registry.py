@@ -1,0 +1,340 @@
+"""Typed settings registry (M-015 / F-054): the one place a key is declared.
+
+A key carries a closed type, an optional literal default and the scopes it may
+be written at. ``RegistryCatalog`` refuses a duplicate, an untyped key and —
+TM-3 — a secret key whose default is a literal rather than a ref, so no
+credential-shaped string can reach a response through ``schema()``. The module
+opens no connection and imports no storage: the resolve ladder and the store
+import it, never the reverse.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from typing import Any, Iterable, Iterator
+
+from app.security.secret_masker import mask_value
+from app.security.secrets import (
+    InvalidSecretRefError,
+    SecretLeakDetectedError,
+    assert_clean_text,
+    parse_secret_ref,
+)
+
+#: F-054-AC-1: the closed type set — nothing outside it may be declared.
+SETTING_TYPES: tuple[str, ...] = (
+    "string",
+    "int",
+    "number",
+    "bool",
+    "enum",
+    "object",
+    "list",
+    "secret",
+)
+#: The three layers of the resolve ladder (F-055), widest first.
+SETTING_SCOPES: tuple[str, ...] = ("global", "workspace", "project")
+#: Ceiling for one canonical value: keeps a row, and its audit copy, small.
+MAX_VALUE_BYTES = 64 * 1024
+
+
+class RegistryError(ValueError):
+    """A key definition the catalog refuses at boot (F-054-AC-2 / AC-3)."""
+
+
+class DuplicateSettingKey(RegistryError):
+    """The same key was declared twice — refused, never last-wins."""
+
+    def __init__(self, key: str) -> None:
+        self.key = key
+        super().__init__(f"duplicate settings key {key!r}")
+
+
+class UntypedSettingKey(RegistryError):
+    """A key without a type, with an open type, or an ``enum`` with no members."""
+
+    def __init__(self, key: str, problem: str) -> None:
+        self.key = key
+        super().__init__(f"{key}: {problem}")
+
+
+class SecretDefaultNotAllowed(RegistryError):
+    """TM-3: a secret key may default to a ref, never to a literal."""
+
+    def __init__(self, key: str, problem: str) -> None:
+        self.key = key
+        super().__init__(f"{key}: {problem}")
+
+
+class UnknownSettingKey(RegistryError):
+    """A key no catalog declares (the wire code is ``unknown_key``)."""
+
+    def __init__(self, key: str) -> None:
+        self.key = key
+        super().__init__(f"unknown settings key {key!r}")
+
+
+class SettingValueError(ValueError):
+    """A value or scope refused before any write; ``code`` is the wire code."""
+
+    def __init__(
+        self,
+        code: str,
+        message: str = "",
+        *,
+        key: str | None = None,
+        field: str | None = None,
+        scope: str | None = None,
+        expected: Any = None,
+        allowed: Iterable[Any] | None = None,
+    ) -> None:
+        super().__init__(message or code)
+        self.code = code
+        self.key = key
+        self.field = field
+        self.scope = scope
+        self.expected = expected
+        self.allowed = list(allowed) if allowed is not None else None
+
+    def as_dict(self) -> dict[str, Any]:
+        body: dict[str, Any] = {"code": self.code}
+        for name in ("key", "field", "scope", "expected", "allowed"):
+            value = getattr(self, name)
+            if value is not None:
+                body[name] = value
+        return body
+
+
+def mask_ref(value: Any) -> Any:
+    """The only shape a secret leaves in: scheme kept, key and value gone."""
+    if value is None:
+        return None
+    ref = value.get("$secret") if isinstance(value, dict) else value
+    scheme = "ref"
+    if isinstance(ref, str) and "://" in ref:
+        scheme = ref.split("://", 1)[0].strip() or "ref"
+    return {"$secret": f"{scheme}://***", "is_set": True}
+
+
+def canonical_json(value: Any) -> str:
+    """``sort_keys`` + compact separators, so an equal value keeps its bytes."""
+    try:
+        text = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    except (TypeError, ValueError) as exc:
+        raise SettingValueError(
+            "invalid_type",
+            f"expected json, got {_show(value)} ({exc})",
+            field="value",
+            expected="json",
+        ) from None
+    size = len(text.encode("utf-8"))
+    if size > MAX_VALUE_BYTES:
+        raise SettingValueError(
+            "value_too_large",
+            f"expected <= {MAX_VALUE_BYTES} bytes, got {size}",
+            field="value",
+            expected=f"<= {MAX_VALUE_BYTES} bytes",
+        )
+    return text
+
+
+def validate(spec: SettingKey, value: Any) -> Any:
+    """Return the canonical form of ``value`` or raise ``SettingValueError``."""
+    if spec.secret:
+        if not (isinstance(value, dict) and set(value) == {"$secret"}):
+            raise SettingValueError(
+                "invalid_secret_ref",
+                f'{spec.key}: expected {{"$secret": "<env|keyring>://<key>"}}',
+                key=spec.key,
+                field="value",
+                expected="secret_ref",
+            )
+        try:
+            locator = parse_secret_ref(value["$secret"])
+        except InvalidSecretRefError as exc:
+            raise SettingValueError(
+                "invalid_secret_ref",
+                f"{spec.key}: {exc}",
+                key=spec.key,
+                field="value",
+                expected="secret_ref",
+            ) from None
+        normalized: Any = {"$secret": f"{locator.scheme}://{locator.key}"}
+        _refuse_literal(spec, normalized)
+        return normalized
+    if isinstance(value, dict) and "$secret" in value:
+        raise SettingValueError(
+            "invalid_secret_ref",
+            f"{spec.key}: is not a secret key, so a ref object is refused",
+            key=spec.key,
+            field="value",
+            expected=spec.type,
+        )
+    normalized = _coerce(spec, value)
+    _refuse_literal(spec, normalized)
+    return normalized
+
+
+def _coerce(spec: SettingKey, value: Any) -> Any:
+    kind = spec.type
+    if kind == "string":
+        return value if isinstance(value, str) else _mismatch(spec, value, "string")
+    if kind == "int":
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise _mismatch(spec, value, "int")
+        return value
+    if kind == "number":
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise _mismatch(spec, value, "number")
+        return value
+    if kind == "bool":
+        return value if isinstance(value, bool) else _mismatch(spec, value, "bool")
+    if kind == "enum":
+        if value not in spec.enum:
+            raise SettingValueError(
+                "enum_violation",
+                f"{spec.key}: {_show(value)} is not one of {list(spec.enum)}",
+                key=spec.key,
+                field="value",
+                expected="enum",
+                allowed=list(spec.enum),
+            )
+        return value
+    if kind == "object":
+        return value if isinstance(value, dict) else _mismatch(spec, value, "object")
+    if kind == "list":
+        return value if isinstance(value, list) else _mismatch(spec, value, "list")
+    raise _mismatch(spec, value, kind)
+
+
+def _mismatch(spec: SettingKey, value: Any, expected: str) -> SettingValueError:
+    return SettingValueError(
+        "invalid_type",
+        f"{spec.key}: expected {expected}, got {_show(value)}",
+        key=spec.key,
+        field="value",
+        expected=expected,
+    )
+
+
+def _show(value: Any) -> str:
+    """Echo a refused value for the operator through the masker (ADR-006)."""
+    return str(mask_value(value))
+
+
+def _refuse_literal(spec: SettingKey, normalized: Any) -> None:
+    """BR-F056-1: a credential literal is refused before it reaches a row."""
+    expected = "secret_ref" if spec.secret else spec.type
+    if mask_value(normalized) != normalized:
+        raise SettingValueError(
+            "secret_literal",
+            f"{spec.key}: the value looks like a credential literal; store a ref",
+            key=spec.key,
+            field="value",
+            expected=expected,
+        )
+    try:
+        assert_clean_text(canonical_json(normalized), f"settings.{spec.key}")
+    except SecretLeakDetectedError:
+        raise SettingValueError(
+            "secret_literal",
+            f"{spec.key}: the value looks like a credential literal; store a ref",
+            key=spec.key,
+            field="value",
+            expected=expected,
+        ) from None
+
+
+@dataclass(frozen=True)
+class SettingKey:
+    """One declared setting: type, default, scopes, and whether it is a ref."""
+
+    key: str
+    type: str
+    default: Any = None
+    allowed_scopes: tuple[str, ...] = SETTING_SCOPES
+    secret: bool = False
+    restart: bool = False
+    enum: tuple[str, ...] = ()
+    description: str = ""
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "enum", tuple(self.enum or ()))
+        object.__setattr__(self, "allowed_scopes", tuple(self.allowed_scopes or ()))
+
+
+class RegistryCatalog:
+    """An immutable key set; a bad set never finishes building (fails at boot)."""
+
+    def __init__(self, keys: Iterable[SettingKey] = ()) -> None:
+        self._keys: dict[str, SettingKey] = {}
+        for spec in keys:
+            self._check(spec)
+            self._keys[spec.key] = spec
+
+    def _check(self, spec: SettingKey) -> None:
+        key = str(getattr(spec, "key", "") or "")
+        if not key:
+            raise RegistryError(f"a settings key needs a non-empty name (got {key!r})")
+        if spec.type not in SETTING_TYPES:
+            raise UntypedSettingKey(
+                key, f"unknown type {spec.type!r}; expected one of {list(SETTING_TYPES)}"
+            )
+        if spec.type == "enum" and not spec.enum:
+            raise UntypedSettingKey(key, "type 'enum' needs a non-empty enum")
+        scopes = tuple(spec.allowed_scopes)
+        if not scopes or any(scope not in SETTING_SCOPES for scope in scopes):
+            raise RegistryError(
+                f"{key}: allowed_scopes must be a non-empty subset of"
+                f" {list(SETTING_SCOPES)} (got {list(scopes)})"
+            )
+        if spec.secret and spec.default is not None:
+            ref = spec.default.get("$secret") if isinstance(spec.default, dict) else spec.default
+            try:
+                parse_secret_ref(ref)
+            except InvalidSecretRefError as exc:
+                raise SecretDefaultNotAllowed(
+                    key, f"a secret default must be a legal ref, not a literal ({exc})"
+                ) from None
+        if key in self._keys:
+            raise DuplicateSettingKey(key)
+
+    def get(self, key: str) -> SettingKey:
+        try:
+            return self._keys[key]
+        except KeyError:
+            raise UnknownSettingKey(key) from None
+
+    def has(self, key: str) -> bool:
+        return key in self._keys
+
+    def keys(self) -> tuple[str, ...]:
+        return tuple(self._keys)
+
+    def schema(self) -> list[dict[str, Any]]:
+        """F-054-AC-1: every key once, with its type, default and scopes."""
+        items: list[dict[str, Any]] = []
+        for spec in self._keys.values():
+            items.append(
+                {
+                    "key": spec.key,
+                    "type": spec.type,
+                    "enum": list(spec.enum),
+                    "default": mask_ref(spec.default) if spec.secret else spec.default,
+                    "allowed_scopes": list(spec.allowed_scopes),
+                    "secret": spec.secret,
+                    "restart": spec.restart,
+                    "description": spec.description,
+                }
+            )
+        return items
+
+    def __iter__(self) -> Iterator[SettingKey]:
+        return iter(self._keys.values())
+
+    def __len__(self) -> int:
+        return len(self._keys)
+
+
+#: What the service ships with: the registry is a code artifact, not a table.
+DEFAULT_SETTING_KEYS: tuple[SettingKey, ...] = ()

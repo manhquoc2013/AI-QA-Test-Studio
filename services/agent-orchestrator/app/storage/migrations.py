@@ -33,7 +33,7 @@ import sqlite3
 from typing import Callable
 
 #: Highest version this build knows how to reach.
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 # Brief DDL plus two integrity clauses the ladder needs: NOT NULL on the keys a
 # step row is meaningless without, and ON DELETE CASCADE so dropping a project
@@ -319,12 +319,64 @@ def _v5_plugin_audit(conn: sqlite3.Connection) -> None:
         raise
 
 
+#: M-015 / F-054: typed settings, their three-layer rows and the append-only audit
+#: sink (design §3). ``projects_clear_app_settings`` is TM-4: deleting a project
+#: drops that project's layer only — the workspace layer it shares survives.
+_APP_SETTINGS_V6: tuple[str, ...] = (
+    "CREATE TABLE app_settings ("
+    " key TEXT NOT NULL,"
+    " scope TEXT NOT NULL CHECK(scope IN ('global','workspace','project')),"
+    " scope_id TEXT NOT NULL DEFAULT '',"
+    " value_json TEXT NOT NULL,"
+    " revision INTEGER NOT NULL CHECK(revision >= 1),"
+    " updated_at TEXT NOT NULL,"
+    " updated_by TEXT NOT NULL,"
+    " CHECK((scope = 'global') = (scope_id = '')),"
+    " PRIMARY KEY (key, scope, scope_id))",
+    "CREATE INDEX app_settings_scope ON app_settings(scope, scope_id)",
+    "CREATE TABLE app_settings_audit ("
+    " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+    " key TEXT NOT NULL,"
+    " scope TEXT NOT NULL,"
+    " scope_id TEXT NOT NULL,"
+    " revision INTEGER NOT NULL,"
+    " old_value_json TEXT,"
+    " new_value_json TEXT,"
+    " actor TEXT NOT NULL,"
+    " at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))",
+    "CREATE INDEX app_settings_audit_key_at ON app_settings_audit(key, at)",
+    "CREATE TRIGGER app_settings_audit_no_update BEFORE UPDATE ON app_settings_audit"
+    " BEGIN SELECT RAISE(ABORT, 'app_settings_audit is append-only'); END",
+    "CREATE TRIGGER app_settings_audit_no_delete BEFORE DELETE ON app_settings_audit"
+    " BEGIN SELECT RAISE(ABORT, 'app_settings_audit is append-only'); END",
+    "CREATE TRIGGER projects_clear_app_settings AFTER DELETE ON projects"
+    " BEGIN DELETE FROM app_settings WHERE scope = 'project' AND scope_id = OLD.id; END",
+)
+
+
+def _v6_app_settings(conn: sqlite3.Connection) -> None:
+    # Same one-transaction contract as v3/v5: ``migrate`` already opened the step's
+    # BEGIN IMMEDIATE; a direct call opens its own so the DDL never half-commits.
+    started = False
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")
+        started = True
+    try:
+        for statement in _APP_SETTINGS_V6:
+            conn.execute(statement)
+    except Exception:
+        if started:
+            conn.rollback()
+        raise
+
+
 _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _v1_task_steps,
     2: _v2_site_model,
     3: _v3_account_data,
     4: _v4_campaigns,
     5: _v5_plugin_audit,
+    6: _v6_app_settings,
 }
 
 

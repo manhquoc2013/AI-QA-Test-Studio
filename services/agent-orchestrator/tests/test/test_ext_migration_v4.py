@@ -64,7 +64,9 @@ def _triggers(conn):
 
 def test_ladder_step_transactional_idempotent_newer_refused(tmp_path):
     """AC-F051-5: one transaction, repeatable, and a newer DB is refused."""
-    previous = migrations.SCHEMA_VERSION - 1
+    # Pinned, not derived: the step under test is v4, so "previous" is the last
+    # version before _LADDER[5] creates plugin_audit. SCHEMA_VERSION - 1 is now v5.
+    previous = 4
     assert previous >= 1, "the build must ship at least one ladder step"
     conn = _open(tmp_path)
     try:
@@ -123,7 +125,8 @@ def test_audit_table_rejects_update_and_delete(tmp_path):
 
 def test_v4_step_has_no_if_not_exists_and_rolls_back(tmp_path):
     """BR-F051-5: a pre-existing wrong-shaped table fails the step atomically."""
-    previous = migrations.SCHEMA_VERSION - 1
+    # Pinned for the same reason as above: v5 already ships plugin_audit.
+    previous = 4
     conn = _open(tmp_path)
     try:
         _build_to(conn, previous)

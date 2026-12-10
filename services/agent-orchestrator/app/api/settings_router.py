@@ -1,0 +1,264 @@
+"""Settings HTTP routes (M-015 / F-056): seven routes over the audited store.
+
+The token gate is *not* here: it is attached once, at the mount in
+``app.api.server`` (``include_router(..., dependencies=[...])``), so a 401 is
+raised before any route body runs a statement (TM-1). This module reads the
+catalog and the store from ``app.state`` and never opens a connection.
+
+Routes are registered with ``add_api_route`` rather than decorators so the table
+of seven is readable in one place and the mount order is explicit.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
+
+from app.settings.registry import SettingValueError, UnknownSettingKey
+from app.settings.resolve import ScopeError
+from app.settings.store import MAX_AUDIT_LIMIT, MissingRow, SettingsStore, StaleRevision
+
+router = APIRouter(prefix="/settings", tags=["settings"])
+
+_MISSING = object()
+
+
+def get_schema(request: Request) -> dict[str, Any]:
+    """F-054-AC-1: every declared key once, with type, default and scopes."""
+    registry = request.app.state.settings_registry
+    return {"items": registry.schema()}
+
+
+def list_settings(
+    request: Request,
+    scope: str = "global",
+    scope_id: str = "",
+    key: str | None = None,
+) -> Response:
+    """F-055-AC-1/AC-2: the effective value of every key, or of one key."""
+    store = _store(request)
+    try:
+        items = [
+            item.as_dict()
+            for item in store.resolve_all(scope=scope, scope_id=scope_id, key=key)
+        ]
+    except (ScopeError, UnknownSettingKey) as exc:
+        raise _failure(exc) from None
+    headers = {"ETag": items[0]["etag"]} if len(items) == 1 else {}
+    return JSONResponse(content={"items": items}, headers=headers)
+
+
+def list_audit(
+    request: Request,
+    key: str | None = None,
+    scope: str | None = None,
+    scope_id: str | None = None,
+    before: int | None = None,
+    limit: int = 50,
+) -> dict[str, Any]:
+    """F-056-AC-5: one page of the append-only log, newest first."""
+    if limit < 1 or limit > MAX_AUDIT_LIMIT:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_type", "field": "limit", "expected": f"1..{MAX_AUDIT_LIMIT}"},
+        )
+    items, next_before = _store(request).audit(
+        key=key, scope=scope, scope_id=scope_id, before=before, limit=limit
+    )
+    return {"items": items, "next_before": next_before}
+
+
+def explain_setting(
+    key: str,
+    request: Request,
+    scope: str = "global",
+    scope_id: str = "",
+) -> dict[str, Any]:
+    """BR-F055-6: the ladder layer by layer, agreeing with the resolved summary."""
+    try:
+        entries, summary = _store(request).explain(key=key, scope=scope, scope_id=scope_id)
+    except (ScopeError, UnknownSettingKey) as exc:
+        raise _failure(exc) from None
+    body = summary.as_dict()
+    body["items"] = [entry.as_dict() for entry in entries]
+    return body
+
+
+async def validate_setting(request: Request) -> dict[str, Any]:
+    """F-056-AC-7: a dry run that writes nothing and never echoes a secret."""
+    body = await _body(request)
+    key = body.get("key")
+    if not isinstance(key, str) or not key:
+        raise HTTPException(
+            status_code=422, detail={"code": "unknown_key", "key": key, "field": "key"}
+        )
+    if "value" not in body:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_type", "key": key, "field": "value", "expected": "json"},
+        )
+    scope = body.get("scope", "global")
+    scope_id = body.get("scope_id", "")
+    if not isinstance(scope, str) or not isinstance(scope_id, str):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_type", "field": "scope", "expected": "string"},
+        )
+    try:
+        valid, errors, normalized = _store(request).validate(
+            key=key, scope=scope, scope_id=scope_id, value=body["value"]
+        )
+    except (ScopeError, UnknownSettingKey, SettingValueError) as exc:
+        raise _failure(exc) from None
+    return {"valid": valid, "errors": errors, "normalized_value": normalized}
+
+
+async def put_setting(key: str, request: Request) -> Response:
+    """F-056-AC-1/AC-3: compare-and-set against ``if_revision`` (mandatory)."""
+    body = await _body(request)
+    scope = body.get("scope", "global")
+    scope_id = body.get("scope_id", "")
+    if not isinstance(scope, str) or not isinstance(scope_id, str):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_type", "key": key, "field": "scope", "expected": "string"},
+        )
+    if "value" not in body:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_type", "key": key, "field": "value", "expected": "json"},
+        )
+    if_revision = body.get("if_revision", _MISSING)
+    if (
+        if_revision is _MISSING
+        or isinstance(if_revision, bool)
+        or not isinstance(if_revision, int)
+        or if_revision < 0
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "invalid_type",
+                "key": key,
+                "field": "if_revision",
+                "expected": "int >= 0",
+            },
+        )
+    try:
+        result = _store(request).put(
+            key=key,
+            scope=scope,
+            scope_id=scope_id,
+            value=body["value"],
+            if_revision=if_revision,
+        )
+    except (SettingValueError, ScopeError, UnknownSettingKey, StaleRevision, MissingRow) as exc:
+        raise _failure(exc) from None
+    return JSONResponse(status_code=200, content=result.as_dict(), headers={"ETag": result.etag})
+
+
+async def delete_setting(
+    key: str,
+    request: Request,
+    scope: str = "global",
+    scope_id: str = "",
+) -> Response:
+    """F-056-AC-2: ``If-Match`` is mandatory; an absent row is a 404."""
+    raw = request.headers.get("if-match")
+    if raw is None:
+        raise HTTPException(status_code=428, detail={"code": "precondition_required", "key": key})
+    try:
+        if_revision = _parse_if_match(raw)
+    except ValueError:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "precondition_conflict",
+                "key": key,
+                "field": "if-match",
+                "expected": '"<revision>" or *',
+            },
+        ) from None
+    try:
+        _store(request).delete(key=key, scope=scope, scope_id=scope_id, if_revision=if_revision)
+    except (SettingValueError, ScopeError, UnknownSettingKey, StaleRevision, MissingRow) as exc:
+        raise _failure(exc) from None
+    return Response(status_code=204)
+
+
+router.add_api_route("/schema", get_schema, methods=["GET"])
+router.add_api_route("", list_settings, methods=["GET"], response_model=None)
+router.add_api_route("/audit", list_audit, methods=["GET"])
+router.add_api_route("/explain/{key}", explain_setting, methods=["GET"])
+router.add_api_route("/validate", validate_setting, methods=["POST"])
+router.add_api_route("/{key}", put_setting, methods=["PUT"], response_model=None)
+router.add_api_route("/{key}", delete_setting, methods=["DELETE"], response_model=None)
+
+
+def _store(request: Request) -> SettingsStore:
+    return request.app.state.settings
+
+
+async def _body(request: Request) -> dict[str, Any]:
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_body", "field": "body", "expected": "json object"},
+        ) from None
+    if not isinstance(payload, dict):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_body", "field": "body", "expected": "json object"},
+        )
+    return payload
+
+
+def _parse_if_match(raw: str) -> int | None:
+    """``"<n>"``/``W/"<n>"``/``<n>`` mean that revision; ``*`` means any existing."""
+    text = raw.strip()
+    if text == "*":
+        return None
+    if text[:2].upper() == "W/":
+        text = text[2:].strip()
+    text = text.strip('"')
+    try:
+        revision = int(text)
+    except ValueError:
+        raise ValueError(f"not an ETag: {raw!r}") from None
+    if revision < 0:
+        raise ValueError(f"not an ETag: {raw!r}")
+    return revision
+
+
+def _failure(exc: BaseException) -> HTTPException:
+    """Map a domain refusal to its wire status; an unmapped error stays a 500."""
+    if isinstance(exc, (SettingValueError, ScopeError)):
+        return HTTPException(status_code=422, detail=exc.as_dict())
+    if isinstance(exc, UnknownSettingKey):
+        return HTTPException(
+            status_code=422, detail={"code": "unknown_key", "key": exc.key, "field": "key"}
+        )
+    if isinstance(exc, StaleRevision):
+        return HTTPException(
+            status_code=409,
+            detail={
+                "code": "stale_revision",
+                "current_revision": exc.current_revision,
+                "etag": exc.etag,
+            },
+            headers={"ETag": exc.etag},
+        )
+    if isinstance(exc, MissingRow):
+        return HTTPException(
+            status_code=404,
+            detail={
+                "code": "not_found",
+                "key": exc.key,
+                "scope": exc.scope,
+                "scope_id": exc.scope_id,
+            },
+        )
+    raise exc

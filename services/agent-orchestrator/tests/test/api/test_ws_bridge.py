@@ -80,7 +80,7 @@ def test_all_seven_event_names_round_trip(app_client):
             app.state.events.publish(name, {"n": index})
         received = [ws.receive_json() for _ in WS_EVENT_NAMES]
     assert [frame["event"] for frame in received] == list(WS_EVENT_NAMES)
-    assert [frame["payload"]["n"] for frame in received] == list(range(7))
+    assert [frame["payload"]["n"] for frame in received] == list(range(len(WS_EVENT_NAMES)))
 
 
 def test_unknown_event_name_is_refused():
