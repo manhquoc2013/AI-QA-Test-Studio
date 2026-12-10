@@ -18,7 +18,10 @@ Ladder:
   purpose: a pre-existing wrong-shaped table must fail the step instead of being
   silently skipped, so an older writer cannot leave a half-shaped database.
 - v2 → v3: the M-011 account-lease tables.
-- v3 → v4: ``plugin_audit``, the append-only plugin event log (F-051 / ADR-011).
+- v3 → v4: the M-013 campaign tables and the five additive ``execution_runs``
+  columns (F-052). Delegated to ``storage.db.ensure_campaign_schema`` so a fresh
+  DB and a migrated one converge; it is idempotent by design (AC-35).
+- v4 → v5: ``plugin_audit``, the append-only plugin event log (F-051 / ADR-011).
   Additive only — no reader of the new table exists yet, so there is no
   expand/migrate/contract phase. UPDATE and DELETE are refused by triggers.
 
@@ -30,7 +33,7 @@ import sqlite3
 from typing import Callable
 
 #: Highest version this build knows how to reach.
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 # Brief DDL plus two integrity clauses the ladder needs: NOT NULL on the keys a
 # step row is meaningless without, and ON DELETE CASCADE so dropping a project
@@ -289,7 +292,18 @@ _PLUGIN_AUDIT_V4 = (
 )
 
 
-def _v4_plugin_audit(conn: sqlite3.Connection) -> None:
+def _v4_campaigns(conn: sqlite3.Connection) -> None:
+    # M-013 / F-052: the campaign tables and the five execution_runs columns are
+    # defined once beside the §4.1 base schema (design OD-3), so the step only
+    # delegates. The helper is idempotent (CREATE ... IF NOT EXISTS + a
+    # PRAGMA table_info guard), which is what lets a legacy v2 database and a
+    # fresh one converge on the same shape (AC-35).
+    from app.storage import db as _db
+
+    _db.ensure_campaign_schema(conn)
+
+
+def _v5_plugin_audit(conn: sqlite3.Connection) -> None:
     # Same one-transaction contract as v3: ``migrate`` already opened the step's
     # BEGIN IMMEDIATE; a direct call opens its own so the DDL never half-commits.
     started = False
@@ -309,7 +323,8 @@ _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _v1_task_steps,
     2: _v2_site_model,
     3: _v3_account_data,
-    4: _v4_plugin_audit,
+    4: _v4_campaigns,
+    5: _v5_plugin_audit,
 }
 
 

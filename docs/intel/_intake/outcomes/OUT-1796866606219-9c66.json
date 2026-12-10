@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1796866606219,
+  "triage_id": "TRI-1796866521870-0a8a",
+  "task_id": "ses_5bd96360af141b6b3992af8c4f3a6b627b00f32e65818ec1ee610ab24b4cc059",
+  "seat": "backend-developer",
+  "verdict": "Pass",
+  "attribution": "brief",
+  "measured": {
+    "loc_changed": 373,
+    "files_touched": 2
+  }
+}

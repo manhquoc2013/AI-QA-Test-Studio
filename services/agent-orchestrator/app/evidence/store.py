@@ -56,6 +56,16 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+#: F-047 v2 bundle: a PASS is only reusable with all four artefacts present,
+#: readable and hash-matching (BR-15/BR-16, AC-54).
+V2_KINDS: tuple[str, ...] = ("screenshot", "trace", "video", "log")
+
+#: SCR-2 evidence profile for a process case (`python -c` / pytest child, no
+#: browser): it owes its log only — browser kinds are absent by design, not
+#: missing.
+PROCESS_EVIDENCE_KINDS: tuple[str, ...] = ("log",)
+
+
 def _extension_entry(item: Any) -> dict[str, Any]:
     """One manifest/attempt as plain JSON (pydantic models included)."""
     dump = getattr(item, "model_dump", None)
@@ -120,6 +130,54 @@ class EvidenceStore:
     def record_text(self, *, kind: str, filename: str, text: str, **ids: str) -> EvidenceRecord:
         return self.record(kind=kind, filename=filename, data=text.encode("utf-8"), **ids)
 
+    def _case_path(self, project_id: str, run_id: str, case_id: str) -> Path:
+        """The case directory WITHOUT creating it (verification must not write)."""
+        parts = [
+            _segment(project_id, "project_id"),
+            _segment(run_id, "run_id"),
+            _segment(case_id, "case_id"),
+        ]
+        target = self.root.joinpath(*parts)
+        target.resolve().relative_to(self.root)
+        return target
+
+    def verify_bundle(
+        self,
+        project_id: str,
+        run_id: str,
+        case_id: str,
+        *,
+        required: "tuple[str, ...] | None" = None,
+    ) -> dict[str, Any]:
+        """Re-hash every manifest entry and report the v2 completeness (AC-51/AC-54).
+
+        An entry counts only when its file still exists with the recorded size
+        and sha256; a missing or tampered artefact makes its kind missing.
+        ``required`` is the case's evidence profile (SCR-2): the browser default
+        :data:`V2_KINDS`, or :data:`PROCESS_EVIDENCE_KINDS` for a process case.
+        ``missing`` is always a subset of ``required``.
+        """
+        return verify_bundle_dir(
+            self._case_path(project_id, run_id, case_id), required=required
+        )
+
+    def render_report(self, project_id: str, run_id: str, case_id: str) -> Path:
+        """Write ``<case_dir>/report.html`` — self-contained, opens offline (AC-52)."""
+        from app.evidence.report import render_bundle_report
+
+        directory = self.case_dir(project_id, run_id, case_id)
+        bundle = self.verify_bundle(project_id, run_id, case_id)
+        markup = render_bundle_report(
+            case_id=case_id,
+            case_dir=directory,
+            entries=bundle["entries"],
+            missing=bundle["missing"],
+            status=bundle["status"],
+        )
+        target = directory / "report.html"
+        target.write_text(markup, encoding="utf-8")
+        return target
+
     def write_extension_report(
         self,
         *,
@@ -170,3 +228,60 @@ class EvidenceStore:
         entry["created_at"] = datetime.now(timezone.utc).isoformat()
         entries.append(entry)
         manifest.write_text(json.dumps(entries, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def verify_bundle_dir(
+    directory: Path | str,
+    *,
+    required: "tuple[str, ...] | None" = None,
+) -> dict[str, Any]:
+    """Re-hash a bundle at ``<directory>/manifest.json`` (AC-51/AC-54, SCR-2).
+
+    Same rule as :meth:`EvidenceStore.verify_bundle`, reachable from a
+    ``evidence_dir`` the caller already holds (the campaign record path), so the
+    write-time gate needs no second store instance.
+    """
+    kinds = V2_KINDS if required is None else tuple(required)
+    directory = Path(directory)
+    manifest = directory / "manifest.json"
+    raw: list[dict[str, Any]] = []
+    if manifest.is_file():
+        try:
+            parsed = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            parsed = []
+        if isinstance(parsed, list):
+            raw = parsed
+
+    entries: list[dict[str, Any]] = []
+    present: set[str] = set()
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        kind = item.get("kind")
+        filename = item.get("file")
+        if not isinstance(kind, str) or not isinstance(filename, str):
+            continue
+        # SEC-M13-03: a manifest filename is one path segment; a value that
+        # escapes the case directory never becomes a report src/href.
+        try:
+            if _segment(filename, "file") != filename:
+                continue
+            data = (directory / filename).read_bytes()
+        except (OSError, ValueError):
+            continue
+        digest = _sha256(data)
+        if item.get("size") != len(data) or item.get("sha256") != digest:
+            continue
+        entries.append(
+            {"kind": kind, "file": filename, "sha256": digest, "size": len(data)}
+        )
+        if kind in kinds:
+            present.add(kind)
+
+    missing = [kind for kind in kinds if kind not in present]
+    return {
+        "status": "complete" if not missing else "incomplete",
+        "missing": missing,
+        "entries": entries,
+    }

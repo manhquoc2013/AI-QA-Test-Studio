@@ -1,0 +1,425 @@
+"""Campaign lifecycle service (M-013 / F-052).
+
+Drives ``design → start → record → resume → status`` over the repository's
+single-writer queue. Every method resolves the campaign's ``project_id`` from
+its stored row (never a caller-supplied tenant key), and delegates the actual
+SQL to :class:`app.repository.repository.Repository`.
+
+Contract pinned by the F-052 oracle:
+
+- ``design`` pins a case set as a hash of ``case_id@1`` in sorted order, so an
+  identical set in any order hashes the same (OD-1).
+- ``start`` is a one-way ``designed → running`` transition.
+- ``record_case_result`` writes one ``execution_runs`` row and derives its
+  ``verdict`` from the run's counts; a case outside the pinned set is refused,
+  while a second result for one case UPSERTs (last write wins) so a re-run can
+  flip the verdict. A PASS needs a complete evidence bundle: a missing
+  ``evidence_dir``, a missing/partial/tampered bundle or a case set edited after
+  ``design`` records UNKNOWN, never PASS (SEC-M13-02 / SEC-M13-07).
+- ``resume`` reuses only a prior PASS on the same build and the same case set;
+  any other prior PASS is stale; no prior PASS is missing (OD-2).
+- ``status`` aggregates per-case verdicts and treats a pinned case without a run
+  as blocking, so a partly-run campaign can never read PASS.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Optional, Sequence
+
+from app.campaigns.verdict import (
+    BLOCKED,
+    FAIL,
+    INDETERMINATE,
+    PASS,
+    UNKNOWN,
+    aggregate_verdict,
+    derive_verdict,
+)
+from app.evidence.store import PROCESS_EVIDENCE_KINDS, V2_KINDS, verify_bundle_dir
+from app.storage.db import ensure_campaign_schema
+
+__all__ = ["CampaignService", "case_set_hash", "ensure_campaign_schema"]
+
+r"""Version component of the canonical case key (F-9).
+
+A case's version is its payload fingerprint (``sha256(payload_json)`` first 12
+hex), so an edited payload changes the hash and a stale PASS stops being
+reusable. The empty payload (``None``/``""``/``"{}"``) is the unversioned
+placeholder and keeps version ``"1"`` — the reading AC-29's oracle pins and
+design line 59 blesses as one of "both readings".
+"""
+_CASE_VERSION = "1"
+
+_UNSET = object()
+
+_COUNT_KEYS: dict[str, str] = {
+    PASS: "pass",
+    FAIL: "fail",
+    BLOCKED: "blocked",
+    INDETERMINATE: "indeterminate",
+    UNKNOWN: "unknown",
+}
+
+
+def _case_version(payload_json: Optional[str]) -> str:
+    text = (payload_json or "").strip()
+    if text in ("", "{}"):
+        return _CASE_VERSION
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def case_set_hash(
+    case_ids: Sequence[str], versions: Optional[dict[str, str]] = None
+) -> str:
+    """sha256 over the sorted ``case_id@version`` set — order never changes it."""
+    versions = versions or {}
+    canonical = "\n".join(
+        sorted(f"{case_id}@{versions.get(case_id, _CASE_VERSION)}" for case_id in case_ids)
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _utcnow() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class CampaignService:
+    """Campaign lifecycle over a :class:`Repository`."""
+
+    def __init__(self, repo: Any) -> None:
+        self.repo = repo
+        self._schema_ready = False
+
+    def _ensure_schema(self) -> None:
+        """Make the v3 campaign tables exist before any read or write.
+
+        Lazy so a service constructed over a DB whose campaign schema was never
+        needed stays read-only; idempotent because ``ensure_campaign_schema`` is.
+        """
+        if not self._schema_ready:
+            ensure_campaign_schema(self.repo._conn)
+            self._schema_ready = True
+
+    # -- design / start -------------------------------------------------------
+    def design(
+        self,
+        project_id: str,
+        case_ids: Sequence[str],
+        *,
+        build_path: Optional[str | Path] = None,
+        build_sha: Any = _UNSET,
+    ) -> str:
+        """Persist a designed campaign and its pinned case set; returns its id.
+
+        Build identity: an explicit non-null ``build_sha`` is caller-supplied; a
+        ``build_path`` is resolved through git; neither — or an explicit
+        ``build_sha=None`` — leaves the build ``unresolved`` (BR-1, design:34).
+        """
+        ids = [str(case_id) for case_id in case_ids]
+        if not ids:
+            raise ValueError("a campaign needs at least one case")
+        if len(set(ids)) != len(ids):
+            raise ValueError("case_ids must be unique")
+        self._ensure_schema()
+        payloads = self._assert_case_ownership(project_id, ids)
+
+        if build_sha is not _UNSET and build_sha is not None:
+            resolved = str(build_sha)
+            identity = "caller_supplied"
+        elif build_path is not None:
+            resolved = self.resolve_build_sha(build_path)
+            identity = "git" if resolved else "unresolved"
+        else:
+            resolved = None
+            identity = "unresolved"
+
+        versions = {case_id: _case_version(payloads.get(case_id)) for case_id in ids}
+        campaign = self.repo.create_campaign(
+            project_id=project_id,
+            build_identity=identity,
+            build_sha=resolved,
+            case_set_hash=case_set_hash(ids, versions),
+            case_ids=ids,
+            status="designed",
+        )
+        return campaign["campaign_id"]
+
+    def _assert_case_ownership(
+        self, project_id: str, case_ids: list[str]
+    ) -> dict[str, Optional[str]]:
+        """Resolve every id through test_cases→test_scenarios→test_stories (F-3).
+
+        Raised BEFORE ``create_campaign``, so a foreign or unknown case leaves
+        zero ``campaigns`` and zero ``campaign_cases`` rows behind. Returns each
+        case's ``payload_json`` so ``design`` can derive its F-9 version.
+        """
+        placeholders = ",".join("?" for _ in case_ids)
+        rows = self.repo._conn.execute(
+            "SELECT tc.id AS case_id, st.project_id AS project_id,"
+            " tc.payload_json AS payload_json"
+            " FROM test_cases tc"
+            " JOIN test_scenarios sc ON sc.id = tc.scenario_id"
+            " JOIN test_stories st ON st.id = sc.story_id"
+            f" WHERE tc.id IN ({placeholders})",
+            tuple(case_ids),
+        ).fetchall()
+        owner = {row["case_id"]: (row["project_id"], row["payload_json"]) for row in rows}
+        for case_id in case_ids:
+            resolved = owner.get(case_id)
+            if resolved is None or resolved[0] != project_id:
+                raise KeyError(
+                    f"case {case_id!r} does not belong to project {project_id!r}"
+                )
+        return {case_id: owner[case_id][1] for case_id in case_ids}
+
+    def resolve_build_sha(self, path: str | Path) -> Optional[str]:
+        """The git HEAD of ``path``, or ``None`` when it is not a git work tree."""
+        target = Path(path)
+        if not target.is_dir():
+            return None
+        try:
+            completed = subprocess.run(
+                ["git", "-C", str(target), "rev-parse", "HEAD"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if completed.returncode != 0:
+            return None
+        sha = completed.stdout.strip()
+        return sha or None
+
+    def start(self, campaign_id: str) -> dict[str, Any]:
+        """``designed → running`` exactly once; a second start is an error."""
+        self._ensure_schema()
+        campaign = self.repo.get_campaign(None, campaign_id)
+        if campaign["status"] != "designed":
+            raise ValueError(
+                f"campaign {campaign_id!r} is {campaign['status']!r}, not 'designed'"
+            )
+        return self.repo.update_campaign_status(
+            campaign_id, "running", started_at=_utcnow()
+        )
+
+    # -- record ---------------------------------------------------------------
+    def record_case_result(
+        self,
+        campaign_id: str,
+        case_id: str,
+        *,
+        passed: Optional[int],
+        failed: Optional[int],
+        skipped: Optional[int] = 0,
+        exit_code: Optional[int] = None,
+        duration_ms: Optional[int] = 0,
+        check_results: Optional[list[dict[str, Any]]] = None,
+        timed_out: bool = False,
+        policy_blocked: bool = False,
+        evidence_dir: Optional[str] = None,
+        run_id: Optional[str] = None,
+        case_status: Optional[str] = None,
+        failure_branch: Optional[str] = None,
+        summary_text: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Record one case result for the campaign, deriving its verdict.
+
+        ``evidence_dir``/``run_id`` are optional only for non-PASS verdicts: a
+        PASS without a complete bundle in ``evidence_dir`` is recorded UNKNOWN,
+        because ``resume`` never re-reads evidence (SEC-M13-02).
+        """
+        self._ensure_schema()
+        campaign = self.repo.get_campaign(None, campaign_id)
+        verdict = derive_verdict(
+            passed=passed,
+            failed=failed,
+            skipped=skipped,
+            exit_code=exit_code,
+            timed_out=timed_out,
+            policy_blocked=policy_blocked,
+        )
+        if verdict == PASS:
+            # SCR-2 / NFR-3 / SEC-M13-02: a PASS is written only with a complete
+            # bundle for a still-pinned case set. The check is UNCONDITIONAL —
+            # omitting ``evidence_dir`` used to record a PASS with no bundle at
+            # all, and ``resume`` never re-reads evidence (SCR-2), so that PASS
+            # stayed reusable forever.
+            verdict, summary_text = self._gate_pass(
+                campaign, case_id, evidence_dir, run_id, summary_text
+            )
+        checks_json = (
+            None
+            if check_results is None
+            else json.dumps(check_results, ensure_ascii=False)
+        )
+        return self.repo.record_case_result(
+            project_id=campaign["project_id"],
+            campaign_id=campaign_id,
+            case_id=case_id,
+            run_id=run_id,
+            verdict=verdict,
+            exit_code=exit_code,
+            duration_ms=duration_ms,
+            summary_text=summary_text,
+            evidence_dir=evidence_dir,
+            check_results_json=checks_json,
+            failure_branch=failure_branch,
+            case_status=case_status,
+        )
+
+    def _gate_pass(
+        self,
+        campaign: dict[str, Any],
+        case_id: str,
+        evidence_dir: Optional[str],
+        run_id: Optional[str],
+        summary_text: Optional[str],
+    ) -> tuple[str, Optional[str]]:
+        """``(PASS, summary)`` only for complete evidence of a still-pinned case.
+
+        SEC-M13-02: the gate is unconditional. ``resume`` reuses a recorded PASS
+        without re-reading evidence (SCR-2), so any PASS accepted without a
+        bundle would be reusable forever; a missing ``evidence_dir`` is UNKNOWN.
+        SCR-2: completeness is judged against the case's evidence profile — a
+        browser case owes all four artefacts, a process case its log.
+        SEC-M13-07: the profile is read from the live payload, so it is trusted
+        only while the payload still yields the pinned ``case_set_hash``.
+        """
+        reason: Optional[str] = None
+        if self._current_case_set_hash(campaign["campaign_id"]) != campaign[
+            "case_set_hash"
+        ]:
+            reason = "pinned case set changed after design: design a new campaign"
+        elif not evidence_dir:
+            reason = "evidence incomplete: missing ['evidence_dir']"
+        elif not run_id:
+            reason = "evidence incomplete: missing ['run_id']"
+        else:
+            bundle = verify_bundle_dir(
+                Path(evidence_dir), required=self._evidence_profile(case_id)
+            )
+            if bundle["status"] != "complete":
+                reason = f"evidence incomplete: missing {bundle['missing']}"
+        if reason is None:
+            return PASS, summary_text
+        return UNKNOWN, f"{reason} | {summary_text or ''}"
+
+    def _current_case_set_hash(self, campaign_id: str) -> str:
+        """``case_set_hash`` the pinned ids would get from their live payloads
+        (SEC-M13-07: an edit after ``design`` can weaken the evidence profile)."""
+        ids = self.repo.list_campaign_case_ids(campaign_id)
+        versions: dict[str, str] = {}
+        for case_id in ids:
+            row = self.repo._conn.execute(
+                "SELECT payload_json FROM test_cases WHERE id = ?", (case_id,)
+            ).fetchone()
+            versions[case_id] = _case_version(row[0] if row is not None else None)
+        return case_set_hash(ids, versions)
+
+    # -- resume ---------------------------------------------------------------
+    def _evidence_profile(self, case_id: str) -> tuple[str, ...]:
+        """The evidence kinds this case owes (SCR-2): a case with a runnable
+        ``command`` payload is a process case and owes its log only; a browser
+        case owes the full v2 set."""
+        row = self.repo._conn.execute(
+            "SELECT payload_json FROM test_cases WHERE id = ?", (case_id,)
+        ).fetchone()
+        payload: Any = {}
+        if row is not None:
+            try:
+                payload = json.loads(row[0] or "{}")
+            except ValueError:
+                payload = {}
+        if isinstance(payload, dict) and "command" in payload:
+            return PROCESS_EVIDENCE_KINDS
+        return V2_KINDS
+
+    def resume(self, campaign_id: str) -> dict[str, list[str]]:
+        """Split the pinned set into reused / stale / missing (OD-2).
+
+        ``reused``: a prior PASS on the same resolved build and the same case set.
+        ``stale``: a prior PASS that fails either test (build or case set).
+        ``missing``: no prior PASS at all.
+        """
+        self._ensure_schema()
+        campaign = self.repo.get_campaign(None, campaign_id)
+        case_ids = self.repo.list_campaign_case_ids(campaign_id)
+        prior = self._latest_prior_run(campaign["project_id"], campaign_id)
+
+        reused: list[str] = []
+        stale: list[str] = []
+        missing: list[str] = []
+        for case_id in case_ids:
+            run = prior.get(case_id)
+            if run is None or run["verdict"] != PASS:
+                missing.append(case_id)
+            elif (
+                # F-8: only a git-resolved build may reuse a PASS; an equal
+                # caller_supplied sha is unverified and buys nothing.
+                campaign["build_identity"] == "git"
+                and run["build_identity"] == "git"
+                and campaign["build_sha"]
+                and run["build_sha"] == campaign["build_sha"]
+                and run["case_set_hash"] == campaign["case_set_hash"]
+            ):
+                reused.append(case_id)
+            else:
+                stale.append(case_id)
+        return {"reused": reused, "stale": stale, "missing": missing}
+
+    # -- status ---------------------------------------------------------------
+    def status(self, campaign_id: str) -> dict[str, Any]:
+        """Campaign row + per-verdict counts + aggregate campaign verdict."""
+        self._ensure_schema()
+        campaign = self.repo.get_campaign(None, campaign_id)
+        case_ids = self.repo.list_campaign_case_ids(campaign_id)
+        latest: dict[str, str] = {}
+        for run in self.repo.list_campaign_runs(campaign["project_id"], campaign_id):
+            latest[run["case_id"]] = run["verdict"]
+
+        counts = {
+            "pass": 0,
+            "fail": 0,
+            "blocked": 0,
+            "indeterminate": 0,
+            "unknown": 0,
+            "stale": 0,
+            "missing": 0,
+        }
+        present: list[str] = []
+        for case_id in case_ids:
+            verdict = latest.get(case_id)
+            if verdict is None:
+                counts["missing"] += 1
+                continue
+            present.append(verdict)
+            counts[_COUNT_KEYS.get(verdict, "unknown")] += 1
+            # A PASS on a build that is not git-resolved is stale, never reusable.
+            if verdict == PASS and not (
+                campaign["build_identity"] == "git" and campaign["build_sha"]
+            ):
+                counts["stale"] += 1
+
+        return {
+            "campaign": campaign,
+            "counts": counts,
+            "verdict": aggregate_verdict(present, missing_required=counts["missing"]),
+        }
+
+    # -- internals ------------------------------------------------------------
+    def _latest_prior_run(
+        self, project_id: str, campaign_id: str
+    ) -> dict[str, dict[str, Any]]:
+        """Latest run per case across the project's other campaigns (ascending
+        iteration, last write wins)."""
+        latest: dict[str, dict[str, Any]] = {}
+        for run in self.repo.list_project_case_runs(project_id):
+            if run["campaign_id"] == campaign_id:
+                continue
+            latest[run["case_id"]] = run
+        return latest
