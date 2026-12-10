@@ -118,8 +118,11 @@ class ServerRecord:
 class McpRegistry:
     """Owns the children of one load: starts opted-in servers, watches, stops."""
 
-    def __init__(self, audit: Any = None) -> None:
+    def __init__(self, audit: Any = None, *, on_restart_cap: Any = None) -> None:
         self._audit = audit
+        #: F-066-AC-2: called with the id once the restart cap is reached, so the
+        #: opt-in can be made durable (``enabled=false``) outside the registry.
+        self._on_restart_cap = on_restart_cap
         self.audit_errors: list[str] = []
         self._lock = threading.RLock()
         self._records: dict[str, ServerRecord] = {}
@@ -242,6 +245,11 @@ class McpRegistry:
                 if record.state == HEALTHY:
                     names.extend(record.tools)
             return names
+
+    def client(self, ident: str) -> Optional[StdioClient]:
+        """The live client of ``ident`` (``None`` when nothing is running for it)."""
+        with self._lock:
+            return self._clients.get(ident)
 
     # -- lifecycle --------------------------------------------------------
 
@@ -373,10 +381,16 @@ class McpRegistry:
         record = self._records[spec.id]
         record.state = FAILED
         record.tools = ()
+        record.detail = {"reason": "restart_cap"}
         self.loaded[spec.id] = {"started": False, "reason": "restart_cap"}
         try:
             # ADR-012:26 — dropping the tools is the observable side of fail-closed.
             self._audit_row("failed", spec.id, "restart_cap", "failed", spec.level)
+            if self._on_restart_cap is not None:
+                try:
+                    self._on_restart_cap(spec.id)
+                except Exception as exc:  # the durable flag must never mask the cap
+                    self.audit_errors.append(f"{type(exc).__name__}: {exc}")
         except BaseException:
             self._stop_child(spec, client)
             raise

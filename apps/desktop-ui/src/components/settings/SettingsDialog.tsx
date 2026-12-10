@@ -7,6 +7,7 @@ import {
   type ProviderDraft,
   type ProviderPresetId,
 } from "./providers";
+import { McpConnections } from "./McpConnections";
 
 type SettingsTab = "general" | "providers" | "tools" | "skills";
 
@@ -339,15 +340,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </div>
             )}
 
-            {tab === "tools" && (
-              <div className="settings-stack">
-                <h3 className="settings-content__title">MCP</h3>
-                <p className="settings-empty">
-                  Chưa có MCP server nào. Danh sách, điều kiện sử dụng và nút
-                  start/stop sẽ mở ở M-018.
-                </p>
-              </div>
-            )}
+            {tab === "tools" && <McpConnections />}
 
             {tab === "skills" && (
               <div className="settings-stack">

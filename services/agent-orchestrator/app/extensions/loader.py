@@ -87,6 +87,27 @@ def _linked_directory(level: str, directory: Path, rel_path: str) -> Optional[Re
     )
 
 
+def _payload_id(path: str) -> Optional[str]:
+    """The plugin id a rejected file *was* (best effort, never a second parse gate)."""
+    import json
+
+    try:
+        raw = Path(path).read_bytes()
+    except OSError:
+        return None
+    try:
+        data = json.loads(raw.decode("utf-8", "replace"))
+    except ValueError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    payload = data.get("payload")
+    ident = data.get("id")
+    if not isinstance(ident, str) and isinstance(payload, dict):
+        ident = payload.get("id")
+    return ident if isinstance(ident, str) and ident else None
+
+
 class ExtensionsWarning(UserWarning):
     """A manifest shadowed a builtin id — loaded, but worth a warning."""
 
@@ -101,6 +122,8 @@ class RejectedPlugin(BaseModel):
     rel_path: str
     reason_code: str
     detail: str = ""
+    #: F-064-AC-2: the offending manifest field, when the refusal names one.
+    field: Optional[str] = None
 
 
 class LoadedPlugin(BaseModel):
@@ -387,6 +410,8 @@ def load_extensions(
                     rel_path=candidate.rel_path,
                     reason_code=error.reason_code,
                     detail=error.detail,
+                    field=getattr(error, "field", None),
+                    plugin_id=_payload_id(candidate.path),
                 )
             )
             continue

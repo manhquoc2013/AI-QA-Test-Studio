@@ -46,6 +46,12 @@ from app.api.models_router import router as models_router
 from app.api.settings_router import router as settings_router
 from app.llm.factory import LLMFactory
 from app.models.model_keys import MODEL_SETTING_KEYS
+from app.mcp.connection_keys import MCP_SETTING_KEYS
+from app.mcp.policy import Ledger as McpLedger
+from app.mcp.runtime import McpConnectionsRuntime, RunBindings
+from app.api.mcp_connections_router import health_rows
+from app.api.mcp_connections_router import router as mcp_connections_router
+from app.api.mcp_policy_router import router as mcp_policy_router
 from app.models.provider_probe import ProbeCache
 from app.repository.repository import Repository
 from app.mcp.lifecycle import McpLifecycle
@@ -288,17 +294,35 @@ def create_app(    *,
     # M-016: the whole /models subtree behind the same single gate, so TM-1's 401
     # for providers, the connection probe and bindings runs zero statements too.
     app.include_router(models_router, dependencies=[Depends(_require_settings_token)])
+    # M-018: connections and policy behind the same single gate (TM-1).
+    app.state.mcp_runs = RunBindings()
+    app.state.mcp_ledger = McpLedger()
+    app.state.mcp_connections = McpConnectionsRuntime(
+        store=app.state.settings,
+        extensions=app.state.extensions,
+        audit=getattr(app.state.extensions, "audit", None),
+    )
+    app.include_router(mcp_connections_router, dependencies=[Depends(_require_settings_token)])
+    app.include_router(mcp_policy_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
         models = _models_health(app)
+        connections = health_rows(app)
+        mcp = dict(app.state.mcp.status())
+        mcp["connections"] = connections
+        failed = any(row.get("state") == "failed" for row in connections)
         return {
-            "status": "degraded" if models["status"] in ("degraded", "unconfigured") else "ok",
+            "status": (
+                "degraded"
+                if models["status"] in ("degraded", "unconfigured") or failed
+                else "ok"
+            ),
             "service": SERVICE_NAME,
             "schema_version": app.state.schema_version,
             "event_names": list(WS_EVENT_NAMES),
             "clients": app.state.events.subscriber_count,
-            "mcp": app.state.mcp.status(),
+            "mcp": mcp,
             "models": models,
         }
 
@@ -409,7 +433,7 @@ def run() -> None:  # pragma: no cover - process entry point, never in tests
     import uvicorn
 
     uvicorn.run(
-        create_app(settings_keys=MODEL_SETTING_KEYS),
+        create_app(settings_keys=MODEL_SETTING_KEYS + MCP_SETTING_KEYS),
         host=BIND_HOST,
         port=int(os.environ.get(PORT_ENV, str(DEFAULT_PORT))),
         log_level="info",
