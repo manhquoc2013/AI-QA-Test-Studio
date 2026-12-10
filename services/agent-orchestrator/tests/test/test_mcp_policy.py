@@ -36,6 +36,7 @@ from app.storage import open_connection
 POLICY_ROUTE = "/mcp/policy"
 SIMULATE_ROUTE = "/mcp/policy/simulate"
 TOOLS_ROUTE = "/mcp/tools"
+CALL_ROUTE = "/mcp/tools/call"
 
 ALLOW, DENY = "allow", "deny"
 LEAK = "sk-" + "live-" + "0123456789abcdef0123456789abcdef"
@@ -295,3 +296,42 @@ def test_tool_names_validated(client: TestClient) -> None:
     names = set(_rows(response))
     assert "mcp-x:ok" in names, names
     assert not any("bad name" in name or name == "no-colon" for name in names), names
+
+
+# -- closure oracles: security M18-2 / M18-4, review S2 -----------------------
+
+
+def test_call_refuses_a_tool_name_outside_the_grammar(client: TestClient) -> None:
+    """Security M18-4 / design L22: ``/tools/call`` refuses before ``evaluate``."""
+    assert _put(client, [{"id": "open", "then": ALLOW, "tools": ["mcp-x:*"]}]).status_code == 200
+    response = client.post(CALL_ROUTE, json={"connection": "mcp-x", "tool": "bad name"})
+    assert response.status_code == 422, response.text
+    # The refusal carries exactly the two verbatim fields; an ``evaluate`` that ran
+    # first would have answered 403 (no client) or 404 (allow, then no child).
+    assert response.json() == {"code": "invalid_type", "field": "tool"}, response.text
+
+
+def test_call_budget_binds_without_a_run(client: TestClient) -> None:
+    """Security M18-2: ``max_calls`` holds on the call path with no bound run."""
+    rule = {"id": "budget", "then": ALLOW, "tools": ["mcp-x:lint"], "max_calls": 3}
+    assert _put(client, [rule]).status_code == 200
+    seen = [client.post(CALL_ROUTE, json={"connection": "mcp-x", "tool": "lint"}) for _ in range(4)]
+    # No child runs for mcp-x, so allowed calls stop at the client lookup (404);
+    # the cap is what the fourth one hits.
+    assert [item.status_code for item in seen] == [404, 404, 404, 403], [i.text for i in seen]
+    assert seen[3].json()["reason"] == "max_calls", seen[3].text
+    assert seen[3].json()["rule_id"] == "budget", seen[3].text
+
+
+def test_wildcard_when_connection_means_any(client: TestClient) -> None:
+    """Review S2: gate and evaluator read ``when.connection: ["*"]`` the same way."""
+    from app.mcp.runtime import _when_satisfiable
+
+    rules = [{"id": "any", "then": ALLOW, "tools": ["mcp-x:*"], "when": {"connection": ["*"]}}]
+    assert _put(client, rules).status_code == 200
+    # Both readers of one ``when``: the spawn gate ...
+    assert _when_satisfiable(rules[0]["when"], "mcp-x") is True, rules
+    # ... and the evaluator behind ``/mcp/policy/simulate``.
+    rows = _rows(_simulate(client, {"tools": ["mcp-x:lint"]}))
+    assert rows["mcp-x:lint"]["decision"] == ALLOW, rows
+    assert rows["mcp-x:lint"]["rule_id"] == "any", rows

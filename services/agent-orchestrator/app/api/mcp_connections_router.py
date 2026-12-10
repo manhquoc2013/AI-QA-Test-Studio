@@ -19,16 +19,16 @@ from app.api.model_providers_router import (
     require_if_revision,
     resolve_scope,
 )
-from app.extensions.manifest import ManifestInvalid, manifest_sha256, parse_manifest
+from app.extensions.manifest import ManifestInvalid, parse_manifest
 from app.mcp.connection_keys import (
-    BODY_FIELDS,
     CONNECTIONS_KEY,
     McpRefusal,
+    PUT_FIELDS,
     find,
     read_connections,
     validate_record,
 )
-from app.mcp.runtime import NOT_STARTED_DECISIONS
+from app.mcp.runtime import project_reason
 from app.settings.store import StaleRevision
 
 router = APIRouter(prefix="/mcp", tags=["mcp"])
@@ -78,10 +78,9 @@ def _item(
         state = "declared"
         tools_count = 0
         restarts = 0
-        reason = "not_loaded" if entry is None else gate_reason
+        reason = gate_reason
         last_error = runtime.last_error.get(record["id"])
-    if reason in NOT_STARTED_DECISIONS:  # a registry refusal, not a record reason
-        reason = "not_started"
+    reason = project_reason(reason)  # closed reason set (F-066), design L29
     return {
         "id": record["id"],
         "name": record["name"],
@@ -153,7 +152,7 @@ def get_connection(connection_id: str, request: Request) -> JSONResponse:
 @router.put("/connections/{connection_id}")
 async def put_connection(connection_id: str, request: Request) -> JSONResponse:
     body = await read_body(request)
-    unknown = sorted(set(body) - BODY_FIELDS)
+    unknown = sorted(set(body) - PUT_FIELDS)
     if unknown:
         return refuse("unknown_field", field=unknown[0], connection_id=connection_id)
     ctx = resolve_scope(request, body)
@@ -165,7 +164,9 @@ async def put_connection(connection_id: str, request: Request) -> JSONResponse:
         except ManifestInvalid as exc:
             return refuse(exc.reason_code, field=exc.field, connection_id=connection_id)
     entry = runtime.loaded().get(connection_id)
-    if entry is None and provided is None:
+    if entry is None:
+        # An id the loader never reported is not a connection: a body manifest can
+        # never conjure one into existence (security M18-1).
         raise HTTPException(status_code=404, detail={"code": "unknown_connection", "id": connection_id})
     try:
         if_revision = require_if_revision(request, body)
@@ -180,19 +181,10 @@ async def put_connection(connection_id: str, request: Request) -> JSONResponse:
     name = body.get("name") or (current["name"] if current else connection_id)
     if not isinstance(name, str) or not name.strip():
         return refuse("invalid_type", field="name", connection_id=connection_id)
-    digest = runtime.digest_of(entry) if entry is not None else ""
-    if provided is not None:
-        # The caller supplies content, never a digest: the pin is computed here.
-        body_bytes = json.dumps(provided, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        digest = manifest_sha256(body_bytes)
-        from app.mcp.runtime import spec_of
-
-        runtime.set_override(
-            connection_id,
-            digest=digest,
-            spec={**spec_of(provided), "id": connection_id,
-                  "level": getattr(entry, "level", None) if entry is not None else None},
-        )
+    # The pin is the loader's own digest for the bytes it actually parsed. A body
+    # ``manifest`` was validated above for its 422 surface and is compared, then
+    # discarded: it is never stored and never becomes argv (security M18-1).
+    digest = runtime.digest_of(entry)
     record = {
         "id": connection_id,
         "name": name,
@@ -218,7 +210,8 @@ async def put_connection(connection_id: str, request: Request) -> JSONResponse:
         raise failure(exc) from None
     revision = int(getattr(result, "revision", revision + 1) or 0)
     etag = getattr(result, "etag", f'"{revision}"')
-    applied = runtime.apply(updated, _policy_rules(request))
+    # Spawn input is the global layer, whatever scope the write targeted (M18-3).
+    applied = runtime.apply(*runtime.spawn_input())
     return JSONResponse(
         status_code=200,
         content={
@@ -256,7 +249,8 @@ def delete_connection(connection_id: str, request: Request) -> JSONResponse:
         )
     except StaleRevision:
         raise HTTPException(status_code=409, detail={"code": "stale_revision", "field": "if_revision"}) from None
-    _runtime(request).apply(updated, _policy_rules(request))
+    runtime = _runtime(request)
+    runtime.apply(*runtime.spawn_input())  # the global layer is the spawn set (M18-3)
     return JSONResponse(status_code=204, content=None)
 
 

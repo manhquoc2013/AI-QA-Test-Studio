@@ -41,5 +41,9 @@
   {"ac_id": "F-066-AC-5", "file": "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py", "test_name": "test_restart_cap_ordinals_and_backoff"},
   {"ac_id": "F-066-AC-6", "file": "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py", "test_name": "test_no_new_event_name"},
   {"ac_id": "F-066-AC-6", "file": "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py", "test_name": "test_health_transition_emits_nothing"},
-  {"ac_id": "F-066-AC-7", "file": "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py", "test_name": "test_bundled_not_counted_single_spawn"}
+  {"ac_id": "F-066-AC-7", "file": "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py", "test_name": "test_bundled_not_counted_single_spawn"},
+  {"ac_id": "F-064-AC-2", "file": "services/agent-orchestrator/tests/test/test_mcp_connections.py", "test_name": "test_put_manifest_is_not_a_declaration_source"},
+  {"ac_id": "F-064-AC-4", "file": "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py", "test_name": "test_project_scope_cannot_resurrect_a_revoked_global_opt_in"},
+  {"ac_id": "F-064-AC-4", "file": "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py", "test_name": "test_persisted_opt_in_resumes_on_boot"},
+  {"ac_id": "F-066-AC-1", "file": "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py", "test_name": "test_persisted_opt_in_resumes_on_boot"}
 ]

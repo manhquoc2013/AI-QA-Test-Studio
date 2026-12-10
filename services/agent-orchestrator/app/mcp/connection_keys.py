@@ -17,8 +17,15 @@ POLICY_KEY = "mcp.policy"
 
 #: The only keys a connection record may carry (F-5).
 RECORD_FIELDS: tuple[str, ...] = ("id", "name", "enabled", "manifest_sha256")
-#: The only keys a ``PUT /mcp/connections/{id}`` body may carry.
-BODY_FIELDS: frozenset[str] = frozenset({"enabled", "if_revision", "name", "manifest"})
+#: The only keys a ``PUT /mcp/connections/{id}`` body may *write* into the record.
+BODY_FIELDS: frozenset[str] = frozenset({"enabled", "if_revision", "name"})
+#: A body ``manifest`` is accepted for the F-064-AC-2 refusal surface only: it is
+#: parsed and validated (422 with its own ``field``) and then compared — it is
+#: never stored and never becomes argv or the pin (security M18-1). argv and the
+#: ``manifest_sha256`` pin come from the loader report.
+VALIDATED_ONLY_FIELDS: frozenset[str] = frozenset({"manifest"})
+#: What a ``PUT`` body may carry at all; anything else is 422 ``unknown_field``.
+PUT_FIELDS: frozenset[str] = BODY_FIELDS | VALIDATED_ONLY_FIELDS
 DEFAULT_POLICY: dict[str, Any] = {"version": 1, "rules": []}
 
 

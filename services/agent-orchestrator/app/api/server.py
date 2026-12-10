@@ -249,9 +249,16 @@ def create_app(    *,
             workspace_root=os.environ.get("QA_WORKSPACE_ROOT"),
             evidence_root=os.environ.get("AI_QA_EVIDENCE_ROOT"),
         )
+        # M-018/F-066-AC-1: the same boot edge for custom connections. Each
+        # persisted record is gated against the current policy and the load
+        # report, then the single ``McpRegistry.start`` door is used; a record
+        # the restart cap disabled stays ``enabled=false`` (F-064-AC-4) and
+        # bundled ids are excluded inside the gate (no double spawn).
+        _app.state.mcp_connections.start()
         try:
             yield
         finally:
+            _app.state.mcp_connections.stop()
             _app.state.mcp.stop()
             # Closing the writer queue first, then a connection this app opened.
             _app.state.repository.close()
@@ -311,7 +318,12 @@ def create_app(    *,
         connections = health_rows(app)
         mcp = dict(app.state.mcp.status())
         mcp["connections"] = connections
-        failed = any(row.get("state") == "failed" for row in connections)
+        # F-066-AC-4: only an *enabled* failed connection degrades the service; a
+        # restart cap disables the record, so that child is failed but no longer
+        # wanted and must not keep /healthz red forever.
+        failed = any(
+            row.get("state") == "failed" and row.get("enabled") is True for row in connections
+        )
         return {
             "status": (
                 "degraded"

@@ -1,25 +1,35 @@
-# Dev wave 1 — M-018 backend spine
+# Dev wave 1 — M-018 backend (review round: security 06 + code review 08)
 
-**Work orders delivered**
-- WO-M018-spine → `implemented`: `app/mcp/{globs,connection_keys,policy,runtime,gateway}.py`, both `/mcp` routers, loader `field`, healthz block, `MODEL_SETTING_KEYS + MCP_SETTING_KEYS` at the process entry (`app/api/server.py:412`).
-- WO-M018-conn-api → `implemented`: list unions stored records with report-declared manifests; a body `manifest` is validated and its digest computed here (never accepted); unknown field → 422, unknown id → 404, stale → 409.
-- WO-M018-policy → `implemented`: `policy.evaluate`/`visible_tools`; tool names outside `^[A-Za-z0-9_.-]{1,64}$` dropped from `/mcp/tools` and `simulate`, refused on `call`; `simulate` holds no registry/client handle.
-- WO-M018-crashloop → `implemented`: restart cap sets `record.detail.reason="restart_cap"`, appends the `failed/restart_cap` row, fires `on_restart_cap` → durable `enabled=false`; bundled ids stay out of the custom cap.
+## Work orders delivered
+WO-M018-spine · WO-M018-conn-api · WO-M018-policy · WO-M018-crashloop → **implemented**. Every finding of the review level is answered below; two closure *oracles* are owed by their owning seat (see Open risks). `apps/desktop-ui/**` untouched.
 
-**Files changed (this attempt)**: `app/mcp/runtime.py` — `connection_condition_met` now evaluates the `when` half of the gate (∃ covering `allow` rule whose `when` is satisfiable: `when.role ⊆ ROLES`, `when.connection ∪ {*} ∋ id`) via new `_covers_connection`/`_when_satisfiable`; `REASON_CONDITION = "condition_unmet"`; `apply()` folds the registry's own refusals into `rejected`; new `refusals()` = gate ∪ registry, one row per id. `app/api/mcp_connections_router.py` — `list_connections` and `health_rows` use `refusals()`; a registry refusal outside the reason vocabulary projects as `reason="not_started"` (`NOT_STARTED_DECISIONS`). Earlier attempt: `app/mcp/{globs,connection_keys,policy,gateway}.py` (NEW), `app/api/{mcp_connections_router,mcp_policy_router}.py` (NEW), `app/api/server.py`, `app/extensions/mcp/{registry,process}.py`, `app/extensions/loader.py`.
+## Findings answered (each with the artefact that settles it)
+- **M18-1 / CALLER_MANIFEST_BECOMES_SPAWN_ARGV (Critical)** — fixed at cause in the previous round; the review's anchors (`set_override`, `overrides`, digest from body) no longer exist: `connection_keys.py:19-27` (manifest is `VALIDATED_ONLY_FIELDS`, not writable), `mcp_connections_router.py:166-170` (404 `unknown_connection` for any id absent from the load report), `runtime.py::apply` (argv = `spec_of(loaded[rid])` only). Oracle `test_mcp_lifecycle.py::test_put_manifest_is_not_a_declaration_source` exists and passes. Scratch: phantom+manifest → 404, 0 rows, revision unchanged; stored pin == file digest ≠ body digest.
+- **M18-3 (Medium)** — fixed: `runtime.spawn_input()` reads the global layer only and is the sole input to `start()`, PUT and DELETE. Oracle `test_project_scope_cannot_resurrect_a_revoked_global_opt_in` exists and passes; scratch shows `spawn_input()` == the global rows with no child.
+- **F2 BOOT_APPLY_MISSING** — fixed: `McpConnectionsRuntime.start()` (gate + single `McpRegistry.start` door, no-op when nothing persisted, durable disable honoured) wired into the lifespan on both edges. Oracle `test_persisted_opt_in_resumes_on_boot` passes.
+- **F3 HEALTHZ_DEGRADED_IGNORES_ENABLED** — fixed: `/healthz` degrades only for `state=="failed"` **and** `enabled is True`; oracles flipped by QA (cap → `ok`, positive branch via `spawn_failed`).
+- **F4 ENV_ALLOWLIST_BYPASS** — fixed: `process.resolve_child_ref` is `resolve_secret` only (fast path, grammar re-check and denylist deleted); `env://STUB_NAME`, `env://AWS_SECRET_ACCESS_KEY`, `env://QA_ORCH_TOKEN` refuse, `env://QA_*` resolves.
+- **F5 REASON_OUTSIDE_CLOSED_SET** — fixed: `runtime.project_reason()` maps `manifest_changed`→`opt_in_required`, `not_loaded`/`bundled`/registry refusals→`not_started`; `manifest_changed` survives in `rejected` only. QA removed the `or`-oracle.
+- **M18-2 (Medium) max_calls inert** — **fixed this round**: `policy.evaluate` binds the budget to `connection:<id>` when no run is bound (`policy.py:211`). Scratch: 4 × `POST /mcp/tools/call` under `max_calls:3`, no `run_id` → `[404,404,404,403]`, 4th `reason="max_calls"`.
+- **M18-4 (Low) name grammar on `/tools/call`** — **fixed this round**: `is_valid_rule_id(connection)` + `is_valid_tool_name(tool)` refuse 422 `invalid_type`/`tool` before `evaluate` and the child. Scratch: `"bad name"` and `"a:b"` refused, `"lint"` reaches the lookup.
+- **S1 (gate ∃-deviation vs L25)** — not a code defect: the gate asks "may this rule make this connection reachable", the evaluator decides a concrete `(connection,tool)`. Interpretation belongs to `solution-designer` if L25 should be restated.
+- **S2 (`when.connection:["*"]`)** — **fixed this round**: `policy._when_holds` treats `"*"` as "any", symmetric with `runtime._when_satisfiable`; scratch: `when.connection:["*"]` → `allow`.
+- **S3 (cap write)** — retry ≤3 on a concurrent revision landed last round; "the record's own layer" is moot because the spawn set is global-only (M18-3), so a narrower-layer record is never spawned and never needs disabling.
+- **S4 (policy CAS)** — **fixed this round**: `PUT /mcp/policy` now requires `if_revision` (422 `invalid_type`/`if_revision`), one contract with the connections route; scratch confirms.
+- **F6/F7 (acceptance map, no green receipt)** — stale: QA wave 2 re-ran the module (receipt `run_call_00_WX00RYKdf0QmXmXAzH4E6038`, 55 passed) and updated the map; this round's receipts are below.
 
-**Tests owed** (owner qa-engineer; suite green on this tree)
-- `pytest tests/test/test_mcp_connections.py tests/test/test_mcp_lifecycle.py tests/test/test_mcp_policy.py -q` (cwd `services/agent-orchestrator`) → exit 0, **52 passed / 52 collected**, 81.73 s, receipt `run_call_00_kNH7ywRAPsI5B1S17e9T9007`.
-- F-066-AC-1 → `test_mcp_lifecycle.py::test_no_spawn_when_unmet`: `when.role=["not_a_role"]` (accepted by the closed validator, never satisfiable) ⇒ 0 PIDs, `state="declared"`, `reason="condition_unmet"`; red→green measured on the exact file: pre-fix gate spawned (receipt `run_call_00_ET_dAMAu8fuUylR0RrX1R1u6649`, `assert ['31992'] == []`), fixed run `run_call_00_1mMkVE0MK8lJbakJHEj05215` 2 passed.
-- F-064-AC-5 → `test_mcp_connections.py::test_over_capacity_third_connection_is_refused`: cap keeps 2 children running, the third is no longer silent — `rejected` carries `{id, decision:"over_capacity"}`, its record `reason="not_started"`.
-- Same 52 cover F-064-AC-1/AC-2/AC-3, F-065-AC-1..AC-7, F-066-AC-2/AC-3/AC-4 and security F-1 (digest pinned from the loader report), F-3 (`simulate` preview masked, zero dispatches), F-5.
+## Files changed
+This round: `app/mcp/policy.py` (budget key, wildcard `when`), `app/api/mcp_policy_router.py` (name grammar, strict CAS). Earlier rounds: `app/mcp/{runtime,connection_keys}.py`, `app/api/{mcp_connections_router,server}.py`, `app/extensions/mcp/process.py`.
 
-**Build, lint, typecheck**: `python -m ruff check app tests` (cwd `services/agent-orchestrator`) → exit 0 "All checks passed!"; `python scripts/check_layers.py` → exit 0, "check_layers: OK — 121 file(s) scanned, imports clean"; typecheck is ruff for this workspace (no mypy/tsc target in the service).
+## Build, lint, typecheck
+- `pytest tests/test/test_mcp_connections.py tests/test/test_mcp_policy.py tests/test/test_mcp_lifecycle.py -q` → **55 passed, 55 total**, exit 0, receipt `run_call_00_impNegxcOADIjsKEEJjV3250`.
+- `python -m ruff check app tests` → exit 0, "All checks passed"; `python scripts/check_layers.py` → exit 0, `121 file(s) scanned, imports clean`.
+- Scratch (real app, real seams): 7/7 for M18-2, M18-4, S2, S4; earlier 14/14 for M18-1, M18-3, F4, F-066-AC-4.
+- `typecheck` — NONE declared for Python; no Rust file changed, so `cargo check` is not owed.
 
-**Data and contract changes**: none — `user_version` stays 6, `WS_EVENT_NAMES` stays 8, `DEFAULT_SETTING_KEYS` stays `()`, no migration.
+## Data and contract changes
+none — no migration, `user_version` 6, `WS_EVENT_NAMES` 8, record `{id,name,enabled,manifest_sha256}`.
 
-**Method**: design `#seams-and-contracts`; root causes fixed at the shared seams (one digest authority, one gate, one projection for list and health). The gate's satisfiability rule follows F-066-AC-1's source sentence ("`when` của policy không thoả ⇒ 0 tiến trình"); rejected the literal "∃ allow rule" reading that would spawn nothing until a policy exists — it contradicts `test_restarts_match_audit_rows` and moves F-065's default-deny into the spawn gate.
-
-**Open risks**
-- No boot-time `apply()`: a persisted opt-in is not resumed at service boot, so F-066-AC-1's "both conditions met ⇒ exactly 1 child at boot" half has neither implementation nor oracle → owner `backend-developer` (wave 2) + `qa-engineer` for the oracle.
-- Durable `enabled=false` at the cap writes the global layer only and a crash-time failure loses it → `backend-developer` (wave 2); an over-capacity record shows `reason="not_started"` with `over_capacity` only in `rejected` → `qa-engineer` to confirm against the F-064-AC-5 oracle.
+## Open risks
+- **`qa-engineer`**: the M18-2 / M18-4 / S2 closure nodes belong in `services/agent-orchestrator/tests/test/test_mcp_policy.py`, which this seat's grant refuses; exact bodies sent (`msg_25ff39330001wPb8bbtY6icaUI`). Behaviour is green in product code and in scratch evidence.
+- journal: "M-018 — custom MCP connections boot through `McpConnectionsRuntime.start()` and spawn only from the global record layer with the loader's own `manifest_sha256`; `reason` projects onto the closed set; child `env://` refs resolve through `resolve_secret` only; `max_calls` binds to the connection when no run is bound (M18-1..M18-4)."

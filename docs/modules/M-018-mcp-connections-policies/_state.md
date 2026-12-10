@@ -8,7 +8,7 @@ depends-on:
   - M-014
 blocked-by: []
 created: 2026-12-10T05:48:12Z
-last-updated: 2026-12-10T12:15:37Z
+last-updated: 2026-12-10T12:31:32Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:12Z
@@ -109,14 +109,14 @@ completed-stages:
         request_ref: F-066-AC-7
         check: python -m pytest tests/test/test_mcp_lifecycle.py -k bundled_not_counted_single_spawn -q
         task_id: ses_abe04ce6e12a1579111ada86a43795e0e1da1f9a73fd05fb60012dc12a4bcf56
-    completed-at: 2026-12-10T12:12:55Z
+    completed-at: 2026-12-10T12:31:31Z
     rework-receipt:
-      checkpoint: msg_25fdeef1f001OEcea811lQnnbS
+      checkpoint: msg_25fefeee1001d7nzVOD5dTawkp
       targets:
         - engineering-backend-developer-wave-1
         - engineering-frontend-developer-wave-1
       invalidated: []
-      round: 1
+      round: 2
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-frontend-developer-wave-1
@@ -140,14 +140,14 @@ completed-stages:
         request_ref: F-064-AC-4
         check: python -m pytest services/agent-orchestrator/tests/test/test_mcp_connections.py::test_project_scope_cannot_resurrect_a_revoked_global_opt_in -q
         task_id: ses_effdbb15f6d245d4245cd57775d7b8f5b338c3386fc11a53c54ebc0b2de5e631
-    completed-at: 2026-12-10T12:12:58Z
+    completed-at: 2026-12-10T12:31:29Z
     rework-receipt:
-      checkpoint: msg_25fdeef1f001OEcea811lQnnbS
+      checkpoint: msg_25fefeee1001d7nzVOD5dTawkp
       targets:
         - engineering-backend-developer-wave-1
         - engineering-frontend-developer-wave-1
       invalidated: []
-      round: 1
+      round: 2
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-frontend-developer-wave-1
@@ -187,7 +187,7 @@ completed-stages:
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
 kpi:
-  tokens-total: 54648978
+  tokens-total: 63134096
   cycle-time-start: 2026-12-10T05:48:12Z
   tokens-by-stage:
     engineering-business-analyst: 3001099
@@ -214,7 +214,7 @@ kpi:
     engineering-code-reviewer: 0.073
     utility-security-auditor-review: 0.0693
     engineering-qa-engineer-wave-2: 0.0762
-  cost-usd: 1.0948
+  cost-usd: 1.2868
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -259,8 +259,8 @@ clarification-notes: "P6.0 scaffold (LANE-1796881593378-72e4, seat software-proj
 review-rounds:
   utility-security-auditor-design: 1
   engineering-backend-developer-wave-1: 1
-  engineering-code-reviewer: 1
-  utility-security-auditor-review: 1
+  engineering-code-reviewer: 2
+  utility-security-auditor-review: 2
   engineering-qa-engineer-wave-2: 1
 ---
 # Pipeline State: MCP Connections & Policies

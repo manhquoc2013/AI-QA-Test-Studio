@@ -64,7 +64,9 @@ GOOD_MANIFEST: dict[str, Any] = {
     "transport": "stdio",
     "command": sys.executable,
     "args": [str(STUB)],
-    "env": {"STUB_NAME": "env://STUB_NAME", "STUB_SPAWN_LEDGER": "env://STUB_SPAWN_LEDGER"},
+    # Child KEYS stay ``STUB_*``; the ``env://`` refs must sit in the namespace
+    # ``resolve_secret`` opens (``QA_/TEST_/E2E_``) since the security fix.
+    "env": {"STUB_NAME": "env://QA_STUB_NAME", "STUB_SPAWN_LEDGER": "env://QA_STUB_SPAWN_LEDGER"},
     "health": {"timeout_ms": 2000, "interval_ms": 1000, "tool": "initialize"},
     "restart": {"max_restarts": 3, "backoff_ms": 500},
     "permissions": {},
@@ -94,8 +96,8 @@ def _manifest(root: Path, connection_id: str = "MCP-X", **overrides: Any) -> Pat
 
 def _env(monkeypatch: Any, root: Path, ledger: Path) -> None:
     monkeypatch.setenv("QA_EXTENSIONS_ROOT", str(root))
-    monkeypatch.setenv("STUB_NAME", "mcp-x")
-    monkeypatch.setenv("STUB_SPAWN_LEDGER", str(ledger))
+    monkeypatch.setenv("QA_STUB_NAME", "mcp-x")
+    monkeypatch.setenv("QA_STUB_SPAWN_LEDGER", str(ledger))
 
 
 @pytest.fixture()
@@ -336,14 +338,26 @@ def test_stale_revision_is_409(client: TestClient) -> None:
     assert stale.json()["detail"]["code"] == "stale_revision", stale.text
 
 
-def test_restarts_match_audit_rows(client: TestClient) -> None:
-    manifest = dict(GOOD_MANIFEST, restart={"max_restarts": 3, "backoff_ms": 500},
-                    env={"STUB_NAME": "env://STUB_NAME", "STUB_SPAWN_LEDGER": "env://STUB_SPAWN_LEDGER",
-                         "STUB_FAIL_AFTER_INIT": "env://STUB_FAIL_AFTER_INIT"})
-    assert _put(client, {"enabled": True, "if_revision": _revision(client), "manifest": manifest}).status_code == 200
-    assert _wait(lambda: _item(client)["state"] == "failed", timeout=25.0), _item(client)
-    restarts = _item(client)["restarts"]
+def test_restarts_match_audit_rows(client: TestClient, tmp_path: Path, monkeypatch: Any) -> None:
+    # The crash spec must be *declared*: a PUT body ``manifest`` is validated,
+    # compared and discarded (security M18-1), so the spawn input is the load
+    # report only. Reboot on a crash manifest instead of shipping argv in a PUT.
+    _manifest(
+        tmp_path / "ext",
+        env={
+            "STUB_NAME": "env://QA_STUB_NAME",
+            "STUB_SPAWN_LEDGER": "env://QA_STUB_SPAWN_LEDGER",
+            "STUB_FAIL_AFTER_INIT": "env://QA_STUB_FAIL_AFTER_INIT",
+        },
+    )
+    monkeypatch.setenv("QA_STUB_FAIL_AFTER_INIT", "1")
+    hooks.deactivate()  # the reboot must re-read the crash manifest
     connection = getattr(client.app, "state").connection
+    app = create_app(connection=connection, settings_keys=MCP_SETTING_KEYS)
+    with TestClient(app) as fresh:
+        assert _put(fresh, {"enabled": True, "if_revision": 0}).status_code == 200
+        assert _wait(lambda: _item(fresh)["state"] == "failed", timeout=25.0), _item(fresh)
+        restarts = _item(fresh)["restarts"]
     rows = connection.execute(
         "select count(*) from plugin_audit where event = 'restart'"
     ).fetchone()[0]

@@ -11,7 +11,6 @@ Two contracts live here and nowhere else:
 from __future__ import annotations
 
 import os
-import re
 import subprocess
 import sys
 from typing import Mapping, Sequence
@@ -53,30 +52,14 @@ def clamp_backoff(declared: object) -> int:
     return max(BACKOFF_FLOOR_MS, min(value, BACKOFF_CEILING_MS))
 
 
-#: The manifest's own ``env://<NAME>`` grammar (``app.extensions.manifest``):
-#: the two validators must agree, or a manifest the loader accepted cannot spawn.
-_CHILD_REF_RE = re.compile(r"^env://[A-Za-z0-9_]{1,64}$")
-#: Never readable into a child even by a declared ref (zero-leak outbound).
-_DENIED_SEGMENTS = (
-    "TOKEN",
-    "SECRET",
-    "KEY",
-    "PASSWORD",
-    "PRIVATE",
-    "CONN",
-    "AWS",
-    "OPENAI",
-    "ANTHROPIC",
-    "ORCH",
-)
-
-
 def resolve_child_ref(ref: object) -> str:
-    """Resolve one declared child ref; anything outside the grammar fails closed."""
-    if isinstance(ref, str) and _CHILD_REF_RE.match(ref):
-        name = ref[len("env://"):]
-        if not any(segment in name.upper() for segment in _DENIED_SEGMENTS):
-            return os.environ[name]
+    """Resolve one declared child ref through the single secret door.
+
+    There is no ``os.environ`` fast path (security M18-4 / T-07): an ``env://``
+    name is gated to the ``QA_``/``TEST_``/``E2E_`` namespace by
+    ``security.secrets.parse_secret_ref``, so a manifest can never hand a child a
+    host variable outside it. An unknown or gated name fails closed here.
+    """
     return resolve_secret(ref)
 
 

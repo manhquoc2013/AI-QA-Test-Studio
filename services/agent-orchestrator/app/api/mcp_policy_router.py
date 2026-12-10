@@ -102,11 +102,9 @@ async def put_policy(request: Request) -> JSONResponse:
     except McpRefusal as exc:
         return JSONResponse(status_code=422, content=exc.as_dict())
     ctx = resolve_scope(request, body)
-    try:
-        if_revision = require_if_revision(request, body)
-    except HTTPException:
-        # The design's first write creates the layer; only a *change* needs a CAS.
-        if_revision = 0
+    # Design L19: one CAS contract on the whole surface — a write without
+    # ``if_revision`` is refused, exactly as on the connections route (review S4).
+    if_revision = require_if_revision(request, body)
     try:
         result = _settings(request).put(
             key=POLICY_KEY,
@@ -203,9 +201,13 @@ async def call_tool(request: Request) -> JSONResponse:
         return _refuse("unknown_field", field=unknown[0])
     connection = body.get("connection")
     tool = body.get("tool")
-    split = split_target(f"{connection}:{tool}") if isinstance(connection, str) and isinstance(tool, str) else None
-    if split is None:
+    if not isinstance(connection, str) or not is_valid_rule_id(connection):
         return _refuse("invalid_type", field="connection")
+    if not is_valid_tool_name(tool):
+        # F-4 / design L22: a name outside ``^[A-Za-z0-9_.-]{1,64}$`` is not a
+        # tool at all, so it is refused before ``evaluate`` and never reaches the
+        # child (security M18-4).
+        return _refuse("invalid_type", field="tool")
     run_id, bound_role = _identity(request, body.get("run_id"), body.get("role"))
     ctx = resolve_scope(request, {})
     value, _revision = read_policy(_settings(request), scope=ctx.scope, scope_id=ctx.scope_id)

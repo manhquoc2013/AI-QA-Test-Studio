@@ -153,7 +153,14 @@ def _when_holds(rule: Mapping[str, Any], *, connection: str, role: str | None) -
         if role is None or role not in allowed_roles:
             return False
     allowed_connections = when.get("connection")
-    if allowed_connections is not None and connection not in allowed_connections:
+    # One reader for "may cover": the spawn gate treats ``*`` as "any connection"
+    # (``runtime._when_satisfiable``); a stored rule must not mean two things, or a
+    # spawned child is hidden from every tool (review S2).
+    if (
+        allowed_connections is not None
+        and "*" not in allowed_connections
+        and connection not in allowed_connections
+    ):
         return False
     return True
 
@@ -208,9 +215,13 @@ def evaluate(
         if used >= int(max_calls):
             return {"decision": DECISION_DENY, "reason": REASON_MAX_CALLS, "rule_id": outcome["rule_id"]}
         return outcome
-    if run_id is None or ledger is None or not consume:
+    if ledger is None or not consume:
         return outcome
-    if not ledger.consume(run_id, str(outcome["rule_id"]), int(max_calls)):
+    # Security M18-2: with no bound run the budget must still bind to something or
+    # ``max_calls`` is inert on the only call path. The connection is the natural
+    # business key — one operator-visible stream of calls per server.
+    key = run_id if run_id is not None else f"connection:{connection}"
+    if not ledger.consume(key, str(outcome["rule_id"]), int(max_calls)):
         return {"decision": DECISION_DENY, "reason": REASON_MAX_CALLS, "rule_id": outcome["rule_id"]}
     return outcome
 
