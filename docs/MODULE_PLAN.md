@@ -1,7 +1,8 @@
 # MODULE_PLAN — AI-QA-Test-Studio
 
 > Kế hoạch triển khai: ánh xạ 7 module / 25 feature MVP (GĐ0–GĐ4) về 4 giai đoạn của đặc tả,
-> thứ tự phụ thuộc, và chỉ mục tiêu chí nghiệm thu; §1.1 ghi lộ trình tiếp nối P0–P5 (M-008..M-014).
+> thứ tự phụ thuộc, và chỉ mục tiêu chí nghiệm thu; §1.1 ghi lộ trình tiếp nối P0–P5 (M-008..M-014),
+> §1.2 ghi lộ trình P6 (M-015..M-020, đề xuất 2026-12-10).
 > **Nguồn uy quyền:** `docs/MASTER_SPECIFICATION.md` (v2.0.0-DETAILED — §4 schema, §5 agent,
 > §6 self-healing, §7 bảo mật, §8 UI, §9 cấu trúc repo, §10 giao thức, §11 lộ trình,
 > §12 checklist, §13 nhật ký quyết định).
@@ -50,6 +51,37 @@ M-009..M-014 đều đã đóng stage và release; nợ kỹ thuật còn lại 
 `in-progress` khi chưa có code thực tế bắt đầu. F-052/F-053 là phạm vi Campaign & Verdict (campaign
 lifecycle + verdict/machine checks); F-024/F-025 đã thuộc M-007, F-026..F-029 thuộc M-009 nên phạm vi
 này không thể giữ id cũ.
+
+### 1.2. Lộ trình P6 — cấu hình, mô hình, reasoning, MCP/skill và UX/UI (đề xuất 2026-12-10)
+
+Sáu tính năng được yêu cầu ngày 2026-12-10 tách thành 6 module `M-015..M-020` / 20 feature
+`F-054..F-073`, chạy 5 đợt theo file-disjoint. Kế hoạch chi tiết:
+`reports/s-8fe2ad1ed3fc-272443114a54/ke-hoach-sdlc-p6-cau-hinh-va-ux.md`; đăng ký feature, schema v6,
+hợp đồng API và acceptance seed: `reports/s-8fe2ad1ed3fc-272443114a54/phu-luc-p6-dang-ky-module-feature.md`.
+Các dòng dưới là **đề xuất** — chưa scaffold, projection vẫn 13 module.
+
+| Module | Tên | Feature | Đợt | Phụ thuộc |
+|---|---|---|---|---|
+| M-015 | Configuration Core | F-054..F-056 | P6.1 | M-002, M-009 |
+| M-016 | Model Connections | F-057..F-060 | P6.2 | M-015, M-004 |
+| M-017 | Adaptive Reasoning | F-061..F-063 | P6.3 | M-016, M-004 |
+| M-018 | MCP Connections & Policies | F-064..F-066 | P6.2 | M-015, M-014 |
+| M-019 | Skill Packages | F-067..F-069 | P6.3 | M-015, M-014, M-018 |
+| M-020 | Workbench UX & Configuration Center | F-070..F-073 | P6.1–P6.4 | M-007, M-015..M-019 |
+
+Nguyên tắc: một settings store có kiểu (`app_settings`, ladder v6 — bước migration duy nhất của P6) làm
+nền chung; secret chỉ là tham chiếu `$secret` (`keyring://`, `env://`); provider/binding/policy là giá trị
+JSON có schema nên không module nào khác chạm `migrations.py`. P6.0 phải chốt ADR-014 (shell: rail +
+topbar + 3 pane) và sửa §8/F-023 AC cùng `apps/desktop-ui/tests/app_shell.test.ts` trước khi M-020 viết
+code. Đăng ký module/feature qua `ai-kit-scaffold` ở seat điều phối, không chạy qua shell.
+
+**Trạng thái P6.0 (2026-12-10):** ADR-014..ADR-017 đã Accepted; §8 + F-023 AC-1 đã sửa (rail + topbar +
+3 pane, Settings là popup); `apps/desktop-ui/src/styles/tokens.css` + shell + popup settings + catalog
+provider đã land; `app/agents/complexity.py` chọn mức suy nghĩ tự động, adapter nhận `reasoning_effort`
+(ADR-016). **Đăng ký xong**: M-015..M-020 + F-054..F-073 đã được mint qua `ai-kit-scaffold` trong lane
+sdlc-studio (`docs/intel/_intake/LANE-1796881593378-72e4.json`); projection **19 module / 73 feature**
+(13 verified + 6 proposed, 53 verified + 20 proposed), không stage nào chạy. Việc còn lại của P6 là các
+đợt P6.1–P6.4 (M-016..M-020), bắt đầu bằng BA của M-015.
 
 ## 2. Thứ tự phụ thuộc
 

@@ -32,7 +32,7 @@ Boot: `src/main.tsx` renders `App.tsx` into the `index.html` root. `App.tsx` lay
 
 ## Acceptance Criteria
 
-- AC-1 (Must): Given `src/main.tsx` mounting `App.tsx`, when the app renders, then the window shows exactly three columns in a container locked to 100vh: left Test Explorer (`TestTree`), middle Workspace, right Agent Stream + Quick Chat. Source: §8, task brief.
+- AC-1 (Must, amended 2026-12-10 by ADR-014): Given `src/main.tsx` mounting `App.tsx`, when the app renders, then the window shows a 56px navigation rail and a 48px topbar above exactly three panes in a container locked to 100vh: left Test Explorer (`TestTree`), middle Workspace, right Agent Stream + Quick Chat; Settings opens as a modal popup, never a fourth column. Source: §8 (amended), ADR-014.
 - AC-2 (Must): Given the layout, when the left column renders, then it hosts the `TestTree` component at `src/components/explorer/TestTree.tsx`. Source: §8, §9 folder map, task brief.
 - AC-3 (Must): Given the layout, when the middle column renders, then it is a tabbed Workspace whose tabs are exactly `IsoCaseForm`, `ScriptDiffViewer`, `EvidenceTab` (from `src/components/workspace/*`). Source: §8, task brief.
 - AC-4 (Must): Given the layout, when the right column renders, then it hosts `AgentStreamPanel` and `QuickChatBox` (from `src/components/agents/*`). Source: §8, task brief.

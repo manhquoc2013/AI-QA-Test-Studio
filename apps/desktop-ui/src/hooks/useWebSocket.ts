@@ -52,7 +52,10 @@ export interface UseWebSocketResult {
  * §10.1 events, and reconnects with increasing backoff. Never throws when the
  * socket is closed (AC-18): send/close failures are swallowed by design.
  */
-export function useWebSocket(url: string): UseWebSocketResult {
+export function useWebSocket(
+  url: string,
+  token: string | null = null,
+): UseWebSocketResult {
   const [connectionState, setConnectionState] =
     useState<WsConnectionState>("connecting");
   const listenersRef = useRef<Set<EventListener>>(new Set());
@@ -116,6 +119,15 @@ export function useWebSocket(url: string): UseWebSocketResult {
 
       socket.onopen = () => {
         attemptRef.current = 0;
+        // Handshake order (app/api/server.py): Origin -> accept -> token. The
+        // shipped transport sends the token as the first frame.
+        if (token) {
+          try {
+            socket.send(JSON.stringify({ token }));
+          } catch {
+            // A send racing a close must not break the reconnect loop.
+          }
+        }
         setConnectionState("open");
       };
 
@@ -158,7 +170,7 @@ export function useWebSocket(url: string): UseWebSocketResult {
       }
       listenersRef.current.clear();
     };
-  }, [url]);
+  }, [url, token]);
 
   return { connectionState, subscribe, send };
 }

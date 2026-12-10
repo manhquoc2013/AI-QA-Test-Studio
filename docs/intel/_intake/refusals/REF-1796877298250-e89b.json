@@ -1,0 +1,16 @@
+{
+  "at": 1796877298249,
+  "kind": "seam_verification_failed",
+  "change_class": "C3",
+  "shape": "scaffolded",
+  "candidate_files": 13,
+  "claims": 4,
+  "failures": [
+    {
+      "file": "Cargo.toml",
+      "line": 2,
+      "kind": "short_quote"
+    }
+  ],
+  "detail": "Cargo.toml:2 — short_quote"
+}

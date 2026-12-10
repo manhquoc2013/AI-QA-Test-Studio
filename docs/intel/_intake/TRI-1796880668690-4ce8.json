@@ -1,0 +1,155 @@
+{
+  "request_id": "ses_da199efdaffeh6EXBRLcnI5mF1/msg_25e6f112e001d6MZOZDZ8iJEKn/call_00_JW4XNSRj1d8gOfIqfdz35273",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 9,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796880668690-4ce8",
+  "created_at": 1796880668949,
+  "request_summary": "Đăng ký 6 module M-015..M-020 và 20 feature F-054..F-073 cho lộ trình P6 (records only, status proposed).",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-015-configuration-core/_features/F-054-typed-settings-registry/feature-brief.md",
+      "docs/modules/M-015-configuration-core/_state.md",
+      "docs/modules/M-015-configuration-core/module-brief.md",
+      "docs/modules/M-016-model-connections/_state.md",
+      "docs/modules/M-017-adaptive-reasoning/_state.md",
+      "docs/modules/M-018-mcp-connections-policies/_state.md",
+      "docs/modules/M-019-skill-packages/_state.md",
+      "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md",
+      "docs/modules/M-020-workbench-ux/_state.md"
+    ],
+    "impact_files": [
+      "docs/modules/M-015-configuration-core/_features/F-054-typed-settings-registry/feature-brief.md",
+      "docs/modules/M-015-configuration-core/_state.md",
+      "docs/modules/M-015-configuration-core/module-brief.md",
+      "docs/modules/M-016-model-connections/_state.md",
+      "docs/modules/M-017-adaptive-reasoning/_state.md",
+      "docs/modules/M-018-mcp-connections-policies/_state.md",
+      "docs/modules/M-019-skill-packages/_state.md",
+      "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md",
+      "docs/modules/M-020-workbench-ux/_state.md"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "risk_effects": [],
+    "dev_footprint": "unknown",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-015-configuration-core/_features/F-054-typed-settings-registry",
+        "files": [
+          "docs/modules/M-015-configuration-core/_features/F-054-typed-settings-registry/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-015-configuration-core/_state.md",
+        "files": [
+          "docs/modules/M-015-configuration-core/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-015-configuration-core/module-brief.md",
+        "files": [
+          "docs/modules/M-015-configuration-core/module-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-016-model-connections",
+        "files": [
+          "docs/modules/M-016-model-connections/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-017-adaptive-reasoning",
+        "files": [
+          "docs/modules/M-017-adaptive-reasoning/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-018-mcp-connections-policies",
+        "files": [
+          "docs/modules/M-018-mcp-connections-policies/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-019-skill-packages",
+        "files": [
+          "docs/modules/M-019-skill-packages/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-020-workbench-ux",
+        "files": [
+          "docs/modules/M-020-workbench-ux/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics",
+        "files": [
+          "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: 9 edit-target files exceed the inline gate (9 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "docs/modules/** + projection .ai-kit/intel.db",
+  "blast_radius": 9,
+  "done_oracle": "docs/modules chứa 6 module M-015..M-020 (status proposed) và 20 feature F-054..F-073; projection ai-kit báo 19 module / 73 feature; không stage nào được mở.",
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 14,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-015-configuration-core/_features/F-054-typed-settings-registry/feature-brief.md, docs/modules/M-015-configuration-core/_state.md, docs/modules/M-015-configuration-core/module-brief.md, docs/modules/M-016-model-connections/_state.md, docs/modules/M-017-adaptive-reasoning/_state.md, docs/modules/M-018-mcp-connections-policies/_state.md, docs/modules/M-019-skill-packages/_state.md, docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md, docs/modules/M-020-workbench-ux/_state.md",
+    "groups": []
+  },
+  "change_type": "scope_expansion",
+  "declared_write_scope": [
+    "docs/modules/M-015-configuration-core/_features/F-054-typed-settings-registry/feature-brief.md",
+    "docs/modules/M-015-configuration-core/_state.md",
+    "docs/modules/M-015-configuration-core/module-brief.md",
+    "docs/modules/M-016-model-connections/_state.md",
+    "docs/modules/M-017-adaptive-reasoning/_state.md",
+    "docs/modules/M-018-mcp-connections-policies/_state.md",
+    "docs/modules/M-019-skill-packages/_state.md",
+    "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md",
+    "docs/modules/M-020-workbench-ux/_state.md"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "0d361fb3beebaa66b339b8d1bb4dac4f40431b48",
+    "dirty": false,
+    "captured_at": 1796880669081
+  },
+  "budget": {
+    "wall_clock_ms": 6120000,
+    "turns": 344,
+    "turns_used": 0
+  },
+  "no_single_gate_reason": "Đăng ký record SDLC (scaffold module/feature), không phải thay đổi mã; cổng kiểm chứng là projection count 19 module / 73 feature và status proposed, không có test chạy được.",
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}

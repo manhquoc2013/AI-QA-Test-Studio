@@ -19,13 +19,20 @@ const readRel = (rel: string): string =>
 const existsRel = (rel: string): boolean =>
   existsSync(new URL(rel, import.meta.url));
 
-// AC-1: exactly three columns in a container locked to 100vh (§8).
-test("three_columns_locked_to_100vh", () => {
+// AC-1': rail + topbar above exactly three panes, locked to 100vh (§8, ADR-014).
+test("rail_topbar_and_three_panes_locked_to_100vh", () => {
   const app = readRel("../src/App.tsx");
-  assert.match(app, /height:\s*"100vh"/, "container locked to 100vh");
-  assert.match(app, /display:\s*"grid"/, "3-column grid");
-  assert.match(app, /gridTemplateColumns:\s*"280px 1fr 340px"/);
-  assert.match(app, /overflow:\s*"hidden"/, "no page-level scroll");
+  const css = readRel("../src/styles/tokens.css");
+  assert.match(app, /className="app-shell"/, "shell container");
+  assert.match(app, /className="app-rail"/, "navigation rail");
+  assert.match(app, /className="app-topbar"/, "topbar");
+  assert.match(css, /\.app-shell\s*\{[^}]*height:\s*100vh/, "locked to 100vh");
+  assert.match(
+    css,
+    /grid-template-columns:\s*56px 280px minmax\(0, 1fr\) 340px/,
+    "rail + three panes",
+  );
+  assert.match(css, /\.app-shell\s*\{[^}]*overflow:\s*hidden/, "no page scroll");
   const asides = app.match(/<aside\b/g) ?? [];
   const mains = app.match(/<main\b/g) ?? [];
   assert.equal(asides.length, 2, "exactly two aside columns");
@@ -34,6 +41,7 @@ test("three_columns_locked_to_100vh", () => {
   const main = readRel("../src/main.tsx");
   assert.match(main, /createRoot\(rootEl\)\.render/, "main.tsx mounts App");
   assert.match(main, /<App\s*\/>/, "main.tsx renders App");
+  assert.match(main, /import "\.\/styles\/tokens\.css"/, "tokens are loaded");
   const html = readRel("../index.html");
   assert.match(html, /id="root"/, "index.html declares the #root mount point");
 });
@@ -105,16 +113,43 @@ test("shell_files_exist_and_typecheck_script_is_tsc_no_emit", () => {
 // AC-6: each column scrolls independently; no nested mixed-scroll region.
 test("columns_scroll_independently_no_nested_mixed_scroll", () => {
   const app = readRel("../src/App.tsx");
-  // Left aside scrolls; middle tabpanel scrolls; root and right column do not.
+  const css = readRel("../src/styles/tokens.css");
+  // Left pane scrolls via .app-pane--explorer; middle tabpanel scrolls inline.
   const auto = app.match(/overflowY:\s*"auto"/g) ?? [];
   assert.equal(
     auto.length,
-    2,
-    "exactly one overflowY:auto region per scrolling column (left aside + middle tabpanel)",
+    1,
+    "the middle tabpanel keeps its inline scroll region",
   );
-  assert.match(app, /overflow:\s*"hidden"/, "root overflow hidden");
+  assert.match(css, /\.app-pane--explorer\s*\{[^}]*overflow-y:\s*auto/);
+  assert.match(css, /\.app-shell\s*\{[^}]*overflow:\s*hidden/, "root overflow hidden");
   const stream = readRel("../src/components/agents/AgentStreamPanel.tsx");
   assert.match(stream, /overflowY:\s*"auto"/, "agent stream list scrolls on its own");
+});
+
+// Criterion P6.0: settings is a modal popup with a multi-provider catalog.
+test("settings_popup_and_provider_catalog", () => {
+  const app = readRel("../src/App.tsx");
+  assert.match(app, /import \{ SettingsDialog \} from "\.\/components\/settings\/SettingsDialog"/);
+  assert.match(app, /\{settingsOpen && <SettingsDialog/);
+  assert.match(app, /aria-haspopup="dialog"/);
+
+  const dialog = readRel("../src/components/settings/SettingsDialog.tsx");
+  assert.match(dialog, /role="dialog"/);
+  assert.match(dialog, /aria-modal="true"/);
+  assert.match(dialog, /aria-labelledby="settings-title"/);
+  assert.match(dialog, /PROVIDER_PRESETS\.map/, "preset dropdown is data-driven");
+  assert.match(dialog, /<select/, "provider is chosen from a dropdown");
+  assert.match(dialog, /Kiểm tra kết nối/);
+
+  const catalog = readRel("../src/components/settings/providers.ts");
+  assert.match(catalog, /export const PROVIDER_PRESETS/);
+  assert.match(catalog, /id: "custom"/, "a fully custom provider is offered");
+  assert.match(catalog, /export function validateProvider/);
+
+  const css = readRel("../src/styles/tokens.css");
+  assert.match(css, /\.settings-overlay\s*\{[^}]*position:\s*fixed/);
+  assert.match(css, /\.settings-dialog\s*\{[^}]*box-shadow:\s*var\(--shadow-2\)/);
 });
 
 // AC-7: empty project state -> TestTree renders an empty state, no crash.

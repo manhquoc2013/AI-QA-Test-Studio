@@ -1,0 +1,53 @@
+{
+  "route_id": "LANE-1796881593378-72e4",
+  "intent": {
+    "artifact": "pipeline_board",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1796881593418,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Đăng ký M-015..M-020 và F-054..F-073 vào SDLC records + projection.",
+  "reason": "Đăng ký module/feature là cập nhật bảng pipeline SDLC trong docs/modules/** và projection.",
+  "signals": [
+    "kế hoạch P6 trong docs/MODULE_PLAN.md §1.2",
+    "projection 13 module / 53 feature",
+    "cần ai-kit-scaffold để mint record"
+  ],
+  "deliverable_kind": "pipeline_board",
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "program",
+    "targets": [
+      "docs/modules/M-015-configuration-core/_state.md",
+      "docs/modules/M-016-model-connections/_state.md",
+      "docs/modules/M-017-adaptive-reasoning/_state.md",
+      "docs/modules/M-018-mcp-connections-policies/_state.md",
+      "docs/modules/M-019-skill-packages/_state.md",
+      "docs/modules/M-020-workbench-ux/_state.md"
+    ],
+    "estimated_lines": 900,
+    "tier": "S3"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}

@@ -66,6 +66,9 @@ class ScriptedLLM:
 class OpenAICompatibleClient:
     """OpenAI-compatible chat completions over urllib (Q-03)."""
 
+    #: The adapter can carry a provider reasoning-effort hint (M-017/F-063).
+    supports_reasoning_effort = True
+
     def __init__(
         self,
         base_url: str,
@@ -85,6 +88,7 @@ class OpenAICompatibleClient:
         user: str,
         model: str | None = None,
         max_tokens: int | None = None,
+        reasoning_effort: str | None = None,
     ) -> str:
         resolved_model = model or self._model
         if resolved_model is None:
@@ -99,6 +103,8 @@ class OpenAICompatibleClient:
         }
         if max_tokens is not None:
             payload["max_tokens"] = max_tokens
+        if reasoning_effort is not None:
+            payload["reasoning_effort"] = reasoning_effort
         request = urllib.request.Request(
             self._url,
             data=json.dumps(payload).encode("utf-8"),

@@ -41,6 +41,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
 from app.api.events import OVERFLOW_CLOSE_CODE, WS_EVENT_NAMES, EventBus
 from app.repository.repository import Repository
+from app.mcp.lifecycle import McpLifecycle
 from app.storage import initialize_schema, open_connection
 from app.storage.migrations import SCHEMA_VERSION, migrate
 
@@ -177,9 +178,17 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        # Bundled MCP servers start with the service (desktop shell passes their
+        # paths); with no paths configured this is a no-op and the service still
+        # boots — the UI must come up even when a server is missing.
+        _app.state.mcp.start(
+            workspace_root=os.environ.get("QA_WORKSPACE_ROOT"),
+            evidence_root=os.environ.get("AI_QA_EVIDENCE_ROOT"),
+        )
         try:
             yield
         finally:
+            _app.state.mcp.stop()
             # Closing the writer queue first, then a connection this app opened.
             _app.state.repository.close()
             if _app.state.owns_connection:
@@ -195,6 +204,8 @@ def create_app(
     )
     app.state.connection = connection
     app.state.owns_connection = owns_connection
+    #: Bundled MCP servers (qa-runner-mcp, qa-workspace-mcp) owned by this app.
+    app.state.mcp = McpLifecycle()
     app.state.auth_token = token if token is not None else os.environ.get(TOKEN_ENV) or None
     app.state.auth_timeout = auth_timeout
     #: Token auth gates every real boot; only the injected in-process seam is exempt.
@@ -211,6 +222,7 @@ def create_app(
             "schema_version": app.state.schema_version,
             "event_names": list(WS_EVENT_NAMES),
             "clients": app.state.events.subscriber_count,
+            "mcp": app.state.mcp.status(),
         }
 
     @app.websocket("/ws")
