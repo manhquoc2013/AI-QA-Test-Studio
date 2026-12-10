@@ -116,8 +116,20 @@ def generate_all(
     *,
     project_id: str,
     artifact_root: Any,
+    extensions: Any = None,
+    extensions_root: Any = None,
+    extensions_audit: Any = None,
+    extensions_store: Any = None,
 ) -> GenerationResult:
-    """Run the full generation chain into ``artifact_root`` (idempotent)."""
+    """Run the full generation chain into ``artifact_root`` (idempotent).
+
+    Extension seams (ACT-1/POST-RUN, every parameter defaulted so existing callers
+    are unchanged): the tree is armed once per process (``extensions`` wins, else
+    ``extensions_root``, else ``QA_EXTENSIONS_ROOT``/``<app-data>/extensions``,
+    audited through ``extensions_audit`` or a repository this call opens), the
+    ``after_generate`` gate runs over the artifacts, and the load report is filed
+    as post-run provenance. With no tree the chain is byte-identical to M-011.
+    """
     model = site_model or {}
     check_volume(model)  # refuse an oversized model before the O(flows x elements) expansion
     root = Path(artifact_root)
@@ -190,7 +202,13 @@ def generate_all(
     # M-014 / ADR-013 D9: the rule gate runs at the tail of generation, BEFORE
     # M-013 executes this result. No active extension set => no-op, so the
     # artifact tree and the return value stay byte-identical for M-011/M-013.
-    from app.extensions.hooks import after_generate
+    from app.extensions import hooks as extension_hooks
 
-    after_generate(None, result)
+    active = extensions
+    if active is None:
+        active = extension_hooks.ensure_loaded(
+            root=extensions_root, audit=extensions_audit
+        )
+    extension_hooks.after_generate(active, result)
+    extension_hooks.post_run_after_generate(active, result, extensions_store)
     return result

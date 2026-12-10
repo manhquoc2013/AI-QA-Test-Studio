@@ -13,7 +13,7 @@ only when the step carries a SiteModel ref (``@ref=<item> @expect=<value>``).
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Iterable, Mapping
 
 from app.generator.canonical import sha256_hex

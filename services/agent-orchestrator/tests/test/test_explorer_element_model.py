@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import importlib
 
-import pytest
 
 
 def _module(dotted: str):

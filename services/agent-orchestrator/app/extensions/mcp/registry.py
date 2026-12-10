@@ -326,10 +326,10 @@ class McpRegistry:
     def _restart_or_fail(self, spec: ServerSpec, client: StdioClient) -> Optional[StdioClient]:
         record = self._records[spec.id]
         if record.restarts >= spec.restarts:
-            try:
-                self._fail(spec, client)
-            except Exception:  # state is already ``failed``: never respawn it
-                pass
+            # ``_fail`` marks the record failed before it appends, so the state
+            # already forbids a respawn; an unwritten ``failed`` row is not
+            # swallowed here — it reaches the caller (S-4).
+            self._fail(spec, client)
             return None
         record.restarts += 1
         record.state = RESTARTING
@@ -360,16 +360,41 @@ class McpRegistry:
         return fresh
 
     def _fail(self, spec: ServerSpec, client: StdioClient) -> None:
+        """Close the record out in the order the audit trail requires (S-4).
+
+        1. ``FAILED`` + tools dropped, so no caller can use a dying child;
+        2. append the ``failed`` row (the refusal must be on disk before the
+           child dies, or a crash in between loses it);
+        3. kill/close the child and forget the client.
+
+        A row that cannot be written still kills the child (nothing unaudited
+        survives) and the error propagates to the caller.
+        """
         record = self._records[spec.id]
         record.state = FAILED
         record.tools = ()
-        kill_tree(client.pid)
-        client.close()
-        with self._lock:
-            self._clients.pop(spec.id, None)
         self.loaded[spec.id] = {"started": False, "reason": "restart_cap"}
-        # ADR-012:26 — dropping the tools is the observable side of fail-closed.
-        self._audit_row("failed", spec.id, "restart_cap", "failed", spec.level)
+        try:
+            # ADR-012:26 — dropping the tools is the observable side of fail-closed.
+            self._audit_row("failed", spec.id, "restart_cap", "failed", spec.level)
+        except BaseException:
+            self._stop_child(spec, client)
+            raise
+        self._stop_child(spec, client)
+
+    def _stop_child(self, spec: ServerSpec, client: StdioClient) -> None:
+        """Kill the child, drop its handle and forget the client (idempotent)."""
+        try:
+            kill_tree(client.pid)
+            client.close()
+        except Exception:  # the child is already gone; fail closed regardless
+            pass
+        finally:
+            with self._lock:
+                self._clients.pop(spec.id, None)
+            record = self._records[spec.id]
+            record.pid = None
+            record.started = False
 
     def _refuse(self, spec: ServerSpec, client: StdioClient, reason: str) -> None:
         """Fail closed: no unaudited child survives, and its tools are gone."""

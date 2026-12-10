@@ -20,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import stat
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,6 +46,45 @@ NON_MANIFEST_SUFFIXES = frozenset({".yaml", ".yml", ".toml", ".ini", ".txt", ".m
 
 READY = "ready"
 AUDIT_FAILED = "extensions_disabled_audit_failed"
+
+
+def _is_link(info: os.stat_result) -> bool:
+    """True for a symlink or a win32 reparse point (junction / mount point).
+
+    ``Path.is_dir()`` follows both, so a linked level or group directory used to
+    be scanned as if it lived inside the tree (S-1, CWE-59 ingest provenance).
+    ``st_file_attributes`` exists only on Windows and carries the reparse bit a
+    junction is reported with (``stat.S_ISLNK`` is false for a junction).
+    """
+    if stat.S_ISLNK(info.st_mode):
+        return True
+    attributes = getattr(info, "st_file_attributes", 0)
+    return bool(attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
+
+
+def _lstat(path: Path) -> Optional[os.stat_result]:
+    """``os.lstat`` that treats "not there / not readable" as "not a directory"."""
+    try:
+        return os.lstat(path)
+    except OSError:  # missing or unreadable: never a directory to descend into
+        return None
+
+
+def _linked_directory(level: str, directory: Path, rel_path: str) -> Optional[RejectedPlugin]:
+    """Refuse a level/group directory that is a link instead of scanning through it."""
+    info = _lstat(directory)
+    if info is None or not _is_link(info):
+        return None
+    return RejectedPlugin(
+        level=level,
+        path=str(directory),
+        rel_path=rel_path,
+        reason_code="symlink_manifest",
+        detail=(
+            f"linked_directory: {directory.name} is a symlink or reparse point;"
+            " its contents are never scanned"
+        ),
+    )
 
 
 class ExtensionsWarning(UserWarning):
@@ -139,34 +179,50 @@ class _Parsed:
     sha256: str
 
 
-def _level_dirs(base: Path, project_root: Optional[Path]) -> list[tuple[str, Path]]:
+def _level_dirs(
+    base: Path, project_root: Optional[Path]
+) -> tuple[list[tuple[str, Path]], list[RejectedPlugin]]:
+    """Real level directories plus one rejection per linked level directory (S-1)."""
     dirs: list[tuple[str, Path]] = []
-    for directory in (PACKAGE_BUILTIN, base / "builtin"):
-        if directory.is_dir():
-            dirs.append(("builtin", directory))
-    if (base / "workspace").is_dir():
-        dirs.append(("workspace", base / "workspace"))
-    if (base / "project").is_dir():
-        dirs.append(("project", base / "project"))
+    rejected: list[RejectedPlugin] = []
+    declared: list[tuple[str, Path]] = [
+        ("builtin", PACKAGE_BUILTIN),
+        ("builtin", base / "builtin"),
+        ("workspace", base / "workspace"),
+        ("project", base / "project"),
+    ]
     if project_root is not None:
         # A project may keep its own tree outside the shared extensions root.
-        extra = Path(project_root) / ".qa" / "extensions" / "project"
-        if extra.is_dir():
-            dirs.append(("project", extra))
-    return dirs
+        declared.append(("project", Path(project_root) / ".qa" / "extensions" / "project"))
+    for level, directory in declared:
+        linked = _linked_directory(level, directory, directory.name)
+        if linked is not None:
+            rejected.append(linked)
+            continue
+        info = _lstat(directory)
+        if info is not None and stat.S_ISDIR(info.st_mode):
+            dirs.append((level, directory))
+    return dirs, rejected
 
 
 def _scan(
     base: Path, project_root: Optional[Path]
 ) -> tuple[list[_Candidate], list[RejectedPlugin], bool]:
     candidates: list[_Candidate] = []
-    rejected: list[RejectedPlugin] = []
+    level_dirs, rejected = _level_dirs(base, project_root)
     scanned = 0
     over_capacity = False
-    for level, directory in _level_dirs(base, project_root):
+    for level, directory in level_dirs:
         for group in GROUPS:
             group_dir = directory / group
-            if not group_dir.is_dir():
+            linked = _linked_directory(level, group_dir, group)
+            if linked is not None:
+                # A linked rules/skills/mcp dir is a directory-shaped pointer out of
+                # the tree: report it and never read through it (S-1).
+                rejected.append(linked)
+                continue
+            info = _lstat(group_dir)
+            if info is None or not stat.S_ISDIR(info.st_mode):
                 continue
             try:
                 entries = sorted(os.scandir(group_dir), key=lambda entry: entry.name)

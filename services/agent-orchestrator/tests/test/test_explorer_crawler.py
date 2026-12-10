@@ -27,7 +27,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-import pytest
 
 
 def _module(dotted: str):

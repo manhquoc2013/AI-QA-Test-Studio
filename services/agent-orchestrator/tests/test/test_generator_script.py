@@ -19,7 +19,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 
 LOCATORS = [
     {"locator_name": "login_button", "role": "button", "name": "Đăng nhập"},

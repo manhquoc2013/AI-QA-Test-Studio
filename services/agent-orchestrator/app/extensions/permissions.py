@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import os
 import re
+import stat
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, NoReturn, Optional, Sequence
@@ -36,6 +37,19 @@ _OPEN_FLAGS = {
     "read": os.O_RDONLY,
     "write": os.O_WRONLY | os.O_CREAT,
 }
+
+
+def _is_link(info: os.stat_result) -> bool:
+    """True for a symlink or a win32 reparse point (junction / mount point).
+
+    ``os.path.realpath`` resolves both on Windows, but a link planted between the
+    resolve and the open is only visible with ``os.lstat`` + the reparse bit (S-3);
+    ``stat.S_ISLNK`` alone misses a junction.
+    """
+    if stat.S_ISLNK(info.st_mode):
+        return True
+    attributes = getattr(info, "st_file_attributes", 0)
+    return bool(attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
 
 
 @dataclass(frozen=True)
@@ -148,6 +162,10 @@ class PermissionGuard:
             self._deny(plugin_id, mode, str(rel), "escapes_project_root")
         if not any(parts[: len(entry)] == entry for entry in entries if entry):
             self._deny(plugin_id, mode, str(rel), "outside_declared_scope")
+        # A link anywhere on the authorised chain is a pointer out of the project,
+        # even when ``realpath`` was already taken: refuse it before any ``os.open``.
+        if self._linked_parent(os.path.join(self._root, str(target))) is not None:
+            self._deny(plugin_id, mode, str(rel), "linked_path")
         return self._open(plugin_id, mode, str(rel), resolved)
 
     def _resolve(self, target: Path) -> str:
@@ -171,13 +189,61 @@ class PermissionGuard:
             return None
         return tuple(os.path.normcase(part) for part in rel.split(os.sep) if part)
 
+    def _linked_parent(self, path: str) -> Optional[str]:
+        """First ancestor of ``path`` below the scope root that is a link/reparse point.
+
+        ``O_NOFOLLOW`` is 0 on win32 and only guards the leaf, so the directory
+        chain is checked with ``os.lstat`` before the open: a junction at any level
+        between the root and the leaf would otherwise be followed silently (S-3).
+        Components above the root are already resolved by ``__init__``.
+        """
+        root = os.path.abspath(self._root)
+        parent = os.path.dirname(os.path.abspath(path))
+        rel = os.path.relpath(os.path.normcase(parent), os.path.normcase(root))
+        if rel in (os.curdir, ""):
+            return None
+        if rel == os.pardir or rel.startswith(os.pardir + os.sep):
+            return None  # outside the root: the scope check refuses this first
+        current = root
+        for part in rel.split(os.sep):
+            current = os.path.join(current, part)
+            try:
+                info = os.lstat(current)
+            except OSError:  # a missing parent: ``os.open`` reports it
+                return None
+            if _is_link(info):
+                return current
+        return None
+
+    def _linked_leaf(self, path: str) -> bool:
+        """True when the leaf itself is a link/reparse point (leaf-swap, S-3)."""
+        try:
+            info = os.lstat(path)
+        except OSError:  # the leaf does not exist yet (write) or vanished
+            return False
+        return _is_link(info)
+
+    @staticmethod
+    def _parent_identity(path: str) -> Optional[tuple[int, int]]:
+        """``(st_dev, st_ino)`` of ``path``'s parent, or ``None`` when unreadable."""
+        try:
+            info = os.stat(os.path.dirname(path))
+        except OSError:  # pragma: no cover - vanished parent: open fails on its own
+            return None
+        return (info.st_dev, info.st_ino)
+
     def _open(
         self, plugin_id: Optional[str], mode: str, rel: str, resolved: str
     ) -> OpenedFile:
+        if self._linked_parent(resolved) is not None or self._linked_leaf(resolved):
+            self._deny(plugin_id, mode, rel, "linked_path")
         exists = os.path.exists(resolved)
         flags = _OPEN_FLAGS[mode] | getattr(os, "O_NOFOLLOW", 0)
         flags |= getattr(os, "O_BINARY", 0)
         before = os.stat(resolved) if exists else None
+        # A leaf created by this call has no ``before`` identity, so the parent it
+        # lands in must be the same directory before and after the create (S-3).
+        parent_before = None if exists else self._parent_identity(resolved)
         try:
             fd = os.open(resolved, flags, 0o600)
         except OSError as exc:
@@ -196,6 +262,9 @@ class PermissionGuard:
         ):
             os.close(fd)
             self._deny(plugin_id, mode, rel, "replaced_after_check")
+        if parent_before is not None and self._parent_identity(resolved) != parent_before:
+            os.close(fd)
+            self._deny(plugin_id, mode, rel, "parent_replaced")
         return OpenedFile(fd, resolved)
 
     # -- network ----------------------------------------------------------

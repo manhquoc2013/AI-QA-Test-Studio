@@ -19,7 +19,7 @@ from typing import Any, Iterable, Mapping
 
 from app.generator import coverage as coverage_module
 from app.generator.canonical import canonical_json, make_case_key, redact, sha256_hex
-from app.generator.scenario import FeatureDoc, Scenario, Step
+from app.generator.scenario import FeatureDoc, Scenario
 from app.schemas.sop_models import Scenario as SopScenario
 from app.schemas.sop_models import SopArtifact, Story, TestStep
 from app.schemas.test_artifact import Assertion, CaseRejection, CaseSet, TestCaseArtifact

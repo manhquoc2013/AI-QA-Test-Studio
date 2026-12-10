@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
             extensions_root(), audit=PluginAuditWriter(repo.write_tx)
         )
         runtime = AgentRuntime(ScriptedLLM([]))
-        architect = TestArchitect(runtime, repo)  # wiring proof for GĐ1
+        architect = TestArchitect(runtime, repo)  # noqa: F841 — wiring proof for GĐ1
     finally:
         conn.close()
     if getattr(outcome, "status", "ready") != "ready":

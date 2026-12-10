@@ -19,7 +19,7 @@ from app.browser.pom_codegen import compile_check, generate_page_object, generat
 from app.browser.playwright_binding import FakeBrowserBinding, RunResult, record_run_evidence
 from app.evidence.store import EvidenceStore
 from app.schemas.sop_models import TestCase
-from app.security.secret_masker import API_KEY, PASSWORD
+from app.security.secret_masker import PASSWORD
 
 # a11y tree dạng dict thô (khớp contract BrowserBinding.snapshot(url) -> dict);
 # flatten_snapshot đánh ref DFS: [e1]=WebArea, [e2]=button, [e3]=textbox.

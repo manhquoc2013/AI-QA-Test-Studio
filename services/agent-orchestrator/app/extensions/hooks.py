@@ -32,6 +32,8 @@ Fail-closed rules that live here rather than in a caller:
 from __future__ import annotations
 
 import json
+import os
+import re
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -49,9 +51,33 @@ EXTENSIONS_DIRNAME = "extensions"
 #: Bound the gate's input: an artifact tree larger than this is scanned partially
 #: rather than allowed to stall the pipeline (the engine caps findings at 1000).
 MAX_GATE_FILES = 5_000
+#: Activation address override for the tree (ADR-013); unset means ``<app-data>/extensions``.
+ROOT_ENV = "QA_EXTENSIONS_ROOT"
+#: Evidence root override for the post-run provenance record (D-12).
+EVIDENCE_ENV = "QA_EVIDENCE_ROOT"
+#: The case a generation's provenance is filed under: one chain is one "run".
+GENERATE_CASE_ID = "generate"
+DATA_DIRNAME = ".ai-qa-test-studio"
+_SEGMENT_UNSAFE = re.compile(r"[^A-Za-z0-9._-]+")
 
 _LOCK = threading.Lock()
 _ACTIVE: Optional["Extensions"] = None
+#: One automatic load per process (ACT-1): guarded separately from ``_LOCK``
+#: because ``load`` takes ``_LOCK`` itself inside ``activate``.
+_BOOTSTRAP_LOCK = threading.Lock()
+_BOOTSTRAPPED = False
+#: The audit repository this module opened and owns (closed by ``deactivate``).
+_OWNED: dict[str, Any] = {}
+
+
+class _UnavailableAudit:
+    """Writer stand-in for "no audit sink could be built": the load fails closed."""
+
+    def verify_triggers(self) -> bool:
+        return False
+
+    def append_once(self, *_args: Any, **_kwargs: Any) -> None:
+        raise RuntimeError("extension audit sink is unavailable")
 
 
 class Extensions(LoadOutcome):
@@ -104,9 +130,17 @@ def activate(outcome: Any) -> "Extensions":
 
 def deactivate() -> None:
     """Forget the active set (tests, shutdown); every seam becomes a no-op again."""
-    global _ACTIVE
+    global _ACTIVE, _BOOTSTRAPPED
     with _LOCK:
         _ACTIVE = None
+    with _BOOTSTRAP_LOCK:
+        _BOOTSTRAPPED = False
+        repository = _OWNED.pop("repository", None)
+    if repository is not None:
+        try:  # only a repository this module opened ever lands here
+            repository.close()
+        except Exception:  # pragma: no cover - shutdown must not raise
+            pass
 
 
 def active() -> Optional["Extensions"]:
@@ -141,6 +175,94 @@ def load(
     if activate_as:
         activate(hooked)
     return hooked
+
+
+def extensions_root() -> Path:
+    """``QA_EXTENSIONS_ROOT`` or ``<app-data>/extensions`` (the activation address)."""
+    configured = os.environ.get(ROOT_ENV)
+    if configured:
+        return Path(configured).expanduser()
+    return Path.home() / DATA_DIRNAME / "extensions"
+
+
+def default_db_path() -> Path:
+    """``QA_DB_PATH`` or ``<app-data>/studio.db`` (same default as the bridge)."""
+    configured = os.environ.get("QA_DB_PATH")
+    if configured:
+        return Path(configured).expanduser()
+    return Path.home() / DATA_DIRNAME / "studio.db"
+
+
+def evidence_store() -> Any:
+    """The D-12 evidence store a provenance record is written to."""
+    from app.evidence.store import EvidenceStore
+
+    configured = os.environ.get(EVIDENCE_ENV)
+    if configured:
+        return EvidenceStore(Path(configured).expanduser())
+    return EvidenceStore(Path.home() / DATA_DIRNAME / "evidence")
+
+
+def ensure_loaded(
+    *,
+    root: Any = None,
+    audit: Any = None,
+    repository: Any = None,
+    db_path: Any = None,
+    project_root: Any = None,
+    project_id: Optional[str] = None,
+    force: bool = False,
+) -> Optional["Extensions"]:
+    """Arm the rule gate once per process (ACT-1) — never spawns a child (ADR-012).
+
+    The first call in a process loads; every later call returns the active set
+    without touching the disk or the audit log (``force`` re-scans). ``root`` wins,
+    else ``QA_EXTENSIONS_ROOT``, else ``<app-data>/extensions``; when that tree is
+    absent nothing is loaded and **no database is opened**, so M-011 generation on
+    a machine without extensions stays byte-identical.
+
+    ``audit`` wins, else a ``PluginAuditWriter`` over ``repository`` (the bridge
+    owns one), else one over a repository this call opens on ``db_path`` and keeps
+    for the process. No sink at all means zero plugins and
+    ``extensions_disabled_audit_failed``: an unaudited set is never enabled.
+    """
+    global _BOOTSTRAPPED
+    with _BOOTSTRAP_LOCK:
+        if not force and _BOOTSTRAPPED:
+            return _ACTIVE
+        _BOOTSTRAPPED = True
+        if _ACTIVE is not None and not force:
+            return _ACTIVE  # another entry point already armed this process
+        resolved = Path(root).expanduser() if root is not None else extensions_root()
+        if not resolved.exists():
+            return _ACTIVE
+        writer = audit if audit is not None else _audit_writer(repository, db_path)
+        return load(
+            resolved, audit=writer, project_root=project_root, project_id=project_id
+        )
+
+
+def _audit_writer(repository: Any = None, db_path: Any = None) -> Any:
+    """A writer over ``repository`` or over an app-data repository this module owns."""
+    from .audit import PluginAuditWriter
+
+    if repository is not None:
+        return PluginAuditWriter(repository.write_tx)
+    try:
+        from app.repository.repository import Repository
+        from app.storage.db import initialize_schema, open_connection
+        from app.storage.migrations import migrate
+
+        path = Path(db_path).expanduser() if db_path is not None else default_db_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        connection = open_connection(path)
+        initialize_schema(connection)
+        migrate(connection)
+        owned = Repository(connection)
+        _OWNED["repository"] = owned
+        return PluginAuditWriter(owned.write_tx)
+    except Exception:  # no sink: fail closed instead of enabling plugins unaudited
+        return _UnavailableAudit()
 
 
 # -- seam 2: after_generate (rule gate) --------------------------------------
@@ -261,6 +383,28 @@ def post_run(
     )
 
 
+def post_run_after_generate(report: Any, generated: Any, store: Any = None) -> Any:
+    """Seam 4 on the generation path: file provenance once the gate verdict is in.
+
+    ``generate_all`` is the product's only artifact-producing chain and has no
+    single case, so ``run_id`` is the generated set's site hash (one deterministic
+    chain = one run) and ``case_id`` is :data:`GENERATE_CASE_ID`; ``store`` wins
+    over the D-12 evidence store. No active set means no-op (M-011 byte-identical),
+    and a write that fails propagates rather than leaving provenance silently
+    missing (POST-RUN).
+    """
+    outcome = _resolve(report)
+    if not _gate_is_active(outcome):
+        return None
+    return post_run(
+        evidence_store() if store is None else store,
+        outcome,
+        project_id=_segment(str(getattr(generated, "project_id", "") or ""), "project"),
+        run_id=_segment(str(getattr(generated, "site_hash", "") or ""), "unhashed"),
+        case_id=GENERATE_CASE_ID,
+    )
+
+
 # -- helpers -----------------------------------------------------------------
 
 
@@ -285,6 +429,12 @@ def _gate_is_active(outcome: Optional["Extensions"]) -> TypeGuard[Extensions]:
     if outcome is None or outcome.status != READY:
         return False
     return bool(outcome.report.loaded)
+
+
+def _segment(value: str, fallback: str) -> str:
+    """A path segment ``EvidenceStore`` accepts (``[A-Za-z0-9][A-Za-z0-9._-]*``)."""
+    token = _SEGMENT_UNSAFE.sub("-", value).strip("._-")[:96]
+    return token if token else fallback
 
 
 def _remaining_budget(runtime: Any) -> Optional[int]:

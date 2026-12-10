@@ -16,7 +16,7 @@ is exactly the failure §7.2 warns about).
 from __future__ import annotations
 
 import difflib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 

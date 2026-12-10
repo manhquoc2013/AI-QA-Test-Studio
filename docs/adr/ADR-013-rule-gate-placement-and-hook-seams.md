@@ -53,3 +53,17 @@ trước khi dispatch LLM (giữ so sánh `>` của `AgentRuntime`).
 | Ngân sách | `hooks.before_step(report, runtime, *, step_key, requires_mcp=())` — **không** nhận `charge` từ caller. `AgentRuntime` thêm accessor công khai `remaining_budget`; hook tính đúng công thức của runtime (`estimate_tokens(masked_system, prompt_user) + (max_tokens or 0)`, `runtime.py:144`) cho **từng attempt**, thứ tự `requires.mcp` → ngân sách → `.complete(`, giữ `>` |
 | Không vòng qua cổng | `runtime.py:152` là **call site `.complete(` duy nhất trong `app/`** (grep) nên mọi agent đi qua `run_step` |
 | Artifact bị block | `hooks.after_generate` ghi `extensions/blocked.json` (findings + `report_digest`). M-013 chỉ nhận `GenerateResult`; nếu một consumer đọc thẳng `artifact_root` thì nó phải chạy lại cổng trên `artifact_root` — điều này ghi trong docstring C9, và là residual R11 |
+
+## rev5 — ACT-1 + POST-RUN: địa chỉ nạp và seam provenance sau verdict
+
+Bản rev4 chỉ nạp extension ở `app/main.py:36-37`, nên `_ACTIVE` là `None` trong mọi lần chạy thật
+(`generate_all`, tiến trình bridge) và cổng C6/C7 không bao giờ fire. rev5 khoá lại hai điểm chèn,
+không thêm seam mới:
+
+| Chủ đề | Hợp đồng chính xác |
+|---|---|
+| Địa chỉ nạp (ACT-1) | `hooks.ensure_loaded(*, root=None, audit=None, repository=None, db_path=None, …)` là **lần nạp tự động duy nhất**: `root` → `QA_EXTENSIONS_ROOT` → `<app-data>/extensions`; idempotent mỗi process (cờ `_BOOTSTRAPPED`, `_ACTIVE` đã có thì trả lại); audit qua `repository` được truyền vào, hoặc một `Repository` do chính nó mở trên `QA_DB_PATH`/`<app-data>/studio.db` và giữ tới `deactivate()` |
+| Fail-closed | Không dựng được audit sink ⇒ `_UnavailableAudit.verify_triggers()` false ⇒ loader trả `extensions_disabled_audit_failed`, 0 plugin. Cây extension không tồn tại ⇒ **không mở DB**, không nạp: M-011 byte-identical |
+| Call site | `app/generator/__init__.py::generate_all` (tham số mới đều có default: `extensions`, `extensions_root`, `extensions_audit`, `extensions_store`) và `app/api/server.py::create_app` → `_arm_extensions(repository)`; `app.state.extensions`/`extensions_status` phản chiếu kết quả |
+| Không spawn | Nạp chỉ đọc manifest: không `McpRegistry.start()` (ADR-012 §Spawn policy) |
+| Seam 4 (POST-RUN) | `hooks.post_run_after_generate(report, generated, store=None)` gọi `post_run` → `EvidenceStore.write_extension_report` ngay **sau** verdict của cổng trong `generate_all`: `project_id` của lần generate, `run_id` = `site_hash` (một chuỗi deterministic = một run), `case_id` = `generate`; store = tham số hoặc `QA_EVIDENCE_ROOT`/`<app-data>/evidence`. Không có active set ⇒ no-op; ghi lỗi ⇒ raise (không nuốt provenance) |

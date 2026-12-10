@@ -20,7 +20,7 @@ from app.data.providers.base import (
     ProviderSecretRefusedError,
     TeardownReceipt,
     UnknownProviderError,
-    get_provider,
+    get_provider,  # noqa: F401 — public re-export of the provider registry lookup
 )
 from app.data.providers.db_fixture import DbFixtureProvider
 from app.data.providers.generated import GeneratedProvider

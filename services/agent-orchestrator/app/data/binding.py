@@ -12,7 +12,6 @@ from typing import Any, Mapping
 from app.data.personas import PersonaRecord, PersonaStore  # noqa: F401 - re-exported seam
 from app.schemas.test_data import (
     DataContract,
-    InvalidDataContractError,
     contract_dict,
     derive_seed_key,
     normalise_contract,

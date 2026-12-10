@@ -78,6 +78,20 @@ def default_db_path() -> Path:
     return Path.home() / ".ai-qa-test-studio" / "studio.db"
 
 
+def _arm_extensions(repository: Repository) -> Any:
+    """Arm the extension rule gate for this process (ACT-1), audited through the bridge.
+
+    One load per process, from ``QA_EXTENSIONS_ROOT`` or ``<app-data>/extensions``:
+    a machine without an extensions tree loads nothing and opens no database, and a
+    tree whose audit triggers cannot be verified loads zero plugins (fail closed).
+    Loading only reads manifests — no MCP child is started here (ADR-012).
+    """
+    from app.extensions import hooks
+    from app.extensions.audit import PluginAuditWriter
+
+    return hooks.ensure_loaded(audit=PluginAuditWriter(repository.write_tx))
+
+
 def configured_origins() -> frozenset[str]:
     """Static shell origins plus the comma-separated ``QA_ORCH_ORIGINS`` dev list."""
     extra = os.environ.get(ORIGINS_ENV, "")
@@ -174,6 +188,11 @@ def create_app(
     app = FastAPI(title=SERVICE_NAME, version="0.1.0", lifespan=lifespan)
     app.state.events = events if events is not None else EventBus()
     app.state.repository = Repository(connection)
+    #: ACT-1: the rule gate is armed for the whole process, not only in ``main()``.
+    app.state.extensions = _arm_extensions(app.state.repository)
+    app.state.extensions_status = (
+        None if app.state.extensions is None else app.state.extensions.status
+    )
     app.state.connection = connection
     app.state.owns_connection = owns_connection
     app.state.auth_token = token if token is not None else os.environ.get(TOKEN_ENV) or None
