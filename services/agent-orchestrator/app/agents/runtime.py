@@ -328,7 +328,7 @@ class AgentRuntime:
             wire_max_tokens = (
                 max_tokens
                 if explicit
-                else (ceiling_for(base, level) if base else None)
+                else (ceiling_for(base, level, explicit=False) if base else None)
             )
             charge = self.attempt_charge(masked_system, prompt_user, wire_max_tokens)
             # M-014 / ADR-013 (C9/D7): the extension gate sees THIS attempt's

@@ -17,7 +17,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
-from app.agents.complexity import LEVELS, decide_effort
+from app.agents.complexity import LEVELS, MAX_TOKENS_MULTIPLIER, decide_effort
 from app.agents.runtime import AgentRuntime, StepFailed, estimate_tokens
 from app.api.server import create_app
 from app.mcp.connection_keys import MCP_SETTING_KEYS
@@ -178,7 +178,62 @@ def test_f063_ac2_ladder_below_and_above_the_declared_set() -> None:
     assert high_floor == {("medium", "minimal"), ("minimal", "medium")}, high_floor
 
 
+def test_f063_ac2_present_but_empty_declaration_sends_no_effort() -> None:
+    """F-063-AC-2 / DR-01 OD-1: a present-but-empty set declares "nothing accepted"."""
+
+    class _EmptyDeclared(_Recorder):
+        def __init__(self) -> None:
+            super().__init__(['{"answer": "ok"}'])
+            self.supported_efforts = frozenset()
+
+    llm = _EmptyDeclared()
+    AgentRuntime(llm).run_step("quick.answer", system="s", user="u", schema=_Out)
+    assert "reasoning_effort" not in llm.calls[0], llm.calls[0]
+
+
+def test_f063_ac2_unsupported_provider_keeps_the_level_ceiling() -> None:
+    """F-063-AC-2: no effort is sent, but the level ceiling still applies (BR-063-3)."""
+    llm = _Recorder(['{"answer": "ok"}'], supports=False)
+    runtime = AgentRuntime(llm, base_max_tokens=1024)
+    runtime.run_step("healing.plan", system="", user="x" * 12000, schema=_Out)
+    assert runtime.reasoning_decisions[0][1] == "medium"
+    assert "reasoning_effort" not in llm.calls[0], llm.calls[0]
+    assert llm.calls[0]["max_tokens"] == 1536, llm.calls[0]
+
+
 # --------------------------------------------------------------------------- AC-3
+
+
+def test_f063_ac3_multiplier_table_is_the_spec_table() -> None:
+    """F-063-AC-3: the four published multipliers, in level order."""
+    assert MAX_TOKENS_MULTIPLIER == {
+        "minimal": 1.0,
+        "low": 1.25,
+        "medium": 1.5,
+        "high": 2.0,
+    }, MAX_TOKENS_MULTIPLIER
+
+
+def test_f063_ac3_binding_base_is_scaled_onto_the_wire_and_trail() -> None:
+    """F-063-AC-3: base = the M-016 binding, scaled by the level multiplier."""
+    llm = _Recorder(['{"answer": "ok"}'])
+    runtime = AgentRuntime(llm, base_max_tokens=1024)
+    runtime.run_step("analysis.design", system="", user="x" * 16000, schema=_Out)
+    assert runtime.reasoning_decisions[0][1] == "medium"
+    assert llm.calls[0]["max_tokens"] == 1536, llm.calls[0]
+    assert _field(runtime.reasoning_decisions[0], "token_ceiling") == 1536
+
+
+def test_f063_ac3_charge_is_estimate_plus_the_level_ceiling() -> None:
+    """F-063-AC-3: charge = estimate + the level ceiling, so one token less is refused."""
+    system, user, base = "", "x" * 16000, 1024
+    estimate = estimate_tokens(system, user)
+    refused = _Recorder(['{"answer": "ok"}'])
+    with pytest.raises(StepFailed):
+        AgentRuntime(refused, token_budget=estimate + 1535, base_max_tokens=base).run_step(
+            "analysis.design", system=system, user=user, schema=_Out
+        )
+    assert refused.calls == [], "the provider must not be called when the charge exceeds budget"
 
 
 def test_f063_ac3_budget_refusal_precedes_the_provider_call() -> None:
@@ -317,6 +372,19 @@ def test_f063_ac5_preview_contract_is_pure_and_gated() -> None:
     expected = decide_effort(system="", user="hello", task_class="quick")
     assert (body["level"], body["score"]) == (expected.level, expected.score), body
     assert body["policy_version"], body
+    assert set(body) == {
+        "level",
+        "score",
+        "reason",
+        "effort",
+        "effort_sent",
+        "max_tokens_multiplier",
+        "factors",
+        "policy_version",
+    }, "BR-7: no token_ceiling and no override_scope in the read model"
+    assert [set(row) for row in body["factors"]] == [
+        {"signal", "points", "capped"}
+    ] * 7, body["factors"]
 
     after = (conn.execute("SELECT COUNT(*) FROM task_steps").fetchone()[0],)
     assert after == before, "preview must not write a step row"
@@ -334,12 +402,28 @@ def test_f063_ac6_reason_set_is_closed_at_six() -> None:
 
 
 def test_f063_ac6_out_of_set_reason_is_rejected() -> None:
-    """F-063-AC-6: an invented reason raises the module's own error type."""
+    """F-063-AC-6: an invented reason is refused at the seam and on the wire."""
+    parse_reason = _reasoning_symbol("parse_reason")
     error = _reasoning_symbol("UnknownReasonError")
-    reason = _reasoning_symbol("ReasoningReason")
-    with pytest.raises((error, ValueError)):
-        reason("because")
-    assert issubclass(error, Exception)
+    with pytest.raises(error) as caught:
+        parse_reason("because")
+    assert caught.value.code == "unknown_reason"
+
+    conn = open_connection(":memory:")
+    keys = tuple(MODEL_SETTING_KEYS) + tuple(MCP_SETTING_KEYS) + _reasoning_keys()
+    client = TestClient(create_app(connection=conn, settings_keys=keys, token="secret-token"))
+    auth = {"Authorization": "Bearer secret-token"}
+
+    refused = client.post(
+        "/reasoning/preview", json={"text": "hello", "reason": "because"}, headers=auth
+    )
+    assert refused.status_code == 422, refused.text
+    assert refused.json()["detail"]["code"] == "unknown_reason", refused.json()
+
+    accepted = client.post(
+        "/reasoning/preview", json={"text": "hello", "reason": "auto_complexity"}, headers=auth
+    )
+    assert accepted.status_code == 200, accepted.text
 
 
 # --------------------------------------------------------------------------- AC-7

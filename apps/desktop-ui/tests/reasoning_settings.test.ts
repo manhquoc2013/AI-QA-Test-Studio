@@ -80,12 +80,7 @@ test("F-062-AC-5 the dialog renders the read-only line with the automatic copy",
   assert.match(dialog, new RegExp(COPY.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 });
 
-test(
-  "F-062-AC-5 the dialog passes the winning override row to the line",
-  {
-    skip: "owner: settings-screen wave — SettingsDialog still renders `<ReasoningStatus automaticCopy=.../>` without the resolved `reasoning.override` row (it has no store access yet); skip, never todo",
-  },
-  () => {
+test("F-062-AC-5 the dialog passes the winning override row to the line", () => {
     const dialog = collapse(read(DIALOG));
     assert.match(
       dialog,
