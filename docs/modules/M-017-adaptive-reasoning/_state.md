@@ -8,8 +8,8 @@ depends-on:
   - M-004
 blocked-by: []
 created: 2026-12-10T05:48:08Z
-last-updated: 2026-12-11T07:54:31Z
-current-stage: utility-evidence-auditor
+last-updated: 2026-12-11T08:06:52Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:08Z
   engineering-solution-designer: 2026-12-11T03:02:21Z
@@ -25,8 +25,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-017-adaptive-reasoning
 intel-path: docs/intel
-stages-queue:
-  - utility-evidence-auditor
+stages-queue: []
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -115,8 +114,26 @@ completed-stages:
       session: ses_b242e0d5e5b10ce9594ebb04739b05f5c45b5beae7cba3c2e94b7266fb2728d1
       seat: security-auditor
       artifact: docs/modules/M-017-adaptive-reasoning/security/06-security-review.md
+  utility-evidence-auditor:
+    verdict: Pass
+    artifact: docs/modules/M-017-adaptive-reasoning/evidence-audit/09-evidence-audit-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-11T08:06:43Z
+    validation-receipt:
+      candidate:
+        revision: 253d93b3303e493dbd65c357f9adb09988aa45b9
+        tree: 836eb3133e01294bcf92449042384103abf0e22bff62032ae2ebbf17faee0ba3
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
+        inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
+        lane: M-017
+      stage: utility-evidence-auditor
+      session: ses_6702df0cf20489f513c64d426e1bda235be092c24cf167f106f9085165950445
+      seat: evidence-auditor
+      artifact: docs/modules/M-017-adaptive-reasoning/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 108667744
+  tokens-total: 111012839
   cycle-time-start: 2026-12-10T05:48:08Z
   tokens-by-stage:
     engineering-business-analyst: 3674766
@@ -127,6 +144,7 @@ kpi:
     engineering-code-reviewer: 5271050
     utility-security-auditor-review: 3261428
     engineering-qa-engineer-wave-2: 4717799
+    utility-evidence-auditor: 2345095
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -141,7 +159,8 @@ kpi:
     engineering-code-reviewer: 0.1098
     utility-security-auditor-review: 0.0855
     engineering-qa-engineer-wave-2: 0.0693
-  cost-usd: 1.9319999999999997
+    utility-evidence-auditor: 0.0564
+  cost-usd: 1.9883999999999997
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -151,6 +170,7 @@ kpi:
     engineering-code-reviewer: etc-ai/deepseek-flash
     utility-security-auditor-review: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-2: etc-ai/deepseek-flash
+    utility-evidence-auditor: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
@@ -160,6 +180,7 @@ kpi:
     engineering-code-reviewer: 3
     utility-security-auditor-review: 3
     engineering-qa-engineer-wave-2: 1
+    utility-evidence-auditor: 1
   first-code-at: 2026-12-11T03:06:12.612Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/test_reasoning_signals.py
@@ -219,17 +240,17 @@ Hệ thống tự tính độ phức tạp của task (7 tín hiệu tất đị
 - engineering-qa-engineer-wave-2: Pass (2026-12-11)
 - engineering-code-reviewer: Pass (2026-12-11)
 - utility-security-auditor-review: Pass (2026-12-11)
-- utility-evidence-auditor: running (started 2026-12-11 07:54Z)
+- utility-evidence-auditor: Pass (2026-12-11)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-evidence-auditor** — Ready to start. Input: `docs/modules/M-017-adaptive-reasoning/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=M-017`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
 
 ## Active Blockers
 
