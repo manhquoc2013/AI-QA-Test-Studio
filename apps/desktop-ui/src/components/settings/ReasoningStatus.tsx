@@ -5,7 +5,12 @@
  * screen shows an information line and nothing else: no select, no input, no
  * toggle, no number field. When an override row wins at a scope the line names
  * the level and that scope; with no row it shows the automatic copy.
+ *
+ * This module stays dependency-free (no imports) so the line's mapping can be
+ * executed on its own: the screen that owns the orchestrator call is
+ * `SettingsDialog`, which passes the resolved row in as `override`.
  */
+
 export type ReasoningOverride = {
   /** One of minimal | low | medium | high — the pinned `reasoning.override`. */
   level: string;
@@ -14,10 +19,10 @@ export type ReasoningOverride = {
 };
 
 export type ReasoningStatusProps = {
-  /** The winning override, or null/undefined when no row is set. */
-  override?: ReasoningOverride | null;
   /** The automatic copy, owned by the screen (Vietnamese wording). */
   automaticCopy: string;
+  /** The winning override, or null/undefined when no row is set. */
+  override?: ReasoningOverride | null;
 };
 
 /** `<level> · <scope>` for the winning override, else the automatic copy. */
@@ -32,7 +37,7 @@ export function describeReasoning(
   return `${override.level}${scope}`;
 }
 
-export function ReasoningStatus({ override, automaticCopy }: ReasoningStatusProps) {
+export function ReasoningStatus({ automaticCopy, override }: ReasoningStatusProps) {
   return (
     <span className="settings-reasoning" aria-live="polite">
       {describeReasoning(override, automaticCopy)}

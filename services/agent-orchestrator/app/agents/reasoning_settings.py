@@ -46,7 +46,23 @@ class ReasoningReason(str, Enum):
 
 
 class UnknownReasonError(ValueError):
-    """A caller named a cause outside :class:`ReasoningReason`."""
+    """A caller named a cause outside :class:`ReasoningReason` (F-063-AC-6)."""
+
+    code = "unknown_reason"
+
+    def __init__(self, value: Any) -> None:
+        self.value = value
+        super().__init__(f"unknown reasoning reason {value!r}")
+
+
+def parse_reason(value: Any) -> ReasoningReason:
+    """Coerce a wire value to the closed set; anything else is refused here."""
+    if isinstance(value, ReasoningReason):
+        return value
+    try:
+        return ReasoningReason(value)
+    except ValueError:
+        raise UnknownReasonError(value) from None
 
 
 REASONS: frozenset[str] = frozenset(reason.value for reason in ReasoningReason)
@@ -176,5 +192,6 @@ __all__ = [
     "ReasoningSettingsStore",
     "UnknownReasonError",
     "active_scope_ids",
+    "parse_reason",
     "read_override",
 ]

@@ -10,16 +10,22 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.agents.complexity import (
     MAX_TOKENS_MULTIPLIER,
     TaskSignals,
     decide_effort,
-    factor_breakdown,
+    factor_rows,
 )
-from app.agents.reasoning_settings import active_scope_ids, read_override
+from app.agents.reasoning_settings import (
+    UnknownReasonError,
+    active_scope_ids,
+    parse_reason,
+    read_override,
+)
+from app.security.secret_masker import mask
 
 router = APIRouter(prefix="/reasoning", tags=["reasoning"])
 
@@ -32,22 +38,46 @@ class PreviewRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    text: str = Field(default="", max_length=MAX_PREVIEW_CHARS)
+    text: str = Field(min_length=1, max_length=MAX_PREVIEW_CHARS)
     task_type: str = ""
+    #: Optional caller-named cause: refused with 422 `unknown_reason` when it is
+    #: outside the closed set (F-063-AC-6), never echoed into the body.
+    reason: str | None = None
 
 
 @router.post("/preview")
-def preview(body: PreviewRequest, request: Request) -> dict[str, Any]:
+def preview(
+    body: PreviewRequest,
+    request: Request,
+    scope: str | None = None,
+    scope_id: str = "",
+) -> dict[str, Any]:
     """The effective decision for this prompt, with no provider call and no write."""
     state = request.app.state
-    connection = getattr(state, "connection", None)
-    project_id, workspace_id = active_scope_ids(connection)
+    if body.reason is not None:
+        try:
+            parse_reason(body.reason)
+        except UnknownReasonError as exc:
+            raise HTTPException(
+                status_code=422,
+                detail={"code": "unknown_reason", "field": "reason"},
+            ) from exc.__cause__
+    project_id, workspace_id = active_scope_ids(getattr(state, "connection", None))
+    if scope == "project":
+        # An explicit scope on the query wins over the session's default pair.
+        project_id, workspace_id = (scope_id or None), None
+    elif scope == "workspace":
+        project_id, workspace_id = None, (scope_id or None)
+    elif scope == "global":
+        project_id, workspace_id = None, None
     override = read_override(
         getattr(state, "settings", None),
         project_id=project_id,
         workspace_id=workspace_id,
     )
-    signals = TaskSignals(prompt_chars=len(body.text), task_class=body.task_type or "")
+    signals = TaskSignals(
+        prompt_chars=len(mask(body.text)), task_class=body.task_type or ""
+    )
     decision = decide_effort(task_signals=signals)
     level = override.level if override is not None else decision.level
     reason = override.reason.value if override is not None else "auto_complexity"
@@ -58,9 +88,6 @@ def preview(body: PreviewRequest, request: Request) -> dict[str, Any]:
         "effort": level,
         "effort_sent": level,
         "max_tokens_multiplier": MAX_TOKENS_MULTIPLIER[level],
-        "factors": [
-            {"factor": name, "points": points}
-            for name, points in factor_breakdown(signals)
-        ],
+        "factors": factor_rows(signals),
         "policy_version": decision.policy_version,
     }

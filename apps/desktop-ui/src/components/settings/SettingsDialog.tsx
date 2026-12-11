@@ -8,7 +8,8 @@ import {
   type ProviderPresetId,
 } from "./providers";
 import { McpConnections } from "./McpConnections";
-import { ReasoningStatus } from "./ReasoningStatus";
+import { runtimeConfig } from "../../runtime";
+import { ReasoningStatus, type ReasoningOverride } from "./ReasoningStatus";
 
 // F-062-AC-5: the screen owns the Vietnamese copy; the component only maps the
 // resolved `reasoning.override` row (level + winning scope) onto this line, so a
@@ -17,6 +18,50 @@ import { ReasoningStatus } from "./ReasoningStatus";
 // `override_scope` — the line never names a level without the layer that won.
 const AUTOMATIC_REASONING_COPY =
   "Tự động theo độ phức tạp của task giao cho agent — không cần cấu hình.";
+
+type SettingsItem = { value?: unknown; is_set?: unknown; source?: unknown };
+
+/**
+ * The effective `reasoning.override` row (F-062-AC-5).
+ *
+ * `source.scope` is the layer that actually supplied the value (M-015 ladder),
+ * so a row inherited from workspace/global is named as such. No orchestrator, a
+ * missing key or a 401 all leave the line in its automatic state — the screen
+ * never offers a control and never fakes a level.
+ */
+function useReasoningOverride(): ReasoningOverride | null {
+  const [override, setOverride] = useState<ReasoningOverride | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const config = runtimeConfig();
+    const headers: Record<string, string> = config.token
+      ? { Authorization: `Bearer ${config.token}` }
+      : {};
+    const query = "/settings?key=reasoning.override&scope=global&scope_id=";
+    fetch(`http://127.0.0.1:${config.port}${query}`, { headers })
+      .then(async (response) => (response.ok ? await response.json() : null))
+      .then((body: { items?: SettingsItem[] } | null) => {
+        if (cancelled) return;
+        const item = body?.items?.[0];
+        if (!item || item.is_set !== true || typeof item.value !== "string") return;
+        const source = item.source as { scope?: unknown } | string | undefined;
+        const scope =
+          source && typeof source === "object" && typeof source.scope === "string"
+            ? source.scope
+            : null;
+        if (scope) {
+          setOverride({ level: item.value, scope });
+        }
+      })
+      .catch(() => {
+        // No orchestrator reachable: the automatic copy stands.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return override;
+}
 
 type SettingsTab = "general" | "providers" | "tools" | "skills";
 
@@ -59,6 +104,9 @@ function Field({
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<SettingsTab>("general");
+  // F-062-AC-5: the winning `reasoning.override` row (level + the layer that
+  // supplied it), read from the orchestrator; null keeps the automatic copy.
+  const reasoningOverride = useReasoningOverride();
   const [draft, setDraft] = useState<ProviderDraft>(() => emptyDraft());
   const [saved, setSaved] = useState<ProviderDraft[]>([]);
   const [saveNote, setSaveNote] = useState("");
@@ -181,7 +229,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   <div>
                     <dt>Mức suy nghĩ</dt>
                     <dd>
-                      <ReasoningStatus automaticCopy={AUTOMATIC_REASONING_COPY} />
+                      <ReasoningStatus
+                        automaticCopy={AUTOMATIC_REASONING_COPY}
+                        override={reasoningOverride}
+                      />
                     </dd>
                   </div>
                   <div>

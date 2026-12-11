@@ -41,6 +41,7 @@ from app.agents.reasoning_settings import (
     OverrideRead,
     ReasoningReason,
     active_scope_ids,
+    parse_reason,
     read_override,
 )
 from app.llm.adapter import LLMClient, LLMError
@@ -136,7 +137,7 @@ class ReasoningTrace(NamedTuple):
     reason: str
     effort: str
     effort_sent: str | None
-    token_ceiling: int
+    token_ceiling: int | None
     policy_version: str = POLICY_VERSION
     override_scope: str | None = None
 
@@ -163,6 +164,7 @@ class AgentRuntime:
         settings: Any = None,
         project_id: str | None = None,
         workspace_id: str | None = None,
+        base_max_tokens: int | None = None,
     ) -> None:
         if max_retries < 0:
             raise ValueError(f"max_retries must be >= 0, got {max_retries}")
@@ -175,6 +177,8 @@ class AgentRuntime:
         self._settings = settings
         self._project_id = project_id
         self._workspace_id = workspace_id
+        #: M-016 OD-4: the binding's `max_tokens` is the base the level scales.
+        self._base_max_tokens = base_max_tokens
         self.records: list[StepRecord] = []
         # One record per attempt — M-017 explainability, still no user input.
         self.reasoning_decisions: list[ReasoningTrace] = []
@@ -289,33 +293,6 @@ class AgentRuntime:
                 # the retry suffix carries error text, so it is masked too:
                 # everything sent to the LLM passes the masker, no exception
                 prompt_user = mask(masked_user + _retry_suffix(errors))
-            charge = self.attempt_charge(masked_system, prompt_user, max_tokens)
-            # M-014 / ADR-013 (C9/D7): the extension gate sees THIS attempt's
-            # charge and the remaining budget — ``requires.mcp`` first, then the
-            # budget. No extension set => no-op, so M-004 behaviour is unchanged.
-            from app.extensions.hooks import before_step as _ext_before_step
-
-            try:
-                _ext_before_step(
-                    None,
-                    self,
-                    step_key=step_key,
-                    system=masked_system,
-                    user=prompt_user,
-                    max_tokens=max_tokens,
-                )
-            except StepFailed:
-                # the refusal is a recorded step failure, like the budget check
-                self.records.append(
-                    StepRecord(step_key, "FAILED", attempts, self._tokens_used)
-                )
-                raise
-            if self._budget is not None and self._tokens_used + charge > self._budget:
-                self.records.append(
-                    StepRecord(step_key, "FAILED", attempts, self._tokens_used)
-                )
-                raise StepFailed(step_key, "budget_exceeded", attempts, tuple(errors))
-            self._tokens_used += charge
             prompt_chars = len(masked_system) + len(prompt_user)
             task_class = step_key.split(".", 1)[0]
             signals = TaskSignals(
@@ -325,8 +302,6 @@ class AgentRuntime:
             )
             declared = declared_efforts(self._llm)
             auto = decide_effort(task_signals=signals, supported=declared)
-            # One band per retry, measured from the prompt's own band, so the
-            # retry term and the floor never double-escalate (F-062-AC-4).
             base_level = decide_effort(
                 task_signals=TaskSignals(prompt_chars=prompt_chars, task_class=task_class)
             ).level
@@ -345,23 +320,60 @@ class AgentRuntime:
             if kill:
                 reason = ReasoningReason.KILL_SWITCH.value
             effort_sent = None if kill or not declared else effort
+            # F-063-AC-3 / BR-063-3: an explicit max_tokens is forwarded unchanged;
+            # otherwise the M-016 binding base is scaled by the level multiplier and
+            # becomes the ceiling on the wire, in the trail and in the charge.
+            explicit = max_tokens is not None
+            base = max_tokens if explicit else self._base_max_tokens
+            wire_max_tokens = (
+                max_tokens
+                if explicit
+                else (ceiling_for(base, level) if base else None)
+            )
+            charge = self.attempt_charge(masked_system, prompt_user, wire_max_tokens)
+            # M-014 / ADR-013 (C9/D7): the extension gate sees THIS attempt's
+            # charge and the remaining budget — ``requires.mcp`` first, then the
+            # budget. No extension set => no-op, so M-004 behaviour is unchanged.
+            from app.extensions.hooks import before_step as _ext_before_step
+
+            try:
+                _ext_before_step(
+                    None,
+                    self,
+                    step_key=step_key,
+                    system=masked_system,
+                    user=prompt_user,
+                    max_tokens=wire_max_tokens,
+                )
+            except StepFailed:
+                # the refusal is a recorded step failure, like the budget check
+                self.records.append(
+                    StepRecord(step_key, "FAILED", attempts, self._tokens_used)
+                )
+                raise
+            if self._budget is not None and self._tokens_used + charge > self._budget:
+                self.records.append(
+                    StepRecord(step_key, "FAILED", attempts, self._tokens_used)
+                )
+                raise StepFailed(step_key, "budget_exceeded", attempts, tuple(errors))
+            self._tokens_used += charge
             self.reasoning_decisions.append(
                 ReasoningTrace(
                     step_key=step_key,
                     level=level,
                     score=auto.score,
                     attempt=attempt_no,
-                    reason=reason,
+                    reason=parse_reason(reason).value,
                     effort=effort,
                     effort_sent=effort_sent,
-                    token_ceiling=ceiling_for(max_tokens, level),
+                    token_ceiling=wire_max_tokens,
                     override_scope=override.scope if override is not None else None,
                 )
             )
             call_kwargs: dict[str, Any] = {
                 "system": masked_system,
                 "user": prompt_user,
-                "max_tokens": max_tokens,
+                "max_tokens": wire_max_tokens,
             }
             if effort_sent is not None:
                 call_kwargs["reasoning_effort"] = effort_sent

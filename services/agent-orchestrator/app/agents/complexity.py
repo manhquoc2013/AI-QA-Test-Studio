@@ -32,7 +32,7 @@ TASK_CLASS_WEIGHT: dict[str, int] = {
 #: How much longer a level may make the answer. Capped at 2.0x (OD-4).
 MAX_TOKENS_MULTIPLIER: dict[str, float] = {
     "minimal": 1.0,
-    "low": 1.0,
+    "low": 1.25,
     "medium": 1.5,
     "high": 2.0,
 }
@@ -61,7 +61,7 @@ RETRY_POINTS = 15
 RETRY_CAP = 30
 
 #: Bumped whenever a weight, a cap or a band changes (BR-061-4).
-POLICY_VERSION = "m017-v1"
+POLICY_VERSION = "m017.1"
 
 #: What a provider that declares nothing is assumed to accept: nothing.
 SUPPORTED_EFFORTS: frozenset[str] = frozenset(LEVELS)
@@ -195,9 +195,9 @@ def declared_efforts(client: Any) -> frozenset[str]:
     for name in _DECLARED_ATTRIBUTES:
         if not hasattr(client, name):
             continue
-        declared = normalize_efforts(getattr(client, name))
-        if declared:
-            return declared
+        # A present-but-empty set is a real declaration ("I accept none"), so it
+        # must not fall through to the full scale (D4).
+        return normalize_efforts(getattr(client, name))
     if getattr(client, "supports_reasoning_effort", False) is True:
         return SUPPORTED_EFFORTS
     return frozenset()
@@ -238,6 +238,26 @@ def ceiling_for(
         return base
     multiplier = min(MAX_TOKENS_MULTIPLIER.get(level, 1.0), ABSOLUTE_CEILING_MULTIPLIER)
     return int(base * multiplier)
+
+
+def factor_rows(signals: TaskSignals) -> list[dict[str, Any]]:
+    """``factors[]`` for the preview: each term, its points and whether it capped."""
+    rows: list[dict[str, Any]] = []
+    for (name, points), cap in zip(factor_breakdown(signals), _FACTOR_CAPS):
+        rows.append({"signal": name, "points": points, "capped": points == cap})
+    return rows
+
+
+#: One cap per term, in the same order :func:`factor_breakdown` emits them.
+_FACTOR_CAPS: tuple[int, ...] = (
+    PROMPT_CAP,
+    CONTEXT_CAP,
+    TOOLS_CAP,
+    AMBIGUITY_CAP,
+    ARTIFACT_CAP,
+    TASK_CLASS_WEIGHT["healing"],
+    RETRY_CAP,
+)
 
 
 def decide_effort(
@@ -286,6 +306,7 @@ __all__ = [
     "declared_efforts",
     "decide_effort",
     "factor_breakdown",
+    "factor_rows",
     "level_for_score",
     "normalize_efforts",
     "remap_effort",

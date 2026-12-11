@@ -54,9 +54,14 @@ test("a winning override renders level and scope", () => {
 
 test("the settings dialog renders the line in the thinking-level dd", () => {
   const source = collapse(read(DIALOG));
-  assert.match(source, /import \{ ReasoningStatus \} from "\.\/ReasoningStatus";/);
+  assert.match(source, /import \{ ReasoningStatus, type ReasoningOverride \} from "\.\/ReasoningStatus";/);
   assert.match(source, /<dt>Mức suy nghĩ<\/dt>/);
-  assert.match(source, /<ReasoningStatus automaticCopy=\{AUTOMATIC_REASONING_COPY\} \/>/);
+  assert.match(
+    source,
+    /<ReasoningStatus automaticCopy=\{AUTOMATIC_REASONING_COPY\} override=\{reasoningOverride\} \/>/,
+    "the dialog passes the resolved override row to the line",
+  );
+  assert.match(source, /const reasoningOverride = useReasoningOverride\(\);/);
   assert.match(
     source,
     /Tự động theo độ phức tạp của task giao cho agent — không cần cấu hình\./,
@@ -67,4 +72,13 @@ test("the settings dialog renders the line in the thinking-level dd", () => {
     false,
     "the dialog exposes no reasoning control",
   );
+});
+
+test("the winning override comes from the orchestrator, not from a guess", () => {
+  const source = collapse(read(DIALOG));
+  assert.match(source, /function useReasoningOverride\(\): ReasoningOverride \| null/);
+  assert.match(source, /reasoning\.override/, "reads the key at its definition site");
+  assert.match(source, /item\.is_set !== true/, "an unset row never becomes an override");
+  assert.match(source, /source\.scope/, "names the layer that supplied the value");
+  assert.match(source, /setOverride\(\{ level: item\.value, scope \}\)/, "passes level + scope");
 });

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.agents.complexity import declared_efforts
 from app.agents.runtime import AgentRuntime
 from app.data.secrets import default_store
 from app.llm.adapter import LLMClient, LLMHTTPError, LLMTimeoutError, OpenAICompatibleClient
@@ -28,11 +29,23 @@ from app.security.secrets import UnresolvableSecretRefError, parse_secret_ref, r
 class FallbackClient:
     """Primary client, with one fallback on 5xx/timeout (and only those)."""
 
-    supports_reasoning_effort = True
-
     def __init__(self, primary: LLMClient, fallback: LLMClient) -> None:
         self._primary = primary
         self._fallback = fallback
+
+    @property
+    def supports_reasoning_effort(self) -> bool:
+        """Only as capable as the client that will actually receive the call."""
+        return getattr(self._primary, "supports_reasoning_effort", False) is True
+
+    @property
+    def supported_efforts(self) -> frozenset[str]:
+        """The declared sets both clients accept — never a value one would drop (D5)."""
+        primary = declared_efforts(self._primary)
+        fallback = declared_efforts(self._fallback)
+        if not fallback:
+            return primary
+        return primary & fallback
 
     def complete(
         self,
@@ -121,9 +134,15 @@ class LLMFactory:
 
     def runtime_for(self, role: str) -> AgentRuntime:
         # M-017: the runtime reads the reasoning override ladder over the same
-        # store the client was resolved from (F-062-AC-2), so a settings write
-        # changes the next step's level without a restart.
-        return AgentRuntime(self.client_for(role), settings=self._settings)
+        # store the client was resolved from (F-062-AC-2), and the M-016 binding's
+        # max_tokens is the base the level multiplier scales (F-063-AC-3, OD-4).
+        binding = self.resolve_binding(role)
+        client = self._client(binding, role)
+        if binding.fallback is not None:
+            client = FallbackClient(client, self._client(binding.fallback, role))
+        return AgentRuntime(
+            client, settings=self._settings, base_max_tokens=binding.max_tokens
+        )
 
     # -- probe (design seam: ``model_factory.probe(provider_id)``) ----------
 
