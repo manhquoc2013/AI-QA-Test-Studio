@@ -12,7 +12,8 @@
     "pytest services/agent-orchestrator/tests/test/test_storage.py",
     "pytest services/agent-orchestrator/tests/explorer/test_api_capture_har.py services/agent-orchestrator/tests/explorer/test_crawler_fixture.py services/agent-orchestrator/tests/explorer/test_element_form_fixture.py services/agent-orchestrator/tests/explorer/test_flow_graph_samples.py services/agent-orchestrator/tests/explorer/test_site_model_store.py",
     "pytest services/agent-orchestrator/tests/test/test_data_contract.py services/agent-orchestrator/tests/test/test_data_providers.py services/agent-orchestrator/tests/test/test_account_lease.py services/agent-orchestrator/tests/test/test_secret_ref_scan.py services/agent-orchestrator/tests/test/test_account_revoke.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test/test_scan_chunks.py",
-    "node --test apps/desktop-ui/tests/app_shell.test.ts apps/desktop-ui/tests/f070_f071_contract.test.ts"
+    "node --test apps/desktop-ui/tests/app_shell.test.ts apps/desktop-ui/tests/f070_f071_contract.test.ts",
+    "tsc --noEmit -p apps/desktop-ui/tsconfig.json"
   ],
   "white_box_scopes": {
     "M-007": [
@@ -64,7 +65,9 @@
       "node --test apps/desktop-ui/tests/mcp_connections.test.ts"
     ],
     "M-020": [
-      "node --test apps/desktop-ui/tests/app_shell.test.ts apps/desktop-ui/tests/f070_f071_contract.test.ts"
+      "node --test apps/desktop-ui/tests/app_shell.test.ts apps/desktop-ui/tests/f070_f071_contract.test.ts",
+      "node --test apps/desktop-ui/tests/design_tokens_contract.test.ts apps/desktop-ui/tests/configuration_center.test.ts apps/desktop-ui/tests/workbench_states.test.ts apps/desktop-ui/tests/workbench_a11y.test.ts",
+      "tsc --noEmit -p apps/desktop-ui/tsconfig.json"
     ]
   },
   "retired": [

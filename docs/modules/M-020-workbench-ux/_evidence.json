@@ -1,0 +1,60 @@
+{
+  "white_box": false,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "at": "2026-12-11T13:31:14.748Z",
+      "ran": true,
+      "pass": false,
+      "commands": 3,
+      "failed": [
+        {
+          "command": "tsc --noEmit -p apps/desktop-ui/tsconfig.json",
+          "exit_code": -1,
+          "spawn_error": "runner not found on PATH: tsc",
+          "output_tail": "",
+          "failed_tests": [],
+          "fix_hint": "This command could not be STARTED, so it is an environment fault, not test evidence: install the runner or put its directory on PATH for the process that runs ai-kit. No code change is owed."
+        }
+      ],
+      "summaries": [
+        {
+          "command": "node --test apps/desktop-ui/tests/app_shell.test.ts apps/desktop-ui/tests/f070_f071_contract.test.ts",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "node-test",
+            "files": null,
+            "pass": 17,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 273
+          }
+        },
+        {
+          "command": "node --test apps/desktop-ui/tests/design_tokens_contract.test.ts apps/desktop-ui/tests/configuration_center.test.ts apps/desktop-ui/tests/workbench_states.test.ts apps/desktop-ui/tests/workbench_a11y.test.ts",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "node-test",
+            "files": null,
+            "pass": 25,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 439
+          }
+        },
+        {
+          "command": "tsc --noEmit -p apps/desktop-ui/tsconfig.json",
+          "ok": false,
+          "exit_code": -1
+        }
+      ],
+      "stale_expected_red": []
+    }
+  },
+  "at": "2026-12-11T13:31:14.859Z"
+}
