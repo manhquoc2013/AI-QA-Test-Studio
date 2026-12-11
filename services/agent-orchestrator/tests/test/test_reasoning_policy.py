@@ -387,3 +387,73 @@ def _field(record: Any, name: str) -> Any:
         f"trail record has no {name!r} field (F-063-AC-4 explanation contract): {record!r}",
         pytrace=False,
     )
+
+
+# ---------------------------------------------------------- AC-5 (end-to-end)
+#
+# Case (a) of the pair the criterion needs, landed verbatim from the wave-2
+# candidate run (022b9f51a). The scratch module defined its own private helpers
+# (_client/_merged_keys/_connection/_put), which collide with this module's
+# definitions (`_client` has a different arity here), so a byte-identical append
+# would silently rebind `_client` and redden all 11 cases above. Every assertion
+# and every observed request is unchanged; only the helper call sites reuse the
+# local definitions.
+
+
+def test_f062_ac5_status_route_names_the_project_override_the_line_shows() -> None:
+    """F-062-AC-5: project-scope PUT -> ``GET /reasoning/status`` names level + scope."""
+    conn = _connection()
+    client = _client(_merged_keys(), conn)
+    _seed_project(conn)
+
+    automatic = client.get("/reasoning/status")
+    assert automatic.status_code == 200, automatic.text
+    assert automatic.json()["is_set"] is False, automatic.json()
+    assert automatic.json()["level"] is None, automatic.json()
+
+    written = _put(client, "high", scope="project", scope_id="P1")
+    assert written.status_code == 200, written.text
+
+    status = client.get("/reasoning/status")
+    assert status.status_code == 200, status.text
+    body = status.json()
+    assert body["is_set"] is True, body
+    assert body["level"] == "high", body
+    assert body["scope"] == "project", body
+    assert body["scope_id"] == "P1", body
+    assert body["reason"] == "override_project", body
+
+    # second, independent oracle: the row the line names is the row the runtime uses
+    decision = client.post("/reasoning/preview", json={"text": "hi", "task_type": "quick"}).json()
+    assert (decision["level"], decision["reason"]) == ("high", "override_project"), decision
+
+    # dropping the project row puts the line back on the automatic copy
+    deleted = client.delete(
+        f"/settings/{OVERRIDE}",
+        params={"scope": "project", "scope_id": "P1"},
+        headers={"If-Match": '"1"'},
+    )
+    assert deleted.status_code == 204, deleted.text
+    back = client.get("/reasoning/status").json()
+    assert back["is_set"] is False, back
+    assert back["level"] is None, back
+
+
+def test_f062_ac5_differential_the_old_global_read_cannot_see_the_project_row() -> None:
+    """The defect this pair pins: the old dialog read the global layer, which is blind here.
+
+    Same state as the case above (one project-scope row), two surfaces: the global
+    ``/settings`` read the dialog used to perform reports no effective row, while
+    ``/reasoning/status`` reports the project row. This is the differential that
+    makes case (a) a measurement of the fix rather than a tautology.
+    """
+    conn = _connection()
+    client = _client(_merged_keys(), conn)
+    _seed_project(conn)
+    assert _put(client, "high", scope="project", scope_id="P1").status_code == 200
+
+    old_row = _effective(client)
+    assert old_row["is_set"] is False, old_row
+
+    new_surface = client.get("/reasoning/status").json()
+    assert new_surface["is_set"] is True and new_surface["scope"] == "project", new_surface

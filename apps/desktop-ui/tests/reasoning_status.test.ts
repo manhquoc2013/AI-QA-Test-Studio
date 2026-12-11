@@ -183,3 +183,56 @@ test("no row, a 401 or an unreachable orchestrator keeps the automatic copy", as
   const noScope = stubFetch({ ok: true, body: { is_set: true, level: "high", scope: null } });
   assert.equal(await loadReasoningOverride({ port: 8765, token: "t" }, noScope.impl), null);
 });
+
+// F-062-AC-5 end-to-end case (b), landed verbatim from the wave-2 candidate run
+// (022b9f51a). The scratch module re-declared this file's helpers and pinned an
+// absolute SETTINGS_DIR, so the case body below is unchanged while the helper
+// calls reuse this file's `loadPure` / `stubFetch` / `COPY`.
+test("F-062-AC-5 the settings line shows the level and layer the status route reports", async () => {
+  const { loadReasoningOverride, describeReasoning } = await loadPure();
+
+  // Verbatim body recorded from the executed HTTP receipt for a project-scope
+  // `reasoning.override = high` (pytest case of the same pair).
+  const projectStub = stubFetch({
+    ok: true,
+    body: {
+      is_set: true,
+      level: "high",
+      scope: "project",
+      scope_id: "P1",
+      reason: "override_project",
+    },
+  });
+  const projectRow = await loadReasoningOverride({ port: 8765, token: "t" }, projectStub.impl);
+  assert.deepEqual(projectRow, { level: "high", scope: "project" });
+  const line = describeReasoning(projectRow, COPY);
+  assert.equal(line, "high · project");
+  assert.equal(line.includes("P1"), false, "the line names the layer, not the internal scope id");
+  assert.equal(projectStub.calls.length, 1, "exactly one read, no provider call");
+  assert.equal(projectStub.calls[0].url, "http://127.0.0.1:8765/reasoning/status");
+
+  // The same route at a workspace layer names that layer.
+  const workspaceStub = stubFetch({
+    ok: true,
+    body: {
+      is_set: true,
+      level: "medium",
+      scope: "workspace",
+      scope_id: "d:/ws/P1",
+      reason: "override_workspace",
+    },
+  });
+  const workspaceRow = await loadReasoningOverride(
+    { port: 8765, token: "t" },
+    workspaceStub.impl,
+  );
+  assert.equal(describeReasoning(workspaceRow, COPY), "medium · workspace");
+
+  // No row: the screen keeps the automatic copy it ships.
+  const unsetStub = stubFetch({
+    ok: true,
+    body: { is_set: false, level: null, scope: null, scope_id: null, reason: null },
+  });
+  const unset = await loadReasoningOverride({ port: 8765, token: "t" }, unsetStub.impl);
+  assert.equal(describeReasoning(unset, COPY), COPY);
+});
