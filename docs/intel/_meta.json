@@ -317,10 +317,10 @@
       "version": 2
     },
     "docs/modules/M-018-mcp-connections-policies/_state.md": {
-      "content_hash": "sha256:2b2197b203f21809430d3cff3fc24ec8a7382e172728c2c57130b8c468b8d923",
-      "last_modified": "2026-12-10T10:58:19Z",
-      "last_producer": "ai-kit/update_state(refit_lane)",
-      "version": 1
+      "content_hash": "sha256:3776ad5a42293cf9025bd8358f31eb8d608924461195ba649bdeb98bdb675c19",
+      "last_modified": "2026-12-11T01:55:10Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 4
     },
     "docs/modules/M-018-mcp-connections-policies/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:b0f9423959f53408acb827fecdca6b1e19fe07fffce23093f68f0ccb362d0e5d",
@@ -334,22 +334,15 @@
       "version": 2
     },
     "docs/modules/M-018-mcp-connections-policies/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:f4bf59715f4b01c21d66585303b1f3f6f2a1319c311cd546e8afbc59ed877fe4",
-      "last_modified": "2026-12-10T12:59:16Z",
+      "content_hash": "sha256:e06ab936a9f0e086f11aa87d9247b5d4688beca0d7c60fb7806195c66d53a20f",
+      "last_modified": "2026-12-11T02:14:15Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "rework": {
-        "archived": "docs/modules/M-018-mcp-connections-policies/.archive/2026-12-10T13-24-50Z-signed-copy/qa/07-qa-report-w2.md",
-        "opened_at": "2026-12-10T13:24:50Z",
-        "opened_by": "utility-evidence-auditor",
-        "seat": "qa-engineer",
-        "stage": "engineering-qa-engineer-wave-2"
-      },
-      "signed_blob": "f4d8b41b33fb13ad2daf90d149f0bddf9a388d89",
+      "signed_blob": "7d921bd941f0e2695b5a1006b43ef60b10114544",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 1
+      "version": 4
     }
   },
   "audit_log": [

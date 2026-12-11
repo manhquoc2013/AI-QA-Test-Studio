@@ -439,9 +439,9 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 217
+            "duration_ms": 207
           },
-          "at": "2026-12-11T01:50:55.852Z",
+          "at": "2026-12-11T02:22:53.018Z",
           "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8"
         },
         {
@@ -455,9 +455,9 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 33181
+            "duration_ms": 30738
           },
-          "at": "2026-12-11T01:51:32.060Z",
+          "at": "2026-12-11T02:22:49.429Z",
           "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8"
         },
         {
@@ -471,9 +471,9 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 86045
+            "duration_ms": 84254
           },
-          "at": "2026-12-11T01:53:00.743Z",
+          "at": "2026-12-11T02:24:20.531Z",
           "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8"
         }
       ],
@@ -569,19 +569,19 @@
       "full_run": true,
       "merged_commands": {
         "node --test apps/desktop-ui/tests/mcp_connections.test.ts": {
-          "at": "2026-12-11T01:50:55.852Z",
+          "at": "2026-12-11T02:22:53.018Z",
           "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8",
           "ok": true,
           "exit_code": 0
         },
         "pytest services/agent-orchestrator/tests/test/test_mcp_connections.py": {
-          "at": "2026-12-11T01:51:32.060Z",
+          "at": "2026-12-11T02:22:49.429Z",
           "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8",
           "ok": true,
           "exit_code": 0
         },
         "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py": {
-          "at": "2026-12-11T01:53:00.743Z",
+          "at": "2026-12-11T02:24:20.531Z",
           "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8",
           "ok": true,
           "exit_code": 0
@@ -590,5 +590,5 @@
     }
   },
   "at": "2026-12-10T13:45:42.555Z",
-  "merged_at": "2026-12-11T01:53:00.743Z"
+  "merged_at": "2026-12-11T02:24:20.531Z"
 }
