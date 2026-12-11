@@ -245,23 +245,6 @@ def install_package(
             offending_entry=refused.offending_entry,
         )
 
-    if dry_run:
-        # SEC-4: the consent step stages and validates but commits nothing; the
-        # report carries what the package asks for so a person can refuse it.
-        shutil.rmtree(staging, ignore_errors=True)
-        created.prune()
-        return InstallReport(
-            status="ready",
-            skill_id=staged.skill_id,
-            version=staged.version,
-            sha256=staged.sha256,
-            size_bytes=staged.size_bytes,
-            entry_count=staged.entry_count,
-            prompt_excerpt=mask(_excerpt(staged.manifest)),
-            requires_mcp=_requires_mcp(staged.manifest),
-            permissions=_permissions(staged.manifest),
-        )
-
     try:
         existing = [target / staged.skill_id for target in targets if (target / staged.skill_id).exists()]
         digests = [_existing_digest(path) for path in existing]
@@ -276,6 +259,9 @@ def install_package(
                 size_bytes=staged.size_bytes,
                 entry_count=staged.entry_count,
                 installed_path=str(existing[-1]),
+                prompt_excerpt=mask(_excerpt(staged.manifest)),
+                requires_mcp=_requires_mcp(staged.manifest),
+                permissions=_permissions(staged.manifest),
             )
         if existing:
             shutil.rmtree(staging, ignore_errors=True)
@@ -284,6 +270,23 @@ def install_package(
                 "duplicate_conflict",
                 f"{staged.skill_id} is already installed at {scope} with different content",
                 staged.skill_id,
+            )
+        if dry_run:
+            # SEC-4: the consent step stages and validates (including the
+            # duplicate check above) but commits nothing. ``ready`` is the frozen
+            # name for "valid, not yet written" (F-067 AC-1 pins it).
+            shutil.rmtree(staging, ignore_errors=True)
+            created.prune()
+            return InstallReport(
+                status="ready",
+                skill_id=staged.skill_id,
+                version=staged.version,
+                sha256=staged.sha256,
+                size_bytes=staged.size_bytes,
+                entry_count=staged.entry_count,
+                prompt_excerpt=mask(_excerpt(staged.manifest)),
+                requires_mcp=_requires_mcp(staged.manifest),
+                permissions=_permissions(staged.manifest),
             )
         installed = _commit(staged, pairs, created)
     except PackageRefused as refused:
@@ -327,7 +330,12 @@ def install_package(
 
 def _excerpt(manifest: Any) -> str:
     body = getattr(manifest, "prompt", None) or getattr(manifest, "instructions", None) or ""
-    return str(body)[:400]
+    text = str(body)
+    if len(text) <= 400:
+        return text
+    # SEC-4 / N-1: head *and* tail — padding a hidden instruction past char 400
+    # must not make it invisible in the consent surface.
+    return f"{text[:200]} … {text[-200:]}"
 
 
 def _requires_mcp(manifest: Any) -> tuple[str, ...]:
@@ -356,6 +364,7 @@ def _commit(
     """Place the staged body at every declared target, old copy removed last."""
     installed: list[Path] = []
     olds: list[tuple[Path, Path]] = []
+    freshes: list[Path] = []
     token = uuid.uuid4().hex[:8]
     try:
         for target_root, floor in pairs:
@@ -363,6 +372,7 @@ def _commit(
             target = target_root / staged.skill_id
             refuse_linked_components(target, floor)
             fresh = target_root / f".staging-{staged.skill_id}-{token}"
+            freshes.append(fresh)
             shutil.copytree(staged.path, fresh)
             _write_meta(fresh, staged)
             if target.exists():
@@ -374,6 +384,9 @@ def _commit(
     except OSError as exc:
         for target in installed:
             shutil.rmtree(target, ignore_errors=True)
+        # No half-written staging tree survives a failed commit.
+        for fresh in freshes:
+            shutil.rmtree(fresh, ignore_errors=True)
         for old, target in olds:
             if not target.exists() and old.exists():
                 try:

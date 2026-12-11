@@ -334,10 +334,11 @@ def create_app(    *,
     # M-019: the eight /skills routes behind the same single gate (D-7/TM-1). The
     # router answers 503 until its keys are in the catalog, so the default app
     # (DEFAULT_SETTING_KEYS = ()) stays bootable for every other suite.
-    from app.skills.selection import PROCESS_TRAIL
+    from app.skills.selection import open_app_trail
 
-    # The route reads the trail the runtime writes; nothing else assigns it.
-    app.state.skill_trail = PROCESS_TRAIL
+    # Per-app rows on the shared handle: this app gets its own bounded store
+    # (D-6, 500 rows, newest kept) and no other app can read or clear it.
+    app.state.skill_trail = open_app_trail(app)
     app.include_router(skills_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")

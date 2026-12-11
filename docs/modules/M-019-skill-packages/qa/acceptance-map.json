@@ -63,4 +63,18 @@
   {"ac_id": "AC-7", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac7_apply_token_bound_to_previewed_digest_and_swap_refused"},
 
   {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside"}
+,
+
+  {"ac_id": "AC-1", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac1_dry_run_consent_masks_secrets_and_publishes_requirements"},
+  {"ac_id": "AC-1", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-1 consent renders the masked excerpt, requires_mcp and permissions before Import"},
+  {"ac_id": "AC-1", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-1 the client sends scope and project_root in the body the router reads"},
+
+  {"ac_id": "AC-6", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac6_router_refuses_traversal_and_ignores_a_body_root"},
+
+  {"ac_id": "AC-7", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac7_apply_over_http_needs_digest_and_matching_token"},
+  {"ac_id": "AC-7", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "D-7 apply carries the previewed digest and token the router verifies"},
+
+  {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_install_create_refuses_linked_component_and_writes_nothing_outside"},
+
+  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac17_selection_route_reads_the_trail_and_each_mutation_audits"}
 ]

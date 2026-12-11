@@ -165,6 +165,7 @@ class AgentRuntime:
         project_id: str | None = None,
         workspace_id: str | None = None,
         base_max_tokens: int | None = None,
+        selection_trail: Any = None,
     ) -> None:
         if max_retries < 0:
             raise ValueError(f"max_retries must be >= 0, got {max_retries}")
@@ -182,8 +183,16 @@ class AgentRuntime:
         self.records: list[StepRecord] = []
         # One record per attempt — M-017 explainability, still no user input.
         self.reasoning_decisions: list[ReasoningTrace] = []
-        # M-019 / D-6: one row per step that asked for skills (never a silent drop).
-        self.selection_traces: list[Any] = []
+        # M-019 / D-6: one row per step that asked for skills (never a silent
+        # drop). The trail is the app's when one is handed in, so two apps (or two
+        # tests) never share rows; it is bounded at 500 and keeps the newest.
+        from app.skills.selection import current_trail
+
+        self.selection_trail = selection_trail if selection_trail is not None else current_trail()
+        self.selection_traces: list[Any] = self.selection_trail.traces
+        # The store this runtime writes to, captured once: a later app opening its
+        # own store must not move this runtime's rows.
+        self._trail_store = self.selection_traces
 
     # -- M-017: the decision, its ceiling and its trail ---------------------
 
@@ -299,7 +308,7 @@ class AgentRuntime:
         if not skill_ids and context is None:
             return None
         from app.extensions.skills.registry import SkillRegistry
-        from app.skills.selection import PROCESS_TRAIL, RunContext, trace_for
+        from app.skills.selection import RunContext, trace_for
 
         source = self._selection_source()
         registry = SkillRegistry(source if source is not None else ())
@@ -312,10 +321,8 @@ class AgentRuntime:
             remaining_budget=self.remaining_budget,
         )
         trace = trace_for(outcome, step_key=step_key, charge=charge)
-        self.selection_traces.append(trace)
-        # D-6: the API reads one process trail, so a finished step stays visible
-        # after the runtime that produced it is gone.
-        PROCESS_TRAIL.append(trace)
+        # One append to this runtime's bounded store — ``selection_traces`` is it.
+        self.selection_trail.append(trace, store=self._trail_store)
         return outcome
 
     def run_step(

@@ -82,19 +82,48 @@ class SelectionTrace:
 StepSelectionTrace = SelectionTrace
 
 
-@dataclass
 class SelectionTrail:
-    """Append-only per-run list of step traces (the ``/skills/selection`` feed)."""
+    """A bounded step log with **one store per app** (D-6: 500 rows, newest kept).
 
-    run_id: Optional[str] = None
-    traces: list[SelectionTrace] = field(default_factory=list)
+    A single instance can outlive one app, so the rows are not kept on the
+    instance: ``open_store(app)`` gives an app its own list and ``for_app`` reads
+    it back, which means app B never sees (or clears) app A's rows. The
+    unscoped ``traces``/``append`` address the most recently opened store — the
+    path a runtime uses when it was not handed an app trail explicitly.
+    """
 
-    def append(self, trace: SelectionTrace) -> SelectionTrace:
-        self.traces.append(trace)
+    def __init__(self, max_entries: int = 500, run_id: Optional[str] = None) -> None:
+        self.max_entries = int(max_entries)
+        self.run_id = run_id
+        self._stores: dict[int, list[SelectionTrace]] = {}
+        self._default: list[SelectionTrace] = []
+        self._current: list[SelectionTrace] = self._default
+
+    def open_store(self, app: Any = None) -> list[SelectionTrace]:
+        """Start this app's own empty store and make it the unscoped one."""
+        store: list[SelectionTrace] = []
+        self._current = store
+        if app is not None:
+            self._stores[id(app)] = store
+        return store
+
+    def for_app(self, app: Any) -> list[SelectionTrace]:
+        return self._stores.get(id(app), self._current)
+
+    @property
+    def traces(self) -> list[SelectionTrace]:
+        return self._current
+
+    def append(self, trace: SelectionTrace, store: Optional[list[SelectionTrace]] = None) -> SelectionTrace:
+        rows = self._current if store is None else store
+        rows.append(trace)
+        overflow = len(rows) - self.max_entries
+        if overflow > 0:
+            del rows[:overflow]
         return trace
 
     def last(self) -> Optional[SelectionTrace]:
-        return self.traces[-1] if self.traces else None
+        return self._current[-1] if self._current else None
 
     def to_state(self) -> dict[str, Any]:
         return {
@@ -109,12 +138,12 @@ class SelectionTrail:
                     "tokens_charged": trace.tokens_charged,
                     "budget": trace.budget,
                 }
-                for trace in self.traces
+                for trace in self._current
             ],
         }
 
     def __len__(self) -> int:
-        return len(self.traces)
+        return len(self._current)
 
 
 def trace_for(
@@ -146,15 +175,28 @@ def join_prompts(manifests: Iterable[Any]) -> str:
     return "\n\n".join(parts)
 
 
-#: The process-wide trail the API reads (``app.state.skill_trail``). The runtime
-#: still keeps its own ``selection_traces``; this one is what survives the step so
-#: ``GET /skills/selection`` can explain the last run (D-6).
-PROCESS_TRAIL = SelectionTrail()
+#: The stable handle the runtime writes and ``GET /skills/selection`` reads;
+#: ``create_app`` opens a fresh store on it for its own app, so the name stays the
+#: same while the rows are per app.
+PROCESS_TRAIL = SelectionTrail(max_entries=500)
+
+
+def current_trail() -> SelectionTrail:
+    return PROCESS_TRAIL
+
+
+def open_app_trail(app: Any = None) -> SelectionTrail:
+    """Give one app its own store on the shared handle and hand the handle back."""
+    PROCESS_TRAIL.open_store(app)
+    return PROCESS_TRAIL
 
 
 __all__ = [
     "BUDGET_EXCEEDED",
+    "SelectionTrail",
     "PROCESS_TRAIL",
+    "current_trail",
+    "open_app_trail",
     "MCP_NOT_HEALTHY",
     "RunContext",
     "SELECTION_REASONS",

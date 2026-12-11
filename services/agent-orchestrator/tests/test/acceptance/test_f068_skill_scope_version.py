@@ -821,6 +821,211 @@ def test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside(
     )
 
 
+def test_ac10_install_create_refuses_linked_component_and_writes_nothing_outside(
+    tmp_path: Path,
+) -> None:
+    """AC-10 / SEC-2 — the create path refuses the same linked components."""
+    install = _module("app.skills.install")
+    root = tmp_path / "extensions"
+    problems: list[str] = []
+    for index, linked_part in enumerate((".qa", ".qa/extensions/project/skills")):
+        project = tmp_path / f"create-project-{index}"
+        outside = tmp_path / f"create-outside-{index}"
+        outside.mkdir(parents=True)
+        kind = _make_dir_link(project / linked_part, outside)
+        package = _write_package(tmp_path / f"create-pkg-{index}", skill_id="SK-9")
+        report, error = _outcome(
+            _call,
+            install.install_package,
+            package,
+            scope="project",
+            root=root,
+            project_root=project,
+        )
+        status = None if error is not None else str(_attr(report, "status"))
+        reason = _reason(error) if error is not None else str(_attr(report, "reason_code"))
+        if status != "refused":
+            problems.append(f"{linked_part!r} ({kind}) did not refuse: status={status!r} {reason!r}")
+        elif reason not in ("symlink_escape", "path_escape"):
+            problems.append(f"{linked_part!r} ({kind}) refused with {reason!r}")
+        if (outside / "extensions" / "project" / "skills" / "SK-9").exists():
+            problems.append(f"{linked_part!r} ({kind}) wrote a package outside the tree")
+    assert not problems, "AC-10 SEC-2 create path: " + "; ".join(problems)
+
+
+# -- D-7 router contract (wave-2 HTTP half) ---------------------------------
+
+
+def _http_app(tmp_path: Path, name: str = "skills-routes.db") -> tuple[Any, Any, Path]:
+    from fastapi.testclient import TestClient  # noqa: F401  (import check lives here)
+
+    from app.api.server import create_app
+    from app.settings.registry import SKILL_SETTING_KEYS
+    from app.storage.db import open_connection
+
+    project = tmp_path / "registered"
+    project.mkdir()
+    conn = open_connection(tmp_path / name)
+    app = create_app(connection=conn, token="s3cret", settings_keys=SKILL_SETTING_KEYS)
+    app.state.extensions_root = tmp_path / "extensions"
+    app.state.repository.create_project(
+        name="Registered", project_id="P-1", workspace_path=str(project)
+    )
+    return conn, app, project
+
+
+def _headers() -> dict[str, str]:
+    return {"Authorization": "Bearer s3cret"}
+
+
+def test_ac7_apply_over_http_needs_digest_and_matching_token(tmp_path: Path) -> None:
+    """AC-7 / SEC-3 — the route refuses a diff without the previewed digest."""
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "apply-gate.db")
+    try:
+        v1 = _write_package(tmp_path / "v1", skill_id="SK-9", version="1.0.0")
+        v2 = _write_package(
+            tmp_path / "v2", skill_id="SK-9", version="2.0.0", files={"assets/notes.md": "v2"}
+        )
+        base = {"scope": "project", "project_root": str(project)}
+        with TestClient(app) as client:
+            assert client.post(
+                "/skills/install", json={"source": str(v1), **base}, headers=_headers()
+            ).status_code == 200
+            diff = client.post(
+                "/skills/SK-9/upgrade/preview",
+                json={"source": str(v2), **base},
+                headers=_headers(),
+            ).json()
+            token = diff["apply_token"]
+            body = {
+                "source": str(v2),
+                "apply_token": token,
+                "from_version": diff["from_version"],
+                "to_version": diff["to_version"],
+                **base,
+            }
+            missing = client.post(
+                "/skills/SK-9/upgrade/apply", json=body, headers=_headers()
+            )
+            assert missing.status_code == 422, (
+                f"AC-7 SEC-3: a diff without source_sha256 is refused, got {missing.status_code}"
+            )
+            assert missing.json().get("code") == "duplicate_conflict"
+            wrong = client.post(
+                "/skills/SK-9/upgrade/apply",
+                json={**body, "source_sha256": "0" * 64},
+                headers=_headers(),
+            )
+            assert wrong.status_code == 422 and wrong.json().get("code") == "duplicate_conflict"
+            applied = client.post(
+                "/skills/SK-9/upgrade/apply",
+                json={**body, "source_sha256": diff["source_sha256"]},
+                headers=_headers(),
+            )
+            assert applied.status_code == 200, applied.text
+            version = client.get("/skills", params={"project_root": str(project)}, headers=_headers()).json()
+            assert version["skills"][0]["version"] == "2.0.0"
+    finally:
+        conn.close()
+
+
+def test_ac6_router_refuses_traversal_and_ignores_a_body_root(tmp_path: Path) -> None:
+    """AC-6 / F-1 — a traversal skill_id is refused; ``root`` never comes from the body."""
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "router-guard.db")
+    extensions = app.state.extensions_root
+    try:
+        canary = extensions / "workspace" / "skills" / "keep"
+        canary.mkdir(parents=True)
+        (canary / "SKILL.json").write_text("{}", encoding="utf-8")
+        package = _write_package(tmp_path / "pkg", skill_id="SK-9", version="1.0.0")
+        outside_root = tmp_path / "outside-root"
+        with TestClient(app) as client:
+            for evil in ("%2E%2E", "..%5C..%5Cwindows", "%2E%2E%2F%2E%2E"):
+                refused = client.delete(
+                    f"/skills/{evil}", params={"scope": "workspace"}, headers=_headers()
+                )
+                assert refused.status_code in (404, 422), (
+                    f"AC-6 F-1: skill_id {evil!r} must be refused, got {refused.status_code}"
+                )
+                if refused.status_code == 422:
+                    assert refused.json().get("code") in ("path_escape", "symlink_escape")
+            assert canary.is_dir(), "AC-6 F-1: a traversal must delete nothing"
+            served = client.post(
+                "/skills/install",
+                json={
+                    "source": str(package),
+                    "scope": "project",
+                    "project_root": str(project),
+                    "root": str(outside_root),
+                },
+                headers=_headers(),
+            )
+            assert served.status_code == 200, served.text
+            assert not outside_root.exists(), "AC-6 D-7: the body's root is ignored"
+            assert (extensions / "project" / "skills" / "SK-9").is_dir()
+    finally:
+        conn.close()
+
+
+def test_ac17_selection_route_reads_the_trail_and_each_mutation_audits(
+    tmp_path: Path,
+) -> None:
+    """AC-17 / D-7 — selection reads the process trail; each write appends one row."""
+    from fastapi.testclient import TestClient
+
+    from app.skills.selection import PROCESS_TRAIL, SelectionTrace
+
+    conn, app, project = _http_app(tmp_path, "trail-audit.db")
+    try:
+        sink = _Audit()
+        assert getattr(app.state, "skill_trail", None) is PROCESS_TRAIL
+        # A TestClient app with an injected connection never boots the extension
+        # loader, so the production `app.state.extensions` object is absent here;
+        # install the same sink object the boot would install.
+        app.state.extensions = SimpleNamespace(audit=sink)
+        PROCESS_TRAIL.append(SelectionTrace(step_key="step-probe", run_id="R-1"))
+        package = _write_package(tmp_path / "pkg", skill_id="SK-9", version="1.0.0")
+        with TestClient(app) as client:
+            trail = client.get("/skills/selection", headers=_headers())
+            assert trail.status_code == 200
+            assert any(step.get("step_key") == "step-probe" for step in trail.json()["steps"]), (
+                "AC-17: GET /skills/selection must read the process-wide trail"
+            )
+            client.post(
+                "/skills/install",
+                json={"source": str(package), "scope": "project", "project_root": str(project)},
+                headers=_headers(),
+            )
+            assert len(sink.rows) == 1, f"D-7: install appends one audit row, got {len(sink.rows)}"
+            copies = [
+                path
+                for path in (
+                    app.state.extensions_root / "project" / "skills" / "SK-9",
+                    project / ".qa" / "extensions" / "project" / "skills" / "SK-9",
+                )
+                if path.is_dir()
+            ]
+            assert copies, "D-7: the install landed in at least one declared project dir"
+            client.delete(
+                "/skills/SK-9",
+                params={"scope": "project", "project_root": str(project)},
+                headers=_headers(),
+            )
+            uninstall_rows = [
+                row for row in sink.rows if _as_dict(row).get("event") == "uninstall"
+            ]
+            assert len(uninstall_rows) == len(copies), (
+                "D-7: one uninstall audit row per removed copy, got "
+                f"{len(uninstall_rows)} for {len(copies)} copies"
+            )
+    finally:
+        conn.close()
+
+
 def test_ac6_skills_routes_mount_behind_the_token_and_refuse_bad_scopes(
     tmp_path: Path,
 ) -> None:

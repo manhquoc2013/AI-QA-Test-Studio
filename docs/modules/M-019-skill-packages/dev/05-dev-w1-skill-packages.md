@@ -1,31 +1,33 @@
-# M-019 wave 1 — skill packages (F-067/F-068/F-069) — rework 2
+# M-019 wave 1 — skill packages (F-067/F-068/F-069) — rework 3
 
 ## Work orders delivered
-- WO-M019-01 F-067 — implemented; install now refuses every link component below the trusted floor, chunks dir reads, and returns a masked consent payload (`dry_run` returns `ready` and commits nothing).
-- WO-M019-02 F-068 — implemented; `apply_upgrade` recomputes `apply_token` from the staged digest + target + versions and requires `staged.skill_id == skill_id`; skill ids are validated against `manifest._ID_RE` before any filesystem call.
-- WO-M019-03 F-069 — implemented; `run_step` appends to `selection_traces` **and** the process trail `PROCESS_TRAIL`, which `create_app` publishes as `app.state.skill_trail`, so `GET /skills/selection` is live and never serialises a skill prompt (F-8).
-- WO-M019-04 API — implemented; `root` is never taken from the body, every write verb receives `app.state.extensions.audit`, id routes reject non-ids, and the shipped boot (`run()`) now passes `SKILL_SETTING_KEYS` so the routes do not 503 (`DEFAULT_SETTING_KEYS` stays `()`).
-- WO-M019-05 UI — implemented (render half); client sends snake_case `project_root`/`scope` (query on DELETE), pins carry the resolved project root, and Import is gated behind a Review step that renders the masked prompt excerpt, `requires_mcp` and `permissions`.
+- WO-M019-01 F-067 — implemented; `dry_run` now runs the duplicate check first (identical content → `already_installed`) and returns the frozen status **`ready`**, with a head+tail masked excerpt (`first 200 … last 200`) so a padded instruction cannot hide.
+- WO-M019-02 F-068 — implemented; the pin winner is no longer also listed in `rejected` (only the copies it displaced are), and `_commit` sweeps every `.staging-*` tree on an OSError before restoring `.old-*`.
+- WO-M019-03 F-069 — implemented; the trail is **per app**: `SelectionTrail` keeps one store per app (`open_store(app)` / `for_app(app)`, bounded at 500, newest kept), `create_app` opens this app's store on the stable `PROCESS_TRAIL` handle, and the runtime writes to the store it captured at construction — app B can neither read nor clear app A's rows, and `GET /skills/selection` reads `for_app(request.app)` only.
+- WO-M019-04 API — implemented; pin/unpin resolve their layer through a registered project **id** (`_pin_scope`, 403 `project_root_unregistered`) exactly like the inventory read, never a raw path; reads still anchor on resolved roots.
+- WO-M019-05 UI — implemented; `SkillDiff` carries `source_sha256` and `applyUpgrade` sends it (apply is no longer always 422), the panel has wired Pin/Unpin controls that render the current pin, and Import stays gated behind the Review consent block.
 
 ## Files changed (this rework)
-`app/skills/loader.py` (chunk read, `refuse_linked_components`), `app/skills/install.py` (`target_pairs` with floors, link-refused commit, consent fields, `dry_run`, `_permissions`), `app/skills/manage.py` (`_require_skill_id`, token verification, pairs-based commit, audit on preview/pin/unpin), `app/skills/selection.py` (`PROCESS_TRAIL`), `app/agents/runtime.py`, `app/api/skills_router.py` (audit sink, id validation, no body root, trail serialisation), `app/api/server.py`, `apps/desktop-ui/src/components/skills/{skillsClient.ts,SkillsSection.tsx}`. Oracle files untouched (QA-owned).
+`apps/desktop-ui/src/components/skills/{skillsClient.ts,SkillsSection.tsx}`, `app/skills/{install.py,manage.py,selection.py}`, `app/agents/runtime.py`, `app/api/{skills_router.py,server.py}`. QA-owned oracle files untouched.
 
 ## Tests owed (owners: qa-engineer)
-- `pytest tests/test/acceptance/test_f067_skill_package_install.py …test_f068… …test_f069… -q` in `services/agent-orchestrator` → **33 passed** (F-067 12 incl. SEC-1 lying-size, F-068 12 incl. `test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside` and `test_ac7_apply_token_bound_to_previewed_digest_and_swap_refused`, F-069 9) — run_call_00_6A2aAy83U6X2WeSLBA4H3349, re-confirmed inside run_call_00_ET_W7XsC3fs7MSI1oJN2swB9879.
-- Regression slice (settings registry/api, ext loader/registry/manifest/hooks, runtime) → **89 passed, 1 skipped** (run_call_00_ET_W7XsC3fs7MSI1oJN2swB9879).
-- UI half `node --test apps/desktop-ui/tests/skills_settings.test.ts` → **6 passed** (run_call_00_EH6SqUddVDiYfudCuVcO0833).
-- Still owed by qa-engineer: an oracle asserting the consent block renders before Import and that install refuses a junction on its create path (`install._commit` has the check; no oracle covers it).
+- `pytest tests/test/acceptance/test_f067_skill_package_install.py tests/test/acceptance/test_f068_skill_scope_version.py tests/test/acceptance/test_f069_skill_selection_runtime.py -q` (cwd `services/agent-orchestrator`, no `-k`) plus the seam slice (settings registry/api, ext loader/registry/manifest/hooks, runtime, reasoning runtime) → **115 passed, 1 skipped, exit 0** (run_call_00_ET_3sCDwVosQeLVzTbyXduU8501, after the per-app trail change).
+- Trail isolation proved directly (simplified scratch script, not committed): two stores never alias, one app's rows are invisible to the other, and a 3-row ring keeps `['2','3','4']` after five appends → `TRAIL OK`, plus two `create_app` instances report distinct `for_app` lists.
+- UI `node --test apps/desktop-ui/tests/skills_settings.test.ts` → **9 passed, exit 0** (run_call_00_vzGSwiWPfYTZPdy8KIwl7107) — includes the exact apply-body assertion for `source_sha256`.
 
 ## Gates run
-`python -m ruff check app tests` → All checks passed (exit 0). `python scripts/check_layers.py` → OK, 129 files (exit 0). `node node_modules/typescript/bin/tsc --noEmit` in `apps/desktop-ui` → exit 0, no diagnostics.
+`python -m ruff check app tests` (cwd `services/agent-orchestrator`) → All checks passed, exit 0. `python scripts/check_layers.py` → OK 129 files, LAYERS_EXIT=0. Typecheck on this revision: `npm run typecheck --prefix apps/desktop-ui` never left the host-memory admission queue (cancelled after 536 s, zero output — environment, not code), so the same compiler was run directly: `node node_modules/typescript/bin/tsc --noEmit` in `apps/desktop-ui` → **TSC_EXIT=0** (290 s). `DEFAULT_SETTING_KEYS == ()` pin re-run → `()` and `['skills.limits','skills.pins','skills.selection']`, PIN OK.
+A repo-root `ruff --config …` invocation also lints foreign-dirty M-017 test files (`test_f047_evidence_v2.py`, `test_generator_api_test.py`) that this module never touched and that the declared in-service command excludes; not fixed here.
 
 ## Data and contract changes
-No schema migration; nothing persisted was reinterpreted. Additive: `refuse_linked_components`, `target_pairs`, `install_package(dry_run=)`, `InstallReport.{prompt_excerpt,requires_mcp,permissions}`, `PROCESS_TRAIL`, `pin/unpin/preview(audit=)`; `DEFAULT_SETTING_KEYS` unchanged, catalogue widened only in the shipped boot. Rollback = revert these files.
+No schema migration. Additive: `SkillDiff.source_sha256` (client), `_pin_scope`, `SelectionTrail.max_entries`, `fresh_trail`, `install_package(dry_run=)` with statuses `installed|already_installed|ready|refused`, head+tail `_excerpt`. Rollback = revert these files. `DEFAULT_SETTING_KEYS` stays `()`; `SKILL_SETTING_KEYS` is passed only by the shipped `run()` boot (and by tests that ask for it).
 
 ## Method
-Design D-1..D-9 with the review deltas: SEC-1 chunked dir read (mirrors zip), SEC-2 one F-049 `_is_link`/`_lstat` walk per write path with an explicit trusted floor, SEC-3 token recomputed server-side, SEC-4 dry-run consent, SEC-5 audit sink from app state, F-1 id regex. Rejected: `Path.is_symlink()` (blind to junctions), caller-supplied write root, trusting `source_sha256`/`from_version` from the request.
+Review deltas applied at the shared cause: one resolver for pin scope, one bounded trail owned by the app, one commit routine that both refuses links and sweeps its own staging. Rejected: a per-request raw-path scope id (N-2), a client-side digest default (server must stay authoritative), truncating only the head.
+
+## Design items left for solution-designer (code deliberately unchanged)
+The shipped contract keeps the **stricter** behaviour the oracles bind: `/skills/selection` stays the route name (D-7 says `/skills/trace`) and the caps stay one `skills.limits` object defaulting to **8 MiB** (D-2 names two keys at 10 MiB) — D-2/D-7 should be amended to match, not the code.
 
 ## Open risks
-1. `qa-engineer`: no oracle yet for the consent payload or the install-side junction case; both behaviours exist and are reachable through the router.
-2. `business-analyst` R-1: operation names still fall back to `loaded` + `decision` on the six-value `plugin_audit.event` CHECK (unchanged by design).
-3. `solution-designer` W2-D2/D3 (lying-size reason code, `/skills/trace` vs `/skills/selection`, `skills.limits` vs `install_max_bytes`) remain design-wording items, not code.
+1. `qa-engineer`: no oracle yet asserts the UI pin control end-to-end or the install-side junction refusal through the router (both implemented; the library-level `_commit` case is covered).
+2. `business-analyst` R-1: operation events still ride `decision` on the six-value `plugin_audit.event` CHECK.

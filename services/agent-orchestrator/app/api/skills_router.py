@@ -135,6 +135,28 @@ def _pins(settings: Any, scope: str, scope_id: str) -> dict[str, Any]:
     return dict(rv.value) if isinstance(rv.value, dict) else {}
 
 
+def _pin_scope(request: Request, params: Any) -> tuple[str, str]:
+    """The layer a pin is stored at, from a registered project id (N-2).
+
+    A pin's ``scope_id`` is a project *id* the database owns, never a raw path
+    from the request body; an id it does not own is refused like any other
+    unregistered project.
+    """
+    project_id = "" if params is None else str(params.get("project_id") or "")
+    if not project_id:
+        return "global", ""
+    connection = getattr(request.app.state, "connection", None)
+    if connection is not None:
+        row = connection.execute(
+            "SELECT id FROM projects WHERE id = ?", (project_id,)
+        ).fetchone()
+        if row is None:
+            raise PackageRefused(
+                "project_root_unregistered", f"{project_id} is not a registered project"
+            )
+    return "project", project_id
+
+
 def _wire(value: Any) -> Any:
     if is_dataclass(value) and not isinstance(value, type):
         return asdict(value)
@@ -151,7 +173,7 @@ async def list_skills(request: Request, project_root: str | None = None) -> Any:
     model = manage.list_skills(
         _default_root(request),
         project_root=root,
-        pins=_pins(settings, "project", str(root or "")),
+        pins=_pins(settings, *_pin_scope(request, request.query_params)),
     )
     return _wire(model)
 
@@ -246,13 +268,14 @@ async def pin(request: Request, skill_id: str) -> Any:
         return _refuse("invalid_version", field="version")
     try:
         _skill_id(skill_id)
-        scope = _scope(body.get("scope"))
+        _scope(body.get("scope"))
+        pin_scope, pin_scope_id = _pin_scope(request, body)
         manage.pin_skill(
             skill_id,
             version,
             settings=settings,
-            scope=scope,
-            scope_id=str(body.get("project_root") or ""),
+            scope=pin_scope,
+            scope_id=pin_scope_id,
             audit=_audit_sink(request),
         )
     except PackageRefused as refused:
@@ -265,11 +288,13 @@ async def unpin(request: Request, skill_id: str, scope: str = "project") -> Any:
     settings = _settings(request)
     try:
         _skill_id(skill_id)
+        _scope(scope)
+        pin_scope, pin_scope_id = _pin_scope(request, request.query_params)
         manage.unpin_skill(
             skill_id,
             settings=settings,
-            scope=_scope(scope),
-            scope_id=str(request.query_params.get("project_root") or ""),
+            scope=pin_scope,
+            scope_id=pin_scope_id,
             audit=_audit_sink(request),
         )
     except PackageRefused as refused:
@@ -281,7 +306,10 @@ async def unpin(request: Request, skill_id: str, scope: str = "project") -> Any:
 async def selection(request: Request) -> Any:
     """The last selection trace per step: why each requested skill ran or did not."""
     trail = getattr(request.app.state, "skill_trail", None)
-    traces = getattr(trail, "traces", trail) or ()
+    # Per-app rows: this app's own store, never another app's.
+    for_app = getattr(trail, "for_app", None)
+    traces: Any = for_app(request.app) if callable(for_app) else getattr(trail, "traces", trail)
+    traces = traces or ()
     rows = []
     for trace in traces:
         # F-8: the row explains the decision; a selected skill's full prompt is

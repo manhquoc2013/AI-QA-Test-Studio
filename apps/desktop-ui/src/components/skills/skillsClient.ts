@@ -54,6 +54,8 @@ export type SkillDiff = {
   files: { rel_path: string; change: string }[];
   manifest_changes: { field: string; before: unknown; after: unknown }[];
   apply_token: string;
+  /** The digest the preview was bound to; the router refuses an apply without it. */
+  source_sha256: string;
   source: string;
 };
 
@@ -152,6 +154,7 @@ export function applyUpgrade(
     SKILLS_ROUTES.apply(diff.skill_id),
     {
       apply_token: diff.apply_token,
+      source_sha256: diff.source_sha256,
       from_version: diff.from_version,
       to_version: diff.to_version,
       source: diff.source,

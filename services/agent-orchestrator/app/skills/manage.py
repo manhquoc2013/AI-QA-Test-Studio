@@ -240,6 +240,10 @@ def list_skills(
                 (copy for copy in copies if str(copy.version or "") == pin), None
             )
             for copy in copies:
+                if copy is pinned_copy:
+                    # The copy the pin selected is the effective one: it is not a
+                    # rejection, only the copies it displaced are.
+                    continue
                 rejected.append(
                     RejectedSkill(
                         skill_id=item.id, level=copy.level, path=str(_package_root(copy.path)),

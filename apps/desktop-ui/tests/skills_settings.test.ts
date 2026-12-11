@@ -166,3 +166,64 @@ test("AC-1 the settings surface wires the skills section to the install and list
   const dialog = read(join(settingsDir, "SettingsDialog.tsx"), "SettingsDialog.tsx");
   assert.match(dialog, /SkillsSection|id:\s*["']skills["']/, "Settings registers the skills surface");
 });
+
+// ---------------------------------------------------------------------------
+// AC-1 / D-7 (wave 2): the consent surface and the wire the router reads.
+// ---------------------------------------------------------------------------
+
+test("AC-1 consent renders the masked excerpt, requires_mcp and permissions before Import", () => {
+  const section = read(firstExisting(SECTION_CANDIDATES, "the skills section"), "SkillsSection.tsx");
+  assert.match(section, /reviewSkill\(/, "a Review call produces the consent facts before Import");
+  for (const field of ["prompt_excerpt", "requires_mcp", "permissions", "sha256", "entry_count"]) {
+    assert.match(section, new RegExp(field), `the consent surface renders ${field}`);
+  }
+  assert.match(
+    section,
+    /disabled=\{[^}]*reviewed/,
+    "Import stays disabled until the reviewed package is the one on screen",
+  );
+  assert.doesNotMatch(
+    section,
+    /dangerouslySetInnerHTML/,
+    "the excerpt is rendered as text, so the server's SecretMasker output is not re-parsed as markup",
+  );
+});
+
+test("AC-1 the client sends scope and project_root in the body the router reads", () => {
+  // The client is an ESM module with an extensionless `../../runtime` import, so
+  // node's type-stripping cannot import it; the wire is asserted on its source,
+  // the same way this file asserts the component wiring.
+  const client = read(firstExisting([join(skillsDir, "skillsClient.ts")], "the skills HTTP client"), "skillsClient.ts");
+  const scopeBody = client.match(/function scopeBody[\s\S]*?\n\}/);
+  assert.ok(scopeBody, "scopeBody is the one place the scope pair is built");
+  const scopeBodySource = scopeBody ? scopeBody[0] : "";
+  assert.match(scopeBodySource, /scope:\s*options\.scope/);
+  assert.match(scopeBodySource, /project_root:\s*options\.projectRoot/);
+  const review = client.slice(
+    client.indexOf("export function reviewSkill"),
+    client.indexOf("export function installSkill"),
+  );
+  assert.match(review, /dry_run:\s*true/, "Review is a dry run: nothing lands before Import");
+  const install = client.slice(
+    client.indexOf("export function installSkill"),
+    client.indexOf("export function previewUpgrade"),
+  );
+  assert.doesNotMatch(install, /dry_run/, "Import is the real write");
+  assert.doesNotMatch(client, /(^|[^_])root:\s*(takeRoot|options)/m, "the root comes from app state");
+});
+
+test("D-7 apply carries the previewed digest and token the router verifies", () => {
+  const client = read(firstExisting([join(skillsDir, "skillsClient.ts")], "the skills HTTP client"), "skillsClient.ts");
+  const apply = client.slice(
+    client.indexOf("export function applyUpgrade"),
+    client.indexOf("export function uninstallSkill"),
+  );
+  assert.match(apply, /apply_token:\s*diff\.apply_token/);
+  assert.match(apply, /from_version:\s*diff\.from_version/);
+  assert.match(apply, /to_version:\s*diff\.to_version/);
+  assert.match(
+    apply,
+    /source_sha256:\s*diff\.source_sha256/,
+    "apply_upgrade refuses a diff without source_sha256; the client must send the previewed digest",
+  );
+});

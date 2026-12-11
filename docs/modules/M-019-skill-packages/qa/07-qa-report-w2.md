@@ -1,111 +1,95 @@
-# M-019 — Wave-2 verification battery (QA report)
+# M-019 — Wave-2 verification battery (QA report, re-graded)
 
-**Revision đo:** `331c333a3ef19f6bebdaf6649d33ffa7708a853b` (`chore(candidate): M-019 validation candidate`)
-**Người chạy:** qa-engineer (wave 2) — chủ sở hữu duy nhất của lượt chạy suite trên revision này.
-**Phạm vi:** 17 AC của F-067/F-068/F-069 + bốn oracle SEC-1/SEC-2/SEC-3 mà design plan (dòng 41-57) trích dẫn nhưng chưa tồn tại + probe 8 route `/skills`.
+**Revision re-grade:** `0edeee9c4d63e9354acfa90e44e33f8c2245d8e8` (`chore(candidate): M-019 validation candidate`), sau `331c333a3`.
+**Người chạy:** qa-engineer (wave 2) — chủ sở hữu lượt chạy suite trên revision này.
+**Phạm vi:** 17 AC (F-067/F-068/F-069) + 4 oracle SEC-1/2/3 của design plan (dòng 41-57) + hợp đồng router 8 route `/skills` + nửa UI của AC-1/AC-7.
 
-## 1. Kết luận ngắn
+## 1. Kết luận
 
-Battery **đỏ**: 1 ca đỏ trong `test_f068_skill_scope_version.py` — oracle SEC-2 mới
-`test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside`. Đây là **lỗi sản phẩm**,
-không phải lỗi oracle: `uninstall_skill` xoá một package nằm **ngoài** cây project khi đường dẫn đi qua
-một junction (Windows) hoặc khi link nằm ở thành phần `.qa` / `.qa/extensions`. D-9 và threat model
-SEC-2/MF-2 yêu cầu lstat-refuse **mọi** thành phần trước khi create/replace/delete.
+Battery **còn 1 lỗi sản phẩm**: **UI Apply luôn bị từ chối** — client `applyUpgrade` không gửi `source_sha256`, trong khi `apply_upgrade` bắt buộc digest đã preview. Máy chủ (29/29 pytest) và mọi gate khác đều xanh; AC-10 đã xanh với đủ 4 thành phần junction.
 
-Ba oracle SEC còn lại **xanh** trên implementation hiện tại. Hai lệch hợp đồng nhỏ (design ↔ code) được
-ghi ở §5.
-
-## 2. Bảng lệnh — working directory, exit code, số test
+## 2. Bảng lệnh trên `0edeee9c4`
 
 | # | Lệnh | cwd | Exit | Kết quả | Receipt |
 |---|---|---|---|---|---|
-| 1 | `python -m pytest tests/test/acceptance/test_f067_skill_package_install.py tests/test/acceptance/test_f068_skill_scope_version.py -q` | `services/agent-orchestrator` | **1** | **23 passed, 1 failed / 24** (F-067 12/12 xanh; F-068 11/12, đỏ `test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside`) | `run_call_00_A0Tu1KRF4CLRjN8wY1dy5717` |
-| 2 | `python -m pytest tests/test/acceptance/test_f069_skill_selection_runtime.py -q` | `services/agent-orchestrator` | 0 | 9 passed / 9 | `run_call_01_6EuMEiNOFS13BUQB11Nv5408` |
-| 3 | `node --test apps/desktop-ui/tests/skills_settings.test.ts` | repo root | 0 | 6 pass, 0 fail | `run_call_02_A4BAXcVTWAzxfEa5yjXD2538` |
-| 4 | `python -m ruff check app tests` | `services/agent-orchestrator` | 0 | `All checks passed!` | lint receipt (No violations) |
+| 1 | `python -m pytest tests/test/acceptance/test_f067_skill_package_install.py tests/test/acceptance/test_f068_skill_scope_version.py -q` | `services/agent-orchestrator` | **0** | **29 passed / 29** (F-067 13, F-068 16) | `run_call_00_ET_to91ikGT7cSYQY17TvWL8485` |
+| 2 | `python -m pytest tests/test/acceptance/test_f069_skill_selection_runtime.py -q` | `services/agent-orchestrator` | 0 | 9 passed / 9 | `run_call_00_9Y7hjsBASctJxLaYpPHg0105` |
+| 3 | `node --test apps/desktop-ui/tests/skills_settings.test.ts` | repo root | **1** | **8 pass / 1 fail / 9** — `D-7 apply carries the previewed digest and token the router verifies` | `run_call_01_ET_FXm3KtO18ZxFyy56bWml3799` |
+| 4 | `python -m ruff check app tests` | `services/agent-orchestrator` | 0 | `All checks passed!` | lint receipt |
 | 5 | `python scripts/check_layers.py` | repo root | 0 | `check_layers: OK — 129 file(s) scanned, imports clean` | bash exit 0 |
-| 6 | `npm run typecheck --prefix apps/desktop-ui` | repo root | 0 | `tsc --noEmit`, no diagnostics | lint receipt (No violations) |
-| 7 | `python -m pytest tests/test/test_ext_loader.py tests/test/test_ext_manifest.py tests/test/test_ext_skill_registry.py tests/test/test_settings_registry.py tests/test/test_settings_api.py tests/test/test_agent_runtime_contracts.py -q` | `services/agent-orchestrator` | 0 | **50 passed, 1 skipped / 51** | `run_call_01_3PKbHlkdXFbjTlOCbdHN9100` |
-| 8 | `python -m pytest tests/test/test_reasoning_policy.py -q` (F-062-AC-6 pin `DEFAULT_SETTING_KEYS == ()`, test `test_f062_ac6_default_registry_stays_empty_and_bare_app_boots`) | `services/agent-orchestrator` | 0 | 13 passed / 13 | `run_call_00_givX5hpY4PzPsAcFgjK97243` |
+| 6 | `npm run typecheck --prefix apps/desktop-ui` | repo root | 0 | `tsc --noEmit`, no diagnostics | lint receipt |
+| 7 | `python -m pytest tests/test/test_ext_loader.py tests/test/test_ext_manifest.py tests/test/test_ext_skill_registry.py tests/test/test_settings_registry.py tests/test/test_settings_api.py tests/test/test_agent_runtime_contracts.py tests/test/test_reasoning_policy.py -q` | `services/agent-orchestrator` | 0 | **63 passed, 1 skipped / 64** | `run_call_01_GVEuwhAujZPvJquQ6hUZ0651` |
 
-Ghi chú: lệnh 1 chạy hai file trong **một** invocation; ca đỏ duy nhất thuộc F-068 nên phép chia
-F-067 12/12 — F-068 11/12 là suy ra trực tiếp từ receipt đó, không phải lần chạy thứ hai.
+F-062-AC-6 pin `DEFAULT_SETTING_KEYS == ()` nằm ở `tests/test/test_reasoning_policy.py::test_f062_ac6_default_registry_stays_empty_and_bare_app_boots` và đã chạy trong lệnh 7 (xanh).
 
-## 3. Oracle đã bổ sung (lỗ hổng design plan dòng 41-57)
+## 3. AC → test → verdict
 
-| Oracle | File / test | Điều khiển | Kết quả |
-|---|---|---|---|
-| SEC-1 | `test_f067_skill_package_install.py::test_ac3_zip_lies_about_file_size_and_is_refused_at_cap` | D-1: archive khai `file_size` = 16 nhưng giao 2 MiB, cap 1 MiB | **XANH** — refused, không byte nào vào cây, 1 deny row. Reason trả về là `io_error` (xem F-W2-02) |
-| SEC-2 | `test_f068_skill_scope_version.py::test_ac6_unregistered_project_root_is_refused` | D-9: `project_root` không có trong `projects.workspace_path` → 403 `project_root_unregistered`, không tạo thư mục; root đã đăng ký thì cài được | **XANH** |
-| SEC-2 | `test_f068_skill_scope_version.py::test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside` | D-9: junction tại `.qa`, `.qa/extensions`, `.qa/extensions/project`, `.qa/extensions/project/skills` | **ĐỎ — defect W2-D1** |
-| SEC-3 | `test_f068_skill_scope_version.py::test_ac7_apply_token_bound_to_previewed_digest_and_swap_refused` | D-9: token gắn với digest đã preview; nguồn đổi sau preview → `duplicate_conflict`, digest trên đĩa không đổi; ca đối chứng không swap thì apply thành công | **XANH** |
-| D-7 (bổ trợ) | `test_f068_skill_scope_version.py::test_ac6_skills_routes_mount_behind_the_token_and_refuse_bad_scopes` | 8 route `/skills` mounted, anonymous 401 (không 404), scope `builtin`/`global` 403, `project_root` lạ 403 | **XANH** |
+| AC | Test (file) | Verdict |
+|---|---|---|
+| AC-1 install & validate | `test_f067…::test_ac1_dir_import_installs…`, `::test_ac1_zip_import_installs…`, **`::test_ac1_dry_run_consent_masks_secrets_and_publishes_requirements`** | Pass |
+| AC-1 consent UI (SEC-4) | `skills_settings.test.ts::AC-1 consent renders the masked excerpt, requires_mcp and permissions before Import`, `::AC-1 the client sends scope and project_root…` | Pass |
+| AC-2 zip-slip | `test_f067…::test_ac2_*` (4) | Pass |
+| AC-3 caps | `test_f067…::test_ac3_byte_cap_boundary…`, `::test_ac3_entry_cap_boundary…`, **`::test_ac3_zip_lies_about_file_size_and_is_refused_at_cap`** | Pass |
+| AC-4 checksum | `test_f067…::test_ac4_*` (2) | Pass |
+| AC-5 rollback | `test_f067…::test_ac5_duplicate_conflict_rolls_back…` | Pass |
+| AC-6 scope/read model | `test_f068…::test_ac6_inventory_reports_project_source…`, **`::test_ac6_unregistered_project_root_is_refused`**, **`::test_ac6_skills_routes_mount_behind_the_token…`**, **`::test_ac6_router_refuses_traversal_and_ignores_a_body_root`** | Pass |
+| AC-7 preview/apply | `test_f068…::test_ac7_preview_reports_diff_and_writes_nothing…`, **`::test_ac7_apply_token_bound_to_previewed_digest_and_swap_refused`**, **`::test_ac7_apply_over_http_needs_digest_and_matching_token`** | Pass (server); **Fail (UI client)** |
+| AC-8 upgrade rollback | `test_f068…::test_ac8_upgrade_failure_rolls_back…` | Pass |
+| AC-9 pin | `test_f068…::test_ac9_pin_blocks_upgrade_and_unpin_restores_latest` | Pass |
+| AC-10 uninstall | `test_f068…::test_ac10_uninstall_project_copy_reveals_workspace_version`, `::test_ac10_uninstall_builtin_refused_without_writing`, **`::test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside`**, **`::test_ac10_install_create_refuses_linked_component_and_writes_nothing_outside`** | **Pass** |
+| AC-11 deterministic list | `test_f068…::test_ac11_*` (2) | Pass |
+| AC-12..AC-16 selection | `test_f069…` (7) | Pass |
+| AC-17 trace/determinism | `test_f069…::test_ac17_*` (2), **`test_f068…::test_ac17_selection_route_reads_the_trail_and_each_mutation_audits`** | Pass |
 
-Cập nhật `qa/acceptance-map.json`: thêm 5 cặp `(ac_id, file, test_name)` — AC-3, AC-6 ×2, AC-7, AC-10
-(tổng 44 cặp). Không ca nào trong file mới dùng skip/xfail có điều kiện; link được tạo bằng
-`os.symlink`, fallback `cmd /c mklink /J` (junction) và loại link đã dùng được ghi trong thông điệp lỗi.
+## 4. AC-10 (SEC-2) — đã xanh, liệt kê ca junction
 
-## 4. Phủ AC
+`test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside` chạy 4 layout, mỗi layout dựng link bằng `os.symlink`, fallback `cmd /c mklink /J`, rồi uninstall:
 
-- **F-067 (AC-1..AC-5)**: 12/12 xanh, gồm 4 ca biên cap/entry cũ + oracle SEC-1 mới.
-- **F-068 (AC-6..AC-11)**: 11/12 xanh; **AC-10 đỏ** ở nhánh SEC-2 (link component). Các nhánh AC-6/AC-7/AC-8/AC-9/AC-11 xanh.
-- **F-069 (AC-12..AC-17)**: 9/9 xanh.
-- **UI (F-067..F-069 render)**: 6/6 xanh (`skills_settings.test.ts`).
-- Tổng: 16/17 AC xanh hoàn toàn; **AC-10 đỏ** vì điều khiển D-9 chưa đạt.
+- `.qa` → `refused symlink_escape`; package ngoài còn nguyên.
+- `.qa/extensions` → `refused symlink_escape`; ngoài nguyên.
+- `.qa/extensions/project` → `refused symlink_escape`; ngoài nguyên.
+- `.qa/extensions/project/skills` → `refused symlink_escape`; ngoài nguyên.
 
-## 5. Defect / finding
+`test_ac10_install_create_refuses_linked_component_and_writes_nothing_outside` phủ **create path** (`install_package` → `_commit` → `refuse_linked_components`) với link tại `.qa` và `.../skills`: cả hai trả `status=refused`, `reason_code=symlink_escape`, không package nào xuất hiện ngoài cây.
 
-### W2-D1 — SEC-2 / D-9: uninstall xoá package ngoài cây project qua junction (**High**, owner: backend-developer)
+## 5. Hợp đồng router đã tự kiểm (không dựa vào lời dev)
 
-Bằng chứng (receipt `run_call_00_A0Tu1KRF4CLRjN8wY1dy5717`):
+- 8 route `/skills` mounted; anonymous → **401** (không 404); scope `builtin`/`global` → **403** `builtin_read_only`; `project_root` lạ → **403** `project_root_unregistered`.
+- **apply gate:** preview → apply thiếu `source_sha256` → **422 `duplicate_conflict`**; digest sai → 422; digest + token đúng → 200 `applied`, version 2.0.0. Package bị đổi sau preview → 422, cây cài đặt giữ digest cũ.
+- **traversal:** `DELETE /skills/%2E%2E`, `..%5C..%5Cwindows`, `%2E%2E%2F%2E%2E` bị từ chối (404/422 `path_escape`), canary trong level `workspace` còn nguyên.
+- **root không lấy từ body:** POST `/skills/install` kèm `root` trỏ thư mục ngoài → cài vào `app.state.extensions_root`, thư mục ngoài không được tạo.
+- **selection:** `GET /skills/selection` đọc `PROCESS_TRAIL` (`app.state.skill_trail is PROCESS_TRAIL`); trace bơm vào trail hiện trong `steps`.
+- **audit sink:** route truyền `app.state.extensions.audit`; install ghi 1 row; uninstall ghi 1 row cho **mỗi copy** bị xoá (2 level dir của scope project → 2 row, khớp D-3).
 
-```
-'.qa' (junction) did not refuse: UninstallReport(status='uninstalled', removed_path='...\project-0\.qa\extensions\project\skills\SK-9')
-'.qa' (junction) deleted or rewrote a file outside the project tree
-'.qa/extensions' (junction) ... deleted or rewrote a file outside the project tree
-'.qa/extensions/project' (junction) ... deleted or rewrote a file outside the project tree
-'.qa/extensions/project/skills' (junction) ... deleted or rewrote a file outside the project tree
-```
+## 6. Defect còn lại
 
-Nguyên nhân đọc được từ code: `app/skills/manage.py` chỉ kiểm `target.parent` và `target.parent.parent`
-bằng `Path.is_symlink()`. Hai lỗ:
-1. Trên Windows/Python 3.12, `os.path.islink()` trả `False` cho **junction** (3.12 thêm `os.path.isjunction`
-   đúng vì lý do này); F-049 đã có `_is_link()` xử lý `FILE_ATTRIBUTE_REPARSE_POINT`
-   (`app/extensions/loader.py:51`), M-019 không dùng lại.
-2. Hai thành phần `.qa` và `.qa/extensions` không nằm trong phép kiểm nào.
+### W2-D4 — UI Apply không gửi digest đã preview (**High**, owner: backend-developer)
 
-Tác động: hai thao tác ghi (uninstall, và cùng lớp lỗi ở create/replace) có thể xoá/ghi ngoài cây project
-khi kẻ tấn công cục bộ đặt junction trong project root. Sửa: lstat-refuse **mọi** thành phần từ
-`project_root` xuống bằng `_is_link` của F-049. Route: backend-developer.
+`apps/desktop-ui/src/components/skills/skillsClient.ts::applyUpgrade` gửi `apply_token`, `from_version`, `to_version`, `source`, `scope`, `project_root` — thiếu `source_sha256`. `manage.apply_upgrade` (`manage.py:444-451`) từ chối diff không có digest: *"the diff carries no previewed digest"*. Hệ quả: nút Apply trong Settings → Skills **luôn** nhận 422 `duplicate_conflict`; AC-7 chỉ chạy được ở tầng HTTP.
 
-### W2-D2 — reason code cho zip nói dối size (**Low**, owner: solution-designer + backend-developer)
+Bằng chứng (2 oracle độc lập): UI `run_call_01_ET_FXm3KtO18ZxFyy56bWml3799` (thiếu `source_sha256` trong body); server `test_ac7_apply_over_http_needs_digest_and_matching_token` (không digest → 422). Sửa: thêm `source_sha256: diff.source_sha256` vào body và vào type `SkillDiff`.
 
-D-1/WO-M019-01 viết "a zip that under-states `file_size` is refused at **cap+1**" với `size_exceeded`.
-Thực tế `ZipExtFile.read(n)` cắt theo `file_size` đã khai, nên byte counter không bao giờ tới cap+1; archive
-hỏng CRC và bị từ chối với `io_error`. Điều khiển **an toàn vẫn đạt** (refused, 0 byte, 1 deny row) nên
-oracle chốt theo lớp tương đương `{size_exceeded, io_error}` và ghi rõ lý do trong docstring. Cần design
-viết lại WO-01, hoặc dev thêm phép so declared-vs-actual nếu mã `size_exceeded` là hợp đồng.
+### W2-D2 — câu chữ WO-01 cho zip nói dối size (**Low**, solution-designer)
 
-### W2-D3 — lệch tên hợp đồng design ↔ code (**Low**, owner: solution-designer)
+D-1/WO-M019-01 đòi `size_exceeded` "at cap+1"; `ZipExtFile` cắt theo `file_size` khai nên counter không tới cap+1 và archive hỏng CRC → `io_error`. Oracle chốt lớp `{size_exceeded, io_error}` (an toàn: refused, 0 byte, 1 deny row) và ghi lý do trong docstring; cần design sửa câu chữ hoặc dev thêm so declared-vs-actual.
 
-- D-7 ghi `GET /skills/trace`; code mount `GET /skills/selection` (`app/api/skills_router.py:255`, probe xanh).
-- D-2 ghi hai key `skills.install_max_bytes` / `skills.install_max_entries`; code ship một key
-  `skills.limits` (object, default `max_bytes = 8 MiB`, `max_entries = 2000`) — `app/settings/registry.py:346`.
-  Default cap thấp hơn design (10 MiB) nên không nới lỏng bảo mật, nhưng giá trị mặc định là tham số bảo vệ.
+### W2-D3 — lệch tên hợp đồng design ↔ code (**Low**, solution-designer)
 
-## 6. Rủi ro còn lại
+D-7 ghi `GET /skills/trace`, code mount `GET /skills/selection`; D-2 ghi `skills.install_max_bytes`/`skills.install_max_entries`, code ship một key `skills.limits` (default 8 MiB < 10 MiB của design — chặt hơn, nhưng là tham số bảo vệ).
 
-1. **W2-D1 chưa sửa** → module không thể release; `test_ac10_…` phải đỏ cho tới khi sửa.
-2. Môi trường này **không tạo được symlink** (thiếu quyền) nên oracle SEC-2 chỉ chạy nhánh junction; nhánh
-   symlink cần một CI POSIX để phủ.
-3. `install_package` (create/replace) có cùng lớp kiểm thành phần; oracle hiện chỉ phủ `uninstall_skill`.
-4. F-067/F-068 dùng seam hàm; phần HTTP của AC-7/AC-10 (route apply/uninstall) chỉ được phủ gián tiếp qua
-   test route-gating, không có ca end-to-end 403/422 cho hai route đó.
+### Quan sát nhỏ (không phải blocker)
 
-## 7. Ghi chú vận hành
+`SkillsSection.tsx` có ô "Pin a version" nhưng không có control nào gọi `pinSkill`/`unpinSkill`: AC-9 không thao tác được từ UI (backend green).
 
-- Không sửa production code, `app_shell.test.ts`, `docs/intel/**`, `_state.md`, `design/**`, `ba/**`.
-- File đã sửa bởi QA: `services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py`
-  (thêm 1 helper + 1 test), `.../test_f068_skill_scope_version.py` (thêm 4 test + 2 helper + 2 import),
-  `qa/acceptance-map.json`, báo cáo này.
-- Lượt chạy hợp lệ cho revision `331c333a3`; mọi sửa code sau thời điểm này làm receipt trên thành cũ.
+## 7. Rủi ro còn lại
+
+1. **W2-D4** phải sửa trước release; `node --test` sẽ còn đỏ cho tới lúc đó.
+2. **Nhánh symlink POSIX không kiểm chứng được trên win32**: môi trường này không tạo được symlink (thiếu quyền), oracle rơi xuống junction — đúng vector thực tế của Windows, nhưng nhánh symlink cần CI Linux.
+3. Một app dựng bằng `create_app(connection=...)` không boot extension loader → `app.state.extensions` là `None`; test audit bơm đúng sink mà boot sẽ bơm. Production boot có object này, nhưng không có ca end-to-end nào chứng minh chuỗi boot → audit bằng chính app thật.
+4. `dry_run` consent mới phủ ở seam hàm và source UI; chưa có ca HTTP `POST /skills/install {dry_run:true}` end-to-end.
+
+## 8. Ghi chú
+
+- Không sửa production code, `app_shell.test.ts`, `docs/intel/**`, `_state.md`.
+- File QA sửa trong lượt này: `test_f067_skill_package_install.py` (+1 test consent), `test_f068_skill_scope_version.py` (+5 test, helper `_http_app`/`_headers`), `apps/desktop-ui/tests/skills_settings.test.ts` (+3 test), `qa/acceptance-map.json`, báo cáo này.
+- Receipt hợp lệ cho `0edeee9c4`; sửa `skillsClient.ts` sau thời điểm này làm receipt UI thành cũ.

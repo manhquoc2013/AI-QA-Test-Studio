@@ -23,9 +23,11 @@ import {
   installSkill,
   isRefusal,
   listSkills,
+  pinSkill,
   previewUpgrade,
   reviewSkill,
   uninstallSkill,
+  unpinSkill,
   type SkillConsent,
   type SkillDiff,
 } from "./skillsClient";
@@ -221,6 +223,21 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
                     }}
                   >
                     Preview upgrade
+                  </Button>
+                  <Button
+                    disabled={busy || pinVersion.trim().length === 0}
+                    title={`Pin ${row.id} to the version above`}
+                    onClick={() =>
+                      void run(() => pinSkill(row.id, pinVersion, options, runtimeConfig()))
+                    }
+                  >
+                    Pin
+                  </Button>
+                  <Button
+                    disabled={busy || !row.pinned}
+                    onClick={() => void run(() => unpinSkill(row.id, options, runtimeConfig()))}
+                  >
+                    Unpin
                   </Button>
                   <Button
                     disabled={busy}

@@ -732,3 +732,49 @@ def test_ac3_zip_lies_about_file_size_and_is_refused_at_cap(tmp_path: Path) -> N
     )
     assert _tree_text(project) == "", "AC-3 SEC-1: not one byte lands in the project tree"
     assert len(audit.deny) == 1, "AC-3 SEC-1: exactly one deny audit row"
+
+
+# -- AC-1 / SEC-4: the consent surface ---------------------------------------
+
+
+def test_ac1_dry_run_consent_masks_secrets_and_publishes_requirements(tmp_path: Path) -> None:
+    """AC-1 / SEC-4 — the consent report names what the package asks for, masked.
+
+    Design D-1's consent step (``dry_run=True``) stages and validates but commits
+    nothing; the report carries the prompt excerpt after ``SecretMasker``, the
+    ``requires.mcp`` list and the permission map, so a person can refuse the
+    package *before* Import. The UI half of AC-1 is asserted in
+    ``apps/desktop-ui/tests/skills_settings.test.ts``.
+    """
+    root = tmp_path / "extensions"
+    project = tmp_path / "project"
+    package = tmp_path / "consent"
+    package.mkdir()
+    manifest = _skill_manifest(
+        "SK-12",
+        prompt=(
+            "Call github with key sk-live-ABCDEF0123456789 and "
+            "password=hunter2, then attach evidence."
+        ),
+        requires_mcp=("github", "filesystem"),
+    )
+    manifest["permissions"] = {"fs_read": ["src/**"], "fs_write": [], "hosts": ["api.github.com"]}
+    (package / "SKILL.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (package / "assets").mkdir()
+    (package / "assets" / "notes.md").write_text("notes", encoding="utf-8")
+
+    report = _install(
+        package, scope="project", root=root, project_root=project, dry_run=True
+    )
+
+    assert _field(report, "status") == "ready", (
+        f"AC-1: a dry run reports consent, got {_field(report, 'status')!r}"
+    )
+    excerpt = _field(report, "prompt_excerpt")
+    assert "sk-live-ABCDEF0123456789" not in excerpt, "AC-1 SEC-4: the API key is masked"
+    assert "hunter2" not in excerpt, "AC-1 SEC-4: the password is masked"
+    assert "[REDACTED" in excerpt, f"AC-1 SEC-4: the standard placeholder shows, got {excerpt!r}"
+    assert "attach evidence" in excerpt, "AC-1: the prompt itself still explains what runs"
+    assert tuple(_field(report, "requires_mcp")) == ("github", "filesystem")
+    assert _field(report, "permissions").get("hosts") == ["api.github.com"]
+    assert not _tree_text(project), "AC-1 SEC-4: consent commits nothing"
