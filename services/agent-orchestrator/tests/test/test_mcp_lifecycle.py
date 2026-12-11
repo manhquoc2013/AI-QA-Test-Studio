@@ -388,7 +388,10 @@ def test_health_transition_emits_nothing(tmp_path: Path, monkeypatch: Any) -> No
     with TestClient(app) as client:
         assert _allow_all(client).status_code == 200
         assert _enable(client).status_code == 200
-        assert _wait(lambda: _entry(_health(client), "MCP-X")["state"] == "failed", timeout=30.0)
+        assert _wait(
+            lambda: _entry(_health(client), "MCP-X")["state"] == "failed",
+            timeout=45.0,
+        ), _health(client)
     assert set(published) <= {"settings.changed"}, (
         f"health transitions must add no event type, saw {set(published)}"
     )

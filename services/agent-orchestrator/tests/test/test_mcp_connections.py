@@ -47,6 +47,7 @@ from fastapi.testclient import TestClient
 
 from app.api.server import create_app
 from app.extensions import hooks
+from app.extensions.mcp import McpRegistry
 from app.mcp.connection_keys import MCP_SETTING_KEYS
 from app.storage import open_connection
 
@@ -393,3 +394,96 @@ def test_over_capacity_third_connection_is_refused(tmp_path: Path, monkeypatch: 
         # the oracle accepts either and prints whichever body it saw.
         third = client.get(ROUTE).json()
         assert "over_capacity" in json.dumps(third), third
+
+
+def test_over_capacity_refusal_names_the_third_id(tmp_path: Path, monkeypatch: Any) -> None:
+    """F-064-AC-5: the third enabled id is refused *by id*, not by a body substring.
+
+    ``GET /mcp/connections`` returns ``rejected`` as one row per id (router list
+    contract, ``mcp_connections_router.py:157``), and the registry appends
+    ``{"id": ..., "decision": "over_capacity"}`` for the overflow spec
+    (``registry.py:174-176``). The oracle pins that row, so a decision reported
+    against the wrong id fails here, and the third connection stays ``declared``:
+    no process exists for it.
+    """
+    root, ledger = tmp_path / "ext", tmp_path / "spawns.txt"
+    for ident in ("MCP-A", "MCP-B", "MCP-C"):
+        _manifest(root, ident)
+    _env(monkeypatch, root, ledger)
+    connection = open_connection(tmp_path / "mcp-cap-id.db")
+    app = create_app(connection=connection, settings_keys=MCP_SETTING_KEYS)
+    with TestClient(app) as client:
+        for ident in ("MCP-A", "MCP-B", "MCP-C"):
+            assert _enable(client, ident).status_code == 200
+        assert _wait(
+            lambda: sum(1 for item in _items(client) if item.get("state") == "running") == 2
+        ), _items(client)
+        listed = client.get(ROUTE).json()
+        over = [row for row in listed.get("rejected") or [] if row.get("decision") == "over_capacity"]
+        assert [row.get("id") for row in over] == ["MCP-C"], listed
+        third = _item(client, "MCP-C")
+        assert third["state"] == "declared", third
+        assert third.get("reason") == "not_started", third
+    assert len(_spawns(ledger)) >= 2, _spawns(ledger)
+
+
+def test_duplicate_id_is_refused_at_the_registry(tmp_path: Path, monkeypatch: Any) -> None:
+    """F-064-AC-5: a second spec with the same id is refused, never merged.
+
+    The loader report carries at most one entry per id, so a duplicate can only
+    be constructed at the seam the runtime feeds: ``McpRegistry.start`` refuses
+    the repeat with ``duplicate_id`` (``registry.py:163-166``) *before* it can
+    reach a spawn. One child for the id, one refusal row, and the refusal names
+    that id.
+    """
+    ledger = tmp_path / "spawns.txt"
+    monkeypatch.setenv("QA_STUB_NAME", "mcp-dup")
+    monkeypatch.setenv("QA_STUB_SPAWN_LEDGER", str(ledger))
+    spec = dict(
+        GOOD_MANIFEST,
+        env={"STUB_NAME": "env://QA_STUB_NAME", "STUB_SPAWN_LEDGER": "env://QA_STUB_SPAWN_LEDGER"},
+    )
+    registry = McpRegistry()
+    with registry:
+        registry.start([spec, dict(spec)], enabled={"MCP-X"})
+        assert {"id": "MCP-X", "decision": "duplicate_id"} in registry.rejected, registry.rejected
+        assert [row["decision"] for row in registry.rejected] == ["duplicate_id"], registry.rejected
+        assert len(registry.list_servers()) == 1, registry.list_servers()
+    assert len(_spawns(ledger)) == 1, f"a duplicate must not spawn a second child: {_spawns(ledger)}"
+
+
+def test_ten_probe_cycles_keep_restarts_zero(client: TestClient) -> None:
+    """F-064-AC-6: ten health/probe cycles accrue no restart and no audit row.
+
+    The count is the contract: a healthy child is probed at ``interval_ms``
+    (1000 ms in ``GOOD_MANIFEST``), so ten cycles span ten probe intervals. If a
+    read ever restarted the child — or a probe were audited as a lifecycle event
+    — ``restarts`` would leave 0 or a new ``plugin_audit`` row would appear. Both
+    are asserted independently, on the row and in the store.
+    """
+    connection = getattr(client.app, "state").connection
+    assert _put(client, {"enabled": True, "if_revision": 0}).status_code == 200
+    assert _wait(lambda: _item(client)["state"] == "running", timeout=20.0), _item(client)
+    audit_before = connection.execute("select count(*) from plugin_audit").fetchone()[0]
+    restarts_before = connection.execute(
+        "select count(*) from plugin_audit where event = 'restart'"
+    ).fetchone()[0]
+    assert restarts_before == 0, restarts_before
+    for cycle in range(10):
+        listed = client.get(ROUTE)
+        assert listed.status_code == 200, listed.text
+        assert [item for item in listed.json()["items"] if item["id"] == "MCP-X"], listed.json()
+        assert _item(client)["restarts"] == 0, (cycle, _item(client))
+        health = client.get("/healthz")
+        assert health.status_code == 200, health.text
+        rows = [row for row in health.json()["mcp"]["connections"] if row["id"] == "MCP-X"]
+        assert rows, health.json()["mcp"]
+        assert rows[0]["restarts"] == 0, (cycle, rows[0])
+        time.sleep(1.0)
+    restarts_after = connection.execute(
+        "select count(*) from plugin_audit where event = 'restart'"
+    ).fetchone()[0]
+    audit_after = connection.execute("select count(*) from plugin_audit").fetchone()[0]
+    assert _item(client)["restarts"] == 0, _item(client)
+    assert restarts_after == 0, f"ten probe cycles restarted the child {restarts_after} time(s)"
+    assert audit_after == audit_before, (audit_before, audit_after, "a probe write an audit row")

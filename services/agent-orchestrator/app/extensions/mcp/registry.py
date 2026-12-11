@@ -155,19 +155,25 @@ class McpRegistry:
         self._stop.clear()
         wanted = {str(item) for item in enabled}
         normalised: list[ServerSpec] = []
+        #: Every id this call's ``specs`` declared, accepted or refused. A repeat
+        #: is refused (AC-F050-5, F-064-AC-5: refused, never merged) and an id the
+        #: caller did hand over is never *also* reported ``unknown_server``.
+        declared: set[str] = set()
         with self._lock:
             self.loaded = {}
             self.rejected = []
             for raw in specs:
                 spec = to_spec(raw)
-                if spec.id in self._records:
-                    # One spec per id (AC-F050-5): a duplicate is refused, not merged.
+                # ``_records`` holds ids of earlier calls only (it is filled after
+                # this loop), so a repeat inside this call is caught by ``declared``.
+                first_seen = spec.id not in declared
+                declared.add(spec.id)
+                if spec.id in self._records or not first_seen:
                     self.rejected.append({"id": spec.id, "decision": "duplicate_id"})
                     continue
                 normalised.append(spec)
 
-        known = {spec.id for spec in normalised}
-        for ident in sorted(wanted - known):
+        for ident in sorted(wanted - declared):
             self.rejected.append({"id": ident, "decision": "unknown_server"})
 
         opted_in = [spec for spec in normalised if spec.id in wanted]

@@ -8,8 +8,8 @@ depends-on:
   - M-014
 blocked-by: []
 created: 2026-12-10T05:48:12Z
-last-updated: 2026-12-11T01:15:10Z
-current-stage: closed
+last-updated: 2026-12-11T01:36:21Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:12Z
   engineering-solution-designer: 2026-12-10T11:04:49Z
@@ -19,15 +19,16 @@ stage-starts:
   engineering-frontend-developer-wave-1: 2026-12-10T11:16:28Z
   engineering-code-reviewer: 2026-12-10T13:35:46Z
   utility-security-auditor-review: 2026-12-10T13:41:12Z
-  engineering-qa-engineer-wave-2: 2026-12-10T13:41:12Z
-  utility-evidence-auditor: 2026-12-10T13:43:04Z
+  engineering-qa-engineer-wave-2: 2026-12-11T01:16:57Z
 output-mode: lean
 repo-type: mono
 repo-path: .
 project: ""
 docs-path: docs/modules/M-018-mcp-connections-policies
 intel-path: docs/intel
-stages-queue: []
+stages-queue:
+  - engineering-qa-engineer-wave-2
+  - utility-evidence-auditor
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -63,7 +64,7 @@ completed-stages:
     artifact: docs/modules/M-018-mcp-connections-policies/dev/05-dev-w1-spine.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-10T12:15:35Z
+    completed-at: 2026-12-11T01:36:20Z
   engineering-frontend-developer-wave-1:
     verdict: Pass
     artifact: docs/modules/M-018-mcp-connections-policies/dev/05-fe-dev-w1-ui.md
@@ -107,43 +108,33 @@ completed-stages:
       seat: security-auditor
       artifact: docs/modules/M-018-mcp-connections-policies/security/06-security-review.md
   engineering-qa-engineer-wave-2:
-    verdict: Pass
+    verdict: Changes-requested
     artifact: docs/modules/M-018-mcp-connections-policies/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-10T13:43:04Z
-    validation-receipt:
-      candidate:
-        revision: 6b1f1218ed35f01f2448df61f959ea0e6a5027b5
-        tree: 2d7bbf5ac116449ee453ef37b1f3fd916a9907198c438486b9fe7b8625308737
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 3c7f4e05e518ff37a1a225cccac3322afc71a09e2c86f3ce7c3e43f2b582a95a
-        inputs: 97e013042ffb4d98de487aa4f2c8ef8239bc929347188240be9d4d1e7d855e7a
-        lane: M-018
-      stage: engineering-qa-engineer-wave-2
-      session: ses_52111afe304a33557cc455ddff2e442efe56f9c8391a80561538a4261618e7f5
-      seat: qa-engineer
-      artifact: docs/modules/M-018-mcp-connections-policies/qa/07-qa-report-w2.md
-  utility-evidence-auditor:
-    verdict: Pass
-    artifact: docs/modules/M-018-mcp-connections-policies/evidence-audit/09-evidence-audit-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-11T01:15:06Z
-    validation-receipt:
-      candidate:
-        revision: 6b1f1218ed35f01f2448df61f959ea0e6a5027b5
-        tree: 2d7bbf5ac116449ee453ef37b1f3fd916a9907198c438486b9fe7b8625308737
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 3c7f4e05e518ff37a1a225cccac3322afc71a09e2c86f3ce7c3e43f2b582a95a
-        inputs: 97e013042ffb4d98de487aa4f2c8ef8239bc929347188240be9d4d1e7d855e7a
-        lane: M-018
-      stage: utility-evidence-auditor
-      session: ses_88f1beaca7ce520a3e38abdbdf586c0a1f52b0a47b38f41de96424e2b8f2a9c8
-      seat: evidence-auditor
-      artifact: docs/modules/M-018-mcp-connections-policies/evidence-audit/09-evidence-audit-report.md
+    blockers:
+      - code: AC_ORACLE_RED
+        description: "F-064-AC-5's `duplicate_id` half is not implemented for the spec list the criterion names. `McpRegistry.start([spec, spec], enabled={...})` spawns two children for one id, tracks only one (process leak on stop), and returns `rejected == []`. Fix at `app/extensions/mcp/registry.py:161-171`: compare against the ids already accepted in the current call, and drop a refused id from the `unknown_server` sweep. Then re-run `cd services/agent-orchestrator && python -m pytest tests/test/test_mcp_connections.py tests/test/test_mcp_policy.py tests/test/test_mcp_lifecycle.py -q`; red on 5f5714266 at the oracle named in `check`, which stays in the tree until it passes."
+        request_ref: F-064-AC-5
+        check: services/agent-orchestrator/tests/test/test_mcp_connections.py::test_duplicate_id_is_refused_at_the_registry
+        task_id: ses_748e71e7ed7f311934460abdcadf1ee45a20e9532627adfe5514bd67b096c70d
+    completed-at: 2026-12-11T01:28:41Z
+    rework-receipt:
+      checkpoint: msg_262b77884001KsZRYV8M8j3L42
+      targets:
+        - engineering-backend-developer-wave-1
+        - engineering-frontend-developer-wave-1
+      invalidated: []
+      round: 2
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-frontend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
 kpi:
-  tokens-total: 97417668
+  tokens-total: 100931266
   cycle-time-start: 2026-12-10T05:48:12Z
   tokens-by-stage:
     engineering-business-analyst: 3001099
@@ -154,7 +145,7 @@ kpi:
     engineering-frontend-developer-wave-1: 3688053
     engineering-code-reviewer: 3928777
     utility-security-auditor-review: 2335714
-    engineering-qa-engineer-wave-2: 1885921
+    engineering-qa-engineer-wave-2: 3513598
     utility-evidence-auditor: 2843616
   tokens-by-feature: {}
   appetite-turns: 0
@@ -170,9 +161,9 @@ kpi:
     engineering-frontend-developer-wave-1: 0.0637
     engineering-code-reviewer: 0.0772
     utility-security-auditor-review: 0.0572
-    engineering-qa-engineer-wave-2: 0.0398
+    engineering-qa-engineer-wave-2: 0.0674
     utility-evidence-auditor: 0.066
-  cost-usd: 2.0356
+  cost-usd: 2.103
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -193,15 +184,18 @@ kpi:
     engineering-frontend-developer-wave-1: 1
     engineering-code-reviewer: 4
     utility-security-auditor-review: 4
-    engineering-qa-engineer-wave-2: 4
+    engineering-qa-engineer-wave-2: 2
     utility-evidence-auditor: 1
   first-code-at: 2026-12-10T11:09:05.035Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/test_mcp_policy.py
+  first-code-latency-ms: 70228565
+  first-code-advisory-shown: true
 escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   engineering-code-reviewer: 1
+  engineering-qa-engineer-wave-2: 1
 locked-fields: []
 version: 2
 finalizers: []
@@ -222,32 +216,16 @@ review-rounds:
   engineering-backend-developer-wave-1: 1
   engineering-code-reviewer: 2
   utility-security-auditor-review: 2
-  engineering-qa-engineer-wave-2: 1
+  engineering-qa-engineer-wave-2: 2
   utility-evidence-auditor: 4
 deferred-defects: []
 requeued-at:
   engineering-code-reviewer: 2026-12-10T13:35:46.241Z
   utility-security-auditor-review: 2026-12-10T13:35:46.241Z
-  engineering-qa-engineer-wave-2: 2026-12-10T13:35:46.241Z
-  utility-evidence-auditor: 2026-12-10T13:35:46.241Z
-reopened-at: 2026-12-10T13:35:46Z
+  engineering-qa-engineer-wave-2: 2026-12-11T01:16:57.571Z
+  utility-evidence-auditor: 2026-12-11T01:16:57.571Z
+reopened-at: 2026-12-11T01:16:57Z
 reopened-reason: stage_rollback via update_state
-reopen-resolution:
-  reopened-at: 2026-12-10T13:35:46Z
-  closed-at: 2026-12-11T01:15:06Z
-  re-recorded:
-    - "engineering-code-reviewer: Pass (dispatched)"
-    - "utility-security-auditor-review: Pass (dispatched)"
-    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
-    - "utility-evidence-auditor: Pass (dispatched)"
-release-blocked:
-  gate: acceptance_oracle
-  code: MCP_E_VERIFICATION_FAILED
-  fingerprint: state-released:acceptance_oracle:verification-failed
-  message: 'Cannot release "M-018": 2 acceptance-oracle finding(s) — the release would record that acceptance was met while nothing proves it (2 acceptance_criterion_deferred).'
-  named-exit: "Do NOT clear this by deleting the criterion or by relaxing the map. Pick the matching exit: (1) acceptance_map_missing — the QA seat authors qa/acceptance-map.json (one entry per criterion, each naming the test that proves it); (2) acceptance_map_malformed — rewrite qa/acceptance-map.json as a TOP-LEVEL ARRAY `[{ac_id, file, test_name}, ...]`; a wrapper object is read only when its single array holds the entry objects, and this one has none or several, so no entry set can be chosen. The wrapper shape belongs to the ATDD collection map under test/acceptance/<slug>/, a different file; (3) acceptance_case_unproven — fill that entry's `file` + `test_name` with the executable test, or drop the entry if the criterion was withdrawn (and say so in the QA report); (3b) acceptance_case_file_missing / acceptance_case_test_missing — the QA seat that authored the map writes that test now, in that file, under that exact name (it holds the acceptance-test write grant; red before development is fine),"
-  owner: software-project-manager
-  at: 2026-12-11T01:15:25Z
 ---
 # Pipeline State: MCP Connections & Policies
 
@@ -262,26 +240,28 @@ Quản lý kết nối MCP custom (manifest 3 cấp, opt-in rõ ràng, start/sto
 - engineering-solution-designer: Pass (2026-12-10)
 - utility-security-auditor-design: Pass (2026-12-10)
 - engineering-qa-engineer-wave-1: Pass (2026-12-10)
-- engineering-backend-developer-wave-1: Pass (2026-12-10)
+- engineering-backend-developer-wave-1: Pass (2026-12-11)
 - engineering-frontend-developer-wave-1: Pass (2026-12-10)
 - engineering-code-reviewer: Pass (2026-12-10)
 - utility-security-auditor-review: Pass (2026-12-10)
-- engineering-qa-engineer-wave-2: Pass (2026-12-10)
-- utility-evidence-auditor: Pass (2026-12-11)
+- engineering-qa-engineer-wave-2: Changes-requested (2026-12-11)
+- utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**closed** — Pipeline complete.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-018-mcp-connections-policies/module-brief.md`.
 
 ## Next Action
 
-Release blocked by gate `acceptance_oracle` (MCP_E_VERIFICATION_FAILED). Resolve the gate finding per its own fix hint — do NOT retry the release unchanged — then re-run `ai-kit-state-recover op=released kind=module id=M-018`. Named exit: Do NOT clear this by deleting the criterion or by relaxing the map. Pick the matching exit: (1) acceptance_map_missing — the QA seat authors qa/acceptance-map.json (one entry per criterion, each naming the test that proves it); (2) acceptance_map_malformed — rewrite qa/acceptance-map.json as a TOP-LEVEL ARRAY `[{ac_id, file, test_name}, ...]`; a wrapper object is read only when its single array holds the entry objects, and this one has none or several, so no entry set can be chosen. The wrapper shape belongs to the ATDD collection map under test/acceptance/<slug>/, a different file; (3) acceptance_case_unproven — fill that entry's `file` + `test_name` with the executable test, or drop the entry if the criterion was withdrawn (and say so in the QA report); (3b) acceptance_case_file_missing / acceptance_case_test_missing — the QA seat that authored the map writes that test now, in that file, under that exact name (it holds the acceptance-test write grant; red before development is fine), Owner: `software-project-manager`.
+⏱ FIRST-CODE OVER TARGET — intake → first source-file write took 1170 min against a C3 target of 45 min (first source write by `qa-engineer`). The SLA ADVISES; it never stops a lane. What is true: first code is late for this class. What to do now: if the lane shape was wrong for this work, the orchestrator (`software-project-manager`) can re-derive it — `ai-kit-state-recover op=refit_lane kind=module id=M-018` — the lane lever, not a faster stage. What NOT to do: do NOT halt the lane, do NOT discard completed work, and do NOT re-dispatch a stage that has already passed. Keep working.
+
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
-⛔ Release blocked — gate: acceptance_oracle, code: MCP_E_VERIFICATION_FAILED, since: 2026-12-11T01:15:25Z. Cannot release "M-018": 2 acceptance-oracle finding(s) — the release would record that acceptance was met while nothing proves it (2 acceptance_criterion_deferred). Named exit: Do NOT clear this by deleting the criterion or by relaxing the map. Pick the matching exit: (1) acceptance_map_missing — the QA seat authors qa/acceptance-map.json (one entry per criterion, each naming the test that proves it); (2) acceptance_map_malformed — rewrite qa/acceptance-map.json as a TOP-LEVEL ARRAY `[{ac_id, file, test_name}, ...]`; a wrapper object is read only when its single array holds the entry objects, and this one has none or several, so no entry set can be chosen. The wrapper shape belongs to the ATDD collection map under test/acceptance/<slug>/, a different file; (3) acceptance_case_unproven — fill that entry's `file` + `test_name` with the executable test, or drop the entry if the criterion was withdrawn (and say so in the QA report); (3b) acceptance_case_file_missing / acceptance_case_test_missing — the QA seat that authored the map writes that test now, in that file, under that exact name (it holds the acceptance-test write grant; red before development is fine), Owner: software-project-manager.
+none
 
 ## Wave Tracker
 
@@ -295,4 +275,11 @@ Release blocked by gate `acceptance_oracle` (MCP_E_VERIFICATION_FAILED). Resolve
 
 ## Delivery Metrics
 
-No first source-file write recorded yet — the lane's first-code stamp (intake → first code) lands here once a seat writes source.
+| Metric | Value |
+|---|---|
+| First-code latency | 70228565 ms (1170 min) |
+| Class target | 45 min (C3) |
+| Verdict | EXCEEDS target |
+| First-code at | 2026-12-10T11:09:05.035Z |
+| First-code seat | qa-engineer |
+| First-code path | services/agent-orchestrator/tests/test/test_mcp_policy.py |
