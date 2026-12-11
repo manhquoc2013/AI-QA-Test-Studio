@@ -375,12 +375,20 @@ def test_migration_three_extends_the_ladder_without_if_not_exists(tmp_path):
     )
     assert set(TABLES) <= _table_names(v2), f"missing tables: {set(TABLES) - _table_names(v2)}"
 
-    creates = [s for s in statements if s.strip().upper().startswith("CREATE TABLE")]
-    assert creates, "the v3 step issued no CREATE TABLE"
-    assert not [s for s in creates if "IF NOT EXISTS" in s.upper()], (
-        f"migration 3 must not use CREATE TABLE IF NOT EXISTS: {creates}"
-    )
     begins = [i for i, s in enumerate(statements) if s.strip().upper().startswith("BEGIN IMMEDIATE")]
+    # AC-18 is about migration 3 only. Later steps legitimately ship
+    # `CREATE TABLE IF NOT EXISTS` (v4's `_CAMPAIGN_DDL`), so the guard is
+    # scoped to the first step's statements rather than the whole trace.
+    step_end = begins[1] if len(begins) > 1 else len(statements)
+    v3_creates = [
+        s
+        for s in statements[begins[0] : step_end]
+        if s.strip().upper().startswith("CREATE TABLE")
+    ]
+    assert v3_creates, "the v3 step issued no CREATE TABLE"
+    assert not [s for s in v3_creates if "IF NOT EXISTS" in s.upper()], (
+        f"migration 3 must not use CREATE TABLE IF NOT EXISTS: {v3_creates}"
+    )
     assert len(begins) == migrations.SCHEMA_VERSION - 2, (
         f"each step after v2 must open exactly one explicit transaction, got {begins}"
     )
