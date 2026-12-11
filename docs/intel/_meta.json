@@ -317,10 +317,10 @@
       "version": 2
     },
     "docs/modules/M-017-adaptive-reasoning/_state.md": {
-      "content_hash": "sha256:4144597eeb37b18ffcfee842da55ffcdd98e54ba7e771ecc01bd5eff20731884",
-      "last_modified": "2026-12-11T06:58:11Z",
+      "content_hash": "sha256:47151f9c9f5135a05d792a203353c5421096251163063fa428c1d3f838f3c248",
+      "last_modified": "2026-12-11T07:48:33Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 2
+      "version": 3
     },
     "docs/modules/M-017-adaptive-reasoning/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:d2159a65ec91c75db97b6c6427e55ab55e1ecbdf0870630eeb5dcaa12b915e28",
