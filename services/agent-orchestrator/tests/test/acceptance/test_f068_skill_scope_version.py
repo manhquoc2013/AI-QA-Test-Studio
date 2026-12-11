@@ -1550,3 +1550,126 @@ def test_ac9_pin_store_fault_surfaces_instead_of_no_pins(
         assert response.status_code >= 500
     finally:
         conn.close()
+
+
+# -- grade 8: the two ACs the shipped suite under-proves ----------------------
+
+
+def test_ac10_uninstall_writes_exactly_one_audit_row(tmp_path: Path) -> None:
+    """AC-10 — one uninstall operation is one audit row, however many dirs it removes.
+
+    A project-scope install writes both declared project dirs (F-049 declares
+    ``<root>/project/skills`` and ``<project>/.qa/extensions/project/skills``), so
+    an uninstall removes two directories. AC-10 freezes *one* audit row for the
+    operation — this oracle counts rows, not directories.
+    """
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "one-audit-row.db")
+    try:
+        sink = _Audit()
+        app.state.extensions = SimpleNamespace(audit=sink)
+        package = _write_package(tmp_path / "pkg", skill_id="SK-9", version="1.0.0")
+        with TestClient(app) as client:
+            installed = client.post(
+                "/skills/install",
+                json={"source": str(package), "scope": "project", "project_root": str(project)},
+                headers=_headers(),
+            )
+            assert installed.status_code == 200, installed.text
+            sink.rows.clear()
+            removed = client.delete(
+                "/skills/SK-9",
+                params={"scope": "project", "project_root": str(project)},
+                headers=_headers(),
+            )
+            assert removed.status_code == 200, removed.text
+        uninstall_rows = [row for row in sink.rows if _as_dict(row).get("event") == "uninstall"]
+        assert len(uninstall_rows) == 1, (
+            "AC-10: one uninstall is exactly one audit row, got "
+            f"{len(uninstall_rows)}: {[ _as_dict(row) for row in uninstall_rows ]}"
+        )
+    finally:
+        conn.close()
+
+
+def test_ac9_workspace_pin_governs_the_inventory(tmp_path: Path) -> None:
+    """AC-9 — a pin stored at the project's workspace layer governs the inventory.
+
+    Preview/apply already merge global + workspace + project pins
+    (``_governing_pins``); the inventory must read the same governing set, or a
+    workspace pin is invisible to the list and the panel shows an unpinned skill.
+    """
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "ws-pin.db")
+    try:
+        # `_http_app` registers P-1 with `project` as its workspace path, which is
+        # the scope_id the router uses for the workspace pin layer.
+        workspace_scope = str(project)
+        older = _write_package(tmp_path / "old", skill_id="SK-9", version="1.0.0")
+        newer = _write_package(tmp_path / "new", skill_id="SK-9", version="2.0.0")
+        _install_level(app.state.extensions_root, "project", older, "SK-9")
+        _install_level(app.state.extensions_root, "workspace", newer, "SK-9")
+        _call(
+            _manage().pin_skill,
+            "SK-9",
+            "2.0.0",
+            settings=app.state.settings,
+            scope="workspace",
+            scope_id=workspace_scope,
+        )
+        with TestClient(app) as client:
+            body = client.get(
+                "/skills",
+                params={"project_root": str(project), "project_id": "P-1"},
+                headers=_headers(),
+            ).json()
+        row = body["skills"][0]
+        assert row["version"] == "2.0.0", (
+            "AC-9: the workspace pin must select the 2.0.0 copy, got "
+            f"{row['version']!r} (pinned={row['pinned']!r})"
+        )
+        assert row["pinned"] is True
+    finally:
+        conn.close()
+
+
+def test_ac9_global_pin_governs_the_inventory(tmp_path: Path) -> None:
+    """AC-9 — a global-layer pin must govern the inventory like it governs preview/apply.
+
+    ``_governing_pins`` merges global + workspace + project for the write verbs; if
+    the list reads one layer only, a global pin is invisible and the panel shows
+    the project copy as unpinned.
+    """
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "global-pin.db")
+    try:
+        older = _write_package(tmp_path / "old", skill_id="SK-9", version="1.0.0")
+        newer = _write_package(tmp_path / "new", skill_id="SK-9", version="2.0.0")
+        _install_level(app.state.extensions_root, "project", older, "SK-9")
+        _install_level(app.state.extensions_root, "workspace", newer, "SK-9")
+        _call(
+            _manage().pin_skill,
+            "SK-9",
+            "2.0.0",
+            settings=app.state.settings,
+            scope="global",
+            scope_id="",
+        )
+        with TestClient(app) as client:
+            body = client.get(
+                "/skills",
+                params={"project_root": str(project), "project_id": "P-1"},
+                headers=_headers(),
+            ).json()
+        assert "skills" in body, f"AC-9: the list answered {body!r}"
+        row = body["skills"][0]
+        assert row["version"] == "2.0.0", (
+            "AC-9: the global pin must select the 2.0.0 copy, got "
+            f"{row['version']!r} (pinned={row['pinned']!r})"
+        )
+        assert row["pinned"] is True
+    finally:
+        conn.close()

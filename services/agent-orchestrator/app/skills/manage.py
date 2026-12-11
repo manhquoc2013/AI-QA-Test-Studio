@@ -549,6 +549,7 @@ def uninstall_skill(
         if not existing:
             raise PackageRefused("io_error", f"{skill_id} is not installed at {scope}", skill_id)
         directories = package_targets(scope, root, project_root)
+        removed: list[Path] = []
         for target in existing:
             # Never delete through a link, and never delete outside the declared
             # level directory: both are checked before the first rmdir (D-9).
@@ -557,10 +558,7 @@ def uninstall_skill(
                     "path_escape", f"{target} is outside the {scope} skills dirs", skill_id
                 )
             shutil.rmtree(target)
-            audit_row(
-                audit, "uninstall", scope, skill_id, str(target), "allow",
-                operation="uninstall",
-            )
+            removed.append(target)
     except PackageRefused as refused:
         audit_row(
             audit, "deny", scope, skill_id, refused.offending_entry or skill_id, "deny",
@@ -568,6 +566,14 @@ def uninstall_skill(
         )
         raise
 
+    # AC-10: one uninstall operation is exactly one audit row, however many
+    # declared level directories the operation removed (a project-scope install
+    # writes two, so the row is appended after the loop, not inside it).
+    audit_row(
+        audit, "uninstall", scope, skill_id, str(removed[-1]), "allow",
+        operation="uninstall",
+        removed_paths=[str(path) for path in removed],
+    )
     remaining = list_skills(root, project_root=project_root)
     revealed = next(
         (row.effective_level for row in remaining.skills if row.skill_id == skill_id), None
