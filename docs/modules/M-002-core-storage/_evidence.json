@@ -1,12 +1,120 @@
 {
-  "white_box": true,
+  "white_box": false,
   "black_box": false,
   "gates": {},
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-09T07:49:07.080Z",
+      "at": "2026-12-11T02:45:31.119Z",
       "ran": true,
-      "pass": true,
+      "pass": false,
+      "commands": 30,
+      "failed": [
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_data_contract.py services/agent-orchestrator/tests/test/test_data_providers.py services/agent-orchestrator/tests/test/test_account_lease.py services/agent-orchestrator/tests/test/test_secret_ref_scan.py services/agent-orchestrator/tests/test/test_account_revoke.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test/test_scan_chunks.py",
+          "exit_code": 1,
+          "output_tail": "t ( seq INTEGER PRIMARY KEY AUTOINCREMENT, plugin_id TEXT, plugin_version TEXT, event TEXT NOT NULL CHECK(event IN ('loaded','rejected','override','deny','restart','failed')), level TEXT CHECK(level IS NULL OR level IN ('builtin','workspace','project')), kind TEXT CHECK(kind IS NULL OR kind IN ('rule','skill','mcp')), target TEXT, decision TEXT, detail TEXT, project_id TEXT, manifest_sha256 TEXT, actor TEXT NOT NULL DEFAULT 'system:loader', at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')))\", \"CREATE TABLE app_settings ( key TEXT NOT NULL, scope TEXT NOT NULL CHECK(scope IN ('global','workspace','project')), scope_id TEXT NOT NULL DEFAULT '', value_json TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision >= 1), updated_at TEXT NOT NULL, updated_by TEXT NOT NULL, CHECK((scope = 'global') = (scope_id = '')), PRIMARY KEY (key, scope, scope_id))\", \"CREATE TABLE app_settings_audit ( id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, scope TEXT NOT NULL, scope_id TEXT NOT NULL, revision INTEGER NOT NULL, old_value_json TEXT, new_value_json TEXT, actor TEXT NOT NULL, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))\"]\nassert not [\"CREATE TABLE IF NOT EXISTS campaigns ( id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELE...ELETE CASCADE, case_id TEXT NOT NULL REFERENCES test_cases(id) ON DELETE CASCADE, PRIMARY KEY (campaign_id, case_id))']\n======================== 1 failed, 43 passed in 4.19s =========================",
+          "failed_tests": [],
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 43,
+            "fail": 1,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 4757
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+        },
+        {
+          "command": "cargo test -p qa-runner-mcp --test tools_contract",
+          "exit_code": 101,
+          "output_tail": "    run_tests_timeout_kills_process_tree_with_zero_orphans\n    run_tests_unspawnable_command_reports_failure_and_stays_alive\n    run_tests_without_count_pattern_omits_counts\n    tools_list_names_and_descriptions_match_schema\n    unknown_method_and_unknown_tool_return_32601_and_server_stays_alive\n\ntest result: FAILED. 0 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s\n\n   Compiling qa-runner-mcp v0.1.0 (C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\s-d8891c34ee47\\crates\\qa-runner-mcp)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s\n     Running tests\\tools_contract.rs (D:\\Cache\\cargo-target\\debug\\deps\\tools_contract-ce22e6b339c80a6a.exe)\nerror: test failed, to rerun pass `-p qa-runner-mcp --test tools_contract`",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 1016
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+        },
+        {
+          "command": "cargo test -p qa-runner-mcp --test tools_list",
+          "exit_code": 101,
+          "output_tail": "    snapshot_fixture_outside_its_root_is_refused\n    snapshot_fixture_through_a_symlink_out_of_the_root_is_refused\n    snapshot_without_a_backend_is_a_typed_tool_error\n    snapshot_without_url_is_invalid_params\n    tools_list_returns_runner_tools_in_schema_order\n\ntest result: FAILED. 0 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s\n\n   Compiling qa-runner-mcp v0.1.0 (C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\s-d8891c34ee47\\crates\\qa-runner-mcp)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.51s\n     Running tests\\tools_list.rs (D:\\Cache\\cargo-target\\debug\\deps\\tools_list-b02e616a9323610e.exe)\nerror: test failed, to rerun pass `-p qa-runner-mcp --test tools_list`",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 746
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_f045_runner_healer.py services/agent-orchestrator/tests/test/test_f046_analyzer.py services/agent-orchestrator/tests/test/test_f047_optimizer.py services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py services/agent-orchestrator/tests/test/test_f053_verdict_rules.py services/agent-orchestrator/tests/test/test_f053_frozen_oracle.py",
+          "exit_code": 1,
+          "output_tail": "l runner): cargo build failed rc=0:\nERROR services\\agent-orchestrator\\tests\\test\\test_f045_runner_healer.py::test_ac45_confidence_boundaries_decide_the_heal_outcome[below-persist] - Failed: qa-runner-mcp binary unavailable (BR-12 needs a real runner): cargo build failed rc=0:\nERROR services\\agent-orchestrator\\tests\\test\\test_f045_runner_healer.py::test_ac45_confidence_boundaries_decide_the_heal_outcome[persist-inclusive] - Failed: qa-runner-mcp binary unavailable (BR-12 needs a real runner): cargo build failed rc=0:\nERROR services\\agent-orchestrator\\tests\\test\\test_f045_runner_healer.py::test_ac45_run_loop_heal_does_not_persist_a_patch_file - Failed: qa-runner-mcp binary unavailable (BR-12 needs a real runner): cargo build failed rc=0:\nERROR services\\agent-orchestrator\\tests\\test\\test_f045_runner_healer.py::test_ac46_product_assertion_failure_is_never_healed - Failed: qa-runner-mcp binary unavailable (BR-12 needs a real runner): cargo build failed rc=0:\nERROR services\\agent-orchestrator\\tests\\test\\test_f045_runner_healer.py::test_f1_canary_env_var_never_reaches_the_spawned_child - Failed: qa-runner-mcp binary unavailable (BR-12 needs a real runner): cargo build failed rc=0:\nERROR services\\agent-orchestrator\\tests\\test\\test_f045_runner_healer.py::test_f4_proposal_adding_an_import_is_refused_and_recorded - Failed: qa-runner-mcp binary unavailable (BR-12 needs a real runner): cargo build failed rc=0:\n======================== 72 passed, 11 errors in 6.02s ========================",
+          "failed_tests": [],
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 72,
+            "fail": 11,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 6609
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+        },
+        {
+          "command": "cargo test -p qa-runner-mcp --test checks_http_response",
+          "exit_code": 101,
+          "output_tail": "    ac38_without_checks_the_response_carries_no_check_results_key\n    ac38_wrong_json_pointer_value_is_a_fail_naming_the_pointer\n    ac39_https_and_remote_hosts_are_unsupported\n    ac39_redirect_is_not_followed\n    ac40_query_string_is_not_echoed_in_the_result\n\ntest result: FAILED. 0 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s\n\n   Compiling qa-runner-mcp v0.1.0 (C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\s-d8891c34ee47\\crates\\qa-runner-mcp)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s\n     Running tests\\checks_http_response.rs (D:\\Cache\\cargo-target\\debug\\deps\\checks_http_response-bfed9f7c92c8b0b4.exe)\nerror: test failed, to rerun pass `-p qa-runner-mcp --test checks_http_response`",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 775
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+        }
+      ],
       "summaries": [
         {
           "command": "cargo check --workspace --all-targets",
@@ -19,7 +127,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 409
+            "duration_ms": 134
           }
         },
         {
@@ -33,7 +141,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 7863
+            "duration_ms": 5460
           }
         },
         {
@@ -47,7 +155,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1892
+            "duration_ms": 1034
           }
         },
         {
@@ -61,7 +169,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 7356
+            "duration_ms": 1103
           }
         },
         {
@@ -75,7 +183,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 7424
+            "duration_ms": 618
           }
         },
         {
@@ -89,7 +197,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 10459
+            "duration_ms": 946
           }
         },
         {
@@ -103,7 +211,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 13528
+            "duration_ms": 2155
           }
         },
         {
@@ -117,7 +225,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 2891
+            "duration_ms": 1309
           }
         },
         {
@@ -131,7 +239,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 6482
+            "duration_ms": 5542
           }
         },
         {
@@ -145,7 +253,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 2413
+            "duration_ms": 973
           }
         },
         {
@@ -159,7 +267,21 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 4726
+            "duration_ms": 4234
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_data_contract.py services/agent-orchestrator/tests/test/test_data_providers.py services/agent-orchestrator/tests/test/test_account_lease.py services/agent-orchestrator/tests/test/test_secret_ref_scan.py services/agent-orchestrator/tests/test/test_account_revoke.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test/test_scan_chunks.py",
+          "ok": false,
+          "exit_code": 1,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 43,
+            "fail": 1,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 4757
           }
         },
         {
@@ -173,13 +295,13 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 681
+            "duration_ms": 553
           }
         },
         {
           "command": "cargo test -p qa-runner-mcp --test tools_contract",
-          "ok": true,
-          "exit_code": 0,
+          "ok": false,
+          "exit_code": 101,
           "summary": {
             "runner": "unparsed",
             "files": null,
@@ -187,13 +309,13 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 30383
+            "duration_ms": 1016
           }
         },
         {
           "command": "cargo test -p qa-runner-mcp --test tools_list",
-          "ok": true,
-          "exit_code": 0,
+          "ok": false,
+          "exit_code": 101,
           "summary": {
             "runner": "unparsed",
             "files": null,
@@ -201,7 +323,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 287
+            "duration_ms": 746
           }
         },
         {
@@ -215,7 +337,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 127
+            "duration_ms": 594
           }
         },
         {
@@ -229,7 +351,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 2169
+            "duration_ms": 1541
           }
         },
         {
@@ -243,7 +365,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 2051
+            "duration_ms": 1297
           }
         },
         {
@@ -257,7 +379,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1799
+            "duration_ms": 1376
           }
         },
         {
@@ -271,7 +393,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1348
+            "duration_ms": 873
           }
         },
         {
@@ -285,7 +407,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1348
+            "duration_ms": 650
           }
         },
         {
@@ -299,7 +421,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1452
+            "duration_ms": 870
           }
         },
         {
@@ -313,47 +435,55 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1747
+            "duration_ms": 615
           }
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_generator_canonical.py services/agent-orchestrator/tests/test/test_generator_coverage.py services/agent-orchestrator/tests/test/test_generator_scenario.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test/test_generator_hook.py services/agent-orchestrator/tests/test/test_generator_module_gate.py",
-          "ok": false,
-          "exit_code": 1,
-          "summary": {
-            "runner": "unparsed",
-            "files": null,
-            "pass": null,
-            "fail": null,
-            "skip": null,
-            "todo": null,
-            "duration_ms": 7316
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_data_contract.py services/agent-orchestrator/tests/test/test_data_providers.py services/agent-orchestrator/tests/test/test_account_lease.py services/agent-orchestrator/tests/test/test_secret_ref_scan.py services/agent-orchestrator/tests/test/test_account_revoke.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test/test_scan_chunks.py",
           "ok": true,
           "exit_code": 0,
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 44,
+            "pass": 50,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 4965
-          },
-          "at": "2026-12-09T09:10:15.475Z",
-          "input_revision": "inputs-git:7acf62f9ea7ca37d2f883403c0538018e9559169cd95d2402bee981ad97ed553"
-        }
-      ],
-      "commands": 24,
-      "failed": [
+            "duration_ms": 13467
+          }
+        },
         {
-          "command": "pytest services/agent-orchestrator/tests/test/test_generator_canonical.py services/agent-orchestrator/tests/test/test_generator_coverage.py services/agent-orchestrator/tests/test/test_generator_scenario.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test/test_generator_hook.py services/agent-orchestrator/tests/test/test_generator_module_gate.py",
+          "command": "pytest services/agent-orchestrator/tests/test/test_ext_manifest.py services/agent-orchestrator/tests/test/test_ext_loader.py services/agent-orchestrator/tests/test/test_ext_permissions.py services/agent-orchestrator/tests/test/test_ext_audit.py services/agent-orchestrator/tests/test/test_ext_migration_v4.py services/agent-orchestrator/tests/test/test_ext_rule_engine.py services/agent-orchestrator/tests/test/test_ext_skill_registry.py services/agent-orchestrator/tests/test/test_ext_mcp_registry.py services/agent-orchestrator/tests/test/test_ext_hooks.py services/agent-orchestrator/tests/test/test_ext_builtin_samples.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 57,
+            "fail": 0,
+            "skip": 2,
+            "todo": 0,
+            "duration_ms": 12599
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_f045_runner_healer.py services/agent-orchestrator/tests/test/test_f046_analyzer.py services/agent-orchestrator/tests/test/test_f047_optimizer.py services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py services/agent-orchestrator/tests/test/test_f053_verdict_rules.py services/agent-orchestrator/tests/test/test_f053_frozen_oracle.py",
+          "ok": false,
           "exit_code": 1,
-          "output_tail": "configfile: pyproject.toml\nplugins: anyio-4.15.1, platformdirs-4.12.4\ncollected 50 items\n\nservices\\agent-orchestrator\\tests\\test\\test_generator_canonical.py ..... [ 10%]\n..                                                                       [ 14%]\nservices\\agent-orchestrator\\tests\\test\\test_generator_coverage.py ...... [ 26%]\n                                                                         [ 26%]\nservices\\agent-orchestrator\\tests\\test\\test_generator_scenario.py ...... [ 38%]\n                                                                         [ 38%]\nservices\\agent-orchestrator\\tests\\test\\test_generator_case_schema.py ... [ 44%]\n..",
-          "failed_tests": [],
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 72,
+            "fail": 11,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 6609
+          }
+        },
+        {
+          "command": "cargo test -p qa-runner-mcp --test checks_http_response",
+          "ok": false,
+          "exit_code": 101,
           "summary": {
             "runner": "unparsed",
             "files": null,
@@ -361,29 +491,54 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 7316
-          },
-          "expected_red": {
-            "status": "refused",
-            "why": "owner-unknown",
-            "owner_inferred": false
-          },
-          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+            "duration_ms": 775
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_resolve.py services/agent-orchestrator/tests/test/test_settings_api.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 35,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 2906
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_ext_migration_v4.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 5,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1031
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_migration_ladder_projects.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 5,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1196
+          }
         }
       ],
-      "stale_expected_red": [],
-      "partial": true,
-      "full_run": true,
-      "merged_commands": {
-        "pytest services/agent-orchestrator/tests/test/test_data_contract.py services/agent-orchestrator/tests/test/test_data_providers.py services/agent-orchestrator/tests/test/test_account_lease.py services/agent-orchestrator/tests/test/test_secret_ref_scan.py services/agent-orchestrator/tests/test/test_account_revoke.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test/test_scan_chunks.py": {
-          "at": "2026-12-09T09:10:15.475Z",
-          "input_revision": "inputs-git:7acf62f9ea7ca37d2f883403c0538018e9559169cd95d2402bee981ad97ed553",
-          "ok": true,
-          "exit_code": 0
-        }
-      }
+      "stale_expected_red": []
     }
   },
-  "at": "2026-12-09T07:49:07.249Z",
-  "merged_at": "2026-12-09T09:10:15.475Z"
+  "at": "2026-12-11T02:45:31.239Z"
 }
