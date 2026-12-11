@@ -1,0 +1,44 @@
+{
+  "white_box": false,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "ran": true,
+      "pass": false,
+      "summaries": [
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_secret_masker.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 14,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 775
+          },
+          "at": "2026-12-11T12:29:53.905Z",
+          "input_revision": "inputs-git:ed69e0f0370a7e710e912b65d592d059f520834e358c545e82ee4a43b1f36a8a"
+        }
+      ],
+      "commands": 1,
+      "failed": [],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": false,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_secret_masker.py": {
+          "at": "2026-12-11T12:29:53.905Z",
+          "input_revision": "inputs-git:ed69e0f0370a7e710e912b65d592d059f520834e358c545e82ee4a43b1f36a8a",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
+    }
+  },
+  "at": "2026-12-11T12:29:53.905Z",
+  "merged_at": "2026-12-11T12:29:53.905Z"
+}

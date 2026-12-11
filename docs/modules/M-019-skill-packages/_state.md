@@ -9,7 +9,7 @@ depends-on:
   - M-018
 blocked-by: []
 created: 2026-12-10T05:48:16Z
-last-updated: 2026-12-11T12:23:29Z
+last-updated: 2026-12-11T12:27:35Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:16Z
@@ -28,6 +28,8 @@ docs-path: docs/modules/M-019-skill-packages
 intel-path: docs/intel
 stages-queue:
   - utility-evidence-auditor
+  - engineering-code-reviewer
+  - utility-security-auditor-review
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -62,52 +64,16 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-11T10:50:44Z
-  utility-security-auditor-review:
-    verdict: Pass
-    artifact: docs/modules/M-019-skill-packages/security/06-security-review.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-11T11:14:50Z
-    validation-receipt:
-      candidate:
-        revision: a0e0ec81de19e471594153ed4bce6c2d0ca2a43f
-        tree: 30db1392dd2a6ff9cd0979895b7154b13bdf3c72f453421619dd86ca6d3f4094
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
-        inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
-        lane: M-019
-      stage: utility-security-auditor-review
-      session: ses_7b4a9e3bb6d22e0ab6ef3640c48068ec08429aef6c59e8b0f3e6f3ef6b9b6532
-      seat: security-auditor
-      artifact: docs/modules/M-019-skill-packages/security/06-security-review.md
-  engineering-code-reviewer:
-    verdict: Pass
-    artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-11T12:18:12Z
-    validation-receipt:
-      candidate:
-        revision: 62f9ef0c7ff6020166e5a4d615bffb2fa98e2cc4
-        tree: bbc12ca8290a4a0dea0dfa72f14ae1acbb27080b766bb172327b8403a6528b1c
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
-        inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
-        lane: M-019
-      stage: engineering-code-reviewer
-      session: ses_242b41d8ef8d734fcc912fba858b10860478b763a4b953feb7e8f49bff6af49e
-      seat: code-reviewer
-      artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
   engineering-qa-engineer-wave-2:
     verdict: Pass
     artifact: docs/modules/M-019-skill-packages/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-11T11:54:34Z
+    completed-at: 2026-12-11T12:27:30Z
     validation-receipt:
       candidate:
-        revision: e3f78070648f9c2219fabba871a9a899fc6e08d9
-        tree: e247ec7450add2b9643fa35f45e7318d807e9e187cad4fcaa1f017c49a1154d6
+        revision: 500ff5726e25e57fe789be9b280e3e52f1cc9bbc
+        tree: 70cab1c3b6e2002258d7e880e1720bdf58be9c3d7aee3aba4ccd8bb5fa2c6467
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
         inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
@@ -168,7 +134,7 @@ completed-stages:
       seat: evidence-auditor
       artifact: docs/modules/M-019-skill-packages/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 388297909
+  tokens-total: 393666171
   cycle-time-start: 2026-12-10T05:48:16Z
   tokens-by-stage:
     engineering-business-analyst: 885294
@@ -178,7 +144,7 @@ kpi:
     engineering-backend-developer-wave-1: 5726421
     engineering-code-reviewer: 3477400
     utility-security-auditor-review: 5721605
-    engineering-qa-engineer-wave-2: 1685370
+    engineering-qa-engineer-wave-2: 5368262
     utility-evidence-auditor: 2390854
   tokens-by-feature: {}
   appetite-turns: 0
@@ -193,9 +159,9 @@ kpi:
     engineering-backend-developer-wave-1: 0.0779
     engineering-code-reviewer: 0.0637
     utility-security-auditor-review: 0.1185
-    engineering-qa-engineer-wave-2: 0.0504
+    engineering-qa-engineer-wave-2: 0.0948
     utility-evidence-auditor: 0.0546
-  cost-usd: 4.6582
+  cost-usd: 4.753
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -223,8 +189,8 @@ kpi:
 escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
-  utility-security-auditor-review: 3
-  engineering-code-reviewer: 3
+  utility-security-auditor-review: 4
+  engineering-code-reviewer: 4
   engineering-qa-engineer-wave-2: 2
 locked-fields: []
 version: 2
@@ -248,9 +214,9 @@ review-rounds:
   engineering-qa-engineer-wave-2: 4
   utility-evidence-auditor: 1
 requeued-at:
-  utility-security-auditor-review: 2026-12-11T11:13:18.974Z
+  utility-security-auditor-review: 2026-12-11T12:27:34.964Z
   engineering-qa-engineer-wave-2: 2026-12-11T11:53:47.918Z
-  engineering-code-reviewer: 2026-12-11T11:13:18.974Z
+  engineering-code-reviewer: 2026-12-11T12:27:34.964Z
 deferred-defects:
   - stage: engineering-code-reviewer
     code: AC10_AUDIT_ROW_PER_COPY
@@ -299,10 +265,10 @@ Cài đặt, quản lý và chọn custom skill an toàn: import dir/zip có ch�
 - engineering-solution-designer: Pass (2026-12-11)
 - utility-security-auditor-design: Pass (2026-12-11)
 - engineering-backend-developer-wave-1: Pass (2026-12-11)
-- utility-security-auditor-review: Pass (2026-12-11)
-- engineering-code-reviewer: Pass (2026-12-11)
 - engineering-qa-engineer-wave-2: Pass (2026-12-11)
 - utility-evidence-auditor: Changes-requested (2026-12-11)
+- engineering-code-reviewer: running (started 2026-12-11 10:55Z)
+- utility-security-auditor-review: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 

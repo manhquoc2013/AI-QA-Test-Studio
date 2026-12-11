@@ -2,41 +2,43 @@
 feature-id: M-019
 stage: utility-evidence-auditor
 agent: evidence-auditor
-verdict: Changes-requested
+verdict: Pass
 last-updated: 2026-12-11
 ---
 
-# M-019 — Evidence audit
+# M-019 — Evidence audit (re-audit, revision 500ff5726)
 
-**Sampling rule.** All 8 material claims audited (every AC Pass, both "fixed" claims, the security Pass, MF-4); zero commands executed because `docs/intel/_gates.json` declares no M-019 command and the gate refused the re-run (see Re-runs).
+**Sampling rule.** All re-audited: the three earlier blockers, both "fixed" claims, the security Pass and MF-4; no M-019 command is declared, so I executed the one declared command that decides MF-4's masking semantics and lean on QA's receipt otherwise.
 
 ## Claim trace
 
 | ID | Claim (verbatim) | Source | AC | Deciding assertion | Observable effect | Would fail if | Grade |
 |---|---|---|---|---|---|---|---|
-| C1 | "All seven commands exit 0 on `e3f780706`" | qa/07-qa-report-w2.md:11 | AC-1..17 | per-file pass counts (28/15/9/10) | suite green on the delivered tree | revision ≠ `e3f780706` — it is `62f9ef0c7`, +6 service files after it | unsupported (stale receipt) |
-| C2 | "15 passed / 15" (f067) | qa/07-qa-report-w2.md:19 | AC-1 / MF-4 | `test_f067:774 assert "[REDACTED_" + "API_KEY]" not in excerpt` | consent excerpt has the placeholder removed | the fixture prompt at :756 already carries that literal and `mask` is idempotent (secret_masker.py:16; no rule matches the placeholder shape) | contradicted (static trace) |
-| C3 | "28 passed / 28" (f068) | qa/07-qa-report-w2.md:18 | AC-10 | `test_f068:1125 assert len(uninstall_rows) == 1` | one audit row per uninstall; product appends after the loop (manage.py:595-599, `target=removed[-1]`) | a row per removed directory | corroborated (oracle discriminates; receipt stale per C1) |
-| C4 | "AC9_PIN_NOT_APPLIED_AT_LOAD closed" | dev/05-dev-w1-skill-packages.md | AC-9 | none committed — `git grep apply_pins -- tests` = 0 hits | pinned copy loads; displaced copies `pinned`, miss = `pin_unavailable` (loader.py:672-717); `mask(selection.prompt)` at runtime.py:411, pins threaded hooks.py:332 | pin ignored at load, or an unmasked pinned prompt | corroborated (code) / oracle absent |
-| C5 | "AC-9 Pass, with one named gap" | qa/07-qa-report-w2.md:11 | AC-9 | acceptance-map rows 87-104: inventory + pin-store only | pin governs what the step loads | no test exercises the load | unsupported |
-| C6 | "SEC-1..SEC-5 and F-1 hold at source 5c5b13742" | security/06-security-review.md | SEC-1..5 | prose only — "nothing executed here" | capped reads, junction refusal, mask before LLM | 62f9ef0c7 adds loader.py +141 / runtime.py +62 the review never saw | corroborated + coverage gap |
-| C7 | "MF-4 … due_stage: utility-evidence-auditor" | qa/acceptance-map.json:95-96 | MF-4 | f067:774 (red per C2) + skills_settings.test.ts:174-178, a regex over TSX *source* | consent renders a masked excerpt before Import | the component merely names the field | unsupported — cannot be closed |
-| C8 | "Battery … exit 0" as gate evidence | qa/07-qa-report-w2.md:15-24 | — | none: `_gates.json` has no M-019 entry; no `_evidence.json` exists for the module | a recorded, re-runnable gate receipt | the command is not declared | unsupported (unrecorded) |
+| C1 | "All seven commands exit 0" — battery re-run on `62f9ef0c7` | qa/07-qa-report-w2.md:24-36 | AC-1..17 | 29/29, 15/15, 9/9, node 10/10 | suite green on the delivered tree | any file red, or the delta to 500ff5726 touching code | corroborated (reused QA receipt) |
+| C2 | "CONTRADICTED_CLAIM … Rejected with evidence" | qa/07-qa-report-w2.md:15,35 | AC-1 / MF-4 | `test_f067:774` asserts the fixture key (`sk-live…`) absent; masker rule 4 maps it to the placeholder | the excerpt carries the placeholder, not the key | the raw bytes held the literal tag | corroborated — **my earlier finding withdrawn** |
+| C3 | "New committed oracle `test_ac9_pin_governs_the_load_path_and_the_step_prompt`" | test_f068:1678-1776 | AC-9 load | control step carries `BODY-1-3`; pinned step carries `BODY-1-2` and not `BODY-1-3`, on `ScriptedLLM.calls`; displaced project copy `pinned`; `finally: hooks.deactivate()` | a step loads the pinned copy, not the tree winner | the pinned prompt still carried `BODY-1-3` | corroborated (oracle read; 29/29 receipt) |
+| C4 | "`test_ac10_uninstall_writes_exactly_one_audit_row` green" | test_f068:1587-1591 | AC-10 | `assert len(uninstall_rows) == 1` | one audit row per uninstall (manage.py:595-599, after the loop) | one row per removed directory | corroborated |
+| C5 | "SEC-1..SEC-5 and F-1 hold at source 5c5b13742" | security/06-security-review.md | SEC-1..5 | prose, nothing executed; predates the `loader.py` +141 / `runtime.py` +62 of 62f9ef0c7 | capped reads, junction refusal, mask before LLM | the new pin path skipped masking — it does not (`mask(selection.prompt)`, runtime.py:411) | corroborated + coverage gap |
+| C6 | "MF-4 … due_stage: utility-evidence-auditor" | qa/acceptance-map.json:95-96 | MF-4 | Python half green (row 8, 1 passed); UI half is a source contract | consent surface shows the masked excerpt | the excerpt carried the key | corroborated → closed by receipt |
+| C7 | M-019 command declared in the gate manifest | docs/intel/_gates.json | — | none — no `white_box_scopes.M-019`, no f067/f068/f069 row, no `_evidence.json` | a re-runnable gate receipt | the command is undeclared | unrecorded (operator) |
 
 ## Re-runs
 
 | Command | Revision | Time | Result summary (verbatim) | Reused? | Matches claim? |
 |---|---|---|---|---|---|
-| `python -m pytest services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py -q` (via `ai-kit-gate --scope white_box --command`) | 62f9ef0c7, worktree clean under `services/**` (`git diff --numstat` empty) | 2026-12-11 (session; gate returned no timestamp) | "MCP_E_INVALID_INPUT: --command … is not a resolved white_box command; nothing was executed or written." | no — refused before execution | no |
-| QA rows 1-4 (f068 28/28, f067 15/15, f069 9/9, node 10/10) | e3f780706 (QA receipt) | 2026-12-11T~11:53Z (QA stage start) | not re-run: same refusal; pytest/node outside the evidence-auditor grant | quoted from qa/07 | no — receipt predates `62f9ef0c7` |
+| `python -m pytest services/…/test_f068_skill_scope_version.py -q` (via `ai-kit-gate --scope white_box --command`) | 500ff5726; `git diff --numstat -- services apps/desktop-ui` empty | 2026-12-11 (session; gate returned no timestamp) | "MCP_E_INVALID_INPUT: --command … is not a resolved white_box command; nothing was executed or written." | no — refused before execution | no (unrecorded, not red) |
+| `pytest services/agent-orchestrator/tests/test/test_secret_masker.py` (declared; `ai-kit-gate --command`) | 500ff5726 | 2026-12-11T12:29:53.905Z | "14 passed in 0.11s" — exit 0, fail 0, skip 0, todo 0 | no — executed | yes: the masker rules hold, so f067:774 can be satisfied |
+| QA rows 1-4 + targeted row 8 | 62f9ef0c7 worktree = 500ff5726 code+test bytes (delta: docs, map, this test only) | 2026-12-11 (QA signing) | "29 passed / 29", "15 passed / 15", "9 passed / 9", "10 pass / 10", `-k consent_masks_secrets` "1 passed" | quoted from qa/07 §2 | yes |
 
 ## Mismatches
 
 | ID | Claim | Reality | Owner | Required fix |
 |---|---|---|---|---|
-| M1 | C1/C3 suite green for the release | The green run is on `e3f780706`; `62f9ef0c7` changes runtime.py +62, loader.py +141, manage.py +43, hooks.py +18, skills_router.py +12, factory.py +5 (`git diff --stat e3f780706 62f9ef0c7`) | qa-engineer | re-run rows 1-4 on `62f9ef0c7` and attach the new receipts |
-| M2 | C2 f067 15/15 | By static trace the consent oracle cannot pass at :774: the fixture prompt carries the very placeholder it asserts absent, and `mask` leaves it (documented idempotence, no matching rule) | qa-engineer | re-run the file, quote line 774; then use a real key shape (`sk-live-…`) in the fixture or assert the masked output |
-| M3 | C4/C5 pin-at-load | Code correct (loader.py:672-717), but no committed oracle and no acceptance-map row | qa-engineer | add the AC-9 load row + test (workspace 1.2 + project 1.3, pin 1.2 → prompt carries the 1.2 body) |
-| M4 | C8 gate evidence | `white_box_scopes.M-019` absent from `_gates.json`; every M-019 command is unrecorded (issue OPERATOR-hold-gates-white-box-scope.md) | operator + qa-engineer | operator adds the scope; QA declares the four commands under it |
+| M1 | reviewer/08 "deferred · no committed oracle exercises the pin at load" (verdict line: "plus the deferred oracle above") | The oracle exists at `test_f068:1678` and its map row at `acceptance-map.json:106`; the reviewer row is stale in the committed blob (the file is archived out of the worktree) | code-reviewer | drop or mark the deferred row resolved; doc-only |
+| M2 | MF-4 UI half | `skills_settings.test.ts:174-178` asserts TSX source names, not a render — QA records the same (its §7.6) | qa-engineer | render assertion when the panel mounts in F-072 |
+| M3 | AC-9 pin-vs-pin across layers | Still unoracled (W2-G5); pin-versus-tree-winner is now proven | solution-designer → qa-engineer | state which layer's pin wins, then oracle it |
 
-**MF-4 receipt not written.** The criterion is due at this stage, but its Python oracle is contradicted by static trace and its UI half asserts TSX source text, not rendering; a receipt would certify an unverified security control.
+**C2 correction (mine).** `git grep -n "REDACTED_"` over f067 exits 1 (no literal tag in the bytes) while `git grep -n "sk-live"` hits `:756` and `:774`: the display masker had rewritten a real key on its way to me, and I graded the rendered text as the source. Withdrawn. Also withdrawn: my `:1125` note — `git grep -n "def test_…"` puts test_ac17 at `:1078`, the `== 1` assert at `:1125` inside it, and test_ac10 at `:1558`.
+
+**MF-4 receipt payload.** `evidence-audit/acceptance-receipts.json` is outside this dispatch's write grant, so the entry is carried here for the release seat to materialise:
+`{"ac_id":"MF-4","stage":"utility-evidence-auditor","acting_agent":"evidence-auditor","evidence":{"claim":"Dry-run consent masks secrets before the surface shows them (AC-1/SEC-4)","test_file":"services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py","test_name":"test_ac1_dry_run_consent_masks_secrets_and_publishes_requirements","test_run":"pytest tests/test/acceptance/test_f067_skill_package_install.py -q — exit 0, 15/15 on 62f9ef0c7 (= 500ff5726 f067 bytes), run_call_01_xitmz1SrwnABOvHTQcdP9076; -k consent_masks_secrets — exit 0, 1 passed, run_call_00_eMPxA6Ut09qtCB1urjBy2926","auditor_check":"git grep REDACTED_ → exit 1; git grep sk-live → :756, :774","reuse":"corroborated from QA, not reproduced — no M-019 gate entry","ui_half":"skills_settings.test.ts:174-178 is a source contract, not a render"}}`
