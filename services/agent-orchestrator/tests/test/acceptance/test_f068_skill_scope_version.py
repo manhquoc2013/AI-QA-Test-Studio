@@ -1270,3 +1270,179 @@ def test_ac10_install_through_the_router_refuses_a_linked_component(tmp_path: Pa
             )
     finally:
         conn.close()
+
+
+# -- grade 5: the four behaviours the c66b7307b candidate changed --------------
+
+
+def test_ac17_two_apps_keep_separate_selection_trails(tmp_path: Path, monkeypatch: Any) -> None:
+    """D-6 — the trail a runtime writes is its own app's, through create_app → LLMFactory.
+
+    ``create_app`` opens an app's store and hands it to ``LLMFactory``
+    (``selection_trail``/``selection_app``); a runtime the factory builds must land
+    its row in *that* app's store, so two apps never read each other's steps.
+    """
+    from fastapi.testclient import TestClient
+
+    from app.agents.runtime import AgentRuntime
+    from app.skills.selection import RunContext
+
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    conn_a, app_a, project_a = _http_app(tmp_path / "a", "a.db")
+    conn_b, app_b, project_b = _http_app(tmp_path / "b", "b.db")
+    try:
+        def runtime_of(app: Any) -> Any:
+            factory = app.state.llm_factory
+            factory.resolve_binding = lambda role: SimpleNamespace(fallback=None, max_tokens=None)
+            factory._client = lambda binding, role: object()
+            return factory.runtime_for("architect")
+
+        runtime_a = runtime_of(app_a)
+        runtime_b = runtime_of(app_b)
+        assert isinstance(runtime_a, AgentRuntime) and isinstance(runtime_b, AgentRuntime)
+        runtime_a._select_skills("step-a", ("SK-9",), RunContext(), {}, "sys", "user", None)
+        runtime_b._select_skills("step-b", ("SK-9",), RunContext(), {}, "sys", "user", None)
+
+        keys_a = [trace.step_key for trace in app_a.state.skill_trail.for_app(app_a)]
+        keys_b = [trace.step_key for trace in app_b.state.skill_trail.for_app(app_b)]
+        assert keys_a == ["step-a"], f"D-6: app A's trail holds only its step, got {keys_a}"
+        assert keys_b == ["step-b"], f"D-6: app B's trail holds only its step, got {keys_b}"
+        with TestClient(app_a) as client:
+            rows = client.get("/skills/selection", headers=_headers()).json()["steps"]
+            assert [row["step_key"] for row in rows] == ["step-a"]
+        with TestClient(app_b) as client:
+            rows = client.get("/skills/selection", headers=_headers()).json()["steps"]
+            assert [row["step_key"] for row in rows] == ["step-b"]
+    finally:
+        conn_a.close()
+        conn_b.close()
+
+
+def test_ac10_a_rolled_back_install_is_not_a_200(tmp_path: Path, monkeypatch: Any) -> None:
+    """D-1/D-6 — a rolled-back transaction is an error status, never a success body."""
+    from fastapi.testclient import TestClient
+
+    install = _module("app.skills.install")
+    conn, app, project = _http_app(tmp_path, "rollback-http.db")
+    try:
+        package = _write_package(tmp_path / "pkg", skill_id="SK-11", version="1.0.0")
+        # Fail the *swap*, not the copy: the old tree has already been renamed, so
+        # the transaction must roll the first target back (status `rolled_back`).
+        real = install.os.replace
+        calls = {"count": 0}
+
+        def flaky(source: Any, target: Any) -> Any:
+            calls["count"] += 1
+            if calls["count"] == 2:
+                raise OSError("induced swap failure")
+            return real(source, target)
+
+        monkeypatch.setattr(install.os, "replace", flaky)
+        with TestClient(app, raise_server_exceptions=False) as client:
+            response = client.post(
+                "/skills/install",
+                json={"source": str(package), "scope": "project", "project_root": str(project)},
+                headers=_headers(),
+            )
+        assert calls["count"] >= 2, "the oracle must fail the commit after the first target"
+        assert response.status_code != 200, (
+            "D-6: a rolled-back install must never read as success, got 200 "
+            f"body={response.text}"
+        )
+        assert response.status_code == 422 and response.json().get("code") == "io_error", (
+            "D-6: an induced swap failure is the closed refusal io_error, got "
+            f"{response.status_code} {response.text}"
+        )
+        for target in (
+            app.state.extensions_root / "project" / "skills" / "SK-11",
+            project / ".qa" / "extensions" / "project" / "skills" / "SK-11",
+        ):
+            assert not target.exists(), f"D-6: rollback leaves no copy at {target}"
+
+        # The route's own contract for the `rolled_back` status: a report that is
+        # neither installed/ready/already_installed and carries no refusal code
+        # must surface as a 5xx, not a success body.
+        from app.api import skills_router as router_module
+
+        def rolled_back(*args: Any, **kwargs: Any) -> Any:
+            return install.InstallReport(
+                status="rolled_back", skill_id="SK-11", detail="rollback incomplete"
+            )
+
+        monkeypatch.setattr(router_module, "install_package", rolled_back)
+        with TestClient(app, raise_server_exceptions=False) as client:
+            mapped = client.post(
+                "/skills/install",
+                json={"source": str(package), "scope": "project", "project_root": str(project)},
+                headers=_headers(),
+            )
+        assert mapped.status_code >= 500, (
+            "D-6: a `rolled_back` report is a 5xx, got "
+            f"{mapped.status_code} {mapped.text}"
+        )
+        assert "rollback incomplete" in mapped.text, (
+            "D-6: the 5xx names the failed transaction, got " + mapped.text
+        )
+    finally:
+        conn.close()
+
+
+def test_ac9_project_pin_without_a_project_is_refused(tmp_path: Path) -> None:
+    """D-4/N-2 — a project pin that names no project is refused, never widened to global."""
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "pin-noproject.db")
+    try:
+        with TestClient(app) as client:
+            refused = client.put(
+                "/skills/SK-9/pin",
+                json={"version": "1.0.0", "scope": "project"},
+                headers=_headers(),
+            )
+            assert refused.status_code == 403, (
+                f"D-4: a project pin with no project is a 403, got {refused.status_code}"
+            )
+            assert refused.json().get("code") == "project_root_unregistered"
+            try:
+                global_pins = app.state.settings.resolve(
+                    key="skills.pins", scope="global", scope_id=""
+                ).value
+            except Exception:  # no global row means nothing was written
+                global_pins = {}
+            assert "SK-9" not in dict(global_pins or {}), (
+                "D-4: the refused write must not widen into a global pin"
+            )
+    finally:
+        conn.close()
+
+
+def test_ac9_pin_store_fault_surfaces_instead_of_no_pins(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """D-4 — a storage fault is loud; an empty pin map must only mean "nothing pinned"."""
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "pin-fault.db")
+    try:
+        real_resolve = app.state.settings.resolve
+
+        def angry_resolve(*args: Any, **kwargs: Any) -> Any:
+            if kwargs.get("key") == "skills.pins":
+                raise RuntimeError("pin store unavailable")
+            return real_resolve(*args, **kwargs)
+
+        monkeypatch.setattr(app.state.settings, "resolve", angry_resolve)
+        with TestClient(app, raise_server_exceptions=False) as client:
+            response = client.get(
+                "/skills",
+                params={"project_root": str(project), "project_id": "P-1"},
+                headers=_headers(),
+            )
+        assert response.status_code != 200, (
+            "D-4: a pin-store fault must not read as 'nothing pinned', got 200 "
+            f"body={response.text}"
+        )
+        assert response.status_code >= 500
+    finally:
+        conn.close()

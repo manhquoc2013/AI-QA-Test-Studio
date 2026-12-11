@@ -9,7 +9,7 @@ depends-on:
   - M-018
 blocked-by: []
 created: 2026-12-10T05:48:16Z
-last-updated: 2026-12-11T10:50:45Z
+last-updated: 2026-12-11T10:50:49Z
 current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:16Z
@@ -27,6 +27,7 @@ docs-path: docs/modules/M-019-skill-packages
 intel-path: docs/intel
 stages-queue:
   - engineering-code-reviewer
+  - utility-security-auditor-review
   - engineering-qa-engineer-wave-2
   - utility-evidence-auditor
 completed-stages:
@@ -63,24 +64,6 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-11T10:50:44Z
-  utility-security-auditor-review:
-    verdict: Pass
-    artifact: docs/modules/M-019-skill-packages/security/06-security-review.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-11T10:42:48Z
-    validation-receipt:
-      candidate:
-        revision: df914a69ed1c0c48de015cd3cbec149cb68a9631
-        tree: 844fe09a9601915c4dab177933f8b778458e7031312227afda9ae95f346969c9
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
-        inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
-        lane: M-019
-      stage: utility-security-auditor-review
-      session: ses_7b4a9e3bb6d22e0ab6ef3640c48068ec08429aef6c59e8b0f3e6f3ef6b9b6532
-      seat: security-auditor
-      artifact: docs/modules/M-019-skill-packages/security/06-security-review.md
   engineering-code-reviewer:
     verdict: Changes-requested
     artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
@@ -112,14 +95,14 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
 kpi:
-  tokens-total: 204759050
+  tokens-total: 210485471
   cycle-time-start: 2026-12-10T05:48:16Z
   tokens-by-stage:
     engineering-business-analyst: 885294
     engineering-qa-engineer-wave-1: 4762956
     engineering-solution-designer: 7051629
     utility-security-auditor-design: 2038703
-    engineering-backend-developer-wave-1: 46804516
+    engineering-backend-developer-wave-1: 5726421
     engineering-code-reviewer: 11004135
     utility-security-auditor-review: 2332750
     engineering-qa-engineer-wave-2: 6007106
@@ -133,11 +116,11 @@ kpi:
     engineering-qa-engineer-wave-1: 0.108
     engineering-solution-designer: 0.124
     utility-security-auditor-design: 0.061
-    engineering-backend-developer-wave-1: 0.3632
+    engineering-backend-developer-wave-1: 0.0779
     engineering-code-reviewer: 0.1798
     utility-security-auditor-review: 0.0581
     engineering-qa-engineer-wave-2: 0.0949
-  cost-usd: 2.217
+  cost-usd: 2.2949
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -163,7 +146,7 @@ kpi:
 escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
-  utility-security-auditor-review: 1
+  utility-security-auditor-review: 2
   engineering-code-reviewer: 1
 locked-fields: []
 version: 2
@@ -186,7 +169,7 @@ review-rounds:
   utility-security-auditor-review: 1
   engineering-qa-engineer-wave-2: 1
 requeued-at:
-  utility-security-auditor-review: 2026-12-11T10:41:21.704Z
+  utility-security-auditor-review: 2026-12-11T10:50:48.664Z
   engineering-qa-engineer-wave-2: 2026-12-11T10:41:21.704Z
   engineering-code-reviewer: 2026-12-11T10:41:22.404Z
 ---
@@ -204,8 +187,8 @@ Cài đặt, quản lý và chọn custom skill an toàn: import dir/zip có ch�
 - engineering-solution-designer: Pass (2026-12-11)
 - utility-security-auditor-design: Pass (2026-12-11)
 - engineering-backend-developer-wave-1: Pass (2026-12-11)
-- utility-security-auditor-review: Pass (2026-12-11)
 - engineering-code-reviewer: Changes-requested (2026-12-11)
+- utility-security-auditor-review: queued
 - engineering-qa-engineer-wave-2: running (started 2026-12-11 10:42Z)
 - utility-evidence-auditor: queued
 
