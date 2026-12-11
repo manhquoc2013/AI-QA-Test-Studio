@@ -90,5 +90,8 @@
 
   {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_install_through_the_router_refuses_a_linked_component"},
 
-  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac17_selection_trail_is_bounded_and_per_app"}
+  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac17_selection_trail_is_bounded_and_per_app"},
+
+  {"ac_id": "MF-4", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac1_dry_run_consent_masks_secrets_and_publishes_requirements"},
+  {"ac_id": "MF-4", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-1 consent renders the masked excerpt, requires_mcp and permissions before Import"}
 ]

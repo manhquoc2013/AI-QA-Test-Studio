@@ -1125,6 +1125,25 @@ def test_ac9_pin_scope_uses_a_registered_project_id(tmp_path: Path) -> None:
             assert dict(stored or {}).get("SK-9") == "1.0.0", (
                 "N-2: the pin is stored at the registered project id"
             )
+            other = tmp_path / "other-project"
+            other.mkdir()
+            app.state.repository.create_project(
+                name="Other", project_id="P-2", workspace_path=str(other)
+            )
+            mine = client.get(
+                "/skills",
+                params={"project_root": str(project), "project_id": "P-1"},
+                headers=_headers(),
+            ).json()
+            theirs = client.get(
+                "/skills",
+                params={"project_root": str(project), "project_id": "P-2"},
+                headers=_headers(),
+            ).json()
+            assert mine["skills"][0]["pinned"] is True, "AC-9: P-1 sees its own pin"
+            assert theirs["skills"][0]["pinned"] is False, (
+                "PIN_SCOPE_ALWAYS_GLOBAL: a project pin must be invisible from another project"
+            )
             unpinned = client.delete(
                 "/skills/SK-9/pin",
                 params={"scope": "project", "project_id": "P-1"},

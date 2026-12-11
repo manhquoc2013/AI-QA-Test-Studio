@@ -156,3 +156,73 @@ Các mục 1–8 ở trên giữ nguyên làm lịch sử cho `331c333a3` và `0
 3. `POST /skills/install {dry_run:true}` chưa có ca HTTP đầy đủ (consent mới phủ ở seam hàm + source UI).
 4. `GET /skills` với `project_id` lạ có thể 500 vì `_pin_scope` ném ngoài `try` của route list — chưa đưa vào oracle (ngoài phạm vi major, ghi nhận).
 
+---
+
+# Grade 4 — revision `1f72e59702f234801ebfe6c9a2b9a499a9c4f45c` (final)
+
+Revision sửa W3-D1 (pin 500 trên store mới), W3-D2 (refused install trả 422) và blocker `PIN_SCOPE_ALWAYS_GLOBAL`. Các mục 1–9 giữ nguyên làm lịch sử.
+
+## G4.1 Bảng lệnh trên `1f72e5970`
+
+| # | Lệnh | cwd | Exit | Kết quả | Receipt |
+|---|---|---|---|---|---|
+| 1 | `python -m pytest tests/test/acceptance/test_f067_skill_package_install.py tests/test/acceptance/test_f068_skill_scope_version.py -q` | `services/agent-orchestrator` | **0** | **36 passed / 36** | `run_call_00_ET_eLGSvvjKevOaHlUvE1168759` |
+| 2 | `python -m pytest tests/test/acceptance/test_f069_skill_selection_runtime.py -q` | `services/agent-orchestrator` | 0 | 9 passed / 9 | `run_call_01_ET_ciaHdFtyv1omu25wgJ7b6510` |
+| 3 | `node --test apps/desktop-ui/tests/skills_settings.test.ts` | repo root | 0 | **10 pass / 10** | `run_call_02_ET_Xjh4Ng1jBy8hh1CM2NGo3916` |
+| 4 | `python -m ruff check app tests` | `services/agent-orchestrator` | 0 | `All checks passed!` | lint receipt |
+| 5 | `python scripts/check_layers.py` | repo root | 0 | `check_layers: OK — 129 file(s) scanned, imports clean` | bash exit 0 |
+| 6 | `npm run typecheck --prefix apps/desktop-ui` (lệnh literal) | repo root | 0 | `> tsc --noEmit`, không lỗi | lint receipt |
+| 7 | `python -m pytest tests/test/test_ext_loader.py tests/test/test_ext_manifest.py tests/test/test_ext_skill_registry.py tests/test/test_settings_registry.py tests/test/test_settings_api.py tests/test/test_agent_runtime_contracts.py tests/test/test_reasoning_policy.py -q` | `services/agent-orchestrator` | 0 | **63 passed, 1 skipped / 64** (gồm pin F-062-AC-6 `DEFAULT_SETTING_KEYS == ()`) | `run_call_01_mgSBd9w3FzjJve7tEJc04147` |
+
+## G4.2 Hai blocker của QA đã xanh
+
+- **W3-D1**: `PUT /skills/SK-9/pin` với `project_id=P-1` (project đã đăng ký, store chưa có row pin) → **200**, pin ghi tại `scope=project, scope_id=P-1`; `DELETE …/pin` → 200, row biến mất. Cùng test: `project_id=P-ghost` → **403 `project_root_unregistered`**; pin của P-1 **vô hình** với P-2 (`GET /skills?project_id=P-1` → `pinned=true`, `?project_id=P-2` → `pinned=false`), tức `PIN_SCOPE_ALWAYS_GLOBAL` đã đóng. Oracle: `test_ac9_pin_scope_uses_a_registered_project_id`.
+- **W3-D2**: `POST /skills/install` với junction `.qa` → **422** `{"code":"symlink_escape"}`, không package nào ra ngoài cây. Oracle: `test_ac10_install_through_the_router_refuses_a_linked_component`.
+
+## G4.3 AC → test → verdict (1f72e5970)
+
+| AC | Oracle chính | Verdict |
+|---|---|---|
+| AC-1 install/validate/consent | `test_ac1_dir_import_installs…`, `::test_ac1_zip_import_installs…`, `::test_ac1_dry_run_consent…`, `::test_ac1_dry_run_reports_already_installed_and_the_frozen_ready_status`, `::test_ac1_consent_excerpt_samples_head_and_tail`; UI 2 ca | **Pass** |
+| AC-2 zip-slip | `test_ac2_*` (4) | **Pass** |
+| AC-3 caps | `test_ac3_byte_cap_boundary…`, `::test_ac3_entry_cap_boundary…`, `::test_ac3_zip_lies_about_file_size…` | **Pass** |
+| AC-4 checksum | `test_ac4_*` (2) | **Pass** |
+| AC-5 rollback/staging | `test_ac5_duplicate_conflict_rolls_back…`, `::test_ac5_staging_and_old_trees_are_swept…` | **Pass** |
+| AC-6 scope/read model/route | `test_ac6_inventory…`, `::test_ac6_unregistered_project_root_is_refused`, `::test_ac6_skills_routes_mount…`, `::test_ac6_router_refuses_traversal…` | **Pass** |
+| AC-7 preview/apply | `test_ac7_preview_reports_diff…`, `::test_ac7_apply_token_bound…`, `::test_ac7_apply_over_http_needs_digest…`; UI apply body | **Pass** |
+| AC-8 upgrade rollback | `test_ac8_upgrade_failure_rolls_back…` | **Pass** |
+| AC-9 pin | `test_ac9_pin_blocks_upgrade_and_unpin_restores_latest`, `::test_ac9_pin_scope_uses_a_registered_project_id`, `::test_ac9_pin_selected_copy_is_effective_and_not_rejected`; UI pin control | **Pass** |
+| AC-10 uninstall/create | `test_ac10_uninstall_project_copy…`, `::test_ac10_uninstall_builtin_refused…`, `::test_ac10_uninstall_refuses_linked_skills_dir…`, `::test_ac10_install_create_refuses_linked_component…`, `::test_ac10_install_through_the_router_refuses…` | **Pass** |
+| AC-11 list determinism | `test_ac11_*` (2) | **Pass** |
+| AC-12..AC-16 selection | `test_f069…` (7) | **Pass** |
+| AC-17 trace/determinism | `test_f069…::test_ac17_*` (2), `test_ac17_selection_route_reads_the_trail…`, `::test_ac17_selection_trail_is_bounded_and_per_app` | **Pass** |
+
+## G4.4 Defect còn lại (không chặn release)
+
+| ID | Mức | Owner | Trạng thái |
+|---|---|---|---|
+| W2-D2 — câu chữ WO-01 "refused at cap+1" vs `io_error` thực tế | Low | solution-designer | Design wording; oracle chốt lớp `{size_exceeded, io_error}` có ghi lý do |
+| W2-D3 — `GET /skills/trace` (D-7) vs `/skills/selection`; `skills.install_max_*` (D-2) vs `skills.limits` | Low | solution-designer | Lệch tài liệu ↔ code; default 8 MiB chặt hơn 10 MiB |
+| G4-O1 — `GET /skills?project_id=<id lạ>` có thể 500 vì `_pin_scope` ném ngoài `try` của route list | Low | backend-developer | Chưa oracled (ghi nhận khi đọc code); pin/unpin đã trả 403 đúng |
+
+## G4.5 Rủi ro còn lại
+
+1. Win32 không có quyền tạo symlink → nhánh symlink của SEC-2 chưa chạy được; cần CI Linux cho `_make_dir_link` nhánh `os.symlink`.
+2. App dựng bằng `create_app(connection=…)` không boot extension loader → audit sink được bơm bằng đúng seam mà boot dùng, chưa có ca end-to-end boot → audit.
+3. `POST /skills/install {dry_run:true}` chưa có ca HTTP đầy đủ; consent phủ ở seam hàm + source/contract UI.
+4. G4-O1 (low) chưa có oracle.
+
+## G4.6 Kết luận
+
+Mọi AC-1..AC-17 có oracle xanh trên `1f72e5970`; hai blocker W3-D1/W3-D2 và blocker `PIN_SCOPE_ALWAYS_GLOBAL` đã đóng bằng oracle của QA, không dựa vào lời dev. Battery xanh toàn bộ: 36 + 9 pytest, 10 UI, ruff, check_layers, typecheck, 63 regression. **Pass** ở mức QA wave 2; các mục Low ở G4.4 là ghi chú tài liệu, không phải điều kiện release.
+
+## G4.7 Bổ sung map: criterion `MF-4` (threat model)
+
+Gate `acceptance_oracle` trả `acceptance_criterion_deferred` cho dòng MF-4 của `security/03-threat-model.md` (consent surface: prompt excerpt đã mask + `requires_mcp` + `permissions` trước Import) vì map chỉ có các dòng `AC-n`. Đã chọn nhánh (a) — criterion **đã được đo** bởi test có thật, nên map thêm hai dòng `ac_id: "MF-4"` (kiểu các dòng `M18-4`/`S2` mà M-018 dùng cho criterion bảo mật):
+
+- `{"ac_id": "MF-4", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac1_dry_run_consent_masks_secrets_and_publishes_requirements"}` — test định nghĩa tại dòng 740, xanh trong lượt 36 passed.
+- `{"ac_id": "MF-4", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-1 consent renders the masked excerpt, requires_mcp and permissions before Import"}` — test định nghĩa tại dòng 174, xanh trong lượt 10 passed.
+
+Không dòng nào khác bị flag: gate chỉ trả đúng một finding (MF-4), và cả hai file map vẫn chạy xanh sau khi thêm. Không đặt `due_stage` cho MF-4 vì criterion đã có oracle thực thi trên revision này.
+
+
