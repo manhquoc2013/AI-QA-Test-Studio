@@ -8,18 +8,17 @@ depends-on:
   - M-004
 blocked-by: []
 created: 2026-12-10T05:48:08Z
-last-updated: 2026-12-11T05:51:52Z
-current-stage: utility-evidence-auditor
+last-updated: 2026-12-11T07:00:55Z
+current-stage: utility-security-auditor-review
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:08Z
   engineering-solution-designer: 2026-12-11T03:02:21Z
   engineering-qa-engineer-wave-1: 2026-12-11T03:02:21Z
   utility-security-auditor-design: 2026-12-11T03:08:11Z
   engineering-backend-developer-wave-1: 2026-12-11T03:11:38Z
-  engineering-qa-engineer-wave-2: 2026-12-11T03:54:43Z
-  utility-security-auditor-review: 2026-12-11T03:54:43Z
-  engineering-code-reviewer: 2026-12-11T03:54:43Z
-  utility-evidence-auditor: 2026-12-11T05:10:14Z
+  engineering-qa-engineer-wave-2: 2026-12-11T06:58:11Z
+  utility-security-auditor-review: 2026-12-11T07:00:47Z
+  engineering-code-reviewer: 2026-12-11T07:00:47Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -27,6 +26,8 @@ project: ""
 docs-path: docs/modules/M-017-adaptive-reasoning
 intel-path: docs/intel
 stages-queue:
+  - utility-security-auditor-review
+  - engineering-code-reviewer
   - utility-evidence-auditor
 completed-stages:
   consulting-intelligence-extractor:
@@ -63,67 +64,25 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-11T03:54:42Z
   engineering-qa-engineer-wave-2:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-017-adaptive-reasoning/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: AC_NOT_MET
-        description: "F-062-AC-5 second clause is not observable on this revision: with a project-scoped reasoning.override of high, the Settings line renders the automatic copy because SettingsDialog.tsx line 40 queries scope global with an empty scope_id. Fix: resolve the row at the session's active scope — active_scope_ids already exists in app/agents/reasoning_settings.py line 148 and is used by reasoning_router.py line 65 and runtime.py lines 190-197 — or add a small read-only status route (needs solution-designer sign-off; BR-7 forbids widening /reasoning/preview). The proving case must exercise a project row end to end, not just describeReasoning. No production or test edits were made by me."
-        request_ref: F-062-AC-5
-        check: "probe step desktop_dialog_query_sees_project_override (cwd services/agent-orchestrator): after PUT /settings/reasoning.override with scope project, scope_id P1, value high returning 200, GET /settings with key reasoning.override, scope global and empty scope_id returns is_set false, source none — expected is_set true with source.scope project. The four-file pytest battery is green (51 passed), so only this extra check is red."
-        task_id: ses_ffde1b943583def98c2568f938530fe3e6ec29679773a27d21f694c03def76a5
-    completed-at: 2026-12-11T05:51:51Z
-    rework-receipt:
-      checkpoint: msg_2639f6a82001eEjlvUni6Qpe20
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 6
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
-  utility-security-auditor-review:
-    verdict: Pass
-    artifact: docs/modules/M-017-adaptive-reasoning/security/06-security-review.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-11T05:10:04Z
+    completed-at: 2026-12-11T07:00:46Z
     validation-receipt:
       candidate:
-        revision: 1fcf35bda0add8470c790e929be9ca171afe33d0
-        tree: 1b057345336f3c0b8ab6c4375e2cce417f5bba24b3c3ecead32e5416621f57c8
+        revision: e519530174c80f7aa0f908c80850f3f974cf6dc5
+        tree: 399b72a35cfcf8c6a02cd721510cc3702a6a6d978a24179164323587c71421f5
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 3c7f4e05e518ff37a1a225cccac3322afc71a09e2c86f3ce7c3e43f2b582a95a
-        inputs: 97e013042ffb4d98de487aa4f2c8ef8239bc929347188240be9d4d1e7d855e7a
+        gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
+        inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
         lane: M-017
-      stage: utility-security-auditor-review
-      session: ses_b242e0d5e5b10ce9594ebb04739b05f5c45b5beae7cba3c2e94b7266fb2728d1
-      seat: security-auditor
-      artifact: docs/modules/M-017-adaptive-reasoning/security/06-security-review.md
-  engineering-code-reviewer:
-    verdict: Pass
-    artifact: docs/modules/M-017-adaptive-reasoning/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-11T05:10:13Z
-    validation-receipt:
-      candidate:
-        revision: 1fcf35bda0add8470c790e929be9ca171afe33d0
-        tree: 1b057345336f3c0b8ab6c4375e2cce417f5bba24b3c3ecead32e5416621f57c8
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 3c7f4e05e518ff37a1a225cccac3322afc71a09e2c86f3ce7c3e43f2b582a95a
-        inputs: 97e013042ffb4d98de487aa4f2c8ef8239bc929347188240be9d4d1e7d855e7a
-        lane: M-017
-      stage: engineering-code-reviewer
-      session: ses_4064d50d95442a4bff1c8839a7321fa117668302f8adb356ded2c37247a35c6e
-      seat: code-reviewer
-      artifact: docs/modules/M-017-adaptive-reasoning/reviewer/08-review-report.md
+      stage: engineering-qa-engineer-wave-2
+      session: ses_d43ccb16c06fe288625a73e3531b805d6d92a7a660b0e2f171a9a8c8431f43b5
+      seat: qa-engineer
+      artifact: docs/modules/M-017-adaptive-reasoning/qa/07-qa-report-w2.md
 kpi:
-  tokens-total: 95417467
+  tokens-total: 100135266
   cycle-time-start: 2026-12-10T05:48:08Z
   tokens-by-stage:
     engineering-business-analyst: 3674766
@@ -133,7 +92,7 @@ kpi:
     engineering-backend-developer-wave-1: 13868649
     engineering-code-reviewer: 3982082
     utility-security-auditor-review: 2043252
-    engineering-qa-engineer-wave-2: 3571647
+    engineering-qa-engineer-wave-2: 4717799
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -147,8 +106,8 @@ kpi:
     engineering-backend-developer-wave-1: 0.1627
     engineering-code-reviewer: 0.0916
     utility-security-auditor-review: 0.0598
-    engineering-qa-engineer-wave-2: 0.0729
-  cost-usd: 1.6674
+    engineering-qa-engineer-wave-2: 0.0693
+  cost-usd: 1.7367
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -170,11 +129,13 @@ kpi:
   first-code-at: 2026-12-11T03:06:12.612Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/test_reasoning_signals.py
+  first-code-latency-ms: 82383971
 escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   engineering-code-reviewer: 1
   utility-security-auditor-review: 1
+  engineering-qa-engineer-wave-2: 1
 locked-fields: []
 version: 2
 finalizers: []
@@ -194,8 +155,9 @@ review-rounds:
   engineering-backend-developer-wave-1: 1
   engineering-qa-engineer-wave-2: 6
 requeued-at:
-  engineering-code-reviewer: 2026-12-11T04:36:51.875Z
-  utility-security-auditor-review: 2026-12-11T04:36:51.875Z
+  engineering-code-reviewer: 2026-12-11T06:58:11.146Z
+  utility-security-auditor-review: 2026-12-11T06:58:11.146Z
+  engineering-qa-engineer-wave-2: 2026-12-11T06:58:11.146Z
 deferred-defects:
   - stage: engineering-qa-engineer-wave-2
     code: AC_NOT_MET
@@ -220,20 +182,20 @@ Hệ thống tự tính độ phức tạp của task (7 tín hiệu tất đị
 - utility-security-auditor-design: Pass (2026-12-11)
 - engineering-qa-engineer-wave-1: Pass (2026-12-11)
 - engineering-backend-developer-wave-1: Pass (2026-12-11)
-- engineering-qa-engineer-wave-2: Changes-requested (2026-12-11)
-- utility-security-auditor-review: Pass (2026-12-11)
-- engineering-code-reviewer: Pass (2026-12-11)
-- utility-evidence-auditor: running (started 2026-12-11 05:10Z)
+- engineering-qa-engineer-wave-2: Pass (2026-12-11)
+- utility-security-auditor-review: running (started 2026-12-11 07:00Z)
+- engineering-code-reviewer: running (started 2026-12-11 07:00Z)
+- utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-evidence-auditor** — Ready to start. Input: `docs/modules/M-017-adaptive-reasoning/module-brief.md`.
+**utility-security-auditor-review** — Ready to start. Input: `docs/modules/M-017-adaptive-reasoning/module-brief.md`.
 
 ## Next Action
 
-Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `utility-security-auditor-review` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
