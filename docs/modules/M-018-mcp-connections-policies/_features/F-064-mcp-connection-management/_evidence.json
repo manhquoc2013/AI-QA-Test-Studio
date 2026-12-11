@@ -439,10 +439,10 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 575
+            "duration_ms": 217
           },
-          "at": "2026-12-11T01:16:17.073Z",
-          "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329"
+          "at": "2026-12-11T01:50:55.852Z",
+          "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8"
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_mcp_connections.py",
@@ -451,14 +451,14 @@
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 22,
+            "pass": 25,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 23713
+            "duration_ms": 33181
           },
-          "at": "2026-12-11T01:13:19.979Z",
-          "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329"
+          "at": "2026-12-11T01:51:32.060Z",
+          "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8"
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py",
@@ -471,10 +471,10 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 84721
+            "duration_ms": 86045
           },
-          "at": "2026-12-11T01:14:48.182Z",
-          "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329"
+          "at": "2026-12-11T01:53:00.743Z",
+          "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8"
         }
       ],
       "commands": 33,
@@ -569,20 +569,20 @@
       "full_run": true,
       "merged_commands": {
         "node --test apps/desktop-ui/tests/mcp_connections.test.ts": {
-          "at": "2026-12-11T01:16:17.073Z",
-          "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329",
+          "at": "2026-12-11T01:50:55.852Z",
+          "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8",
           "ok": true,
           "exit_code": 0
         },
         "pytest services/agent-orchestrator/tests/test/test_mcp_connections.py": {
-          "at": "2026-12-11T01:13:19.979Z",
-          "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329",
+          "at": "2026-12-11T01:51:32.060Z",
+          "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8",
           "ok": true,
           "exit_code": 0
         },
         "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py": {
-          "at": "2026-12-11T01:14:48.182Z",
-          "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329",
+          "at": "2026-12-11T01:53:00.743Z",
+          "input_revision": "inputs-git:f4fe59e89b235e918d2b6c4c6b67263d4065ac8d7d10fd682336fe8fa8e975e8",
           "ok": true,
           "exit_code": 0
         }
@@ -590,5 +590,5 @@
     }
   },
   "at": "2026-12-10T13:45:42.550Z",
-  "merged_at": "2026-12-11T01:16:17.073Z"
+  "merged_at": "2026-12-11T01:53:00.743Z"
 }
