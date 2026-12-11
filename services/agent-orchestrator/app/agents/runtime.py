@@ -18,13 +18,31 @@ must embed every input in the key (TestArchitect hashes the prompt content).
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from math import ceil
-from typing import Any, TypeVar, cast
+from typing import Any, NamedTuple, TypeVar, cast
 
 from pydantic import BaseModel, ValidationError
 
-from app.agents.complexity import decide_effort
+from app.agents.complexity import (
+    LEVEL_ORDER,
+    LEVELS,
+    MAX_TOKENS_MULTIPLIER,
+    POLICY_VERSION,
+    TaskSignals,
+    ceiling_for,
+    decide_effort,
+    declared_efforts,
+    factor_breakdown,
+    remap_effort,
+)
+from app.agents.reasoning_settings import (
+    OverrideRead,
+    ReasoningReason,
+    active_scope_ids,
+    read_override,
+)
 from app.llm.adapter import LLMClient, LLMError
 from app.security.secret_masker import mask
 
@@ -93,6 +111,46 @@ def _retry_suffix(errors: list[str]) -> str:
     )
 
 
+#: Env switch that stops sending an effort without changing the computed level
+#: (F-063-AC-7 / BR-063-6). Read per step, so clearing it is a live rollback.
+KILL_SWITCH_ENV = "QA_REASONING_DISABLED"
+
+
+def kill_switch_enabled() -> bool:
+    """True when the operator asked the runtime to stop sending an effort."""
+    raw = os.environ.get(KILL_SWITCH_ENV, "")
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+class ReasoningTrace(NamedTuple):
+    """One attempt's reasoning decision, kept for the trail (F-063-AC-4).
+
+    Fixed shape so a reader can index it (``0`` key, ``1`` level, ``2`` score)
+    or name a field; every field is a plain value.
+    """
+
+    step_key: str
+    level: str
+    score: int
+    attempt: int
+    reason: str
+    effort: str
+    effort_sent: str | None
+    token_ceiling: int
+    policy_version: str = POLICY_VERSION
+    override_scope: str | None = None
+
+
+def _scope_connection(settings: Any) -> Any:
+    """The store's connection, when the caller did not name the scope ids."""
+    repository = getattr(settings, "_repository", None)
+    for name in ("connection", "conn", "_connection", "_conn"):
+        candidate = getattr(repository, name, None)
+        if candidate is not None:
+            return candidate
+    return None
+
+
 class AgentRuntime:
     """Internal multi-agent step executor with mandatory D-05 hooks."""
 
@@ -102,6 +160,9 @@ class AgentRuntime:
         *,
         token_budget: int | None = None,
         max_retries: int = MAX_RETRIES_DEFAULT,
+        settings: Any = None,
+        project_id: str | None = None,
+        workspace_id: str | None = None,
     ) -> None:
         if max_retries < 0:
             raise ValueError(f"max_retries must be >= 0, got {max_retries}")
@@ -110,9 +171,66 @@ class AgentRuntime:
         self._max_retries = max_retries
         self._tokens_used = 0
         self._replay: dict[str, BaseModel] = {}
+        # M-017: the override ladder and the two scope ids it resolves against.
+        self._settings = settings
+        self._project_id = project_id
+        self._workspace_id = workspace_id
         self.records: list[StepRecord] = []
-        # (step_key, level, score) per attempt — M-017 explainability, no user input.
-        self.reasoning_decisions: list[tuple[str, str, int]] = []
+        # One record per attempt — M-017 explainability, still no user input.
+        self.reasoning_decisions: list[ReasoningTrace] = []
+
+    # -- M-017: the decision, its ceiling and its trail ---------------------
+
+    def reasoning_override(self) -> OverrideRead | None:
+        """The winning override for this runtime's project/workspace, if any."""
+        if self._settings is None:
+            return None
+        project_id, workspace_id = self._project_id, self._workspace_id
+        if project_id is None and workspace_id is None:
+            project_id, workspace_id = active_scope_ids(_scope_connection(self._settings))
+        return read_override(
+            self._settings, project_id=project_id, workspace_id=workspace_id
+        )
+
+    def preview(
+        self,
+        *,
+        text: str = "",
+        task_type: str = "",
+    ) -> dict[str, Any]:
+        """What the next step would decide for this prompt — no provider call.
+
+        The shape is the read model F-062-AC-5/BR-7 names: eight keys, no
+        ``override_scope`` and no user-facing mode.
+        """
+        signals = TaskSignals(prompt_chars=len(text or ""), task_class=task_type or "")
+        auto = decide_effort(task_signals=signals)
+        override = self.reasoning_override()
+        level = override.level if override is not None else auto.level
+        reason = (
+            override.reason.value
+            if override is not None
+            else ReasoningReason.AUTO_COMPLEXITY.value
+        )
+        declared = declared_efforts(self._llm)
+        effort = remap_effort(level, declared)
+        return {
+            "level": level,
+            "score": auto.score,
+            "reason": reason,
+            "effort": effort,
+            "effort_sent": effort if declared else None,
+            "max_tokens_multiplier": MAX_TOKENS_MULTIPLIER[level],
+            "factors": [
+                {"factor": name, "points": points}
+                for name, points in factor_breakdown(signals)
+            ],
+            "policy_version": POLICY_VERSION,
+        }
+
+    def attempt_ceiling(self, max_tokens: int | None, level: str) -> int:
+        """The answer budget one attempt is allowed to spend (OD-4)."""
+        return ceiling_for(max_tokens, level)
 
     @property
     def tokens_used(self) -> int:
@@ -159,6 +277,9 @@ class AgentRuntime:
         # pre-call hook (D-05): mask both sides, then gate on the token budget
         masked_system = mask(system)
         masked_user = mask(user)
+        # M-017: the override is read once per step, so all attempts agree (F-062-AC-2).
+        override = self.reasoning_override()
+        kill = kill_switch_enabled()
         errors: list[str] = []
         attempts = 0
         for attempt_no in range(1, self._max_retries + 2):  # initial + retries
@@ -195,22 +316,55 @@ class AgentRuntime:
                 )
                 raise StepFailed(step_key, "budget_exceeded", attempts, tuple(errors))
             self._tokens_used += charge
-            decision = decide_effort(
-                system=masked_system,
-                user=prompt_user,
-                task_class=step_key.split(".", 1)[0],
+            prompt_chars = len(masked_system) + len(prompt_user)
+            task_class = step_key.split(".", 1)[0]
+            signals = TaskSignals(
+                prompt_chars=prompt_chars,
+                task_class=task_class,
                 retry_count=attempt_no - 1,
             )
+            declared = declared_efforts(self._llm)
+            auto = decide_effort(task_signals=signals, supported=declared)
+            # One band per retry, measured from the prompt's own band, so the
+            # retry term and the floor never double-escalate (F-062-AC-4).
+            base_level = decide_effort(
+                task_signals=TaskSignals(prompt_chars=prompt_chars, task_class=task_class)
+            ).level
+            if override is not None:
+                level, reason = override.level, override.reason.value
+            elif attempt_no == 1:
+                level = base_level
+                reason = ReasoningReason.AUTO_COMPLEXITY.value
+            else:
+                # F-062-AC-4: at most one band above the attempt-1 band, whatever
+                # the retry term scores — the clamp wins over the raw band.
+                cap = LEVELS[min(LEVEL_ORDER[base_level] + 1, len(LEVELS) - 1)]
+                level = min(auto.level, cap, key=LEVEL_ORDER.__getitem__)
+                reason = ReasoningReason.RETRY_ESCALATION.value
+            effort = remap_effort(level, declared)
+            if kill:
+                reason = ReasoningReason.KILL_SWITCH.value
+            effort_sent = None if kill or not declared else effort
             self.reasoning_decisions.append(
-                (step_key, decision.level, decision.score)
+                ReasoningTrace(
+                    step_key=step_key,
+                    level=level,
+                    score=auto.score,
+                    attempt=attempt_no,
+                    reason=reason,
+                    effort=effort,
+                    effort_sent=effort_sent,
+                    token_ceiling=ceiling_for(max_tokens, level),
+                    override_scope=override.scope if override is not None else None,
+                )
             )
             call_kwargs: dict[str, Any] = {
                 "system": masked_system,
                 "user": prompt_user,
                 "max_tokens": max_tokens,
             }
-            if getattr(self._llm, "supports_reasoning_effort", False):
-                call_kwargs["reasoning_effort"] = decision.effort
+            if effort_sent is not None:
+                call_kwargs["reasoning_effort"] = effort_sent
             try:
                 raw = self._llm.complete(**call_kwargs)
             except LLMError as exc:

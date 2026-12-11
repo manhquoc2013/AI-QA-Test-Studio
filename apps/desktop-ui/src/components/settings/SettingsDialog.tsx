@@ -8,6 +8,15 @@ import {
   type ProviderPresetId,
 } from "./providers";
 import { McpConnections } from "./McpConnections";
+import { ReasoningStatus } from "./ReasoningStatus";
+
+// F-062-AC-5: the screen owns the Vietnamese copy; the component only maps the
+// resolved `reasoning.override` row (level + winning scope) onto this line, so a
+// row at any scope shows "high · project" and no row keeps the automatic text.
+// The winner's layer is the row's `source.scope`, surfaced here as its
+// `override_scope` — the line never names a level without the layer that won.
+const AUTOMATIC_REASONING_COPY =
+  "Tự động theo độ phức tạp của task giao cho agent — không cần cấu hình.";
 
 type SettingsTab = "general" | "providers" | "tools" | "skills";
 
@@ -172,8 +181,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   <div>
                     <dt>Mức suy nghĩ</dt>
                     <dd>
-                      Tự động theo độ phức tạp của task giao cho agent — không cần
-                      cấu hình.
+                      <ReasoningStatus automaticCopy={AUTOMATIC_REASONING_COPY} />
                     </dd>
                   </div>
                   <div>

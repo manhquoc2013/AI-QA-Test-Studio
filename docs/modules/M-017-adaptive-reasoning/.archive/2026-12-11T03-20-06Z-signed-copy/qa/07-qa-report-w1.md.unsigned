@@ -1,0 +1,246 @@
+# M-017 — Wave-1 acceptance oracle (QA report)
+
+**Scope:** author the executable acceptance oracle for the 19 Must criteria of F-061/F-062/F-063 from
+the approved specification (`ba/00-lean-spec.md` + the three feature briefs). Design runs in parallel
+(`design/00-design-plan.md`, `design/DR-01-reasoning-policy-seam.md`); nothing here depends on it except
+the seam note in §4.
+**Owner of this artifact:** qa-engineer wave 1. **Owner of the suite run from here:** the wave-1 test
+seat / next QA wave.
+
+## 1. Files
+
+| Path | New? | Grades |
+|---|---|---|
+| `services/agent-orchestrator/tests/test/test_reasoning_signals.py` | new | F-061-AC-1..AC-6 |
+| `services/agent-orchestrator/tests/test/test_reasoning_policy.py` | new | F-062-AC-1..AC-6 |
+| `services/agent-orchestrator/tests/test/test_reasoning_runtime.py` | new | F-063-AC-1..AC-7 |
+| `apps/desktop-ui/tests/reasoning_settings.test.ts` | new | F-062-AC-5 (UI half) |
+| `services/agent-orchestrator/tests/test/test_reasoning_complexity.py` | **frozen to this stage — not edited by qa** (the developer extended it in wave 1: 7 seed tests) | seeded coverage reused (payload shape, 3-index trail) |
+| `services/agent-orchestrator/tests/test_test_architect.py` | **frozen, not edited** (line 577 `max_tokens` unchanged) | constraint on F-063-AC-3 |
+
+No production source (`services/agent-orchestrator/app/**`, `apps/desktop-ui/src/**`), no `docs/intel/**`,
+`_state.md`, `_gates.json`, `module-brief.md` or `ba/**` was edited by this stage.
+
+## 2. Criterion → test map (19/19)
+
+**P** = passes on the current revision; **S** = the declared Node `skip` that names its owner (§4.9). No
+test carries an `xfail`; no case is a silent skip or a `todo`.
+
+Machine-readable map: `qa/acceptance-map.json` — **48 (criterion, test) pairs** covering all **19**
+criteria: 42 pairs in the four new files plus 6 reused from the frozen seed oracle
+(`test_decision_is_deterministic`, `test_larger_prompt_never_lowers_the_level`, `test_score_is_clamped`,
+`test_retry_escalates_and_caps`, `test_runtime_passes_effort_without_user_input`,
+`test_scripted_client_keeps_its_call_shape`). Every pair names a test that exists in that file.
+
+**Nothing is pending and nothing is red:** all 48 mapped pairs execute, all 19 criteria are green
+(82 of 82 collected tests, §3). The two product defects this wave found are recorded in §6 with the fix
+that closed them.
+
+### F-061 Complexity Signals
+| AC | Tests | State |
+|---|---|---|
+| F-061-AC-1 determinism / no extra client call / policy_version | `test_f061_ac1_same_signals_same_decision_1000_times`, `test_f061_ac1_decisions_add_no_client_calls`, `test_f061_ac1_decision_carries_policy_version` | P |
+| F-061-AC-2 per-signal clamp boundary (exact point table) | `test_f061_ac2_single_signal_contribution` — 25 parametrized rows, one per BR-061-1 term (`prompt 0/400/12000/20000`, `context 0/7/20`, `tools 0/5/9`, `ambiguity 0/3/6`, `artifact ""/diff/other`, class `quick/generation/analysis/healing/unknown`, `retry 0/1/2/7`) | P |
+| F-061-AC-3 band boundary 14/15/34/35/59/60 + range | `test_f061_ac3_band_boundaries` (8 boundary values), `test_f061_ac3_score_stays_in_range_over_signal_grid` (480 combinations) | P |
+| F-061-AC-4 degenerate input totals | `test_f061_ac4_degenerate_input_never_raises` (negatives, empty prompt, unknown class → 0, other artifact → 5) | P |
+| F-061-AC-5 purity + latency | `test_f061_ac5_pure_no_network_no_database` (socket/sqlite3 patched to raise), `test_f061_ac5_source_has_no_io_imports`, `test_f061_ac5_latency_budget` (10.000 decisions < 1 s, p50 < 0.5 ms) | P |
+| F-061-AC-6 golden vector + `policy_version` | `test_f061_ac6_golden_vector_is_frozen` (6 frozen vectors incl. clamp-at-100 and 59/medium), `test_f061_ac6_golden_vectors_through_decide_effort` | P |
+
+### F-062 Effort Policy
+| AC | Tests | State |
+|---|---|---|
+| F-062-AC-1 enum write 422 / 0 row / 0 audit / prior value kept | `test_f062_ac1_out_of_set_effort_is_refused_with_no_row_and_no_audit` (two-sided: rejected first write, rejected write after a valid one, `app_settings` + `app_settings_audit` counted) | P |
+| F-062-AC-2 override beats auto, every retry stays pinned | `test_f062_ac2_override_beats_auto_decision` (preview, with an auto counterfactual), `test_f062_ac2_override_pins_every_retry` | P |
+| F-062-AC-3 ladder + delete inherit + explain | `test_f062_ac3_project_beats_workspace_beats_global` (global low / workspace medium / project high, `explain` winner, delete → workspace), `test_f062_ac3_deleting_every_layer_returns_to_auto` | P (was red — D-1, §6) |
+| F-062-AC-4 escalation at most one band | `test_f062_ac4_second_attempt_escalates_one_band`, `test_f062_ac4_third_attempt_is_clamped_to_low` (healing step: attempt-1 14/minimal, attempt-3 raw 44/medium must clamp to low + `reason = retry_escalation`) | P (was red — D-2, §6) |
+| F-062-AC-5 no user mode + read-only settings line | `test_f062_ac5_no_user_mode_key_is_registered` (no `reasoning.mode` in `/settings/schema`), UI `reasoning_settings.test.ts` (no select/radio/toggle/number; the `Mức suy nghĩ` line renders the automatic copy) | P |
+| | UI: the override branch (level + scope) of that line | S (gap §4.9) |
+| F-062-AC-6 registry merge + bare-app boot | `test_f062_ac6_default_registry_stays_empty_and_bare_app_boots` (`DEFAULT_SETTING_KEYS == ()`), `test_f062_ac6_registry_merge_keeps_every_key` (keeps every `MODEL_SETTING_KEYS` + `MCP_SETTING_KEYS` key, adds enum `reasoning.override` with three scopes), `test_f062_ac6_bare_app_decision_falls_back_to_auto` | P |
+
+### F-063 Enforcement & Explainability
+| AC | Tests | State |
+|---|---|---|
+| F-063-AC-1 provider-gated field | `test_f063_ac1_unsupported_provider_payload_has_no_effort_field` (payload keys exactly `system/user/max_tokens`), `test_f063_ac1_supporting_provider_receives_the_decided_effort` | P |
+| F-063-AC-2 declared-set remap | `test_f063_ac2_remap_picks_highest_supported_at_or_below_level`, `test_f063_ac2_runtime_sends_the_remapped_effort` (level medium + `{minimal, low}` → `low`), `test_f063_ac2_ladder_below_and_above_the_declared_set` | P |
+| F-063-AC-3 ceiling + charge + budget refusal | `test_f063_ac3_budget_refusal_precedes_the_provider_call` (0 provider calls, `FAILED` record), `test_f063_ac3_minimal_level_keeps_the_base_ceiling`, `test_f063_ac3_explicit_base_is_never_inflated_on_the_wire` (medium and high steps, explicit 4000 stays 4000), `test_f063_ac3_charge_stays_between_base_and_double_base` (budget 2x base passes, base-1 is refused) | P (scaled half: §4.7) |
+| F-063-AC-4 trail per attempt | `test_f063_ac4_trail_has_one_record_per_attempt` (index 0/1/2 = step_key/level/score), `test_f063_ac4_replay_appends_no_record`, `test_f063_ac4_trail_carries_the_explanation_fields` (attempt, level, score, effort, effort_sent, token_ceiling, reason, override_scope, policy_version) | P |
+| F-063-AC-5 preview contract | `test_f063_ac5_preview_contract_is_pure_and_gated` (401 without bearer, 200 with, parity with `decide_effort`, no `task_steps` row) | P |
+| F-063-AC-6 closed reason set | `test_f063_ac6_reason_set_is_closed_at_six`, `test_f063_ac6_out_of_set_reason_is_rejected` | P |
+| F-063-AC-7 kill switch | `test_f063_ac7_kill_switch_suppresses_effort` (no effort on the wire, level still computed, `reason = kill_switch`, reversible) | P |
+
+Green now: **46 of 46** collected tests across the four files, **0 failed, 0 xfail, 0 skip** (the count
+dropped from 82 to 46 in review round 5 because the three `parametrize` tables became in-body loops —
+same rows asserted, one test per AC instead of one per row; coverage is unchanged). The only non-green
+item anywhere is the declared Node `skip` in F-062-AC-5's wiring half (§4.9); that criterion is otherwise
+graded by four green cases.
+
+## 3. Runs (evidence)
+
+| # | Command (cwd) | Result |
+|---|---|---|
+| 1 | `pytest tests/test/test_reasoning_complexity.py tests/test/test_reasoning_signals.py tests/test/test_reasoning_policy.py tests/test/test_reasoning_runtime.py -q` — cwd `services/agent-orchestrator` | exit **0** · **46 passed = 46 collected, 0 failed, 0 xfail, 0 skip** (round-6 receipt `run_call_00_0BMxp1mEKodM3U128VdZ7633`, current bytes incl. the round-6 docstring fix). Superseded 82-test receipts from before the parametrize tables became in-body loops: `run_call_01_DZft8mRziQQnXHRZeKPP1713`. The same four files were red on D-1/D-2 before the developer's fix — receipts `run_call_01_ZRG94X4kju4NHN9dVgrX9815`, `run_call_00_R783trvQxX47LpLsw6xb8910`, `run_call_00_ET_zaLYOJGDIXxtyHOvLgTW3304` |
+| 2 | `python -m ruff check tests/test/test_reasoning_signals.py tests/test/test_reasoning_policy.py tests/test/test_reasoning_runtime.py` — cwd `services/agent-orchestrator` | exit 0 · All checks passed (re-run round 6 on the edited file) |
+| 3 | `node --test tests/reasoning_settings.test.ts` — cwd `apps/desktop-ui` | exit 0 · **5 tests = 4 pass, 1 skip, 0 fail, 0 todo** (round-6 receipt `run_call_01_CSXBLuOoN9wYKihD9KW01717`; the single skip is the declared settings-screen gap, §4.9) |
+| 4 | `ai-kit verify --scopes no_tautological_acceptance --module M-017` — cwd repo root | **0 findings** (round 6, after the fix; was 1 medium `acceptance-no-assertion`, §7) |
+| 5 | `ai-kit verify --as-gate --module M-017` — cwd repo root | `would_pass: true`, `blocking_findings: []`, `no_tautological_acceptance` findings 0, `acceptance_oracle` 0, `report_counts_match_map` 0 (round 6) |
+
+Earlier red runs during authoring were my own defects (three wrong expectations, a bare-app auth
+assumption, an unbudgeted charge); each was fixed and re-run — none of them is a product finding.
+
+## 4. Gaps, risks, decisions for the next seat
+
+1. **Gate command needs one more file.** The lean-spec gate names `test_reasoning_complexity.py`,
+   `test_reasoning_policy.py`, `test_reasoning_runtime.py`. F-061's tests cannot extend the frozen seed
+   file, so they live in `tests/test/test_reasoning_signals.py`. **Owner: project manager / next QA
+   wave** — add that file to the declared gate command (this stage may not edit `_gates.json`).
+2. **AC-6 spelling.** F-062-AC-6 lists `mcp.policies`; the released M-018 code registers `mcp.policy`
+   (`app/mcp/connection_keys.py:16`). The test asserts that every key of `MCP_SETTING_KEYS` +
+   `MODEL_SETTING_KEYS` survives — the criterion's intent and spelling-proof. **Owner: business-analyst**
+   to correct the AC text if it matters.
+3. **One seam is named by convention.** F-062-AC-2's "every retry keeps the pinned level" needs the
+   runtime's store seam; `_runtime_with_store` accepts `settings`/`settings_store`/`store`/
+   `override_resolver`/`overrides` and fails loudly otherwise. It passes with the `settings=` seam the
+   developer shipped; the declared-effort recorder exposes all three planned attribute spellings.
+4. **UI half has no rendered receipt.** `.tsx` cannot run under Node type-stripping and this environment
+   has no bundler/browser; F-062-AC-5's UI half is graded on the source contract, the same level
+   `apps/desktop-ui/tests/app_shell.test.ts` uses. A rendered receipt is owed once a runtime exists.
+5. **Latency oracle is environment-sensitive** (10.000 decisions < 1 s, p50 < 0.5 ms). It passed with a
+   large margin; if a loaded CI reds it, re-measure before calling it a product defect.
+6. **`assumption:`** the extended trail fields are read by name through an attribute-or-dict adapter, so
+   the designer may keep the 3-index tuple shape (frozen oracle at `test_reasoning_complexity.py:90`) and
+   add the explanation fields; the asserted names are the ones F-063-AC-4 spells out.
+7. **Scaled ceiling of F-063-AC-3.** The developer implemented `ceiling_for(max_tokens, level)` and
+   reports it as `token_ceiling` on the trail while the wire keeps the caller's explicit `max_tokens`
+   (the choice that keeps `test_test_architect.py:577` green). The tests assert that split: explicit base
+   unchanged on the wire (`4000 == 4000` at medium and high) and charge within `[base, 2 x base]`. A
+   seeded `models.bindings` case would pin `floor(base x multiplier)` end-to-end if a later wave wants it.
+8. **Module gate note (`no_tautological_acceptance`) — resolved in round 6.** Was: one medium
+   `acceptance-no-assertion` at `test_reasoning_signals.py`, case `"(unnamed)"`, no line. It was **not**
+   a cache and **not** a coverage gap: the scanner's case extractor is language-blind JS and reads the
+   prose `around it (` in the module docstring as the start of an `it(...)` case, whose "body" is plain
+   words and therefore asserts nothing. Reworded that one prose phrase; the module scope now reports
+   **0 findings** and `--as-gate` is `would_pass: true`. Root cause and probes: §7.
+9. **UI wiring still open.** `ReasoningStatus` renders the read-only line but takes the winning value as a
+   prop (`dev/05-dev-w1-adaptive-reasoning.md`); the settings screen is not wired to the store yet, so
+   F-062-AC-5's override branch is an explicit `skip` (never a `todo`) naming the settings-screen wave.
+   **Owner: settings-screen wave.**
+
+## 5. Review rounds — what changed and why
+
+**Round 2 (developer's `ORACLE_MODULE_GAP`).** Four asks, all done: (1) `app.agents.reasoning_settings`
+added to `_REASONING_MODULES`; (2) all 16 `M017-W1-XFAIL` markers removed; (3)
+`test_f062_ac2_override_beats_auto_decision` settled against BR-7 — the preview is exactly eight keys and
+the scope rides in `reason` (`override_project`), so the test asserts that set instead of an
+`override_scope` field; (4) four of my own oracle defects fixed: the project row was seeded before
+`create_app` created the schema, `explain` returns `{summary..., items[]}` (no top-level `scope`), the
+AC-4 trail test used a declaring client while asserting `effort_sent is None`, and the clamp test now
+uses a healing step so attempt 3 really reaches the medium band.
+
+**Round 3.** The last seven orphaned `XFAIL_*` message constants in `test_reasoning_runtime.py` were
+deleted (dead strings after the decorators came off) and the three module docstrings no longer claim
+skipped tests.
+
+**Round 4 (same finding re-issued; answered with line evidence).** The review asks again for
+`app.agents.reasoning_settings` in `_REASONING_MODULES`, the markers dropped and the BR-7 settlement. All
+three are already in the current bytes:
+
+- `tests/test/test_reasoning_policy.py:44-45` → `_REASONING_MODULES = (` / `"app.agents.reasoning_settings",`
+- `tests/test/test_reasoning_runtime.py:36-37` → the same pair.
+- `grep -n "pytest.mark.xfail|pytest.skip|skipif"` over the three reasoning files → **no match**; the only
+  hits in `tests/test/` belong to other modules' docstrings and unrelated tests.
+- BR-7: `test_f062_ac2_override_beats_auto_decision` asserts the eight-key preview set and `reason ==
+  "override_project"`; there is no `override_scope` expectation anywhere in the file.
+- Suite on these bytes: 82 passed, 0 xfail, 0 xpassed, 0 failed (receipt `run_call_01_DZft8mRziQQnXHRZeKPP1713`).
+
+The developer's report cites `run_call_01_ET_7yLUA6SxLHX7JJjTeCpf3551` with "11 xfailed, 5 xpassed" —
+that is a run against the pre-round-2 bytes, so its finding predates the fix. **Action for the reviewer:
+re-run against the current files**; no QA edit can change a line that is already at the cited state.
+
+**Round 6 (bisect of the remaining gate finding).** The `acceptance-no-assertion` finding is closed by a
+one-phrase docstring change in `test_reasoning_signals.py`; no test, map row, brief or `source-paths`
+entry was touched. Cause and receipts: §7. The gate preview is green (§3 rows 4–5).
+
+## 6. Product defects found — both fixed and verified
+
+Both were found by this oracle on the developer's first cut, reported with a read root cause, and fixed
+by the backend wave; the §3 run is green on both checks.
+
+**D-1 — F-062-AC-3, delete-inherit reported the wrong layer.** After `DELETE /settings/reasoning.override`
+at scope `project` the preview returned `level = medium` (workspace, correct) with
+`reason = override_project` (wrong). Root cause: `read_override`
+(`app/agents/reasoning_settings.py:109-122`) accepted the first layer whose `resolve()` is `is_set`, but
+`SettingsStore.resolve` returns the *inherited* value, so the project layer answered with the workspace's
+row. Fix: skip a layer whose `resolved.source != scope`. Check:
+`tests/test/test_reasoning_policy.py::test_f062_ac3_project_beats_workspace_beats_global`.
+
+**D-2 — F-062-AC-4, escalation was one band per retry.** Attempt 1 `minimal`, attempt 3 `medium` — two
+bands. F-062-AC-4 and the design's `[L1, L1+1]` clamp require `['minimal', 'low', 'low']`. Root cause:
+`app/agents/runtime.py` escalated the floor by `attempt_no - 1`. Fix: clamp to `min(base + 1, auto_level)`
+after the first attempt. Check:
+`tests/test/test_reasoning_policy.py::test_f062_ac4_third_attempt_is_clamped_to_low`.
+
+No other criterion is red; the developer's 7 seed tests in `test_reasoning_complexity.py` stay green, and
+no frozen oracle or anchored input was edited by this stage.
+
+## 7. Review round 6 — `acceptance-no-assertion`: cause found, fixed, gate green
+
+`ai-kit verify --scopes no_tautological_acceptance --module M-017` reported one medium
+`acceptance-no-assertion` at `test_reasoning_signals.py`, case `"(unnamed)"`, no line; `--feature F-061`
+reproduced it while F-062/F-063 were clean.
+
+**Cause.** The scope re-reads the files on every run (the earlier "cached evaluation" reading was wrong —
+the returned payload changed between runs). The rule lives in `ai-kit-bundled.mjs` (`gKt`, the case
+extractor, and `Bee`, the scope body): it selects the files named by the module's acceptance map, strips
+`//` and `/* */` comments only, and then extracts "cases" with the JS regex
+`/(^|[^.\w])(it|test)\s*\(/g`. It is language-blind, so on a **Python** file it does not see
+`def test_...`; it matches any `it (` or `test (` in prose. The module docstring of
+`test_reasoning_signals.py` line 9 read:
+
+> `this file asserts around it (same public functions, wider boundaries).`
+
+` it (` matches, the extractor takes the text up to the matching `)` as the case body
+(`same public functions, wider boundaries`), finds no name literal — hence **`"(unnamed)"`** — and no
+assertion or invocation, hence the finding. No line number is reported because the phantom case is prose,
+not code. That is why every body-level probe below left the finding untouched: the tests were never the
+object.
+
+**Fix (one prose phrase, no test changed, coverage unchanged).**
+
+> `this file asserts around it — same public functions, wider boundaries.`
+
+**Causal A/B (the observation that establishes the cause, not just a correlation).** Restoring the exact
+old phrase `around it (` and re-running `--scopes no_tautological_acceptance --module M-017 --feature
+F-061` brought the finding back — same file, same `"(unnamed)"` case, `warnings: 1`; removing it again
+returned `warnings: 0`. Two runs, one string apart, both on the current revision: the scanner re-reads
+the files (no caching), and the prose is the input it objects to.
+
+**Receipts after the fix, in order:** `--feature F-061` → 1 warning → **0 findings**; `--module M-017` →
+**0 findings**; `--as-gate --module M-017` → `would_pass: true`, `blocking_findings: []`,
+`no_tautological_acceptance` 0, `acceptance_oracle` 0, `report_counts_match_map` 0 (the only advisory
+rows are the 6 `tests_call_production` notes every acceptance file in this module carries). Suite on the
+same bytes: 46 passed, 0 failed; Node 5 tests = 4 pass, 1 skip, 0 fail.
+
+**Recurrence guard for any module whose map names a Python file:** a docstring or `#` comment containing
+`it (` or `test (` (e.g. "wraps it (see …)") manufactures an unnamed tautological case. Keep such prose
+as `it —` or `it:`; `#` comments are not stripped at all.
+
+**Probes from earlier rounds, kept as history** (all coverage-preserving, all left the finding at 1 —
+consistent with the cause being prose, not test structure):
+
+| # | Probe (all coverage-preserving) | Gate after |
+|---|---|---|
+| 1 | both `parametrize` decorators written as comma strings | still 1 |
+| 2 | all three `parametrize` tests rewritten as in-body `for` loops over the same tables | still 1 |
+| 3 | nested no-IO helper `raise AssertionError` → `pytest.fail(...)` (now invokes) | still 1 |
+| 4 | the only Node `todo` case replaced by a real `describeReasoning()` execution test (4 pass) | still 1 |
+| 5 | both module-level data tables annotated (`_CONTRIBUTION_TABLE: list[...] =`, `_GOLDEN: list[...] =`) | still 1 |
+
+The tests are intact and unremarkable: 12 `def test_`, 18 `assert`s at function-body level, two typed
+data tables, two helper classes, banner comments — none of them the object of the finding. The report and
+map keep full coverage (**46 green tests, 19/19 criteria**; 48 mapped pairs).
+
+UI item from the same review: `reasoning_settings.test.ts` no longer carries a `todo`. It now loads the
+shipped `describeReasoning()` out of `ReasoningStatus.tsx` (dropping the JSX component), executes it, and
+asserts `high · project`, `low · workspace`, `minimal · global`, plus both no-row fallbacks; the still
+unwired dialog→line row hand-off is an explicit `skip` naming the settings-screen wave, never a `todo`.
+`node --test` → 5 tests = 4 pass, 1 skip, 0 fail.

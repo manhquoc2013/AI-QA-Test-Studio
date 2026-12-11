@@ -2,17 +2,26 @@
 
 The desktop app never asks the user to pick a thinking level. Every agent step
 is scored from cheap, local signals (prompt size, task class, retry count) and
-mapped onto the provider's reasoning-effort scale. The decision is pure and
-deterministic: the same step always gets the same level, so tests can assert it
-and users can be told why a step ran deep.
+mapped onto the provider's reasoning-effort scale. The decision is pure: same
+signals in, same level out — no network, no database, no environment, no clock
+(F-061-AC-1/AC-5, BR-061-6).
+
+The four bands and the point table are the policy; ``POLICY_VERSION`` changes
+whenever a weight or a threshold does, so a stored decision can be re-read
+against the rule that produced it (BR-061-4).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any, NamedTuple
 
+#: The provider-facing scale, cheapest first. Mirrors the adapter's LEVELS.
 LEVELS: tuple[str, ...] = ("minimal", "low", "medium", "high")
+LEVEL_ORDER: dict[str, int] = {level: index for index, level in enumerate(LEVELS)}
 
-#: Task-class weight: a healing step is riskier than a quick chat reply.
+#: Task class weights (BR-061-1). A class outside the table contributes 0 —
+#: an unknown step name never raises and never inflates the score.
 TASK_CLASS_WEIGHT: dict[str, int] = {
     "quick": 0,
     "generation": 8,
@@ -20,92 +29,265 @@ TASK_CLASS_WEIGHT: dict[str, int] = {
     "healing": 14,
 }
 
-#: Token headroom per level. The runtime keeps the caller's max_tokens for the
-#: budget charge; these multipliers size the ceiling M-017 will apply.
+#: How much longer a level may make the answer. Capped at 2.0x (OD-4).
 MAX_TOKENS_MULTIPLIER: dict[str, float] = {
     "minimal": 1.0,
-    "low": 1.25,
+    "low": 1.0,
     "medium": 1.5,
     "high": 2.0,
 }
+ABSOLUTE_CEILING_MULTIPLIER = 2.0
 
-SUPPORTED_EFFORTS = frozenset(LEVELS)
+#: Base answer budget when the caller passes no ``max_tokens``.
+DEFAULT_MAX_TOKENS = 4096
 
+#: Band starts: <15 minimal, <35 low, <60 medium, >=60 high (BR-061-2).
+BAND_THRESHOLDS: tuple[int, int, int] = (15, 35, 60)
+SCORE_CEILING = 100
+
+#: Per-signal weights and caps (BR-061-3): one runaway signal cannot dominate.
 PROMPT_CHARS_PER_POINT = 400
-PROMPT_CHARS_CAP = 30
+PROMPT_CAP = 30
+CONTEXT_POINTS_PER_ITEM = 3
+CONTEXT_CAP = 20
+TOOLS_POINTS_PER_TOOL = 4
+TOOLS_CAP = 20
+AMBIGUITY_POINTS_PER_MARKER = 4
+AMBIGUITY_CAP = 12
+ARTIFACT_OTHER_POINTS = 5
+ARTIFACT_DIFF_POINTS = 10
+ARTIFACT_CAP = 10
 RETRY_POINTS = 15
 RETRY_CAP = 30
+
+#: Bumped whenever a weight, a cap or a band changes (BR-061-4).
+POLICY_VERSION = "m017-v1"
+
+#: What a provider that declares nothing is assumed to accept: nothing.
+SUPPORTED_EFFORTS: frozenset[str] = frozenset(LEVELS)
+
+_DECLARED_ATTRIBUTES: tuple[str, ...] = (
+    "supported_efforts",
+    "supported_reasoning_efforts",
+    "reasoning_efforts",
+    "declared_efforts",
+)
 
 
 @dataclass(frozen=True)
 class TaskSignals:
+    """The seven local signals one step exposes, already counted (no I/O)."""
+
     prompt_chars: int = 0
     context_items: int = 0
     required_tools: int = 0
-    artifact_kind: str = ""
     ambiguity_markers: int = 0
-    task_class: str = ""
     retry_count: int = 0
+    task_class: str = ""
+    artifact_kind: str = ""
 
 
-@dataclass(frozen=True)
-class ReasoningDecision:
+class ReasoningDecision(NamedTuple):
+    """One banding plus the effort a client may accept, and the rule version."""
+
     level: str
     score: int
     effort: str
     max_tokens_multiplier: float
+    policy_version: str = POLICY_VERSION
 
 
-def _clamp(value: int, low: int, high: int) -> int:
-    return max(low, min(high, value))
+def _clamped(raw: int, cap: int) -> int:
+    """A negative signal counts as 0, and one signal never exceeds its cap."""
+    if raw <= 0:
+        return 0
+    return raw if raw < cap else cap
+
+
+def _prompt_points(signals: TaskSignals) -> int:
+    return _clamped(int(signals.prompt_chars) // PROMPT_CHARS_PER_POINT, PROMPT_CAP)
+
+
+def _context_points(signals: TaskSignals) -> int:
+    return _clamped(int(signals.context_items) * CONTEXT_POINTS_PER_ITEM, CONTEXT_CAP)
+
+
+def _tools_points(signals: TaskSignals) -> int:
+    return _clamped(int(signals.required_tools) * TOOLS_POINTS_PER_TOOL, TOOLS_CAP)
+
+
+def _ambiguity_points(signals: TaskSignals) -> int:
+    return _clamped(int(signals.ambiguity_markers) * AMBIGUITY_POINTS_PER_MARKER, AMBIGUITY_CAP)
+
+
+def _artifact_points(signals: TaskSignals) -> int:
+    kind = (signals.artifact_kind or "").strip().lower()
+    if not kind:
+        return 0
+    points = ARTIFACT_DIFF_POINTS if kind == "diff" else ARTIFACT_OTHER_POINTS
+    return _clamped(points, ARTIFACT_CAP)
+
+
+def _task_class_points(signals: TaskSignals) -> int:
+    return _clamped(TASK_CLASS_WEIGHT.get((signals.task_class or "").strip(), 0), TASK_CLASS_WEIGHT["healing"])
+
+
+def _retry_points(signals: TaskSignals) -> int:
+    return _clamped(int(signals.retry_count) * RETRY_POINTS, RETRY_CAP)
+
+
+def factor_breakdown(signals: TaskSignals) -> tuple[tuple[str, int], ...]:
+    """Every term, clamped, in a fixed order (F-061-AC-4: the terms sum to score)."""
+    return (
+        ("prompt", _prompt_points(signals)),
+        ("context", _context_points(signals)),
+        ("tools", _tools_points(signals)),
+        ("ambiguity", _ambiguity_points(signals)),
+        ("artifact", _artifact_points(signals)),
+        ("task_class", _task_class_points(signals)),
+        ("retry", _retry_points(signals)),
+    )
 
 
 def score(signals: TaskSignals) -> int:
-    """0..100 complexity score; every term is capped so one signal cannot dominate."""
-    raw = (
-        min(signals.prompt_chars // PROMPT_CHARS_PER_POINT, PROMPT_CHARS_CAP)
-        + min(max(signals.context_items, 0) * 3, 20)
-        + min(max(signals.required_tools, 0) * 4, 20)
-        + min(max(signals.ambiguity_markers, 0) * 4, 12)
-        + (10 if signals.artifact_kind == "diff" else 5 if signals.artifact_kind else 0)
-        + TASK_CLASS_WEIGHT.get(signals.task_class, 0)
-        + min(max(signals.retry_count, 0) * RETRY_POINTS, RETRY_CAP)
-    )
-    return _clamp(raw, 0, 100)
+    """The total, clamped to ``0..100`` — the same signals always give this number."""
+    total = sum(points for _, points in factor_breakdown(signals))
+    return max(0, min(total, SCORE_CEILING))
 
 
 def level_for_score(total: int) -> str:
-    if total < 15:
+    """Band the total; the boundaries belong to the higher band (BR-061-2)."""
+    low, medium, high = BAND_THRESHOLDS
+    if total < low:
         return "minimal"
-    if total < 35:
+    if total < medium:
         return "low"
-    if total < 60:
+    if total < high:
         return "medium"
     return "high"
 
 
+def normalize_efforts(candidate: Any) -> frozenset[str]:
+    """Coerce a declared set to known levels only (TM-3: never put an unknown one on the wire)."""
+    if candidate is None:
+        return frozenset()
+    if isinstance(candidate, str):
+        # A bare string would otherwise iterate to characters.
+        return frozenset([candidate]) & SUPPORTED_EFFORTS
+    if isinstance(candidate, bool) or not hasattr(candidate, "__iter__"):
+        return frozenset()
+    try:
+        items = list(candidate)
+    except TypeError:
+        return frozenset()
+    return frozenset(item for item in items if isinstance(item, str)) & SUPPORTED_EFFORTS
+
+
+def declared_efforts(client: Any) -> frozenset[str]:
+    """The effort levels ``client`` declares, or empty when it declares nothing.
+
+    A client that only carries ``supports_reasoning_effort = True`` declares the
+    whole scale; a client with no such flag declares nothing, so no field is
+    sent (F-063-AC-1).
+    """
+    if client is None:
+        return frozenset()
+    for name in _DECLARED_ATTRIBUTES:
+        if not hasattr(client, name):
+            continue
+        declared = normalize_efforts(getattr(client, name))
+        if declared:
+            return declared
+    if getattr(client, "supports_reasoning_effort", False) is True:
+        return SUPPORTED_EFFORTS
+    return frozenset()
+
+
+def remap_effort(level: str, supported: Any = None) -> str:
+    """Map a level onto the declared set: nearest at or below, else the lowest.
+
+    With nothing declared the level is used as-is (the caller gates the send).
+    """
+    declared = normalize_efforts(supported) or SUPPORTED_EFFORTS
+    if level in declared:
+        return level
+    floor = LEVEL_ORDER.get(level, 0)
+    below = [effort for effort in declared if LEVEL_ORDER[effort] <= floor]
+    if below:
+        return max(below, key=LEVEL_ORDER.__getitem__)
+    return min(declared, key=LEVEL_ORDER.__getitem__)
+
+
+def ceiling_for(
+    max_tokens: int | None,
+    level: str,
+    *,
+    explicit: bool | None = None,
+) -> int:
+    """The answer ceiling for one attempt.
+
+    An explicit ``max_tokens`` is the binding quantity (M-016 OD-4): the level
+    multiplier applies only when the caller passed nothing, and never exceeds
+    ``ABSOLUTE_CEILING_MULTIPLIER``.
+    """
+    is_explicit = (max_tokens is not None) if explicit is None else explicit
+    base = int(max_tokens) if max_tokens else DEFAULT_MAX_TOKENS
+    if base <= 0:
+        base = DEFAULT_MAX_TOKENS
+    if is_explicit:
+        return base
+    multiplier = min(MAX_TOKENS_MULTIPLIER.get(level, 1.0), ABSOLUTE_CEILING_MULTIPLIER)
+    return int(base * multiplier)
+
+
 def decide_effort(
     *,
-    system: str,
-    user: str,
+    system: str = "",
+    user: str = "",
     task_class: str = "",
     retry_count: int = 0,
-    supported: frozenset[str] = SUPPORTED_EFFORTS,
+    supported: Any = None,
+    task_signals: TaskSignals | None = None,
 ) -> ReasoningDecision:
-    """Choose the effort level for one step; no model call, no randomness."""
-    signals = TaskSignals(
-        prompt_chars=len(system) + len(user),
+    """Band one step and pick the effort the client may accept.
+
+    Scoring is prompt-only: the retry count is still an argument (callers pass
+    it), but re-scoring the same retry is a no-op and the escalation lives in
+    the band table, not in this function.
+    """
+    signals = task_signals or TaskSignals(
+        prompt_chars=len(system or "") + len(user or ""),
         task_class=task_class,
         retry_count=retry_count,
     )
     total = score(signals)
     level = level_for_score(total)
-    effort = level
-    if supported and level not in supported:
-        effort = "low" if level == "minimal" else "medium"
     return ReasoningDecision(
         level=level,
         score=total,
-        effort=effort,
+        effort=remap_effort(level, supported),
         max_tokens_multiplier=MAX_TOKENS_MULTIPLIER[level],
     )
+
+
+__all__ = [
+    "ABSOLUTE_CEILING_MULTIPLIER",
+    "BAND_THRESHOLDS",
+    "DEFAULT_MAX_TOKENS",
+    "LEVELS",
+    "LEVEL_ORDER",
+    "MAX_TOKENS_MULTIPLIER",
+    "POLICY_VERSION",
+    "ReasoningDecision",
+    "SUPPORTED_EFFORTS",
+    "TASK_CLASS_WEIGHT",
+    "TaskSignals",
+    "ceiling_for",
+    "declared_efforts",
+    "decide_effort",
+    "factor_breakdown",
+    "level_for_score",
+    "normalize_efforts",
+    "remap_effort",
+    "score",
+]

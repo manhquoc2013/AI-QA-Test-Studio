@@ -120,7 +120,10 @@ class LLMFactory:
         return FallbackClient(primary, self._client(binding.fallback, role))
 
     def runtime_for(self, role: str) -> AgentRuntime:
-        return AgentRuntime(self.client_for(role))
+        # M-017: the runtime reads the reasoning override ladder over the same
+        # store the client was resolved from (F-062-AC-2), so a settings write
+        # changes the next step's level without a restart.
+        return AgentRuntime(self.client_for(role), settings=self._settings)
 
     # -- probe (design seam: ``model_factory.probe(provider_id)``) ----------
 

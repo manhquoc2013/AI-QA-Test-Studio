@@ -43,8 +43,10 @@ from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSock
 
 from app.api.events import OVERFLOW_CLOSE_CODE, WS_EVENT_NAMES, EventBus
 from app.api.models_router import router as models_router
+from app.api.reasoning_router import router as reasoning_router
 from app.api.settings_router import router as settings_router
 from app.llm.factory import LLMFactory
+from app.agents.reasoning_settings import REASONING_SETTING_KEYS, ReasoningSettingsStore
 from app.models.model_keys import MODEL_SETTING_KEYS
 from app.mcp.connection_keys import MCP_SETTING_KEYS
 from app.mcp.policy import Ledger as McpLedger
@@ -56,7 +58,6 @@ from app.models.provider_probe import ProbeCache
 from app.repository.repository import Repository
 from app.mcp.lifecycle import McpLifecycle
 from app.settings.registry import DEFAULT_SETTING_KEYS, RegistryCatalog, SettingKey
-from app.settings.store import SettingsStore
 from app.storage import initialize_schema, open_connection
 from app.storage.migrations import SCHEMA_VERSION, migrate
 
@@ -288,7 +289,11 @@ def create_app(    *,
     app.state.allowed_origins = configured_origins()
     app.state.schema_version = SCHEMA_VERSION
     app.state.settings_registry = registry
-    app.state.settings = SettingsStore(app.state.repository, registry, app.state.events)
+    # M-017: the same audited write path, with the effort enum refused under its
+    # own wire code before the transaction opens (F-062-AC-1, TM-2).
+    app.state.settings = ReasoningSettingsStore(
+        app.state.repository, registry, app.state.events
+    )
     #: M-016/F-060: one factory over the live store — a settings write changes the
     #: next client without a restart. It opens no secret until ``client_for``.
     probe_cache = ProbeCache()
@@ -315,6 +320,9 @@ def create_app(    *,
     )
     app.include_router(mcp_connections_router, dependencies=[Depends(_require_settings_token)])
     app.include_router(mcp_policy_router, dependencies=[Depends(_require_settings_token)])
+    # M-017: the reasoning preview is the sixth hand-mounted router, behind the
+    # same single gate (TM-1) — an anonymous caller gets 401 before any read.
+    app.include_router(reasoning_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
@@ -449,7 +457,9 @@ def run() -> None:  # pragma: no cover - process entry point, never in tests
     import uvicorn
 
     uvicorn.run(
-        create_app(settings_keys=MODEL_SETTING_KEYS + MCP_SETTING_KEYS),
+        create_app(
+            settings_keys=MODEL_SETTING_KEYS + MCP_SETTING_KEYS + REASONING_SETTING_KEYS
+        ),
         host=BIND_HOST,
         port=int(os.environ.get(PORT_ENV, str(DEFAULT_PORT))),
         log_level="info",
