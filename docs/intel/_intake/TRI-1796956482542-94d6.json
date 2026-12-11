@@ -1,0 +1,138 @@
+{
+  "request_id": "ses_da0e8ef4fffev65M89X0b972So/msg_262f3e80a0015vIEadUtzKN8Hk/call_00_C7Dk8hBLnoTdYHRr7G7o0802",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 2,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "schema"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796956482542-94d6",
+  "created_at": 1796956483301,
+  "request_summary": "Repair the four cross-lane white-box reds that keep module M-018 at in_development: v6 trigger ordering, the v3 campaigns assertion, and the timed-out 69-test model/settings gate command.",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "docs/intel/_gates.json",
+      "services/agent-orchestrator/app/storage/migrations.py"
+    ],
+    "impact_files": [
+      "docs/intel/_gates.json",
+      "services/agent-orchestrator/app/storage/migrations.py"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [
+      {
+        "group": "schema",
+        "path": "services/agent-orchestrator/app/storage/migrations.py"
+      },
+      {
+        "group": "schema",
+        "path": "declared:persistent_schema"
+      }
+    ],
+    "risk_effects": [
+      {
+        "group": "schema",
+        "path": "services/agent-orchestrator/app/storage/migrations.py"
+      }
+    ],
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "docs/intel",
+        "files": [
+          "docs/intel/_gates.json"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/storage",
+        "files": [
+          "services/agent-orchestrator/app/storage/migrations.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: schema:services/agent-orchestrator/app/storage/migrations.py, schema:declared:persistent_schema — irreversible at any size; floors at C3 regardless of footprint; pipeline reach: no pipeline seat may edit docs/intel/_gates.json — the root session that ran this triage makes those edits itself (or the operator, for any its own grants refuse) and the pipeline brief must exclude them; the rest of the footprint routes as classified (2 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "ai-kit-gate --scope white_box and scripts/rebuild-projection.ps1",
+  "blast_radius": 2,
+  "done_oracle": "The full white-box gate passes 30/30, the projection is rebuilt, and M-018 reports verified. The v6 trigger no longer breaks a ladder walked from v0/v1/v2; the v3 assertion and the model/settings gate command are reconciled so neither red remains.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest tests/test/test_ext_migration_v4.py -q",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 300000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 35,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/intel/_gates.json, services/agent-orchestrator/app/storage/migrations.py",
+    "groups": []
+  },
+  "change_type": "hotfix",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "services/agent-orchestrator/app/storage/migrations.py",
+      "line": 352,
+      "quote": "    \"CREATE TRIGGER projects_clear_app_settings AFTER DELETE ON projects\"",
+      "source_hash": "fc0055f2819561fc3c9fa34a790f6f2e92859d7230a901832c48cb960b9e15b3",
+      "quote_hash": "0acb19ee7639b80d0d73c7b7cd074ed5a1c70c63841417fc43a1fbf395bb2247",
+      "note": "The v6 statement that fails on a ladder which has not created `projects` yet."
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "4fba74078e0106278d5db1d171fdf7631a99ceda",
+    "dirty": true,
+    "captured_at": 1796956483413
+  },
+  "owner_candidates": [
+    {
+      "module_id": "M-015",
+      "slug": "configuration-core",
+      "overlap": 1,
+      "total": 2
+    }
+  ],
+  "pipeline_unreachable": [
+    "docs/intel/_gates.json"
+  ],
+  "budget": {
+    "wall_clock_ms": 15180000,
+    "turns": 926,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "persistent_schema"
+  ],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}

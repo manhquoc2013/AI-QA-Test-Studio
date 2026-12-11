@@ -1,0 +1,153 @@
+{
+  "request_id": "ses_da0e8ef4fffev65M89X0b972So/msg_25f53b8f6001K2wgh9EyvUV62q/call_00_5EGDeUSjUFtPmiB9K6L52936",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 4,
+      "packages": 1,
+      "write_regions": 2
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796895653281-a402",
+  "created_at": 1796895653595,
+  "request_summary": "Run the full SDLC pipeline for M-016 Model Connections (F-057..F-060) through release.",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "apps/desktop-ui/src/components/settings/SettingsDialog.tsx",
+      "docs/modules/M-016-model-connections/_state.md",
+      "services/agent-orchestrator/app/llm/adapter.py",
+      "services/agent-orchestrator/app/settings/registry.py"
+    ],
+    "impact_files": [
+      "apps/desktop-ui/src/components/settings/SettingsDialog.tsx",
+      "docs/modules/M-016-model-connections/_state.md",
+      "services/agent-orchestrator/app/llm/adapter.py",
+      "services/agent-orchestrator/app/settings/registry.py"
+    ],
+    "packages": [
+      ".",
+      "apps/desktop-ui"
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 2,
+    "brownfield_extend": true,
+    "one_way_door_hits": [],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 152,
+      "areas": 3,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "mixed",
+    "write_parts": [
+      {
+        "root": "apps/desktop-ui/src/components/settings",
+        "files": [
+          "apps/desktop-ui/src/components/settings/SettingsDialog.tsx"
+        ]
+      },
+      {
+        "root": "docs/modules/M-016-model-connections",
+        "files": [
+          "docs/modules/M-016-model-connections/_state.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/llm",
+        "files": [
+          "services/agent-orchestrator/app/llm/adapter.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/settings",
+        "files": [
+          "services/agent-orchestrator/app/settings/registry.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: brownfield-extend of a released module — A32 reconcile-add path; never re-scaffold (4 edit-target files / 1 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 2 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "Settings > Nhà cung cấp model, and the model binding used by the agent runtime",
+  "blast_radius": 4,
+  "done_oracle": "M-016 is released: every stage Pass, gates green, _state.md closed, projection shows the module verified.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest tests/test/test_settings_registry.py tests/test/test_settings_api.py -q",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 300000
+    },
+    {
+      "command": "bun test ./tests/f070_f071_contract.test.ts",
+      "cwd": "apps/desktop-ui",
+      "timeout_ms": 240000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 35,
+    "status": "selected",
+    "groups": [
+      {
+        "package": "apps/desktop-ui",
+        "runner": "bun",
+        "commands": [
+          "bun test --cwd apps/desktop-ui ./tests/f070_f071_contract.test.ts"
+        ],
+        "tests": [
+          {
+            "file": "tests/f070_f071_contract.test.ts",
+            "by": "mention",
+            "hops": 1
+          }
+        ]
+      }
+    ]
+  },
+  "change_type": "implementation",
+  "declared_write_scope": [
+    "apps/desktop-ui/src/components/settings/SettingsDialog.tsx",
+    "docs/modules/M-016-model-connections/_state.md",
+    "services/agent-orchestrator/app/llm/adapter.py",
+    "services/agent-orchestrator/app/settings/registry.py"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "c3b46c56e5e23692875fecca0b63d1201c8faebb",
+    "dirty": false,
+    "captured_at": 1796895653706
+  },
+  "target_module": "M-016",
+  "owner_candidates": [
+    {
+      "module_id": "M-015",
+      "slug": "configuration-core",
+      "overlap": 1,
+      "total": 4
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 6120000,
+    "turns": 344,
+    "turns_used": 0
+  },
+  "risk_facts_source": "unassessed",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}

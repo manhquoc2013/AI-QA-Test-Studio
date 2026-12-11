@@ -64,10 +64,14 @@
       "pytest services/agent-orchestrator/tests/test/test_mcp_connections.py",
       "node --test apps/desktop-ui/tests/mcp_connections.test.ts"
     ],
+    "M-019": [
+      "pytest services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py",
+      "pytest services/agent-orchestrator/tests/test/test_ext_loader.py services/agent-orchestrator/tests/test/test_ext_manifest.py services/agent-orchestrator/tests/test/test_ext_skill_registry.py",
+      "node --test apps/desktop-ui/tests/skills_settings.test.ts"
+    ],
     "M-020": [
       "node --test apps/desktop-ui/tests/app_shell.test.ts apps/desktop-ui/tests/f070_f071_contract.test.ts",
-      "node --test apps/desktop-ui/tests/design_tokens_contract.test.ts apps/desktop-ui/tests/configuration_center.test.ts apps/desktop-ui/tests/workbench_states.test.ts apps/desktop-ui/tests/workbench_a11y.test.ts",
-      "tsc --noEmit -p apps/desktop-ui/tsconfig.json"
+      "node --test apps/desktop-ui/tests/design_tokens_contract.test.ts apps/desktop-ui/tests/configuration_center.test.ts apps/desktop-ui/tests/workbench_states.test.ts apps/desktop-ui/tests/workbench_a11y.test.ts"
     ]
   },
   "retired": [

@@ -1,0 +1,26 @@
+[
+  {
+    "ac_id": "AC-16",
+    "stage": "release",
+    "acting_agent": "business-analyst",
+    "evidence": "Deferred by person's decision 2026-12-11: M-015 does not register the ui.theme key, so the settings-store write clause cannot be observed here. Shipped seam: themeStore.persistThemeChoice PUTs ui.theme with if_revision and resolves 'local' while the key is absent; registration activates the path with no source edit. Owner: M-015 / backend. Due at release."
+  },
+  {
+    "ac_id": "AC-20",
+    "stage": "release",
+    "acting_agent": "qa-engineer",
+    "evidence": "Deferred to release-time UAT by person's decision 2026-12-11: needs a rendered-DOM assert. Executable oracle already shipped: apps/desktop-ui/tests/workbench_states.test.ts. Owner: qa-engineer. Due at release."
+  },
+  {
+    "ac_id": "AC-23",
+    "stage": "release",
+    "acting_agent": "qa-engineer",
+    "evidence": "Deferred to release-time UAT by person's decision 2026-12-11: needs a live focus_walk at 390x760 and 1440x900 in both themes on the packaged webview. Executable oracles already shipped: apps/desktop-ui/tests/workbench_a11y.test.ts and workbench_states.test.ts. Owner: qa-engineer. Due at release."
+  },
+  {
+    "ac_id": "AC-25",
+    "stage": "release",
+    "acting_agent": "qa-engineer",
+    "evidence": "Deferred by person's decision 2026-12-11: the pre-P6 'before' baseline for the UX measures is absent from this checkout, so only the after column is measurable. Owner: qa-engineer + person. Due at release."
+  }
+]
