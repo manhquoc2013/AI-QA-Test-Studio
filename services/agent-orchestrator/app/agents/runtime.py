@@ -182,6 +182,8 @@ class AgentRuntime:
         self.records: list[StepRecord] = []
         # One record per attempt — M-017 explainability, still no user input.
         self.reasoning_decisions: list[ReasoningTrace] = []
+        # M-019 / D-6: one row per step that asked for skills (never a silent drop).
+        self.selection_traces: list[Any] = []
 
     # -- M-017: the decision, its ceiling and its trail ---------------------
 
@@ -264,6 +266,54 @@ class AgentRuntime:
         formula, so the gate and the runtime cannot disagree about a charge)."""
         return estimate_tokens(system, user) + (max_tokens or 0)
 
+    def _selection_source(self) -> Any:
+        """The resolved extensions the step selects from (active, else last load)."""
+        try:
+            from app.extensions import hooks
+
+            active = hooks.active()
+        except Exception:  # pragma: no cover - extensions seam unavailable
+            active = None
+        if active is not None:
+            return active
+        from app.extensions.loader import last_load
+
+        return last_load()
+
+    def _select_skills(
+        self,
+        step_key: str,
+        skills: Any,
+        context: Any,
+        mcp_states: Any,
+        system: str,
+        user: str,
+        max_tokens: int | None,
+    ) -> Any:
+        """Run F-069 selection once per step and record its trace.
+
+        ``None`` means the step never asked for skills, so no row is written and
+        behaviour is exactly the pre-M-019 step.
+        """
+        skill_ids = tuple(str(item) for item in (skills or ()))
+        if not skill_ids and context is None:
+            return None
+        from app.extensions.skills.registry import SkillRegistry
+        from app.skills.selection import RunContext, trace_for
+
+        source = self._selection_source()
+        registry = SkillRegistry(source if source is not None else ())
+        charge = self.attempt_charge(system, user, max_tokens)
+        outcome = registry.select(
+            skill_ids,
+            context=context if context is not None else RunContext(),
+            mcp_states=mcp_states or {},
+            charge=charge,
+            remaining_budget=self.remaining_budget,
+        )
+        self.selection_traces.append(trace_for(outcome, step_key=step_key, charge=charge))
+        return outcome
+
     def run_step(
         self,
         step_key: str,
@@ -272,8 +322,17 @@ class AgentRuntime:
         user: str,
         schema: type[SchemaT],
         max_tokens: int | None = None,
+        skills: Any = (),
+        context: Any = None,
+        mcp_states: Any = None,
     ) -> SchemaT:
-        """Execute one agent step through the pre-call gate and the post-call hook."""
+        """Execute one agent step through the pre-call gate and the post-call hook.
+
+        ``skills``/``context`` opt a step into F-069 selection: the registry
+        decides which requested skills this step may use, one closed reason per
+        refusal, and appends that decision to ``selection_traces``. A rejected
+        skill never stops the step — it runs with what survived.
+        """
         replayed = self._replay.get(step_key)
         if replayed is not None:
             # D-04: redelivered step replays its stored result
@@ -281,6 +340,11 @@ class AgentRuntime:
         # pre-call hook (D-05): mask both sides, then gate on the token budget
         masked_system = mask(system)
         masked_user = mask(user)
+        selection = self._select_skills(
+            step_key, skills, context, mcp_states, masked_system, masked_user, max_tokens
+        )
+        if selection is not None and selection.prompt:
+            masked_system = masked_system + "\n\n" + mask(selection.prompt)
         # M-017: the override is read once per step, so all attempts agree (F-062-AC-2).
         override = self.reasoning_override()
         kill = kill_switch_enabled()

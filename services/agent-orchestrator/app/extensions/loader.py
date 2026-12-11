@@ -154,10 +154,28 @@ class Override(BaseModel):
     manifest_sha256: str
 
 
+class ShadowedCopy(BaseModel):
+    """One declared copy that lost resolution (M-019 / F-068 inventory input).
+
+    ``overrides`` keeps one row per ``(kind, id)`` for the level that lost; the
+    inventory also shows a copy that lost *inside* one level, so every parsed
+    candidate that is not the winner is reported here with its own digest.
+    """
+
+    plugin_id: str
+    kind: str
+    level: str
+    path: str
+    rel_path: str
+    version: Optional[str] = None
+    manifest_sha256: str
+
+
 class LoadReport(BaseModel):
     loaded: tuple[LoadedPlugin, ...] = ()
     rejected: tuple[RejectedPlugin, ...] = ()
     overrides: tuple[Override, ...] = ()
+    shadowed: tuple[ShadowedCopy, ...] = ()
     digest: str = ""
     status: str = READY
 
@@ -297,6 +315,30 @@ def _scan(
                     )
                     continue
                 if not is_file:
+                    # M-019 / D-2: a skills *package* is a directory holding
+                    # ``SKILL.json``. Only that file is the manifest; a directory
+                    # without one is not a candidate (and not a rejection, so the
+                    # F-049 scan contract is unchanged for plain directories).
+                    if group != "skills" or is_link:
+                        continue
+                    package = Path(entry.path) / "SKILL.json"
+                    try:
+                        package_info = _lstat(package)
+                    except OSError:  # pragma: no cover - vanished mid-scan
+                        continue
+                    if package_info is None or not stat.S_ISREG(package_info.st_mode):
+                        continue
+                    if len(candidates) >= MAX_MANIFESTS:
+                        over_capacity = True
+                        continue
+                    candidates.append(
+                        _Candidate(
+                            level=level,
+                            group=group,
+                            path=str(package),
+                            rel_path=f"{group}/{name}/SKILL.json",
+                        )
+                    )
                     continue
                 if Path(name).suffix.lower() in NON_MANIFEST_SUFFIXES or not name.lower().endswith(
                     ".json"
@@ -431,6 +473,7 @@ def load_extensions(
 
     loaded: list[LoadedPlugin] = []
     overrides: list[Override] = []
+    shadowed: list[ShadowedCopy] = []
     for (kind, plugin_id), chain in sorted(chains.items()):
         winner = chain[-1]
         loaded.append(
@@ -444,6 +487,18 @@ def load_extensions(
                 manifest=winner.manifest,
             )
         )
+        for loser in chain[:-1]:
+            shadowed.append(
+                ShadowedCopy(
+                    plugin_id=plugin_id,
+                    kind=kind,
+                    level=loser.candidate.level,
+                    path=loser.candidate.path,
+                    rel_path=loser.candidate.rel_path,
+                    version=getattr(loser.manifest, "version", None),
+                    manifest_sha256=loser.sha256,
+                )
+            )
         levels_present = {item.candidate.level for item in chain}
         if len(levels_present) > 1:
             loser = min(chain, key=lambda item: RANK[item.candidate.level])
@@ -469,12 +524,17 @@ def load_extensions(
         loaded=tuple(loaded),
         rejected=tuple(rejected),
         overrides=tuple(overrides),
+        shadowed=tuple(shadowed),
         digest=_digest(loaded, rejected, overrides),
         status=READY,
     )
 
     if not _audit(audit):
-        return LoadOutcome(report.model_copy(update={"loaded": (), "status": AUDIT_FAILED}), AUDIT_FAILED)
+        outcome = LoadOutcome(
+            report.model_copy(update={"loaded": (), "status": AUDIT_FAILED}), AUDIT_FAILED
+        )
+        _remember(outcome)
+        return outcome
 
     try:
         for item in loaded:
@@ -525,4 +585,41 @@ def load_extensions(
             report.model_copy(update={"loaded": (), "status": AUDIT_FAILED}), AUDIT_FAILED
         )
 
-    return LoadOutcome(report, READY)
+    outcome = LoadOutcome(report, READY)
+    _remember(outcome)
+    return outcome
+
+
+#: The most recent scan in this process. A caller that already holds the outcome
+#: passes it explicitly; this is the fallback for a step engine that receives only
+#: ``skills`` ids (M-019 / F-069 AC-17), never a second source of truth.
+_LAST_LOAD: Optional[LoadOutcome] = None
+
+
+def _remember(outcome: LoadOutcome) -> None:
+    global _LAST_LOAD
+    _LAST_LOAD = outcome
+
+
+def last_load() -> Optional[LoadOutcome]:
+    """The last :func:`load_extensions` outcome in this process, or ``None``."""
+    return _LAST_LOAD
+
+
+def level_dirs(base: os.PathLike[str] | str, project_root: Any = None) -> dict[str, list[Path]]:
+    """Every *declared* directory of each level, whether or not it exists yet.
+
+    ``_level_dirs`` is the scan view (existing directories only); an installer
+    needs the declared set to know where a package belongs (M-019 / D-3). A
+    project level owns two directories — ``<base>/project`` and
+    ``<project_root>/.qa/extensions/project`` — and the loader reads both.
+    """
+    root = Path(base)
+    declared: dict[str, list[Path]] = {
+        "builtin": [PACKAGE_BUILTIN, root / "builtin"],
+        "workspace": [root / "workspace"],
+        "project": [root / "project"],
+    }
+    if project_root is not None:
+        declared["project"].append(Path(project_root) / ".qa" / "extensions" / "project")
+    return declared

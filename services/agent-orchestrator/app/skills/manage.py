@@ -1,0 +1,574 @@
+"""Inventory, versioned upgrade, pin and uninstall over one extensions tree (M-019 D-3/D-4/D-9).
+
+The read model is *derived* from the shipped F-049 loader — it never rescans a
+manifest itself — so the inventory, the trace and the runtime all agree on which
+copy is effective. Writes go through the same staging discipline as install:
+a preview stages in private scratch space and writes nothing, and ``apply``
+re-checks the digest the preview was bound to before the first rename.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Optional
+
+from app.extensions.loader import load_extensions
+from app.skills.install import (
+    InstallLimits,
+    _Created,
+    _commit,
+    audit_row,
+    package_targets,
+)
+from app.skills.loader import (
+    IGNORED_NAMES,
+    PackageRefused,
+    safe_rel_path,
+    scratch_dir,
+    stage_package,
+)
+
+#: Rejection reasons this layer adds to the loader's own (F-068 §Entities).
+MANAGE_REASONS = ("pinned", "pin_unavailable")
+
+
+@dataclass(frozen=True)
+class ShadowedSource:
+    level: str
+    path: str
+    sha256: str
+    version: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class SkillView:
+    skill_id: str
+    version: str
+    effective_level: str
+    source_path: str
+    sha256: str
+    size_bytes: int
+    pinned: bool = False
+    shadowed_sources: tuple[ShadowedSource, ...] = ()
+
+
+@dataclass(frozen=True)
+class RejectedSkill:
+    skill_id: Optional[str]
+    level: str
+    path: str
+    reason_code: str
+    detail: str = ""
+
+
+@dataclass(frozen=True)
+class SkillListReadModel:
+    skills: tuple[SkillView, ...] = ()
+    rejected: tuple[RejectedSkill, ...] = ()
+    digest: str = ""
+
+
+@dataclass(frozen=True)
+class FileChange:
+    rel_path: str
+    change: str
+    sha_before: Optional[str] = None
+    sha_after: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class ManifestChange:
+    field: str
+    before: Any = None
+    after: Any = None
+
+
+@dataclass(frozen=True)
+class UpgradeDiff:
+    skill_id: str
+    from_version: Optional[str]
+    to_version: str
+    files: tuple[FileChange, ...] = ()
+    manifest_changes: tuple[ManifestChange, ...] = ()
+    apply_token: str = ""
+    source: str = ""
+    source_sha256: str = ""
+
+
+@dataclass(frozen=True)
+class ApplyReport:
+    skill_id: str
+    status: str = "applied"
+    from_version: Optional[str] = None
+    to_version: Optional[str] = None
+    applied_paths: tuple[str, ...] = ()
+    reason_code: Optional[str] = None
+
+    @property
+    def reason(self) -> Optional[str]:
+        return self.reason_code
+
+
+@dataclass(frozen=True)
+class UninstallReport:
+    skill_id: str
+    status: str = "uninstalled"
+    level: Optional[str] = None
+    removed_path: Optional[str] = None
+    revealed_level: Optional[str] = None
+    reason_code: Optional[str] = None
+
+    @property
+    def reason(self) -> Optional[str]:
+        return self.reason_code
+
+
+def _get(item: Any, name: str, default: Any = None) -> Any:
+    if isinstance(item, dict):
+        return item.get(name, default)
+    return getattr(item, name, default)
+
+
+def _pin_map(pins: Any) -> dict[str, str]:
+    """``{"SK-9": "1.2.0"}`` or the stored ``{"SK-9": {"version": ...}}``."""
+    if not pins:
+        return {}
+    result: dict[str, str] = {}
+    for skill_id, value in dict(pins).items():
+        version = value.get("version") if isinstance(value, dict) else value
+        if version:
+            result[str(skill_id)] = str(version)
+    return result
+
+
+def _package_root(path: str) -> Path:
+    candidate = Path(path)
+    return candidate.parent if candidate.name == "SKILL.json" else candidate
+
+
+def _body_files(root: Path) -> dict[str, Path]:
+    files: dict[str, Path] = {}
+    if root.is_file():
+        return {root.name: root}
+    for path in sorted(root.rglob("*")):
+        if path.is_file() and path.name not in IGNORED_NAMES:
+            files[path.relative_to(root).as_posix()] = path
+    return files
+
+
+def _size_bytes(root: Path) -> int:
+    return sum(path.stat().st_size for path in _body_files(root).values())
+
+
+def _manifest_dict(root: Path) -> dict[str, Any]:
+    manifest = (root / "SKILL.json") if root.is_dir() else root
+    try:
+        return json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError):  # pragma: no cover - loader already validated it
+        return {}
+
+
+def _existing_packages(
+    skill_id: str, scope: str, root: Any, project_root: Any = None
+) -> list[Path]:
+    found: list[Path] = []
+    for directory in package_targets(scope, root, project_root):
+        candidate = directory / skill_id
+        if candidate.is_symlink():
+            raise PackageRefused("symlink_escape", f"{candidate} is a link", skill_id)
+        if candidate.is_dir():
+            found.append(candidate)
+    return found
+
+
+def list_skills(
+    root: os.PathLike[str] | str,
+    *,
+    project_root: Any = None,
+    pins: Any = None,
+    include_builtin: bool = False,
+) -> SkillListReadModel:
+    """Every writable skill with its effective level and every shadowed copy.
+
+    ``builtin`` is read-only and ships with the service, so it is not an
+    inventory row (and cannot be uninstalled); pass ``include_builtin=True`` for
+    a diagnostic view.
+    """
+    outcome = load_extensions(root, project_root=project_root)
+    report = outcome.report
+    pin_map = _pin_map(pins)
+
+    shadowed_by_id: dict[str, list[Any]] = {}
+    for copy in report.shadowed:
+        if copy.kind == "skill" and (include_builtin or copy.level != "builtin"):
+            shadowed_by_id.setdefault(copy.plugin_id, []).append(copy)
+
+    skills: list[SkillView] = []
+    rejected: list[RejectedSkill] = [
+        RejectedSkill(
+            skill_id=item.plugin_id, level=item.level, path=item.path,
+            reason_code=item.reason_code, detail=item.detail,
+        )
+        for item in report.rejected
+    ]
+
+    for item in report.loaded:
+        if item.kind != "skill":
+            continue
+        if item.level == "builtin" and not include_builtin:
+            continue
+        package = _package_root(item.path)
+        version = str(getattr(item.manifest, "version", ""))
+        copies = list(shadowed_by_id.get(item.id, ()))
+        pin = pin_map.get(item.id)
+        if pin is not None and pin != version:
+            pinned_copy = next(
+                (copy for copy in copies if str(copy.version or "") == pin), None
+            )
+            for copy in copies:
+                rejected.append(
+                    RejectedSkill(
+                        skill_id=item.id, level=copy.level, path=str(_package_root(copy.path)),
+                        reason_code="pinned",
+                        detail=f"pin {pin} selects another copy",
+                    )
+                )
+            rejected.append(
+                RejectedSkill(
+                    skill_id=item.id, level=item.level, path=str(package),
+                    reason_code="pinned", detail=f"pin {pin} selects another copy",
+                )
+            )
+            if pinned_copy is None:
+                rejected.append(
+                    RejectedSkill(
+                        skill_id=item.id, level=item.level, path=str(package),
+                        reason_code="pin_unavailable",
+                        detail=f"no copy is at the pinned version {pin}",
+                    )
+                )
+                continue
+            package = _package_root(pinned_copy.path)
+            version = str(pinned_copy.version)
+            skills.append(
+                SkillView(
+                    skill_id=item.id,
+                    version=version,
+                    effective_level=pinned_copy.level,
+                    source_path=str(package),
+                    sha256=pinned_copy.manifest_sha256,
+                    size_bytes=_size_bytes(package),
+                    pinned=True,
+                    shadowed_sources=tuple(
+                        ShadowedSource(
+                            level=other.level,
+                            path=str(_package_root(other.path)),
+                            sha256=other.manifest_sha256,
+                            version=str(other.version or ""),
+                        )
+                        for other in copies
+                        if other is not pinned_copy
+                    ),
+                )
+            )
+            continue
+        skills.append(
+            SkillView(
+                skill_id=item.id,
+                version=version,
+                effective_level=item.level,
+                source_path=str(package),
+                sha256=item.manifest_sha256,
+                size_bytes=_size_bytes(package),
+                pinned=pin is not None,
+                shadowed_sources=tuple(
+                    ShadowedSource(
+                        level=copy.level,
+                        path=str(_package_root(copy.path)),
+                        sha256=copy.manifest_sha256,
+                        version=str(copy.version or ""),
+                    )
+                    for copy in copies
+                ),
+            )
+        )
+
+    skills.sort(key=lambda row: row.skill_id)
+    rejected.sort(key=lambda row: (str(row.skill_id), row.level, row.path))
+    return SkillListReadModel(
+        skills=tuple(skills), rejected=tuple(rejected), digest=report.digest
+    )
+
+
+def _diff_files(staged: Path, installed: Path) -> tuple[FileChange, ...]:
+    before = {rel: path for rel, path in _body_files(installed).items()}
+    after = {rel: path for rel, path in _body_files(staged).items()}
+    changes: list[FileChange] = []
+    for rel in sorted(set(before) | set(after)):
+        old = before.get(rel)
+        new = after.get(rel)
+        sha_before = hashlib.sha256(old.read_bytes()).hexdigest() if old is not None else None
+        sha_after = hashlib.sha256(new.read_bytes()).hexdigest() if new is not None else None
+        if old is None:
+            change = "added"
+        elif new is None:
+            change = "removed"
+        elif sha_before != sha_after:
+            change = "changed"
+        else:
+            change = "unchanged"
+        changes.append(FileChange(rel, change, sha_before, sha_after))
+    return tuple(changes)
+
+
+def _diff_manifest(old: dict[str, Any], new: dict[str, Any]) -> tuple[ManifestChange, ...]:
+    changes: list[ManifestChange] = []
+    for key in sorted(set(old) | set(new)):
+        if old.get(key) != new.get(key):
+            changes.append(ManifestChange(key, old.get(key), new.get(key)))
+    return tuple(changes)
+
+
+def _apply_token(source_sha256: str, target_path: str, from_version: Any, to_version: Any) -> str:
+    payload = {
+        "source_sha256": source_sha256,
+        "target_path": target_path,
+        "from_version": from_version,
+        "to_version": to_version,
+    }
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def preview_upgrade(
+    source: os.PathLike[str] | str,
+    *,
+    scope: str = "project",
+    root: os.PathLike[str] | str,
+    project_root: Any = None,
+    pins: Any = None,
+    limits: Optional[InstallLimits] = None,
+) -> UpgradeDiff:
+    """Diff a candidate package against the effective copy — and write nothing."""
+    caps = limits or InstallLimits()
+    scratch_parent = Path(scratch_dir(Path(os.getenv("TEMP") or ".")))
+    try:
+        staged = stage_package(
+            source, scratch_parent / "body", max_bytes=caps.max_bytes,
+            max_entries=caps.max_entries,
+        )
+        pin = _pin_map(pins).get(staged.skill_id)
+        existing = _existing_packages(staged.skill_id, scope, root, project_root)
+        if not existing:
+            raise PackageRefused(
+                "io_error", f"{staged.skill_id} is not installed at {scope}", staged.skill_id
+            )
+        installed = existing[0]
+        from_version = str(_manifest_dict(installed).get("version", ""))
+        if pin is not None and pin != staged.version:
+            raise PackageRefused(
+                "duplicate_conflict",
+                f"{staged.skill_id} is pinned at {pin}; unpin before upgrading",
+                staged.skill_id,
+            )
+        files = _diff_files(staged.path, installed)
+        manifest_changes = _diff_manifest(
+            _manifest_dict(installed), _manifest_dict(staged.path)
+        )
+        return UpgradeDiff(
+            skill_id=staged.skill_id,
+            from_version=from_version,
+            to_version=staged.version,
+            files=files,
+            manifest_changes=manifest_changes,
+            apply_token=_apply_token(
+                staged.sha256, str(installed), from_version, staged.version
+            ),
+            source=str(source),
+            source_sha256=staged.sha256,
+        )
+    finally:
+        shutil.rmtree(scratch_parent, ignore_errors=True)
+
+
+def apply_upgrade(
+    diff: Any,
+    *,
+    scope: str = "project",
+    root: os.PathLike[str] | str,
+    project_root: Any = None,
+    audit: Any = None,
+    limits: Optional[InstallLimits] = None,
+) -> ApplyReport:
+    """Re-validate the previewed diff and swap every installed copy (D-9)."""
+    skill_id = str(_get(diff, "skill_id", "") or "")
+    scratch_parent: Optional[Path] = None
+    try:
+        for item in _get(diff, "files", ()) or ():
+            safe_rel_path(str(_get(item, "rel_path", "")))
+        existing = _existing_packages(skill_id, scope, root, project_root)
+        if not existing:
+            raise PackageRefused("io_error", f"{skill_id} is not installed at {scope}", skill_id)
+        source = str(_get(diff, "source", "") or "")
+        if not source or not Path(source).exists():
+            raise PackageRefused("io_error", "the previewed source is gone", skill_id)
+        caps = limits or InstallLimits()
+        scratch_parent = Path(scratch_dir(Path(os.getenv("TEMP") or ".")))
+        staged = stage_package(
+            source, scratch_parent / "body", max_bytes=caps.max_bytes,
+            max_entries=caps.max_entries,
+        )
+        expected = _get(diff, "source_sha256", None)
+        if expected is not None and str(expected) != staged.sha256:
+            raise PackageRefused(
+                "duplicate_conflict", "the source changed after the preview", skill_id
+            )
+        installed_version = str(_manifest_dict(existing[0]).get("version", ""))
+        from_version = _get(diff, "from_version", None)
+        if from_version is not None and str(from_version) != installed_version:
+            raise PackageRefused(
+                "duplicate_conflict",
+                f"preview was for {from_version}, installed is {installed_version}",
+                skill_id,
+            )
+        applied = _commit(staged, [target.parent for target in existing], _Created())
+    except PackageRefused as refused:
+        audit_row(
+            audit, "deny", scope, skill_id, refused.offending_entry or skill_id, "deny",
+            reason_code=refused.reason_code, detail=refused.detail,
+        )
+        raise
+    finally:
+        if scratch_parent is not None:
+            shutil.rmtree(scratch_parent, ignore_errors=True)
+
+    audit_row(
+        audit, "upgrade", scope, skill_id, str(applied[-1] if applied else ""), "allow",
+        operation="upgrade", from_version=installed_version, to_version=staged.version,
+        sha256=staged.sha256,
+    )
+    return ApplyReport(
+        skill_id=skill_id,
+        from_version=installed_version,
+        to_version=staged.version,
+        applied_paths=tuple(str(path) for path in applied),
+    )
+
+
+def uninstall_skill(
+    skill_id: str,
+    *,
+    scope: str = "project",
+    root: os.PathLike[str] | str,
+    project_root: Any = None,
+    audit: Any = None,
+) -> UninstallReport:
+    """Remove one level's copy; a builtin copy is read-only (D-9)."""
+    if scope == "builtin":
+        audit_row(
+            audit, "uninstall", "builtin", skill_id, str(skill_id), "deny",
+            reason_code="builtin_read_only",
+        )
+        raise PackageRefused("builtin_read_only", "the builtin level is read-only", skill_id)
+    try:
+        existing = _existing_packages(skill_id, scope, root, project_root)
+        if not existing:
+            raise PackageRefused("io_error", f"{skill_id} is not installed at {scope}", skill_id)
+        directories = package_targets(scope, root, project_root)
+        for target in existing:
+            # Never delete through a link, and never delete outside the declared
+            # level directory: both are checked before the first rmdir (D-9).
+            if target.parent not in directories:
+                raise PackageRefused(
+                    "path_escape", f"{target} is outside the {scope} skills dirs", skill_id
+                )
+            if any(part.is_symlink() for part in (target.parent, target.parent.parent)):
+                raise PackageRefused("symlink_escape", f"{target} is behind a link", skill_id)
+            shutil.rmtree(target)
+            audit_row(
+                audit, "uninstall", scope, skill_id, str(target), "allow",
+                operation="uninstall",
+            )
+    except PackageRefused as refused:
+        audit_row(
+            audit, "deny", scope, skill_id, refused.offending_entry or skill_id, "deny",
+            reason_code=refused.reason_code, detail=refused.detail,
+        )
+        raise
+
+    remaining = list_skills(root, project_root=project_root)
+    revealed = next(
+        (row.effective_level for row in remaining.skills if row.skill_id == skill_id), None
+    )
+    return UninstallReport(
+        skill_id=skill_id,
+        level=scope,
+        removed_path=str(existing[0]),
+        revealed_level=revealed,
+    )
+
+
+def pin_skill(
+    skill_id: str,
+    version: str,
+    *,
+    settings: Any,
+    scope: str = "project",
+    scope_id: Any = "",
+) -> Any:
+    """Pin one skill id to one version in ``skills.pins`` (F-068 AC-9)."""
+    current = settings.resolve(key="skills.pins", scope=scope, scope_id=scope_id)
+    pins = dict(getattr(current, "value", None) or {})
+    pins[str(skill_id)] = {"version": str(version)}
+    return settings.put(
+        key="skills.pins",
+        value=pins,
+        scope=scope,
+        scope_id=scope_id,
+        if_revision=getattr(current, "revision", None),
+    )
+
+
+def unpin_skill(
+    skill_id: str, *, settings: Any, scope: str = "project", scope_id: Any = ""
+) -> Any:
+    """Drop one pin; ``skills.pins`` is rewritten without the id (F-068 AC-9)."""
+    current = settings.resolve(key="skills.pins", scope=scope, scope_id=scope_id)
+    pins = dict(getattr(current, "value", None) or {})
+    pins.pop(str(skill_id), None)
+    if not pins:
+        return settings.delete(
+            key="skills.pins", scope=scope, scope_id=scope_id,
+            if_revision=getattr(current, "revision", None),
+        )
+    return settings.put(
+        key="skills.pins",
+        value=pins,
+        scope=scope,
+        scope_id=scope_id,
+        if_revision=getattr(current, "revision", None),
+    )
+
+
+__all__ = [
+    "ApplyReport",
+    "FileChange",
+    "MANAGE_REASONS",
+    "ManifestChange",
+    "RejectedSkill",
+    "ShadowedSource",
+    "SkillListReadModel",
+    "SkillView",
+    "UninstallReport",
+    "UpgradeDiff",
+    "apply_upgrade",
+    "list_skills",
+    "pin_skill",
+    "preview_upgrade",
+    "uninstall_skill",
+    "unpin_skill",
+]

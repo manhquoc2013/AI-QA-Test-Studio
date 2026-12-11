@@ -1,0 +1,275 @@
+/**
+ * Settings › Skills (M-019): install, effective source, shadowed copies, pins,
+ * upgrade diff — the render half of F-067/F-068/F-069.
+ *
+ * All facts come from the pure model in `./skillsSettings`; writes go through
+ * `./skillsClient` (`POST /skills/install`, `/upgrade/preview`,
+ * `/upgrade/apply`, `DELETE /skills/{id}`, `PUT /skills/{id}/pin`). Apply stays
+ * disabled until a diff has been previewed, so a click can never upgrade by
+ * guesswork. `<SkillsPanel/>` is the named export F-072's shell mounts.
+ */
+import { useCallback, useEffect, useState } from "react";
+import { Badge, Button, Field, Select, TextInput } from "../../ui";
+import { runtimeConfig } from "../../runtime";
+import {
+  installRefusalText,
+  rejectionLabel,
+  rejectedRows,
+  skillRows,
+  type SkillRow,
+} from "./skillsSettings";
+import {
+  applyUpgrade,
+  installSkill,
+  isRefusal,
+  listSkills,
+  previewUpgrade,
+  uninstallSkill,
+  type SkillDiff,
+} from "./skillsClient";
+
+export type SkillsSectionProps = {
+  projectRoot?: string;
+};
+
+function asMessage(value: unknown): string {
+  if (isRefusal(value)) return installRefusalText(value);
+  return "";
+}
+
+export function SkillsSection({ projectRoot }: SkillsSectionProps) {
+  const [payload, setPayload] = useState<unknown>(null);
+  const [source, setSource] = useState("");
+  const [scope, setScope] = useState("project");
+  const [pinVersion, setPinVersion] = useState("");
+  const [diff, setDiff] = useState<SkillDiff | null>(null);
+  const [target, setTarget] = useState<string>("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const rows: SkillRow[] = skillRows(payload);
+  const rejected = rejectedRows(payload);
+
+  const refresh = useCallback(async () => {
+    const result = await listSkills(projectRoot, runtimeConfig());
+    if (isRefusal(result)) {
+      setMessage(installRefusalText(result));
+      return;
+    }
+    setPayload(result);
+  }, [projectRoot]);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  async function run(action: () => Promise<unknown>) {
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await action();
+      const refusal = asMessage(result);
+      if (refusal) setMessage(refusal);
+      await refresh();
+      return result;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const options = { scope, projectRoot };
+
+  return (
+    <section className="settings-stack">
+      <div className="settings-row">
+        <h3 className="settings-content__title">Skills</h3>
+        <Badge tone="neutral">{rows.length} installed</Badge>
+      </div>
+      <p className="settings-note">
+        Packages land in the selected level. Every install is staged, capped and
+        checksum-verified before the previous copy is replaced.
+      </p>
+
+      <div className="settings-stack">
+        <Field
+          label="Package path"
+          htmlFor="skills-source"
+          hint="A skill directory or a .zip on this machine"
+        >
+          <TextInput
+            id="skills-source"
+            value={source}
+            onChange={(event) => setSource(event.target.value)}
+            placeholder="C:\\work\\skills\\my-skill"
+          />
+        </Field>
+        <Field label="Scope" htmlFor="skills-scope">
+          <Select
+            id="skills-scope"
+            value={scope}
+            onChange={(event) => setScope(event.target.value)}
+          >
+            <option value="project">Project</option>
+            <option value="workspace">Workspace</option>
+          </Select>
+        </Field>
+        <div className="ui-actions">
+          <input
+            type="file"
+            aria-label="Choose a skill package"
+            onChange={(event) => {
+              const file = event.target.files?.[0] as (File & { path?: string }) | undefined;
+              if (file?.path) setSource(file.path);
+            }}
+          />
+          <Button
+            disabled={busy || source.trim().length === 0}
+            onClick={() => void run(() => installSkill(source, options, runtimeConfig()))}
+          >
+            Import
+          </Button>
+        </div>
+      </div>
+
+      {message ? (
+        <p className="settings-note" role="alert">
+          {message}
+        </p>
+      ) : null}
+
+      <table className="ui-table">
+        <thead>
+          <tr>
+            <th>Skill</th>
+            <th>Version</th>
+            <th>Effective</th>
+            <th>Source</th>
+            <th>Shadowed</th>
+            <th>Pin</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <td className="ui-mono ui-text-sm">{row.id}</td>
+              <td className="ui-text-sm">{row.version}</td>
+              <td className="ui-text-sm">{row.effectiveLabel}</td>
+              <td className="ui-text-sm ui-text-3 ui-mono ui-table__truncate">{row.sourcePath}</td>
+              <td className="ui-text-sm ui-text-3">{row.shadowedLabel}</td>
+              <td className="ui-text-sm">{row.pinLabel}</td>
+              <td>
+                <div className="ui-actions">
+                  <Button
+                    disabled={busy || row.upgradeDisabled || source.trim().length === 0}
+                    title={row.upgradeDisabled ? "Unpin before upgrading" : "Preview the diff"}
+                    onClick={() => {
+                      setTarget(row.id);
+                      void run(async () => {
+                        const result = await previewUpgrade(
+                          row.id,
+                          source,
+                          options,
+                          runtimeConfig(),
+                        );
+                        if (isRefusal(result)) return result;
+                        setDiff(result);
+                        return result;
+                      });
+                    }}
+                  >
+                    Preview upgrade
+                  </Button>
+                  <Button
+                    disabled={busy}
+                    onClick={() =>
+                      void run(() => uninstallSkill(row.id, options, runtimeConfig()))
+                    }
+                  >
+                    Uninstall
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div className="settings-stack">
+        <Field
+          label="Pin a version"
+          htmlFor="skills-pin"
+          hint="A pinned skill keeps the copy at this version"
+        >
+          <TextInput
+            id="skills-pin"
+            value={pinVersion}
+            onChange={(event) => setPinVersion(event.target.value)}
+            placeholder="1.2.0"
+          />
+        </Field>
+      </div>
+
+      {diff ? (
+        <div className="settings-stack">
+          <div className="settings-row">
+            <h4 className="settings-content__title">
+              {diff.skill_id}: {diff.from_version} → {diff.to_version}
+            </h4>
+            <Badge tone="accent">{diff.files.length} file changes</Badge>
+          </div>
+          <ul className="ui-list">
+            {diff.files.map((file) => (
+              <li key={file.rel_path} className="ui-list__item">
+                <span className="ui-mono ui-text-sm">{file.rel_path}</span>
+                <span className="ui-text-sm ui-text-3">{file.change}</span>
+              </li>
+            ))}
+          </ul>
+          <ul className="ui-list">
+            {diff.manifest_changes.map((change) => (
+              <li key={change.field} className="ui-list__item">
+                <span className="ui-mono ui-text-sm">{change.field}</span>
+                <span className="ui-text-sm ui-text-3">
+                  {String(change.before ?? "—")} → {String(change.after ?? "—")}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="ui-actions">
+            <Button
+              disabled={busy || !diff.apply_token}
+              onClick={() =>
+                void run(async () => {
+                  const result = await applyUpgrade(diff, options, runtimeConfig());
+                  if (!isRefusal(result)) setDiff(null);
+                  return result;
+                })
+              }
+            >
+              Apply {target ? `to ${target}` : "upgrade"}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {rejected.length > 0 ? (
+        <div className="settings-stack">
+          <h4 className="settings-content__title">Rejected or shadowed declarations</h4>
+          <ul className="ui-list">
+            {rejected.map((row) => (
+              <li key={`${row.id}-${row.level}-${row.path}`} className="ui-list__item">
+                <span className="ui-mono ui-text-sm">{row.path}</span>
+                <span className="ui-text-sm ui-text-3">
+                  {rejectionLabel(row.reasonCode)} ({row.reasonCode})
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+export default SkillsSection;

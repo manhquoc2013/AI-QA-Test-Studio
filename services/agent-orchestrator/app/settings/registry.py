@@ -338,3 +338,28 @@ class RegistryCatalog:
 
 #: What the service ships with: the registry is a code artifact, not a table.
 DEFAULT_SETTING_KEYS: tuple[SettingKey, ...] = ()
+
+
+#: M-019 / D-2 and D-4: the three keys the skills surface resolves. They stay out
+#: of ``DEFAULT_SETTING_KEYS`` so every other module's suite boots with ``()`` and
+#: the skills router is inert until ``create_app(settings_keys=...)`` installs them.
+SKILL_SETTING_KEYS: tuple[SettingKey, ...] = (
+    SettingKey(
+        key="skills.limits",
+        type="object",
+        default={"max_bytes": 8 * 1024 * 1024, "max_entries": 2_000},
+        description="Install caps: uncompressed bytes and entry count, both inclusive (D-2).",
+    ),
+    SettingKey(
+        key="skills.pins",
+        type="object",
+        default={},
+        description='Pinned skills: {"<skill_id>": {"version": "<semver>"}} (D-4).',
+    ),
+    SettingKey(
+        key="skills.selection",
+        type="object",
+        default={"enabled": True, "default_token_budget": 10_000},
+        description="Selection switch and the default remaining budget a step may spend (D-6).",
+    ),
+)

@@ -1,0 +1,275 @@
+"""``/skills`` (M-019 / D-7): inventory, install, upgrade diff/apply, pin, uninstall.
+
+Eight routes, all behind the token dependency mounted in ``app.api.server``. The
+router is a thin adapter: every write goes through ``app.skills.install`` or
+``app.skills.manage``, every cap and pin comes from a typed settings key, and a
+``project_root`` is only ever a path the database already knows (D-9) — an
+unregistered root is a 403, not a directory to write into.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, is_dataclass
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import JSONResponse
+
+from app.skills import manage
+from app.skills.install import InstallLimits, install_package
+from app.skills.loader import PackageRefused
+
+router = APIRouter(prefix="/skills", tags=["skills"])
+
+#: Only the two writable levels; ``builtin`` is read-only and ``global`` is not a
+#: package level at all (F-068 AC-10 / D-9).
+SCOPES = ("workspace", "project")
+LIMITS_KEY = "skills.limits"
+PINS_KEY = "skills.pins"
+
+
+def _settings(request: Request) -> Any:
+    registry = getattr(request.app.state, "settings_registry", None)
+    if registry is None:
+        raise HTTPException(status_code=503, detail={"code": "not_registered"})
+    keys = {spec.key for spec in registry}
+    if LIMITS_KEY not in keys:
+        raise HTTPException(status_code=503, detail={"code": "not_registered"})
+    return request.app.state.settings
+
+
+def _refuse(code: str, status: int = 422, **extra: Any) -> JSONResponse:
+    body = {"code": code}
+    body.update({key: value for key, value in extra.items() if value is not None})
+    return JSONResponse(status_code=status, content=body)
+
+
+def _chip(error: PackageRefused) -> JSONResponse:
+    # D-7: a read-only/unknown level and an unregistered root are 403 (the
+    # caller is not allowed to touch that tree); every other refusal is a 422.
+    status = 403 if error.reason_code in ("builtin_read_only", "project_root_unregistered") else 422
+    return _refuse(
+        error.reason_code,
+        status=status,
+        field="entry",
+        offending_entry=error.offending_entry,
+        detail=error.detail,
+    )
+
+
+def _scope(value: Any) -> str:
+    scope = str(value or "project")
+    if scope not in SCOPES:
+        raise PackageRefused("builtin_read_only", f"scope {scope!r} is not writable", scope)
+    return scope
+
+
+def _registered_roots(request: Request) -> set[str]:
+    """Every ``projects.workspace_path`` the database knows, resolved (D-9)."""
+    connection = getattr(request.app.state, "connection", None)
+    if connection is None:
+        return set()
+    try:
+        rows = connection.execute("SELECT workspace_path FROM projects").fetchall()
+    except Exception:  # pragma: no cover - schema without projects
+        return set()
+    return {
+        str(Path(str(row[0])).resolve())
+        for row in rows
+        if row and row[0] and str(row[0]).strip()
+    }
+
+
+def _project_root(request: Request, value: Any) -> Any:
+    """Accept only a root the database already owns; ``None`` stays ``None``."""
+    if value in (None, ""):
+        return None
+    candidate = str(Path(str(value)).resolve())
+    if candidate not in _registered_roots(request):
+        raise PackageRefused("project_root_unregistered", f"{value} is not a registered project")
+    return candidate
+
+
+async def _body(request: Request) -> dict[str, Any]:
+    try:
+        payload = await request.json()
+    except Exception:  # pragma: no cover - FastAPI validates JSON first
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _limits(settings: Any) -> InstallLimits:
+    rv = settings.resolve(key=LIMITS_KEY, scope="global", scope_id="")
+    value = rv.value if isinstance(rv.value, dict) else {}
+    return InstallLimits(
+        max_bytes=int(value.get("max_bytes", InstallLimits.max_bytes)),
+        max_entries=int(value.get("max_entries", InstallLimits.max_entries)),
+    )
+
+
+def _pins(settings: Any, scope: str, scope_id: str) -> dict[str, Any]:
+    # A project scope needs a project id; the inventory without one reads the
+    # global layer instead of raising, so listing never needs a project.
+    try:
+        rv = (
+            settings.resolve(key=PINS_KEY, scope=scope, scope_id=scope_id)
+            if scope_id
+            else settings.resolve(key=PINS_KEY, scope="global", scope_id="")
+        )
+    except Exception:
+        return {}
+    return dict(rv.value) if isinstance(rv.value, dict) else {}
+
+
+def _wire(value: Any) -> Any:
+    if is_dataclass(value) and not isinstance(value, type):
+        return asdict(value)
+    return value
+
+
+@router.get("")
+async def list_skills(request: Request, project_root: str | None = None) -> Any:
+    settings = _settings(request)
+    try:
+        root = _project_root(request, project_root)
+    except PackageRefused as refused:
+        return _refuse(refused.reason_code, status=403, detail=refused.detail)
+    model = manage.list_skills(
+        _default_root(request),
+        project_root=root,
+        pins=_pins(settings, "project", str(root or "")),
+    )
+    return _wire(model)
+
+
+@router.post("/install")
+async def install(request: Request) -> Any:
+    settings = _settings(request)
+    body = await _body(request)
+    try:
+        scope = _scope(body.get("scope"))
+        project_root = _project_root(request, body.get("project_root") or body.get("project_id_root"))
+        report = install_package(
+            body.get("source") or "",
+            scope=scope,
+            root=body.get("root") or _default_root(request),
+            project_root=project_root,
+            expected_sha256=body.get("expected_sha256"),
+            limits=_limits(settings),
+        )
+    except PackageRefused as refused:
+        return _chip(refused)
+    return _wire(report)
+
+
+@router.post("/{skill_id}/upgrade/preview")
+async def preview(request: Request, skill_id: str) -> Any:
+    settings = _settings(request)
+    body = await _body(request)
+    try:
+        scope = _scope(body.get("scope"))
+        project_root = _project_root(request, body.get("project_root"))
+        diff = manage.preview_upgrade(
+            body.get("source") or "",
+            scope=scope,
+            root=body.get("root") or _default_root(request),
+            project_root=project_root,
+            pins=_pins(settings, scope, project_root or ""),
+            limits=_limits(settings),
+        )
+    except PackageRefused as refused:
+        return _chip(refused)
+    return _wire(diff)
+
+
+@router.post("/{skill_id}/upgrade/apply")
+async def apply(request: Request, skill_id: str) -> Any:
+    settings = _settings(request)
+    body = await _body(request)
+    try:
+        scope = _scope(body.get("scope"))
+        project_root = _project_root(request, body.get("project_root"))
+        report = manage.apply_upgrade(
+            {**body, "skill_id": skill_id},
+            scope=scope,
+            root=body.get("root") or _default_root(request),
+            project_root=project_root,
+            limits=_limits(settings),
+        )
+    except PackageRefused as refused:
+        return _chip(refused)
+    return _wire(report)
+
+
+@router.delete("/{skill_id}")
+async def uninstall(request: Request, skill_id: str, scope: str = "project") -> Any:
+    _settings(request)
+    try:
+        report = manage.uninstall_skill(
+            skill_id,
+            scope=_scope(scope),
+            root=_default_root(request),
+            project_root=_project_root(request, request.query_params.get("project_root")),
+        )
+    except PackageRefused as refused:
+        return _chip(refused)
+    return _wire(report)
+
+
+@router.put("/{skill_id}/pin")
+async def pin(request: Request, skill_id: str) -> Any:
+    settings = _settings(request)
+    body = await _body(request)
+    version = str(body.get("version") or "")
+    if not version:
+        return _refuse("invalid_version", field="version")
+    try:
+        scope = _scope(body.get("scope"))
+        manage.pin_skill(
+            skill_id,
+            version,
+            settings=settings,
+            scope=scope,
+            scope_id=str(body.get("project_root") or ""),
+        )
+    except PackageRefused as refused:
+        return _chip(refused)
+    return {"skill_id": skill_id, "version": version}
+
+
+@router.delete("/{skill_id}/pin")
+async def unpin(request: Request, skill_id: str, scope: str = "project") -> Any:
+    settings = _settings(request)
+    try:
+        manage.unpin_skill(
+            skill_id,
+            settings=settings,
+            scope=_scope(scope),
+            scope_id=str(request.query_params.get("project_root") or ""),
+        )
+    except PackageRefused as refused:
+        return _chip(refused)
+    return {"skill_id": skill_id, "pinned": False}
+
+
+@router.get("/selection")
+async def selection(request: Request) -> Any:
+    """The last selection trace per step: why each requested skill ran or did not."""
+    trail = getattr(request.app.state, "skill_trail", None)
+    traces = getattr(trail, "traces", trail) or ()
+    rows = []
+    for trace in traces:
+        payload = _wire(trace)
+        if isinstance(payload, dict):
+            rows.append(payload)
+    return {"steps": rows}
+
+
+def _default_root(request: Request) -> Any:
+    """The extensions root to manage; a caller may still pass an explicit one."""
+    configured = getattr(request.app.state, "extensions_root", None)
+    if configured is not None:
+        return configured
+    from app.extensions.hooks import extensions_root
+
+    return extensions_root()
