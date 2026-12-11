@@ -4,7 +4,7 @@
   "gates": {},
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-10T13:12:41.652Z",
+      "at": "2026-12-10T13:45:42.115Z",
       "ran": true,
       "pass": false,
       "summaries": [
@@ -19,7 +19,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 146
+            "duration_ms": 156
           }
         },
         {
@@ -33,7 +33,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 5638
+            "duration_ms": 5643
           }
         },
         {
@@ -47,7 +47,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1190
+            "duration_ms": 1102
           }
         },
         {
@@ -61,7 +61,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1148
+            "duration_ms": 1191
           }
         },
         {
@@ -75,7 +75,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 712
+            "duration_ms": 664
           }
         },
         {
@@ -89,7 +89,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1009
+            "duration_ms": 1041
           }
         },
         {
@@ -103,7 +103,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 2242
+            "duration_ms": 2495
           }
         },
         {
@@ -117,7 +117,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1373
+            "duration_ms": 1360
           }
         },
         {
@@ -131,7 +131,7 @@
             "fail": 1,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 6053
+            "duration_ms": 6091
           }
         },
         {
@@ -145,7 +145,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1034
+            "duration_ms": 1052
           }
         },
         {
@@ -159,7 +159,7 @@
             "fail": 1,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 4430
+            "duration_ms": 4692
           }
         },
         {
@@ -173,7 +173,7 @@
             "fail": 1,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 4661
+            "duration_ms": 4804
           }
         },
         {
@@ -187,7 +187,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 572
+            "duration_ms": 585
           }
         },
         {
@@ -201,7 +201,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 2939
+            "duration_ms": 2997
           }
         },
         {
@@ -229,7 +229,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 114
+            "duration_ms": 117
           }
         },
         {
@@ -243,7 +243,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1683
+            "duration_ms": 1672
           }
         },
         {
@@ -257,7 +257,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1417
+            "duration_ms": 1389
           }
         },
         {
@@ -271,7 +271,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1438
+            "duration_ms": 1465
           }
         },
         {
@@ -285,7 +285,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 896
+            "duration_ms": 916
           }
         },
         {
@@ -299,7 +299,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 711
+            "duration_ms": 689
           }
         },
         {
@@ -313,7 +313,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 933
+            "duration_ms": 966
           }
         },
         {
@@ -327,7 +327,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 646
+            "duration_ms": 640
           }
         },
         {
@@ -341,7 +341,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 13329
+            "duration_ms": 13359
           }
         },
         {
@@ -355,7 +355,7 @@
             "fail": 0,
             "skip": 2,
             "todo": 0,
-            "duration_ms": 12682
+            "duration_ms": 12653
           }
         },
         {
@@ -369,7 +369,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 13754
+            "duration_ms": 14008
           }
         },
         {
@@ -383,7 +383,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 470
+            "duration_ms": 451
           }
         },
         {
@@ -397,7 +397,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 3047
+            "duration_ms": 3013
           }
         },
         {
@@ -411,7 +411,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1070
+            "duration_ms": 1064
           }
         },
         {
@@ -425,24 +425,8 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 32402
+            "duration_ms": 31486
           }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 37,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 84404
-          },
-          "at": "2026-12-10T13:33:36.156Z",
-          "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329"
         },
         {
           "command": "node --test apps/desktop-ui/tests/mcp_connections.test.ts",
@@ -455,9 +439,9 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 256
+            "duration_ms": 575
           },
-          "at": "2026-12-10T13:34:39.239Z",
+          "at": "2026-12-11T01:16:17.073Z",
           "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329"
         },
         {
@@ -471,9 +455,25 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 18897
+            "duration_ms": 23713
           },
-          "at": "2026-12-10T13:35:00.482Z",
+          "at": "2026-12-11T01:13:19.979Z",
+          "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 37,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 84721
+          },
+          "at": "2026-12-11T01:14:48.182Z",
           "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329"
         }
       ],
@@ -482,7 +482,7 @@
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_mcp_binding.py services/agent-orchestrator/tests/test/test_explorer_crawler.py services/agent-orchestrator/tests/test/test_explorer_element_model.py services/agent-orchestrator/tests/test/test_explorer_api_capture.py services/agent-orchestrator/tests/test/test_explorer_flow_graph.py services/agent-orchestrator/tests/test/test_explorer_site_model_store.py services/agent-orchestrator/tests/browser/test_mcp_binding_adapter.py",
           "exit_code": 1,
-          "output_tail": "        if not conn.in_transaction:\n            conn.execute(\"BEGIN IMMEDIATE\")\n            started = True\n        try:\n            for statement in _APP_SETTINGS_V6:\n>               conn.execute(statement)\nE               sqlite3.OperationalError: no such table: main.projects\n\nservices\\agent-orchestrator\\app\\storage\\migrations.py:366: OperationalError\n=========================== short test summary info ===========================\nFAILED services\\agent-orchestrator\\tests\\test\\test_explorer_site_model_store.py::test_f035_ac4_ladder_reaches_two_from_v0_and_v1_and_v2_step_is_not_if_not_exists - sqlite3.OperationalError: no such table: main.projects\n======================== 1 failed, 40 passed in 5.40s =========================",
+          "output_tail": "        if not conn.in_transaction:\n            conn.execute(\"BEGIN IMMEDIATE\")\n            started = True\n        try:\n            for statement in _APP_SETTINGS_V6:\n>               conn.execute(statement)\nE               sqlite3.OperationalError: no such table: main.projects\n\nservices\\agent-orchestrator\\app\\storage\\migrations.py:366: OperationalError\n=========================== short test summary info ===========================\nFAILED services\\agent-orchestrator\\tests\\test\\test_explorer_site_model_store.py::test_f035_ac4_ladder_reaches_two_from_v0_and_v1_and_v2_step_is_not_if_not_exists - sqlite3.OperationalError: no such table: main.projects\n======================== 1 failed, 40 passed in 5.52s =========================",
           "failed_tests": [],
           "summary": {
             "runner": "pytest",
@@ -491,7 +491,7 @@
             "fail": 1,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 6053
+            "duration_ms": 6091
           },
           "expected_red": {
             "status": "refused",
@@ -503,7 +503,7 @@
         {
           "command": "pytest services/agent-orchestrator/tests/explorer/test_api_capture_har.py services/agent-orchestrator/tests/explorer/test_crawler_fixture.py services/agent-orchestrator/tests/explorer/test_element_form_fixture.py services/agent-orchestrator/tests/explorer/test_flow_graph_samples.py services/agent-orchestrator/tests/explorer/test_site_model_store.py",
           "exit_code": 1,
-          "output_tail": "        if not conn.in_transaction:\n            conn.execute(\"BEGIN IMMEDIATE\")\n            started = True\n        try:\n            for statement in _APP_SETTINGS_V6:\n>               conn.execute(statement)\nE               sqlite3.OperationalError: no such table: main.projects\n\nservices\\agent-orchestrator\\app\\storage\\migrations.py:366: OperationalError\n=========================== short test summary info ===========================\nFAILED services\\agent-orchestrator\\tests\\explorer\\test_site_model_store.py::test_f035_ac4_the_ladder_reaches_two_from_v0_and_v1_and_never_skips - sqlite3.OperationalError: no such table: main.projects\n======================== 1 failed, 26 passed in 3.86s =========================",
+          "output_tail": "        if not conn.in_transaction:\n            conn.execute(\"BEGIN IMMEDIATE\")\n            started = True\n        try:\n            for statement in _APP_SETTINGS_V6:\n>               conn.execute(statement)\nE               sqlite3.OperationalError: no such table: main.projects\n\nservices\\agent-orchestrator\\app\\storage\\migrations.py:366: OperationalError\n=========================== short test summary info ===========================\nFAILED services\\agent-orchestrator\\tests\\explorer\\test_site_model_store.py::test_f035_ac4_the_ladder_reaches_two_from_v0_and_v1_and_never_skips - sqlite3.OperationalError: no such table: main.projects\n======================== 1 failed, 26 passed in 4.10s =========================",
           "failed_tests": [],
           "summary": {
             "runner": "pytest",
@@ -512,7 +512,7 @@
             "fail": 1,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 4430
+            "duration_ms": 4692
           },
           "expected_red": {
             "status": "refused",
@@ -524,7 +524,7 @@
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_data_contract.py services/agent-orchestrator/tests/test/test_data_providers.py services/agent-orchestrator/tests/test/test_account_lease.py services/agent-orchestrator/tests/test/test_secret_ref_scan.py services/agent-orchestrator/tests/test/test_account_revoke.py services/agent-orchestrator/tests/test_evidence_store.py services/agent-orchestrator/tests/test/test_scan_chunks.py",
           "exit_code": 1,
-          "output_tail": "t ( seq INTEGER PRIMARY KEY AUTOINCREMENT, plugin_id TEXT, plugin_version TEXT, event TEXT NOT NULL CHECK(event IN ('loaded','rejected','override','deny','restart','failed')), level TEXT CHECK(level IS NULL OR level IN ('builtin','workspace','project')), kind TEXT CHECK(kind IS NULL OR kind IN ('rule','skill','mcp')), target TEXT, decision TEXT, detail TEXT, project_id TEXT, manifest_sha256 TEXT, actor TEXT NOT NULL DEFAULT 'system:loader', at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')))\", \"CREATE TABLE app_settings ( key TEXT NOT NULL, scope TEXT NOT NULL CHECK(scope IN ('global','workspace','project')), scope_id TEXT NOT NULL DEFAULT '', value_json TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision >= 1), updated_at TEXT NOT NULL, updated_by TEXT NOT NULL, CHECK((scope = 'global') = (scope_id = '')), PRIMARY KEY (key, scope, scope_id))\", \"CREATE TABLE app_settings_audit ( id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, scope TEXT NOT NULL, scope_id TEXT NOT NULL, revision INTEGER NOT NULL, old_value_json TEXT, new_value_json TEXT, actor TEXT NOT NULL, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))\"]\nassert not [\"CREATE TABLE IF NOT EXISTS campaigns ( id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELE...ELETE CASCADE, case_id TEXT NOT NULL REFERENCES test_cases(id) ON DELETE CASCADE, PRIMARY KEY (campaign_id, case_id))']\n======================== 1 failed, 43 passed in 4.08s =========================",
+          "output_tail": "t ( seq INTEGER PRIMARY KEY AUTOINCREMENT, plugin_id TEXT, plugin_version TEXT, event TEXT NOT NULL CHECK(event IN ('loaded','rejected','override','deny','restart','failed')), level TEXT CHECK(level IS NULL OR level IN ('builtin','workspace','project')), kind TEXT CHECK(kind IS NULL OR kind IN ('rule','skill','mcp')), target TEXT, decision TEXT, detail TEXT, project_id TEXT, manifest_sha256 TEXT, actor TEXT NOT NULL DEFAULT 'system:loader', at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')))\", \"CREATE TABLE app_settings ( key TEXT NOT NULL, scope TEXT NOT NULL CHECK(scope IN ('global','workspace','project')), scope_id TEXT NOT NULL DEFAULT '', value_json TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision >= 1), updated_at TEXT NOT NULL, updated_by TEXT NOT NULL, CHECK((scope = 'global') = (scope_id = '')), PRIMARY KEY (key, scope, scope_id))\", \"CREATE TABLE app_settings_audit ( id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, scope TEXT NOT NULL, scope_id TEXT NOT NULL, revision INTEGER NOT NULL, old_value_json TEXT, new_value_json TEXT, actor TEXT NOT NULL, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))\"]\nassert not [\"CREATE TABLE IF NOT EXISTS campaigns ( id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELE...ELETE CASCADE, case_id TEXT NOT NULL REFERENCES test_cases(id) ON DELETE CASCADE, PRIMARY KEY (campaign_id, case_id))']\n======================== 1 failed, 43 passed in 4.21s =========================",
           "failed_tests": [],
           "summary": {
             "runner": "pytest",
@@ -533,7 +533,7 @@
             "fail": 1,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 4661
+            "duration_ms": 4804
           },
           "expected_red": {
             "status": "refused",
@@ -554,7 +554,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 32402
+            "duration_ms": 31486
           },
           "expected_red": {
             "status": "refused",
@@ -568,20 +568,20 @@
       "partial": true,
       "full_run": true,
       "merged_commands": {
-        "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py": {
-          "at": "2026-12-10T13:33:36.156Z",
-          "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329",
-          "ok": true,
-          "exit_code": 0
-        },
         "node --test apps/desktop-ui/tests/mcp_connections.test.ts": {
-          "at": "2026-12-10T13:34:39.239Z",
+          "at": "2026-12-11T01:16:17.073Z",
           "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329",
           "ok": true,
           "exit_code": 0
         },
         "pytest services/agent-orchestrator/tests/test/test_mcp_connections.py": {
-          "at": "2026-12-10T13:35:00.482Z",
+          "at": "2026-12-11T01:13:19.979Z",
+          "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py": {
+          "at": "2026-12-11T01:14:48.182Z",
           "input_revision": "inputs-git:4b92a9805a51317bf8f69d40cd15547b3447c404bff3cbf96cf36dd2c0a85329",
           "ok": true,
           "exit_code": 0
@@ -589,6 +589,6 @@
       }
     }
   },
-  "at": "2026-12-10T13:12:42.357Z",
-  "merged_at": "2026-12-10T13:35:00.482Z"
+  "at": "2026-12-10T13:45:42.546Z",
+  "merged_at": "2026-12-11T01:16:17.073Z"
 }
