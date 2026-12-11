@@ -9,7 +9,7 @@ depends-on:
   - M-018
 blocked-by: []
 created: 2026-12-10T05:48:16Z
-last-updated: 2026-12-11T11:54:37Z
+last-updated: 2026-12-11T11:59:46Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:16Z
@@ -86,24 +86,18 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     blockers:
-      - code: AC10_AUDIT_ROW_PER_COPY
-        description: "Uninstall writes one audit row per removed directory instead of one per operation: `manage.uninstall_skill` loops every existing copy and appends an `allow` row (`app/skills/manage.py:552-563`), and a project install populates both declared project dirs (`app/skills/install.py:196-197`, `app/extensions/loader.py:609-616`), so a single delete yields two `uninstall` rows. AC-10 freezes exactly one, and the oracle at `tests/test/acceptance/test_f068_skill_scope_version.py:1125` asserts N rows instead of failing. Corrections: emit exactly one `uninstall` row per operation; restore the AC-10 assertion to `== 1`; add a case that installs at project scope (both dirs) and uninstalls."
-        request_ref: "AC-10 (Must): Given `SK-9` có bản `project` và bản `workspace`, when operator gỡ bản `project`, then thư mục bản project bị xoá, `SK-9` chuyển sang `effective_level=workspace` với `sha256` của bản workspace, đúng một audit row `uninstall`; gỡ một skill `builtin` ⇒ từ chối `builtin_read_only` và không ghi gì."
-        check: python -m pytest tests/test/acceptance/test_f068_skill_scope_version.py -q (cwd services/agent-orchestrator) — green on 9493bf1dd only because :1125 asserts `len(uninstall_rows) == len(copies)`; with the AC-10 assertion restored to `== 1` and a two-dir project install it is red. This seat's grant refused pytest, so the red condition is established by the code trace above and by the oracle's own assertion.
-        task_id: ses_21d4c3b546bba6dd39ed636869babd03e479585d487e07cee888f5d72e4df738
-      - code: AC9_WORKSPACE_PIN_NOT_IN_INVENTORY
-        description: "`GET /skills` reads only one pin layer: `pins = _pins(settings, *_pin_scope(request, request.query_params))` (`app/api/skills_router.py:267`), and `_pin_scope` returns just the project layer when a `project_root` is named (:172-221), while preview/apply use `_governing_pins` which merges global+workspace+project (:320,:342,:224-250). A pin stored with `scope=workspace` is therefore invisible to the inventory: 1.3 is reported effective with `pinned:false`, yet `POST /{id}/upgrade/preview` answers 422 `pinned`. Correction: use `_governing_pins(settings, request, request.query_params)` in the list route and add an oracle that pins at workspace scope then lists."
-        request_ref: "AC-9 (Must): Given operator ghim `SK-9` vào `version=1.2`, when một package `1.3` được import hoặc nâng cấp ở bất kỳ cấp nào, then `SK-9` vẫn nạp bản `1.2` (`effective_level`/`version` không đổi), bản `1.3` được báo là `pinned` với `reason_code` `pinned` và không thành hiệu lực."
-        check: 'No committed oracle: the AC-9 tests (`tests/test/acceptance/test_f068_skill_scope_version.py:422-456`, `qa/acceptance-map.json:30`) pin the read model directly or at project scope and never list with a workspace-layer pin. Red condition by code trace: after `manage.pin_skill("SK-9","1.2.0",scope="workspace",...)`, `GET /skills?project_root=<registered>` returns 1.3 with `pinned:false` while `POST /skills/SK-9/upgrade/preview` returns 422 `pinned`.'
-        task_id: ses_21d4c3b546bba6dd39ed636869babd03e479585d487e07cee888f5d72e4df738
-    completed-at: 2026-12-11T11:22:38Z
+      - code: AC9_PIN_NOT_APPLIED_AT_LOAD
+        description: "Skill pins are enforced in the inventory and the upgrade gate but never in the load that feeds a step: the registry is built from the unpinned, process-global `last_load()` (`app/agents/runtime.py:298`) and `before_step` takes no pin map (`app/extensions/hooks.py:296-307`), although design `00-design-plan.md:25` freezes `hooks.before_step(..., pins)` and `run_step(..., skill_pins)`. An operator who pins SK-9 to 1.2 while a 1.3 copy sits at project scope is told 1.2 is effective while the agent receives the 1.3 prompt — the failure BR-4 exists to prevent, and AC-9's own \"SK-9 vẫn nạp bản 1.2\". Next action: thread `skill_pins` (from `skills.pins` at the request's layer) into the load source and `before_step`, and add an oracle that pins 1.2, installs 1.3 at project scope, runs a step and asserts the loaded manifest version is 1.2. The alternative — narrowing AC-9 to the inventory and the upgrade gate — is a requirement decision for the business-analyst, not a code change."
+        request_ref: AC-9
+        check: "code trace, no oracle exists: `git grep -in pin -- app/agents/runtime.py app/extensions/hooks.py app/extensions/loader.py app/skills/selection.py` matches only `typing`; `app/agents/runtime.py:298` returns `last_load()`; `app/extensions/hooks.py:296-307` declares no `pins` argument"
+        task_id: ses_8957b19fecfe00babe01cd923555bab5d0fa5b4a048850dd7167ea2672e4c81b
+    completed-at: 2026-12-11T11:59:22Z
     rework-receipt:
-      checkpoint: msg_264d73167001Sp53IJW1Ry3tbj
+      checkpoint: msg_264f8e086001lHbPs21iP1g1oa
       targets:
         - engineering-backend-developer-wave-1
-      invalidated:
-        - engineering-qa-engineer-wave-2
-      round: 7
+      invalidated: []
+      round: 8
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -112,14 +106,14 @@ completed-stages:
         - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: 9493bf1dd188d24abcbccd7c7c08c5e56877a877
-        tree: a9ec95ea18a747e1c56d8383e7b61be29a79cdabe53260db3dc84f990dba28b3
+        revision: c9d15a2010b7ce4129085c3893d0077397bba90f
+        tree: e247ec7450add2b9643fa35f45e7318d807e9e187cad4fcaa1f017c49a1154d6
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
         inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
         lane: M-019
       stage: engineering-code-reviewer
-      session: ses_21d4c3b546bba6dd39ed636869babd03e479585d487e07cee888f5d72e4df738
+      session: ses_8957b19fecfe00babe01cd923555bab5d0fa5b4a048850dd7167ea2672e4c81b
       seat: code-reviewer
       artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
     deferred: true
@@ -142,7 +136,7 @@ completed-stages:
       seat: qa-engineer
       artifact: docs/modules/M-019-skill-packages/qa/07-qa-report-w2.md
 kpi:
-  tokens-total: 379979440
+  tokens-total: 382429655
   cycle-time-start: 2026-12-10T05:48:16Z
   tokens-by-stage:
     engineering-business-analyst: 885294
@@ -150,7 +144,7 @@ kpi:
     engineering-solution-designer: 7051629
     utility-security-auditor-design: 2038703
     engineering-backend-developer-wave-1: 5726421
-    engineering-code-reviewer: 3334113
+    engineering-code-reviewer: 2450215
     utility-security-auditor-review: 5721605
     engineering-qa-engineer-wave-2: 1685370
   tokens-by-feature: {}
@@ -164,10 +158,10 @@ kpi:
     engineering-solution-designer: 0.124
     utility-security-auditor-design: 0.061
     engineering-backend-developer-wave-1: 0.0779
-    engineering-code-reviewer: 0.0823
+    engineering-code-reviewer: 0.0616
     utility-security-auditor-review: 0.1185
     engineering-qa-engineer-wave-2: 0.0504
-  cost-usd: 4.4783
+  cost-usd: 4.5399
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -213,7 +207,7 @@ feature-req: |
 clarification-notes: "P6.0 scaffold (LANE-1796881593378-72e4, seat software-project-manager): record minted only — status proposed, no BA brief, no stage dispatched. `current-stage: engineering-business-analyst` and `stage-starts[engineering-business-analyst]` are scaffold entry stamps, not a stage that ran. Lane fitted at scaffold: L. Deps M-015, M-014, M-018. Roadmap: docs/MODULE_PLAN.md §1.2."
 review-rounds:
   utility-security-auditor-design: 1
-  engineering-code-reviewer: 7
+  engineering-code-reviewer: 8
   utility-security-auditor-review: 1
   engineering-qa-engineer-wave-2: 4
 requeued-at:
@@ -245,6 +239,14 @@ deferred-defects:
     task_id: ses_047b179b03e1510731f031ccf6c668b7ebb1fa99de5b114672c57dddadea6152
     deferred_by: ses_39dd78abf72fa51d87739c57177657489f8d787691d41fb1052f0e2f8470990a
     at: 2026-12-11T11:38:15Z
+  - stage: engineering-code-reviewer
+    code: AC9_PIN_NOT_APPLIED_AT_LOAD
+    description: "Skill pins are enforced in the inventory and the upgrade gate but never in the load that feeds a step: the registry is built from the unpinned, process-global `last_load()` (`app/agents/runtime.py:298`) and `before_step` takes no pin map (`app/extensions/hooks.py:296-307`), although design `00-design-plan.md:25` freezes `hooks.before_step(..., pins)` and `run_step(..., skill_pins)`. An operator who pins SK-9 to 1.2 while a 1.3 copy sits at project scope is told 1.2 is effective while the agent receives the 1.3 prompt — the failure BR-4 exists to prevent, and AC-9's own \"SK-9 vẫn nạp bản 1.2\". Next action: thread `skill_pins` (from `skills.pins` at the request's layer) into the load source and `before_step`, and add an oracle that pins 1.2, installs 1.3 at project scope, runs a step and asserts the loaded manifest version is 1.2. The alternative — narrowing AC-9 to the inventory and the upgrade gate — is a requirement decision for the business-analyst, not a code change."
+    request_ref: AC-9
+    check: "code trace, no oracle exists: `git grep -in pin -- app/agents/runtime.py app/extensions/hooks.py app/extensions/loader.py app/skills/selection.py` matches only `typing`; `app/agents/runtime.py:298` returns `last_load()`; `app/extensions/hooks.py:296-307` declares no `pins` argument"
+    task_id: ses_8957b19fecfe00babe01cd923555bab5d0fa5b4a048850dd7167ea2672e4c81b
+    deferred_by: ses_39dd78abf72fa51d87739c57177657489f8d787691d41fb1052f0e2f8470990a
+    at: 2026-12-11T11:59:46Z
 ---
 # Pipeline State: Skill Packages
 

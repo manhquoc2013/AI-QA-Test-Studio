@@ -167,6 +167,7 @@ class AgentRuntime:
         base_max_tokens: int | None = None,
         selection_trail: Any = None,
         selection_app: Any = None,
+        skill_pins: Any = None,
     ) -> None:
         if max_retries < 0:
             raise ValueError(f"max_retries must be >= 0, got {max_retries}")
@@ -179,6 +180,8 @@ class AgentRuntime:
         self._settings = settings
         self._project_id = project_id
         self._workspace_id = workspace_id
+        #: M-019 D-4: ``None`` resolves ``skills.pins`` per step; ``{}`` pins nothing.
+        self._skill_pins = skill_pins
         #: M-016 OD-4: the binding's `max_tokens` is the base the level scales.
         self._base_max_tokens = base_max_tokens
         self.records: list[StepRecord] = []
@@ -214,6 +217,28 @@ class AgentRuntime:
         return read_override(
             self._settings, project_id=project_id, workspace_id=workspace_id
         )
+
+    def governing_pins(self) -> dict[str, Any]:
+        """``skills.pins`` at this runtime's layer (M-019 D-4 / AC-9).
+
+        Read per step like the override, so a pin written between steps changes
+        the next load without a restart. The scope ladder resolves project over
+        workspace over global, which is the same map the inventory and the upgrade
+        gate enforce — a skill cannot be pinned in one and unpinned in the other.
+        ``{}`` when nothing is pinned; a storage fault still raises.
+        """
+        if self._settings is None:
+            return {}
+        from app.skills.manage import read_pins
+
+        project_id, workspace_id = self._project_id, self._workspace_id
+        if project_id is None and workspace_id is None:
+            project_id, workspace_id = active_scope_ids(_scope_connection(self._settings))
+        if project_id:
+            return read_pins(self._settings, scope="project", scope_id=str(project_id))
+        if workspace_id:
+            return read_pins(self._settings, scope="workspace", scope_id=str(workspace_id))
+        return read_pins(self._settings)
 
     def preview(
         self,
@@ -283,19 +308,29 @@ class AgentRuntime:
         formula, so the gate and the runtime cannot disagree about a charge)."""
         return estimate_tokens(system, user) + (max_tokens or 0)
 
-    def _selection_source(self) -> Any:
-        """The resolved extensions the step selects from (active, else last load)."""
+    def _selection_source(self, pins: Any = None) -> Any:
+        """The resolved extensions the step selects from (active, else last load).
+
+        ``pins`` (M-019 D-4) returns the pinned *view* of that source: the process
+        cache is never rewritten, so an unpinned step in this process still sees
+        the tree winner while a pinned step loads the pinned copy.
+        """
         try:
             from app.extensions import hooks
 
             active = hooks.active()
         except Exception:  # pragma: no cover - extensions seam unavailable
             active = None
-        if active is not None:
-            return active
-        from app.extensions.loader import last_load
+        source = active
+        if source is None:
+            from app.extensions.loader import last_load
 
-        return last_load()
+            source = last_load()
+        if not pins or source is None:
+            return source
+        from app.extensions.loader import apply_pins
+
+        return apply_pins(source, pins)
 
     def _select_skills(
         self,
@@ -306,6 +341,7 @@ class AgentRuntime:
         system: str,
         user: str,
         max_tokens: int | None,
+        pins: Any = None,
     ) -> Any:
         """Run F-069 selection once per step and record its trace.
 
@@ -318,7 +354,7 @@ class AgentRuntime:
         from app.extensions.skills.registry import SkillRegistry
         from app.skills.selection import RunContext, trace_for
 
-        source = self._selection_source()
+        source = self._selection_source(pins)
         registry = SkillRegistry(source if source is not None else ())
         charge = self.attempt_charge(system, user, max_tokens)
         outcome = registry.select(
@@ -344,6 +380,7 @@ class AgentRuntime:
         skills: Any = (),
         context: Any = None,
         mcp_states: Any = None,
+        skill_pins: Any = None,
     ) -> SchemaT:
         """Execute one agent step through the pre-call gate and the post-call hook.
 
@@ -351,16 +388,24 @@ class AgentRuntime:
         decides which requested skills this step may use, one closed reason per
         refusal, and appends that decision to ``selection_traces``. A rejected
         skill never stops the step — it runs with what survived.
+
+        ``skill_pins`` (M-019 D-4) makes the step load the pinned copy of a skill
+        instead of the tree winner; omitted, the map resolved from ``skills.pins``
+        at this runtime's layer applies, so AC-9 holds without every caller wiring
+        it. ``{}`` is the explicit "pin nothing" that keeps pre-M-019 behaviour.
         """
         replayed = self._replay.get(step_key)
         if replayed is not None:
             # D-04: redelivered step replays its stored result
             return cast("SchemaT", replayed)
+        pins = skill_pins if skill_pins is not None else self._skill_pins
+        if pins is None:
+            pins = self.governing_pins()
         # pre-call hook (D-05): mask both sides, then gate on the token budget
         masked_system = mask(system)
         masked_user = mask(user)
         selection = self._select_skills(
-            step_key, skills, context, mcp_states, masked_system, masked_user, max_tokens
+            step_key, skills, context, mcp_states, masked_system, masked_user, max_tokens, pins
         )
         if selection is not None and selection.prompt:
             masked_system = masked_system + "\n\n" + mask(selection.prompt)
@@ -424,6 +469,7 @@ class AgentRuntime:
                     None,
                     self,
                     step_key=step_key,
+                    pins=pins,
                     system=masked_system,
                     user=prompt_user,
                     max_tokens=wire_max_tokens,

@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
-from app.extensions.loader import load_extensions
+from app.extensions.loader import load_extensions, pin_map_of
 from app.extensions.manifest import _ID_RE
 from app.skills.install import (
     InstallLimits,
@@ -35,7 +35,8 @@ from app.skills.loader import (
     stage_package,
 )
 
-#: Rejection reasons this layer adds to the loader's own (F-068 §Entities).
+#: Rejection reasons a pin adds (F-068 §Entities); ``loader.apply_pins`` reports the
+#: same two codes, so the inventory and the load a step performs read alike.
 MANAGE_REASONS = ("pinned", "pin_unavailable")
 
 
@@ -138,14 +139,33 @@ def _get(item: Any, name: str, default: Any = None) -> Any:
 
 def _pin_map(pins: Any) -> dict[str, str]:
     """``{"SK-9": "1.2.0"}`` or the stored ``{"SK-9": {"version": ...}}``."""
-    if not pins:
+    return pin_map_of(pins)
+
+
+#: The settings key a pin map lives under (D-4).
+PINS_KEY = "skills.pins"
+
+
+def read_pins(settings: Any, *, scope: str = "global", scope_id: str = "") -> dict[str, Any]:
+    """``skills.pins`` at ``scope`` — ``{}`` when the catalog or the layer has none.
+
+    The one tolerant read both the router and a step use, so the inventory and the
+    load can never disagree about which layer governs. A layer the catalog does not
+    declare reads as none; a storage fault is neither and must fail loud (a silent
+    ``{}`` would drop every pin and let a pinned skill upgrade or load unpinned).
+    """
+    from app.settings.registry import UnknownSettingKey
+    from app.settings.resolve import ScopeError
+
+    resolve = getattr(settings, "resolve", None)
+    if not callable(resolve):
         return {}
-    result: dict[str, str] = {}
-    for skill_id, value in dict(pins).items():
-        version = value.get("version") if isinstance(value, dict) else value
-        if version:
-            result[str(skill_id)] = str(version)
-    return result
+    try:
+        resolved = resolve(key=PINS_KEY, scope=scope, scope_id=scope_id)
+    except (UnknownSettingKey, ScopeError):
+        return {}
+    value = getattr(resolved, "value", None)
+    return dict(value) if isinstance(value, dict) else {}
 
 
 def _package_root(path: str) -> Path:
@@ -236,8 +256,11 @@ def list_skills(
         copies = list(shadowed_by_id.get(item.id, ()))
         pin = pin_map.get(item.id)
         if pin is not None and pin != version:
+            # Highest-ranked copy at the pinned version wins (D-4), matching the
+            # load a step performs (``loader.apply_pins``): ``copies`` is in scan
+            # order, so the last match is the most specific level.
             pinned_copy = next(
-                (copy for copy in copies if str(copy.version or "") == pin), None
+                (copy for copy in reversed(copies) if str(copy.version or "") == pin), None
             )
             for copy in copies:
                 if copy is pinned_copy:

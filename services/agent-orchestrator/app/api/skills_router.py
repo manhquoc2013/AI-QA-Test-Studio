@@ -16,8 +16,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from app.settings.registry import UnknownSettingKey
-from app.settings.resolve import ScopeError, normalize_workspace_id
+from app.settings.resolve import normalize_workspace_id
 from app.skills import manage
 from app.skills.install import InstallLimits, install_package
 from app.skills.loader import PackageRefused
@@ -143,14 +142,7 @@ def _limits(settings: Any) -> InstallLimits:
 
 def _pins(settings: Any, scope: str, scope_id: str) -> dict[str, Any]:
     """The pin map at ``scope``; a layer the catalog does not declare reads as none."""
-    try:
-        rv = settings.resolve(key=PINS_KEY, scope=scope, scope_id=scope_id)
-    except (UnknownSettingKey, ScopeError):
-        # Not registered yet, or no such layer: nothing is pinned. A storage fault is
-        # neither of those and must fail loud — a silent {} would drop every pin and
-        # let a pinned skill upgrade (D-4).
-        return {}
-    return dict(rv.value) if isinstance(rv.value, dict) else {}
+    return manage.read_pins(settings, scope=scope, scope_id=scope_id)
 
 
 def _pin_scope(request: Request, params: Any, *, write: bool = False) -> tuple[str, str]:

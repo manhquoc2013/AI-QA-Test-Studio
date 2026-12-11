@@ -411,8 +411,15 @@ def load_extensions(
     project_root: Optional[os.PathLike[str] | str] = None,
     project_id: Optional[str] = None,
     audit: Any = None,
+    pins: Any = None,
 ) -> LoadOutcome:
-    """Scan, validate, resolve and (optionally) audit one extensions tree."""
+    """Scan, validate, resolve and (optionally) audit one extensions tree.
+
+    ``pins`` (M-019 D-4) returns the pinned *view* of that resolution: the copy at
+    the pinned version replaces the tree winner and every displaced copy is
+    reported ``pinned``. The view is caller-scoped — it never becomes the
+    process-wide :func:`last_load`, which stays the unpinned tree view.
+    """
     base = Path(root)
     project_path = Path(project_root) if project_root is not None else None
     candidates, rejected, over_capacity = _scan(base, project_path)
@@ -586,6 +593,10 @@ def load_extensions(
         )
 
     outcome = LoadOutcome(report, READY)
+    if pins:
+        pinned_view = apply_pins(outcome, pins)
+        if pinned_view is not None:
+            return pinned_view
     _remember(outcome)
     return outcome
 
@@ -604,6 +615,134 @@ def _remember(outcome: LoadOutcome) -> None:
 def last_load() -> Optional[LoadOutcome]:
     """The last :func:`load_extensions` outcome in this process, or ``None``."""
     return _LAST_LOAD
+
+
+def pin_map_of(pins: Any) -> dict[str, str]:
+    """``{"SK-9": "1.2.0"}`` from either the flat or the stored ``{"version"}`` form."""
+    if not pins:
+        return {}
+    result: dict[str, str] = {}
+    for skill_id, value in dict(pins).items():
+        version = value.get("version") if isinstance(value, dict) else value
+        if version is not None and str(version).strip():
+            result[str(skill_id)] = str(version).strip()
+    return result
+
+
+def apply_pins(source: Any, pins: Any) -> Optional[LoadOutcome]:
+    """The pinned view of one resolved load (M-019 D-4 / AC-9): filter, never mutate.
+
+    A pin names the version a *step* must load. The process-wide cache keeps the
+    unpinned tree view, so this returns a new ``LoadOutcome`` over the same report:
+    the highest-ranked non-builtin copy at the pinned version replaces the winner
+    (the inventory offers no builtin copy to pin), and every copy the pin displaced
+    is reported ``pinned`` — the resolved winner included. A pin nothing satisfies
+    loads nothing and is reported ``pin_unavailable``, so a step never silently
+    falls back to the unpinned winner. ``digest`` and ``overrides`` still describe
+    the tree. ``source`` comes back as-is when there is no pin or the load is not
+    ready (fail-closed).
+    """
+    if source is None:
+        return None
+    pin_map = pin_map_of(pins)
+    if isinstance(source, LoadOutcome):
+        report, status = source.report, source.status
+    else:
+        report, status = source, str(getattr(source, "status", READY))
+    outcome = LoadOutcome(report, status)
+    if not pin_map:
+        return source if isinstance(source, LoadOutcome) else outcome
+    if status != READY or not report.loaded:
+        return outcome
+
+    loaded: list[LoadedPlugin] = []
+    rejected = list(report.rejected)
+    for item in report.loaded:
+        pin = pin_map.get(item.id) if item.kind == "skill" else None
+        version = str(getattr(item.manifest, "version", "") or "")
+        if pin is None or pin == version:
+            loaded.append(item)
+            continue
+        copies = [
+            copy
+            for copy in report.shadowed
+            if copy.kind == "skill" and copy.plugin_id == item.id and copy.level != "builtin"
+        ]
+        # Highest-ranked match wins: ``shadowed`` is in scan order, so reversed().
+        chosen = next((copy for copy in reversed(copies) if str(copy.version or "") == pin), None)
+        for copy in copies:
+            if copy is chosen:
+                continue  # the copy the pin selected is effective, not refused
+            rejected.append(
+                RejectedPlugin(
+                    plugin_id=item.id,
+                    kind="skill",
+                    level=copy.level,
+                    path=copy.path,
+                    rel_path=copy.rel_path,
+                    reason_code="pinned",
+                    detail=f"pin {pin} selects another copy",
+                )
+            )
+        rejected.append(
+            RejectedPlugin(
+                plugin_id=item.id,
+                kind="skill",
+                level=item.level,
+                path=item.path,
+                rel_path=item.rel_path,
+                reason_code="pinned",
+                detail=f"pin {pin} selects another copy",
+            )
+        )
+        selected, why = _pinned_copy(chosen) if chosen is not None else (None, "")
+        if selected is not None:
+            loaded.append(selected)
+            continue
+        detail = (
+            f"no copy is at the pinned version {pin}"
+            if chosen is None
+            else f"the copy at {pin} cannot be loaded: {why}"
+        )
+        rejected.append(
+            RejectedPlugin(
+                plugin_id=item.id,
+                kind="skill",
+                level=chosen.level if chosen is not None else item.level,
+                path=chosen.path if chosen is not None else item.path,
+                rel_path=chosen.rel_path if chosen is not None else item.rel_path,
+                reason_code="pin_unavailable",
+                detail=detail,
+            )
+        )
+    pinned_report = report.model_copy(
+        update={"loaded": tuple(loaded), "rejected": tuple(rejected)}
+    )
+    return LoadOutcome(pinned_report, status)
+
+
+def _pinned_copy(copy: ShadowedCopy) -> tuple[Optional[LoadedPlugin], str]:
+    """Re-read one pinned copy; bytes that no longer match the scan load nothing (TOCTOU)."""
+    path = Path(copy.path)
+    try:
+        raw = path.read_bytes()
+        manifest = parse_manifest(raw, suffix=path.suffix or ".json")
+    except (OSError, ManifestInvalid) as exc:
+        return None, f"unreadable or invalid ({exc})"
+    if hashlib.sha256(raw).hexdigest() != copy.manifest_sha256:
+        return None, "the bytes changed since the scan"
+    return (
+        LoadedPlugin(
+            id=copy.plugin_id,
+            kind=copy.kind,
+            level=copy.level,
+            path=copy.path,
+            rel_path=copy.rel_path,
+            manifest_sha256=copy.manifest_sha256,
+            manifest=manifest,
+        ),
+        "",
+    )
 
 
 def level_dirs(base: os.PathLike[str] | str, project_root: Any = None) -> dict[str, list[Path]]:

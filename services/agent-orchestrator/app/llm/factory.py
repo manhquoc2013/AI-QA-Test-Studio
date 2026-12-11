@@ -138,10 +138,12 @@ class LLMFactory:
             return primary
         return FallbackClient(primary, self._client(binding.fallback, role))
 
-    def runtime_for(self, role: str) -> AgentRuntime:
+    def runtime_for(self, role: str, *, skill_pins: Any = None) -> AgentRuntime:
         # M-017: the runtime reads the reasoning override ladder over the same
         # store the client was resolved from (F-062-AC-2), and the M-016 binding's
         # max_tokens is the base the level multiplier scales (F-063-AC-3, OD-4).
+        # M-019 D-4: a caller holding the request's layer hands its pin map in;
+        # omitted, the runtime resolves ``skills.pins`` at its own scope per step.
         binding = self.resolve_binding(role)
         client = self._client(binding, role)
         if binding.fallback is not None:
@@ -152,6 +154,7 @@ class LLMFactory:
             base_max_tokens=binding.max_tokens,
             selection_trail=self._selection_trail,
             selection_app=self._selection_app,
+            skill_pins=skill_pins,
         )
 
     # -- probe (design seam: ``model_factory.probe(provider_id)``) ----------

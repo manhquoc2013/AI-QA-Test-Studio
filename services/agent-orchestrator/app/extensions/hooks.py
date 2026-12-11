@@ -39,7 +39,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional, TypeGuard
 
-from .loader import PACKAGE_BUILTIN, READY, LoadOutcome, LoadReport, load_extensions
+from .loader import (
+    PACKAGE_BUILTIN,
+    READY,
+    LoadOutcome,
+    LoadReport,
+    apply_pins,
+    load_extensions,
+)
 from .rules import Finding, RuleBlocked, RuleEngine
 from .skills import BUDGET_EXCEEDED, HEALTHY, MCP_NOT_HEALTHY, SkillRegistry, SkillUnavailable
 
@@ -301,6 +308,7 @@ def before_step(
     requires_mcp: Iterable[str] = (),
     skill_ids: Iterable[str] = (),
     mcp_states: Optional[Mapping[str, str]] = None,
+    pins: Optional[Mapping[str, Any]] = None,
     system: str = "",
     user: str = "",
     max_tokens: Optional[int] = None,
@@ -312,11 +320,19 @@ def before_step(
     is about to send (the retry suffix included), so the gate can never disagree
     with the runtime about what the call costs.
 
+    ``pins`` (M-019 D-4) gates over the *pinned* view of the same load, so a step
+    never prices or prepares against a copy its pin refused. A refusal is reported
+    on that view (``pinned`` / ``pin_unavailable``), never on the tree report.
+
     Raises ``SkillUnavailable`` when a required server is not healthy and
     ``StepFailed(reason="budget_exceeded")`` when the attempt would exceed the
     budget (``>``: equal is allowed, AC-F049-5).
     """
     outcome = _resolve(report)
+    if pins and outcome is not None:
+        pinned_view = apply_pins(outcome, pins)
+        if pinned_view is not None:
+            outcome = Extensions(pinned_view, audit=getattr(outcome, "audit", None))
     if not _gate_is_active(outcome):
         return None
     assert outcome is not None
