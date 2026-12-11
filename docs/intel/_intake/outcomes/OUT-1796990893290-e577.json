@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1796990893290,
+  "triage_id": "TRI-1796972100667-a371",
+  "task_id": "ses_21532fd31f61a810bd0311a2ac0722debe24932499cb9f3bed6fbd3db1225a74",
+  "seat": "backend-developer",
+  "verdict": "Pass",
+  "attribution": "inherited"
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1796996700493,
+  "triage_id": "TRI-1796992569240-47ee",
+  "task_id": "ses_2f5ebccde2493f4c2b3bdcce31fc16fdccae8c63bc00dcbff99dcc408b09c1cf",
+  "seat": "software-project-manager",
+  "verdict": "Blocked",
+  "attribution": "brief",
+  "measured": {
+    "loc_changed": 0,
+    "files_touched": 0
+  }
+}
