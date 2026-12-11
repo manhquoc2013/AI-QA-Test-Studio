@@ -381,7 +381,7 @@ def _commit(
                 olds.append((old, target))
             os.replace(fresh, target)
             installed.append(target)
-    except OSError as exc:
+    except (OSError, PackageRefused) as exc:
         for target in installed:
             shutil.rmtree(target, ignore_errors=True)
         # No half-written staging tree survives a failed commit.
@@ -393,6 +393,10 @@ def _commit(
                     os.replace(old, target)
                 except OSError:  # pragma: no cover - best effort
                     pass
+        if isinstance(exc, PackageRefused):
+            # A link refusal mid-commit is the caller's reason, not an io_error;
+            # the sweep above has already removed the targets placed so far.
+            raise
         raise PackageRefused("io_error", f"commit failed: {exc}", staged.skill_id) from None
     for old, _target in olds:
         shutil.rmtree(old, ignore_errors=True)

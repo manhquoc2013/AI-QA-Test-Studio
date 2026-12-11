@@ -227,3 +227,24 @@ test("D-7 apply carries the previewed digest and token the router verifies", () 
     "apply_upgrade refuses a diff without source_sha256; the client must send the previewed digest",
   );
 });
+
+test("AC-9 the panel can pin and unpin a version and shows the current pin", () => {
+  const section = read(firstExisting(SECTION_CANDIDATES, "the skills section"), "SkillsSection.tsx");
+  assert.match(section, /pinSkill\(/, "each row can pin a version through the client");
+  assert.match(section, /unpinSkill\(/, "a pinned row can be unpinned");
+  assert.match(section, /pinLabel\(|\.pinned/, "the current pin is rendered from the read model");
+  assert.match(section, /version/i, "the version field feeds the pin call");
+
+  const client = read(firstExisting([join(skillsDir, "skillsClient.ts")], "the skills HTTP client"), "skillsClient.ts");
+  const pin = client.slice(
+    client.indexOf("export function pinSkill"),
+    client.indexOf("export function unpinSkill"),
+  );
+  assert.match(pin, /version/, "the pin body carries the version");
+  assert.match(pin, /scopeBody\(options\)/, "the pin body carries the same scope pair as every verb");
+  const unpin = client.slice(
+    client.indexOf("export function unpinSkill"),
+    client.indexOf("export function selectionTraces"),
+  );
+  assert.match(unpin, /"DELETE"/, "unpin is a DELETE on the pin route");
+});

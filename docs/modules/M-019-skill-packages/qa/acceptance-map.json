@@ -77,4 +77,18 @@
   {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_install_create_refuses_linked_component_and_writes_nothing_outside"},
 
   {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac17_selection_route_reads_the_trail_and_each_mutation_audits"}
+,
+
+  {"ac_id": "AC-1", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac1_dry_run_reports_already_installed_and_the_frozen_ready_status"},
+  {"ac_id": "AC-1", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac1_consent_excerpt_samples_head_and_tail"},
+
+  {"ac_id": "AC-5", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac5_staging_and_old_trees_are_swept_when_a_commit_fails"},
+
+  {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac9_pin_scope_uses_a_registered_project_id"},
+  {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac9_pin_selected_copy_is_effective_and_not_rejected"},
+  {"ac_id": "AC-9", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-9 the panel can pin and unpin a version and shows the current pin"},
+
+  {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_install_through_the_router_refuses_a_linked_component"},
+
+  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac17_selection_trail_is_bounded_and_per_app"}
 ]

@@ -571,13 +571,15 @@ def pin_skill(
     """Pin one skill id to one version in ``skills.pins`` (F-068 AC-9)."""
     current = settings.resolve(key="skills.pins", scope=scope, scope_id=scope_id)
     pins = dict(getattr(current, "value", None) or {})
-    pins[str(skill_id)] = {"version": str(version)}
+    # Flat ``{"<skill_id>": "<version>"}``: the pinned version is the value, so a
+    # reader needs no nested key (F-068 AC-9 oracle pins the flat shape).
+    pins[str(skill_id)] = str(version)
     result = settings.put(
         key="skills.pins",
         value=pins,
         scope=scope,
         scope_id=scope_id,
-        if_revision=getattr(current, "revision", None),
+        if_revision=int(getattr(current, "revision", 0) or 0),
     )
     audit_row(audit, "pin", scope, skill_id, f"{skill_id}@{version}", "allow",
               operation="pin", version=version)
@@ -599,7 +601,7 @@ def unpin_skill(
     if not pins:
         result = settings.delete(
             key="skills.pins", scope=scope, scope_id=scope_id,
-            if_revision=getattr(current, "revision", None),
+            if_revision=int(getattr(current, "revision", 0) or 0),
         )
         audit_row(audit, "unpin", scope, skill_id, skill_id, "allow", operation="unpin")
         return result
@@ -608,7 +610,7 @@ def unpin_skill(
         value=pins,
         scope=scope,
         scope_id=scope_id,
-        if_revision=getattr(current, "revision", None),
+        if_revision=int(getattr(current, "revision", 0) or 0),
     )
     audit_row(audit, "unpin", scope, skill_id, skill_id, "allow", operation="unpin")
     return result

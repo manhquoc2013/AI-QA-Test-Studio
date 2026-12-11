@@ -93,3 +93,66 @@ D-7 ghi `GET /skills/trace`, code mount `GET /skills/selection`; D-2 ghi `skills
 - Không sửa production code, `app_shell.test.ts`, `docs/intel/**`, `_state.md`.
 - File QA sửa trong lượt này: `test_f067_skill_package_install.py` (+1 test consent), `test_f068_skill_scope_version.py` (+5 test, helper `_http_app`/`_headers`), `apps/desktop-ui/tests/skills_settings.test.ts` (+3 test), `qa/acceptance-map.json`, báo cáo này.
 - Receipt hợp lệ cho `0edeee9c4`; sửa `skillsClient.ts` sau thời điểm này làm receipt UI thành cũ.
+
+---
+
+# Re-grade 3 — revision `288b9a859B51BD4A1282A65630B3416F51D427D1`
+
+Các mục 1–8 ở trên giữ nguyên làm lịch sử cho `331c333a3` và `0edeee9c4`. Mục này là kết quả trên `288b9a859`, bản sửa W2-D4 và bảy major của code review.
+
+## 9.1 Bảng lệnh trên `288b9a859`
+
+| # | Lệnh | cwd | Exit | Kết quả | Receipt |
+|---|---|---|---|---|---|
+| 1 | `python -m pytest tests/test/acceptance/test_f067_skill_package_install.py tests/test/acceptance/test_f068_skill_scope_version.py -q` | `services/agent-orchestrator` | **1** | **34 passed, 2 failed / 36** — đỏ `test_ac9_pin_scope_uses_a_registered_project_id`, `test_ac10_install_through_the_router_refuses_a_linked_component` | `run_call_00_ET_Q5x70K7cQ8oAAaEPe0Sh8766` |
+| 2 | `python -m pytest tests/test/acceptance/test_f069_skill_selection_runtime.py -q` | `services/agent-orchestrator` | 0 | 9 passed / 9 | `run_call_01_ET_ay3iZYXm41ZDX2wHcVqT0301` |
+| 3 | `node --test apps/desktop-ui/tests/skills_settings.test.ts` | repo root | 0 | **10 pass / 10** | `run_call_01_ET_GzWb6TDlV4V7CDaNKyOR5921` |
+| 4 | `python -m ruff check app tests` | `services/agent-orchestrator` | 0 | `All checks passed!` | lint receipt |
+| 5 | `python scripts/check_layers.py` | repo root | 0 | `check_layers: OK — 129 file(s) scanned, imports clean` | bash exit 0 |
+| 6 | `npm run typecheck --prefix apps/desktop-ui` (lệnh literal; npm wrapper của dev từng treo ở host-memory admission — **ở lượt của QA nó chạy bình thường**, không thay bằng `tsc` trực tiếp) | repo root | 0 | `> tsc --noEmit` không lỗi | lint receipt |
+| 7 | `python -m pytest tests/test/test_ext_loader.py tests/test/test_ext_manifest.py tests/test/test_ext_skill_registry.py tests/test/test_settings_registry.py tests/test/test_settings_api.py tests/test/test_agent_runtime_contracts.py tests/test/test_reasoning_policy.py -q` | `services/agent-orchestrator` | 0 | **63 passed, 1 skipped / 64** (gồm pin F-062-AC-6 `DEFAULT_SETTING_KEYS == ()`) | `run_call_01_EfAmnQ9UmA8lmGwW3E0k1686` |
+
+## 9.2 Bảy major — kiểm độc lập
+
+| Major | Oracle | Verdict |
+|---|---|---|
+| 1. Pin scope dùng project id đã đăng ký, từ chối root lạ | `test_ac9_pin_scope_uses_a_registered_project_id` | **ĐỎ** — id lạ → 403 `project_root_unregistered` (đúng), nhưng id hợp lệ → **500** `SettingValueError: expected if_revision >= 0, got None` (W3-D1) |
+| 2. Trail giới hạn 500 và theo từng app | `test_ac17_selection_trail_is_bounded_and_per_app` | Xanh — `PROCESS_TRAIL.max_entries == 500`; store 3 giữ `s2,s3,s4`; app B không thấy row của app A |
+| 3. Bản copy do pin chọn không bị phát ra như rejected | `test_ac9_pin_selected_copy_is_effective_and_not_rejected` | Xanh — pin 2.0.0 thành version hiệu lực, `pinned=True`, `source_path` hiệu lực không có trong `rejected` |
+| 4. `.staging-*` được dọn khi commit lỗi | `test_ac5_staging_and_old_trees_are_swept_when_a_commit_fails` | Xanh — lỗi cưỡng bức ở target thứ 2, cây trở về trước đó, không còn `.staging-*`/`.old-*` |
+| 5. Panel pin/unpin và hiển thị pin hiện tại | UI `AC-9 the panel can pin and unpin a version and shows the current pin` | Xanh (10/10 UI) |
+| 6. `dry_run` trả `already_installed` và status đóng băng `ready` | `test_ac1_dry_run_reports_already_installed_and_the_frozen_ready_status` | Xanh — trùng nội dung → `already_installed`; package mới (id khác) → `ready`; dry run không ghi gì |
+| 7. Excerpt lấy cả đầu và cuối | `test_ac1_consent_excerpt_samples_head_and_tail` | Xanh — prompt 1.4k ký tự với marker ở hai đầu: excerpt giữ `HEAD-MARKER` và `TAIL-MARKER`, ngắn hơn prompt |
+
+## 9.3 Hai deferred item đã đóng
+
+- **UI pin path:** oracle `AC-9 the panel can pin and unpin a version and shows the current pin` kiểm `SkillsSection` gọi `pinSkill`/`unpinSkill`, render `pinLabel`/`pinned`, version field nối vào call; client gửi `version` + `scopeBody(options)`, unpin là `DELETE`. Xanh.
+- **Install junction qua router:** oracle `test_ac10_install_through_the_router_refuses_a_linked_component` — junction `.qa` → `install_package` **có từ chối** (`reason_code=symlink_escape`, không ghi ra ngoài) nhưng route trả **HTTP 200** kèm body `{"status":"refused","reason_code":"symlink_escape",…}` thay vì 422 (W3-D2).
+
+## 9.4 AC → test → verdict trên `288b9a859`
+
+| AC | Verdict | Ghi chú |
+|---|---|---|
+| AC-1 (install, consent, dry run, excerpt) | **Pass** | 6 oracle xanh (Python 3 + UI 2 + consent HTTP gián tiếp) |
+| AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8 | **Pass** | giữ nguyên từ mục 3, thêm oracle staging-sweep |
+| AC-9 (pin) | **Fail** | route pin 500 trên store chưa có row (W3-D1) — backend OK, HTTP không |
+| AC-10 (uninstall/create) | **Pass** | 4 junction component + create path + route gọi (route trả 200 sai mã, xem W3-D2) |
+| AC-11..AC-18 (F-069) | **Pass** | 9/9 |
+
+## 9.5 Defect trên revision này
+
+### W3-D1 — `PUT /skills/{id}/pin` trả 500 khi chưa có row pin (**High**, owner: backend-developer)
+
+`manage.pin_skill` (`manage.py:580`, cùng hình dạng ở `unpin_skill` `manage.py:602/611`) gọi `settings.put(..., if_revision=getattr(current, "revision", None))`; khi `current is None` (lần pin đầu tiên, DB mới) thì `if_revision=None` và `app/settings/store.py:330-336` ném `SettingValueError: expected if_revision >= 0, got None` → FastAPI 500. Hệ quả: AC-9 không dùng được qua HTTP/UI; nút Pin mới nối của panel sẽ 500. Sửa: khi chưa có row thì bỏ `if_revision` hoặc truyền `0`.
+
+### W3-D2 — install bị từ chối nhưng route trả HTTP 200 (**High contract**, owner: backend-developer)
+
+`POST /skills/install` trả body `{"status":"refused","reason_code":"symlink_escape",…}` với **200 OK**. D-7 quy định mọi refusal khác 403 là 422; client UI kiểm `code` nên sẽ coi đây là thành công. Điều khiển bảo mật vẫn giữ (không byte nào ra ngoài cây), nhưng lỗi bị che. Sửa: route map report `status=="refused"` → 422 `_refuse(reason_code)`.
+
+## 9.6 Rủi ro còn lại (không đổi)
+
+1. Win32 không có quyền tạo symlink → oracle SEC-2 chỉ chạy nhánh junction; nhánh symlink cần CI Linux.
+2. App dựng bằng `create_app(connection=…)` không boot extension loader → `app.state.extensions` là `None`; test audit bơm đúng sink mà boot sẽ bơm, chưa có ca end-to-end boot → audit.
+3. `POST /skills/install {dry_run:true}` chưa có ca HTTP đầy đủ (consent mới phủ ở seam hàm + source UI).
+4. `GET /skills` với `project_id` lạ có thể 500 vì `_pin_scope` ném ngoài `try` của route list — chưa đưa vào oracle (ngoài phạm vi major, ghi nhận).
+

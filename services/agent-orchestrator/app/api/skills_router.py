@@ -59,15 +59,19 @@ def _refuse(code: str, status: int = 422, **extra: Any) -> JSONResponse:
 
 
 def _chip(error: PackageRefused) -> JSONResponse:
-    # D-7: a read-only/unknown level and an unregistered root are 403 (the
-    # caller is not allowed to touch that tree); every other refusal is a 422.
-    status = 403 if error.reason_code in ("builtin_read_only", "project_root_unregistered") else 422
+    return _refusal(error.reason_code, error.offending_entry, error.detail)
+
+
+def _refusal(reason: str | None, offending: Any = None, detail: str = "") -> JSONResponse:
+    # D-7: a read-only/unknown level and an unregistered root are 403 (the caller
+    # may not touch that tree); every other refusal is a 422 — never a 200 body.
+    status = 403 if reason in ("builtin_read_only", "project_root_unregistered") else 422
     return _refuse(
-        error.reason_code,
+        str(reason or "io_error"),
         status=status,
         field="entry",
-        offending_entry=error.offending_entry,
-        detail=error.detail,
+        offending_entry=offending,
+        detail=detail,
     )
 
 
@@ -136,25 +140,46 @@ def _pins(settings: Any, scope: str, scope_id: str) -> dict[str, Any]:
 
 
 def _pin_scope(request: Request, params: Any) -> tuple[str, str]:
-    """The layer a pin is stored at, from a registered project id (N-2).
+    """The layer a pin is stored at: the requested one, keyed by a real project.
 
-    A pin's ``scope_id`` is a project *id* the database owns, never a raw path
-    from the request body; an id it does not own is refused like any other
-    unregistered project.
+    A pin's ``scope_id`` is a project *id* the database owns — resolved from a
+    registered ``project_id`` or from the registered ``project_root`` path the
+    client sends. A root the database does not own is refused like any other
+    unregistered project, never silently stored at ``global`` (N-2 / W3-D1).
     """
-    project_id = "" if params is None else str(params.get("project_id") or "")
-    if not project_id:
+    layer = "project" if params is None else str(params.get("scope") or "project")
+    if layer == "global":
         return "global", ""
+    if layer == "workspace":
+        return "workspace", ""
+    project_id = "" if params is None else str(params.get("project_id") or "")
+    root = "" if params is None else str(params.get("project_root") or "")
     connection = getattr(request.app.state, "connection", None)
+    rows: list[Any] = []
     if connection is not None:
-        row = connection.execute(
-            "SELECT id FROM projects WHERE id = ?", (project_id,)
-        ).fetchone()
-        if row is None:
-            raise PackageRefused(
-                "project_root_unregistered", f"{project_id} is not a registered project"
-            )
-    return "project", project_id
+        try:
+            rows = connection.execute("SELECT id, workspace_path FROM projects").fetchall()
+        except Exception:  # pragma: no cover - schema without projects
+            rows = []
+    if project_id:
+        match = {str(row[0]) for row in rows if str(row[0]) == project_id}
+    elif root:
+        wanted = str(Path(root).resolve())
+        match = {
+            str(row[0])
+            for row in rows
+            if row[1] and str(Path(str(row[1])).resolve()) == wanted
+        }
+    else:
+        # No project named: a project-layer pin has no owner, so it stays global
+        # rather than being written against an empty id.
+        return "global", ""
+    if not match:
+        raise PackageRefused(
+            "project_root_unregistered",
+            f"{project_id or root} is not a registered project",
+        )
+    return "project", sorted(match)[0]
 
 
 def _wire(value: Any) -> Any:
@@ -170,11 +195,11 @@ async def list_skills(request: Request, project_root: str | None = None) -> Any:
         root = _project_root(request, project_root)
     except PackageRefused as refused:
         return _refuse(refused.reason_code, status=403, detail=refused.detail)
-    model = manage.list_skills(
-        _default_root(request),
-        project_root=root,
-        pins=_pins(settings, *_pin_scope(request, request.query_params)),
-    )
+    try:
+        pins = _pins(settings, *_pin_scope(request, request.query_params))
+    except PackageRefused as refused:
+        return _chip(refused)
+    model = manage.list_skills(_default_root(request), project_root=root, pins=pins)
     return _wire(model)
 
 
@@ -197,6 +222,9 @@ async def install(request: Request) -> Any:
         )
     except PackageRefused as refused:
         return _chip(refused)
+    if report.status == "refused":
+        # A refused install is a 4xx, not a 200 the panel would read as success.
+        return _refusal(report.reason_code, report.offending_entry, report.detail)
     return _wire(report)
 
 

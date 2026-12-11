@@ -1086,3 +1086,168 @@ def test_ac6_skills_routes_mount_behind_the_token_and_refuse_bad_scopes(
             assert unknown.json().get("code") == "project_root_unregistered"
     finally:
         conn.close()
+
+
+# -- wave-3: the seven review majors, verified independently ─────────────────
+
+
+def test_ac9_pin_scope_uses_a_registered_project_id(tmp_path: Path) -> None:
+    """N-2 — a pin's scope_id is a project id the database owns, never a raw path."""
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "pin-scope.db")
+    try:
+        package = _write_package(tmp_path / "pkg", skill_id="SK-9", version="1.0.0")
+        with TestClient(app) as client:
+            client.post(
+                "/skills/install",
+                json={"source": str(package), "scope": "project", "project_root": str(project)},
+                headers=_headers(),
+            )
+            unknown = client.put(
+                "/skills/SK-9/pin",
+                json={"version": "1.0.0", "scope": "project", "project_id": "P-ghost"},
+                headers=_headers(),
+            )
+            assert unknown.status_code == 403, (
+                f"N-2: an unregistered project id is a 403, got {unknown.status_code}"
+            )
+            assert unknown.json().get("code") == "project_root_unregistered"
+            pinned = client.put(
+                "/skills/SK-9/pin",
+                json={"version": "1.0.0", "scope": "project", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert pinned.status_code == 200, pinned.text
+            stored = app.state.settings.resolve(
+                key="skills.pins", scope="project", scope_id="P-1"
+            ).value
+            assert dict(stored or {}).get("SK-9") == "1.0.0", (
+                "N-2: the pin is stored at the registered project id"
+            )
+            unpinned = client.delete(
+                "/skills/SK-9/pin",
+                params={"scope": "project", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert unpinned.status_code == 200
+            after = app.state.settings.resolve(
+                key="skills.pins", scope="project", scope_id="P-1"
+            ).value
+            assert "SK-9" not in dict(after or {})
+    finally:
+        conn.close()
+
+
+def test_ac9_pin_selected_copy_is_effective_and_not_rejected(tmp_path: Path) -> None:
+    """Major 3 — the pinned-version copy is the effective row, never a rejected one."""
+    root = tmp_path / "extensions"
+    project = tmp_path / "project"
+    older = _write_package(tmp_path / "older", skill_id="SK-9", version="1.0.0")
+    newer = _write_package(tmp_path / "newer", skill_id="SK-9", version="2.0.0")
+    _install_level(root, "project", older, "SK-9")
+    _install_level(root, "workspace", newer, "SK-9")
+
+    result = _call(_manage().list_skills, root, project_root=project, pins={"SK-9": "2.0.0"})
+
+    row = _row_by_id(result, "SK-9")
+    assert str(_attr(row, "version")) == "2.0.0", (
+        "AC-9: the pinned version is the effective copy, not the higher level"
+    )
+    assert _attr(row, "pinned") is True
+    effective = str(_attr(row, "source_path"))
+    rejected_paths = {str(_attr(item, "path")) for item in _rejected(result)}
+    assert effective not in rejected_paths, (
+        "Major 3: the copy the pin selected must not also be emitted as rejected"
+    )
+
+
+def test_ac17_selection_trail_is_bounded_and_per_app(tmp_path: Path) -> None:
+    """Major 2 — the trail keeps the newest 500 rows and never bleeds between apps."""
+    from app.skills.selection import PROCESS_TRAIL, SelectionTrace, SelectionTrail
+
+    assert PROCESS_TRAIL.max_entries == 500, (
+        f"design:24 fixes the bound at 500, got {PROCESS_TRAIL.max_entries}"
+    )
+    bounded = SelectionTrail(max_entries=3)
+    for index in range(5):
+        bounded.append(SelectionTrace(step_key=f"s{index}"))
+    assert [trace.step_key for trace in bounded.traces] == ["s2", "s3", "s4"], (
+        "Major 2: the store keeps the newest rows and drops the oldest"
+    )
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    conn_a, app_a, _ = _http_app(tmp_path / "a", "a.db")
+    conn_b, app_b, _ = _http_app(tmp_path / "b", "b.db")
+    try:
+        PROCESS_TRAIL.append(SelectionTrace(step_key="only-b"))
+        assert [t.step_key for t in PROCESS_TRAIL.for_app(app_b)] == ["only-b"]
+        assert list(PROCESS_TRAIL.for_app(app_a)) == [], (
+            "Major 2: app A must not see the rows app B wrote"
+        )
+    finally:
+        conn_a.close()
+        conn_b.close()
+
+
+def test_ac5_staging_and_old_trees_are_swept_when_a_commit_fails(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """Major 4 — an induced commit failure leaves no `.staging-*`/`.old-*` behind."""
+    install = _module("app.skills.install")
+    root = tmp_path / "extensions"
+    project = tmp_path / "project"
+    tree_before = _tree_text(project)
+    fresh = _write_package(tmp_path / "v2", skill_id="SK-10", version="2.0.0")
+    real = install.shutil.copytree
+    calls = {"count": 0}
+
+    def flaky(source: Any, target: Any, *args: Any, **kwargs: Any) -> Any:
+        calls["count"] += 1
+        if calls["count"] == 2:
+            raise OSError("induced commit failure")
+        return real(source, target, *args, **kwargs)
+
+    monkeypatch.setattr(install.shutil, "copytree", flaky)
+    report = _install_through_seam(root, project, fresh)
+
+    assert calls["count"] >= 2, "the oracle must fail the commit after the first target"
+    assert str(_attr(report, "status")) != "installed", (
+        "Major 4: a failed commit is not reported as installed"
+    )
+    assert _tree_text(project) == tree_before, "Major 4: the rolled-back install leaves no copy"
+    leftovers = [
+        path.name
+        for base in (root, project)
+        for pattern in (".staging-*", ".old-*")
+        for path in base.rglob(pattern)
+    ]
+    assert leftovers == [], f"Major 4: staging/old trees must be swept, found {leftovers}"
+
+
+def test_ac10_install_through_the_router_refuses_a_linked_component(tmp_path: Path) -> None:
+    """SEC-2 — the install route itself refuses a junction at `.qa` (not only `_commit`)."""
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "router-link.db")
+    try:
+        outside = tmp_path / "outside"
+        (outside / "extensions" / "project" / "skills").mkdir(parents=True)
+        kind = _make_dir_link(project / ".qa", outside)
+        package = _write_package(tmp_path / "pkg", skill_id="SK-9", version="1.0.0")
+        with TestClient(app) as client:
+            refused = client.post(
+                "/skills/install",
+                json={"source": str(package), "scope": "project", "project_root": str(project)},
+                headers=_headers(),
+            )
+            assert refused.status_code == 422, (
+                f"SEC-2: a linked .qa must refuse the install ({kind}), got "
+                f"{refused.status_code} body={refused.text}"
+            )
+            assert refused.json().get("code") == "symlink_escape"
+            assert not (outside / "extensions" / "project" / "skills" / "SK-9").exists(), (
+                "SEC-2: nothing may be written outside the project tree"
+            )
+    finally:
+        conn.close()
