@@ -1122,9 +1122,9 @@ def test_ac17_selection_route_reads_the_trail_and_each_mutation_audits(
             uninstall_rows = [
                 row for row in sink.rows if _as_dict(row).get("event") == "uninstall"
             ]
-            assert len(uninstall_rows) == len(copies), (
-                "D-7: one uninstall audit row per removed copy, got "
-                f"{len(uninstall_rows)} for {len(copies)} copies"
+            assert len(uninstall_rows) == 1, (
+                "D-7: one uninstall operation is exactly one audit row, with detail.removed_paths "
+                f"listing every removed dir; got {len(uninstall_rows)} rows for {len(copies)} copies"
             )
     finally:
         conn.close()
