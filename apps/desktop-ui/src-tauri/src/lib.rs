@@ -43,6 +43,7 @@ const DB_PATH_ENV: &str = "QA_DB_PATH";
 const WORKSPACE_ROOT_ENV: &str = "QA_WORKSPACE_ROOT";
 const RUNNER_BIN_ENV: &str = "QA_RUNNER_MCP_BIN";
 const WORKSPACE_BIN_ENV: &str = "QA_WORKSPACE_MCP_BIN";
+const ORIGINS_ENV: &str = "QA_ORCH_ORIGINS";
 
 /// Bundled next to the orchestrator in a packaged app.
 const SIDECAR_BIN: &str = "orchestrator.exe";
@@ -76,6 +77,10 @@ struct Launch {
     /// A dev run keeps the service on the terminal the developer is watching,
     /// so a missing module or a bad interpreter is visible instead of silent.
     inherit_stderr: bool,
+    /// Extra browser origin the service must accept. The shipped shell presents
+    /// `tauri://localhost`; a dev run presents the Vite origin from `devUrl`,
+    /// which the service would otherwise refuse at the handshake with 403.
+    origins: Option<String>,
 }
 
 fn free_loopback_port() -> std::io::Result<u16> {
@@ -138,6 +143,7 @@ fn sidecar_launch(resource_dir: &Path) -> Option<Launch> {
         current_dir: None,
         bin_dir,
         inherit_stderr: false,
+        origins: None,
     })
 }
 
@@ -156,7 +162,10 @@ fn checkout_root() -> PathBuf {
 }
 
 /// The same service, run from the checkout: no bundle, no sidecar binary.
-fn dev_launch() -> Option<Launch> {
+///
+/// `dev_origin` is the Vite origin the window will present (`devUrl`); the
+/// service refuses an unlisted origin before the upgrade, so it has to travel.
+fn dev_launch(dev_origin: Option<&str>) -> Option<Launch> {
     let service_dir = checkout_root().join(DEV_SERVICE_DIR);
     if !service_dir.join("app").is_dir() {
         return None;
@@ -177,6 +186,7 @@ fn dev_launch() -> Option<Launch> {
         current_dir: Some(service_dir),
         bin_dir,
         inherit_stderr: true,
+        origins: dev_origin.map(str::to_owned),
     })
 }
 
@@ -184,9 +194,9 @@ fn dev_launch() -> Option<Launch> {
 /// runs the checkout: a sidecar left in the target directory by an earlier
 /// packaging run would otherwise serve week-old code over the edits under way,
 /// and Tauri marks a dev build by the absent `custom-protocol` feature.
-fn resolve_launch(resource_dir: &Path) -> Option<Launch> {
+fn resolve_launch(resource_dir: &Path, dev_origin: Option<&str>) -> Option<Launch> {
     if cfg!(dev) {
-        if let Some(launch) = dev_launch() {
+        if let Some(launch) = dev_launch(dev_origin) {
             return Some(launch);
         }
     }
@@ -211,7 +221,8 @@ fn spawn_orchestrator(
     let mut last_error = String::from("no attempt made");
     for _ in 0..MAX_PORT_ATTEMPTS {
         let port = free_loopback_port().map_err(|err| err.to_string())?;
-        let mut child = command_for(launch)
+        let mut command = command_for(launch);
+        command
             .env(TOKEN_ENV, &token)
             .env(PORT_ENV, port.to_string())
             .env(DB_PATH_ENV, db_path)
@@ -224,7 +235,11 @@ fn spawn_orchestrator(
                 Stdio::inherit()
             } else {
                 Stdio::null()
-            })
+            });
+        if let Some(origins) = &launch.origins {
+            command.env(ORIGINS_ENV, origins);
+        }
+        let mut child = command
             .spawn()
             .map_err(|err| format!("cannot start {}: {err}", launch.program.display()))?;
         match wait_until_ready(&mut child, port) {
@@ -276,7 +291,13 @@ fn start_service(app: &tauri::App) -> Option<String> {
             return None;
         }
     };
-    let launch = match resolve_launch(&resource_dir) {
+    let dev_origin = app
+        .config()
+        .build
+        .dev_url
+        .as_ref()
+        .map(|url| url.origin().ascii_serialization());
+    let launch = match resolve_launch(&resource_dir, dev_origin.as_deref()) {
         Some(launch) => launch,
         None => {
             eprintln!(
@@ -373,13 +394,15 @@ mod tests {
 
     #[test]
     fn a_dev_build_runs_the_service_from_the_checkout() {
-        let launch = dev_launch().expect("the checkout carries the service");
+        let launch =
+            dev_launch(Some("http://localhost:1420")).expect("the checkout carries the service");
         assert_eq!(launch.args, &["-m", DEV_SERVICE_MODULE][..]);
         assert_eq!(
             launch.current_dir,
             Some(checkout_root().join(DEV_SERVICE_DIR))
         );
         assert!(launch.inherit_stderr);
+        assert_eq!(launch.origins.as_deref(), Some("http://localhost:1420"));
     }
 
     #[test]
@@ -392,7 +415,7 @@ mod tests {
         std::fs::write(binaries.join(SIDECAR_BIN), b"stale").expect("probe sidecar");
         assert!(sidecar_launch(&probe).is_some());
         if cfg!(dev) {
-            let launch = resolve_launch(&probe).expect("a dev build resolves the checkout");
+            let launch = resolve_launch(&probe, None).expect("a dev build resolves the checkout");
             assert!(launch.current_dir.is_some(), "dev must run the checkout");
         }
         std::fs::remove_dir_all(&probe).ok();
