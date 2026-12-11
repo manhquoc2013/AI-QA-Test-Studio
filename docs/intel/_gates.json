@@ -50,9 +50,22 @@
       "pytest services/agent-orchestrator/tests/test/test_ext_migration_v4.py",
       "pytest services/agent-orchestrator/tests/test/test_migration_ladder_projects.py"
     ],
+    "M-016": [
+      "pytest services/agent-orchestrator/tests/test/test_model_providers.py services/agent-orchestrator/tests/test/test_model_connection_test.py services/agent-orchestrator/tests/test/test_model_bindings.py services/agent-orchestrator/tests/test/test_llm_factory.py services/agent-orchestrator/tests/test/test_settings_api.py"
+    ],
     "M-017": [
       "pytest services/agent-orchestrator/tests/test/test_reasoning_complexity.py services/agent-orchestrator/tests/test/test_reasoning_signals.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_reasoning_runtime.py",
       "node --test apps/desktop-ui/tests/reasoning_settings.test.ts apps/desktop-ui/tests/reasoning_status.test.ts"
+    ],
+    "M-018": [
+      "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py",
+      "pytest services/agent-orchestrator/tests/test/test_mcp_connections.py",
+      "node --test apps/desktop-ui/tests/mcp_connections.test.ts"
+    ],
+    "M-019": [
+      "pytest services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py",
+      "pytest services/agent-orchestrator/tests/test/test_ext_loader.py services/agent-orchestrator/tests/test/test_ext_manifest.py services/agent-orchestrator/tests/test/test_ext_skill_registry.py",
+      "node --test apps/desktop-ui/tests/skills_settings.test.ts"
     ]
   },
   "retired": [
