@@ -399,6 +399,17 @@
       "signed_blob": "94b4aa09060b8791525a8b54f079633ea3c934ad",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 3
+    },
+    "docs/modules/M-020-workbench-ux/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:e8fa44a0ef9d0b1a7bf36f6a1214f347a9149d07e92e1b2ada6a87be79140827",
+      "last_modified": "2026-12-11T14:52:39Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "1915423afc45831696258f4d9db5f9f248488295",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
     }
   },
   "audit_log": [
