@@ -9,8 +9,8 @@ use std::path::PathBuf;
 
 use qa_core_py::json::{self, JsonValue};
 use qa_core_py::{
-    TOOL_APPLY_PATCH, TOOL_COLLECT_EVIDENCE, TOOL_LIST_FILES, TOOL_PREVIEW_DIFF, TOOL_READ_FILE,
-    TOOL_RUN_TESTS, TOOL_SNAPSHOT, ALL_TOOL_NAMES,
+    ALL_TOOL_NAMES, TOOL_APPLY_PATCH, TOOL_COLLECT_EVIDENCE, TOOL_LIST_FILES, TOOL_PREVIEW_DIFF,
+    TOOL_READ_FILE, TOOL_RUN_TESTS, TOOL_SNAPSHOT,
 };
 
 fn load_schema() -> JsonValue {
@@ -21,7 +21,7 @@ fn load_schema() -> JsonValue {
     json::parse(&text).expect("ipc.schema.json must be valid JSON")
 }
 
-fn required_set<'a>(input_schema: &'a JsonValue) -> BTreeSet<&'a str> {
+fn required_set(input_schema: &JsonValue) -> BTreeSet<&str> {
     input_schema
         .get("required")
         .and_then(JsonValue::as_array)
@@ -53,7 +53,9 @@ fn constants_equal_schema_tools_exactly() {
             !description.is_empty(),
             "tool {name} description must be non-empty"
         );
-        let input_schema = tool.get("input_schema").expect("tool must declare input_schema");
+        let input_schema = tool
+            .get("input_schema")
+            .expect("tool must declare input_schema");
         assert_eq!(
             input_schema.get("type").and_then(JsonValue::as_str),
             Some("object"),

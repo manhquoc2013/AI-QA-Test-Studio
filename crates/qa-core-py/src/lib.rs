@@ -205,7 +205,10 @@ impl McpRequest {
     /// request (AC-6 round-trip).
     pub fn to_value(&self) -> JsonValue {
         let mut entries: Vec<(String, JsonValue)> = Vec::with_capacity(4);
-        entries.push(("jsonrpc".to_owned(), JsonValue::String(self.jsonrpc.clone())));
+        entries.push((
+            "jsonrpc".to_owned(),
+            JsonValue::String(self.jsonrpc.clone()),
+        ));
         entries.push(("id".to_owned(), id_to_value(&self.id)));
         entries.push(("method".to_owned(), JsonValue::String(self.method.clone())));
         if let Some(params) = &self.params {
@@ -323,7 +326,10 @@ mod tests {
             r#"[]"#,
         ] {
             let value = json::parse(bad).unwrap();
-            assert!(McpRequest::parse(&value).is_err(), "must be rejected: {bad}");
+            assert!(
+                McpRequest::parse(&value).is_err(),
+                "must be rejected: {bad}"
+            );
         }
     }
 
@@ -334,7 +340,10 @@ mod tests {
         let ok_value = ok.to_value();
         assert!(ok_value.get("result").is_some());
         assert!(ok_value.get("error").is_none());
-        assert_eq!(ok_value.get("id"), Some(&JsonValue::String("a1".to_owned())));
+        assert_eq!(
+            ok_value.get("id"),
+            Some(&JsonValue::String("a1".to_owned()))
+        );
 
         let err = McpResponse::error(
             req.id.clone(),
