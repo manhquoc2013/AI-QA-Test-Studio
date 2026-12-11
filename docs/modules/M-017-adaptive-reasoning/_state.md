@@ -8,8 +8,8 @@ depends-on:
   - M-004
 blocked-by: []
 created: 2026-12-10T05:48:08Z
-last-updated: 2026-12-11T07:00:55Z
-current-stage: utility-security-auditor-review
+last-updated: 2026-12-11T07:54:31Z
+current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:08Z
   engineering-solution-designer: 2026-12-11T03:02:21Z
@@ -17,8 +17,8 @@ stage-starts:
   utility-security-auditor-design: 2026-12-11T03:08:11Z
   engineering-backend-developer-wave-1: 2026-12-11T03:11:38Z
   engineering-qa-engineer-wave-2: 2026-12-11T06:58:11Z
-  utility-security-auditor-review: 2026-12-11T07:00:47Z
-  engineering-code-reviewer: 2026-12-11T07:00:47Z
+  utility-security-auditor-review: 2026-12-11T07:48:33Z
+  utility-evidence-auditor: 2026-12-11T07:54:29Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -26,8 +26,6 @@ project: ""
 docs-path: docs/modules/M-017-adaptive-reasoning
 intel-path: docs/intel
 stages-queue:
-  - utility-security-auditor-review
-  - engineering-code-reviewer
   - utility-evidence-auditor
 completed-stages:
   consulting-intelligence-extractor:
@@ -81,8 +79,44 @@ completed-stages:
       session: ses_d43ccb16c06fe288625a73e3531b805d6d92a7a660b0e2f171a9a8c8431f43b5
       seat: qa-engineer
       artifact: docs/modules/M-017-adaptive-reasoning/qa/07-qa-report-w2.md
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-017-adaptive-reasoning/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-11T07:51:52Z
+    validation-receipt:
+      candidate:
+        revision: e48505f9df80b52fa2801260afc017b8fedff20a
+        tree: 0760f2db4da690951399e2ab4b4fe359944f8a64490eb7bd1e5555112bb681cd
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
+        inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
+        lane: M-017
+      stage: engineering-code-reviewer
+      session: ses_4064d50d95442a4bff1c8839a7321fa117668302f8adb356ded2c37247a35c6e
+      seat: code-reviewer
+      artifact: docs/modules/M-017-adaptive-reasoning/reviewer/08-review-report.md
+  utility-security-auditor-review:
+    verdict: Pass
+    artifact: docs/modules/M-017-adaptive-reasoning/security/06-security-review.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-11T07:54:29Z
+    validation-receipt:
+      candidate:
+        revision: e48505f9df80b52fa2801260afc017b8fedff20a
+        tree: 0760f2db4da690951399e2ab4b4fe359944f8a64490eb7bd1e5555112bb681cd
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
+        inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
+        lane: M-017
+      stage: utility-security-auditor-review
+      session: ses_b242e0d5e5b10ce9594ebb04739b05f5c45b5beae7cba3c2e94b7266fb2728d1
+      seat: security-auditor
+      artifact: docs/modules/M-017-adaptive-reasoning/security/06-security-review.md
 kpi:
-  tokens-total: 100135266
+  tokens-total: 108667744
   cycle-time-start: 2026-12-10T05:48:08Z
   tokens-by-stage:
     engineering-business-analyst: 3674766
@@ -90,8 +124,8 @@ kpi:
     utility-security-auditor-design: 642408
     engineering-qa-engineer-wave-1: 3908697
     engineering-backend-developer-wave-1: 13868649
-    engineering-code-reviewer: 3982082
-    utility-security-auditor-review: 2043252
+    engineering-code-reviewer: 5271050
+    utility-security-auditor-review: 3261428
     engineering-qa-engineer-wave-2: 4717799
   tokens-by-feature: {}
   appetite-turns: 0
@@ -104,10 +138,10 @@ kpi:
     utility-security-auditor-design: 0.0232
     engineering-qa-engineer-wave-1: 0.0654
     engineering-backend-developer-wave-1: 0.1627
-    engineering-code-reviewer: 0.0916
-    utility-security-auditor-review: 0.0598
+    engineering-code-reviewer: 0.1098
+    utility-security-auditor-review: 0.0855
     engineering-qa-engineer-wave-2: 0.0693
-  cost-usd: 1.7367
+  cost-usd: 1.9319999999999997
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -134,7 +168,7 @@ escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   engineering-code-reviewer: 1
-  utility-security-auditor-review: 1
+  utility-security-auditor-review: 2
   engineering-qa-engineer-wave-2: 1
 locked-fields: []
 version: 2
@@ -156,7 +190,7 @@ review-rounds:
   engineering-qa-engineer-wave-2: 6
 requeued-at:
   engineering-code-reviewer: 2026-12-11T06:58:11.146Z
-  utility-security-auditor-review: 2026-12-11T06:58:11.146Z
+  utility-security-auditor-review: 2026-12-11T07:48:33.023Z
   engineering-qa-engineer-wave-2: 2026-12-11T06:58:11.146Z
 deferred-defects:
   - stage: engineering-qa-engineer-wave-2
@@ -183,19 +217,19 @@ Hệ thống tự tính độ phức tạp của task (7 tín hiệu tất đị
 - engineering-qa-engineer-wave-1: Pass (2026-12-11)
 - engineering-backend-developer-wave-1: Pass (2026-12-11)
 - engineering-qa-engineer-wave-2: Pass (2026-12-11)
-- utility-security-auditor-review: running (started 2026-12-11 07:00Z)
-- engineering-code-reviewer: running (started 2026-12-11 07:00Z)
-- utility-evidence-auditor: queued
+- engineering-code-reviewer: Pass (2026-12-11)
+- utility-security-auditor-review: Pass (2026-12-11)
+- utility-evidence-auditor: running (started 2026-12-11 07:54Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-security-auditor-review** — Ready to start. Input: `docs/modules/M-017-adaptive-reasoning/module-brief.md`.
+**utility-evidence-auditor** — Ready to start. Input: `docs/modules/M-017-adaptive-reasoning/module-brief.md`.
 
 ## Next Action
 
-Next stage `utility-security-auditor-review` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
@@ -213,4 +247,11 @@ none
 
 ## Delivery Metrics
 
-No first source-file write recorded yet — the lane's first-code stamp (intake → first code) lands here once a seat writes source.
+| Metric | Value |
+|---|---|
+| First-code latency | 82383971 ms (1373 min) |
+| Class target | — (unset) |
+| Verdict | target not configured (no advisory) |
+| First-code at | 2026-12-11T03:06:12.612Z |
+| First-code seat | qa-engineer |
+| First-code path | services/agent-orchestrator/tests/test/test_reasoning_signals.py |
