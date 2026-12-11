@@ -1673,3 +1673,104 @@ def test_ac9_global_pin_governs_the_inventory(tmp_path: Path) -> None:
         assert row["pinned"] is True
     finally:
         conn.close()
+
+
+def test_ac9_pin_governs_the_load_path_and_the_step_prompt(tmp_path: Path) -> None:
+    """AC-9 (load clause) — a step loads the pinned copy, not the tree winner.
+
+    D-4 applies the pin to the *resolved load*, not to the inventory display. The
+    workspace copy is 1.2.0 and the project copy 1.3.0 (so the project copy wins
+    the tree): pinning 1.2.0 must report the displaced project copy ``pinned``
+    and put the 1.2.0 body in the prompt the model actually receives.
+    """
+    from pydantic import BaseModel
+
+    from app.agents.runtime import AgentRuntime
+    from app.extensions import hooks
+    from app.llm.adapter import ScriptedLLM
+    from app.skills.selection import RunContext
+
+    class _Out(BaseModel):
+        ok: bool
+
+    loader = _module("app.extensions.loader")
+    root = tmp_path / "extensions"
+    project = tmp_path / "project"
+    older = _write_package(
+        tmp_path / "ws",
+        skill_id="SK-9",
+        version="1.2.0",
+        prompt="BODY-1-2 the pinned workspace copy",
+    )
+    newer = _write_package(
+        tmp_path / "pr",
+        skill_id="SK-9",
+        version="1.3.0",
+        prompt="BODY-1-3 the project winner",
+    )
+    _install_level(root, "workspace", older, "SK-9")
+    _install_level(root, "project", newer, "SK-9")
+
+    # The unpinned tree resolves to the project copy — without this the pin proves nothing.
+    winner = [item for item in _loaded(_load(root, project)) if item.id == "SK-9"]
+    assert [str(getattr(item.manifest, "version", "")) for item in winner] == ["1.3.0"], (
+        "AC-9: the unpinned tree must load the project 1.3.0 copy"
+    )
+
+    pinned_view = _call(
+        loader.load_extensions, root, project_root=project, pins={"SK-9": "1.2.0"}
+    )
+    pinned_loaded = [item for item in _loaded(pinned_view) if item.id == "SK-9"]
+    assert [getattr(item, "level", "") for item in pinned_loaded] == ["workspace"], (
+        "AC-9: the pin must load the 1.2.0 workspace copy, got "
+        f"{[(item.level, getattr(item.manifest, 'version', '')) for item in pinned_loaded]}"
+    )
+    assert str(getattr(pinned_loaded[0].manifest, "version", "")) == "1.2.0"
+    displaced = [
+        item
+        for item in _report_of(pinned_view).rejected
+        if item.plugin_id == "SK-9" and item.reason_code == "pinned"
+    ]
+    assert any(item.level == "project" for item in displaced), (
+        "AC-9: the project copy the pin displaced must be reported pinned, got "
+        f"{[(item.plugin_id, item.level, item.reason_code) for item in _report_of(pinned_view).rejected]}"
+    )
+
+    # The step prompt: publish the unpinned load, then let the runtime apply the pin.
+    try:
+        hooks.activate(_load(root, project))
+
+        control_llm = ScriptedLLM(['{"ok": true}'])
+        AgentRuntime(control_llm, token_budget=10_000).run_step(
+            "plan.step",
+            system="sys",
+            user="user",
+            schema=_Out,
+            skills=("SK-9",),
+            context=RunContext(),
+        )
+        control_system = "\n".join(str(call.get("system", "")) for call in control_llm.calls)
+        assert "BODY-1-3" in control_system, (
+            "AC-9 control: an unpinned step must carry the project winner, got "
+            f"{control_system!r}"
+        )
+
+        pinned_llm = ScriptedLLM(['{"ok": true}'])
+        AgentRuntime(pinned_llm, token_budget=10_000).run_step(
+            "plan.step",
+            system="sys",
+            user="user",
+            schema=_Out,
+            skills=("SK-9",),
+            context=RunContext(),
+            skill_pins={"SK-9": "1.2.0"},
+        )
+        pinned_system = "\n".join(str(call.get("system", "")) for call in pinned_llm.calls)
+        assert "BODY-1-2" in pinned_system, (
+            f"AC-9: the pinned step must carry the 1.2.0 body, got {pinned_system!r}"
+        )
+        assert "BODY-1-3" not in pinned_system, (
+            "AC-9: the pinned step must not carry the displaced project body"
+        )
+    finally:
+        hooks.deactivate()

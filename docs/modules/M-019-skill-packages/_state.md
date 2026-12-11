@@ -9,7 +9,7 @@ depends-on:
   - M-018
 blocked-by: []
 created: 2026-12-10T05:48:16Z
-last-updated: 2026-12-11T11:59:46Z
+last-updated: 2026-12-11T12:23:29Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:16Z
@@ -81,42 +81,23 @@ completed-stages:
       seat: security-auditor
       artifact: docs/modules/M-019-skill-packages/security/06-security-review.md
   engineering-code-reviewer:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: AC9_PIN_NOT_APPLIED_AT_LOAD
-        description: "Skill pins are enforced in the inventory and the upgrade gate but never in the load that feeds a step: the registry is built from the unpinned, process-global `last_load()` (`app/agents/runtime.py:298`) and `before_step` takes no pin map (`app/extensions/hooks.py:296-307`), although design `00-design-plan.md:25` freezes `hooks.before_step(..., pins)` and `run_step(..., skill_pins)`. An operator who pins SK-9 to 1.2 while a 1.3 copy sits at project scope is told 1.2 is effective while the agent receives the 1.3 prompt — the failure BR-4 exists to prevent, and AC-9's own \"SK-9 vẫn nạp bản 1.2\". Next action: thread `skill_pins` (from `skills.pins` at the request's layer) into the load source and `before_step`, and add an oracle that pins 1.2, installs 1.3 at project scope, runs a step and asserts the loaded manifest version is 1.2. The alternative — narrowing AC-9 to the inventory and the upgrade gate — is a requirement decision for the business-analyst, not a code change."
-        request_ref: AC-9
-        check: "code trace, no oracle exists: `git grep -in pin -- app/agents/runtime.py app/extensions/hooks.py app/extensions/loader.py app/skills/selection.py` matches only `typing`; `app/agents/runtime.py:298` returns `last_load()`; `app/extensions/hooks.py:296-307` declares no `pins` argument"
-        task_id: ses_8957b19fecfe00babe01cd923555bab5d0fa5b4a048850dd7167ea2672e4c81b
-    completed-at: 2026-12-11T11:59:22Z
-    rework-receipt:
-      checkpoint: msg_264f8e086001lHbPs21iP1g1oa
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 8
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-11T12:18:12Z
     validation-receipt:
       candidate:
-        revision: c9d15a2010b7ce4129085c3893d0077397bba90f
-        tree: e247ec7450add2b9643fa35f45e7318d807e9e187cad4fcaa1f017c49a1154d6
+        revision: 62f9ef0c7ff6020166e5a4d615bffb2fa98e2cc4
+        tree: bbc12ca8290a4a0dea0dfa72f14ae1acbb27080b766bb172327b8403a6528b1c
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
         inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
         lane: M-019
       stage: engineering-code-reviewer
-      session: ses_8957b19fecfe00babe01cd923555bab5d0fa5b4a048850dd7167ea2672e4c81b
+      session: ses_242b41d8ef8d734fcc912fba858b10860478b763a4b953feb7e8f49bff6af49e
       seat: code-reviewer
       artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
-    deferred: true
   engineering-qa-engineer-wave-2:
     verdict: Pass
     artifact: docs/modules/M-019-skill-packages/qa/07-qa-report-w2.md
@@ -135,8 +116,59 @@ completed-stages:
       session: ses_4da40961e608e16fee318a70aa7b7fba5539a321e95f36841d2f6763dbffb488
       seat: qa-engineer
       artifact: docs/modules/M-019-skill-packages/qa/07-qa-report-w2.md
+  utility-evidence-auditor:
+    verdict: Changes-requested
+    artifact: docs/modules/M-019-skill-packages/evidence-audit/09-evidence-audit-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: STALE_RECEIPT
+        description: "QA's only executed receipt is on e3f780706; revision 62f9ef0c7 changed six production files after it (git diff --stat e3f780706 62f9ef0c7: loader.py +141, runtime.py +62, manage.py +43, hooks.py +18, skills_router.py +12, factory.py +5). The AC Passes for the delivered revision therefore rest on an older commit. Next action: QA re-runs the battery on 62f9ef0c7 and attaches the new receipts."
+        request_ref: AC-10
+        check: git diff --stat e3f780706 62f9ef0c7
+        task_id: ses_e01e5bc7f942c74fdbf5a87e716e117f62d85f5ccc1dccc5189026c0c85b794d
+      - code: ORACLE_ABSENT
+        description: "AC-9's load clause has no committed oracle: the pin-at-load fix at loader.py:672-717 is covered only by the reviewer's scratch repro, and none of the eight AC-9 rows in qa/acceptance-map.json exercises a step loading the pinned copy. Next action: QA adds the row and test (workspace 1.2 + project 1.3 with pin 1.2 must put the 1.2 body in the step prompt and report the project copy `pinned`)."
+        request_ref: AC-9
+        check: git grep -n "apply_pins" -- services/agent-orchestrator/tests
+        task_id: ses_e01e5bc7f942c74fdbf5a87e716e117f62d85f5ccc1dccc5189026c0c85b794d
+      - code: CONTRADICTED_CLAIM
+        description: 'QA records "f067 15 passed / 15" on content identical to the delivered revision, but by static trace the run cannot be green: test_f067:774 asserts the placeholder is absent while the fixture prompt at :756 contains it and app.secret_masker.mask is idempotent (secret_masker.py:16) with no rule matching that shape. Next action: QA re-runs the file, quotes the line-774 result, and either fixes the fixture to use a real key shape (sk-live-…) or corrects the assertion; MF-4 stays open until that receipt exists.'
+        request_ref: AC-1
+        check: python -m pytest tests/test/acceptance/test_f067_skill_package_install.py -q
+        task_id: ses_e01e5bc7f942c74fdbf5a87e716e117f62d85f5ccc1dccc5189026c0c85b794d
+    completed-at: 2026-12-11T12:23:28Z
+    rework-receipt:
+      checkpoint: msg_2650ef110001u2WN2pDLyD8Z96
+      targets:
+        - engineering-qa-engineer-wave-2
+        - utility-security-auditor-review
+        - engineering-code-reviewer
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-qa-engineer-wave-2
+        - utility-security-auditor-review
+        - engineering-code-reviewer
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
+    validation-receipt:
+      candidate:
+        revision: 62f9ef0c7ff6020166e5a4d615bffb2fa98e2cc4
+        tree: bbc12ca8290a4a0dea0dfa72f14ae1acbb27080b766bb172327b8403a6528b1c
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
+        inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
+        lane: M-019
+      stage: utility-evidence-auditor
+      session: ses_e01e5bc7f942c74fdbf5a87e716e117f62d85f5ccc1dccc5189026c0c85b794d
+      seat: evidence-auditor
+      artifact: docs/modules/M-019-skill-packages/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 382429655
+  tokens-total: 388297909
   cycle-time-start: 2026-12-10T05:48:16Z
   tokens-by-stage:
     engineering-business-analyst: 885294
@@ -144,9 +176,10 @@ kpi:
     engineering-solution-designer: 7051629
     utility-security-auditor-design: 2038703
     engineering-backend-developer-wave-1: 5726421
-    engineering-code-reviewer: 2450215
+    engineering-code-reviewer: 3477400
     utility-security-auditor-review: 5721605
     engineering-qa-engineer-wave-2: 1685370
+    utility-evidence-auditor: 2390854
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -158,10 +191,11 @@ kpi:
     engineering-solution-designer: 0.124
     utility-security-auditor-design: 0.061
     engineering-backend-developer-wave-1: 0.0779
-    engineering-code-reviewer: 0.0616
+    engineering-code-reviewer: 0.0637
     utility-security-auditor-review: 0.1185
     engineering-qa-engineer-wave-2: 0.0504
-  cost-usd: 4.5399
+    utility-evidence-auditor: 0.0546
+  cost-usd: 4.6582
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -171,6 +205,7 @@ kpi:
     engineering-code-reviewer: etc-ai/deepseek-flash
     utility-security-auditor-review: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-2: etc-ai/deepseek-flash
+    utility-evidence-auditor: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-qa-engineer-wave-1: 3
@@ -180,6 +215,7 @@ kpi:
     engineering-code-reviewer: 1
     utility-security-auditor-review: 1
     engineering-qa-engineer-wave-2: 1
+    utility-evidence-auditor: 1
   first-code-at: 2026-12-11T08:24:24.725Z
   first-code-latency-ms: 95768725
   first-code-seat: qa-engineer
@@ -210,6 +246,7 @@ review-rounds:
   engineering-code-reviewer: 8
   utility-security-auditor-review: 1
   engineering-qa-engineer-wave-2: 4
+  utility-evidence-auditor: 1
 requeued-at:
   utility-security-auditor-review: 2026-12-11T11:13:18.974Z
   engineering-qa-engineer-wave-2: 2026-12-11T11:53:47.918Z
@@ -263,9 +300,9 @@ Cài đặt, quản lý và chọn custom skill an toàn: import dir/zip có ch�
 - utility-security-auditor-design: Pass (2026-12-11)
 - engineering-backend-developer-wave-1: Pass (2026-12-11)
 - utility-security-auditor-review: Pass (2026-12-11)
-- engineering-code-reviewer: Changes-requested (2026-12-11)
+- engineering-code-reviewer: Pass (2026-12-11)
 - engineering-qa-engineer-wave-2: Pass (2026-12-11)
-- utility-evidence-auditor: running (started 2026-12-11 11:54Z)
+- utility-evidence-auditor: Changes-requested (2026-12-11)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
