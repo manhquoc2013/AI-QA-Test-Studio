@@ -1,0 +1,312 @@
+{
+  "request_id": "ses_da0e8ef4fffev65M89X0b972So/msg_25f99e4ff001u3JEz5FU0xPCZR/call_00_6SykzK7f8BJmIkUWDBQy5904",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 15,
+      "packages": 1,
+      "write_regions": 2
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "security",
+        "api"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1796900252206-32dd",
+  "created_at": 1796900252474,
+  "request_summary": "Full SDLC module pipeline for M-018 MCP Connections & Policies (F-064..F-066): manifest validation, deny/allow tool policy with a shared evaluator, process lifecycle supervision.",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "apps/desktop-ui/src/components/settings/SettingsDialog.tsx",
+      "apps/desktop-ui/tests/app_shell.test.ts",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-064-mcp-manifest/feature-brief.md",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-065-tool-policy-deny-allow/feature-brief.md",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-066-mcp-lifecycle-supervision/feature-brief.md",
+      "docs/modules/M-018-mcp-connections-policies/_state.md",
+      "docs/modules/M-018-mcp-connections-policies/module-brief.md",
+      "services/agent-orchestrator/app/api/server.py",
+      "services/agent-orchestrator/app/mcp/lifecycle.py",
+      "services/agent-orchestrator/app/mcp/manifest.py",
+      "services/agent-orchestrator/app/mcp/policy.py",
+      "services/agent-orchestrator/app/security/secret_masker.py",
+      "services/agent-orchestrator/app/settings/registry.py",
+      "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py",
+      "services/agent-orchestrator/tests/test/test_mcp_policy.py"
+    ],
+    "impact_files": [
+      "apps/desktop-ui/src/components/settings/SettingsDialog.tsx",
+      "apps/desktop-ui/tests/app_shell.test.ts",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-064-mcp-manifest/feature-brief.md",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-065-tool-policy-deny-allow/feature-brief.md",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-066-mcp-lifecycle-supervision/feature-brief.md",
+      "docs/modules/M-018-mcp-connections-policies/_state.md",
+      "docs/modules/M-018-mcp-connections-policies/module-brief.md",
+      "services/agent-orchestrator/app/api/server.py",
+      "services/agent-orchestrator/app/mcp/lifecycle.py",
+      "services/agent-orchestrator/app/mcp/manifest.py",
+      "services/agent-orchestrator/app/mcp/policy.py",
+      "services/agent-orchestrator/app/security/secret_masker.py",
+      "services/agent-orchestrator/app/settings/registry.py",
+      "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py",
+      "services/agent-orchestrator/tests/test/test_mcp_policy.py"
+    ],
+    "packages": [
+      ".",
+      "apps/desktop-ui"
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 2,
+    "brownfield_extend": true,
+    "one_way_door_hits": [
+      {
+        "group": "security",
+        "path": "services/agent-orchestrator/app/security/secret_masker.py"
+      },
+      {
+        "group": "security",
+        "path": "services/agent-orchestrator/app/mcp/policy.py"
+      },
+      {
+        "group": "security",
+        "path": "services/agent-orchestrator/app/mcp/manifest.py"
+      },
+      {
+        "group": "api",
+        "path": "services/agent-orchestrator/app/api/server.py"
+      },
+      {
+        "group": "security",
+        "path": "declared:authorization"
+      },
+      {
+        "group": "security",
+        "path": "declared:credentials"
+      },
+      {
+        "group": "api",
+        "path": "declared:public_api"
+      }
+    ],
+    "risk_effects": [
+      {
+        "group": "security",
+        "path": "services/agent-orchestrator/app/mcp/policy.py"
+      },
+      {
+        "group": "security",
+        "path": "services/agent-orchestrator/app/mcp/manifest.py"
+      },
+      {
+        "group": "api",
+        "path": "services/agent-orchestrator/app/api/server.py"
+      }
+    ],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 152,
+      "areas": 5,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "mixed",
+    "write_parts": [
+      {
+        "root": "apps/desktop-ui",
+        "files": [
+          "apps/desktop-ui/src/components/settings/SettingsDialog.tsx",
+          "apps/desktop-ui/tests/app_shell.test.ts"
+        ]
+      },
+      {
+        "root": "docs/modules/M-018-mcp-connections-policies/_features/F-064-mcp-manifest",
+        "files": [
+          "docs/modules/M-018-mcp-connections-policies/_features/F-064-mcp-manifest/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-018-mcp-connections-policies/_features/F-065-tool-policy-deny-allow",
+        "files": [
+          "docs/modules/M-018-mcp-connections-policies/_features/F-065-tool-policy-deny-allow/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-018-mcp-connections-policies/_features/F-066-mcp-lifecycle-supervision",
+        "files": [
+          "docs/modules/M-018-mcp-connections-policies/_features/F-066-mcp-lifecycle-supervision/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-018-mcp-connections-policies/_state.md",
+        "files": [
+          "docs/modules/M-018-mcp-connections-policies/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-018-mcp-connections-policies/module-brief.md",
+        "files": [
+          "docs/modules/M-018-mcp-connections-policies/module-brief.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/api",
+        "files": [
+          "services/agent-orchestrator/app/api/server.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/mcp/lifecycle.py",
+        "files": [
+          "services/agent-orchestrator/app/mcp/lifecycle.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/mcp/manifest.py",
+        "files": [
+          "services/agent-orchestrator/app/mcp/manifest.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/mcp/policy.py",
+        "files": [
+          "services/agent-orchestrator/app/mcp/policy.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/security",
+        "files": [
+          "services/agent-orchestrator/app/security/secret_masker.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/settings",
+        "files": [
+          "services/agent-orchestrator/app/settings/registry.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_mcp_policy.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_mcp_policy.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: security:services/agent-orchestrator/app/security/secret_masker.py, security:services/agent-orchestrator/app/mcp/policy.py, security:services/agent-orchestrator/app/mcp/manifest.py +2 more — irreversible at any size; floors at C3 regardless of footprint (15 edit-target files / 1 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 2 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "Settings > MCP in the workbench, and the MCP server lifecycle/policy evaluation inside the orchestrator",
+  "blast_radius": 15,
+  "done_oracle": "M-018 MCP Connections & Policies is released through the full module pipeline: BA/design/security/QA wave 1/2/dev/evidence-audit/review all Pass and recorded in _state.md, release note written, white-box gate and declared verification green, module verified in the projection.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest tests/test/api/test_ws_bridge.py -q",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 300000
+    },
+    {
+      "command": "bun test ./tests/f070_f071_contract.test.ts",
+      "cwd": "apps/desktop-ui",
+      "timeout_ms": 240000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 35,
+    "status": "selected",
+    "groups": [
+      {
+        "package": "apps/desktop-ui",
+        "runner": "bun",
+        "commands": [
+          "bun test --cwd apps/desktop-ui ./tests/f070_f071_contract.test.ts"
+        ],
+        "tests": [
+          {
+            "file": "tests/f070_f071_contract.test.ts",
+            "by": "mention",
+            "hops": 1
+          }
+        ]
+      }
+    ]
+  },
+  "change_type": "implementation",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "services/agent-orchestrator/app/mcp/lifecycle.py",
+      "line": 48,
+      "quote": "name: _Server(name) for name in self._paths",
+      "source_hash": "b19d3bfcadad7141c4f32025c772c47e4c29dc5b92d45a18f80ba1514b2adee7",
+      "quote_hash": "adaa2f52ddf7c32c95f38a2c1012c4a22074f34e0206fff94fac98c84f223914",
+      "note": "Where the supervised child set is built; F-064/F-066 extend this owner, not a new lifecycle."
+    },
+    {
+      "file": "services/agent-orchestrator/app/settings/registry.py",
+      "line": 340,
+      "quote": "DEFAULT_SETTING_KEYS: tuple[SettingKey, ...] = ()",
+      "source_hash": "e8211b95bca0eb41b48f2d2a1a68f64889584f4a418859ba99754f2e4c01070c",
+      "quote_hash": "b0e8a32223c2c2a01a5d5a3af198d3f914d63f6a9fb97a9b19b2cc5de79ee3bf",
+      "note": "MCP enable/opt-in and policy keys must be declared in the one registry."
+    },
+    {
+      "file": "services/agent-orchestrator/app/api/server.py",
+      "line": 255,
+      "quote": "app.include_router(settings_router, dependencies=[Depends(_require_settings_token)])",
+      "source_hash": "0a4ea5ed52dfe589ef9c1b92d54c96b68037bf91c112e14cf967948304e55117",
+      "quote_hash": "bffa4432584065514826deaee1940db6f78c039cd37e9596243940b65552aec0",
+      "note": "TM-1 authorization seam every new MCP route goes through."
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "c3b46c56e5e23692875fecca0b63d1201c8faebb",
+    "dirty": true,
+    "captured_at": 1796900252583
+  },
+  "target_module": "M-018",
+  "owner_candidates": [
+    {
+      "module_id": "M-015",
+      "slug": "configuration-core",
+      "overlap": 2,
+      "total": 15
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 17460000,
+    "turns": 1002,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "credentials",
+    "authorization",
+    "public_api"
+  ],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}

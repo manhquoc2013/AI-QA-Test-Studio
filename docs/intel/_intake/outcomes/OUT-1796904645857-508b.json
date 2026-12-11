@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1796904645857,
+  "triage_id": "TRI-1796900252206-32dd",
+  "task_id": "ses_effdbb15f6d245d4245cd57775d7b8f5b338c3386fc11a53c54ebc0b2de5e631",
+  "seat": "security-auditor",
+  "verdict": "Changes-requested",
+  "attribution": "inherited"
+}
