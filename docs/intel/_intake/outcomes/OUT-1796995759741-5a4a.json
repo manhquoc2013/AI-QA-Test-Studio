@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1796995759741,
+  "triage_id": "TRI-1796992569240-47ee",
+  "task_id": "ses_54fc4e5e940d224c27653111122b55032cd1124b92ee775302f3252a6869b9a9",
+  "seat": "evidence-auditor",
+  "verdict": "Changes-requested",
+  "attribution": "brief"
+}
