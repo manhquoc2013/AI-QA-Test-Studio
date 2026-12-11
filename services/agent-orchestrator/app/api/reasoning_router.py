@@ -1,9 +1,14 @@
-"""Reasoning preview route (M-017 / F-062-AC-5): a read-only decision model.
+"""Reasoning read routes (M-017 / F-062-AC-5): a read-only decision model.
 
-One route, mounted behind the same loopback token gate as every other router
-(TM-1). It answers what the next step *would* decide — level, score, reason,
-effort, the factors that produced the score — without calling a provider and
-without writing a row (BR-7).
+Two routes, both mounted behind the same loopback token gate as every other
+router (TM-1), both answering without calling a provider and without writing a
+row (BR-7):
+
+* ``POST /reasoning/preview`` — what the next step *would* decide for a prompt:
+  level, score, reason, effort and the factors behind the score.
+* ``GET /reasoning/status`` — which ``reasoning.override`` row wins for the
+  active project/workspace, so the settings screen can name the layer that
+  supplied the level. No parameters: the scope pair comes from the session.
 """
 
 from __future__ import annotations
@@ -90,4 +95,36 @@ def preview(
         "max_tokens_multiplier": MAX_TOKENS_MULTIPLIER[level],
         "factors": factor_rows(signals),
         "policy_version": decision.policy_version,
+    }
+
+
+@router.get("/status")
+def status(request: Request) -> dict[str, Any]:
+    """The override row that wins for the active scope pair (F-062-AC-5).
+
+    Read-only by construction: no query parameter (so no caller-named scope), no
+    write, no provider call, no prompt text. ``is_set`` false is the automatic
+    path — the settings line keeps its automatic copy.
+    """
+    state = request.app.state
+    project_id, workspace_id = active_scope_ids(getattr(state, "connection", None))
+    override = read_override(
+        getattr(state, "settings", None),
+        project_id=project_id,
+        workspace_id=workspace_id,
+    )
+    if override is None:
+        return {
+            "is_set": False,
+            "level": None,
+            "scope": None,
+            "scope_id": None,
+            "reason": None,
+        }
+    return {
+        "is_set": True,
+        "level": override.level,
+        "scope": override.scope,
+        "scope_id": override.scope_id,
+        "reason": override.reason.value,
     }

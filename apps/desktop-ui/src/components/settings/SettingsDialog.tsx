@@ -9,7 +9,7 @@ import {
 } from "./providers";
 import { McpConnections } from "./McpConnections";
 import { runtimeConfig } from "../../runtime";
-import { ReasoningStatus, type ReasoningOverride } from "./ReasoningStatus";
+import { ReasoningStatus, loadReasoningOverride, type ReasoningOverride } from "./ReasoningStatus";
 
 // F-062-AC-5: the screen owns the Vietnamese copy; the component only maps the
 // resolved `reasoning.override` row (level + winning scope) onto this line, so a
@@ -19,43 +19,24 @@ import { ReasoningStatus, type ReasoningOverride } from "./ReasoningStatus";
 const AUTOMATIC_REASONING_COPY =
   "Tự động theo độ phức tạp của task giao cho agent — không cần cấu hình.";
 
-type SettingsItem = { value?: unknown; is_set?: unknown; source?: unknown };
-
 /**
  * The effective `reasoning.override` row (F-062-AC-5).
  *
- * `source.scope` is the layer that actually supplied the value (M-015 ladder),
- * so a row inherited from workspace/global is named as such. No orchestrator, a
- * missing key or a 401 all leave the line in its automatic state — the screen
- * never offers a control and never fakes a level.
+ * Asks `GET /reasoning/status`, which resolves the active project/workspace pair
+ * on the server — so a row written at project scope for the active project is
+ * the row the line names. No orchestrator, a 401 or an unset row all leave the
+ * line in its automatic state: the screen never offers a control and never
+ * fakes a level.
  */
 function useReasoningOverride(): ReasoningOverride | null {
   const [override, setOverride] = useState<ReasoningOverride | null>(null);
   useEffect(() => {
     let cancelled = false;
-    const config = runtimeConfig();
-    const headers: Record<string, string> = config.token
-      ? { Authorization: `Bearer ${config.token}` }
-      : {};
-    const query = "/settings?key=reasoning.override&scope=global&scope_id=";
-    fetch(`http://127.0.0.1:${config.port}${query}`, { headers })
-      .then(async (response) => (response.ok ? await response.json() : null))
-      .then((body: { items?: SettingsItem[] } | null) => {
-        if (cancelled) return;
-        const item = body?.items?.[0];
-        if (!item || item.is_set !== true || typeof item.value !== "string") return;
-        const source = item.source as { scope?: unknown } | string | undefined;
-        const scope =
-          source && typeof source === "object" && typeof source.scope === "string"
-            ? source.scope
-            : null;
-        if (scope) {
-          setOverride({ level: item.value, scope });
-        }
-      })
-      .catch(() => {
-        // No orchestrator reachable: the automatic copy stands.
-      });
+    void loadReasoningOverride(runtimeConfig()).then((row) => {
+      if (!cancelled && row) {
+        setOverride(row);
+      }
+    });
     return () => {
       cancelled = true;
     };

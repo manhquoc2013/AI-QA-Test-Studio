@@ -8,8 +8,8 @@ depends-on:
   - M-004
 blocked-by: []
 created: 2026-12-10T05:48:08Z
-last-updated: 2026-12-11T04:47:54Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-11T05:51:52Z
+current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:08Z
   engineering-solution-designer: 2026-12-11T03:02:21Z
@@ -19,6 +19,7 @@ stage-starts:
   engineering-qa-engineer-wave-2: 2026-12-11T03:54:43Z
   utility-security-auditor-review: 2026-12-11T03:54:43Z
   engineering-code-reviewer: 2026-12-11T03:54:43Z
+  utility-evidence-auditor: 2026-12-11T05:10:14Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -26,9 +27,6 @@ project: ""
 docs-path: docs/modules/M-017-adaptive-reasoning
 intel-path: docs/intel
 stages-queue:
-  - engineering-qa-engineer-wave-2
-  - engineering-code-reviewer
-  - utility-security-auditor-review
   - utility-evidence-auditor
 completed-stages:
   consulting-intelligence-extractor:
@@ -70,31 +68,62 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     blockers:
-      - code: CRITERION_UNVERIFIED
-        description: "F-063-AC-3 scaled half. `runtime.py:331` calls `ceiling_for(base, level)`; `complexity.py:233` derives `is_explicit = max_tokens is not None`, so an int binding base counts as explicit and comes back unscaled. With `base_max_tokens=1024` at level `medium` the wire `max_tokens` and the trail `token_ceiling` are 1024 where the AC requires 1536, and the charge is `estimate + 1024`, so a budget of `estimate + 1535` is admitted instead of refused. Fix: `ceiling_for(base, level, explicit=False)` on the binding path; the two red tests then pass unchanged."
-        request_ref: F-063-AC-3
-        check: "tests/test/test_reasoning_runtime.py::test_f063_ac3_binding_base_is_scaled_onto_the_wire_and_trail — red: `assert 1024 == 1536`; and ::test_f063_ac3_charge_is_estimate_plus_the_level_ceiling — red: `DID NOT RAISE StepFailed`"
-        task_id: ses_1c861583bbc7cc86af0a2acf5fc6ddfae88652d3699b519b10794ca6dbeb56be
-      - code: CRITERION_UNVERIFIED
-        description: 'F-063-AC-2 ceiling clause ("không gửi effort nhưng trần token theo level vẫn áp"). Same root cause as the F-063-AC-3 blocker: the unsupported branch correctly withholds `reasoning_effort` but sends the raw base — `healing.plan` with `base_max_tokens=1024` sends `max_tokens=1024` where the level ceiling is 1536. Closing the F-063-AC-3 defect closes this one; its red case is already in the suite.'
-        request_ref: F-063-AC-2
-        check: "tests/test/test_reasoning_runtime.py::test_f063_ac2_unsupported_provider_keeps_the_level_ceiling — red: `reasoning_effort` absent (correct) but `assert 1024 == 1536`"
-        task_id: ses_1c861583bbc7cc86af0a2acf5fc6ddfae88652d3699b519b10794ca6dbeb56be
-    completed-at: 2026-12-11T04:47:52Z
+      - code: AC_NOT_MET
+        description: "F-062-AC-5 second clause is not observable on this revision: with a project-scoped reasoning.override of high, the Settings line renders the automatic copy because SettingsDialog.tsx line 40 queries scope global with an empty scope_id. Fix: resolve the row at the session's active scope — active_scope_ids already exists in app/agents/reasoning_settings.py line 148 and is used by reasoning_router.py line 65 and runtime.py lines 190-197 — or add a small read-only status route (needs solution-designer sign-off; BR-7 forbids widening /reasoning/preview). The proving case must exercise a project row end to end, not just describeReasoning. No production or test edits were made by me."
+        request_ref: F-062-AC-5
+        check: "probe step desktop_dialog_query_sees_project_override (cwd services/agent-orchestrator): after PUT /settings/reasoning.override with scope project, scope_id P1, value high returning 200, GET /settings with key reasoning.override, scope global and empty scope_id returns is_set false, source none — expected is_set true with source.scope project. The four-file pytest battery is green (51 passed), so only this extra check is red."
+        task_id: ses_ffde1b943583def98c2568f938530fe3e6ec29679773a27d21f694c03def76a5
+    completed-at: 2026-12-11T05:51:51Z
     rework-receipt:
-      checkpoint: msg_2636dd2be001vU6bGxSM6fbnmA
+      checkpoint: msg_2639f6a82001eEjlvUni6Qpe20
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 4
+      round: 6
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
         - utility-security-auditor-design
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
+  utility-security-auditor-review:
+    verdict: Pass
+    artifact: docs/modules/M-017-adaptive-reasoning/security/06-security-review.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-11T05:10:04Z
+    validation-receipt:
+      candidate:
+        revision: 1fcf35bda0add8470c790e929be9ca171afe33d0
+        tree: 1b057345336f3c0b8ab6c4375e2cce417f5bba24b3c3ecead32e5416621f57c8
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 3c7f4e05e518ff37a1a225cccac3322afc71a09e2c86f3ce7c3e43f2b582a95a
+        inputs: 97e013042ffb4d98de487aa4f2c8ef8239bc929347188240be9d4d1e7d855e7a
+        lane: M-017
+      stage: utility-security-auditor-review
+      session: ses_b242e0d5e5b10ce9594ebb04739b05f5c45b5beae7cba3c2e94b7266fb2728d1
+      seat: security-auditor
+      artifact: docs/modules/M-017-adaptive-reasoning/security/06-security-review.md
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-017-adaptive-reasoning/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-11T05:10:13Z
+    validation-receipt:
+      candidate:
+        revision: 1fcf35bda0add8470c790e929be9ca171afe33d0
+        tree: 1b057345336f3c0b8ab6c4375e2cce417f5bba24b3c3ecead32e5416621f57c8
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 3c7f4e05e518ff37a1a225cccac3322afc71a09e2c86f3ce7c3e43f2b582a95a
+        inputs: 97e013042ffb4d98de487aa4f2c8ef8239bc929347188240be9d4d1e7d855e7a
+        lane: M-017
+      stage: engineering-code-reviewer
+      session: ses_4064d50d95442a4bff1c8839a7321fa117668302f8adb356ded2c37247a35c6e
+      seat: code-reviewer
+      artifact: docs/modules/M-017-adaptive-reasoning/reviewer/08-review-report.md
 kpi:
-  tokens-total: 82248839
+  tokens-total: 95417467
   cycle-time-start: 2026-12-10T05:48:08Z
   tokens-by-stage:
     engineering-business-analyst: 3674766
@@ -102,9 +131,9 @@ kpi:
     utility-security-auditor-design: 642408
     engineering-qa-engineer-wave-1: 3908697
     engineering-backend-developer-wave-1: 13868649
-    engineering-code-reviewer: 2627440
-    utility-security-auditor-review: 1410277
-    engineering-qa-engineer-wave-2: 9547717
+    engineering-code-reviewer: 3982082
+    utility-security-auditor-review: 2043252
+    engineering-qa-engineer-wave-2: 3571647
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -116,10 +145,10 @@ kpi:
     utility-security-auditor-design: 0.0232
     engineering-qa-engineer-wave-1: 0.0654
     engineering-backend-developer-wave-1: 0.1627
-    engineering-code-reviewer: 0.0673
-    utility-security-auditor-review: 0.048
-    engineering-qa-engineer-wave-2: 0.1516
-  cost-usd: 1.3702
+    engineering-code-reviewer: 0.0916
+    utility-security-auditor-review: 0.0598
+    engineering-qa-engineer-wave-2: 0.0729
+  cost-usd: 1.6674
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -137,7 +166,7 @@ kpi:
     engineering-backend-developer-wave-1: 2
     engineering-code-reviewer: 3
     utility-security-auditor-review: 3
-    engineering-qa-engineer-wave-2: 3
+    engineering-qa-engineer-wave-2: 1
   first-code-at: 2026-12-11T03:06:12.612Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/test_reasoning_signals.py
@@ -163,10 +192,19 @@ feature-req: |
 clarification-notes: "P6.0 scaffold (LANE-1796881593378-72e4, seat software-project-manager): record minted only — status proposed, no BA brief, no stage dispatched. `current-stage: engineering-business-analyst` and `stage-starts[engineering-business-analyst]` are scaffold entry stamps, not a stage that ran. Lane fitted at scaffold: M. Deps M-016, M-004. Roadmap: docs/MODULE_PLAN.md §1.2."
 review-rounds:
   engineering-backend-developer-wave-1: 1
-  engineering-qa-engineer-wave-2: 4
+  engineering-qa-engineer-wave-2: 6
 requeued-at:
   engineering-code-reviewer: 2026-12-11T04:36:51.875Z
   utility-security-auditor-review: 2026-12-11T04:36:51.875Z
+deferred-defects:
+  - stage: engineering-qa-engineer-wave-2
+    code: AC_NOT_MET
+    description: "F-062-AC-5 second clause is not observable on this revision: with a project-scoped reasoning.override of high, the Settings line renders the automatic copy because SettingsDialog.tsx line 40 queries scope global with an empty scope_id. Fix: resolve the row at the session's active scope — active_scope_ids already exists in app/agents/reasoning_settings.py line 148 and is used by reasoning_router.py line 65 and runtime.py lines 190-197 — or add a small read-only status route (needs solution-designer sign-off; BR-7 forbids widening /reasoning/preview). The proving case must exercise a project row end to end, not just describeReasoning. No production or test edits were made by me."
+    request_ref: F-062-AC-5
+    check: "probe step desktop_dialog_query_sees_project_override (cwd services/agent-orchestrator): after PUT /settings/reasoning.override with scope project, scope_id P1, value high returning 200, GET /settings with key reasoning.override, scope global and empty scope_id returns is_set false, source none — expected is_set true with source.scope project. The four-file pytest battery is green (51 passed), so only this extra check is red."
+    task_id: ses_ffde1b943583def98c2568f938530fe3e6ec29679773a27d21f694c03def76a5
+    deferred_by: ses_38016873b84a8b890fd0d82400ff2c48e1f72521f637c7595d1c1e69b5d25073
+    at: 2026-12-11T04:57:49Z
 ---
 # Pipeline State: Adaptive Reasoning
 
@@ -183,19 +221,19 @@ Hệ thống tự tính độ phức tạp của task (7 tín hiệu tất đị
 - engineering-qa-engineer-wave-1: Pass (2026-12-11)
 - engineering-backend-developer-wave-1: Pass (2026-12-11)
 - engineering-qa-engineer-wave-2: Changes-requested (2026-12-11)
-- engineering-code-reviewer: running (started 2026-12-11 03:54Z)
-- utility-security-auditor-review: running (started 2026-12-11 03:54Z)
-- utility-evidence-auditor: queued
+- utility-security-auditor-review: Pass (2026-12-11)
+- engineering-code-reviewer: Pass (2026-12-11)
+- utility-evidence-auditor: running (started 2026-12-11 05:10Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-017-adaptive-reasoning/module-brief.md`.
+**utility-evidence-auditor** — Ready to start. Input: `docs/modules/M-017-adaptive-reasoning/module-brief.md`.
 
 ## Next Action
 
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
