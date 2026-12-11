@@ -26,7 +26,7 @@ use std::sync::Mutex;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
+use tauri::{Manager, RunEvent, WebviewWindowBuilder};
 
 /// How long a freshly spawned orchestrator may take to accept connections.
 const HEALTH_TIMEOUT: Duration = Duration::from_secs(20);
@@ -180,18 +180,17 @@ fn dev_launch() -> Option<Launch> {
     })
 }
 
-/// Packaged runs use the sidecar; a release build without one is an incomplete
-/// install and stays silent (the window still opens). A dev build — detected by
-/// Tauri's `dev` cfg, i.e. no `custom-protocol` feature — falls back to the
-/// checkout so one command boots the whole stack.
+/// Which service to run. A packaged build uses its bundled sidecar. A dev build
+/// runs the checkout: a sidecar left in the target directory by an earlier
+/// packaging run would otherwise serve week-old code over the edits under way,
+/// and Tauri marks a dev build by the absent `custom-protocol` feature.
 fn resolve_launch(resource_dir: &Path) -> Option<Launch> {
-    if let Some(launch) = sidecar_launch(resource_dir) {
-        return Some(launch);
-    }
     if cfg!(dev) {
-        return dev_launch();
+        if let Some(launch) = dev_launch() {
+            return Some(launch);
+        }
     }
-    None
+    sidecar_launch(resource_dir)
 }
 
 fn command_for(launch: &Launch) -> Command {
@@ -263,48 +262,85 @@ fn kill_tree(child: &mut Child) {
     let _ = child.wait();
 }
 
-fn main_window(app: &tauri::App, script: Option<&str>) -> tauri::Result<()> {
-    let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-        .title("AI QA Test Studio")
-        .inner_size(1280.0, 800.0)
-        .min_inner_size(960.0, 600.0);
+/// Start the service and return the init script that hands its coordinates to
+/// the UI before any app code runs.
+///
+/// `None` means the shell opens without a backend: a release install that lost
+/// its sidecar, or a dev run that could not start the checkout service. Both
+/// stay loud on stderr instead of looking like a healthy window.
+fn start_service(app: &tauri::App) -> Option<String> {
+    let resource_dir = match app.path().resource_dir() {
+        Ok(dir) => dir,
+        Err(err) => {
+            eprintln!("orchestrator: cannot resolve the resource directory: {err}");
+            return None;
+        }
+    };
+    let launch = match resolve_launch(&resource_dir) {
+        Some(launch) => launch,
+        None => {
+            eprintln!(
+                "orchestrator: no sidecar at {} and no checkout service at {}",
+                sidecar_path(&resource_dir).display(),
+                checkout_root().join(DEV_SERVICE_DIR).display(),
+            );
+            return None;
+        }
+    };
+    let app_data = app
+        .path()
+        .app_data_dir()
+        .unwrap_or_else(|_| PathBuf::from("."));
+    let db_path = app_data.join("studio.db");
+    let workspace_root = app_data.join("workspace");
+    if let Some(parent) = db_path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let _ = std::fs::create_dir_all(&workspace_root);
+    match spawn_orchestrator(&launch, &db_path, &workspace_root) {
+        Ok(orchestrator) => {
+            let script = format!(
+                "window.__AI_QA_RUNTIME__ = {{ port: {}, token: {:?} }};",
+                orchestrator.port, orchestrator.token
+            );
+            // Managed so `RunEvent::Exit` can kill it, and the servers under it.
+            app.manage(orchestrator);
+            Some(script)
+        }
+        // A shell without a working service still opens: the UI retries and a
+        // developer can start the service by hand.
+        Err(err) => {
+            eprintln!("orchestrator: {err}");
+            None
+        }
+    }
+}
+
+/// The window is declared in `tauri.conf.json` (F-070 keeps its geometry in one
+/// place) with `create: false`: the shell has to build it here, because the
+/// runtime coordinates are handed over through an initialization script that
+/// has to be attached before the page loads — a config-created window cannot do
+/// that, and creating a second window with the same label panics.
+fn main_window(app: &tauri::App, script: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
+    let window = app
+        .config()
+        .app
+        .windows
+        .first()
+        .ok_or("tauri.conf.json must declare the main window (F-070)")?;
+    let mut builder = WebviewWindowBuilder::from_config(app.handle(), window)?;
     if let Some(script) = script {
         builder = builder.initialization_script(script);
     }
-    builder.build().map(|_| ())
+    builder.build()?;
+    Ok(())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
         .setup(|app| {
-            let mut script = None;
-            if let Ok(resource_dir) = app.path().resource_dir() {
-                if let Some(launch) = resolve_launch(&resource_dir) {
-                    let app_data = app
-                        .path()
-                        .app_data_dir()
-                        .unwrap_or_else(|_| PathBuf::from("."));
-                    let db_path = app_data.join("studio.db");
-                    let workspace_root = app_data.join("workspace");
-                    if let Some(parent) = db_path.parent() {
-                        let _ = std::fs::create_dir_all(parent);
-                    }
-                    let _ = std::fs::create_dir_all(&workspace_root);
-                    match spawn_orchestrator(&launch, &db_path, &workspace_root) {
-                        Ok(orchestrator) => {
-                            script = Some(format!(
-                                "window.__AI_QA_RUNTIME__ = {{ port: {}, token: {:?} }};",
-                                orchestrator.port, orchestrator.token
-                            ));
-                            app.manage(orchestrator);
-                        }
-                        // A shell without a working service still opens: the UI
-                        // retries and a developer can start the service by hand.
-                        Err(err) => eprintln!("orchestrator: {err}"),
-                    }
-                }
-            }
+            let script = start_service(app);
             main_window(app, script.as_deref())?;
             Ok(())
         })
@@ -347,15 +383,18 @@ mod tests {
     }
 
     #[test]
-    fn a_run_without_a_sidecar_falls_back_to_the_checkout_in_dev() {
-        let empty = Path::new("missing-bundle");
-        assert!(sidecar_launch(empty).is_none());
-        let launch = resolve_launch(empty);
+    fn a_dev_build_prefers_the_checkout_over_a_stale_sidecar() {
+        // An older packaging run can leave `binaries/orchestrator.exe` in the
+        // target directory; a dev build must still run the code under edit.
+        let probe = env::temp_dir().join("qa-dev-sidecar-probe");
+        let binaries = probe.join("binaries");
+        std::fs::create_dir_all(&binaries).expect("probe directory");
+        std::fs::write(binaries.join(SIDECAR_BIN), b"stale").expect("probe sidecar");
+        assert!(sidecar_launch(&probe).is_some());
         if cfg!(dev) {
-            let launch = launch.expect("a dev build runs the checkout service");
-            assert!(launch.current_dir.is_some());
-        } else {
-            assert!(launch.is_none());
+            let launch = resolve_launch(&probe).expect("a dev build resolves the checkout");
+            assert!(launch.current_dir.is_some(), "dev must run the checkout");
         }
+        std::fs::remove_dir_all(&probe).ok();
     }
 }

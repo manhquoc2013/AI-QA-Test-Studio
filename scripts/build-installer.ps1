@@ -63,7 +63,10 @@ Write-Host "[3/3] Build installer (tauri build, NSIS)"
 Push-Location (Join-Path $root "apps\\desktop-ui")
 try {
     $env:CI = "true"   # tauri CLI đọc CI; giá trị "1" bị nó từ chối
-    npm run tauri build
+    # `tauri:bundle` là `tauri build --config src-tauri/tauri.bundle.conf.json`:
+    # sidecar nằm trong overlay đó, nên `cargo build`/`tauri dev` không đòi ba
+    # binary phải tồn tại trước (chúng chỉ cần lúc đóng gói).
+    npm run tauri:bundle
 } finally {
     Pop-Location
 }
