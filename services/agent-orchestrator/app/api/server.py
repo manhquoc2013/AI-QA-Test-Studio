@@ -307,7 +307,18 @@ def create_app(    *,
     probe_cache = ProbeCache()
     #: F-058: the 60 s probe cache lives with the app, not with a module global.
     app.state.probe_cache = probe_cache
-    app.state.llm_factory = LLMFactory(app.state.settings, probe_cache=probe_cache)
+    from app.skills.selection import open_app_trail
+
+    # M-019/D-6: per-app rows on the shared handle — this app gets its own bounded
+    # store (500 rows, newest kept) and no other app can read or clear it. Opened
+    # before the factory so the runtimes it builds write to *this* app's trail.
+    app.state.skill_trail = open_app_trail(app)
+    app.state.llm_factory = LLMFactory(
+        app.state.settings,
+        probe_cache=probe_cache,
+        selection_trail=app.state.skill_trail,
+        selection_app=app,
+    )
     #: Design seam name (design-plan line 21); M-017 composes here.
     app.state.model_factory = app.state.llm_factory
     install_access_log_redaction()
@@ -334,11 +345,6 @@ def create_app(    *,
     # M-019: the eight /skills routes behind the same single gate (D-7/TM-1). The
     # router answers 503 until its keys are in the catalog, so the default app
     # (DEFAULT_SETTING_KEYS = ()) stays bootable for every other suite.
-    from app.skills.selection import open_app_trail
-
-    # Per-app rows on the shared handle: this app gets its own bounded store
-    # (D-6, 500 rows, newest kept) and no other app can read or clear it.
-    app.state.skill_trail = open_app_trail(app)
     app.include_router(skills_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")

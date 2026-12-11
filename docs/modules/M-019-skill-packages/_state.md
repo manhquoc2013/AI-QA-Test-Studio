@@ -9,7 +9,7 @@ depends-on:
   - M-018
 blocked-by: []
 created: 2026-12-10T05:48:16Z
-last-updated: 2026-12-11T10:42:51Z
+last-updated: 2026-12-11T10:50:45Z
 current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:16Z
@@ -62,7 +62,7 @@ completed-stages:
     artifact: docs/modules/M-019-skill-packages/dev/05-dev-w1-skill-packages.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-11T10:36:03Z
+    completed-at: 2026-12-11T10:50:44Z
   utility-security-auditor-review:
     verdict: Pass
     artifact: docs/modules/M-019-skill-packages/security/06-security-review.md
@@ -81,8 +81,38 @@ completed-stages:
       session: ses_7b4a9e3bb6d22e0ab6ef3640c48068ec08429aef6c59e8b0f3e6f3ef6b9b6532
       seat: security-auditor
       artifact: docs/modules/M-019-skill-packages/security/06-security-review.md
+  engineering-code-reviewer:
+    verdict: Changes-requested
+    artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-11T10:43:58Z
+    rework-receipt:
+      checkpoint: msg_264b3d8770017tmyiDWWWSNDzy
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 2
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
+    validation-receipt:
+      candidate:
+        revision: 68bc95b9544155b3cc6789850e9fcff67f2384c8
+        tree: 844fe09a9601915c4dab177933f8b778458e7031312227afda9ae95f346969c9
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
+        inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
+        lane: M-019
+      stage: engineering-code-reviewer
+      session: ses_c2304a881c8f4c16ffaad586516c540a8b52e8b5b9d61a349f8fb29b470eb980
+      seat: code-reviewer
+      artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
 kpi:
-  tokens-total: 193754915
+  tokens-total: 204759050
   cycle-time-start: 2026-12-10T05:48:16Z
   tokens-by-stage:
     engineering-business-analyst: 885294
@@ -90,7 +120,7 @@ kpi:
     engineering-solution-designer: 7051629
     utility-security-auditor-design: 2038703
     engineering-backend-developer-wave-1: 46804516
-    engineering-code-reviewer: 2887023
+    engineering-code-reviewer: 11004135
     utility-security-auditor-review: 2332750
     engineering-qa-engineer-wave-2: 6007106
   tokens-by-feature: {}
@@ -104,10 +134,10 @@ kpi:
     engineering-solution-designer: 0.124
     utility-security-auditor-design: 0.061
     engineering-backend-developer-wave-1: 0.3632
-    engineering-code-reviewer: 0.0667
+    engineering-code-reviewer: 0.1798
     utility-security-auditor-review: 0.0581
     engineering-qa-engineer-wave-2: 0.0949
-  cost-usd: 2.0372
+  cost-usd: 2.217
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -152,7 +182,7 @@ feature-req: |
 clarification-notes: "P6.0 scaffold (LANE-1796881593378-72e4, seat software-project-manager): record minted only — status proposed, no BA brief, no stage dispatched. `current-stage: engineering-business-analyst` and `stage-starts[engineering-business-analyst]` are scaffold entry stamps, not a stage that ran. Lane fitted at scaffold: L. Deps M-015, M-014, M-018. Roadmap: docs/MODULE_PLAN.md §1.2."
 review-rounds:
   utility-security-auditor-design: 1
-  engineering-code-reviewer: 1
+  engineering-code-reviewer: 2
   utility-security-auditor-review: 1
   engineering-qa-engineer-wave-2: 1
 requeued-at:
@@ -175,7 +205,7 @@ Cài đặt, quản lý và chọn custom skill an toàn: import dir/zip có ch�
 - utility-security-auditor-design: Pass (2026-12-11)
 - engineering-backend-developer-wave-1: Pass (2026-12-11)
 - utility-security-auditor-review: Pass (2026-12-11)
-- engineering-code-reviewer: running (started 2026-12-11 10:41Z)
+- engineering-code-reviewer: Changes-requested (2026-12-11)
 - engineering-qa-engineer-wave-2: running (started 2026-12-11 10:42Z)
 - utility-evidence-auditor: queued
 

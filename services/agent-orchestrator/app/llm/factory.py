@@ -113,12 +113,18 @@ class LLMFactory:
         scope_id: str = "",
         secret_store: Any = None,
         probe_cache: Any = None,
+        selection_trail: Any = None,
+        selection_app: Any = None,
     ) -> None:
         self._settings = settings
         self._scope = scope
         self._scope_id = scope_id
         self._secret_store = secret_store
         self._probe_cache = probe_cache
+        # M-019 / D-6: the trail seam, so a runtime this factory builds writes to the
+        # trail of the app that owns it instead of whatever app booted last.
+        self._selection_trail = selection_trail
+        self._selection_app = selection_app
 
     # -- bindings ----------------------------------------------------------
 
@@ -141,7 +147,11 @@ class LLMFactory:
         if binding.fallback is not None:
             client = FallbackClient(client, self._client(binding.fallback, role))
         return AgentRuntime(
-            client, settings=self._settings, base_max_tokens=binding.max_tokens
+            client,
+            settings=self._settings,
+            base_max_tokens=binding.max_tokens,
+            selection_trail=self._selection_trail,
+            selection_app=self._selection_app,
         )
 
     # -- probe (design seam: ``model_factory.probe(provider_id)``) ----------

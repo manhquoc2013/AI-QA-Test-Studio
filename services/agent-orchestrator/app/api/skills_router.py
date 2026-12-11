@@ -8,6 +8,7 @@ unregistered root is a 403, not a directory to write into.
 """
 from __future__ import annotations
 
+import sqlite3
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,8 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from app.settings.registry import UnknownSettingKey
+from app.settings.resolve import ScopeError, normalize_workspace_id
 from app.skills import manage
 from app.skills.install import InstallLimits, install_package
 from app.skills.loader import PackageRefused
@@ -62,10 +65,18 @@ def _chip(error: PackageRefused) -> JSONResponse:
     return _refusal(error.reason_code, error.offending_entry, error.detail)
 
 
-def _refusal(reason: str | None, offending: Any = None, detail: str = "") -> JSONResponse:
+def _refusal(
+    reason: str | None,
+    offending: Any = None,
+    detail: str = "",
+    *,
+    status: int | None = None,
+) -> JSONResponse:
     # D-7: a read-only/unknown level and an unregistered root are 403 (the caller
     # may not touch that tree); every other refusal is a 422 — never a 200 body.
-    status = 403 if reason in ("builtin_read_only", "project_root_unregistered") else 422
+    # A caller may pin the status higher when the transaction itself failed (D-1).
+    if status is None:
+        status = 403 if reason in ("builtin_read_only", "project_root_unregistered") else 422
     return _refuse(
         str(reason or "io_error"),
         status=status,
@@ -89,7 +100,12 @@ def _registered_roots(request: Request) -> set[str]:
         return set()
     try:
         rows = connection.execute("SELECT workspace_path FROM projects").fetchall()
-    except Exception:  # pragma: no cover - schema without projects
+    except sqlite3.OperationalError as exc:  # pragma: no cover - bare schema
+        # Only "the table is not there" (a ladder built without ``initialize_schema``)
+        # means no root is registered. A locked or corrupt store would otherwise
+        # degrade every managed root to 403 and blame the caller for a server fault.
+        if "no such table" not in str(exc):
+            raise
         return set()
     return {
         str(Path(str(row[0])).resolve())
@@ -126,32 +142,36 @@ def _limits(settings: Any) -> InstallLimits:
 
 
 def _pins(settings: Any, scope: str, scope_id: str) -> dict[str, Any]:
-    # A project scope needs a project id; the inventory without one reads the
-    # global layer instead of raising, so listing never needs a project.
+    """The pin map at ``scope``; a layer the catalog does not declare reads as none."""
     try:
-        rv = (
-            settings.resolve(key=PINS_KEY, scope=scope, scope_id=scope_id)
-            if scope_id
-            else settings.resolve(key=PINS_KEY, scope="global", scope_id="")
-        )
-    except Exception:
+        rv = settings.resolve(key=PINS_KEY, scope=scope, scope_id=scope_id)
+    except (UnknownSettingKey, ScopeError):
+        # Not registered yet, or no such layer: nothing is pinned. A storage fault is
+        # neither of those and must fail loud — a silent {} would drop every pin and
+        # let a pinned skill upgrade (D-4).
         return {}
     return dict(rv.value) if isinstance(rv.value, dict) else {}
 
 
-def _pin_scope(request: Request, params: Any) -> tuple[str, str]:
+def _pin_scope(request: Request, params: Any, *, write: bool = False) -> tuple[str, str]:
     """The layer a pin is stored at: the requested one, keyed by a real project.
 
     A pin's ``scope_id`` is a project *id* the database owns — resolved from a
     registered ``project_id`` or from the registered ``project_root`` path the
     client sends. A root the database does not own is refused like any other
     unregistered project, never silently stored at ``global`` (N-2 / W3-D1).
+
+    D-4 defaults a pin to ``project`` when the request names a registered project and
+    to ``workspace`` otherwise. The ladder keys a workspace by a path a project
+    already uses (``check_scope``), so the workspace layer is derived from the named
+    project. A request that names no project at all cannot name a layer: a *write*
+    is refused rather than widened to ``global`` (which would pin every project),
+    while the read-only inventory falls back to the global layer so listing never
+    needs a project.
     """
     layer = "project" if params is None else str(params.get("scope") or "project")
     if layer == "global":
         return "global", ""
-    if layer == "workspace":
-        return "workspace", ""
     project_id = "" if params is None else str(params.get("project_id") or "")
     root = "" if params is None else str(params.get("project_root") or "")
     connection = getattr(request.app.state, "connection", None)
@@ -159,7 +179,9 @@ def _pin_scope(request: Request, params: Any) -> tuple[str, str]:
     if connection is not None:
         try:
             rows = connection.execute("SELECT id, workspace_path FROM projects").fetchall()
-        except Exception:  # pragma: no cover - schema without projects
+        except sqlite3.OperationalError as exc:  # pragma: no cover - bare schema
+            if "no such table" not in str(exc):
+                raise
             rows = []
     if project_id:
         match = {str(row[0]) for row in rows if str(row[0]) == project_id}
@@ -171,15 +193,32 @@ def _pin_scope(request: Request, params: Any) -> tuple[str, str]:
             if row[1] and str(Path(str(row[1])).resolve()) == wanted
         }
     else:
-        # No project named: a project-layer pin has no owner, so it stays global
-        # rather than being written against an empty id.
-        return "global", ""
+        match = set()
     if not match:
+        if not (project_id or root) and not write:
+            # Read-only inventory with no project named: the global layer's pins.
+            return "global", ""
         raise PackageRefused(
             "project_root_unregistered",
-            f"{project_id or root} is not a registered project",
+            f"{project_id or root or layer} names no registered project",
         )
-    return "project", sorted(match)[0]
+    chosen = sorted(match)[0]
+    if layer == "workspace":
+        # D-4: the workspace layer is keyed by the path that project works in.
+        workspace = next(
+            (
+                normalize_workspace_id(str(row[1]))
+                for row in rows
+                if str(row[0]) == chosen and row[1]
+            ),
+            "",
+        )
+        if not workspace:
+            raise PackageRefused(
+                "project_root_unregistered", f"project {chosen} names no workspace"
+            )
+        return "workspace", workspace
+    return "project", chosen
 
 
 def _wire(value: Any) -> Any:
@@ -222,9 +261,17 @@ async def install(request: Request) -> Any:
         )
     except PackageRefused as refused:
         return _chip(refused)
-    if report.status == "refused":
-        # A refused install is a 4xx, not a 200 the panel would read as success.
-        return _refusal(report.reason_code, report.offending_entry, report.detail)
+    if report.status not in ("installed", "ready", "already_installed"):
+        # D-1/D-6: only a landed install, a dry-run consent body and the
+        # already-installed outcome are a 200. A refusal is a 4xx; a ``rolled_back``
+        # transaction (and any status the router cannot name) is a 500 with the prior
+        # copy intact — the panel must never read a rolled-back install as success.
+        return _refusal(
+            report.reason_code,
+            report.offending_entry,
+            report.detail,
+            status=None if report.status == "refused" else 500,
+        )
     return _wire(report)
 
 
@@ -297,7 +344,7 @@ async def pin(request: Request, skill_id: str) -> Any:
     try:
         _skill_id(skill_id)
         _scope(body.get("scope"))
-        pin_scope, pin_scope_id = _pin_scope(request, body)
+        pin_scope, pin_scope_id = _pin_scope(request, body, write=True)
         manage.pin_skill(
             skill_id,
             version,
@@ -317,7 +364,7 @@ async def unpin(request: Request, skill_id: str, scope: str = "project") -> Any:
     try:
         _skill_id(skill_id)
         _scope(scope)
-        pin_scope, pin_scope_id = _pin_scope(request, request.query_params)
+        pin_scope, pin_scope_id = _pin_scope(request, request.query_params, write=True)
         manage.unpin_skill(
             skill_id,
             settings=settings,

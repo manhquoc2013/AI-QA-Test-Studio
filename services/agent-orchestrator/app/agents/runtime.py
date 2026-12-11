@@ -166,6 +166,7 @@ class AgentRuntime:
         workspace_id: str | None = None,
         base_max_tokens: int | None = None,
         selection_trail: Any = None,
+        selection_app: Any = None,
     ) -> None:
         if max_retries < 0:
             raise ValueError(f"max_retries must be >= 0, got {max_retries}")
@@ -189,10 +190,17 @@ class AgentRuntime:
         from app.skills.selection import current_trail
 
         self.selection_trail = selection_trail if selection_trail is not None else current_trail()
-        self.selection_traces: list[Any] = self.selection_trail.traces
-        # The store this runtime writes to, captured once: a later app opening its
-        # own store must not move this runtime's rows.
-        self._trail_store = self.selection_traces
+        # The store is this runtime's app's own list, never ``_current``: that pointer
+        # moves whenever another app boots, and a runtime built per request would
+        # otherwise land its rows in the other app's trail.
+        for_app = getattr(self.selection_trail, "for_app", None)
+        store: Any
+        if selection_app is not None and callable(for_app):
+            store = for_app(selection_app)
+        else:
+            store = self.selection_trail.traces
+        self._trail_store = store
+        self.selection_traces: list[Any] = store
 
     # -- M-017: the decision, its ceiling and its trail ---------------------
 

@@ -6,6 +6,7 @@ this module only names its input and its output.
 """
 from __future__ import annotations
 
+import weakref
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Optional
 
@@ -88,14 +89,18 @@ class SelectionTrail:
     A single instance can outlive one app, so the rows are not kept on the
     instance: ``open_store(app)`` gives an app its own list and ``for_app`` reads
     it back, which means app B never sees (or clears) app A's rows. The
-    unscoped ``traces``/``append`` address the most recently opened store — the
-    path a runtime uses when it was not handed an app trail explicitly.
+    store is released with its app. The unscoped ``traces``/``append`` address the
+    most recently opened store — only the fallback for a caller that named no app.
     """
 
     def __init__(self, max_entries: int = 500, run_id: Optional[str] = None) -> None:
         self.max_entries = int(max_entries)
         self.run_id = run_id
-        self._stores: dict[int, list[SelectionTrace]] = {}
+        # Keyed by the app object, not ``id(app)``: the entry goes when its app does,
+        # so a long-lived process never accumulates a closed app's rows.
+        self._stores: weakref.WeakKeyDictionary[Any, list[SelectionTrace]] = (
+            weakref.WeakKeyDictionary()
+        )
         self._default: list[SelectionTrace] = []
         self._current: list[SelectionTrace] = self._default
 
@@ -104,11 +109,18 @@ class SelectionTrail:
         store: list[SelectionTrace] = []
         self._current = store
         if app is not None:
-            self._stores[id(app)] = store
+            self._stores[app] = store
         return store
 
     def for_app(self, app: Any) -> list[SelectionTrace]:
-        return self._stores.get(id(app), self._current)
+        """This app's own store, created on first use — never another app's rows."""
+        return self._stores.setdefault(app, [])
+
+    def release(self, app: Any) -> None:
+        """Drop a closed app's store, so a reused id can never read its rows."""
+        store = self._stores.pop(app, None)
+        if store is not None and self._current is store:
+            self._current = self._default
 
     @property
     def traces(self) -> list[SelectionTrace]:
