@@ -9,7 +9,7 @@ depends-on:
   - M-018
 blocked-by: []
 created: 2026-12-10T05:48:16Z
-last-updated: 2026-12-11T10:50:49Z
+last-updated: 2026-12-11T11:00:51Z
 current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:16Z
@@ -17,8 +17,7 @@ stage-starts:
   engineering-qa-engineer-wave-1: 2026-12-11T08:20:34Z
   utility-security-auditor-design: 2026-12-11T08:46:33Z
   engineering-backend-developer-wave-1: 2026-12-11T08:59:38Z
-  engineering-code-reviewer: 2026-12-11T10:41:22Z
-  engineering-qa-engineer-wave-2: 2026-12-11T10:42:49Z
+  engineering-code-reviewer: 2026-12-11T10:55:33Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -69,13 +68,19 @@ completed-stages:
     artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-11T10:43:58Z
+    blockers:
+      - code: AC9_PIN_NOT_ENFORCED_ON_UPGRADE
+        description: "AC-9's \"a pinned skill cannot be upgraded until unpinned\" is not enforced on the HTTP surface: `app/api/skills_router.py:291` resolves the pin map at a `scope_id` that is a filesystem path, which `app/settings/resolve.py:147-166` rejects with `unknown_scope_id` and `_pins` (`skills_router.py:144-152`) converts to `{}`; `manage.apply_upgrade` (`app/skills/manage.py:421-429`) never consults pins, so `POST /skills/{id}/upgrade/preview` + `/apply` replaces a pinned skill. Fix: resolve the scope with `_pin_scope` (as `list` does at `skills_router.py:204-212`), re-check the pin inside `apply_upgrade` before the swap, and add the pin→preview→422 `pinned` oracle, then let QA re-run on the fix."
+        request_ref: AC-9
+        check: "No executed red check exists — pytest is refused by this seat's rule grants, so I do not assert one. Reproducer for the owning seat: `PUT /skills/SK-9/pin {\"version\":\"1.2.0\",\"scope\":\"project\"}`, then `POST /skills/SK-9/upgrade/preview {\"source\":&lt;1.3.0 package&gt;}` — required 422 `pinned`, reviewed code returns 200; the suite's pin case is `tests/test/acceptance/test_f068_skill_scope_version.py::test_ac9_pin_blocks_upgrade_and_unpin_restores_latest` (green, and it never previews with a pin)."
+        task_id: ses_c9d666fd4799c8123f1a3b2315fa5cf38a20cbd0aa63604940552dd272846115
+    completed-at: 2026-12-11T11:00:45Z
     rework-receipt:
-      checkpoint: msg_264b3d8770017tmyiDWWWSNDzy
+      checkpoint: msg_264c338d2001Uy94FGNcCSbIt8
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 2
+      round: 4
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -84,18 +89,18 @@ completed-stages:
         - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: 68bc95b9544155b3cc6789850e9fcff67f2384c8
-        tree: 844fe09a9601915c4dab177933f8b778458e7031312227afda9ae95f346969c9
+        revision: 0fe5b6afc5b9ca98a10a12715bcf94cdf7cfc833
+        tree: b91f5803e3aa3271e9773176dcf3af400308768848cdf22db0fda4ce33642ae1
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
         inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
         lane: M-019
       stage: engineering-code-reviewer
-      session: ses_c2304a881c8f4c16ffaad586516c540a8b52e8b5b9d61a349f8fb29b470eb980
+      session: ses_c9d666fd4799c8123f1a3b2315fa5cf38a20cbd0aa63604940552dd272846115
       seat: code-reviewer
       artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
 kpi:
-  tokens-total: 210485471
+  tokens-total: 227311642
   cycle-time-start: 2026-12-10T05:48:16Z
   tokens-by-stage:
     engineering-business-analyst: 885294
@@ -103,7 +108,7 @@ kpi:
     engineering-solution-designer: 7051629
     utility-security-auditor-design: 2038703
     engineering-backend-developer-wave-1: 5726421
-    engineering-code-reviewer: 11004135
+    engineering-code-reviewer: 2543604
     utility-security-auditor-review: 2332750
     engineering-qa-engineer-wave-2: 6007106
   tokens-by-feature: {}
@@ -117,10 +122,10 @@ kpi:
     engineering-solution-designer: 0.124
     utility-security-auditor-design: 0.061
     engineering-backend-developer-wave-1: 0.0779
-    engineering-code-reviewer: 0.1798
+    engineering-code-reviewer: 0.0555
     utility-security-auditor-review: 0.0581
     engineering-qa-engineer-wave-2: 0.0949
-  cost-usd: 2.2949
+  cost-usd: 2.5812
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -136,7 +141,7 @@ kpi:
     engineering-solution-designer: 3
     utility-security-auditor-design: 1
     engineering-backend-developer-wave-1: 1
-    engineering-code-reviewer: 3
+    engineering-code-reviewer: 1
     utility-security-auditor-review: 1
     engineering-qa-engineer-wave-2: 3
   first-code-at: 2026-12-11T08:24:24.725Z
@@ -147,7 +152,7 @@ escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   utility-security-auditor-review: 2
-  engineering-code-reviewer: 1
+  engineering-code-reviewer: 2
 locked-fields: []
 version: 2
 finalizers: []
@@ -165,13 +170,13 @@ feature-req: |
 clarification-notes: "P6.0 scaffold (LANE-1796881593378-72e4, seat software-project-manager): record minted only — status proposed, no BA brief, no stage dispatched. `current-stage: engineering-business-analyst` and `stage-starts[engineering-business-analyst]` are scaffold entry stamps, not a stage that ran. Lane fitted at scaffold: L. Deps M-015, M-014, M-018. Roadmap: docs/MODULE_PLAN.md §1.2."
 review-rounds:
   utility-security-auditor-design: 1
-  engineering-code-reviewer: 2
+  engineering-code-reviewer: 4
   utility-security-auditor-review: 1
   engineering-qa-engineer-wave-2: 1
 requeued-at:
   utility-security-auditor-review: 2026-12-11T10:50:48.664Z
   engineering-qa-engineer-wave-2: 2026-12-11T10:41:21.704Z
-  engineering-code-reviewer: 2026-12-11T10:41:22.404Z
+  engineering-code-reviewer: 2026-12-11T10:55:33.000Z
 ---
 # Pipeline State: Skill Packages
 
@@ -189,7 +194,7 @@ Cài đặt, quản lý và chọn custom skill an toàn: import dir/zip có ch�
 - engineering-backend-developer-wave-1: Pass (2026-12-11)
 - engineering-code-reviewer: Changes-requested (2026-12-11)
 - utility-security-auditor-review: queued
-- engineering-qa-engineer-wave-2: running (started 2026-12-11 10:42Z)
+- engineering-qa-engineer-wave-2: queued
 - utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.

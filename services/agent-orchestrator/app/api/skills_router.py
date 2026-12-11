@@ -221,6 +221,35 @@ def _pin_scope(request: Request, params: Any, *, write: bool = False) -> tuple[s
     return "project", chosen
 
 
+def _governing_pins(settings: Any, request: Request, params: Any) -> dict[str, Any]:
+    """Every pin layer that governs this skill, merged (D-4 / AC-9).
+
+    A pin is *stored* at one layer but governs the whole resolved chain, so the
+    upgrade gate reads the project layer **and** that project's workspace layer:
+    a pin must not be bypassed by previewing or applying at the other layer. The
+    map is keyed by ``skill_id``, so the most specific layer read last wins.
+
+    A request that names no registered project can only carry global pins; a layer
+    keyed by a project that has no workspace path contributes nothing.
+    """
+    merged: dict[str, Any] = dict(_pins(settings, "global", ""))
+    named = dict(params or {})
+    named["scope"] = "project"
+    layer, project_id = _pin_scope(request, named)
+    if layer != "project":
+        return merged
+    try:
+        workspace_scope, workspace_id = _pin_scope(
+            request, {"scope": "workspace", "project_id": project_id}
+        )
+    except PackageRefused:
+        workspace_scope, workspace_id = "", ""
+    if workspace_scope == "workspace":
+        merged.update(_pins(settings, workspace_scope, workspace_id))
+    merged.update(_pins(settings, "project", project_id))
+    return merged
+
+
 def _wire(value: Any) -> Any:
     if is_dataclass(value) and not isinstance(value, type):
         return asdict(value)
@@ -288,7 +317,7 @@ async def preview(request: Request, skill_id: str) -> Any:
             scope=scope,
             root=_default_root(request),
             project_root=project_root,
-            pins=_pins(settings, scope, project_root or ""),
+            pins=_governing_pins(settings, request, body),
             limits=_limits(settings),
             audit=_audit_sink(request),
         )
@@ -310,6 +339,7 @@ async def apply(request: Request, skill_id: str) -> Any:
             scope=scope,
             root=_default_root(request),
             project_root=project_root,
+            pins=_governing_pins(settings, request, body),
             limits=_limits(settings),
             audit=_audit_sink(request),
         )

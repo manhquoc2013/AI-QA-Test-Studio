@@ -386,8 +386,11 @@ def preview_upgrade(
             installed = existing[0]
             from_version = str(_manifest_dict(installed).get("version", ""))
             if pin is not None and pin != staged.version:
+                # D-4 / AC-9: a pin blocks an upgrade until unpinned, at every level
+                # — the refusal reason is the closed code ``pinned``, so the panel and
+                # the route report one cause rather than a generic conflict.
                 raise PackageRefused(
-                    "duplicate_conflict",
+                    "pinned",
                     f"{staged.skill_id} is pinned at {pin}; unpin before upgrading",
                     staged.skill_id,
                 )
@@ -424,10 +427,16 @@ def apply_upgrade(
     scope: str = "project",
     root: os.PathLike[str] | str,
     project_root: Any = None,
+    pins: Any = None,
     audit: Any = None,
     limits: Optional[InstallLimits] = None,
 ) -> ApplyReport:
-    """Re-validate the previewed diff and swap every installed copy (D-9)."""
+    """Re-validate the previewed diff and swap every installed copy (D-9).
+
+    ``pins`` is the pin map resolved for the caller's scope; a pinned ``skill_id``
+    refuses before any write, so the AC-9 guard is enforced by the contract and not
+    only by the preview route (or the panel's disabled button).
+    """
     skill_id = str(_get(diff, "skill_id", "") or "")
     scratch_parent: Optional[Path] = None
     try:
@@ -445,6 +454,18 @@ def apply_upgrade(
             source, scratch_parent / "body", max_bytes=caps.max_bytes,
             max_entries=caps.max_entries,
         )
+        # D-4 / AC-9: the pin gate is re-checked here, as soon as the target version
+        # is known and before any digest/token work or swap — a pinned skill refuses
+        # with ``pinned`` even when the caller presents a stale or forged diff, and
+        # bypassing the preview route (or the panel's disabled button) cannot move a
+        # pinned copy.
+        pin = _pin_map(pins).get(skill_id)
+        if pin is not None and pin != staged.version:
+            raise PackageRefused(
+                "pinned",
+                f"{skill_id} is pinned at {pin}; unpin before upgrading",
+                skill_id,
+            )
         expected = _get(diff, "source_sha256", None)
         if expected is not None and str(expected) != staged.sha256:
             raise PackageRefused(

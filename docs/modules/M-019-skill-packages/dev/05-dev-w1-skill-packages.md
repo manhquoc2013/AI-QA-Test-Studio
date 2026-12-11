@@ -1,30 +1,24 @@
-# M-019 wave 1 — skill packages (F-067/F-068/F-069) — rework 5
-
+# M-019 wave 1 — skill packages (F-067/F-068/F-069) — rework 6
 ## Work orders delivered
 - WO-M019-01 F-067 — implemented; install is a 200 only for `installed|ready|already_installed`, `refused` is 4xx and `rolled_back` (or any unnamed status) is a **500**, never a success body.
-- WO-M019-02 F-068 — implemented; `_registered_roots`/`_pin_scope` catch only `sqlite3.OperationalError("no such table")`, so a locked/corrupt store surfaces instead of answering 403.
-- WO-M019-03 F-069 — implemented; **trail seam**: `create_app` opens `app.state.skill_trail` before the factory and passes `selection_trail`+`selection_app`; `LLMFactory` forwards both; `AgentRuntime` resolves `for_app(app)`, never `_current`; `_stores` is a `WeakKeyDictionary` (released with its app) with an explicit `release(app)`.
-- WO-M019-04 API — implemented; per D-4 a project-layer *write* with no project is refused 403 instead of widening the pin to `global`, `scope=workspace` keys the named project's workspace path (was an uncaught 500), and `_pins` catches only `UnknownSettingKey|ScopeError` so a fault cannot silently drop every pin.
-- WO-M019-05 UI — unchanged; `rolled_back` already labelled (`skillsSettings.ts:59`), so the new 500 renders its code.
-
+- WO-M019-02 F-068 — implemented; **AC-9 pin gate closed**: preview/apply resolve pins through `_pin_scope` (project layer *and* that project's workspace layer) instead of a filesystem path, and `apply_upgrade(..., pins=)` re-checks the pin before the digest/token work and before any swap, refusing `pinned`; `_registered_roots`/`_pin_scope` catch only `sqlite3.OperationalError("no such table")`, so a locked or corrupt store surfaces instead of answering 403.
+- WO-M019-03 F-069 — implemented; trail seam — `create_app` opens `app.state.skill_trail` before the factory and passes `selection_trail`+`selection_app`; `LLMFactory` forwards both; `AgentRuntime` resolves `for_app(app)`, never `_current`; `_stores` is a `WeakKeyDictionary` with an explicit `release(app)`.
+- WO-M019-04 API — implemented; per D-4 a project-layer *write* with no project is refused 403 instead of widening the pin to `global`, `scope=workspace` keys the named project's workspace path, and `_pins` catches only `UnknownSettingKey|ScopeError` so a fault cannot silently drop every pin.
+- WO-M019-05 UI — unchanged; `rolled_back` already labelled (`skillsSettings.ts:59`), so the new 500 renders its code; `pinned` is already labelled (`:61`).
 ## Files changed
-`app/api/skills_router.py`, `app/skills/selection.py`, `app/agents/runtime.py`, `app/llm/factory.py`, `app/api/server.py`; QA-owned oracles untouched.
-
+`app/api/skills_router.py` (new `_governing_pins`; `pins=` on preview and apply), `app/skills/manage.py` (preview pin reason `pinned`; `apply_upgrade(..., pins=None)` re-check placed right after staging), plus rework 5's `app/skills/selection.py`, `app/agents/runtime.py`, `app/llm/factory.py`, `app/api/server.py`; QA-owned oracles untouched.
 ## Tests owed (owner: qa-engineer)
-- `pytest tests/test/acceptance/test_f067_skill_package_install.py tests/test/acceptance/test_f068_skill_scope_version.py tests/test/acceptance/test_f069_skill_selection_runtime.py -q` → **45 passed** (run_call_00_ScOJ7OGfyRUBLbLzIagi8178).
-- Seam slice (`test_llm_factory`, `test_agent_runtime_contracts`, `test_ext_{skill_registry,loader,manifest,hooks}`, `test_settings_{registry,api}`, `test_reasoning_runtime`, `test_model_{bindings,providers,connection_test}`) → **130 passed, 1 skipped** (run_call_00_WX9s33yIzpsvvjiSPtGa2573).
-- Owed, no oracle today: two apps read only their own `/skills/selection`; `rolled_back` ≠ 200; project pin with no project ≠ global write; pin-store fault ≠ "no pins".
-
+- `pytest tests/test/acceptance/test_f0{67,68,69}_*.py -q` (cwd `services/agent-orchestrator`) → **49 passed**, exit 0 (run_call_00_F7Yb7nUVj9zuez4mRyHw5346); `node --test apps/desktop-ui/tests/skills_settings.test.ts` → **10 passed**, exit 0 (run_call_01_5liF1KSjlJiQv2pfz0ga0351).
+- Pin-gate slice (scratch, not shipped): red before (2 failed — preview 200 with a live `apply_token`; `apply_upgrade` `TypeError: unexpected keyword argument 'pins'`, run_call_00_8wrLidsQDGkylcyErbLx7187) → green after (3 passed, run_call_00_ET_RDQ18v03EZuY2PZvb4Sn9513): pin 1.2.0 ⇒ preview 422 `pinned`, apply 422 `pinned` with one `deny` audit row and 1.2.0 still on disk; unpin ⇒ preview 200 ⇒ apply 200 ⇒ 1.3.0; a workspace-layer pin also blocks a project-layer preview while the pre-fix expression `_pins(settings, scope, <path>)` reads `{}`.
+- **OWED ORACLE — qa-engineer**: extend `test_ac9_pin_blocks_upgrade_and_unpin_restores_latest` (`test_f068_skill_scope_version.py:419`) to pin 1.2.0, then over HTTP `POST /skills/SK-9/upgrade/preview` ⇒ 422 `pinned` (and `/apply` with the previewed token ⇒ 422 `pinned`, tree unchanged), unpin ⇒ preview 200 ⇒ apply 200. The F-068 docstring at `:19` still documents `apply_upgrade(..., audit=None)`; add `pins=None`.
+- Also owed, no oracle today: two apps read only their own `/skills/selection`; `rolled_back` ≠ 200; a project pin with no project ≠ a global write; a pin-store fault ≠ "no pins".
 ## Build, lint, typecheck
-`ruff check app tests` All checks passed; `scripts/check_layers.py` OK 129 files; `npm run typecheck` `tsc --noEmit` exit 0; `node --test apps/desktop-ui/tests/skills_settings.test.ts` 10 passed (run_call_00_1HwY0kuxkSALlnSJZGcn7792).
-Scratch probe `PROBE OK`: app A's runtime built *after* app B booted writes A's store and `GET /skills/selection` returns it; `release` drops it; `rolled_back` → 500 `io_error`; malformed-DB lookup → 500; `_pin_scope` read `("global","")`, write refused, `("project","P-1")`, `("workspace", <path>)`.
-
+`python -m ruff check app tests` All checks passed, exit 0; `python scripts/check_layers.py` OK 129 files, exit 0; `npm run typecheck --prefix apps/desktop-ui` `tsc --noEmit`, exit 0. All re-run after the last code edit.
 ## Data and contract changes
-No migration; `DEFAULT_SETTING_KEYS` stays `()`. Install 500 carries `{code, offending_entry, detail}`; a project pin with no project is 403. Rollback = revert the five files.
-
+Additive, no migration: `apply_upgrade(..., pins: Any = None)` is a new keyword-only argument and the preview refusal for a pinned skill changes reason `duplicate_conflict` → `pinned` (a code D-4/D-25 already declares); `DEFAULT_SETTING_KEYS` stays `()`. Rollback = revert the two files, each side independent.
 ## Method
-Rejected: `_current` capture, blanket `except Exception`, widening a pin to `global`. Caps 8 MiB/one key vs D-2's two at 10 MiB, `/skills/selection` vs D-7 `trace`, `ready` and flat `skills.pins` stay as shipped — oracles pin them (`test_f068:985,993`, F-067 AC-1, `manage._pin_map`) and the plan contradicts itself (D-2 vs WO-04's "three keys") → `solution-designer`+`business-analyst` amend D-2/D-7; 8 MiB is the stricter side.
-
+Root cause: a path where `check_scope` wants a `projects.id`, so `_pins` swallowed `unknown_scope_id` to `{}` — the guard read as "no pins". Rejected: passing a raw id, and fixing only the route (the guard must live in the contract, per D-9). The merged map reads global + the project's workspace + the project layer, and is read after staging (target version known) but before digest/token, so `pinned` is never masked by a stale diff. Caps 8 MiB/one key vs D-2's two at 10 MiB, `/skills/selection` vs D-7 `trace`, `ready` and flat `skills.pins` stay as shipped — oracles pin them and the plan contradicts itself (D-2 vs WO-04's "three keys") → `solution-designer`+`business-analyst` amend D-2/D-7; 8 MiB is the stricter side.
 ## Open risks
-1. `qa-engineer`: the four behaviours above have no oracle; my probe is their only evidence.
-2. Panel not mounted — OD-1 gives that to F-072 (`M-020`), not this order.
+1. `qa-engineer`: the AC-9 HTTP oracle above is the only missing proof; the pin gate and rework 5's four behaviours rest on my scratch probe.
+2. `docs/JOURNAL.md` is outside this seat's write scope — apply: "2026-12-11 — M-019 F-068 AC-9: preview/apply resolve pins via `_pin_scope` (project + workspace layer) and `apply_upgrade` re-checks the pin before any swap, answering 422 `pinned`; preview reason `duplicate_conflict` → `pinned`. Oracle owed: extend `test_ac9_pin_blocks_upgrade_and_unpin_restores_latest`."
+3. Panel not mounted — OD-1 gives that to F-072 (`M-020`), not this order.

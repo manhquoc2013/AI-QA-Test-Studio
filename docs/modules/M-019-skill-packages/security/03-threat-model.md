@@ -40,10 +40,10 @@ Out of scope: signing/provenance and marketplace install (spec non-goals); MCP l
 | `/skills/trace` discloses another run's rows | Process-global `SelectionTrail` (500 entries) is readable only behind the token; the trace shape carries no prompt text — ids, closed reasons, charges; one operator, no RBAC (Q-04) | D-6, design line 24 |
 | Secret leak in package content, report excerpt or audit `detail` | SecretMasker runs on both prompt sides before every call and on the excerpt (`SecretMasker`ed per D-9); placeholders are the fixed set | `agents/runtime.py:6,291-295`; AGENTS.md KB-006 |
 
-## Must-fix items (review gates; no blocker left)
+## Must-fix items (all four closed — measured oracles)
 | ID | Owner | Closure oracle |
 |---|---|---|
 | MF-1 | backend-developer, WO-M019-01 | the AC-3 trio green: lying-metadata test plus both `>` boundary tests, with no write outside `<level>/skills/` in any refusal |
 | MF-2 | backend-developer, WO-M019-02 + WO-M019-04 | D-9's two oracles green, including the `.qa` / `.qa/extensions` junction cases; review that no delete/replace in `app/skills/manage.py` runs before the per-component link check |
 | MF-3 | backend-developer, WO-M019-02 | `test_ac7_apply_token_bound_to_previewed_digest_and_swap_refused` green; preview still writes nothing |
-| MF-4 | backend-developer, WO-M019-05 | `skills_settings.test.ts` AC-1 renders prompt (or excerpt per SEC-4) + `requires_mcp` + `permissions` for the pending package |
+| MF-4 | backend-developer, WO-M019-05 | **Closed — measured, green on c66b7307b:** `test_f067_skill_package_install.py::test_ac1_dry_run_consent_masks_secrets_and_publishes_requirements` and `skills_settings.test.ts::AC-1 consent renders the masked excerpt, requires_mcp and permissions before Import` — both mapped to MF-4 at `docs/modules/M-019-skill-packages/qa/acceptance-map.json:95-96` with `due_stage: utility-evidence-auditor` |
