@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-11T07:30:21.366Z",
+  "last_modified_at": "2026-12-11T07:42:02.442Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -328,8 +328,8 @@
         "M-004"
       ],
       "topo_level": 4,
-      "status": "in_progress",
-      "claimed_by": "tab-33d41391302741d5",
+      "status": "orphaned",
+      "claimed_by": null,
       "claimed_at": "2026-12-11T07:30:20.505Z",
       "heartbeat_at": "2026-12-11T07:30:21.365Z",
       "current_stage": null,
@@ -340,9 +340,9 @@
       "name": "Adaptive Reasoning",
       "slug": "adaptive-reasoning",
       "risk_path": "M",
-      "claimed_pid": 22116,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-33d41391302741d5",
       "restored_at": "2026-12-11T07:30:20.505Z"
     },
@@ -619,13 +619,11 @@
     "tab-33d41391302741d5": {
       "started_at": "2026-12-11T02:55:59.030Z",
       "last_seen": "2026-12-11T07:30:21.365Z",
-      "claimed_modules": [
-        "M-017"
-      ],
+      "claimed_modules": [],
       "completed_modules": [],
       "failed_modules": [],
       "skipped_modules": []
     }
   },
-  "version": 1372
+  "version": 1373
 }

@@ -380,7 +380,7 @@ def create_app(    *,
             return
         await websocket.accept()
         if not await _authorized(websocket):
-            await websocket.close(code=POLICY_VIOLATION)
+            await _close_quietly(websocket, POLICY_VIOLATION)
             return
         bus: EventBus = websocket.app.state.events
         subscription = bus.subscribe(asyncio.get_running_loop())
@@ -448,10 +448,16 @@ async def _watch_disconnect(websocket: WebSocket) -> None:
 
 
 async def _close_quietly(websocket: WebSocket, code: int) -> None:
-    """Close a socket the bus dropped without raising into the caller's task."""
+    """Close a socket the bus dropped without raising into the caller's task.
+
+    A peer that vanished before the close (a window torn down mid-handshake — the
+    React dev double-mount does exactly that) surfaces as uvicorn's
+    ``ClientDisconnected`` rather than a Starlette disconnect, so the whole close
+    is best-effort: the socket is already gone and nothing is left to report.
+    """
     try:
         await websocket.close(code=code)
-    except (WebSocketDisconnect, RuntimeError):
+    except Exception:  # noqa: BLE001 - a close must never raise into the caller
         return
 
 

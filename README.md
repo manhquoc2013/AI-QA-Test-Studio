@@ -132,7 +132,9 @@ curl.exe http://127.0.0.1:8765/healthz
 (`crates/qa-runner-mcp/src/main.rs:78-102`). Phải build trước (mục **Build**) — `McpRunnerClient`
 nhận đường dẫn binary lúc khởi tạo.
 
-**UI.** Chưa có lệnh chạy UI — xem **Build**. Bản React hiện chỉ được kiểm bằng `typecheck`.
+**UI.** `npm run tauri dev --prefix apps/desktop-ui` mở cửa sổ thật; xem **Build** cho bản đóng gói.
+Ở chế độ dev, shell tự chạy orchestrator từ checkout (mục **Desktop app** bên dưới), nên không phải
+bật service bằng tay.
 
 ## Build
 
@@ -142,7 +144,7 @@ nhận đường dẫn binary lúc khởi tạo.
 | MCP workspace | `cargo build -p qa-workspace-mcp --release` | `target/release/qa-workspace-mcp(.exe)` |
 | Cả workspace | `cargo build --workspace --release` | hai binary trên; `qa-core-py`, `qa-supervisor` chỉ là lib |
 | Python service | `python -m pip install -e "services/agent-orchestrator"` | cài editable bằng setuptools (không bundle) |
-| Desktop UI | *không có* | — |
+| Desktop UI | `npm run build --prefix apps/desktop-ui` | `apps/desktop-ui/dist/` (Vite bundle) |
 
 Sản phẩm nằm trong thư mục target của cargo: mặc định `<repo>/target/{debug,release}`, hoặc
 `$CARGO_TARGET_DIR/{debug,release}` khi biến đó được đặt (máy này: `D:\Cache\cargo-target`). Bỏ
@@ -156,6 +158,21 @@ và `apps/desktop-ui/src-tauri` là shell Tauri nhúng bundle đó.
 npm run tauri dev --prefix apps/desktop-ui                 # chạy app để test logic
 powershell -NoProfile -File scripts/build-installer.ps1     # sidecar + installer NSIS
 ```
+
+`tauri dev` là lệnh duy nhất: Vite lên cổng 1420, shell mở cửa sổ, và **shell tự spawn orchestrator
+từ checkout** (`python -m app.api.server`, thư mục `services/agent-orchestrator`) với cổng trống +
+token mỗi lần chạy — cùng pipeline với bản đóng gói. Ba điều kiện để nhánh dev chạy:
+
+- `python` có `fastapi`/`uvicorn` (cài bằng `python -m pip install -e "services/agent-orchestrator"`);
+  đặt biến `QA_DEV_PYTHON` nếu muốn dùng interpreter khác.
+- Origin của Vite được truyền cho service qua `QA_ORCH_ORIGINS`, nếu không handshake `/ws` bị 403.
+- Sidecar trong `binaries/` **không** được dùng ở dev (tránh chạy binary cũ); muốn build MCP server
+  cho dev thì `cargo build -p qa-runner-mcp -p qa-workspace-mcp` — chúng nằm cạnh shell trong
+  `target/debug` và `/healthz` báo `not-configured` nếu thiếu.
+
+Đóng gói: `binaries/` chỉ được khai trong `src-tauri/tauri.bundle.conf.json` (`npm run tauri:bundle`),
+nên `cargo build`/`tauri dev` không đòi ba binary phải tồn tại trước. `scripts/build-installer.ps1`
+đã đi qua đúng script đó.
 
 Installer ra ở `apps/desktop-ui/src-tauri/target/release/bundle/nsis/*-setup.exe` (hoặc
 `$CARGO_TARGET_DIR/release/bundle/nsis/…` khi biến đó được đặt — máy này: `D:\Cache\cargo-target`). Mở file đó (hoặc
