@@ -2,19 +2,23 @@
 //!
 //! The Rust side owns the window and the orchestrator process. On launch it:
 //!
-//! 1. finds the bundled `orchestrator.exe` sidecar (absent in a plain
-//!    `npm run tauri dev` checkout, where the service is started by hand);
+//! 1. finds the orchestrator to run: the bundled `orchestrator.exe` sidecar in a
+//!    packaged app, or — in a development build that has no bundle — the Python
+//!    service straight out of the checkout, so `npm run tauri dev` is the only
+//!    command a developer types;
 //! 2. picks a **free loopback port** — never a fixed one, so a busy 8765 or any
 //!    other listener on the client machine cannot collide with the app;
-//! 3. mints a per-launch token and starts the sidecar with
+//! 3. mints a per-launch token and starts the service with
 //!    `QA_ORCH_TOKEN` / `QA_ORCH_PORT` / `QA_DB_PATH` in its environment;
 //! 4. waits until that port actually accepts connections, retrying on a fresh
 //!    port if the child dies or never binds;
 //! 5. injects `window.__AI_QA_RUNTIME__ = {port, token}` into the webview before
-//!    any app code runs, and kills the child when the app exits.
+//!    any app code runs, and kills the child — and the MCP servers it spawned —
+//!    when the app exits.
 //!
 //! The UI therefore needs no configuration and the user opens one executable.
 
+use std::env;
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -28,15 +32,50 @@ use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 const HEALTH_TIMEOUT: Duration = Duration::from_secs(20);
 /// Each attempt uses a fresh free port; a child that dies is retried.
 const MAX_PORT_ATTEMPTS: usize = 3;
+/// Per-attempt connect timeout while polling the port.
+const CONNECT_TIMEOUT: Duration = Duration::from_millis(250);
+/// Pause between two readiness probes.
+const PROBE_INTERVAL: Duration = Duration::from_millis(150);
+
 const TOKEN_ENV: &str = "QA_ORCH_TOKEN";
 const PORT_ENV: &str = "QA_ORCH_PORT";
 const DB_PATH_ENV: &str = "QA_DB_PATH";
+const WORKSPACE_ROOT_ENV: &str = "QA_WORKSPACE_ROOT";
+const RUNNER_BIN_ENV: &str = "QA_RUNNER_MCP_BIN";
+const WORKSPACE_BIN_ENV: &str = "QA_WORKSPACE_MCP_BIN";
 
-/// Owns the sidecar child so it can be killed when the window closes.
+/// Bundled next to the orchestrator in a packaged app.
+const SIDECAR_BIN: &str = "orchestrator.exe";
+const RUNNER_BIN: &str = "qa-runner-mcp.exe";
+const WORKSPACE_BIN: &str = "qa-workspace-mcp.exe";
+
+/// A development run executes the service from the checkout instead of a bundle.
+/// `QA_DEV_PYTHON` is the only knob: the interpreter is whatever `python` means
+/// on the developer's PATH, and the module is the service's own entry point.
+const DEV_PYTHON_ENV: &str = "QA_DEV_PYTHON";
+const DEV_PYTHON: &str = "python";
+const DEV_SERVICE_MODULE: &str = "app.api.server";
+const DEV_SERVICE_DIR: &str = "services/agent-orchestrator";
+
+/// Owns the service child so it can be killed when the window closes.
 struct Orchestrator {
     child: Mutex<Option<Child>>,
     port: u16,
     token: String,
+}
+
+/// What to execute for this run, and where it expects its neighbours.
+struct Launch {
+    program: PathBuf,
+    args: &'static [&'static str],
+    /// `Some` only for a checkout run: the service is started from its own
+    /// directory so its `app` package imports without an editable install.
+    current_dir: Option<PathBuf>,
+    /// Directory the MCP server binaries are expected in; passed to the service.
+    bin_dir: PathBuf,
+    /// A dev run keeps the service on the terminal the developer is watching,
+    /// so a missing module or a bad interpreter is visible instead of silent.
+    inherit_stderr: bool,
 }
 
 fn free_loopback_port() -> std::io::Result<u16> {
@@ -48,16 +87,29 @@ fn free_loopback_port() -> std::io::Result<u16> {
     Ok(port)
 }
 
-fn accepts_connections(port: u16, timeout: Duration) -> bool {
+/// Poll the port until it accepts a connection, giving up as soon as the child
+/// exits: a missing interpreter or module must fail fast, not burn the timeout.
+fn wait_until_ready(child: &mut Child, port: u16) -> Result<(), String> {
     let addr: SocketAddr = ([127, 0, 0, 1], port).into();
-    let deadline = Instant::now() + timeout;
+    let deadline = Instant::now() + HEALTH_TIMEOUT;
     while Instant::now() < deadline {
-        if TcpStream::connect_timeout(&addr, Duration::from_millis(250)).is_ok() {
-            return true;
+        if TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).is_ok() {
+            return Ok(());
         }
-        sleep(Duration::from_millis(150));
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                return Err(format!(
+                    "orchestrator exited with {status} before binding 127.0.0.1:{port}"
+                ))
+            }
+            Ok(None) => {}
+            Err(err) => return Err(format!("cannot poll the service: {err}")),
+        }
+        sleep(PROBE_INTERVAL);
     }
-    false
+    Err(format!(
+        "orchestrator did not bind 127.0.0.1:{port} in time"
+    ))
 }
 
 /// 64 hex characters from two v4 UUIDs — a per-launch token no one can guess.
@@ -70,45 +122,145 @@ fn new_token() -> String {
 }
 
 fn sidecar_path(resource_dir: &Path) -> PathBuf {
-    resource_dir.join("binaries").join("orchestrator.exe")
+    resource_dir.join("binaries").join(SIDECAR_BIN)
+}
+
+/// The bundled sidecar, when this install actually carries one.
+fn sidecar_launch(resource_dir: &Path) -> Option<Launch> {
+    let exe = sidecar_path(resource_dir);
+    if !exe.is_file() {
+        return None;
+    }
+    let bin_dir = exe.parent().unwrap_or_else(|| Path::new(".")).to_path_buf();
+    Some(Launch {
+        program: exe,
+        args: &[],
+        current_dir: None,
+        bin_dir,
+        inherit_stderr: false,
+    })
+}
+
+/// The repository root as it was when this binary was compiled.
+///
+/// A dev build never leaves the machine that produced it, so the compile-time
+/// path is the honest one; `QA_DEV_PYTHON` is the only thing a developer needs
+/// to point elsewhere.
+fn checkout_root() -> PathBuf {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    manifest_dir
+        .ancestors()
+        .nth(3)
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| manifest_dir.to_path_buf())
+}
+
+/// The same service, run from the checkout: no bundle, no sidecar binary.
+fn dev_launch() -> Option<Launch> {
+    let service_dir = checkout_root().join(DEV_SERVICE_DIR);
+    if !service_dir.join("app").is_dir() {
+        return None;
+    }
+    let program = env::var_os(DEV_PYTHON_ENV)
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(DEV_PYTHON));
+    // The MCP binaries sit next to this executable: `target/debug` locally, or
+    // `$CARGO_TARGET_DIR/debug` when the checkout pins a shared target dir.
+    let bin_dir = env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(Path::to_path_buf))
+        .unwrap_or_else(|| PathBuf::from("."));
+    Some(Launch {
+        program,
+        args: &["-m", DEV_SERVICE_MODULE],
+        current_dir: Some(service_dir),
+        bin_dir,
+        inherit_stderr: true,
+    })
+}
+
+/// Packaged runs use the sidecar; a release build without one is an incomplete
+/// install and stays silent (the window still opens). A dev build — detected by
+/// Tauri's `dev` cfg, i.e. no `custom-protocol` feature — falls back to the
+/// checkout so one command boots the whole stack.
+fn resolve_launch(resource_dir: &Path) -> Option<Launch> {
+    if let Some(launch) = sidecar_launch(resource_dir) {
+        return Some(launch);
+    }
+    if cfg!(dev) {
+        return dev_launch();
+    }
+    None
+}
+
+fn command_for(launch: &Launch) -> Command {
+    let mut command = Command::new(&launch.program);
+    command.args(launch.args);
+    if let Some(dir) = &launch.current_dir {
+        command.current_dir(dir);
+    }
+    command
 }
 
 fn spawn_orchestrator(
-    exe: &Path,
+    launch: &Launch,
     db_path: &Path,
     workspace_root: &Path,
 ) -> Result<Orchestrator, String> {
     let token = new_token();
-    // The MCP servers are bundled next to the sidecar and started by it; the
-    // shell only tells the service where they are.
-    let bin_dir = exe.parent().unwrap_or_else(|| Path::new("."));
     let mut last_error = String::from("no attempt made");
     for _ in 0..MAX_PORT_ATTEMPTS {
         let port = free_loopback_port().map_err(|err| err.to_string())?;
-        let mut child = Command::new(exe)
+        let mut child = command_for(launch)
             .env(TOKEN_ENV, &token)
             .env(PORT_ENV, port.to_string())
             .env(DB_PATH_ENV, db_path)
-            .env("QA_RUNNER_MCP_BIN", bin_dir.join("qa-runner-mcp.exe"))
-            .env("QA_WORKSPACE_MCP_BIN", bin_dir.join("qa-workspace-mcp.exe"))
-            .env("QA_WORKSPACE_ROOT", workspace_root)
+            .env(WORKSPACE_ROOT_ENV, workspace_root)
+            .env(RUNNER_BIN_ENV, launch.bin_dir.join(RUNNER_BIN))
+            .env(WORKSPACE_BIN_ENV, launch.bin_dir.join(WORKSPACE_BIN))
             .stdin(Stdio::null())
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
+            .stderr(if launch.inherit_stderr {
+                Stdio::inherit()
+            } else {
+                Stdio::null()
+            })
             .spawn()
-            .map_err(|err| format!("cannot start {}: {err}", exe.display()))?;
-        if accepts_connections(port, HEALTH_TIMEOUT) {
-            return Ok(Orchestrator {
-                child: Mutex::new(Some(child)),
-                port,
-                token,
-            });
+            .map_err(|err| format!("cannot start {}: {err}", launch.program.display()))?;
+        match wait_until_ready(&mut child, port) {
+            Ok(()) => {
+                return Ok(Orchestrator {
+                    child: Mutex::new(Some(child)),
+                    port,
+                    token,
+                })
+            }
+            Err(err) => {
+                last_error = err;
+                kill_tree(&mut child);
+            }
         }
-        last_error = format!("orchestrator did not bind 127.0.0.1:{port} in time");
-        let _ = child.kill();
-        let _ = child.wait();
     }
     Err(last_error)
+}
+
+/// Terminate the service and everything it spawned.
+///
+/// std's `kill` is `TerminateProcess`, which leaves the two stdio MCP servers
+/// running; `taskkill /T` walks the tree so closing the app closes all three.
+fn kill_tree(child: &mut Child) {
+    #[cfg(windows)]
+    {
+        let pid = child.id().to_string();
+        let _ = Command::new("taskkill")
+            .args(["/PID", pid.as_str(), "/T", "/F"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+    let _ = child.kill();
+    let _ = child.wait();
 }
 
 fn main_window(app: &tauri::App, script: Option<&str>) -> tauri::Result<()> {
@@ -128,8 +280,7 @@ pub fn run() {
         .setup(|app| {
             let mut script = None;
             if let Ok(resource_dir) = app.path().resource_dir() {
-                let exe = sidecar_path(&resource_dir);
-                if exe.is_file() {
+                if let Some(launch) = resolve_launch(&resource_dir) {
                     let app_data = app
                         .path()
                         .app_data_dir()
@@ -140,7 +291,7 @@ pub fn run() {
                         let _ = std::fs::create_dir_all(parent);
                     }
                     let _ = std::fs::create_dir_all(&workspace_root);
-                    match spawn_orchestrator(&exe, &db_path, &workspace_root) {
+                    match spawn_orchestrator(&launch, &db_path, &workspace_root) {
                         Ok(orchestrator) => {
                             script = Some(format!(
                                 "window.__AI_QA_RUNTIME__ = {{ port: {}, token: {:?} }};",
@@ -150,7 +301,7 @@ pub fn run() {
                         }
                         // A shell without a working service still opens: the UI
                         // retries and a developer can start the service by hand.
-                        Err(err) => eprintln!("orchestrator sidecar: {err}"),
+                        Err(err) => eprintln!("orchestrator: {err}"),
                     }
                 }
             }
@@ -165,11 +316,46 @@ pub fn run() {
             if let Some(state) = app_handle.try_state::<Orchestrator>() {
                 if let Ok(mut guard) = state.child.lock() {
                     if let Some(mut child) = guard.take() {
-                        let _ = child.kill();
-                        let _ = child.wait();
+                        kill_tree(&mut child);
                     }
                 }
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn checkout_root_is_the_repository_root() {
+        let root = checkout_root();
+        assert!(root.join("Cargo.toml").is_file());
+        assert!(root.join(DEV_SERVICE_DIR).join("app").is_dir());
+    }
+
+    #[test]
+    fn a_dev_build_runs_the_service_from_the_checkout() {
+        let launch = dev_launch().expect("the checkout carries the service");
+        assert_eq!(launch.args, &["-m", DEV_SERVICE_MODULE][..]);
+        assert_eq!(
+            launch.current_dir,
+            Some(checkout_root().join(DEV_SERVICE_DIR))
+        );
+        assert!(launch.inherit_stderr);
+    }
+
+    #[test]
+    fn a_run_without_a_sidecar_falls_back_to_the_checkout_in_dev() {
+        let empty = Path::new("missing-bundle");
+        assert!(sidecar_launch(empty).is_none());
+        let launch = resolve_launch(empty);
+        if cfg!(dev) {
+            let launch = launch.expect("a dev build runs the checkout service");
+            assert!(launch.current_dir.is_some());
+        } else {
+            assert!(launch.is_none());
+        }
+    }
 }
