@@ -60,7 +60,12 @@ from app.api.mcp_policy_router import router as mcp_policy_router
 from app.models.provider_probe import ProbeCache
 from app.repository.repository import Repository
 from app.mcp.lifecycle import McpLifecycle
-from app.settings.registry import DEFAULT_SETTING_KEYS, RegistryCatalog, SettingKey
+from app.settings.registry import (
+    DEFAULT_SETTING_KEYS,
+    SKILL_SETTING_KEYS,
+    RegistryCatalog,
+    SettingKey,
+)
 from app.storage import initialize_schema, open_connection
 from app.storage.migrations import SCHEMA_VERSION, migrate
 
@@ -329,6 +334,10 @@ def create_app(    *,
     # M-019: the eight /skills routes behind the same single gate (D-7/TM-1). The
     # router answers 503 until its keys are in the catalog, so the default app
     # (DEFAULT_SETTING_KEYS = ()) stays bootable for every other suite.
+    from app.skills.selection import PROCESS_TRAIL
+
+    # The route reads the trail the runtime writes; nothing else assigns it.
+    app.state.skill_trail = PROCESS_TRAIL
     app.include_router(skills_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
@@ -484,7 +493,12 @@ def run() -> None:  # pragma: no cover - process entry point, never in tests
 
     uvicorn.run(
         create_app(
-            settings_keys=MODEL_SETTING_KEYS + MCP_SETTING_KEYS + REASONING_SETTING_KEYS
+            settings_keys=(
+                MODEL_SETTING_KEYS
+                + MCP_SETTING_KEYS
+                + REASONING_SETTING_KEYS
+                + SKILL_SETTING_KEYS
+            )
         ),
         host=BIND_HOST,
         port=int(os.environ.get(PORT_ENV, str(DEFAULT_PORT))),

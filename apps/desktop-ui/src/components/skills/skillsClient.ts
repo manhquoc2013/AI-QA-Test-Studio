@@ -1,17 +1,15 @@
 /**
  * `/skills` client (M-019 / D-7): the eight routes the settings panel drives.
  *
- * Same token gate as `/settings` (TM-1), so the bearer header travels exactly
- * like `getJson` does. A refusal is returned as a typed `SkillRefusal` instead of
- * throwing, because the panel has to render the reason code and the offending
- * entry rather than a stack trace.
+ * The wire contract is the router's, not the component's: snake_case body keys
+ * (`project_root`, `scope`) and query parameters on the verbs that take no body.
+ * A refusal comes back as a typed `SkillRefusal` instead of throwing, because the
+ * panel shows the reason code and the offending entry, not a stack trace.
  */
 import { runtimeConfig, type RuntimeConfig } from "../../runtime";
-import type { SkillRow } from "./skillsSettings";
 
 export const SKILLS_ROUTES = {
   list: "/skills",
-  /** POST /skills/install */
   install: "/skills/install",
   preview: (id: string) => `/skills/${encodeURIComponent(id)}/upgrade/preview`,
   apply: (id: string) => `/skills/${encodeURIComponent(id)}/upgrade/apply`,
@@ -19,6 +17,8 @@ export const SKILLS_ROUTES = {
   pin: (id: string) => `/skills/${encodeURIComponent(id)}/pin`,
   selection: "/skills/selection",
 } as const;
+
+export type SkillScopeOptions = { scope?: string; projectRoot?: string };
 
 export type SkillListPayload = {
   skills: Record<string, unknown>[];
@@ -34,6 +34,19 @@ export type SkillRefusal = {
   field?: string;
 };
 
+export type SkillConsent = {
+  status: string;
+  skill_id: string | null;
+  version: string | null;
+  sha256: string;
+  size_bytes: number;
+  entry_count: number;
+  reason_code?: string | null;
+  prompt_excerpt?: string;
+  requires_mcp?: string[];
+  permissions?: Record<string, unknown>;
+};
+
 export type SkillDiff = {
   skill_id: string;
   from_version: string;
@@ -46,6 +59,20 @@ export type SkillDiff = {
 
 function configOf(config?: RuntimeConfig): RuntimeConfig {
   return config ?? runtimeConfig();
+}
+
+/** The body the router reads: `scope` and `project_root`, never camelCase. */
+function scopeBody(options: SkillScopeOptions = {}): Record<string, unknown> {
+  return {
+    scope: options.scope ?? "project",
+    project_root: options.projectRoot ?? null,
+  };
+}
+
+function scopeQuery(options: SkillScopeOptions = {}): string {
+  const params = new URLSearchParams({ scope: options.scope ?? "project" });
+  if (options.projectRoot) params.set("project_root", options.projectRoot);
+  return `?${params.toString()}`;
 }
 
 async function send<T>(
@@ -89,26 +116,35 @@ export function listSkills(
   return send<SkillListPayload>("GET", `${SKILLS_ROUTES.list}${query}`, undefined, config);
 }
 
+/** Stage and validate without committing — the consent payload (SEC-4). */
+export function reviewSkill(
+  source: string,
+  options: SkillScopeOptions = {},
+  config?: RuntimeConfig,
+): Promise<SkillConsent | SkillRefusal> {
+  return send("POST", SKILLS_ROUTES.install, { source, dry_run: true, ...scopeBody(options) }, config);
+}
+
 export function installSkill(
   source: string,
-  options: { scope?: string; projectRoot?: string } = {},
+  options: SkillScopeOptions = {},
   config?: RuntimeConfig,
 ): Promise<Record<string, unknown> | SkillRefusal> {
-  return send("POST", SKILLS_ROUTES.install, { source, ...options }, config);
+  return send("POST", SKILLS_ROUTES.install, { source, ...scopeBody(options) }, config);
 }
 
 export function previewUpgrade(
   skillId: string,
   source: string,
-  options: { scope?: string; projectRoot?: string } = {},
+  options: SkillScopeOptions = {},
   config?: RuntimeConfig,
 ): Promise<SkillDiff | SkillRefusal> {
-  return send("POST", SKILLS_ROUTES.preview(skillId), { source, ...options }, config);
+  return send("POST", SKILLS_ROUTES.preview(skillId), { source, ...scopeBody(options) }, config);
 }
 
 export function applyUpgrade(
   diff: SkillDiff,
-  options: { scope?: string; projectRoot?: string } = {},
+  options: SkillScopeOptions = {},
   config?: RuntimeConfig,
 ): Promise<Record<string, unknown> | SkillRefusal> {
   return send(
@@ -119,7 +155,7 @@ export function applyUpgrade(
       from_version: diff.from_version,
       to_version: diff.to_version,
       source: diff.source,
-      ...options,
+      ...scopeBody(options),
     },
     config,
   );
@@ -127,31 +163,31 @@ export function applyUpgrade(
 
 export function uninstallSkill(
   skillId: string,
-  options: { scope?: string; projectRoot?: string } = {},
+  options: SkillScopeOptions = {},
   config?: RuntimeConfig,
 ): Promise<Record<string, unknown> | SkillRefusal> {
-  return send("DELETE", SKILLS_ROUTES.uninstall(skillId), options, config);
+  return send("DELETE", `${SKILLS_ROUTES.uninstall(skillId)}${scopeQuery(options)}`, undefined, config);
 }
 
 export function pinSkill(
   skillId: string,
   version: string,
-  options: { scope?: string; projectRoot?: string } = {},
+  options: SkillScopeOptions = {},
   config?: RuntimeConfig,
 ): Promise<Record<string, unknown> | SkillRefusal> {
-  return send("PUT", SKILLS_ROUTES.pin(skillId), { version, ...options }, config);
+  return send("PUT", SKILLS_ROUTES.pin(skillId), { version, ...scopeBody(options) }, config);
 }
 
 export function unpinSkill(
   skillId: string,
-  options: { scope?: string; projectRoot?: string } = {},
+  options: SkillScopeOptions = {},
   config?: RuntimeConfig,
 ): Promise<Record<string, unknown> | SkillRefusal> {
-  return send("DELETE", SKILLS_ROUTES.pin(skillId), options, config);
+  return send("DELETE", `${SKILLS_ROUTES.pin(skillId)}${scopeQuery(options)}`, undefined, config);
 }
 
 export function selectionTraces(
   config?: RuntimeConfig,
-): Promise<{ steps: SkillRow[] } | SkillRefusal> {
+): Promise<{ steps: Record<string, unknown>[] } | SkillRefusal> {
   return send("GET", SKILLS_ROUTES.selection, undefined, config);
 }

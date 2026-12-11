@@ -24,6 +24,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
+from app.extensions.loader import _is_link as _stat_is_link
+from app.extensions.loader import _lstat
 from app.extensions.manifest import ManifestInvalid, parse_manifest
 
 #: Closed refusal set (F-067). ``already_installed``/``rolled_back``/
@@ -151,6 +153,44 @@ class _Writer:
         self.size_bytes += len(body)
         self.entries.append((rel_path, body))
 
+    def read_budget(self) -> int:
+        """How many bytes one more read may return: the cap, plus one to trip it."""
+        return max(self.max_bytes - self.size_bytes + 1, 1)
+
+
+def _same_or_under(path: Path, floor: Path) -> bool:
+    candidate = os.path.normcase(os.path.abspath(str(path)))
+    base = os.path.normcase(os.path.abspath(str(floor)))
+    return candidate == base or candidate.startswith(base + os.sep)
+
+
+def refuse_linked_components(path: os.PathLike[str] | str, floor: os.PathLike[str] | str) -> None:
+    """Refuse when any component below ``floor`` is a link (SEC-2).
+
+    ``Path.is_symlink()`` misses a Windows junction, which is the realistic
+    escape on this platform; :func:`app.extensions.loader._is_link` reads the
+    reparse attribute and is the F-049 test every write path shares. The floor
+    itself is trusted (it is a registered project root or the service's own
+    extensions root), so its own link-ness is not re-judged.
+    """
+    current = Path(path)
+    if not _same_or_under(current, Path(floor)):
+        floor = Path(current.anchor or os.sep)
+    floor_key = os.path.normcase(os.path.abspath(str(floor)))
+    while True:
+        if os.path.normcase(os.path.abspath(str(current))) == floor_key:
+            return
+        info = _lstat(current)
+        if info is not None and _stat_is_link(info):
+            raise PackageRefused(
+                "symlink_escape",
+                f"{current} is a link on the write path",
+                str(current),
+            )
+        if current.parent == current:
+            return
+        current = current.parent
+
 
 def _stage_dir(source: Path, staging: Path, writer: _Writer) -> None:
     for directory, dirnames, filenames in os.walk(source, followlinks=False):
@@ -174,7 +214,10 @@ def _stage_dir(source: Path, staging: Path, writer: _Writer) -> None:
                 )
             rel = safe_rel_path(candidate.relative_to(source).as_posix())
             try:
-                body = candidate.read_bytes()
+                # SEC-1: never read an entry whole before the cap is checked —
+                # read at most one byte past what the cap still allows.
+                with candidate.open("rb") as handle:
+                    body = handle.read(writer.read_budget())
             except OSError as exc:
                 raise PackageRefused("io_error", f"unreadable entry: {exc}", rel) from None
             writer.add(rel, body, rel)

@@ -53,5 +53,14 @@
   {"ac_id": "AC-16", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac16_when_wins_over_mcp_and_budget_when_several_violated"},
 
   {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac17_empty_selection_step_runs_and_traces_every_candidate"},
-  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac17_two_runs_with_same_context_are_identical"}
+  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac17_two_runs_with_same_context_are_identical"},
+
+  {"ac_id": "AC-3", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac3_zip_lies_about_file_size_and_is_refused_at_cap"},
+
+  {"ac_id": "AC-6", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac6_unregistered_project_root_is_refused"},
+  {"ac_id": "AC-6", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac6_skills_routes_mount_behind_the_token_and_refuse_bad_scopes"},
+
+  {"ac_id": "AC-7", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac7_apply_token_bound_to_previewed_digest_and_swap_refused"},
+
+  {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside"}
 ]

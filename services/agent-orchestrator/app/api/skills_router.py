@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse
 from app.skills import manage
 from app.skills.install import InstallLimits, install_package
 from app.skills.loader import PackageRefused
+from app.extensions.manifest import _ID_RE
 
 router = APIRouter(prefix="/skills", tags=["skills"])
 
@@ -36,6 +37,19 @@ def _settings(request: Request) -> Any:
     if LIMITS_KEY not in keys:
         raise HTTPException(status_code=503, detail={"code": "not_registered"})
     return request.app.state.settings
+
+
+def _audit_sink(request: Request) -> Any:
+    """The app-state plugin audit writer (SEC-5): one row per operation."""
+    extensions = getattr(request.app.state, "extensions", None)
+    return getattr(extensions, "audit", None)
+
+
+def _skill_id(value: str) -> str:
+    """F-1: a path param is a manifest id; ``..``/``/`` never reach a filesystem call."""
+    if not _ID_RE.match(str(value)) or ".." in str(value) or "/" in str(value) or "\\" in str(value):
+        raise PackageRefused("path_escape", f"{value!r} is not a skill id", str(value))
+    return str(value)
 
 
 def _refuse(code: str, status: int = 422, **extra: Any) -> JSONResponse:
@@ -152,10 +166,12 @@ async def install(request: Request) -> Any:
         report = install_package(
             body.get("source") or "",
             scope=scope,
-            root=body.get("root") or _default_root(request),
+            root=_default_root(request),
             project_root=project_root,
             expected_sha256=body.get("expected_sha256"),
             limits=_limits(settings),
+            audit=_audit_sink(request),
+            dry_run=bool(body.get("dry_run")),
         )
     except PackageRefused as refused:
         return _chip(refused)
@@ -167,15 +183,17 @@ async def preview(request: Request, skill_id: str) -> Any:
     settings = _settings(request)
     body = await _body(request)
     try:
+        _skill_id(skill_id)
         scope = _scope(body.get("scope"))
         project_root = _project_root(request, body.get("project_root"))
         diff = manage.preview_upgrade(
             body.get("source") or "",
             scope=scope,
-            root=body.get("root") or _default_root(request),
+            root=_default_root(request),
             project_root=project_root,
             pins=_pins(settings, scope, project_root or ""),
             limits=_limits(settings),
+            audit=_audit_sink(request),
         )
     except PackageRefused as refused:
         return _chip(refused)
@@ -187,14 +205,16 @@ async def apply(request: Request, skill_id: str) -> Any:
     settings = _settings(request)
     body = await _body(request)
     try:
+        _skill_id(skill_id)
         scope = _scope(body.get("scope"))
         project_root = _project_root(request, body.get("project_root"))
         report = manage.apply_upgrade(
             {**body, "skill_id": skill_id},
             scope=scope,
-            root=body.get("root") or _default_root(request),
+            root=_default_root(request),
             project_root=project_root,
             limits=_limits(settings),
+            audit=_audit_sink(request),
         )
     except PackageRefused as refused:
         return _chip(refused)
@@ -206,10 +226,11 @@ async def uninstall(request: Request, skill_id: str, scope: str = "project") -> 
     _settings(request)
     try:
         report = manage.uninstall_skill(
-            skill_id,
+            _skill_id(skill_id),
             scope=_scope(scope),
             root=_default_root(request),
             project_root=_project_root(request, request.query_params.get("project_root")),
+            audit=_audit_sink(request),
         )
     except PackageRefused as refused:
         return _chip(refused)
@@ -224,6 +245,7 @@ async def pin(request: Request, skill_id: str) -> Any:
     if not version:
         return _refuse("invalid_version", field="version")
     try:
+        _skill_id(skill_id)
         scope = _scope(body.get("scope"))
         manage.pin_skill(
             skill_id,
@@ -231,6 +253,7 @@ async def pin(request: Request, skill_id: str) -> Any:
             settings=settings,
             scope=scope,
             scope_id=str(body.get("project_root") or ""),
+            audit=_audit_sink(request),
         )
     except PackageRefused as refused:
         return _chip(refused)
@@ -241,11 +264,13 @@ async def pin(request: Request, skill_id: str) -> Any:
 async def unpin(request: Request, skill_id: str, scope: str = "project") -> Any:
     settings = _settings(request)
     try:
+        _skill_id(skill_id)
         manage.unpin_skill(
             skill_id,
             settings=settings,
             scope=_scope(scope),
             scope_id=str(request.query_params.get("project_root") or ""),
+            audit=_audit_sink(request),
         )
     except PackageRefused as refused:
         return _chip(refused)
@@ -259,9 +284,27 @@ async def selection(request: Request) -> Any:
     traces = getattr(trail, "traces", trail) or ()
     rows = []
     for trace in traces:
-        payload = _wire(trace)
-        if isinstance(payload, dict):
-            rows.append(payload)
+        # F-8: the row explains the decision; a selected skill's full prompt is
+        # never serialised back out of the process.
+        rows.append(
+            {
+                "step_key": getattr(trace, "step_key", ""),
+                "run_id": getattr(trace, "run_id", None),
+                "selected": [
+                    str(getattr(item, "skill_id", ""))
+                    for item in getattr(trace, "selected", ())
+                ],
+                "rejected": {
+                    str(getattr(item, "skill_id", "")): str(
+                        getattr(item, "reason_code", "")
+                    )
+                    for item in getattr(trace, "rejected", ())
+                },
+                "tokens_charged": getattr(trace, "tokens_charged", 0),
+                "budget": getattr(trace, "budget", None),
+                "remaining_budget": getattr(trace, "remaining_budget", None),
+            }
+        )
     return {"steps": rows}
 
 

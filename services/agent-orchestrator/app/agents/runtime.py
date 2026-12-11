@@ -299,7 +299,7 @@ class AgentRuntime:
         if not skill_ids and context is None:
             return None
         from app.extensions.skills.registry import SkillRegistry
-        from app.skills.selection import RunContext, trace_for
+        from app.skills.selection import PROCESS_TRAIL, RunContext, trace_for
 
         source = self._selection_source()
         registry = SkillRegistry(source if source is not None else ())
@@ -311,7 +311,11 @@ class AgentRuntime:
             charge=charge,
             remaining_budget=self.remaining_budget,
         )
-        self.selection_traces.append(trace_for(outcome, step_key=step_key, charge=charge))
+        trace = trace_for(outcome, step_key=step_key, charge=charge)
+        self.selection_traces.append(trace)
+        # D-6: the API reads one process trail, so a finished step stays visible
+        # after the runtime that produced it is gone.
+        PROCESS_TRAIL.append(trace)
         return outcome
 
     def run_step(

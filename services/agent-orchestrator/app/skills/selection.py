@@ -146,8 +146,15 @@ def join_prompts(manifests: Iterable[Any]) -> str:
     return "\n\n".join(parts)
 
 
+#: The process-wide trail the API reads (``app.state.skill_trail``). The runtime
+#: still keeps its own ``selection_traces``; this one is what survives the step so
+#: ``GET /skills/selection`` can explain the last run (D-6).
+PROCESS_TRAIL = SelectionTrail()
+
+
 __all__ = [
     "BUDGET_EXCEEDED",
+    "PROCESS_TRAIL",
     "MCP_NOT_HEALTHY",
     "RunContext",
     "SELECTION_REASONS",

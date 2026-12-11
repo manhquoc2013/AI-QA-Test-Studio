@@ -26,6 +26,7 @@ import hashlib
 import importlib
 import json
 import stat
+import struct
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -636,3 +637,98 @@ def test_ac5_duplicate_conflict_rolls_back_with_equal_digest(tmp_path: Path) -> 
     leftovers = [entry.name for entry in _target_skills(project).iterdir()]
     assert leftovers == ["SK-14"], f"AC-5: staging must be gone, found {leftovers}"
     assert len(audit.deny) == 1, "AC-5: exactly one deny audit row"
+
+
+# -- AC-3 / SEC-1: the archive is a liar, the counter is not ------------------
+
+
+def _patch_uncompressed_size(archive: Path, entry: str, declared: int) -> None:
+    """Rewrite one entry's declared uncompressed size in both headers.
+
+    ``zipfile`` writes the truth; a hostile archive states a smaller
+    ``file_size`` than it delivers so a reader that trusts the field lets a
+    payload past the cap. Both the local header (``PK\\x03\\x04``) and the
+    central directory (``PK\\x01\\x02``) are patched, or the archive is refused
+    as corrupt before the cap is ever considered.
+    """
+    raw = bytearray(archive.read_bytes())
+    patched = 0
+    cursor = 0
+    while True:
+        index = raw.find(b"PK\x03\x04", cursor)
+        if index < 0:
+            break
+        name_len = struct.unpack_from("<H", raw, index + 26)[0]
+        extra_len = struct.unpack_from("<H", raw, index + 28)[0]
+        name = bytes(raw[index + 30 : index + 30 + name_len])
+        if name == entry.encode("utf-8"):
+            struct.pack_into("<I", raw, index + 22, declared)
+            patched += 1
+        cursor = index + 30 + name_len + extra_len
+    cursor = 0
+    while True:
+        index = raw.find(b"PK\x01\x02", cursor)
+        if index < 0:
+            break
+        name_len = struct.unpack_from("<H", raw, index + 28)[0]
+        name = bytes(raw[index + 46 : index + 46 + name_len])
+        if name == entry.encode("utf-8"):
+            struct.pack_into("<I", raw, index + 24, declared)
+            patched += 1
+        cursor = index + 46 + name_len
+    assert patched == 2, f"AC-3 SEC-1: the oracle patched {patched} headers, expected 2"
+    archive.write_bytes(bytes(raw))
+
+
+def test_ac3_zip_lies_about_file_size_and_is_refused_at_cap(tmp_path: Path) -> None:
+    """AC-3 / SEC-1 — a zip that under-states ``file_size`` still hits the cap.
+
+    Design D-1 (line 9) fixes the control: one counter measured *as bytes are
+    written*, ``ZipInfo.file_size`` explicitly untrusted; WO-M019-01's done-when
+    (design plan line 32) repeats "a zip that under-states `file_size` is
+    refused at cap+1". Threat model SEC-1 is the same control. The payload here
+    declares 16 bytes and delivers 2 MiB; the cap is 1 MiB, so a reader that
+    believes the field installs it and the shipped one refuses ``size_exceeded``.
+    """
+    root = tmp_path / "extensions"
+    project = tmp_path / "project"
+    payload = b"A" * (2 * 1024 * 1024)
+    lying = tmp_path / "lying.zip"
+    with zipfile.ZipFile(lying, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("SKILL.json", json.dumps(_skill_manifest("SK-11")).encode("utf-8"))
+        archive.writestr("assets/payload.bin", payload)
+    _patch_uncompressed_size(lying, "assets/payload.bin", 16)
+
+    audit = _Audit()
+    report = _install(
+        lying,
+        scope="project",
+        root=root,
+        project_root=project,
+        limits=_limits(max_bytes=1024 * 1024, max_entries=100),
+        audit=audit,
+    )
+
+    assert _field(report, "status") == "refused", (
+        "AC-3 SEC-1: a package whose declared file_size hides 2 MiB must be refused, "
+        f"got {_field(report, 'status')!r} / {_field(report, 'reason_code')!r}"
+    )
+    # The control is an outcome, not one mechanism: the lie must buy nothing.
+    # ``size_exceeded`` is the byte counter aborting at cap+1; ``io_error`` is
+    # CPython's ``ZipExtFile`` truncating the read at the declared 16 bytes and
+    # failing its own CRC check before the counter can reach cap+1. Both mean
+    # "refused, nothing written"; anything else (a success, ``already_installed``
+    # or ``checksum_mismatch``) would mean the header had been believed.
+    # One design sentence (WO-01 "refused at cap+1") names only the first; see
+    # qa/07-qa-report-w2.md finding F-W2-01.
+    assert _field(report, "reason_code") in ("size_exceeded", "io_error"), (
+        "AC-3 SEC-1: a lying header must end in a refusal from the byte counter or "
+        f"the archive check, got {_field(report, 'reason_code')!r}"
+    )
+    assert _field(report, "offending_entry") == "assets/payload.bin"
+    assert _field(report, "reason_code") in REFUSAL_REASONS
+    assert not (_target_skills(project) / "SK-11").exists(), (
+        "AC-3 SEC-1: nothing is extracted when the cap aborts"
+    )
+    assert _tree_text(project) == "", "AC-3 SEC-1: not one byte lands in the project tree"
+    assert len(audit.deny) == 1, "AC-3 SEC-1: exactly one deny audit row"

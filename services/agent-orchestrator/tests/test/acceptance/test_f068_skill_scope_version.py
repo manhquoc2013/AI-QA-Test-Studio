@@ -30,6 +30,8 @@ from __future__ import annotations
 import hashlib
 import importlib
 import json
+import os
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -572,3 +574,310 @@ def _as_dict(row: Any) -> Any:
         return dict(vars(row))
     except TypeError:
         return repr(row)
+
+
+# -- SEC-2 / SEC-3: the write boundary (D-9) and the apply token (D-9) -------
+
+
+def _make_dir_link(link: Path, target: Path) -> str:
+    """Create a directory link and say which kind: ``symlink`` or ``junction``.
+
+    Windows without SeCreateSymbolicLinkPrivilege cannot make a symlink, but an
+    unprivileged user can still make a junction (``mklink /J``) — which is the
+    realistic escape on this platform, so the oracle accepts either and records
+    which one it used in the failure message.
+    """
+    link.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.symlink(target, link, target_is_directory=True)
+        return "symlink"
+    except (OSError, NotImplementedError):
+        pass
+    created = subprocess.run(
+        ["cmd", "/c", "mklink", "/J", str(link), str(target)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert created.returncode == 0, (
+        f"oracle cannot build either link kind for {link}: {created.stdout}{created.stderr}"
+    )
+    return "junction"
+
+
+def _outcome_reason(outcome: Any) -> tuple[Any, str]:
+    result, error = outcome
+    assert error is not None, (
+        "SEC-2/SEC-3: the write must be refused, but it returned "
+        f"{result!r}"
+    )
+    return result, _reason(error)
+
+
+def test_ac6_unregistered_project_root_is_refused(tmp_path: Path) -> None:
+    """AC-6 / SEC-2 — a project_root the database does not own is a 403, not a write.
+
+    Design D-9 (line 17): the root is resolved from ``projects.workspace_path``
+    and an unregistered root answers 403; nothing outside a registered tree may
+    be created, replaced or deleted. Threat model SEC-2 / MF-2 is the same
+    control.
+    """
+    from fastapi.testclient import TestClient
+
+    from app.api.server import create_app
+    from app.settings.registry import SKILL_SETTING_KEYS
+    from app.storage.db import open_connection
+
+    root = tmp_path / "extensions"
+    registered = tmp_path / "registered"
+    registered.mkdir()
+    foreign = tmp_path / "not-registered"
+    package = _write_package(tmp_path / "pkg", skill_id="SK-9", version="2.0.0")
+
+    conn = open_connection(tmp_path / "skills-root.db")
+    app = create_app(connection=conn, token="s3cret", settings_keys=SKILL_SETTING_KEYS)
+    app.state.extensions_root = root
+    try:
+        app.state.repository.create_project(
+            name="Registered", project_id="P-1", workspace_path=str(registered)
+        )
+        with TestClient(app) as client:
+            headers = {"Authorization": "Bearer s3cret"}
+            refused = client.post(
+                "/skills/install",
+                json={"source": str(package), "scope": "project", "project_root": str(foreign)},
+                headers=headers,
+            )
+            assert refused.status_code == 403, (
+                "AC-6 SEC-2: an unregistered project_root is a 403, got "
+                f"{refused.status_code} {refused.text}"
+            )
+            assert refused.json().get("code") == "project_root_unregistered"
+            assert not foreign.exists(), (
+                "AC-6 SEC-2: a refused root must not even be created"
+            )
+
+            allowed = client.post(
+                "/skills/install",
+                json={"source": str(package), "scope": "project", "project_root": str(registered)},
+                headers=headers,
+            )
+            assert allowed.status_code == 200, (
+                f"AC-6 SEC-2: the registered root installs, got {allowed.status_code} {allowed.text}"
+            )
+            assert (
+                registered / ".qa" / "extensions" / "project" / "skills" / "SK-9" / "SKILL.json"
+            ).is_file(), "AC-6 SEC-2: the refused root is the only difference between the two calls"
+    finally:
+        conn.close()
+
+
+def test_ac7_apply_token_bound_to_previewed_digest_and_swap_refused(tmp_path: Path) -> None:
+    """AC-7 / SEC-3 — the preview token is bound to the digest it was previewed on.
+
+    Design D-9 (line 17) and the threat model's SEC-3 fix: a source whose digest
+    changes after the preview is refused when apply re-reads it, and the token
+    two previews of different content hand out cannot be the same. Nothing is
+    written and the installed copy keeps its bytes.
+    """
+    root = tmp_path / "extensions"
+    project = tmp_path / "project"
+    v1 = _write_package(tmp_path / "v1", skill_id="SK-9", version="1.0.0")
+    _install_through_seam(root, project, v1)
+    digest_before = _report_of(_load(root, project)).digest
+    tree_before = _tree_text(project)
+
+    manage = _manage()
+    candidate = _write_package(
+        tmp_path / "v2", skill_id="SK-9", version="2.0.0", files={"assets/notes.md": "v2 notes"}
+    )
+    diff = _call(
+        manage.preview_upgrade, candidate, scope="project", root=root, project_root=project
+    )
+    token = _attr(diff, "apply_token")
+    assert token, "AC-7 SEC-3: a preview must hand out an apply token"
+    assert _attr(diff, "source_sha256"), "AC-7 SEC-3: the token is bound to a digest"
+
+    # The reviewer looks at v2; the file is then swapped before anyone applies.
+    _write_package(
+        candidate, skill_id="SK-9", version="2.0.0", files={"assets/notes.md": "swapped after review"}
+    )
+    swapped = _call(
+        manage.preview_upgrade, candidate, scope="project", root=root, project_root=project
+    )
+    assert _attr(swapped, "apply_token") != token, (
+        "AC-7 SEC-3: two different digests must not preview to the same token"
+    )
+
+    audit = _Audit()
+    _, reason = _outcome_reason(
+        _outcome(
+            manage.apply_upgrade,
+            diff,
+            scope="project",
+            root=root,
+            project_root=project,
+            audit=audit,
+        )
+    )
+    assert reason == "duplicate_conflict", (
+        "AC-7 SEC-3: applying a preview whose source changed is a "
+        f"duplicate_conflict, got {reason!r}"
+    )
+    assert _report_of(_load(root, project)).digest == digest_before, (
+        "AC-7 SEC-3: the swapped package must not reach the installed tree"
+    )
+    assert _tree_text(project) == tree_before, "AC-7 SEC-3: no file and no staging dir changed"
+    assert len(audit.rows) == 1 and _as_dict(audit.rows[0]).get("decision") == "deny", (
+        "AC-7 SEC-3: exactly one deny audit row"
+    )
+
+    # Control: the same flow without a swap applies, so the refusal above is
+    # about the changed digest and not a broken happy path.
+    honest = _write_package(
+        tmp_path / "v3", skill_id="SK-9", version="2.0.0", files={"assets/notes.md": "v2 notes"}
+    )
+    honest_diff = _call(
+        manage.preview_upgrade, honest, scope="project", root=root, project_root=project
+    )
+    result, error = _outcome(
+        manage.apply_upgrade,
+        honest_diff,
+        scope="project",
+        root=root,
+        project_root=project,
+        audit=_Audit(),
+    )
+    assert error is None, f"AC-7 SEC-3: an unchanged source applies, got {error!r}"
+    assert _attr(_row_by_id(manage.list_skills(root, project_root=project), "SK-9"), "version") == (
+        "2.0.0"
+    )
+
+
+def test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside(
+    tmp_path: Path,
+) -> None:
+    """AC-10 / SEC-2 — every link component of the target path is refused.
+
+    Design D-9 (line 17) lstat-refuses *every* component of the target path
+    before a create, replace or delete, and the threat model's SEC-2 row says so
+    explicitly — "a junction at ``.qa``/``extensions``/``project``/``skills``, not
+    only ``skills``". The package here lives outside the project tree and is
+    reached only through the link; uninstall must refuse and leave it intact.
+    """
+    manage = _manage()
+    root = tmp_path / "extensions"
+    results: list[str] = []
+    problems: list[str] = []
+    for index, (linked_part, tail) in enumerate(
+        (
+            (".qa", Path("extensions/project/skills")),
+            (".qa/extensions", Path("project/skills")),
+            (".qa/extensions/project", Path("skills")),
+            (".qa/extensions/project/skills", Path()),
+        )
+    ):
+        project = tmp_path / f"project-{index}"
+        outside = tmp_path / f"outside-{index}"
+        victim = outside / tail / "SK-9"
+        _write_package(victim, skill_id="SK-9")
+        outside_before = _tree_text(outside)
+        kind = _make_dir_link(project / linked_part, outside)
+        reason = ""
+
+        try:
+            _, reason = _outcome_reason(
+                _outcome(
+                    manage.uninstall_skill,
+                    "SK-9",
+                    scope="project",
+                    root=root,
+                    project_root=project,
+                    audit=_Audit(),
+                )
+            )
+            refusal = f"refused {reason}"
+        except AssertionError as exc:  # the write went through
+            refusal = f"NOT REFUSED ({exc})"
+        survived = victim.is_dir() and _tree_text(outside) == outside_before
+        results.append(
+            f"{linked_part} as {kind}: {refusal}; outside intact={survived}"
+        )
+        if not refusal.startswith("refused"):
+            problems.append(f"{linked_part!r} ({kind}) did not refuse: {refusal}")
+        elif reason not in ("symlink_escape", "path_escape"):
+            problems.append(
+                f"{linked_part!r} ({kind}) refused with {reason!r}, not an F-049 escape code"
+            )
+        if not survived:
+            problems.append(
+                f"{linked_part!r} ({kind}) deleted or rewrote a file outside the project tree"
+            )
+    assert not problems, (
+        "AC-10 SEC-2: every link component must refuse before a delete — "
+        + "; ".join(problems)
+        + " | all: "
+        + " | ".join(results)
+    )
+
+
+def test_ac6_skills_routes_mount_behind_the_token_and_refuse_bad_scopes(
+    tmp_path: Path,
+) -> None:
+    """AC-6 / D-7 — the eight operations are mounted, 401 anonymously, 403 on scope.
+
+    WO-M019-04's done-when: the eight ``/skills`` routes mount behind the token
+    dependency, an unregistered ``project_root`` answers 403 and a
+    ``builtin``/unknown scope answers 403. This is the router half of AC-6; the
+    read-model half is the AC-6 case above.
+    """
+    from fastapi.testclient import TestClient
+
+    from app.api.server import create_app
+    from app.settings.registry import SKILL_SETTING_KEYS
+    from app.storage.db import open_connection
+
+    routes = (
+        ("GET", "/skills"),
+        ("POST", "/skills/install"),
+        ("POST", "/skills/SK-9/upgrade/preview"),
+        ("POST", "/skills/SK-9/upgrade/apply"),
+        ("DELETE", "/skills/SK-9"),
+        ("PUT", "/skills/SK-9/pin"),
+        ("DELETE", "/skills/SK-9/pin"),
+        ("GET", "/skills/selection"),
+    )
+    conn = open_connection(tmp_path / "routes.db")
+    app = create_app(connection=conn, token="s3cret", settings_keys=SKILL_SETTING_KEYS)
+    app.state.extensions_root = tmp_path / "extensions"
+    try:
+        # "Mounted" is measured at the seam a client sees: an anonymous request
+        # reaches the route table (not 404) and the gate answers 401 first.
+
+        with TestClient(app) as client:
+            for method, path in routes:
+                anonymous = client.request(method, path, json={})
+                assert anonymous.status_code != 404, f"D-7: {method} {path} is not mounted"
+                assert anonymous.status_code == 401, (
+                    f"D-7: {method} {path} must refuse an anonymous caller, "
+                    f"got {anonymous.status_code}"
+                )
+
+            headers = {"Authorization": "Bearer s3cret"}
+            for scope in ("builtin", "global"):
+                refused = client.post(
+                    "/skills/install",
+                    json={"source": str(tmp_path), "scope": scope},
+                    headers=headers,
+                )
+                assert refused.status_code == 403, (
+                    f"D-7: scope {scope!r} must be a 403, got {refused.status_code} {refused.text}"
+                )
+                assert refused.json().get("code") == "builtin_read_only"
+            unknown = client.get(
+                "/skills", params={"project_root": str(tmp_path / "nowhere")}, headers=headers
+            )
+            assert unknown.status_code == 403
+            assert unknown.json().get("code") == "project_root_unregistered"
+    finally:
+        conn.close()

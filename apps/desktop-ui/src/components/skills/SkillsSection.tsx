@@ -24,7 +24,9 @@ import {
   isRefusal,
   listSkills,
   previewUpgrade,
+  reviewSkill,
   uninstallSkill,
+  type SkillConsent,
   type SkillDiff,
 } from "./skillsClient";
 
@@ -44,6 +46,8 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
   const [pinVersion, setPinVersion] = useState("");
   const [diff, setDiff] = useState<SkillDiff | null>(null);
   const [target, setTarget] = useState<string>("");
+  const [consent, setConsent] = useState<SkillConsent | null>(null);
+  const [reviewedSource, setReviewedSource] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -78,6 +82,7 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
   }
 
   const options = { scope, projectRoot };
+  const reviewed = consent !== null && consent.status === "ready" && reviewedSource === source;
 
   return (
     <section className="settings-stack">
@@ -124,12 +129,49 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
           />
           <Button
             disabled={busy || source.trim().length === 0}
+            onClick={() =>
+              void run(async () => {
+                const result = await reviewSkill(source, options, runtimeConfig());
+                if (!isRefusal(result)) {
+                  setConsent(result);
+                  setReviewedSource(source);
+                }
+                return result;
+              })
+            }
+          >
+            Review
+          </Button>
+          <Button
+            disabled={busy || !reviewed}
+            title={reviewed ? "Install the reviewed package" : "Review the package first"}
             onClick={() => void run(() => installSkill(source, options, runtimeConfig()))}
           >
             Import
           </Button>
         </div>
       </div>
+
+      {consent ? (
+        <div className="settings-stack">
+          <h4 className="settings-content__title">
+            Consent — {consent.skill_id ?? "unknown"} {consent.version ?? ""}
+          </h4>
+          <p className="settings-note">
+            {consent.size_bytes} bytes, {consent.entry_count} entries, sha256{" "}
+            <span className="ui-mono">{consent.sha256}</span>
+          </p>
+          <p className="settings-note">
+            Requires MCP: {(consent.requires_mcp ?? []).join(", ") || "none"}
+          </p>
+          <p className="settings-note">
+            Permissions: {JSON.stringify(consent.permissions ?? {})}
+          </p>
+          <pre className="ui-text-sm ui-text-3 ui-mono">
+            {consent.prompt_excerpt || "(no prompt excerpt)"}
+          </pre>
+        </div>
+      ) : null}
 
       {message ? (
         <p className="settings-note" role="alert">

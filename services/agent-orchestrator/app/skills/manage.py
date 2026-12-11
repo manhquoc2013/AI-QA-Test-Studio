@@ -17,16 +17,19 @@ from pathlib import Path
 from typing import Any, Optional
 
 from app.extensions.loader import load_extensions
+from app.extensions.manifest import _ID_RE
 from app.skills.install import (
     InstallLimits,
     _Created,
     _commit,
     audit_row,
     package_targets,
+    target_pairs,
 )
 from app.skills.loader import (
     IGNORED_NAMES,
     PackageRefused,
+    refuse_linked_components,
     safe_rel_path,
     scratch_dir,
     stage_package,
@@ -175,14 +178,21 @@ def _manifest_dict(root: Path) -> dict[str, Any]:
 def _existing_packages(
     skill_id: str, scope: str, root: Any, project_root: Any = None
 ) -> list[Path]:
+    _require_skill_id(skill_id)
     found: list[Path] = []
-    for directory in package_targets(scope, root, project_root):
+    for directory, floor in target_pairs(scope, root, project_root):
+        refuse_linked_components(directory / skill_id, floor)
         candidate = directory / skill_id
-        if candidate.is_symlink():
-            raise PackageRefused("symlink_escape", f"{candidate} is a link", skill_id)
         if candidate.is_dir():
             found.append(candidate)
     return found
+
+
+def _require_skill_id(skill_id: str) -> None:
+    """F-1: an id is a manifest id, never a path — ``..`` is traversal, not a name."""
+    text = str(skill_id)
+    if not _ID_RE.match(text) or ".." in text or "/" in text or "\\" in text:
+        raise PackageRefused("path_escape", f"{skill_id!r} is not a skill id", text)
 
 
 def list_skills(
@@ -352,6 +362,7 @@ def preview_upgrade(
     project_root: Any = None,
     pins: Any = None,
     limits: Optional[InstallLimits] = None,
+    audit: Any = None,
 ) -> UpgradeDiff:
     """Diff a candidate package against the effective copy — and write nothing."""
     caps = limits or InstallLimits()
@@ -361,20 +372,28 @@ def preview_upgrade(
             source, scratch_parent / "body", max_bytes=caps.max_bytes,
             max_entries=caps.max_entries,
         )
-        pin = _pin_map(pins).get(staged.skill_id)
-        existing = _existing_packages(staged.skill_id, scope, root, project_root)
-        if not existing:
-            raise PackageRefused(
-                "io_error", f"{staged.skill_id} is not installed at {scope}", staged.skill_id
+        try:
+            pin = _pin_map(pins).get(staged.skill_id)
+            existing = _existing_packages(staged.skill_id, scope, root, project_root)
+            if not existing:
+                raise PackageRefused(
+                    "io_error", f"{staged.skill_id} is not installed at {scope}", staged.skill_id
+                )
+            installed = existing[0]
+            from_version = str(_manifest_dict(installed).get("version", ""))
+            if pin is not None and pin != staged.version:
+                raise PackageRefused(
+                    "duplicate_conflict",
+                    f"{staged.skill_id} is pinned at {pin}; unpin before upgrading",
+                    staged.skill_id,
+                )
+        except PackageRefused as refused:
+            audit_row(
+                audit, "deny", scope, staged.skill_id,
+                refused.offending_entry or staged.skill_id, "deny",
+                reason_code=refused.reason_code, detail=refused.detail,
             )
-        installed = existing[0]
-        from_version = str(_manifest_dict(installed).get("version", ""))
-        if pin is not None and pin != staged.version:
-            raise PackageRefused(
-                "duplicate_conflict",
-                f"{staged.skill_id} is pinned at {pin}; unpin before upgrading",
-                staged.skill_id,
-            )
+            raise
         files = _diff_files(staged.path, installed)
         manifest_changes = _diff_manifest(
             _manifest_dict(installed), _manifest_dict(staged.path)
@@ -427,6 +446,16 @@ def apply_upgrade(
             raise PackageRefused(
                 "duplicate_conflict", "the source changed after the preview", skill_id
             )
+        if expected is None:
+            raise PackageRefused(
+                "duplicate_conflict", "the diff carries no previewed digest", skill_id
+            )
+        if staged.skill_id != skill_id:
+            raise PackageRefused(
+                "duplicate_conflict",
+                f"the source holds {staged.skill_id}, not {skill_id}",
+                skill_id,
+            )
         installed_version = str(_manifest_dict(existing[0]).get("version", ""))
         from_version = _get(diff, "from_version", None)
         if from_version is not None and str(from_version) != installed_version:
@@ -435,7 +464,23 @@ def apply_upgrade(
                 f"preview was for {from_version}, installed is {installed_version}",
                 skill_id,
             )
-        applied = _commit(staged, [target.parent for target in existing], _Created())
+        # SEC-3: the token is recomputed from what is on disk *now* and compared
+        # to the one the preview handed out — a diff for another package or
+        # another target cannot be replayed into a write.
+        token = _apply_token(staged.sha256, str(existing[0]), installed_version, staged.version)
+        presented = str(_get(diff, "apply_token", "") or "")
+        if presented != token:
+            raise PackageRefused(
+                "duplicate_conflict",
+                "the apply token does not match this package and target",
+                skill_id,
+            )
+        pairs = [
+            (directory, floor)
+            for directory, floor in target_pairs(scope, root, project_root)
+            if (directory / skill_id).is_dir()
+        ]
+        applied = _commit(staged, pairs, _Created())
     except PackageRefused as refused:
         audit_row(
             audit, "deny", scope, skill_id, refused.offending_entry or skill_id, "deny",
@@ -486,8 +531,6 @@ def uninstall_skill(
                 raise PackageRefused(
                     "path_escape", f"{target} is outside the {scope} skills dirs", skill_id
                 )
-            if any(part.is_symlink() for part in (target.parent, target.parent.parent)):
-                raise PackageRefused("symlink_escape", f"{target} is behind a link", skill_id)
             shutil.rmtree(target)
             audit_row(
                 audit, "uninstall", scope, skill_id, str(target), "allow",
@@ -519,39 +562,52 @@ def pin_skill(
     settings: Any,
     scope: str = "project",
     scope_id: Any = "",
+    audit: Any = None,
 ) -> Any:
     """Pin one skill id to one version in ``skills.pins`` (F-068 AC-9)."""
     current = settings.resolve(key="skills.pins", scope=scope, scope_id=scope_id)
     pins = dict(getattr(current, "value", None) or {})
     pins[str(skill_id)] = {"version": str(version)}
-    return settings.put(
+    result = settings.put(
         key="skills.pins",
         value=pins,
         scope=scope,
         scope_id=scope_id,
         if_revision=getattr(current, "revision", None),
     )
+    audit_row(audit, "pin", scope, skill_id, f"{skill_id}@{version}", "allow",
+              operation="pin", version=version)
+    return result
 
 
 def unpin_skill(
-    skill_id: str, *, settings: Any, scope: str = "project", scope_id: Any = ""
+    skill_id: str,
+    *,
+    settings: Any,
+    scope: str = "project",
+    scope_id: Any = "",
+    audit: Any = None,
 ) -> Any:
     """Drop one pin; ``skills.pins`` is rewritten without the id (F-068 AC-9)."""
     current = settings.resolve(key="skills.pins", scope=scope, scope_id=scope_id)
     pins = dict(getattr(current, "value", None) or {})
     pins.pop(str(skill_id), None)
     if not pins:
-        return settings.delete(
+        result = settings.delete(
             key="skills.pins", scope=scope, scope_id=scope_id,
             if_revision=getattr(current, "revision", None),
         )
-    return settings.put(
+        audit_row(audit, "unpin", scope, skill_id, skill_id, "allow", operation="unpin")
+        return result
+    result = settings.put(
         key="skills.pins",
         value=pins,
         scope=scope,
         scope_id=scope_id,
         if_revision=getattr(current, "revision", None),
     )
+    audit_row(audit, "unpin", scope, skill_id, skill_id, "allow", operation="unpin")
+    return result
 
 
 __all__ = [

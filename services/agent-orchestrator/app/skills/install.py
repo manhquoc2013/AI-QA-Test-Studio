@@ -21,11 +21,13 @@ from pathlib import Path
 from typing import Any, Optional
 
 from app.extensions.loader import level_dirs
+from app.security.secret_masker import mask
 from app.skills.loader import (
     IGNORED_NAMES,
     PackageRefused,
     StagedPackage,
     digest_tree,
+    refuse_linked_components,
     scratch_dir,
     stage_package,
 )
@@ -54,6 +56,10 @@ class InstallReport:
     installed_path: Optional[str] = None
     offending_entry: Optional[str] = None
     detail: str = ""
+    #: SEC-4 consent surface: what the package asks for, before it is trusted.
+    prompt_excerpt: str = ""
+    requires_mcp: tuple[str, ...] = ()
+    permissions: dict[str, Any] = field(default_factory=dict)
 
     @property
     def reason(self) -> Optional[str]:
@@ -113,19 +119,45 @@ def audit_row(
         audit.append("loaded", level, "skill", skill_id, target, decision, detail=detail)
 
 
-def package_targets(
+def _same_or_under(path: Path, floor: Path) -> bool:
+    candidate = os.path.normcase(os.path.abspath(str(path)))
+    base = os.path.normcase(os.path.abspath(str(floor)))
+    return candidate == base or candidate.startswith(base + os.sep)
+
+
+def target_pairs(
     scope: str, root: os.PathLike[str] | str, project_root: Any = None
-) -> list[Path]:
-    """Every ``skills`` directory the loader reads for ``scope`` (D-3)."""
+) -> list[tuple[Path, Path]]:
+    """``(skills dir, trusted floor)`` for every declared directory of the level.
+
+    The floor is the path the service already owns: the extensions root for the
+    base tree and ``project_root`` for the project's own ``.qa`` tree (D-9). A
+    link anywhere between the floor and the target is refused.
+    """
     declared = level_dirs(root, project_root)
     if scope not in declared or scope == "builtin":
         raise ValueError(f"scope must be workspace or project, got {scope!r}")
+    project_path = Path(project_root) if project_root is not None else None
+    pairs: list[tuple[Path, Path]] = []
     seen: list[Path] = []
     for directory in declared[scope]:
         candidate = directory / "skills"
         if candidate not in seen:
             seen.append(candidate)
-    return seen
+            floor = (
+                project_path
+                if project_path is not None and _same_or_under(directory, project_path)
+                else Path(root)
+            )
+            pairs.append((candidate, floor))
+    return pairs
+
+
+def package_targets(
+    scope: str, root: os.PathLike[str] | str, project_root: Any = None
+) -> list[Path]:
+    """Every ``skills`` directory the loader reads for ``scope`` (D-3)."""
+    return [directory for directory, _floor in target_pairs(scope, root, project_root)]
 
 
 def _write_meta(target: Path, staged: StagedPackage) -> None:
@@ -157,23 +189,31 @@ def install_package(
     expected_sha256: Optional[str] = None,
     limits: Optional[InstallLimits] = None,
     audit: Any = None,
+    dry_run: bool = False,
 ) -> InstallReport:
     """Install one dir or zip at ``scope``; every refusal writes exactly one row."""
     caps = limits or InstallLimits()
-    targets = package_targets(scope, root, project_root)
+    pairs = target_pairs(scope, root, project_root)
+    targets = [directory for directory, _floor in pairs]
     created = _Created()
     staging_parent = targets[0]
     staging: Optional[Path] = None
     try:
+        # SEC-2: no component between the trusted floor and the target may be a
+        # link (a Windows junction is not a symlink) — checked before the first
+        # create, again for every target inside ``_commit``.
+        for directory, floor in pairs:
+            refuse_linked_components(directory, floor)
         created.ensure(staging_parent)
         staging = scratch_dir(staging_parent)
-    except OSError as exc:
+    except (OSError, PackageRefused) as exc:
         created.prune()
+        reason = exc.reason_code if isinstance(exc, PackageRefused) else "io_error"
         report = InstallReport(
-            status="refused", reason_code="io_error", detail=f"staging unavailable: {exc}"
+            status="refused", reason_code=reason, detail=str(exc)
         )
         audit_row(audit, "deny", scope, None, str(staging_parent), "deny",
-                  reason_code="io_error", detail=report.detail)
+                  reason_code=reason, detail=report.detail)
         return report
 
     try:
@@ -205,6 +245,23 @@ def install_package(
             offending_entry=refused.offending_entry,
         )
 
+    if dry_run:
+        # SEC-4: the consent step stages and validates but commits nothing; the
+        # report carries what the package asks for so a person can refuse it.
+        shutil.rmtree(staging, ignore_errors=True)
+        created.prune()
+        return InstallReport(
+            status="ready",
+            skill_id=staged.skill_id,
+            version=staged.version,
+            sha256=staged.sha256,
+            size_bytes=staged.size_bytes,
+            entry_count=staged.entry_count,
+            prompt_excerpt=mask(_excerpt(staged.manifest)),
+            requires_mcp=_requires_mcp(staged.manifest),
+            permissions=_permissions(staged.manifest),
+        )
+
     try:
         existing = [target / staged.skill_id for target in targets if (target / staged.skill_id).exists()]
         digests = [_existing_digest(path) for path in existing]
@@ -228,7 +285,7 @@ def install_package(
                 f"{staged.skill_id} is already installed at {scope} with different content",
                 staged.skill_id,
             )
-        installed = _commit(staged, targets, created)
+        installed = _commit(staged, pairs, created)
     except PackageRefused as refused:
         shutil.rmtree(staging, ignore_errors=True)
         created.prune()
@@ -257,6 +314,9 @@ def install_package(
         size_bytes=staged.size_bytes,
         entry_count=staged.entry_count,
         installed_path=str(installed[-1]),
+        prompt_excerpt=mask(_excerpt(staged.manifest)),
+        requires_mcp=_requires_mcp(staged.manifest),
+        permissions=_permissions(staged.manifest),
     )
     audit_row(
         audit, "loaded", scope, staged.skill_id, str(installed[-1]), "allow",
@@ -265,15 +325,43 @@ def install_package(
     return report
 
 
-def _commit(staged: StagedPackage, targets: list[Path], created: _Created) -> list[Path]:
+def _excerpt(manifest: Any) -> str:
+    body = getattr(manifest, "prompt", None) or getattr(manifest, "instructions", None) or ""
+    return str(body)[:400]
+
+
+def _requires_mcp(manifest: Any) -> tuple[str, ...]:
+    requires = getattr(manifest, "requires", None) or {}
+    servers = requires.get("mcp") or () if isinstance(requires, dict) else ()
+    if isinstance(servers, str):
+        return (servers,)
+    return tuple(str(server) for server in servers)
+
+
+def _permissions(manifest: Any) -> dict[str, Any]:
+    permissions = getattr(manifest, "permissions", None)
+    if permissions is None:
+        return {}
+    dump = getattr(permissions, "model_dump", None)
+    if callable(dump):
+        payload: Any = dump()
+        return {str(key): value for key, value in dict(payload).items()}
+    raw = getattr(permissions, "__dict__", {}) or {}
+    return {str(key): value for key, value in dict(raw).items()}
+
+
+def _commit(
+    staged: StagedPackage, pairs: list[tuple[Path, Path]], created: _Created
+) -> list[Path]:
     """Place the staged body at every declared target, old copy removed last."""
     installed: list[Path] = []
     olds: list[tuple[Path, Path]] = []
     token = uuid.uuid4().hex[:8]
     try:
-        for target_root in targets:
+        for target_root, floor in pairs:
             created.ensure(target_root)
             target = target_root / staged.skill_id
+            refuse_linked_components(target, floor)
             fresh = target_root / f".staging-{staged.skill_id}-{token}"
             shutil.copytree(staged.path, fresh)
             _write_meta(fresh, staged)

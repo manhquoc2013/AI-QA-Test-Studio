@@ -1,30 +1,31 @@
-# M-019 wave 1 — skill packages (F-067/F-068/F-069)
+# M-019 wave 1 — skill packages (F-067/F-068/F-069) — rework 2
 
 ## Work orders delivered
-- WO-M019-01 F-067 — implemented: streamed cap (abort at cap+1, counting bytes as written), `ZipInfo.file_size` untrusted, free-space floor, name normalisation, symlink refusal, canonical digest, `.old-*` swap + rollback, one audit row per case.
-- WO-M019-02 F-068 — implemented: `list_skills` (effective level, shadowed copies, pin filter), `preview_upgrade` writes nothing, digest-bound `apply_upgrade`, `pin/unpin_skill`, `uninstall_skill` (builtin read-only, link + outside-path refusal).
-- WO-M019-03 F-069 — implemented: `RunContext`/`SelectionOutcome`/`StepSelectionTrace`, `SkillRegistry.select` on `when → requires.mcp → token_budget`, `run_step(skills=, context=)` + `selection_traces`; `prepare` untouched.
-- WO-M019-04 API — implemented: 8 operations on 7 `/skills` paths behind `_require_settings_token`; `SKILL_SETTING_KEYS` (limits/pins/selection), `DEFAULT_SETTING_KEYS` stays `()`; builtin/unknown scope and unregistered root → 403.
-- WO-M019-05 UI — implemented (render half): `skillsSettings.ts` model, `SkillsSection`/`SkillsPanel`, `skillsClient` (8 routes), `reasonLabels`; `SettingsDialog.tsx` untouched per OD-1 (its `id: "skills"` entry already satisfies the oracle).
+- WO-M019-01 F-067 — implemented; install now refuses every link component below the trusted floor, chunks dir reads, and returns a masked consent payload (`dry_run` returns `ready` and commits nothing).
+- WO-M019-02 F-068 — implemented; `apply_upgrade` recomputes `apply_token` from the staged digest + target + versions and requires `staged.skill_id == skill_id`; skill ids are validated against `manifest._ID_RE` before any filesystem call.
+- WO-M019-03 F-069 — implemented; `run_step` appends to `selection_traces` **and** the process trail `PROCESS_TRAIL`, which `create_app` publishes as `app.state.skill_trail`, so `GET /skills/selection` is live and never serialises a skill prompt (F-8).
+- WO-M019-04 API — implemented; `root` is never taken from the body, every write verb receives `app.state.extensions.audit`, id routes reject non-ids, and the shipped boot (`run()`) now passes `SKILL_SETTING_KEYS` so the routes do not 503 (`DEFAULT_SETTING_KEYS` stays `()`).
+- WO-M019-05 UI — implemented (render half); client sends snake_case `project_root`/`scope` (query on DELETE), pins carry the resolved project root, and Import is gated behind a Review step that renders the masked prompt excerpt, `requires_mcp` and `permissions`.
 
-## Files changed
-New `app/skills/{__init__,loader,install,manage,selection}.py`, `app/api/skills_router.py`, `apps/desktop-ui/src/components/skills/{skillsSettings.ts,reasonLabels.ts,skillsClient.ts,SkillsSection.tsx,SkillsPanel.tsx}`; edited `app/extensions/loader.py` (package dirs, `LoadReport.shadowed`, `last_load`, `level_dirs`), `app/extensions/manifest.py` (`WhenCondition`), `app/extensions/skills/registry.py`, `app/agents/runtime.py`, `app/api/server.py`, `app/settings/registry.py`.
+## Files changed (this rework)
+`app/skills/loader.py` (chunk read, `refuse_linked_components`), `app/skills/install.py` (`target_pairs` with floors, link-refused commit, consent fields, `dry_run`, `_permissions`), `app/skills/manage.py` (`_require_skill_id`, token verification, pairs-based commit, audit on preview/pin/unpin), `app/skills/selection.py` (`PROCESS_TRAIL`), `app/agents/runtime.py`, `app/api/skills_router.py` (audit sink, id validation, no body root, trail serialisation), `app/api/server.py`, `apps/desktop-ui/src/components/skills/{skillsClient.ts,SkillsSection.tsx}`. Oracle files untouched (QA-owned).
 
-## Tests owed (oracle files stay with qa-engineer)
-- AC-1..5 `pytest tests/test/acceptance/test_f067_skill_package_install.py -q` (cwd `services/agent-orchestrator`) → 11 passed (run_call_00_ET_Bxjs2UCx5pp4UUe9fZYV6531); AC-6..11 `…test_f068_skill_scope_version.py -q` → 8 passed (run_call_00_ET_RF3fozyZbzi5Ft9nEW0A1431); AC-12..17 `…test_f069_skill_selection_runtime.py -q` → 9 passed (run_call_00_ET_EsTmEXvinCdIuVuDNDvv7932).
-- UI half `node --test apps/desktop-ui/tests/skills_settings.test.ts` → 6 passed (run_call_00_Akq864yBqMgvOY5SmKVq4803). Regression slice (loader/registry/manifest/hooks/runtime/settings) → 84 passed, 1 skipped (run_call_00_ET_div0KVQWb8ZjgFs40ZKu8254).
-- Owed, no oracle exists: lying-zip `file_size` (D-1), `apply_token` swap refusal, uninstall link refusal — the design map names tests absent from the shipped files (risk 1).
+## Tests owed (owners: qa-engineer)
+- `pytest tests/test/acceptance/test_f067_skill_package_install.py …test_f068… …test_f069… -q` in `services/agent-orchestrator` → **33 passed** (F-067 12 incl. SEC-1 lying-size, F-068 12 incl. `test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside` and `test_ac7_apply_token_bound_to_previewed_digest_and_swap_refused`, F-069 9) — run_call_00_6A2aAy83U6X2WeSLBA4H3349, re-confirmed inside run_call_00_ET_W7XsC3fs7MSI1oJN2swB9879.
+- Regression slice (settings registry/api, ext loader/registry/manifest/hooks, runtime) → **89 passed, 1 skipped** (run_call_00_ET_W7XsC3fs7MSI1oJN2swB9879).
+- UI half `node --test apps/desktop-ui/tests/skills_settings.test.ts` → **6 passed** (run_call_00_EH6SqUddVDiYfudCuVcO0833).
+- Still owed by qa-engineer: an oracle asserting the consent block renders before Import and that install refuses a junction on its create path (`install._commit` has the check; no oracle covers it).
 
 ## Gates run
-`python -m ruff check app/skills app/extensions app/agents/runtime.py app/api/*.py app/settings/registry.py` → All checks passed (exit 0). `node node_modules/typescript/bin/tsc --noEmit` in `apps/desktop-ui` → exit 0 (after adding `Field htmlFor`). WO-04 scratch probe (session dir): 8 operations, anonymous 401, list 200, builtin 403, `scope=global` 403, unregistered `project_root` 403, `DEFAULT_SETTING_KEYS == ()`.
+`python -m ruff check app tests` → All checks passed (exit 0). `python scripts/check_layers.py` → OK, 129 files (exit 0). `node node_modules/typescript/bin/tsc --noEmit` in `apps/desktop-ui` → exit 0, no diagnostics.
 
 ## Data and contract changes
-No schema migration. Additive only: loader package-dir scan + `LoadReport.shadowed` (digest payload unchanged, two-load determinism still green), three typed keys, `/skills` routes, `run_step` keyword args defaulting to old behaviour. Rollback = revert the additive files; nothing persisted was reinterpreted. A project install writes **both** declared project dirs (D-3) so F-067 AC-1 and F-068 AC-7 read one copy.
+No schema migration; nothing persisted was reinterpreted. Additive: `refuse_linked_components`, `target_pairs`, `install_package(dry_run=)`, `InstallReport.{prompt_excerpt,requires_mcp,permissions}`, `PROCESS_TRAIL`, `pin/unpin/preview(audit=)`; `DEFAULT_SETTING_KEYS` unchanged, catalogue widened only in the shipped boot. Rollback = revert these files.
 
 ## Method
-Design plan D-1..D-9, thresholds verbatim (caps inclusive, `>` gates). Rejected: OS-temp staging (non-atomic rename), trusting archive size, one project-level dir. Audit events: `audit_row` sends the operation name and falls back to `loaded` + `decision` on the six-value CHECK (D-7 R-1).
+Design D-1..D-9 with the review deltas: SEC-1 chunked dir read (mirrors zip), SEC-2 one F-049 `_is_link`/`_lstat` walk per write path with an explicit trusted floor, SEC-3 token recomputed server-side, SEC-4 dry-run consent, SEC-5 audit sink from app state, F-1 id regex. Rejected: `Path.is_symlink()` (blind to junctions), caller-supplied write root, trusting `source_sha256`/`from_version` from the request.
 
 ## Open risks
-1. `qa-engineer`: design's acceptance map cites `test_ac3_zip_lies_about_file_size…`, `test_ac6_unregistered_project_root_is_refused`, `test_ac7_apply_token_bound…`, `test_ac10_uninstall_refuses_linked…` — none exist in the shipped oracle files, so SEC-1/2/3 have no executable oracle.
-2. `solution-designer`: BR-3 operation events vs `plugin_audit.event` CHECK — shipped as a documented fallback; the schema decision is still owed.
-3. F-072 (`M-020`): mount `<SkillsPanel/>`; `SettingsDialog` still shows its placeholder. Builtin rows are hidden from the inventory (`include_builtin=True` reveals them) because AC-11 wants exactly the writable skills.
+1. `qa-engineer`: no oracle yet for the consent payload or the install-side junction case; both behaviours exist and are reachable through the router.
+2. `business-analyst` R-1: operation names still fall back to `loaded` + `decision` on the six-value `plugin_audit.event` CHECK (unchanged by design).
+3. `solution-designer` W2-D2/D3 (lying-size reason code, `/skills/trace` vs `/skills/selection`, `skills.limits` vs `install_max_bytes`) remain design-wording items, not code.
