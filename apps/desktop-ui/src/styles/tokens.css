@@ -382,44 +382,16 @@ body {
   border-left: 1px solid var(--theme-line-1);
 }
 
-.app-empty {
+/* The pane that replaces the three-column body when a rail section has no
+   surface yet. StateView owns the inner layout, so only the grid cell is styled
+   here — and the ≤760px block below re-places it once the shell is one track. */
+.app-fallback {
   grid-column: 2 / -1;
   display: grid;
   align-content: center;
   justify-items: start;
-  gap: var(--theme-space-2);
   padding: var(--theme-space-6);
   background: var(--theme-bg-panel);
-}
-
-.app-empty__title {
-  margin: 0;
-  font-size: var(--theme-text-xl);
-  font-weight: 600;
-}
-
-.app-empty__body {
-  margin: 0;
-  max-width: 52ch;
-  color: var(--theme-fg-2);
-  font-size: var(--theme-text-sm);
-}
-
-.app-empty__action {
-  margin-top: var(--theme-space-2);
-  height: 32px;
-  padding: 0 var(--theme-space-3);
-  border: 1px solid var(--theme-line-1);
-  border-radius: var(--theme-radius-sm);
-  background: var(--theme-bg-panel);
-  color: var(--theme-fg-1);
-  font: inherit;
-  font-size: var(--theme-text-sm);
-  cursor: pointer;
-}
-
-.app-empty__action:hover {
-  background: var(--theme-bg-inset);
 }
 
 @media (max-width: 1200px) {
@@ -467,7 +439,7 @@ body {
     display: none;
   }
 
-  .app-empty {
+  .app-fallback {
     grid-column: 1 / -1;
   }
 }

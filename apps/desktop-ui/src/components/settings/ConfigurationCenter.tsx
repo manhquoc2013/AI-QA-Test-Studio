@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Button, StateView } from "../../ui";
+import { Button, Field, StateView } from "../../ui";
 import {
   SettingsConflictError,
   SettingsValidationError,
@@ -13,7 +13,7 @@ import {
   type SettingsValidateResult,
 } from "../../api/settings";
 import { SchemaField } from "./SchemaField";
-import { groupBySection, sectionById, type SettingsSectionId } from "./sections";
+import { domainOwner, groupBySection, sectionById, type SettingsSectionId } from "./sections";
 import { themePreferenceFromSchema } from "./themeStore";
 
 /** F-056-AC-7 — the dry run the save button is gated on. Writes nothing. */
@@ -44,16 +44,20 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (options: { keepDrafts?: boolean } = {}) => {
     setState("loading");
     setLoadError("");
     try {
       const [items, current] = await Promise.all([fetchSchema(), fetchSettings(SCOPE)]);
       setSchema(items);
       setRecords(Object.fromEntries(current.map((record) => [record.key, record])));
-      setDrafts({});
+      // A conflict reload refreshes revisions without dropping what the person
+      // typed: only a fresh section open starts from a clean draft.
+      if (!options.keepDrafts) {
+        setDrafts({});
+        setValidity({});
+      }
       setErrors({});
-      setValidity({});
       setState("ready");
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : String(error));
@@ -70,7 +74,9 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
 
   const changedKeys = items.filter((item) => drafts[item.key] !== undefined).map((item) => item.key);
   const dirty = changedKeys.length > 0;
-  const invalid = changedKeys.some((key) => validity[key] === false);
+  // AC-15: a key counts as valid only when the dry run answered `valid: true`;
+  // an unanswered check keeps Save disabled instead of racing the PUT.
+  const invalid = changedKeys.some((key) => validity[key] !== true);
 
   const dryRun = useCallback(async (key: string, value: unknown) => {
     try {
@@ -186,7 +192,12 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
         {conflict ? (
           <p className="settings-note" role="alert">
             {conflict}{" "}
-            <Button type="button" variant="secondary" size="sm" onClick={() => void load()}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => void load({ keepDrafts: true })}
+            >
               Tải lại
             </Button>
           </p>
@@ -205,17 +216,39 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
           />
         ) : (
           <div className="settings-stack">
-            {items.map((item) => (
-              <SchemaField
-                key={item.key}
-                item={item}
-                value={drafts[item.key]}
-                stored={records[item.key]}
-                error={errors[item.key]}
-                onChange={change}
-                onFieldError={fieldError}
-              />
-            ))}
+            {items.map((item) => {
+              const owner = domainOwner(item.key);
+              if (owner) {
+                // SEC-R1 route B: a key its domain validates is not a generic
+                // write door — show what it is and where it is edited.
+                return (
+                  <Field
+                    key={item.key}
+                    label={item.key}
+                    htmlFor={`settings-owned-${item.key.replace(/[^\w-]+/g, "-")}`}
+                    hint={`${owner.owner} sở hữu và kiểm tra khoá này.`}
+                  >
+                    <p
+                      id={`settings-owned-${item.key.replace(/[^\w-]+/g, "-")}`}
+                      className="settings-note"
+                    >
+                      Chỉ đọc ở đây — sửa tại {owner.route}.
+                    </p>
+                  </Field>
+                );
+              }
+              return (
+                <SchemaField
+                  key={item.key}
+                  item={item}
+                  value={drafts[item.key]}
+                  stored={records[item.key]}
+                  error={errors[item.key]}
+                  onChange={change}
+                  onFieldError={fieldError}
+                />
+              );
+            })}
           </div>
         )}
 

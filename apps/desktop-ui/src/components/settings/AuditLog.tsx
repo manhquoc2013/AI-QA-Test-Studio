@@ -3,8 +3,6 @@ import { Button, Card, StateView, Table } from "../../ui";
 import { fetchAudit, type AuditEntry } from "../../api/settings";
 
 const PAGE_SIZE = 20;
-/** F-072 AC-18 — the cursor-paged read this tab owns. */
-const AUDIT_PATH = "/settings/audit";
 
 /** Wire body of one page: newest first, the cursor rides in `next_before`. */
 export interface AuditPayload {
@@ -29,7 +27,7 @@ export function AuditLog() {
     if (before === null) setState("loading");
     setError("");
     try {
-      const page = await fetchAudit(AUDIT_PATH, { before, limit: PAGE_SIZE });
+      const page = await fetchAudit("/settings/audit", { before, limit: PAGE_SIZE });
       setEntries((current) => (before === null ? page.items : [...current, ...page.items]));
       setNextBefore(page.nextBefore);
       setState("ready");

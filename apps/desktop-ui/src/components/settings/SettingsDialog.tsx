@@ -21,6 +21,7 @@ import { ReasoningStatus, loadReasoningOverride, type ReasoningOverride } from "
 import { IconButton, StateView } from "../../ui";
 import { AuditLog } from "./AuditLog";
 import { ConfigurationCenter } from "./ConfigurationCenter";
+import { adoptStoredTheme, persistThemeChoice } from "./themeStore";
 
 // F-062-AC-5: the screen owns the Vietnamese copy; the component only maps the
 // resolved `reasoning.override` row (level + winning scope) onto this line, so a
@@ -88,6 +89,21 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const validation = validateProvider(draft);
 
+  // AC-16: when the settings schema declares `ui.theme`, the store value wins
+  // over the boot-time local mirror once the popup opens.
+  useEffect(() => {
+    let cancelled = false;
+    void adoptStoredTheme().then((stored) => {
+      if (cancelled || !stored) return;
+      setTheme(stored);
+      applyTheme(stored);
+      writeTheme(window.localStorage, stored);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus();
@@ -135,6 +151,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     setTheme(choice);
     applyTheme(choice);
     writeTheme(window.localStorage, choice);
+    // The local write is the mirror; the store write happens behind it as soon
+    // as the registry declares `ui.theme` (D-2, done honestly).
+    void persistThemeChoice(choice);
   };
 
   const saveProvider = () => {

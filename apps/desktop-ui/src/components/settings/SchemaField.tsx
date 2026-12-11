@@ -28,6 +28,26 @@ export function isMasked(value: unknown): boolean {
   return raw.endsWith(MASK_SUFFIX) || raw === "***";
 }
 
+const SECRET_KEY_HINT = /secret|token|password|api[_-]?key|credential/i;
+
+/**
+ * SEC-R2 — a structured value that carries a credential reference never reaches
+ * the DOM as text: `models.providers` items hold `secret_ref`/`$secret`
+ * locators, and echoing them into a JSON box would put a real reference (and a
+ * writable one) on screen. Such a value is rendered read-only instead.
+ */
+export function containsSecret(value: unknown, depth = 0): boolean {
+  if (depth > 6) return false;
+  if (Array.isArray(value)) return value.some((entry) => containsSecret(entry, depth + 1));
+  if (value && typeof value === "object") {
+    return Object.entries(value as Record<string, unknown>).some(
+      ([key, entry]) =>
+        key === "$secret" || SECRET_KEY_HINT.test(key) || containsSecret(entry, depth + 1),
+    );
+  }
+  return false;
+}
+
 export interface SecretDraft {
   /** A complete, allow-listed reference the caller may PUT. */
   ref: string | null;
@@ -241,6 +261,22 @@ interface JsonFieldProps {
 function JsonField({ item, fieldId, hint, error, current, onChange, onFieldError }: JsonFieldProps) {
   const [text, setText] = useState(() => JSON.stringify(current ?? null, null, 2));
   const [invalid, setInvalid] = useState("");
+
+  if (containsSecret(current)) {
+    return (
+      <Field
+        label={item.key}
+        htmlFor={fieldId}
+        hint={hint}
+        error={error}
+      >
+        <p className="settings-note">
+          Giá trị chứa tham chiếu bí mật nên chỉ đọc ở đây. Sửa qua màn của module
+          sở hữu khoá, không sửa tay.
+        </p>
+      </Field>
+    );
+  }
 
   return (
     <Field

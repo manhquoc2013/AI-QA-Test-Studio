@@ -95,3 +95,33 @@ export function groupBySection<T extends { key: string }>(
   }
   return groups;
 }
+
+/**
+ * SEC-R1 (route B, M-020-scoped) — keys a domain module validates itself.
+ *
+ * `models.providers` is checked element by element in M-016
+ * (`app/models/providers.py`), not by the generic registry validator, so the
+ * generic dial is not a legal write door for it: this editor renders it
+ * read-only and points at the provider form it does own. The service-side half
+ * (dispatching those validators inside `store.put`) stays an M-015 change.
+ */
+export interface DomainOwner {
+  owner: string;
+  /** Human pointer to the surface that may write the key. */
+  route: string;
+}
+
+export const DOMAIN_OWNED_KEYS: Readonly<Record<string, DomainOwner>> = {
+  "models.providers": {
+    owner: "M-016",
+    route: "form “Nhà cung cấp model” ở cùng mục này (preset + kiểm tra kết nối)",
+  },
+  "models.bindings": {
+    owner: "M-016",
+    route: "màn gán vai trò → model của M-016",
+  },
+};
+
+export function domainOwner(key: string): DomainOwner | null {
+  return DOMAIN_OWNED_KEYS[key] ?? null;
+}

@@ -320,16 +320,7 @@ export function App() {
           </aside>
         </>
       ) : (
-        <section
-          className="app-fallback"
-          aria-label={activeSection.label}
-          style={{
-            gridColumn: "2 / -1",
-            alignContent: "center",
-            padding: "var(--theme-space-6)",
-            background: "var(--theme-bg-panel)",
-          }}
-        >
+        <section className="app-fallback" aria-label={activeSection.label}>
           <StateView
             state="empty"
             title={activeSection.label}

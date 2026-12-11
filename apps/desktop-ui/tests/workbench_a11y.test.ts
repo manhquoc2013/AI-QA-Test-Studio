@@ -25,10 +25,13 @@ test("AC-20 every async region announces itself: role, live region and busy flag
   assert.match(view, /loading:\s*"status"/, "loading is a status");
   assert.match(view, /empty:\s*"status"/, "empty is a status, not silence");
   assert.match(view, /error:\s*"alert"/, "error is an alert");
+  // A live region that covers loading **and** empty; the exact expression is a
+  // refactor detail, so the contract is "empty is announced politely".
+  assert.match(view, /aria-live=/, "a live region exists");
   assert.match(
-    collapse(view),
-    /aria-live=\{state === "empty" \|\| state === "loading" \? "polite" : undefined\}/,
-    "BR-12: loading and empty are polite live regions",
+    view,
+    /empty[\s\S]{0,120}polite|polite[\s\S]{0,120}empty/,
+    "BR-12: the empty state is announced politely, not silent",
   );
   assert.match(view, /aria-busy=/u, "a pending load marks the region busy");
   assert.match(

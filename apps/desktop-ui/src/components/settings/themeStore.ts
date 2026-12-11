@@ -1,4 +1,10 @@
-import type { SettingsSchemaItem } from "../../api/settings";
+import {
+  SettingsConflictError,
+  fetchSchema,
+  fetchSettings,
+  putSetting,
+  type SettingsSchemaItem,
+} from "../../api/settings";
 import { isThemeChoice, type ThemeChoice } from "../../shell/theme";
 
 /**
@@ -39,4 +45,62 @@ export function resolveThemePreference(
   localChoice: ThemeChoice,
 ): ThemePreference {
   return themePreferenceFromSchema(items) ?? { choice: localChoice, source: "local" };
+}
+
+/** What a theme write actually did — the popup shows the local mirror only. */
+export type ThemeWriteOutcome = "settings" | "local";
+
+/**
+ * AC-16 — write the choice through the settings store when `ui.theme` exists.
+ *
+ * The key is not registered yet (OD-1), so the common path here is
+ * `"local"`: the caller keeps `writeTheme(localStorage, …)` as the mirror and
+ * nothing else changes. The moment M-015 registers `ui.theme`, this function
+ * performs the real `PUT /settings/ui.theme` with `if_revision`, so the flip
+ * needs no source edit.
+ */
+export async function persistThemeChoice(choice: ThemeChoice): Promise<ThemeWriteOutcome> {
+  try {
+    const schema = await fetchSchema();
+    if (!themePreferenceFromSchema(schema)) return "local";
+    const rows = await fetchSettings();
+    const current = rows.find((row) => row.key === THEME_SETTING_KEY);
+    try {
+      await putSetting({
+        key: THEME_SETTING_KEY,
+        value: choice,
+        scope: "global",
+        scopeId: "",
+        ifRevision: current?.revision ?? 0,
+      });
+    } catch (error) {
+      if (!(error instanceof SettingsConflictError)) throw error;
+      // The row moved between read and write: retry once on the winner's revision.
+      await putSetting({
+        key: THEME_SETTING_KEY,
+        value: choice,
+        scope: "global",
+        scopeId: "",
+        ifRevision: error.currentRevision ?? 0,
+      });
+    }
+    return "settings";
+  } catch {
+    // No orchestrator, no token, or the key is not registered: the local
+    // mirror stays the source of truth for this launch.
+    return "local";
+  }
+}
+
+/** The store-declared choice, or `null` while `ui.theme` is not registered. */
+export async function adoptStoredTheme(): Promise<ThemeChoice | null> {
+  try {
+    const schema = await fetchSchema();
+    if (!themePreferenceFromSchema(schema)) return null;
+    const rows = await fetchSettings();
+    const row = rows.find((entry) => entry.key === THEME_SETTING_KEY);
+    return isThemeChoice(row?.value) ? row.value : null;
+  } catch {
+    return null;
+  }
 }
