@@ -317,10 +317,10 @@
       "version": 2
     },
     "docs/modules/M-017-adaptive-reasoning/_state.md": {
-      "content_hash": "sha256:47151f9c9f5135a05d792a203353c5421096251163063fa428c1d3f838f3c248",
-      "last_modified": "2026-12-11T07:48:33Z",
+      "content_hash": "sha256:8e4925eb653f17330a1005ec1b79c53d1a33988dcc86670ce976d33a5996e5bb",
+      "last_modified": "2026-12-11T08:07:49Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 3
+      "version": 4
     },
     "docs/modules/M-017-adaptive-reasoning/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:d2159a65ec91c75db97b6c6427e55ab55e1ecbdf0870630eeb5dcaa12b915e28",
@@ -334,15 +334,15 @@
       "version": 3
     },
     "docs/modules/M-017-adaptive-reasoning/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:3d258180140bd5d715cc6dc8205a4bd18332ec5369888751539c256ec36e9936",
-      "last_modified": "2026-12-11T07:00:54Z",
+      "content_hash": "sha256:84bb327d7051aa0693bff7d3c1ec243a39f0e96ba248620e3ea42af3843a80ec",
+      "last_modified": "2026-12-11T08:13:18Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "7e7338f3215e05c657e6f349621147c618242abe",
+      "signed_blob": "629fc5177d23e5e715441b9af01c0ef6ec4a1344",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-018-mcp-connections-policies/_state.md": {
       "content_hash": "sha256:3776ad5a42293cf9025bd8358f31eb8d608924461195ba649bdeb98bdb675c19",

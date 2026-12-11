@@ -1,77 +1,34 @@
----
-module-id: M-017
-module-name: "Adaptive Reasoning"
-slug: adaptive-reasoning
-triage-ref: docs/intel/_intake/TRI-1796957745020-8837.json
-candidate-revision: ac795467e
-status: release-candidate-pending
-released: false
----
+# Release note — M-017
 
-# Release note — M-017 Adaptive Reasoning (F-061, F-062, F-063)
+Release revision: e5c19ab83c98dde668bb2d5480f0e67533a3fe81
 
-## Status: candidate complete and 19/19 green; release blocked by a cross-module red suite
+## Known defects
 
-## Delivered
-- F-061 Complexity signals — deterministic, model-free scoring in app/agents/complexity.py:
-  7 clamped signals, band boundaries 15/35/60, policy_version "m017.1",
-  factors[] = {signal, points, capped}, golden vectors, no network/DB/clock/random.
-- F-062 Effort policy — closed effort set and closed 6-value reason set; precedence
-  kill_switch > override_project > override_workspace > override_global > retry_escalation >
-  auto_complexity resolved per step; reasoning.override is a typed, scoped, non-secret settings
-  key delegating to the audited SettingsStore.put; escalation clamped to one band; the Settings
-  line renders a read-only "Mức suy nghĩ" value fed by the new GET /reasoning/status route,
-  which resolves the row at the session's active project/workspace scope.
-- F-063 Enforcement & explainability — reasoning_effort reaches the wire only for providers that
-  declare support; the level-scaled ceiling reaches the wire, the trail and the charge; explicit
-  max_tokens is forwarded unchanged; POST /reasoning/preview is token-gated, masks input and
-  refuses an out-of-set reason with 422 unknown_reason; ReasoningTrace keeps (step_key, level,
-  score) at indices 0/1/2.
+None.
 
 ## Stage verdicts
-| Stage | Verdict | Artifact |
-|---|---|---|
-| engineering-business-analyst | Pass | ba/00-lean-spec.md |
-| engineering-solution-designer | Pass | design/00-design-plan.md (+ DR-01) |
-| utility-security-auditor-design | Pass | security/03-threat-model.md |
-| engineering-qa-engineer-wave-1 | Pass | qa/07-qa-report-w1.md |
-| engineering-backend-developer-wave-1 | Pass | dev/05-dev-w1-adaptive-reasoning.md |
-| engineering-qa-engineer-wave-2 | Pass (seat) — record refused on the workspace suite | qa/07-qa-report-w2.md |
-| utility-security-auditor-review | Pass | security/06-security-review.md |
-| engineering-code-reviewer | Pass | reviewer/08-review-report.md |
-| utility-evidence-auditor | not run — its stage_after edge needs the QA-wave-2 record | — |
-| release | not recorded | — |
 
-## Verification (executed, candidate ac795467e / 022b9f51a)
-| Command | Result |
-|---|---|
-| pytest test_reasoning_complexity/signals/policy/runtime.py | 53 passed, 0 failed (7 / 12 / 13 / 21) |
-| node --test reasoning_settings.test.ts reasoning_status.test.ts | 13 passed, 0 failed, 0 skip |
-| python -m ruff check app tests | All checks passed |
-| python scripts/check_layers.py | OK, 123 files |
-| npm run typecheck (tsc --noEmit) | exit 0 |
-| ai-kit sdlc verify --as-gate --module M-017 --stage engineering-qa-engineer-wave-2 | refused: white_box_suite red ×3, all outside M-017 |
+| Stage | Verdict | Performed | Completed |
+|---|---|---|---|
+| consulting-intelligence-extractor | Ready for BA | — | 2026-12-10T05:48:08Z |
+| engineering-business-analyst | Pass | dispatched | 2026-12-11T03:02:21Z |
+| engineering-solution-designer | Pass | dispatched | 2026-12-11T03:08:10Z |
+| utility-security-auditor-design | Pass | dispatched | 2026-12-11T03:10:15Z |
+| engineering-qa-engineer-wave-1 | Pass | dispatched | 2026-12-11T04:36:35Z |
+| engineering-backend-developer-wave-1 | Pass | dispatched | 2026-12-11T03:54:42Z |
+| utility-security-auditor-review | Pass | dispatched | 2026-12-11T08:12:59Z |
+| engineering-qa-engineer-wave-2 | Pass | dispatched | 2026-12-11T08:13:15Z |
+| engineering-code-reviewer | Pass | dispatched | 2026-12-11T08:13:22Z |
+| utility-evidence-auditor | Pass | dispatched | 2026-12-11T08:14:29Z |
 
-## Open at release
-1. Workspace white-box reds owned by other lanes: `no such table: main.projects` at
-   app/storage/migrations.py:366 (M-015 `_v6_app_settings` FK) and the M-012 `_v4_campaigns`
-   `CREATE TABLE IF NOT EXISTS` oracle.
-2. `white_box_scopes.M-017` absent from docs/intel/_gates.json in the candidate checkout
-   (operator-only file). The declaration is authored on the session branch as
-   `white_box_scopes.M-017` with the four pytest files and the two desktop node tests; it must
-   reach the candidate tree before the gate can certify M-017 alone.
-3. Rendered capture of the Settings line owned by utility-evidence-auditor (`due_stage` on the
-   F-062-AC-5 rows).
+## Gate receipts
 
-## Carried recommendations (non-blocking)
-- Narrow the bare except Exception in read_override/active_scope_ids (security N-2).
-- settings_store_cls default on create_app (security N-1).
-- RequestValidationError handler so a rejected preview body is not echoed (TM-4, Low).
-- retry_escalation labelling conditional on the band rising; clamp band from attempt 1 (R2/R3).
-- AgentRuntime.preview() factors shape alignment (cosmetic).
+- utility-security-auditor-review: security-auditor session ses_01d4236e1803093c86dff4d3d0190f179bc611889c583dd7504b893a9a40261e on e5c19ab83c98dde668bb2d5480f0e67533a3fe81
+- engineering-qa-engineer-wave-2: qa-engineer session ses_d43ccb16c06fe288625a73e3531b805d6d92a7a660b0e2f171a9a8c8431f43b5 on e5c19ab83c98dde668bb2d5480f0e67533a3fe81
+- engineering-code-reviewer: code-reviewer session ses_00917f4a1af3e2c70f228901688839eb98fa2a5a0e752d9f0e5cc79107836d5a on e5c19ab83c98dde668bb2d5480f0e67533a3fe81
+- utility-evidence-auditor: evidence-auditor session ses_6702df0cf20489f513c64d426e1bda235be092c24cf167f106f9085165950445 on e5c19ab83c98dde668bb2d5480f0e67533a3fe81
+- white-box gate: ran, green — pytest services/agent-orchestrator/tests/test/test_reasoning_complexity.py services/agent-orchestrator/tests/test/test_reasoning_signals.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_reasoning_runtime.py; node --test apps/desktop-ui/tests/reasoning_settings.test.ts apps/desktop-ui/tests/reasoning_status.test.ts
 
-## Rollback
-Additive change: two new modules (app/agents/reasoning_settings.py, app/api/reasoning_router.py),
-one new UI component, one registry key with no default, wiring in runtime.py/factory.py/server.py.
-`git revert ac795467e..022b9f51a` returns the tree to M-004/M-016 behaviour; SCHEMA_VERSION stays 6
-and WS_EVENT_NAMES stays 8, so no data rollback is required.
+## Recommendations
+
+None recorded.

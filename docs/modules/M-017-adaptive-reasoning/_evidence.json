@@ -19,9 +19,9 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 8580
+            "duration_ms": 3298
           },
-          "at": "2026-12-11T08:04:14.135Z",
+          "at": "2026-12-11T08:14:16.403Z",
           "input_revision": "inputs-git:6ecc31a46c0462e4772a31028de98fb46dc2b0cc6539adbff22ca50387f5ce63"
         },
         {
@@ -35,9 +35,9 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 709
+            "duration_ms": 650
           },
-          "at": "2026-12-11T08:04:27.039Z",
+          "at": "2026-12-11T08:14:20.312Z",
           "input_revision": "inputs-git:6ecc31a46c0462e4772a31028de98fb46dc2b0cc6539adbff22ca50387f5ce63"
         }
       ],
@@ -48,13 +48,13 @@
       "full_run": true,
       "merged_commands": {
         "pytest services/agent-orchestrator/tests/test/test_reasoning_complexity.py services/agent-orchestrator/tests/test/test_reasoning_signals.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_reasoning_runtime.py": {
-          "at": "2026-12-11T08:04:14.135Z",
+          "at": "2026-12-11T08:14:16.403Z",
           "input_revision": "inputs-git:6ecc31a46c0462e4772a31028de98fb46dc2b0cc6539adbff22ca50387f5ce63",
           "ok": true,
           "exit_code": 0
         },
         "node --test apps/desktop-ui/tests/reasoning_settings.test.ts apps/desktop-ui/tests/reasoning_status.test.ts": {
-          "at": "2026-12-11T08:04:27.039Z",
+          "at": "2026-12-11T08:14:20.312Z",
           "input_revision": "inputs-git:6ecc31a46c0462e4772a31028de98fb46dc2b0cc6539adbff22ca50387f5ce63",
           "ok": true,
           "exit_code": 0
@@ -63,5 +63,5 @@
     }
   },
   "at": "2026-12-11T06:57:10.679Z",
-  "merged_at": "2026-12-11T08:04:27.039Z"
+  "merged_at": "2026-12-11T08:14:20.312Z"
 }
