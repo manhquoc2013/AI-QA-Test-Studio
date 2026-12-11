@@ -18,13 +18,32 @@ must embed every input in the key (TestArchitect hashes the prompt content).
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from math import ceil
-from typing import Any, TypeVar, cast
+from typing import Any, NamedTuple, TypeVar, cast
 
 from pydantic import BaseModel, ValidationError
 
-from app.agents.complexity import decide_effort
+from app.agents.complexity import (
+    LEVEL_ORDER,
+    LEVELS,
+    MAX_TOKENS_MULTIPLIER,
+    POLICY_VERSION,
+    TaskSignals,
+    ceiling_for,
+    decide_effort,
+    declared_efforts,
+    factor_breakdown,
+    remap_effort,
+)
+from app.agents.reasoning_settings import (
+    OverrideRead,
+    ReasoningReason,
+    active_scope_ids,
+    parse_reason,
+    read_override,
+)
 from app.llm.adapter import LLMClient, LLMError
 from app.security.secret_masker import mask
 
@@ -93,6 +112,46 @@ def _retry_suffix(errors: list[str]) -> str:
     )
 
 
+#: Env switch that stops sending an effort without changing the computed level
+#: (F-063-AC-7 / BR-063-6). Read per step, so clearing it is a live rollback.
+KILL_SWITCH_ENV = "QA_REASONING_DISABLED"
+
+
+def kill_switch_enabled() -> bool:
+    """True when the operator asked the runtime to stop sending an effort."""
+    raw = os.environ.get(KILL_SWITCH_ENV, "")
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+class ReasoningTrace(NamedTuple):
+    """One attempt's reasoning decision, kept for the trail (F-063-AC-4).
+
+    Fixed shape so a reader can index it (``0`` key, ``1`` level, ``2`` score)
+    or name a field; every field is a plain value.
+    """
+
+    step_key: str
+    level: str
+    score: int
+    attempt: int
+    reason: str
+    effort: str
+    effort_sent: str | None
+    token_ceiling: int | None
+    policy_version: str = POLICY_VERSION
+    override_scope: str | None = None
+
+
+def _scope_connection(settings: Any) -> Any:
+    """The store's connection, when the caller did not name the scope ids."""
+    repository = getattr(settings, "_repository", None)
+    for name in ("connection", "conn", "_connection", "_conn"):
+        candidate = getattr(repository, name, None)
+        if candidate is not None:
+            return candidate
+    return None
+
+
 class AgentRuntime:
     """Internal multi-agent step executor with mandatory D-05 hooks."""
 
@@ -102,6 +161,13 @@ class AgentRuntime:
         *,
         token_budget: int | None = None,
         max_retries: int = MAX_RETRIES_DEFAULT,
+        settings: Any = None,
+        project_id: str | None = None,
+        workspace_id: str | None = None,
+        base_max_tokens: int | None = None,
+        selection_trail: Any = None,
+        selection_app: Any = None,
+        skill_pins: Any = None,
     ) -> None:
         if max_retries < 0:
             raise ValueError(f"max_retries must be >= 0, got {max_retries}")
@@ -110,13 +176,123 @@ class AgentRuntime:
         self._max_retries = max_retries
         self._tokens_used = 0
         self._replay: dict[str, BaseModel] = {}
+        # M-017: the override ladder and the two scope ids it resolves against.
+        self._settings = settings
+        self._project_id = project_id
+        self._workspace_id = workspace_id
+        #: M-019 D-4: ``None`` resolves ``skills.pins`` per step; ``{}`` pins nothing.
+        self._skill_pins = skill_pins
+        #: M-016 OD-4: the binding's `max_tokens` is the base the level scales.
+        self._base_max_tokens = base_max_tokens
         self.records: list[StepRecord] = []
-        # (step_key, level, score) per attempt — M-017 explainability, no user input.
-        self.reasoning_decisions: list[tuple[str, str, int]] = []
+        # One record per attempt — M-017 explainability, still no user input.
+        self.reasoning_decisions: list[ReasoningTrace] = []
+        # M-019 / D-6: one row per step that asked for skills (never a silent
+        # drop). The trail is the app's when one is handed in, so two apps (or two
+        # tests) never share rows; it is bounded at 500 and keeps the newest.
+        from app.skills.selection import current_trail
+
+        self.selection_trail = selection_trail if selection_trail is not None else current_trail()
+        # The store is this runtime's app's own list, never ``_current``: that pointer
+        # moves whenever another app boots, and a runtime built per request would
+        # otherwise land its rows in the other app's trail.
+        for_app = getattr(self.selection_trail, "for_app", None)
+        store: Any
+        if selection_app is not None and callable(for_app):
+            store = for_app(selection_app)
+        else:
+            store = self.selection_trail.traces
+        self._trail_store = store
+        self.selection_traces: list[Any] = store
+
+    # -- M-017: the decision, its ceiling and its trail ---------------------
+
+    def reasoning_override(self) -> OverrideRead | None:
+        """The winning override for this runtime's project/workspace, if any."""
+        if self._settings is None:
+            return None
+        project_id, workspace_id = self._project_id, self._workspace_id
+        if project_id is None and workspace_id is None:
+            project_id, workspace_id = active_scope_ids(_scope_connection(self._settings))
+        return read_override(
+            self._settings, project_id=project_id, workspace_id=workspace_id
+        )
+
+    def governing_pins(self) -> dict[str, Any]:
+        """``skills.pins`` at this runtime's layer (M-019 D-4 / AC-9).
+
+        Read per step like the override, so a pin written between steps changes
+        the next load without a restart. The scope ladder resolves project over
+        workspace over global, which is the same map the inventory and the upgrade
+        gate enforce — a skill cannot be pinned in one and unpinned in the other.
+        ``{}`` when nothing is pinned; a storage fault still raises.
+        """
+        if self._settings is None:
+            return {}
+        from app.skills.manage import read_pins
+
+        project_id, workspace_id = self._project_id, self._workspace_id
+        if project_id is None and workspace_id is None:
+            project_id, workspace_id = active_scope_ids(_scope_connection(self._settings))
+        if project_id:
+            return read_pins(self._settings, scope="project", scope_id=str(project_id))
+        if workspace_id:
+            return read_pins(self._settings, scope="workspace", scope_id=str(workspace_id))
+        return read_pins(self._settings)
+
+    def preview(
+        self,
+        *,
+        text: str = "",
+        task_type: str = "",
+    ) -> dict[str, Any]:
+        """What the next step would decide for this prompt — no provider call.
+
+        The shape is the read model F-062-AC-5/BR-7 names: eight keys, no
+        ``override_scope`` and no user-facing mode.
+        """
+        signals = TaskSignals(prompt_chars=len(text or ""), task_class=task_type or "")
+        auto = decide_effort(task_signals=signals)
+        override = self.reasoning_override()
+        level = override.level if override is not None else auto.level
+        reason = (
+            override.reason.value
+            if override is not None
+            else ReasoningReason.AUTO_COMPLEXITY.value
+        )
+        declared = declared_efforts(self._llm)
+        effort = remap_effort(level, declared)
+        return {
+            "level": level,
+            "score": auto.score,
+            "reason": reason,
+            "effort": effort,
+            "effort_sent": effort if declared else None,
+            "max_tokens_multiplier": MAX_TOKENS_MULTIPLIER[level],
+            "factors": [
+                {"factor": name, "points": points}
+                for name, points in factor_breakdown(signals)
+            ],
+            "policy_version": POLICY_VERSION,
+        }
+
+    def attempt_ceiling(self, max_tokens: int | None, level: str) -> int:
+        """The answer budget one attempt is allowed to spend (OD-4)."""
+        return ceiling_for(max_tokens, level)
 
     @property
     def tokens_used(self) -> int:
         return self._tokens_used
+
+    @property
+    def llm(self) -> LLMClient:
+        """The client this runtime drives (M-016/F-060: inspectable binding seam)."""
+        return self._llm
+
+    @property
+    def client(self) -> LLMClient:
+        """Alias kept for callers that name the model backend ``client``."""
+        return self._llm
 
     @property
     def remaining_budget(self) -> int | None:
@@ -132,6 +308,67 @@ class AgentRuntime:
         formula, so the gate and the runtime cannot disagree about a charge)."""
         return estimate_tokens(system, user) + (max_tokens or 0)
 
+    def _selection_source(self, pins: Any = None) -> Any:
+        """The resolved extensions the step selects from (active, else last load).
+
+        ``pins`` (M-019 D-4) returns the pinned *view* of that source: the process
+        cache is never rewritten, so an unpinned step in this process still sees
+        the tree winner while a pinned step loads the pinned copy.
+        """
+        try:
+            from app.extensions import hooks
+
+            active = hooks.active()
+        except Exception:  # pragma: no cover - extensions seam unavailable
+            active = None
+        source = active
+        if source is None:
+            from app.extensions.loader import last_load
+
+            source = last_load()
+        if not pins or source is None:
+            return source
+        from app.extensions.loader import apply_pins
+
+        return apply_pins(source, pins)
+
+    def _select_skills(
+        self,
+        step_key: str,
+        skills: Any,
+        context: Any,
+        mcp_states: Any,
+        system: str,
+        user: str,
+        max_tokens: int | None,
+        pins: Any = None,
+    ) -> Any:
+        """Run F-069 selection once per step and record its trace.
+
+        ``None`` means the step never asked for skills, so no row is written and
+        behaviour is exactly the pre-M-019 step.
+        """
+        skill_ids = tuple(str(item) for item in (skills or ()))
+        if not skill_ids and context is None:
+            return None
+        from app.extensions.skills.registry import SkillRegistry
+        from app.skills.selection import RunContext, trace_for
+
+        source = self._selection_source(pins)
+        registry = SkillRegistry(source if source is not None else ())
+        charge = self.attempt_charge(system, user, max_tokens)
+        outcome = registry.select(
+            skill_ids,
+            context=context if context is not None else RunContext(),
+            mcp_states=mcp_states or {},
+            charge=charge,
+            remaining_budget=self.remaining_budget,
+        )
+        trace = trace_for(outcome, step_key=step_key, charge=charge)
+        # One append to this runtime's bounded store — ``selection_traces`` is it.
+        self.selection_trail.append(trace, store=self._trail_store)
+        return outcome
+
     def run_step(
         self,
         step_key: str,
@@ -140,15 +377,41 @@ class AgentRuntime:
         user: str,
         schema: type[SchemaT],
         max_tokens: int | None = None,
+        skills: Any = (),
+        context: Any = None,
+        mcp_states: Any = None,
+        skill_pins: Any = None,
     ) -> SchemaT:
-        """Execute one agent step through the pre-call gate and the post-call hook."""
+        """Execute one agent step through the pre-call gate and the post-call hook.
+
+        ``skills``/``context`` opt a step into F-069 selection: the registry
+        decides which requested skills this step may use, one closed reason per
+        refusal, and appends that decision to ``selection_traces``. A rejected
+        skill never stops the step — it runs with what survived.
+
+        ``skill_pins`` (M-019 D-4) makes the step load the pinned copy of a skill
+        instead of the tree winner; omitted, the map resolved from ``skills.pins``
+        at this runtime's layer applies, so AC-9 holds without every caller wiring
+        it. ``{}`` is the explicit "pin nothing" that keeps pre-M-019 behaviour.
+        """
         replayed = self._replay.get(step_key)
         if replayed is not None:
             # D-04: redelivered step replays its stored result
             return cast("SchemaT", replayed)
+        pins = skill_pins if skill_pins is not None else self._skill_pins
+        if pins is None:
+            pins = self.governing_pins()
         # pre-call hook (D-05): mask both sides, then gate on the token budget
         masked_system = mask(system)
         masked_user = mask(user)
+        selection = self._select_skills(
+            step_key, skills, context, mcp_states, masked_system, masked_user, max_tokens, pins
+        )
+        if selection is not None and selection.prompt:
+            masked_system = masked_system + "\n\n" + mask(selection.prompt)
+        # M-017: the override is read once per step, so all attempts agree (F-062-AC-2).
+        override = self.reasoning_override()
+        kill = kill_switch_enabled()
         errors: list[str] = []
         attempts = 0
         for attempt_no in range(1, self._max_retries + 2):  # initial + retries
@@ -158,7 +421,44 @@ class AgentRuntime:
                 # the retry suffix carries error text, so it is masked too:
                 # everything sent to the LLM passes the masker, no exception
                 prompt_user = mask(masked_user + _retry_suffix(errors))
-            charge = self.attempt_charge(masked_system, prompt_user, max_tokens)
+            prompt_chars = len(masked_system) + len(prompt_user)
+            task_class = step_key.split(".", 1)[0]
+            signals = TaskSignals(
+                prompt_chars=prompt_chars,
+                task_class=task_class,
+                retry_count=attempt_no - 1,
+            )
+            declared = declared_efforts(self._llm)
+            auto = decide_effort(task_signals=signals, supported=declared)
+            base_level = decide_effort(
+                task_signals=TaskSignals(prompt_chars=prompt_chars, task_class=task_class)
+            ).level
+            if override is not None:
+                level, reason = override.level, override.reason.value
+            elif attempt_no == 1:
+                level = base_level
+                reason = ReasoningReason.AUTO_COMPLEXITY.value
+            else:
+                # F-062-AC-4: at most one band above the attempt-1 band, whatever
+                # the retry term scores — the clamp wins over the raw band.
+                cap = LEVELS[min(LEVEL_ORDER[base_level] + 1, len(LEVELS) - 1)]
+                level = min(auto.level, cap, key=LEVEL_ORDER.__getitem__)
+                reason = ReasoningReason.RETRY_ESCALATION.value
+            effort = remap_effort(level, declared)
+            if kill:
+                reason = ReasoningReason.KILL_SWITCH.value
+            effort_sent = None if kill or not declared else effort
+            # F-063-AC-3 / BR-063-3: an explicit max_tokens is forwarded unchanged;
+            # otherwise the M-016 binding base is scaled by the level multiplier and
+            # becomes the ceiling on the wire, in the trail and in the charge.
+            explicit = max_tokens is not None
+            base = max_tokens if explicit else self._base_max_tokens
+            wire_max_tokens = (
+                max_tokens
+                if explicit
+                else (ceiling_for(base, level, explicit=False) if base else None)
+            )
+            charge = self.attempt_charge(masked_system, prompt_user, wire_max_tokens)
             # M-014 / ADR-013 (C9/D7): the extension gate sees THIS attempt's
             # charge and the remaining budget — ``requires.mcp`` first, then the
             # budget. No extension set => no-op, so M-004 behaviour is unchanged.
@@ -169,9 +469,10 @@ class AgentRuntime:
                     None,
                     self,
                     step_key=step_key,
+                    pins=pins,
                     system=masked_system,
                     user=prompt_user,
-                    max_tokens=max_tokens,
+                    max_tokens=wire_max_tokens,
                 )
             except StepFailed:
                 # the refusal is a recorded step failure, like the budget check
@@ -185,22 +486,26 @@ class AgentRuntime:
                 )
                 raise StepFailed(step_key, "budget_exceeded", attempts, tuple(errors))
             self._tokens_used += charge
-            decision = decide_effort(
-                system=masked_system,
-                user=prompt_user,
-                task_class=step_key.split(".", 1)[0],
-                retry_count=attempt_no - 1,
-            )
             self.reasoning_decisions.append(
-                (step_key, decision.level, decision.score)
+                ReasoningTrace(
+                    step_key=step_key,
+                    level=level,
+                    score=auto.score,
+                    attempt=attempt_no,
+                    reason=parse_reason(reason).value,
+                    effort=effort,
+                    effort_sent=effort_sent,
+                    token_ceiling=wire_max_tokens,
+                    override_scope=override.scope if override is not None else None,
+                )
             )
             call_kwargs: dict[str, Any] = {
                 "system": masked_system,
                 "user": prompt_user,
-                "max_tokens": max_tokens,
+                "max_tokens": wire_max_tokens,
             }
-            if getattr(self._llm, "supports_reasoning_effort", False):
-                call_kwargs["reasoning_effort"] = decision.effort
+            if effort_sent is not None:
+                call_kwargs["reasoning_effort"] = effort_sent
             try:
                 raw = self._llm.complete(**call_kwargs)
             except LLMError as exc:

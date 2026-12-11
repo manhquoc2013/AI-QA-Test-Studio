@@ -118,8 +118,11 @@ class ServerRecord:
 class McpRegistry:
     """Owns the children of one load: starts opted-in servers, watches, stops."""
 
-    def __init__(self, audit: Any = None) -> None:
+    def __init__(self, audit: Any = None, *, on_restart_cap: Any = None) -> None:
         self._audit = audit
+        #: F-066-AC-2: called with the id once the restart cap is reached, so the
+        #: opt-in can be made durable (``enabled=false``) outside the registry.
+        self._on_restart_cap = on_restart_cap
         self.audit_errors: list[str] = []
         self._lock = threading.RLock()
         self._records: dict[str, ServerRecord] = {}
@@ -152,19 +155,25 @@ class McpRegistry:
         self._stop.clear()
         wanted = {str(item) for item in enabled}
         normalised: list[ServerSpec] = []
+        #: Every id this call's ``specs`` declared, accepted or refused. A repeat
+        #: is refused (AC-F050-5, F-064-AC-5: refused, never merged) and an id the
+        #: caller did hand over is never *also* reported ``unknown_server``.
+        declared: set[str] = set()
         with self._lock:
             self.loaded = {}
             self.rejected = []
             for raw in specs:
                 spec = to_spec(raw)
-                if spec.id in self._records:
-                    # One spec per id (AC-F050-5): a duplicate is refused, not merged.
+                # ``_records`` holds ids of earlier calls only (it is filled after
+                # this loop), so a repeat inside this call is caught by ``declared``.
+                first_seen = spec.id not in declared
+                declared.add(spec.id)
+                if spec.id in self._records or not first_seen:
                     self.rejected.append({"id": spec.id, "decision": "duplicate_id"})
                     continue
                 normalised.append(spec)
 
-        known = {spec.id for spec in normalised}
-        for ident in sorted(wanted - known):
+        for ident in sorted(wanted - declared):
             self.rejected.append({"id": ident, "decision": "unknown_server"})
 
         opted_in = [spec for spec in normalised if spec.id in wanted]
@@ -242,6 +251,11 @@ class McpRegistry:
                 if record.state == HEALTHY:
                     names.extend(record.tools)
             return names
+
+    def client(self, ident: str) -> Optional[StdioClient]:
+        """The live client of ``ident`` (``None`` when nothing is running for it)."""
+        with self._lock:
+            return self._clients.get(ident)
 
     # -- lifecycle --------------------------------------------------------
 
@@ -373,10 +387,16 @@ class McpRegistry:
         record = self._records[spec.id]
         record.state = FAILED
         record.tools = ()
+        record.detail = {"reason": "restart_cap"}
         self.loaded[spec.id] = {"started": False, "reason": "restart_cap"}
         try:
             # ADR-012:26 — dropping the tools is the observable side of fail-closed.
             self._audit_row("failed", spec.id, "restart_cap", "failed", spec.level)
+            if self._on_restart_cap is not None:
+                try:
+                    self._on_restart_cap(spec.id)
+                except Exception as exc:  # the durable flag must never mask the cap
+                    self.audit_errors.append(f"{type(exc).__name__}: {exc}")
         except BaseException:
             self._stop_child(spec, client)
             raise

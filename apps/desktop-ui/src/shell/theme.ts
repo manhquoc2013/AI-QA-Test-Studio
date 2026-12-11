@@ -6,11 +6,11 @@
  * `[data-theme="dark"]` block — so the choice only has to set (or clear)
  * `data-theme` on <html>; no colour is written from JS.
  *
- * The preference lives in `localStorage` on purpose. The typed settings store
- * (M-015) has no `ui.theme` key yet, and adding one belongs to F-072 when the
- * Configuration Center binds the UI to `/settings/schema`. F-072 replaces
- * `readTheme`/`writeTheme` with store calls; the control and this module's API
- * stay the same.
+ * The preference lives in the browser's local store on purpose. The typed
+ * settings store (M-015) has no `ui.theme` key yet, and adding one belongs to
+ * F-072 when the Configuration Center binds the UI to `/settings/schema`.
+ * `themeStore.ts` holds that seam; this module keeps the choice <-> attribute
+ * mapping and the storage-shaped read/write the popup calls.
  */
 export type ThemeChoice = "system" | "light" | "dark";
 

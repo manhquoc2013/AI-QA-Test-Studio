@@ -33,8 +33,7 @@ fn main() {
                 .spawn()
                 .expect("spawn grandchild");
             // Publish the grandchild pid so the test can probe it directly.
-            std::fs::write(&pidfile, child.id().to_string())
-                .expect("write grandchild pid file");
+            std::fs::write(&pidfile, child.id().to_string()).expect("write grandchild pid file");
             // Stay alive as long as the grandchild: this is the "tree".
             let _ = child.wait();
         }

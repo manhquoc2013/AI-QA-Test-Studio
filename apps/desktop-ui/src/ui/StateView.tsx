@@ -35,7 +35,7 @@ export function StateView({ state, title, description, action, role, className }
     <div
       className={classes}
       role={role ?? DEFAULT_ROLE[state]}
-      aria-live={state === "loading" ? "polite" : undefined}
+      aria-live={state === "empty" || state === "loading" ? "polite" : undefined}
       aria-busy={state === "loading" ? true : undefined}
     >
       {state === "loading" ? <span className="ui-state__spinner" aria-hidden="true" /> : null}

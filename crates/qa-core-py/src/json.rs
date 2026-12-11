@@ -62,12 +62,18 @@ impl fmt::Display for JsonError {
         match self {
             JsonError::UnexpectedEof => write!(f, "unexpected end of input"),
             JsonError::TrailingData => write!(f, "trailing data after JSON value"),
-            JsonError::UnexpectedChar { at, ch } => write!(f, "unexpected character {ch:?} at byte {at}"),
+            JsonError::UnexpectedChar { at, ch } => {
+                write!(f, "unexpected character {ch:?} at byte {at}")
+            }
             JsonError::InvalidEscape { at, ch } => write!(f, "invalid escape \\{ch} at byte {at}"),
             JsonError::InvalidUnicodeEscape { at } => write!(f, "invalid \\u escape at byte {at}"),
-            JsonError::ControlCharInString { at } => write!(f, "unescaped control character at byte {at}"),
+            JsonError::ControlCharInString { at } => {
+                write!(f, "unescaped control character at byte {at}")
+            }
             JsonError::InvalidNumber { at } => write!(f, "invalid number at byte {at}"),
-            JsonError::DepthExceeded { at } => write!(f, "nesting depth limit exceeded at byte {at}"),
+            JsonError::DepthExceeded { at } => {
+                write!(f, "nesting depth limit exceeded at byte {at}")
+            }
             JsonError::NonFiniteNumber => write!(f, "cannot serialize a non-finite number"),
         }
     }
@@ -329,10 +335,7 @@ impl<'a> Parser<'a> {
                     // Raw UTF-8 sequence; input is a valid &str, so decode by width.
                     let start = self.pos - 1;
                     let end = start + utf8_len(b);
-                    let chunk = self
-                        .bytes
-                        .get(start..end)
-                        .ok_or(JsonError::UnexpectedEof)?;
+                    let chunk = self.bytes.get(start..end).ok_or(JsonError::UnexpectedEof)?;
                     let ch = std::str::from_utf8(chunk)
                         .ok()
                         .and_then(|s| s.chars().next())
@@ -389,7 +392,10 @@ impl<'a> Parser<'a> {
     fn parse_number(&mut self) -> Result<JsonValue, JsonError> {
         let start = self.pos;
         // Take the maximal span of number characters, then grammar-check it.
-        while matches!(self.peek(), Some(b'0'..=b'9' | b'-' | b'+' | b'.' | b'e' | b'E')) {
+        while matches!(
+            self.peek(),
+            Some(b'0'..=b'9' | b'-' | b'+' | b'.' | b'e' | b'E')
+        ) {
             self.pos += 1;
         }
         let end = self.pos;
@@ -551,7 +557,10 @@ mod tests {
         let value = parse(original).expect("valid JSON parses");
         let text = to_string(&value).expect("serializes");
         assert!(text.contains("\\\""), "escaped quote must appear: {text}");
-        assert!(text.contains("\\\\"), "escaped backslash must appear: {text}");
+        assert!(
+            text.contains("\\\\"),
+            "escaped backslash must appear: {text}"
+        );
         assert!(text.contains("\\n"), "escaped newline must appear: {text}");
         assert!(text.contains("\\t"), "escaped tab must appear: {text}");
         assert_eq!(parse(&text).unwrap(), value, "round-trip must be exact");
@@ -588,7 +597,10 @@ mod tests {
     #[test]
     fn depth_cap_is_enforced() {
         let input = format!("{}{}", "[".repeat(MAX_DEPTH + 1), "]".repeat(MAX_DEPTH + 1));
-        assert!(matches!(parse(&input), Err(JsonError::DepthExceeded { .. })));
+        assert!(matches!(
+            parse(&input),
+            Err(JsonError::DepthExceeded { .. })
+        ));
     }
 
     #[test]

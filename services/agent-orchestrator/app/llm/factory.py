@@ -1,0 +1,257 @@
+"""LLMFactory (M-016 / F-060): the one place a role becomes a runtime client.
+
+``client_for(role)`` reads the binding and the provider record on every call, so
+a settings write changes the next client without a restart (F-060-AC-4), and it
+opens the secret only here — never in :meth:`status` (TM-4: an anonymous
+``/healthz`` must not reach the keyring).
+
+Fallback policy is exactly one step, on a 5xx or a timeout only (F-059-AC-4); an
+auth failure or any other 4xx propagates, because a second provider will not fix
+it.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from app.agents.complexity import declared_efforts
+from app.agents.runtime import AgentRuntime
+from app.data.secrets import default_store
+from app.llm.adapter import LLMClient, LLMHTTPError, LLMTimeoutError, OpenAICompatibleClient
+from app.llm.binding_resolver import (
+    ModelNotConfigured,
+    ResolvedBinding,
+    resolve_binding,
+)
+from app.models.bindings import missing_roles, read_bindings, read_providers
+from app.security.secrets import UnresolvableSecretRefError, parse_secret_ref, resolve_secret
+
+
+class FallbackClient:
+    """Primary client, with one fallback on 5xx/timeout (and only those)."""
+
+    def __init__(self, primary: LLMClient, fallback: LLMClient) -> None:
+        self._primary = primary
+        self._fallback = fallback
+
+    @property
+    def supports_reasoning_effort(self) -> bool:
+        """Only as capable as the client that will actually receive the call."""
+        return getattr(self._primary, "supports_reasoning_effort", False) is True
+
+    @property
+    def supported_efforts(self) -> frozenset[str]:
+        """The declared sets both clients accept — never a value one would drop (D5)."""
+        primary = declared_efforts(self._primary)
+        fallback = declared_efforts(self._fallback)
+        if not fallback:
+            return primary
+        return primary & fallback
+
+    def complete(
+        self,
+        *,
+        system: str,
+        user: str,
+        model: str | None = None,
+        max_tokens: int | None = None,
+        reasoning_effort: str | None = None,
+    ) -> str:
+        try:
+            return _complete(
+                self._primary,
+                system=system,
+                user=user,
+                max_tokens=max_tokens,
+                reasoning_effort=reasoning_effort,
+            )
+        except LLMTimeoutError:
+            return _complete(
+                self._fallback,
+                system=system,
+                user=user,
+                max_tokens=max_tokens,
+                reasoning_effort=reasoning_effort,
+            )
+        except LLMHTTPError as exc:
+            if exc.status_code >= 500:
+                return _complete(
+                    self._fallback,
+                    system=system,
+                    user=user,
+                    max_tokens=max_tokens,
+                    reasoning_effort=reasoning_effort,
+                )
+            raise
+
+
+def _complete(
+    client: LLMClient,
+    *,
+    system: str,
+    user: str,
+    max_tokens: int | None,
+    reasoning_effort: str | None,
+) -> str:
+    if reasoning_effort is not None and getattr(client, "supports_reasoning_effort", False):
+        return getattr(client, "complete")(
+            system=system, user=user, max_tokens=max_tokens, reasoning_effort=reasoning_effort
+        )
+    return client.complete(system=system, user=user, max_tokens=max_tokens)
+
+
+class LLMFactory:
+    """Builds the client and the runtime for one agent role."""
+
+    #: F-058: how long one provider probe result stays valid.
+    probe_ttl = 60.0
+
+    def __init__(
+        self,
+        settings: Any,
+        *,
+        scope: str = "global",
+        scope_id: str = "",
+        secret_store: Any = None,
+        probe_cache: Any = None,
+        selection_trail: Any = None,
+        selection_app: Any = None,
+    ) -> None:
+        self._settings = settings
+        self._scope = scope
+        self._scope_id = scope_id
+        self._secret_store = secret_store
+        self._probe_cache = probe_cache
+        # M-019 / D-6: the trail seam, so a runtime this factory builds writes to the
+        # trail of the app that owns it instead of whatever app booted last.
+        self._selection_trail = selection_trail
+        self._selection_app = selection_app
+
+    # -- bindings ----------------------------------------------------------
+
+    def resolve_binding(self, role: str) -> ResolvedBinding:
+        return resolve_binding(self._settings, role, scope=self._scope, scope_id=self._scope_id)
+
+    def client_for(self, role: str) -> LLMClient:
+        binding = self.resolve_binding(role)
+        primary = self._client(binding, role)
+        if binding.fallback is None:
+            return primary
+        return FallbackClient(primary, self._client(binding.fallback, role))
+
+    def runtime_for(self, role: str, *, skill_pins: Any = None) -> AgentRuntime:
+        # M-017: the runtime reads the reasoning override ladder over the same
+        # store the client was resolved from (F-062-AC-2), and the M-016 binding's
+        # max_tokens is the base the level multiplier scales (F-063-AC-3, OD-4).
+        # M-019 D-4: a caller holding the request's layer hands its pin map in;
+        # omitted, the runtime resolves ``skills.pins`` at its own scope per step.
+        binding = self.resolve_binding(role)
+        client = self._client(binding, role)
+        if binding.fallback is not None:
+            client = FallbackClient(client, self._client(binding.fallback, role))
+        return AgentRuntime(
+            client,
+            settings=self._settings,
+            base_max_tokens=binding.max_tokens,
+            selection_trail=self._selection_trail,
+            selection_app=self._selection_app,
+            skill_pins=skill_pins,
+        )
+
+    # -- probe (design seam: ``model_factory.probe(provider_id)``) ----------
+
+    def probe(self, provider_id: str, *, refresh: bool = False) -> Any:
+        """One bounded connection test for a configured provider (F-058).
+
+        Read-only: no row, no audit entry, and nothing leaves this process but
+        the single request. The cache is the app's, so a route and an in-process
+        caller see the same 60 s window.
+        """
+        from app.models.provider_probe import ProbeCache, probe_provider
+
+        providers, revision = read_providers(
+            self._settings, scope=self._scope, scope_id=self._scope_id
+        )
+        provider = next((item for item in providers if item.get("id") == provider_id), None)
+        if provider is None:
+            raise KeyError(provider_id)
+        if self._probe_cache is None:
+            self._probe_cache = ProbeCache(self.probe_ttl)
+        key = (provider_id, revision, str(provider.get("model", "")))
+        if not refresh:
+            cached = self._probe_cache.get(key)
+            if cached is not None:
+                return cached
+        result = probe_provider(provider)
+        self._probe_cache.put(key, result)
+        return result
+
+    # -- readiness (TM-4: no secret is opened here) -------------------------
+
+    def status(self) -> dict[str, Any]:
+        bindings, _ = read_bindings(self._settings, scope=self._scope, scope_id=self._scope_id)
+        providers, _ = read_providers(self._settings, scope=self._scope, scope_id=self._scope_id)
+        missing = missing_roles(bindings)
+        if not providers:
+            return {
+                "status": "unconfigured",
+                "missing_roles": missing,
+                "providers": 0,
+                "message": (
+                    "no provider is configured and no role has a binding: add a provider, "
+                    "then bind a provider and model to each role in Model Connections"
+                ),
+            }
+        if missing:
+            return {
+                "status": "degraded",
+                "missing_roles": missing,
+                "providers": len(providers),
+                "message": (
+                    f"{len(missing)} of 5 roles have no provider and model bound: "
+                    + ", ".join(missing)
+                ),
+            }
+        return {
+            "status": "ready",
+            "missing_roles": [],
+            "providers": len(providers),
+            "message": "every role resolves to an enabled provider",
+        }
+
+    # -- internals ---------------------------------------------------------
+
+    def _client(self, binding: ResolvedBinding, role: str) -> OpenAICompatibleClient:
+        api_key = self._open_secret(binding, role)
+        return OpenAICompatibleClient(
+            binding.base_url, api_key, binding.model, timeout=binding.timeout
+        )
+
+    def _open_secret(self, binding: ResolvedBinding, role: str) -> str:
+        scheme = binding.secret_ref.split("://", 1)[0] if "://" in binding.secret_ref else "ref"
+        try:
+            locator = parse_secret_ref(binding.secret_ref)
+        except Exception:
+            raise ModelNotConfigured(
+                role,
+                f"the {scheme}:// secret ref is not well formed",
+                provider_id=binding.provider_id,
+            ) from None
+        store = self._secret_store
+        if store is None and locator.scheme == "keyring":
+            store = default_store()
+        try:
+            return resolve_secret(locator, store)
+        except UnresolvableSecretRefError:
+            raise ModelNotConfigured(
+                role,
+                f"the {scheme}:// secret ref is not resolvable in this process",
+                provider_id=binding.provider_id,
+            ) from None
+        except ImportError:
+            # TM-5: the optional keyring backend is missing — a configuration
+            # answer, not a 500 from deep inside the adapter.
+            raise ModelNotConfigured(
+                role,
+                f"the {scheme}:// secret store is not importable in this process",
+                provider_id=binding.provider_id,
+            ) from None

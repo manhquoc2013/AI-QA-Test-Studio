@@ -96,8 +96,7 @@ fn main() {
 /// Build the 4 tool descriptors from the embedded schema; a missing or
 /// unparsable contract is a startup failure, never a silently empty list.
 fn load_tool_descriptors() -> Result<Vec<ToolDescriptor>, String> {
-    let schema =
-        json::parse(IPC_SCHEMA).map_err(|error| format!("ipc.schema.json: {error}"))?;
+    let schema = json::parse(IPC_SCHEMA).map_err(|error| format!("ipc.schema.json: {error}"))?;
     let tools = schema
         .get("tools")
         .and_then(JsonValue::as_array)
@@ -245,7 +244,13 @@ fn sanitize(value: &str) -> String {
     value
         .chars()
         .take(64)
-        .map(|ch| if ch.is_control() || ch == ' ' { '_' } else { ch })
+        .map(|ch| {
+            if ch.is_control() || ch == ' ' {
+                '_'
+            } else {
+                ch
+            }
+        })
         .collect()
 }
 
@@ -256,7 +261,11 @@ fn handle_text(workspace: &Workspace, descriptors: &[ToolDescriptor], text: &str
         Ok(request) => {
             let method = request.method.clone();
             let response = dispatch(workspace, descriptors, request);
-            let outcome = if response.error.is_some() { "error" } else { "ok" };
+            let outcome = if response.error.is_some() {
+                "error"
+            } else {
+                "ok"
+            };
             log_event("request", &[("method", &method), ("outcome", outcome)]);
             response
         }
@@ -267,12 +276,13 @@ fn handle_text(workspace: &Workspace, descriptors: &[ToolDescriptor], text: &str
             };
             log_event(
                 "request",
-                &[("method", "-"), ("outcome", "rejected"), ("code", &code.to_string())],
+                &[
+                    ("method", "-"),
+                    ("outcome", "rejected"),
+                    ("code", &code.to_string()),
+                ],
             );
-            McpResponse::error(
-                RequestId::Null,
-                rpc_error(code, error.to_string()),
-            )
+            McpResponse::error(RequestId::Null, rpc_error(code, error.to_string()))
         }
     }
 }
@@ -284,10 +294,7 @@ fn dispatch(
 ) -> McpResponse {
     match request.method.as_str() {
         "initialize" => McpResponse::ok(request.id, initialize_result()),
-        "tools/list" => McpResponse::ok(
-            request.id,
-            obj(vec![("tools", tools_array(descriptors))]),
-        ),
+        "tools/list" => McpResponse::ok(request.id, obj(vec![("tools", tools_array(descriptors))])),
         "tools/call" => call_tool(workspace, request),
         other => McpResponse::error(
             request.id,
@@ -328,9 +335,7 @@ fn call_tool(workspace: &Workspace, request: McpRequest) -> McpResponse {
     let params = match &request.params {
         Some(JsonValue::Object(entries)) => entries.clone(),
         Some(_) => return invalid_params(request.id, "tools/call params must be an object"),
-        None => {
-            return invalid_params(request.id, "tools/call requires params {name, arguments}")
-        }
+        None => return invalid_params(request.id, "tools/call requires params {name, arguments}"),
     };
     let name = match field(&params, "name").and_then(JsonValue::as_str) {
         Some(name) => name.to_owned(),
@@ -393,7 +398,11 @@ fn call_tool(workspace: &Workspace, request: McpRequest) -> McpResponse {
         Err(error) => {
             log_event(
                 "tool",
-                &[("name", &name), ("outcome", "refused"), ("code", error.code)],
+                &[
+                    ("name", &name),
+                    ("outcome", "refused"),
+                    ("code", error.code),
+                ],
             );
             ToolResult::error(obj(vec![
                 ("code", JsonValue::from(error.code)),
@@ -447,10 +456,7 @@ fn require_string(arguments: &[(String, JsonValue)], key: &str) -> Result<String
     }
 }
 
-fn optional_string(
-    arguments: &[(String, JsonValue)],
-    key: &str,
-) -> Result<Option<String>, String> {
+fn optional_string(arguments: &[(String, JsonValue)], key: &str) -> Result<Option<String>, String> {
     match field(arguments, key) {
         None => Ok(None),
         Some(JsonValue::String(value)) => Ok(Some(value.clone())),
@@ -694,8 +700,8 @@ fn shorten(text: &str) -> String {
 fn tool_list_files(workspace: &Workspace, path: &str) -> ToolOutcome {
     let target = workspace.resolve(path, PathSpec::Directory)?;
     let mut entries: Vec<(String, bool)> = Vec::new();
-    let iterator = std::fs::read_dir(&target.full)
-        .map_err(|error| io_error("list", &target.rel, &error))?;
+    let iterator =
+        std::fs::read_dir(&target.full).map_err(|error| io_error("list", &target.rel, &error))?;
     for entry in iterator {
         let entry = entry.map_err(|error| io_error("list", &target.rel, &error))?;
         let name = entry.file_name().to_string_lossy().into_owned();
@@ -753,7 +759,8 @@ fn tool_apply_patch(
 
     // One no-follow open for BOTH the hash and the write (TM-2): no
     // re-canonicalize and no second open between verification and write.
-    let mut file = open_no_follow(&target.full, true).map_err(|failure| open_error(failure, &target.rel))?;
+    let mut file =
+        open_no_follow(&target.full, true).map_err(|failure| open_error(failure, &target.rel))?;
     let mut current = Vec::new();
     file.read_to_end(&mut current)
         .map_err(|error| io_error("read", &target.rel, &error))?;
@@ -778,13 +785,19 @@ fn tool_apply_patch(
     let hunks = parse_patch(patch).map_err(|detail| {
         ToolError::new(
             "MALFORMED_PATCH",
-            format!("malformed patch for {}: {detail}; file unchanged", target.rel),
+            format!(
+                "malformed patch for {}: {detail}; file unchanged",
+                target.rel
+            ),
         )
     })?;
     let updated = apply_hunks(&text, &hunks).map_err(|detail| {
         ToolError::new(
             "PATCH_APPLY_FAILED",
-            format!("patch does not apply to {}: {detail}; file unchanged", target.rel),
+            format!(
+                "patch does not apply to {}: {detail}; file unchanged",
+                target.rel
+            ),
         )
     })?;
 
@@ -938,7 +951,7 @@ fn parse_patch(patch: &str) -> Result<Vec<Hunk>, String> {
                     b'+' => hunk.lines.push(('+', line[1..].to_owned())),
                     b'\\' => {
                         return Err(
-                            "the '\\ No newline at end of file' marker is not supported".to_owned(),
+                            "the '\\ No newline at end of file' marker is not supported".to_owned()
                         )
                     }
                     _ => return Err(format!("unexpected line inside a hunk: {}", shorten(line))),

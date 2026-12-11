@@ -1,0 +1,107 @@
+[
+  {"ac_id": "AC-1", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac1_dir_import_installs_and_next_load_has_effective_level_project"},
+  {"ac_id": "AC-1", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac1_zip_import_installs_and_reports_package_facts"},
+  {"ac_id": "AC-1", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-1 the settings surface wires the skills section to the install and list routes"},
+
+  {"ac_id": "AC-2", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac2_zip_slip_entry_refused_and_no_file_escapes"},
+  {"ac_id": "AC-2", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac2_absolute_entry_refused"},
+  {"ac_id": "AC-2", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac2_symlink_entry_refused"},
+  {"ac_id": "AC-2", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac2_refusal_writes_one_deny_audit_row_and_loads_nothing"},
+  {"ac_id": "AC-2", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-2 to AC-4 a refused install shows the reason code and the offending entry"},
+
+  {"ac_id": "AC-3", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac3_byte_cap_boundary_equal_accepted_over_refused"},
+  {"ac_id": "AC-3", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac3_entry_cap_boundary_equal_accepted_over_refused"},
+  {"ac_id": "AC-3", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-2 to AC-4 a refused install shows the reason code and the offending entry"},
+
+  {"ac_id": "AC-4", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac4_declared_checksum_matches_installs_or_mismatch_refused"},
+  {"ac_id": "AC-4", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac4_no_declared_checksum_returns_sha256_and_reimport_is_already_installed"},
+  {"ac_id": "AC-4", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-2 to AC-4 a refused install shows the reason code and the offending entry"},
+
+  {"ac_id": "AC-5", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac5_duplicate_conflict_rolls_back_with_equal_digest"},
+
+  {"ac_id": "AC-6", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac6_inventory_reports_project_source_and_shadowed_workspace_copy"},
+  {"ac_id": "AC-6", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-6 the skills list row carries effective source, shadow and pin state"},
+
+  {"ac_id": "AC-7", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac7_preview_reports_diff_and_writes_nothing_until_applied"},
+
+  {"ac_id": "AC-8", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac8_upgrade_failure_rolls_back_and_keeps_digest"},
+
+  {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac9_pin_blocks_upgrade_and_unpin_restores_latest"},
+  {"ac_id": "AC-9", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-9 a pinned skill cannot be upgraded from the list until it is unpinned"},
+
+  {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_uninstall_project_copy_reveals_workspace_version"},
+  {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_uninstall_builtin_refused_without_writing"},
+
+  {"ac_id": "AC-11", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac11_two_builds_of_the_same_tree_are_byte_identical"},
+  {"ac_id": "AC-11", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac11_unloadable_skill_still_listed_as_rejected_row"},
+  {"ac_id": "AC-11", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-11 an unloadable skill keeps its own rejected row with the reason"},
+
+  {"ac_id": "AC-12", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac12_when_mismatch_skips_skill_and_missing_when_is_eligible"},
+  {"ac_id": "AC-12", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-12 to AC-15 every closed selection reason renders a readable label"},
+
+  {"ac_id": "AC-13", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac13_unavailable_requires_mcp_is_rejected_with_server_name_and_no_charge"},
+  {"ac_id": "AC-13", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac13_shipped_prepare_still_refuses_before_the_llm"},
+  {"ac_id": "AC-13", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-12 to AC-15 every closed selection reason renders a readable label"},
+
+  {"ac_id": "AC-14", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac14_token_budget_boundary_equal_selected_over_rejected"},
+  {"ac_id": "AC-14", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-12 to AC-15 every closed selection reason renders a readable label"},
+
+  {"ac_id": "AC-15", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac15_decision_table_gives_every_skill_a_closed_reason"},
+  {"ac_id": "AC-15", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac15_unknown_skill_is_reported_not_raised"},
+  {"ac_id": "AC-15", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-12 to AC-15 every closed selection reason renders a readable label"},
+
+  {"ac_id": "AC-16", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac16_when_wins_over_mcp_and_budget_when_several_violated"},
+
+  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac17_empty_selection_step_runs_and_traces_every_candidate"},
+  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py", "test_name": "test_ac17_two_runs_with_same_context_are_identical"},
+
+  {"ac_id": "AC-3", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac3_zip_lies_about_file_size_and_is_refused_at_cap"},
+
+  {"ac_id": "AC-6", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac6_unregistered_project_root_is_refused"},
+  {"ac_id": "AC-6", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac6_skills_routes_mount_behind_the_token_and_refuse_bad_scopes"},
+
+  {"ac_id": "AC-7", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac7_apply_token_bound_to_previewed_digest_and_swap_refused"},
+
+  {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_uninstall_refuses_linked_skills_dir_and_deletes_nothing_outside"}
+,
+
+  {"ac_id": "AC-1", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac1_dry_run_consent_masks_secrets_and_publishes_requirements"},
+  {"ac_id": "AC-1", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-1 consent renders the masked excerpt, requires_mcp and permissions before Import"},
+  {"ac_id": "AC-1", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-1 the client sends scope and project_root in the body the router reads"},
+
+  {"ac_id": "AC-6", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac6_router_refuses_traversal_and_ignores_a_body_root"},
+
+  {"ac_id": "AC-7", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac7_apply_over_http_needs_digest_and_matching_token"},
+  {"ac_id": "AC-7", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "D-7 apply carries the previewed digest and token the router verifies"},
+
+  {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_install_create_refuses_linked_component_and_writes_nothing_outside"},
+
+  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac17_selection_route_reads_the_trail_and_each_mutation_audits"}
+,
+
+  {"ac_id": "AC-1", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac1_dry_run_reports_already_installed_and_the_frozen_ready_status"},
+  {"ac_id": "AC-1", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac1_consent_excerpt_samples_head_and_tail"},
+
+  {"ac_id": "AC-5", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac5_staging_and_old_trees_are_swept_when_a_commit_fails"},
+
+  {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac9_pin_scope_uses_a_registered_project_id"},
+  {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac9_pin_selected_copy_is_effective_and_not_rejected"},
+  {"ac_id": "AC-9", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-9 the panel can pin and unpin a version and shows the current pin"},
+
+  {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_install_through_the_router_refuses_a_linked_component"},
+
+  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac17_selection_trail_is_bounded_and_per_app"},
+
+  {"ac_id": "MF-4", "file": "services/agent-orchestrator/tests/test/acceptance/test_f067_skill_package_install.py", "test_name": "test_ac1_dry_run_consent_masks_secrets_and_publishes_requirements", "due_stage": "utility-evidence-auditor"},
+  {"ac_id": "MF-4", "file": "apps/desktop-ui/tests/skills_settings.test.ts", "test_name": "AC-1 consent renders the masked excerpt, requires_mcp and permissions before Import", "due_stage": "utility-evidence-auditor"},
+
+  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac17_two_apps_keep_separate_selection_trails"},
+  {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_a_rolled_back_install_is_not_a_200"},
+  {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac9_project_pin_without_a_project_is_refused"},
+  {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac9_pin_store_fault_surfaces_instead_of_no_pins"},
+
+  {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac9_workspace_pin_governs_the_inventory"},
+  {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac9_global_pin_governs_the_inventory"},
+  {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac10_uninstall_writes_exactly_one_audit_row"},
+  {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/test/acceptance/test_f068_skill_scope_version.py", "test_name": "test_ac9_pin_governs_the_load_path_and_the_step_prompt"}
+]

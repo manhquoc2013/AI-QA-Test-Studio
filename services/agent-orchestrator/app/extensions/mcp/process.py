@@ -52,11 +52,22 @@ def clamp_backoff(declared: object) -> int:
     return max(BACKOFF_FLOOR_MS, min(value, BACKOFF_CEILING_MS))
 
 
+def resolve_child_ref(ref: object) -> str:
+    """Resolve one declared child ref through the single secret door.
+
+    There is no ``os.environ`` fast path (security M18-4 / T-07): an ``env://``
+    name is gated to the ``QA_``/``TEST_``/``E2E_`` namespace by
+    ``security.secrets.parse_secret_ref``, so a manifest can never hand a child a
+    host variable outside it. An unknown or gated name fails closed here.
+    """
+    return resolve_secret(ref)
+
+
 def child_env(refs: Mapping[str, str] | None) -> dict[str, str]:
     """Allowlist + resolved refs; an unresolvable ref raises (fail-closed)."""
     env = {name: os.environ[name] for name in ALLOWED_ENV if name in os.environ}
     for name, ref in (refs or {}).items():
-        env[str(name)] = resolve_secret(ref)
+        env[str(name)] = resolve_child_ref(ref)
     return env
 
 

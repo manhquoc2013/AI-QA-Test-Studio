@@ -44,11 +44,28 @@ from typing import Any, Iterable, Optional
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 
 from app.api.events import OVERFLOW_CLOSE_CODE, WS_EVENT_NAMES, EventBus
+from app.api.models_router import router as models_router
+from app.api.reasoning_router import router as reasoning_router
 from app.api.settings_router import router as settings_router
+from app.api.skills_router import router as skills_router
+from app.llm.factory import LLMFactory
+from app.agents.reasoning_settings import REASONING_SETTING_KEYS, ReasoningSettingsStore
+from app.models.model_keys import MODEL_SETTING_KEYS
+from app.mcp.connection_keys import MCP_SETTING_KEYS
+from app.mcp.policy import Ledger as McpLedger
+from app.mcp.runtime import McpConnectionsRuntime, RunBindings
+from app.api.mcp_connections_router import health_rows, keys_registered
+from app.api.mcp_connections_router import router as mcp_connections_router
+from app.api.mcp_policy_router import router as mcp_policy_router
+from app.models.provider_probe import ProbeCache
 from app.repository.repository import Repository
 from app.mcp.lifecycle import McpLifecycle
-from app.settings.registry import DEFAULT_SETTING_KEYS, RegistryCatalog, SettingKey
-from app.settings.store import SettingsStore
+from app.settings.registry import (
+    DEFAULT_SETTING_KEYS,
+    SKILL_SETTING_KEYS,
+    RegistryCatalog,
+    SettingKey,
+)
 from app.storage import initialize_schema, open_connection
 from app.storage.migrations import SCHEMA_VERSION, migrate
 
@@ -182,8 +199,30 @@ def _require_settings_token(request: Request) -> None:
         )
 
 
-def create_app(
-    *,
+def _models_health(app: FastAPI) -> dict[str, Any]:
+    """M-016/F-060 readiness for ``/healthz``.
+
+    TM-4: counts and role names only — no ref value, no ``base_url``, no
+    role -> provider id, and ``status()`` opens no secret, so an anonymous probe
+    never reaches the keyring.
+    """
+    registry = getattr(app.state, "settings_registry", None)
+    keys = {spec.key for spec in registry} if registry is not None else set()
+    required = {"models.providers", "models.bindings"}
+    if not required.issubset(keys):
+        # A partial registration must never make healthz 500 (F-026-AC-1): answer
+        # the block without resolving a key the catalog does not declare.
+        missing = sorted(required - keys)
+        return {
+            "status": "not_registered",
+            "missing_roles": [],
+            "providers": 0,
+            "message": "model connection keys are not registered: " + ", ".join(missing),
+        }
+    return app.state.llm_factory.status()
+
+
+def create_app(    *,
     db_path: str | Path | None = None,
     connection: Any | None = None,
     events: EventBus | None = None,
@@ -219,9 +258,20 @@ def create_app(
             workspace_root=os.environ.get("QA_WORKSPACE_ROOT"),
             evidence_root=os.environ.get("AI_QA_EVIDENCE_ROOT"),
         )
+        # M-018/F-066-AC-1: the same boot edge for custom connections. Each
+        # persisted record is gated against the current policy and the load
+        # report, then the single ``McpRegistry.start`` door is used; a record
+        # the restart cap disabled stays ``enabled=false`` (F-064-AC-4) and
+        # bundled ids are excluded inside the gate (no double spawn).
+        # Inert when the catalog is not installed: ``create_app()`` defaults to
+        # ``DEFAULT_SETTING_KEYS = ()`` and resolving ``mcp.connections`` would
+        # raise, so the boot apply is gated exactly like the ``/healthz`` block.
+        if keys_registered(_app):
+            _app.state.mcp_connections.start()
         try:
             yield
         finally:
+            _app.state.mcp_connections.stop()
             _app.state.mcp.stop()
             # Closing the writer queue first, then a connection this app opened.
             _app.state.repository.close()
@@ -247,22 +297,80 @@ def create_app(
     app.state.allowed_origins = configured_origins()
     app.state.schema_version = SCHEMA_VERSION
     app.state.settings_registry = registry
-    app.state.settings = SettingsStore(app.state.repository, registry, app.state.events)
+    # M-017: the same audited write path, with the effort enum refused under its
+    # own wire code before the transaction opens (F-062-AC-1, TM-2).
+    app.state.settings = ReasoningSettingsStore(
+        app.state.repository, registry, app.state.events
+    )
+    #: M-016/F-060: one factory over the live store — a settings write changes the
+    #: next client without a restart. It opens no secret until ``client_for``.
+    probe_cache = ProbeCache()
+    #: F-058: the 60 s probe cache lives with the app, not with a module global.
+    app.state.probe_cache = probe_cache
+    from app.skills.selection import open_app_trail
+
+    # M-019/D-6: per-app rows on the shared handle — this app gets its own bounded
+    # store (500 rows, newest kept) and no other app can read or clear it. Opened
+    # before the factory so the runtimes it builds write to *this* app's trail.
+    app.state.skill_trail = open_app_trail(app)
+    app.state.llm_factory = LLMFactory(
+        app.state.settings,
+        probe_cache=probe_cache,
+        selection_trail=app.state.skill_trail,
+        selection_app=app,
+    )
+    #: Design seam name (design-plan line 21); M-017 composes here.
+    app.state.model_factory = app.state.llm_factory
     install_access_log_redaction()
 
     # TM-1: the gate is attached at the mount only, so every /settings route is
     # refused with 401 before its body runs a single statement.
     app.include_router(settings_router, dependencies=[Depends(_require_settings_token)])
+    # M-016: the whole /models subtree behind the same single gate, so TM-1's 401
+    # for providers, the connection probe and bindings runs zero statements too.
+    app.include_router(models_router, dependencies=[Depends(_require_settings_token)])
+    # M-018: connections and policy behind the same single gate (TM-1).
+    app.state.mcp_runs = RunBindings()
+    app.state.mcp_ledger = McpLedger()
+    app.state.mcp_connections = McpConnectionsRuntime(
+        store=app.state.settings,
+        extensions=app.state.extensions,
+        audit=getattr(app.state.extensions, "audit", None),
+    )
+    app.include_router(mcp_connections_router, dependencies=[Depends(_require_settings_token)])
+    app.include_router(mcp_policy_router, dependencies=[Depends(_require_settings_token)])
+    # M-017: the reasoning preview is the sixth hand-mounted router, behind the
+    # same single gate (TM-1) — an anonymous caller gets 401 before any read.
+    app.include_router(reasoning_router, dependencies=[Depends(_require_settings_token)])
+    # M-019: the eight /skills routes behind the same single gate (D-7/TM-1). The
+    # router answers 503 until its keys are in the catalog, so the default app
+    # (DEFAULT_SETTING_KEYS = ()) stays bootable for every other suite.
+    app.include_router(skills_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
+        models = _models_health(app)
+        connections = health_rows(app)
+        mcp = dict(app.state.mcp.status())
+        mcp["connections"] = connections
+        # F-066-AC-4: only an *enabled* failed connection degrades the service; a
+        # restart cap disables the record, so that child is failed but no longer
+        # wanted and must not keep /healthz red forever.
+        failed = any(
+            row.get("state") == "failed" and row.get("enabled") is True for row in connections
+        )
         return {
-            "status": "ok",
+            "status": (
+                "degraded"
+                if models["status"] in ("degraded", "unconfigured") or failed
+                else "ok"
+            ),
             "service": SERVICE_NAME,
             "schema_version": app.state.schema_version,
             "event_names": list(WS_EVENT_NAMES),
             "clients": app.state.events.subscriber_count,
-            "mcp": app.state.mcp.status(),
+            "mcp": mcp,
+            "models": models,
         }
 
     @app.get("/projects", dependencies=[Depends(_require_settings_token)])
@@ -293,7 +401,7 @@ def create_app(
             return
         await websocket.accept()
         if not await _authorized(websocket):
-            await websocket.close(code=POLICY_VIOLATION)
+            await _close_quietly(websocket, POLICY_VIOLATION)
             return
         bus: EventBus = websocket.app.state.events
         subscription = bus.subscribe(asyncio.get_running_loop())
@@ -361,10 +469,16 @@ async def _watch_disconnect(websocket: WebSocket) -> None:
 
 
 async def _close_quietly(websocket: WebSocket, code: int) -> None:
-    """Close a socket the bus dropped without raising into the caller's task."""
+    """Close a socket the bus dropped without raising into the caller's task.
+
+    A peer that vanished before the close (a window torn down mid-handshake — the
+    React dev double-mount does exactly that) surfaces as uvicorn's
+    ``ClientDisconnected`` rather than a Starlette disconnect, so the whole close
+    is best-effort: the socket is already gone and nothing is left to report.
+    """
     try:
         await websocket.close(code=code)
-    except (WebSocketDisconnect, RuntimeError):
+    except Exception:  # noqa: BLE001 - a close must never raise into the caller
         return
 
 
@@ -385,7 +499,14 @@ def run() -> None:  # pragma: no cover - process entry point, never in tests
     import uvicorn
 
     uvicorn.run(
-        create_app(),
+        create_app(
+            settings_keys=(
+                MODEL_SETTING_KEYS
+                + MCP_SETTING_KEYS
+                + REASONING_SETTING_KEYS
+                + SKILL_SETTING_KEYS
+            )
+        ),
         host=BIND_HOST,
         port=int(os.environ.get(PORT_ENV, str(DEFAULT_PORT))),
         log_level="info",

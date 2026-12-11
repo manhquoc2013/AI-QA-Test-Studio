@@ -15,24 +15,94 @@ import {
   type ProviderDraft,
   type ProviderPresetId,
 } from "./providers";
+import { McpConnections } from "./McpConnections";
+import { runtimeConfig } from "../../runtime";
+import { ReasoningStatus, loadReasoningOverride, type ReasoningOverride } from "./ReasoningStatus";
+import { IconButton, StateView } from "../../ui";
+import { AuditLog } from "./AuditLog";
+import { ConfigurationCenter } from "./ConfigurationCenter";
+import { adoptStoredTheme, persistThemeChoice } from "./themeStore";
 
-type SettingsTab = "general" | "providers" | "tools" | "skills";
+// F-062-AC-5: the screen owns the Vietnamese copy; the component only maps the
+// resolved `reasoning.override` row (level + winning scope) onto this line, so a
+// row at any scope shows "high · project" and no row keeps the automatic text.
+// The winner's layer is the row's `source.scope`, surfaced here as its
+// `override_scope` — the line never names a level without the layer that won.
+const AUTOMATIC_REASONING_COPY =
+  "Tự động theo độ phức tạp của task giao cho agent — không cần cấu hình.";
 
+/**
+ * The effective `reasoning.override` row (F-062-AC-5).
+ *
+ * Asks `GET /reasoning/status`, which resolves the active project/workspace pair
+ * on the server — so a row written at project scope for the active project is
+ * the row the line names. No orchestrator, a 401 or an unset row all leave the
+ * line in its automatic state: the screen never offers a control and never
+ * fakes a level.
+ */
+function useReasoningOverride(): ReasoningOverride | null {
+  const [override, setOverride] = useState<ReasoningOverride | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void loadReasoningOverride(runtimeConfig()).then((row) => {
+      if (!cancelled && row) {
+        setOverride(row);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return override;
+}
+
+type SettingsTab =
+  | "general"
+  | "providers"
+  | "reasoning"
+  | "tools"
+  | "skills"
+  | "advanced"
+  | "audit";
+
+// F-072 AC-17: the nav is data, so a section is one entry here plus its row in
+// `sections.ts` — the body renders whatever the schema declares.
 const SETTINGS_TABS: ReadonlyArray<{ id: SettingsTab; label: string }> = [
-  { id: "general", label: "Chung" },
+  { id: "general", label: "Giao diện" },
   { id: "providers", label: "Nhà cung cấp model" },
+  { id: "reasoning", label: "Suy luận" },
   { id: "tools", label: "MCP" },
   { id: "skills", label: "Kỹ năng" },
+  { id: "advanced", label: "Nâng cao" },
+  { id: "audit", label: "Nhật ký" },
 ];
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<SettingsTab>("general");
+  // F-062-AC-5: the winning `reasoning.override` row (level + the layer that
+  // supplied it), read from the orchestrator; null keeps the automatic copy.
+  const reasoningOverride = useReasoningOverride();
   const [theme, setTheme] = useState<ThemeChoice>(() => readTheme(window.localStorage));
   const [draft, setDraft] = useState<ProviderDraft>(() => emptyDraft());
   const [saved, setSaved] = useState<ProviderDraft[]>([]);
   const [saveNote, setSaveNote] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
   const validation = validateProvider(draft);
+
+  // AC-16: when the settings schema declares `ui.theme`, the store value wins
+  // over the boot-time local mirror once the popup opens.
+  useEffect(() => {
+    let cancelled = false;
+    void adoptStoredTheme().then((stored) => {
+      if (cancelled || !stored) return;
+      setTheme(stored);
+      applyTheme(stored);
+      writeTheme(window.localStorage, stored);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -81,6 +151,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     setTheme(choice);
     applyTheme(choice);
     writeTheme(window.localStorage, choice);
+    // The local write is the mirror; the store write happens behind it as soon
+    // as the registry declares `ui.theme` (D-2, done honestly).
+    void persistThemeChoice(choice);
   };
 
   const saveProvider = () => {
@@ -117,16 +190,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             Cấu hình
           </h2>
           <p className="settings-dialog__preview">
-            Bản xem trước P6.0 — form chưa ghi vào store; API lưu thuộc M-015/M-016.
+            Sinh từ /settings/schema — mỗi lần lưu ghi vào store và vào nhật ký cấu hình.
           </p>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            aria-label="Đóng cấu hình"
-          >
-            Đóng
-          </Button>
+          <IconButton aria-label="Đóng cấu hình" ghost onClick={onClose}>
+            ×
+          </IconButton>
         </header>
 
         <div className="settings-dialog__body">
@@ -156,8 +224,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   <div>
                     <dt>Mức suy nghĩ</dt>
                     <dd>
-                      Tự động theo độ phức tạp của task giao cho agent — không cần
-                      cấu hình.
+                      <ReasoningStatus
+                        automaticCopy={AUTOMATIC_REASONING_COPY}
+                        override={reasoningOverride}
+                      />
                     </dd>
                   </div>
                 </dl>
@@ -179,6 +249,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                     ))}
                   </Select>
                 </Field>
+
+                <ConfigurationCenter section="general" />
               </div>
             )}
 
@@ -214,6 +286,14 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                       </li>
                     ))}
                   </ul>
+                )}
+
+                {saved.length === 0 && (
+                  <StateView
+                    state="empty"
+                    title="Chưa thêm nhà cung cấp nào trong phiên này"
+                    description="Chọn preset bên dưới rồi thêm. Khoá API chỉ được lưu dạng tham chiếu, không phải giá trị thô."
+                  />
                 )}
 
                 <Field
@@ -290,24 +370,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   />
                 </Field>
 
-                <Field
-                  label="API key"
-                  htmlFor="provider-key"
-                  error={validation.errors.apiKey}
-                  hint="Chỉ lưu tham chiếu keyring:// (hoặc env://); giá trị thô không vào DB."
-                >
-                  <TextInput
-                    id="provider-key"
-                    mono
-                    type="password"
-                    autoComplete="off"
-                    value={draft.apiKey}
-                    onChange={(event) =>
-                      setDraft({ ...draft, apiKey: event.target.value })
-                    }
-                  />
-                </Field>
-
                 <div className="settings-actions">
                   <Button
                     type="button"
@@ -331,28 +393,25 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                     </span>
                   )}
                 </div>
+
+                <ConfigurationCenter section="providers" />
               </div>
             )}
+
+            {tab === "reasoning" && <ConfigurationCenter section="reasoning" />}
 
             {tab === "tools" && (
               <div className="settings-stack">
-                <h3 className="settings-content__title">MCP</h3>
-                <p className="settings-empty">
-                  Chưa có MCP server nào. Danh sách, điều kiện sử dụng và nút
-                  start/stop sẽ mở ở M-018.
-                </p>
+                <McpConnections />
+                <ConfigurationCenter section="mcp" />
               </div>
             )}
 
-            {tab === "skills" && (
-              <div className="settings-stack">
-                <h3 className="settings-content__title">Kỹ năng</h3>
-                <p className="settings-empty">
-                  Chưa cài kỹ năng nào. Cài từ thư mục/zip và duyệt manifest sẽ mở
-                  ở M-019.
-                </p>
-              </div>
-            )}
+            {tab === "skills" && <ConfigurationCenter section="skills" />}
+
+            {tab === "advanced" && <ConfigurationCenter section="advanced" />}
+
+            {tab === "audit" && <AuditLog />}
           </section>
         </div>
       </div>

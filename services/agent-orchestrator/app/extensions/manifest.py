@@ -161,11 +161,28 @@ class RuleManifest(PluginEnvelope):
         return _single_kind(self, "rule")
 
 
+class WhenCondition(_Base):
+    """M-019 / F-069: closed set of execution conditions on a skill.
+
+    A key that is not here is ``schema_invalid`` (``extra="forbid"``), and an
+    empty object matches nothing — a ``when`` that declares no condition can
+    never be satisfied, so it fails closed instead of running everywhere.
+    """
+
+    intent: list[str] = Field(default_factory=list)
+    step: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
+
+    def declared(self) -> tuple[str, ...]:
+        return tuple(name for name in ("intent", "step", "tags") if getattr(self, name))
+
+
 class SkillManifest(PluginEnvelope):
     prompt: str | None = Field(default=None, max_length=MAX_PROMPT_CHARS)
     instructions: str | None = Field(default=None, max_length=MAX_PROMPT_CHARS)
     token_budget: int = Field(ge=1, le=200_000)
     description: str | None = Field(default=None, max_length=500)
+    when: WhenCondition | None = None
 
     @model_validator(mode="after")
     def _body(self) -> "SkillManifest":

@@ -118,7 +118,10 @@ fn spawn_then_stop_kills_and_untracks_child() {
         "pid {pid} must be dead after stop"
     );
     // Idempotent per id (mutation card step 4): a repeated stop touches nothing.
-    assert_eq!(sup.stop(id).expect("stop again"), StopOutcome::AlreadyExited);
+    assert_eq!(
+        sup.stop(id).expect("stop again"),
+        StopOutcome::AlreadyExited
+    );
     assert_eq!(sup.tracked_len(), 0);
 }
 
@@ -151,9 +154,7 @@ fn timeout_kills_tree_including_grandchild() {
 
     // The mandatory timeout must fire even though the child would run 30s.
     let started = Instant::now();
-    let outcome = sup
-        .wait_timeout(id, timeout)
-        .expect("wait_timeout");
+    let outcome = sup.wait_timeout(id, timeout).expect("wait_timeout");
     assert!(
         matches!(outcome, WaitOutcome::TimedOut),
         "expected TimedOut, got {outcome:?}"
@@ -323,7 +324,10 @@ fn lifecycle_suite_covers_spawn_stop_timeout_stop_all_drop() {
     )
     .expect("read supervisor_lifecycle.rs");
     for (case, why) in [
-        ("spawn_then_stop_kills_and_untracks_child", "spawn + stop (AC-10)"),
+        (
+            "spawn_then_stop_kills_and_untracks_child",
+            "spawn + stop (AC-10)",
+        ),
         (
             "timeout_kills_tree_including_grandchild",
             "timeout tree kill (AC-11)",

@@ -21,6 +21,18 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Optional
 
+# F-069 re-exports the selection vocabulary here: the acceptance oracle and the
+# runtime both reach ``RunContext`` through this module (one name, one import path).
+from app.skills.selection import (  # noqa: F401  (re-exported)
+    WHEN_NOT_MATCHED,
+    RunContext,
+    SelectedSkill,
+    SelectionOutcome,
+    SelectionRejection,
+    SelectionTrace,
+    StepSelectionTrace,
+)
+
 #: The only MCP state that satisfies a ``requires.mcp`` declaration; everything
 #: else (``starting``, ``restarting``, ``failed``, ``stopped``, absent) is
 #: fail-closed (C8/D6).
@@ -119,6 +131,21 @@ def _required_servers(skill: Any) -> tuple[str, ...]:
     return tuple(str(server) for server in servers)
 
 
+def _when_matches(when: Any, context: Any) -> tuple[bool, str]:
+    """Every declared ``when`` key must match the run context (M-019 D-5)."""
+    declared = [name for name in ("intent", "step", "tags") if getattr(when, name, None)]
+    if not declared:
+        # Fail closed: a ``when`` that names no condition can never be satisfied,
+        # otherwise ``when: {}`` would mean "always" by accident.
+        return False, "when declares no condition and matches nothing"
+    for name in declared:
+        allowed = {str(value) for value in getattr(when, name)}
+        actual = context.values(name)
+        if not allowed & set(actual):
+            return False, f"when.{name} {sorted(allowed)} does not match {list(actual)}"
+    return True, ""
+
+
 class SkillRegistry:
     """The resolved skills of one load, keyed by id (D2 already picked the winner)."""
 
@@ -210,4 +237,77 @@ class SkillRegistry:
             charge=charge,
             remaining_budget=remaining_budget,
             budget=budget,
+        )
+
+    # -- F-069: selection with a reason per candidate -----------------------
+
+    def select(
+        self,
+        skill_ids: Iterable[str],
+        *,
+        context: Any = None,
+        mcp_states: Optional[Mapping[str, str]] = None,
+        charge: int = 0,
+        remaining_budget: Optional[int] = None,
+    ) -> Any:
+        """Return the skills this step may use and one closed reason per refusal.
+
+        The gate order is ``when -> requires.mcp -> token_budget`` (D-5), so the
+        first condition a candidate violates is the one reported. ``charge`` is
+        the attempt's cost, not a per-skill cost — selecting three skills does not
+        triple it.
+        """
+        from app.skills.selection import join_prompts
+
+        ctx = context if context is not None else RunContext()
+        states = dict(mcp_states or {})
+        budget = int(remaining_budget) if remaining_budget is not None else 10**9
+        wanted: list[str] = []
+        for skill_id in skill_ids:
+            if str(skill_id) not in wanted:
+                wanted.append(str(skill_id))
+
+        selected: list[Any] = []
+        rejected: list[Any] = []
+        for skill_id in wanted:
+            manifest = self._skills.get(skill_id)
+            if manifest is None:
+                rejected.append(
+                    SelectionRejection(skill_id, UNKNOWN_SKILL, "not in the resolved set")
+                )
+                continue
+            when = getattr(manifest, "when", None)
+            if when is not None:
+                matched, detail = _when_matches(when, ctx)
+                if not matched:
+                    rejected.append(SelectionRejection(skill_id, WHEN_NOT_MATCHED, detail))
+                    continue
+            missing = [server for server in _required_servers(manifest) if states.get(server) != HEALTHY]
+            if missing:
+                rejected.append(
+                    SelectionRejection(
+                        skill_id, MCP_NOT_HEALTHY, "requires mcp " + ",".join(missing)
+                    )
+                )
+                continue
+            cap = int(getattr(manifest, "token_budget", 0) or 0)
+            if charge > cap or charge > budget:
+                rejected.append(
+                    SelectionRejection(
+                        skill_id,
+                        BUDGET_EXCEEDED,
+                        f"charge {charge} exceeds skill budget {cap} or remaining {budget}",
+                    )
+                )
+                continue
+            selected.append(SelectedSkill(skill_id, int(charge), cap, manifest))
+
+        spent = int(charge) if selected else 0
+        return SelectionOutcome(
+            selected=tuple(selected),
+            rejected=tuple(rejected),
+            charge=spent,
+            budget=budget,
+            remaining_budget=max(budget - spent, 0),
+            prompt=join_prompts(item.manifest for item in selected),
         )

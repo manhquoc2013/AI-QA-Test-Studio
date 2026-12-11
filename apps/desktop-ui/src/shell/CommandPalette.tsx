@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Dialog, TextInput } from "../ui";
+import { Dialog, StateView, TextInput } from "../ui";
 
 export interface PaletteCommand {
   id: string;
@@ -91,27 +91,34 @@ export function CommandPalette({
             }
           }}
         />
-        <div className="palette__list" id="palette-list" role="listbox" aria-label="Lệnh">
-          {matches.map((command, index) => (
-            <button
-              key={command.id}
-              type="button"
-              role="option"
-              id={`palette-${command.id}`}
-              aria-selected={index === active}
-              className="palette__item"
-              data-active={index === active ? "true" : undefined}
-              onMouseEnter={() => setActive(index)}
-              onClick={() => runAt(index)}
-            >
-              <span className="palette__label">{command.label}</span>
-              {command.hint ? <span className="palette__hint">{command.hint}</span> : null}
-            </button>
-          ))}
-          {matches.length === 0 ? (
-            <p className="palette__empty">Không có lệnh khớp “{query}”.</p>
-          ) : null}
-        </div>
+        {matches.length === 0 ? (
+          // The empty state lives outside `role="listbox"`: a listbox may only
+          // own options, so a status paragraph inside it is invalid ARIA.
+          <StateView
+            state="empty"
+            title="Không có lệnh khớp"
+            description={`Không có lệnh khớp “${query}”. Thử từ khoá khác, hoặc Esc để đóng.`}
+          />
+        ) : (
+          <div className="palette__list" id="palette-list" role="listbox" aria-label="Lệnh">
+            {matches.map((command, index) => (
+              <button
+                key={command.id}
+                type="button"
+                role="option"
+                id={`palette-${command.id}`}
+                aria-selected={index === active}
+                className="palette__item"
+                data-active={index === active ? "true" : undefined}
+                onMouseEnter={() => setActive(index)}
+                onClick={() => runAt(index)}
+              >
+                <span className="palette__label">{command.label}</span>
+                {command.hint ? <span className="palette__hint">{command.hint}</span> : null}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </Dialog>
   );

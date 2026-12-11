@@ -230,13 +230,13 @@
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_mcp_binding.py services/agent-orchestrator/tests/test/test_explorer_crawler.py services/agent-orchestrator/tests/test/test_explorer_element_model.py services/agent-orchestrator/tests/test/test_explorer_api_capture.py services/agent-orchestrator/tests/test/test_explorer_flow_graph.py services/agent-orchestrator/tests/test/test_explorer_site_model_store.py services/agent-orchestrator/tests/browser/test_mcp_binding_adapter.py",
-          "ok": true,
-          "exit_code": 0,
+          "ok": false,
+          "exit_code": 1,
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 41,
-            "fail": 0,
+            "pass": 40,
+            "fail": 1,
             "skip": 0,
             "todo": 0,
             "duration_ms": 5542
@@ -258,13 +258,13 @@
         },
         {
           "command": "pytest services/agent-orchestrator/tests/explorer/test_api_capture_har.py services/agent-orchestrator/tests/explorer/test_crawler_fixture.py services/agent-orchestrator/tests/explorer/test_element_form_fixture.py services/agent-orchestrator/tests/explorer/test_flow_graph_samples.py services/agent-orchestrator/tests/explorer/test_site_model_store.py",
-          "ok": true,
-          "exit_code": 0,
+          "ok": false,
+          "exit_code": 1,
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 27,
-            "fail": 0,
+            "pass": 26,
+            "fail": 1,
             "skip": 0,
             "todo": 0,
             "duration_ms": 4234

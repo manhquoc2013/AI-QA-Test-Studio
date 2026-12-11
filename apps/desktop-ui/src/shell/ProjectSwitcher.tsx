@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Dialog, Table } from "../ui";
+import { Button, Dialog, StateView, Table } from "../ui";
 import { getJson } from "../api/http";
 
 export const PROJECT_STORAGE_KEY = "aiqa.project";
@@ -106,17 +106,29 @@ export function ProjectSwitcher() {
         description="Danh sách đọc từ orchestrator (GET /projects)."
       >
         {loading ? (
-          <p className="ui-note" role="status">
-            Đang tải danh sách dự án…
-          </p>
+          <StateView state="loading" title="Đang tải danh sách dự án…" />
         ) : error ? (
-          <p className="ui-note ui-note--danger" role="alert">
-            {error}
-          </p>
+          <StateView
+            state="error"
+            title="Không đọc được danh sách dự án"
+            description={error}
+            action={
+              <Button size="sm" onClick={() => void load()}>
+                Thử lại
+              </Button>
+            }
+          />
         ) : !rows || rows.length === 0 ? (
-          <p className="ui-note">
-            Workspace này chưa có dự án nào. Tạo dự án ở khu Dự án rồi mở lại danh sách.
-          </p>
+          <StateView
+            state="empty"
+            title="Chưa có dự án nào"
+            description="Workspace này chưa có dự án nào. Tạo dự án ở khu Dự án rồi mở lại danh sách."
+            action={
+              <Button size="sm" onClick={() => void load()}>
+                Tải lại
+              </Button>
+            }
+          />
         ) : (
           <Table>
             <caption className="ui-note">Dự án trong workspace</caption>

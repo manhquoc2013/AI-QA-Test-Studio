@@ -1,0 +1,45 @@
+# M-018 QA — Wave 1 acceptance report (review round 3)
+
+**Stage** engineering-qa-engineer-wave-1 · **Module** M-018 MCP Connections & Policies · **Date** 2026-12-10
+**Verdict** Changes-requested — the two review findings are fixed; two product gaps remain red.
+
+## What changed for each review finding
+
+| Finding | Fix | Evidence |
+|---|---|---|
+| (a) `test_mcp_lifecycle.py:157` nested `when` | `_allow_all` already wraps its kwargs (`rule["when"] = when`), so the call is now `_allow_all(client, role=["not_a_role"])`; the 422 on the old call was correct. | green in the run below |
+| (b) `test_mcp_connections.py:351` set equality | `{"MCP-A","MCP-B","MCP-C"} <= known` — the loader merges the builtin `MCP-LOCAL-FIXTURE` (measured: `known` holds four ids). | green in the run below |
+
+Two further defects in the same tests were fixed while re-running: the unmet-condition case enabled
+the connection *before* writing the policy (the gate is evaluated at apply time), and the capacity
+case asserted cumulative ledger length instead of the **concurrent running set** the cap is defined
+on (ADR-012). Both are recorded in the module docstring of `test_mcp_connections.py`.
+
+## Real outcome
+
+`cd services/agent-orchestrator && python -m pytest tests/test/test_mcp_connections.py tests/test/test_mcp_policy.py tests/test/test_mcp_lifecycle.py -q`
+→ **50 passed, 2 failed, 52 collected**, exit 1, 82.16 s. No collection or import error.
+
+The review's "implementation green (50/52, ruff and check_layers exit 0)" was measured where both
+remaining assertions were unreachable: the subset assertion raised first at line 351, so the cap and
+`over_capacity` lines below it never executed. The two reds are newly *reached*, not newly broken.
+
+## Remaining reds — product, not oracle
+
+1. `test_no_spawn_when_unmet` (F-066-AC-1) — policy `allow` with `when.role=["not_a_role"]` (valid,
+   never satisfiable; `when.connection` is refused 422) then `/mcp/connections/MCP-X` enabled:
+   ledger `['7492']` against expected `[]`. The `enabled ∧ digest` half works; the `when` half is not
+   evaluated at enable time.
+2. `test_over_capacity_third_connection_is_refused` (F-064-AC-5) — MCP-A/B/C enabled: exactly two
+   `running`, so the cap holds, but the body is
+   `{"items":[…], "revision":3, "etag":"\"3\"", "rejected":[{"id":"MCP-LOCAL-FIXTURE","decision":"opt_in_required"}]}`
+   — the third id is never named, no `over_capacity` anywhere. The refusal is silent.
+
+## Stage checks
+
+- Acceptance suite: 50/52 as above (receipt from this run, cwd `services/agent-orchestrator`).
+- Desktop oracle `node --test ./tests/mcp_connections.test.ts`: 3 failed / 3, all pre-development
+  (F-064-AC-7 tab render + `McpConnections.tsx` absent).
+- `bun` is not installed on this machine and `tests/f070_f071_contract.test.ts` does not exist, so the
+  dispatch's verify line cannot produce a receipt; the stage command above is the substantive one.
+- Accepted map unchanged in shape: `qa/acceptance-map.json` (39 rows, top-level array).
