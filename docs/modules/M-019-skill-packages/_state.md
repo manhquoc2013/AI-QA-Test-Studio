@@ -9,7 +9,7 @@ depends-on:
   - M-018
 blocked-by: []
 created: 2026-12-10T05:48:16Z
-last-updated: 2026-12-11T11:38:15Z
+last-updated: 2026-12-11T11:54:37Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:16Z
@@ -18,8 +18,8 @@ stage-starts:
   utility-security-auditor-design: 2026-12-11T08:46:33Z
   engineering-backend-developer-wave-1: 2026-12-11T08:59:38Z
   engineering-code-reviewer: 2026-12-11T10:55:33Z
-  engineering-qa-engineer-wave-2: 2026-12-11T11:10:42Z
-  utility-evidence-auditor: 2026-12-11T11:13:15Z
+  engineering-qa-engineer-wave-2: 2026-12-11T11:53:47Z
+  utility-evidence-auditor: 2026-12-11T11:54:35Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -124,32 +124,25 @@ completed-stages:
       artifact: docs/modules/M-019-skill-packages/reviewer/08-review-report.md
     deferred: true
   engineering-qa-engineer-wave-2:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-019-skill-packages/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: AC_NOT_MET
-        description: "AC-10 is not met: `manage.uninstall_skill` appends one audit row per removed directory, so a project-scope uninstall writes two `uninstall` rows where AC-10 freezes exactly one. Fix in services/agent-orchestrator/app/skills/manage.py: audit once per operation (after the directory loop) instead of once per removed path, then re-run the oracle; if the intended contract is one row per directory, the analyst must amend AC-10 rather than QA relaxing the assertion."
-        request_ref: AC-10
-        check: python -m pytest tests/test/acceptance/test_f068_skill_scope_version.py -q (cwd services/agent-orchestrator) — test_ac10_uninstall_writes_exactly_one_audit_row
-        task_id: ses_047b179b03e1510731f031ccf6c668b7ebb1fa99de5b114672c57dddadea6152
-    completed-at: 2026-12-11T11:38:06Z
-    rework-receipt:
-      checkpoint: msg_264e566b9001eWVMb481qkBleZ
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 4
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
-    deferred: true
+    completed-at: 2026-12-11T11:54:34Z
+    validation-receipt:
+      candidate:
+        revision: e3f78070648f9c2219fabba871a9a899fc6e08d9
+        tree: e247ec7450add2b9643fa35f45e7318d807e9e187cad4fcaa1f017c49a1154d6
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
+        inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
+        lane: M-019
+      stage: engineering-qa-engineer-wave-2
+      session: ses_4da40961e608e16fee318a70aa7b7fba5539a321e95f36841d2f6763dbffb488
+      seat: qa-engineer
+      artifact: docs/modules/M-019-skill-packages/qa/07-qa-report-w2.md
 kpi:
-  tokens-total: 378294070
+  tokens-total: 379979440
   cycle-time-start: 2026-12-10T05:48:16Z
   tokens-by-stage:
     engineering-business-analyst: 885294
@@ -159,7 +152,7 @@ kpi:
     engineering-backend-developer-wave-1: 5726421
     engineering-code-reviewer: 3334113
     utility-security-auditor-review: 5721605
-    engineering-qa-engineer-wave-2: 32958087
+    engineering-qa-engineer-wave-2: 1685370
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -173,8 +166,8 @@ kpi:
     engineering-backend-developer-wave-1: 0.0779
     engineering-code-reviewer: 0.0823
     utility-security-auditor-review: 0.1185
-    engineering-qa-engineer-wave-2: 0.3364
-  cost-usd: 4.4279
+    engineering-qa-engineer-wave-2: 0.0504
+  cost-usd: 4.4783
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -192,7 +185,7 @@ kpi:
     engineering-backend-developer-wave-1: 1
     engineering-code-reviewer: 1
     utility-security-auditor-review: 1
-    engineering-qa-engineer-wave-2: 3
+    engineering-qa-engineer-wave-2: 1
   first-code-at: 2026-12-11T08:24:24.725Z
   first-code-latency-ms: 95768725
   first-code-seat: qa-engineer
@@ -202,7 +195,7 @@ new-aggregate-unjustified: ""
 rework-count:
   utility-security-auditor-review: 3
   engineering-code-reviewer: 3
-  engineering-qa-engineer-wave-2: 1
+  engineering-qa-engineer-wave-2: 2
 locked-fields: []
 version: 2
 finalizers: []
@@ -225,7 +218,7 @@ review-rounds:
   engineering-qa-engineer-wave-2: 4
 requeued-at:
   utility-security-auditor-review: 2026-12-11T11:13:18.974Z
-  engineering-qa-engineer-wave-2: 2026-12-11T11:22:41.489Z
+  engineering-qa-engineer-wave-2: 2026-12-11T11:53:47.918Z
   engineering-code-reviewer: 2026-12-11T11:13:18.974Z
 deferred-defects:
   - stage: engineering-code-reviewer
@@ -269,8 +262,8 @@ Cài đặt, quản lý và chọn custom skill an toàn: import dir/zip có ch�
 - engineering-backend-developer-wave-1: Pass (2026-12-11)
 - utility-security-auditor-review: Pass (2026-12-11)
 - engineering-code-reviewer: Changes-requested (2026-12-11)
-- engineering-qa-engineer-wave-2: Changes-requested (2026-12-11)
-- utility-evidence-auditor: running (started 2026-12-11 11:13Z)
+- engineering-qa-engineer-wave-2: Pass (2026-12-11)
+- utility-evidence-auditor: running (started 2026-12-11 11:54Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 

@@ -1,77 +1,114 @@
 # M-019 — Wave-2 verification battery (QA report)
 
-## Grade 8 — `9493bf1dd188d24abcbccd7c7c08c5e56877a877`
+## Grade 9 — `e3f78070648f9c2219fabba871a9a899fc6e08d9`
 
-**Source revision:** `9493bf1dd188d24abcbccd7c7c08c5e56877a877` (production `a0e0ec81d`); stage re-queued after rollback.
+**Source revision:** `e3f78070648f9c2219fabba871a9a899fc6e08d9` — product `manage.uninstall_skill` appends exactly one `uninstall` audit row per operation; `test_f068_skill_scope_version.py:1125` asserts `== 1`; design D-7 (line 15) freezes the cadence.
 **Author:** qa-engineer (wave 2) — sole owner of the suite run on this revision.
-**Scope:** 17 ACs of F-067/F-068/F-069, the SEC-1/2/3 oracles, the eight `/skills` routes, the UI halves of AC-1/AC-7/AC-9.
+**Scope:** 17 ACs of F-067/F-068/F-069, SEC-1/2/3 oracles, the eight `/skills` routes, the UI halves of AC-1/AC-7/AC-9.
 
 ## 1. Result
 
-**Changes-requested.** The battery is green except one oracle: `test_ac10_uninstall_writes_exactly_one_audit_row` is **red** — one uninstall operation writes **two** `uninstall` audit rows, where AC-10 freezes exactly one. AC-9 is green for each pin layer on its own; the multi-layer precedence case is not yet oracled (see §6).
+**Pass.** All seven commands exit 0 on `e3f780706`. **AC-10 Pass** (one audit row per uninstall operation, `removed_paths` in `detail`). **AC-9 Pass**, with one named gap: multi-layer pin precedence is unproven (§4, R1/W2-G5).
 
-## 2. Commands and exit codes on `9493bf1dd`
+## 2. Commands and exit codes on `e3f780706`
 
 | # | Command | cwd | Exit | Result | Receipt |
 |---|---|---|---|---|---|
-| 1 | `python -m pytest tests/test/acceptance/test_f067_skill_package_install.py tests/test/acceptance/test_f068_skill_scope_version.py -q` | `services/agent-orchestrator` | **1** | **42 passed, 1 failed / 43** — red `test_ac10_uninstall_writes_exactly_one_audit_row` | `run_call_00_oK8er81mlk9K8XVF3bq83779` |
-| 2 | `python -m pytest tests/test/acceptance/test_f069_skill_selection_runtime.py -q` | `services/agent-orchestrator` | 0 | 9 passed / 9 | `run_call_01_AevbQkghVMsN63VtzYZh6127` |
-| 3 | `node --test apps/desktop-ui/tests/skills_settings.test.ts` | repo root | 0 | **10 pass / 10** | `run_call_02_yNGSqUtJaEGh4O0TfZGK3914` |
-| 4 | `python -m ruff check app tests` | `services/agent-orchestrator` | 0 | `All checks passed!` | lint receipt |
-| 5 | `python scripts/check_layers.py` | repo root | 0 | `check_layers: OK — 129 file(s) scanned, imports clean` | bash exit 0 |
-| 6 | `npm run typecheck --prefix apps/desktop-ui` (literal) | repo root | 0 | `> tsc --noEmit`, no diagnostics | lint receipt |
-| 7 | `python -m pytest tests/test/test_ext_loader.py tests/test/test_ext_manifest.py tests/test/test_ext_skill_registry.py tests/test/test_settings_registry.py tests/test/test_settings_api.py tests/test/test_agent_runtime_contracts.py tests/test/test_reasoning_policy.py -q` | `services/agent-orchestrator` | 0 | **63 passed, 1 skipped / 64** (includes the F-062-AC-6 `DEFAULT_SETTING_KEYS == ()` pin) | `run_call_06_iHiaw3igu5dkSDYv7CVU7161` |
+| B | `python -m pytest tests/test/acceptance/test_f068_skill_scope_version.py -q` *(pre-fix baseline, kept for attribution)* | `services/agent-orchestrator` | **1** | 27 passed, 1 failed / 28 — red `test_ac17_selection_route_reads_the_trail_and_each_mutation_audits` at `:1125`, `got 1 for 2 copies … assert 1 == 2` | `run_call_00_7ElGdQpPOHMFBSQObnIn1961` |
+| 1 | `python -m pytest tests/test/acceptance/test_f068_skill_scope_version.py -q` | `services/agent-orchestrator` | **0** | **28 passed / 28** | `run_call_01_bnretcnpCqs3Ti8hveiS9536` |
+| 2 | `python -m pytest tests/test/acceptance/test_f067_skill_package_install.py -q` | `services/agent-orchestrator` | **0** | **15 passed / 15** | `run_call_02_LYXqmKwEtjMxTgSODviJ4358` |
+| 3 | `python -m pytest tests/test/acceptance/test_f069_skill_selection_runtime.py -q` | `services/agent-orchestrator` | **0** | **9 passed / 9** | `run_call_03_BmbYV2m3OCWFGvl7vyfl8791` |
+| 4 | `node --test apps/desktop-ui/tests/skills_settings.test.ts` | repo root | **0** | **10 pass / 10** (`fail 0, skipped 0, todo 0`) | `run_call_04_EdHK9YI8X006nc8Criu78803` |
+| 5 | `python -m ruff check app tests` | `services/agent-orchestrator` | **0** | `All checks passed!` | lint receipt |
+| 6 | `python scripts/check_layers.py` | repo root | **0** | `check_layers: OK — 129 file(s) scanned, imports clean` | build receipt |
+| 7 | `npm run typecheck --prefix apps/desktop-ui` | repo root | **0** | `tsc --noEmit`, no diagnostics | lint receipt |
 
-## 3. The two review-deferred defects — measured
+Rows 1–7 were re-measured on `e3f780706` for this signing; an earlier run of the same battery on the same commit produced identical outcomes (`run_call_01_LQLOdnauTjWWtYdgu0ZQ5751` for row 1). Row B is the pre-fix measurement: it isolates the oracle correction's effect and shows the red was the stale oracle alone.
 
-**AC10_AUDIT_ROW_PER_COPY — CONFIRMED RED.** `test_ac10_uninstall_writes_exactly_one_audit_row` installs SK-9 at project scope (two declared project dirs), clears the sink, calls `DELETE /skills/SK-9` and counts `uninstall` rows: **2** rows, one per removed directory (`app/skills/manage.py:552-563`), while AC-10 freezes one row per uninstall. The existing test at `test_f068_skill_scope_version.py:1125` asserts `len(uninstall_rows) == len(copies)`, which encodes the defect instead of catching it; the new oracle supersedes it as the AC-10 witness. Fix is product-side (one row per operation); the oracle stays red until then.
+**Test counts.** `test_f068_skill_scope_version.py` collects **28** tests. The older "51 passed / 1 failed" figure came from running f067+f068 in one invocation (15 + 28 = 43).
 
-**AC9_WORKSPACE_PIN_NOT_IN_INVENTORY — NOT REPRODUCED on this revision.** Two new oracles:
-- `test_ac9_workspace_pin_governs_the_inventory` — pin at the `workspace` layer keyed by `projects.workspace_path`, copies 1.0.0 (project) and 2.0.0 (workspace): `GET /skills` returns **2.0.0, `pinned=true`**.
-- `test_ac9_global_pin_governs_the_inventory` — only a `global` pin: also **2.0.0, `pinned=true`**.
+## 3. AC-10 Pass — one row per uninstall operation
 
-Both green in command 1. The claimed invisibility does not reproduce here, so AC-9 is not marked Fail; what remains uncovered is **precedence when several layers pin the same skill at different versions** (§6).
+**Contract.** Design D-7 (`design/00-design-plan.md:15`): "exactly one row per mutating operation — one uninstall is one row", `removed_paths` in `detail` listing every removed directory, `target`=`removed[-1]`, and "the acceptance oracle asserts `== 1` audit row and never one row per copy".
 
-## 4. AC → test → verdict (17 ACs on `9493bf1dd`)
+**Product.** `app/skills/manage.py:569-576` appends the single row *after* the removal loop:
+
+```python
+    # AC-10: one uninstall operation is exactly one audit row, however many
+    # declared level directories the operation removed (a project-scope install
+    # writes two, so the row is appended after the loop, not inside it).
+    audit_row(
+        audit, "uninstall", scope, skill_id, str(removed[-1]), "allow",
+        operation="uninstall",
+        removed_paths=[str(path) for path in removed],
+    )
+```
+
+Deny paths stay single-row: `builtin_read_only` appends one deny row then raises (`:541-546`), the `PackageRefused` branch (covers `path_escape`) ditto (`:562-567`).
+
+**Oracle.** `test_ac10_uninstall_writes_exactly_one_audit_row` is green (row 1). The stale witness at `test_f068:1125` was the only red and now reads:
+
+```python
+            assert len(uninstall_rows) == 1, (
+                "D-7: one uninstall operation is exactly one audit row, with detail.removed_paths "
+                f"listing every removed dir; got {len(uninstall_rows)} rows for {len(copies)} copies"
+            )
+```
+
+Baseline message `got 1 for 2 copies … assert 1 == 2` proves the product was already right: two directories removed, one row written.
+
+## 4. AC-9 Pass — inventory pin oracles green, multi-layer precedence unproven
+
+Green in row 1: `test_ac9_workspace_pin_governs_the_inventory` (workspace pin keyed by `projects.workspace_path`, 1.0.0 project vs 2.0.0 workspace → `GET /skills` returns **2.0.0, `pinned=true`**) and `test_ac9_global_pin_governs_the_inventory` (global pin → **2.0.0, `pinned=true`**). Also green: pin → preview 422 `pinned` → apply 422 → unpin → 200, pin scope selection, pin-without-project, pin-store-fault.
+
+**Stated gap, not a silent pass:** the oracles prove each layer *on its own*. No oracle covers **precedence when two layers pin the same skill at different versions**. Carried as residual risk R1 and Low W2-G5 (§5, §6).
+
+## 5. AC → test → verdict (17 ACs)
 
 | AC | Verdict | Oracle(s) |
 |---|---|---|
-| AC-1 install/validate/consent | Pass | `test_f067…::test_ac1_*` (5), UI consent (2) |
+| AC-1 install/validate/consent | Pass | `test_f067…::test_ac1_*` (5, incl. dry-run consent + secret masking MF-4), UI consent (2) |
 | AC-2 zip-slip | Pass | `test_ac2_*` (4) |
 | AC-3 caps | Pass | byte/entry boundaries, lying-zip SEC-1 |
 | AC-4 checksum | Pass | 2 |
-| AC-5 rollback/staging | Pass | duplicate rollback, staging sweep |
-| AC-6 scope/read model/routes | Pass | inventory, unregistered root, route mount, traversal |
-| AC-7 preview/apply | Pass | preview diff, token binding, apply gate over HTTP, UI body |
-| AC-8 upgrade rollback | Pass | upgrade failure rollback |
-| AC-9 pin | **Pass (partial)** | pin→preview 422→apply 422→unpin→200 chain; pin scope; workspace/global pin in inventory; **missing**: multi-layer precedence |
-| AC-10 uninstall/create | **Fail** | **red `test_ac10_uninstall_writes_exactly_one_audit_row`** (AC10_AUDIT_ROW_PER_COPY); junction/create/builtin branches green |
-| AC-11 list determinism | Pass | 2 |
-| AC-12..AC-16 selection | Pass | 7 |
-| AC-17 trace/determinism | Pass | bounded 500, per-app trail, route reads trail |
+| AC-5 rollback/staging | Pass | duplicate rollback, staging/old-tree sweep |
+| AC-6 scope/read model/routes | Pass | inventory row + shadowed copy, unregistered root, route mount, traversal |
+| AC-7 preview/apply | Pass | preview diff, apply token binding, apply gate over HTTP, UI body, no-write-until-applied |
+| AC-8 upgrade rollback | Pass | upgrade failure rollback, `path_escape` refusal |
+| AC-9 pin | **Pass (precedence unproven)** | pin→422→422→unpin→200 chain; pin scope; workspace + global pin in inventory; **missing**: multi-layer precedence (§4, R1/W2-G5) |
+| AC-10 uninstall/create | **Pass** | `test_ac10_uninstall_writes_exactly_one_audit_row`; junction/create/builtin branches; rollback sweep; single-row `== 1` witness at `test_f068:1125` |
+| AC-11 list determinism | Pass | `test_ac11_two_builds_with_same_inputs_yield_identical_rows`, `test_ac11_unloadable_skill…` |
+| AC-12 selection `when` | Pass | `test_ac12_when_mismatch_skips_skill_and_missing_when_is_eligible`; UI reason labels |
+| AC-13 requires/mcp | Pass | `test_ac13_unavailable_requires_mcp_is_rejected_with_server_name_and_no_charge`, `test_ac13_shipped_prepare_still_refuses_before_the_llm`; UI labels |
+| AC-14 token budget | Pass | `test_ac14_token_budget_boundary_equal_selected_over_rejected`; UI labels |
+| AC-15 decision table | Pass | `test_ac15_decision_table_gives_every_skill_a_closed_reason`, `test_ac15_unknown_skill_is_reported_not_raised`; UI labels |
+| AC-16 precedence of violations | Pass | `test_ac16_when_wins_over_mcp_and_budget_when_several_violated` |
+| AC-17 trace/determinism | Pass | bounded 500 (`PROCESS_TRAIL.max_entries`), per-app trail isolation, route reads trail, determinism, each-mutation-audits |
 
-## 5. Defects and owners
+`qa/acceptance-map.json` is unchanged: **69** rows over **62** distinct tests and **18** ac ids (AC-1…AC-17 + MF-4). Both **MF-4** rows remain with `due_stage: "utility-evidence-auditor"` (lines 95-96).
 
-| ID | Severity | Owner | Evidence |
+## 6. Defects and owners
+
+| ID | Severity | Owner | Evidence / next action |
 |---|---|---|---|
-| AC10_AUDIT_ROW_PER_COPY | High (AC-10 not met) | backend-developer | red `test_ac10_uninstall_writes_exactly_one_audit_row`: 2 rows for one `DELETE` |
-| W2-D2 — WO-01 "refused at cap+1" vs reachable `io_error` | Low | solution-designer | oracle pins `{size_exceeded, io_error}` |
-| W2-D3 — D-7 `/skills/trace` vs `/skills/selection`; D-2 key names | Low | solution-designer | doc ↔ code divergence |
-| G4-O1 — `GET /skills?project_id=<unknown>` may 500 | Low | backend-developer | unoracled |
+| ~~AC10_AUDIT_ROW_PER_COPY~~ | **Closed** | backend-developer | One row per operation (`manage.py:569-576`); oracle green; stale witness corrected at `e3f780706`. |
+| ~~stale oracle `== len(copies)` at `test_f068:1125`~~ | **Closed** | qa-engineer | Corrected at `e3f780706`; baseline red → green (rows B, 1). |
+| W2-G5 — multi-layer pin precedence unoracled | Low | solution-designer → qa-engineer | Design must state the precedence rule (D-2/D-5 area); QA then adds the oracle. |
+| W2-D2 — WO-01 "refused at cap+1" vs reachable `io_error` | Low | solution-designer | Oracle pins `{size_exceeded, io_error}`; wording vs reachable code. |
+| W2-D3 — D-7 `/skills/trace` vs `/skills/selection`; D-2 key names | Low | solution-designer | Doc ↔ code divergence; no behaviour risk observed. |
+| G4-O1 — `GET /skills?project_id=<unknown>` may 500 | Low | backend-developer | Unoracled; unchanged. |
 
-## 6. Residual risk
+## 7. Residual risk
 
 1. **Pin precedence across layers** (project/workspace/global pinning different versions) has no oracle; AC-9 is proven only layer-by-layer.
-2. **win32 has no symlink privilege** → the SEC-2 oracle exercises the junction branch only; the `os.symlink` branch needs a Linux CI.
+2. **win32 has no symlink privilege** — the SEC-2 oracle exercises the junction branch only; `os.symlink` needs a Linux CI.
 3. **Boot → audit not end-to-end**: a `create_app(connection=…)` app does not boot the extension loader, so the audit sink is injected at the same seam the boot uses.
-4. **`POST /skills/install {dry_run:true}`** has no full HTTP case.
+4. **`POST /skills/install {dry_run:true}`** has no full HTTP case (covered at the seam, not over the wire).
 5. **G4-O1** untested.
-6. The production `rolled_back` path (failed rollback) is covered only by a forced report.
+6. Production `rolled_back` (failed rollback) is covered only by a forced report.
 
-## 7. History
+## 8. History and write boundary
 
-Grades 1–4 (331c333a3 → 1f72e5970) live in `.archive/2026-12-11T10-41-21Z/qa/07-qa-report-w2.md`. Summarised: 331c333a3 exposed W2-D1 (junction escape on uninstall, red); 0edeee9c4 closed it and exposed W3-D1/W3-D2; 1f72e5970 closed those and graded Pass. Grade 5 (`c66b7307b`) added the per-app trail, rolled_back, pin-without-project and pin-store-fault oracles (40 + 9 pytest, 10 UI, all green). Grade 7 (`5c5b13742`) added the pin → preview 422 `pinned` → apply 422 → unpin → 200 chain. This section re-signs the stage for `9493bf1dd`, where AC-10 is red.
+Grades 1–4 live in `.archive/2026-12-11T10-41-21Z/qa/07-qa-report-w2.md`; Grade 9's prior signing is archived at `.archive/2026-12-11T11-53-47Z/qa/07-qa-report-w2.md` (same verdict, earlier receipts). Grade 5 (`c66b7307b`) added per-app trail / rolled_back / pin-fault oracles; Grade 7 (`5c5b13742`) added the pin→422→422→unpin→200 chain; Grade 8 (`9493bf1dd`) signed with AC-10 red and named the stale per-copy assertion; **Grade 9 (`e3f780706`)** closes AC-10.
 
-## 8. Write boundary
-
-Only QA-owned files were written: the three acceptance test files, `apps/desktop-ui/tests/skills_settings.test.ts`, `qa/acceptance-map.json` (both `MF-4` rows keep `due_stage: utility-evidence-auditor`; new rows added for the AC-9/AC-10 oracles) and this report. No production code, `app_shell.test.ts`, `docs/intel/**`, `_state.md`, design or BA files were touched.
+This signing wrote only this report. The oracle correction lives in `e3f780706`. No production code, `app_shell.test.ts`, `docs/intel/**`, `_state.md`, `acceptance-map.json`, design or BA files were touched — `git diff --numstat -- services/agent-orchestrator apps/desktop-ui` is empty.
