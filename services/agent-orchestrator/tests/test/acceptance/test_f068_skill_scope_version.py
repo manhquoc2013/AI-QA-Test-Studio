@@ -12,11 +12,14 @@ Seam contract this file binds to (named in the wave-1 report §2):
   ``rejected`` and ``digest``
 * ``SkillView`` — skill_id, version, effective_level, source_path, sha256,
   size_bytes, pinned, shadowed_sources[{level, path, sha256, version}]
-* ``preview_upgrade(source, *, scope, root, project_root=None, pins=None)``
+* ``preview_upgrade(source, *, scope, root, project_root=None, pins=None,
+  limits=None, audit=None)``
   returning ``UpgradeDiff`` — skill_id, from_version, to_version,
   files[{rel_path, change, sha_before, sha_after}],
   manifest_changes[{field, before, after}]
-* ``apply_upgrade(diff, *, scope, root, project_root=None, audit=None)``
+* ``apply_upgrade(diff, *, scope, root, project_root=None, pins=None,
+  audit=None, limits=None)`` — a pinned ``skill_id`` refuses with reason
+  ``pinned`` after staging and before the digest/token check and the swap
 * ``uninstall_skill(skill_id, *, scope, root, project_root=None, audit=None)``
   returning ``UninstallReport`` with ``revealed_level``
 * ``pin_skill(skill_id, version, *, settings, scope, scope_id)`` and
@@ -454,6 +457,107 @@ def test_ac9_pin_blocks_upgrade_and_unpin_restores_latest(tmp_path: Path) -> Non
     assert _attr(free_row, "version") == "1.3.0", "AC-9: after unpin the newest copy wins"
     assert _attr(free_row, "effective_level") == "project"
     assert not [item for item in _rejected(free) if str(_attr(item, "reason_code")) == "pinned"]
+
+    # The same chain over the router: preview while free -> pin -> both verbs
+    # refuse `pinned` with the tree untouched -> unpin -> preview and apply pass.
+    from fastapi.testclient import TestClient
+
+    (tmp_path / "http").mkdir()
+    conn, app, http_project = _http_app(tmp_path / "http", "pin-upgrade.db")
+    try:
+        base = {"scope": "project", "project_root": str(http_project)}
+        candidate = _write_package(
+            tmp_path / "v14", version="1.4.0", files={"a.md": "14"}
+        )
+        with TestClient(app) as client:
+            installed = client.post(
+                "/skills/install",
+                json={"source": str(pinned_pkg), **base},
+                headers=_headers(),
+            )
+            assert installed.status_code == 200, installed.text
+            preview = client.post(
+                "/skills/SK-9/upgrade/preview",
+                json={"source": str(candidate), **base},
+                headers=_headers(),
+            )
+            assert preview.status_code == 200, preview.text
+            token = preview.json()
+            pinned_now = client.put(
+                "/skills/SK-9/pin",
+                json={"version": "1.2.0", "scope": "project", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert pinned_now.status_code == 200, pinned_now.text
+            digest_before = _report_of(_load(app.state.extensions_root, http_project)).digest
+            tree_before = _tree_text(http_project)
+
+            refused_preview = client.post(
+                "/skills/SK-9/upgrade/preview",
+                json={"source": str(candidate), **base},
+                headers=_headers(),
+            )
+            assert refused_preview.status_code == 422, (
+                f"AC-9: a pinned preview is a 422, got {refused_preview.status_code} "
+                f"{refused_preview.text}"
+            )
+            assert refused_preview.json().get("code") == "pinned"
+
+            refused_apply = client.post(
+                "/skills/SK-9/upgrade/apply",
+                json={
+                    "source": str(candidate),
+                    "apply_token": token["apply_token"],
+                    "source_sha256": token["source_sha256"],
+                    "from_version": token["from_version"],
+                    "to_version": token["to_version"],
+                    **base,
+                },
+                headers=_headers(),
+            )
+            assert refused_apply.status_code == 422, (
+                f"AC-9: apply of a previewed diff while pinned is a 422, got "
+                f"{refused_apply.status_code} {refused_apply.text}"
+            )
+            assert refused_apply.json().get("code") == "pinned"
+            assert _report_of(_load(app.state.extensions_root, http_project)).digest == (
+                digest_before
+            ), "AC-9: a refused apply leaves the installed digest unchanged"
+            assert _tree_text(http_project) == tree_before, "AC-9: no copy and no staging changed"
+
+            released = client.delete(
+                "/skills/SK-9/pin",
+                params={"scope": "project", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert released.status_code == 200, released.text
+            after_unpin = client.post(
+                "/skills/SK-9/upgrade/preview",
+                json={"source": str(candidate), **base},
+                headers=_headers(),
+            )
+            assert after_unpin.status_code == 200, after_unpin.text
+            applied = client.post(
+                "/skills/SK-9/upgrade/apply",
+                json={
+                    "source": str(candidate),
+                    "apply_token": after_unpin.json()["apply_token"],
+                    "source_sha256": after_unpin.json()["source_sha256"],
+                    "from_version": after_unpin.json()["from_version"],
+                    "to_version": after_unpin.json()["to_version"],
+                    **base,
+                },
+                headers=_headers(),
+            )
+            assert applied.status_code == 200, applied.text
+            listed = client.get(
+                "/skills", params={"project_root": str(http_project)}, headers=_headers()
+            ).json()
+            assert listed["skills"][0]["version"] == "1.4.0", (
+                "AC-9: after unpin the upgrade applies"
+            )
+    finally:
+        conn.close()
 
 
 # -- AC-10: uninstall reveals the shadowed copy; builtin is read-only -------

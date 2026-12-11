@@ -131,3 +131,72 @@ Candidate thay đổi trail theo app (create_app → LLMFactory → AgentRuntime
 ## 5.6 Kết luận
 
 Mọi AC-1..AC-17 xanh trên `c66b7307b`; bốn hành vi candidate thay đổi đều có oracle thực thi và xanh: 40 + 9 pytest, 10 UI, ruff, check_layers, typecheck, 63 regression. **Pass** ở mức QA wave 2.
+
+---
+
+# Grade 7 — `5c5b1374287e9e2fcb5b7d35b2d54e7025975ac1`
+
+Candidate siết AC-9: `_governing_pins` hợp nhất pin của project và workspace cho **cả preview và apply**, `apply_upgrade(..., pins=)` từ chối `pinned` sau staging và trước kiểm digest/token/swap; reason của preview chuyển sang `pinned`. Security và code review đã Pass trên HEAD này.
+
+## 7.1 Lệnh và exit code trên `5c5b13742`
+
+| # | Lệnh | cwd | Exit | Kết quả | Receipt |
+|---|---|---|---|---|---|
+| 1 | `python -m pytest tests/test/acceptance/test_f067_skill_package_install.py tests/test/acceptance/test_f068_skill_scope_version.py -q` | `services/agent-orchestrator` | **0** | **40 passed / 40** | `run_call_00_ET_f01Dbc9J61lsoScOlP3h4848` |
+| 2 | `python -m pytest tests/test/acceptance/test_f069_skill_selection_runtime.py -q` | `services/agent-orchestrator` | 0 | 9 passed / 9 | `run_call_00_pFke0TzqLA3Cr8XQRt094123` |
+| 3 | `node --test apps/desktop-ui/tests/skills_settings.test.ts` | repo root | 0 | **10 pass / 10** | `run_call_01_0LQoucOes4ricxEnyUn77368` |
+| 4 | `python -m ruff check app tests` | `services/agent-orchestrator` | 0 | `All checks passed!` | lint receipt |
+| 5 | `python scripts/check_layers.py` | repo root | 0 | `check_layers: OK — 129 file(s) scanned, imports clean` | bash exit 0 |
+| 6 | `npm run typecheck --prefix apps/desktop-ui` (literal) | repo root | 0 | `> tsc --noEmit`, no diagnostics | lint receipt |
+| 7 | `python -m pytest tests/test/test_ext_loader.py tests/test/test_ext_manifest.py tests/test/test_ext_skill_registry.py tests/test/test_settings_registry.py tests/test/test_settings_api.py tests/test/test_agent_runtime_contracts.py tests/test/test_reasoning_policy.py -q` | `services/agent-orchestrator` | 0 | **63 passed, 1 skipped / 64** (gồm pin F-062-AC-6 `DEFAULT_SETTING_KEYS == ()`) | `run_call_05_nXcX4SahW2PLeaN5xP1A9464` |
+
+## 7.2 Chuỗi AC-9 qua router (test đã mở rộng)
+
+`test_ac9_pin_blocks_upgrade_and_unpin_restores_latest` nay chạy thêm chuỗi HTTP trên một app có project `P-1` đã đăng ký, cài SK-9 1.2.0:
+
+1. `POST /skills/SK-9/upgrade/preview` (1.4.0, chưa pin) → **200**, nhận `apply_token` + `source_sha256`.
+2. `PUT /skills/SK-9/pin {"version":"1.2.0","project_id":"P-1"}` → **200**.
+3. `POST …/upgrade/preview` lại → **422 `pinned`**.
+4. `POST …/upgrade/apply` với token/digest đã preview → **422 `pinned`**, digest đã cài **không đổi**, cây file không đổi (không copy, không staging).
+5. `DELETE /skills/SK-9/pin` → **200**.
+6. `POST …/upgrade/preview` → **200**; `POST …/upgrade/apply` → **200**; `GET /skills` báo version **1.4.0**.
+
+Phần library của cùng test vẫn giữ các khẳng định cũ (pin 1.2.0 giữ hiệu lực, bản 1.3.0 bị báo `pinned`, unpin trả 1.3.0). Docstring đầu file đã ghi `pins=None` trên cả `preview_upgrade` và `apply_upgrade`, kèm câu "a pinned `skill_id` refuses with reason `pinned` after staging and before the digest/token check and the swap".
+
+## 7.3 AC → test → verdict (đầy đủ 17 AC trên `5c5b13742`)
+
+| AC | Oracle chính | Verdict |
+|---|---|---|
+| AC-1 install/validate/consent | `test_f067…::test_ac1_*` (5) + UI 2 ca consent | Pass |
+| AC-2 zip-slip | `test_f067…::test_ac2_*` (4) | Pass |
+| AC-3 caps | `test_f067…::test_ac3_byte_cap_boundary…`, `::test_ac3_entry_cap_boundary…`, `::test_ac3_zip_lies_about_file_size…` | Pass |
+| AC-4 checksum | `test_f067…::test_ac4_*` (2) | Pass |
+| AC-5 rollback/staging | `test_f067…::test_ac5_duplicate_conflict_rolls_back…`, `test_f068…::test_ac5_staging_and_old_trees_are_swept…` | Pass |
+| AC-6 scope/read model/routes | `test_f068…::test_ac6_inventory…`, `::test_ac6_unregistered_project_root_is_refused`, `::test_ac6_skills_routes_mount…`, `::test_ac6_router_refuses_traversal…` | Pass |
+| AC-7 preview/apply | `test_f068…::test_ac7_preview_reports_diff…`, `::test_ac7_apply_token_bound…`, `::test_ac7_apply_over_http_needs_digest…`; UI apply body | Pass |
+| AC-8 upgrade rollback | `test_f068…::test_ac8_upgrade_failure_rolls_back…` | Pass |
+| AC-9 pin | `::test_ac9_pin_blocks_upgrade_and_unpin_restores_latest` (**nay gồm chuỗi preview/apply 422 `pinned` → unpin → 200**), `::test_ac9_pin_scope_uses_a_registered_project_id`, `::test_ac9_pin_selected_copy_is_effective_and_not_rejected`, `::test_ac9_project_pin_without_a_project_is_refused`, `::test_ac9_pin_store_fault_surfaces_instead_of_no_pins`; UI pin control | Pass |
+| AC-10 uninstall/create/rollback | `::test_ac10_uninstall_project_copy…`, `::test_ac10_uninstall_builtin_refused…`, `::test_ac10_uninstall_refuses_linked_skills_dir…`, `::test_ac10_install_create_refuses_linked_component…`, `::test_ac10_install_through_the_router_refuses…`, `::test_ac10_a_rolled_back_install_is_not_a_200` | Pass |
+| AC-11 list determinism | `test_f068…::test_ac11_*` (2) | Pass |
+| AC-12..AC-16 selection | `test_f069…` (7) | Pass |
+| AC-17 trace/determinism | `test_f069…::test_ac17_*` (2), `test_f068…::test_ac17_selection_route_reads_the_trail…`, `::test_ac17_selection_trail_is_bounded_and_per_app`, `::test_ac17_two_apps_keep_separate_selection_trails` | Pass |
+
+## 7.4 Defect còn lại (không chặn)
+
+| ID | Mức | Owner | Trạng thái |
+|---|---|---|---|
+| W2-D2 — câu chữ WO-01 "refused at cap+1" vs `io_error` thực tế | Low | solution-designer | Oracle chốt lớp `{size_exceeded, io_error}`; an toàn giữ nguyên |
+| W2-D3 — D-7 `/skills/trace` vs `/skills/selection`; D-2 `skills.install_max_*` vs `skills.limits` | Low | solution-designer | Lệch tài liệu ↔ code |
+| G4-O1 — `GET /skills?project_id=<id lạ>` có thể 500 vì `_pin_scope` ném ngoài `try` | Low | backend-developer | Chưa oracled; pin/unpin đã trả 403 đúng |
+
+## 7.5 Rủi ro còn lại
+
+1. **Win32 không tạo được symlink** → nhánh symlink của SEC-2 chưa kiểm chứng; oracle dùng junction (`mklink /J`), cần CI Linux.
+2. **Boot → audit chưa end-to-end**: app `create_app(connection=…)` không boot extension loader; test bơm đúng sink mà boot dùng.
+3. **`POST /skills/install {dry_run:true}`** chưa có ca HTTP đầy đủ.
+4. **G4-O1** chưa có oracle.
+5. Oracle `rolled_back` vẫn dùng hai lớp (lỗi swap thật → `io_error` 422; report `rolled_back` cưỡng bức → 500); nhánh rollback hỏng trong sản xuất chưa tái hiện được.
+
+## 7.6 Kết luận
+
+Mọi AC-1..AC-17 xanh trên `5c5b13742`, gồm chuỗi AC-9 mới (pin → preview 422 `pinned` → apply 422 `pinned` cây không đổi → unpin → preview 200 → apply 200). Battery: 40 + 9 pytest, 10 UI, ruff, check_layers, typecheck, 63 regression — tất cả exit 0. **Pass** ở mức QA wave 2. Hai dòng `MF-4` với `due_stage: utility-evidence-auditor` được giữ nguyên trong `qa/acceptance-map.json`.
