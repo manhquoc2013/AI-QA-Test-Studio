@@ -616,6 +616,27 @@ body {
   gap: var(--theme-space-2);
 }
 
+/* F-072: one schema section, and the bar that owns its save. */
+.settings-section {
+  display: grid;
+  gap: var(--theme-space-3);
+  padding: var(--theme-space-3) 0;
+  border-bottom: 1px solid var(--theme-line-1);
+}
+
+.settings-section:last-of-type {
+  border-bottom: none;
+}
+
+.settings-savebar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--theme-space-2);
+  padding-top: var(--theme-space-2);
+  border-top: 1px solid var(--theme-line-1);
+}
+
 .settings-facts {
   display: grid;
   gap: var(--theme-space-2);

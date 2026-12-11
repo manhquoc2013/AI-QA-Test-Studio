@@ -3,7 +3,7 @@ import { TestTree } from "./components/explorer/TestTree";
 import { IsoCaseForm } from "./components/workspace/IsoCaseForm";
 import { ScriptDiffViewer } from "./components/workspace/ScriptDiffViewer";
 import { EvidenceTab } from "./components/workspace/EvidenceTab";
-import { Tabs } from "./ui";
+import { Button, StateView, Tabs } from "./ui";
 import { CommandPalette, type PaletteCommand } from "./shell/CommandPalette";
 import { ProjectSwitcher } from "./shell/ProjectSwitcher";
 import {
@@ -320,19 +320,26 @@ export function App() {
           </aside>
         </>
       ) : (
-        <section className="app-empty" aria-label={activeSection.label}>
-          <h2 className="app-empty__title">{activeSection.label}</h2>
-          <p className="app-empty__body">
-            Khu vực này sẽ được mở ở giai đoạn P6. Trong lúc đó workbench vẫn là
-            màn hình làm việc chính.
-          </p>
-          <button
-            type="button"
-            className="app-empty__action"
-            onClick={() => setSection("projects")}
-          >
-            Quay lại Workbench
-          </button>
+        <section
+          className="app-fallback"
+          aria-label={activeSection.label}
+          style={{
+            gridColumn: "2 / -1",
+            alignContent: "center",
+            padding: "var(--theme-space-6)",
+            background: "var(--theme-bg-panel)",
+          }}
+        >
+          <StateView
+            state="empty"
+            title={activeSection.label}
+            description="Khu vực này sẽ được mở ở giai đoạn P6. Trong lúc đó workbench vẫn là màn hình làm việc chính."
+            action={
+              <Button size="sm" onClick={() => setSection("projects")}>
+                Quay lại Workbench
+              </Button>
+            }
+          />
         </section>
       )}
 
