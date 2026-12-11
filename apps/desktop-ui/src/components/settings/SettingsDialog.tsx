@@ -1,4 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { Badge, Button, Field, Select, TextInput } from "../../ui";
+import {
+  applyTheme,
+  readTheme,
+  THEME_CHOICES,
+  writeTheme,
+  type ThemeChoice,
+} from "../../shell/theme";
 import {
   draftForPreset,
   emptyDraft,
@@ -53,41 +61,12 @@ const SETTINGS_TABS: ReadonlyArray<{ id: SettingsTab; label: string }> = [
   { id: "skills", label: "Kỹ năng" },
 ];
 
-function Field({
-  label,
-  htmlFor,
-  error,
-  hint,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  error?: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="settings-field">
-      <label className="settings-field__label" htmlFor={htmlFor}>
-        {label}
-      </label>
-      {children}
-      {error ? (
-        <p className="settings-field__error" role="alert">
-          {error}
-        </p>
-      ) : hint ? (
-        <p className="settings-field__hint">{hint}</p>
-      ) : null}
-    </div>
-  );
-}
-
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<SettingsTab>("general");
   // F-062-AC-5: the winning `reasoning.override` row (level + the layer that
   // supplied it), read from the orchestrator; null keeps the automatic copy.
   const reasoningOverride = useReasoningOverride();
+  const [theme, setTheme] = useState<ThemeChoice>(() => readTheme(window.localStorage));
   const [draft, setDraft] = useState<ProviderDraft>(() => emptyDraft());
   const [saved, setSaved] = useState<ProviderDraft[]>([]);
   const [saveNote, setSaveNote] = useState("");
@@ -137,6 +116,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     setSaveNote("");
   };
 
+  const changeTheme = (choice: ThemeChoice) => {
+    setTheme(choice);
+    applyTheme(choice);
+    writeTheme(window.localStorage, choice);
+  };
+
   const saveProvider = () => {
     if (!validation.ok) {
       return;
@@ -173,14 +158,14 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <p className="settings-dialog__preview">
             Bản xem trước P6.0 — form chưa ghi vào store; API lưu thuộc M-015/M-016.
           </p>
-          <button
+          <Button
             type="button"
-            className="settings-dialog__close"
+            variant="ghost"
             onClick={onClose}
             aria-label="Đóng cấu hình"
           >
             Đóng
-          </button>
+          </Button>
         </header>
 
         <div className="settings-dialog__body">
@@ -216,11 +201,25 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                       />
                     </dd>
                   </div>
-                  <div>
-                    <dt>Giao diện</dt>
-                    <dd>Theo hệ điều hành (sáng/tối)</dd>
-                  </div>
                 </dl>
+
+                <Field
+                  label="Giao diện"
+                  htmlFor="settings-theme"
+                  hint="Áp dụng ngay. “Theo hệ thống” bỏ ghi đè và theo cài đặt sáng/tối của máy."
+                >
+                  <Select
+                    id="settings-theme"
+                    value={theme}
+                    onChange={(event) => changeTheme(event.target.value as ThemeChoice)}
+                  >
+                    {THEME_CHOICES.map((choice) => (
+                      <option key={choice.id} value={choice.id}>
+                        {choice.label}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
               </div>
             )}
 
@@ -228,9 +227,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               <div className="settings-stack">
                 <div className="settings-row">
                   <h3 className="settings-content__title">Nhà cung cấp model</h3>
-                  <span className="settings-badge">
-                    {saved.length} đã thêm
-                  </span>
+                  <Badge>{saved.length} đã thêm</Badge>
                 </div>
 
                 {saved.length > 0 && (
@@ -242,9 +239,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                         <span className="settings-provider-list__url">
                           {item.baseUrl}
                         </span>
-                        <button
+                        <Button
                           type="button"
-                          className="settings-link-btn"
+                          variant="ghost"
+                          size="sm"
                           onClick={() =>
                             setSaved((current) =>
                               current.filter((_, i) => i !== index),
@@ -253,7 +251,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                           aria-label={`Gỡ ${item.name}`}
                         >
                           Gỡ
-                        </button>
+                        </Button>
                       </li>
                     ))}
                   </ul>
@@ -264,9 +262,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   htmlFor="provider-preset"
                   hint="Chọn một preset hoặc “Tùy chỉnh” cho endpoint OpenAI-compatible."
                 >
-                  <select
+                  <Select
                     id="provider-preset"
-                    className="settings-input"
                     value={draft.presetId}
                     onChange={(event) =>
                       applyPreset(event.target.value as ProviderPresetId)
@@ -277,7 +274,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                         {preset.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Field>
 
                 <div className="settings-grid">
@@ -286,9 +283,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                     htmlFor="provider-name"
                     error={validation.errors.name}
                   >
-                    <input
+                    <TextInput
                       id="provider-name"
-                      className="settings-input"
                       value={draft.name}
                       onChange={(event) =>
                         setDraft({ ...draft, name: event.target.value })
@@ -301,9 +297,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                     error={validation.errors.model}
                     hint="Gợi ý từ preset; vẫn nhập được tên khác."
                   >
-                    <input
+                    <TextInput
                       id="provider-model"
-                      className="settings-input"
                       list="provider-models"
                       value={draft.model}
                       onChange={(event) =>
@@ -326,9 +321,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   error={validation.errors.baseUrl}
                   hint="Ví dụ https://api.openai.com/v1 — http chỉ dùng cho máy cục bộ."
                 >
-                  <input
+                  <TextInput
                     id="provider-url"
-                    className="settings-input settings-input--mono"
+                    mono
                     value={draft.baseUrl}
                     onChange={(event) =>
                       setDraft({ ...draft, baseUrl: event.target.value })
@@ -342,9 +337,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   error={validation.errors.apiKey}
                   hint="Chỉ lưu tham chiếu keyring:// (hoặc env://); giá trị thô không vào DB."
                 >
-                  <input
+                  <TextInput
                     id="provider-key"
-                    className="settings-input settings-input--mono"
+                    mono
                     type="password"
                     autoComplete="off"
                     value={draft.apiKey}
@@ -355,22 +350,22 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 </Field>
 
                 <div className="settings-actions">
-                  <button
+                  <Button
                     type="button"
-                    className="settings-btn settings-btn--primary"
+                    variant="primary"
                     disabled={!validation.ok}
                     onClick={saveProvider}
                   >
                     Thêm nhà cung cấp
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="settings-btn"
+                    variant="secondary"
                     disabled
                     title="Cần backend M-016 để gọi thử endpoint"
                   >
                     Kiểm tra kết nối
-                  </button>
+                  </Button>
                   {saveNote && (
                     <span className="settings-note" role="status">
                       {saveNote}

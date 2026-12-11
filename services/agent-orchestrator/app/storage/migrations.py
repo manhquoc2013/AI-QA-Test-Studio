@@ -349,9 +349,34 @@ _APP_SETTINGS_V6: tuple[str, ...] = (
     " BEGIN SELECT RAISE(ABORT, 'app_settings_audit is append-only'); END",
     "CREATE TRIGGER app_settings_audit_no_delete BEFORE DELETE ON app_settings_audit"
     " BEGIN SELECT RAISE(ABORT, 'app_settings_audit is append-only'); END",
+    # Last on purpose: a trigger resolves its table at creation time, so
+    # ``_ensure_projects`` runs before this tuple on every ladder path.
     "CREATE TRIGGER projects_clear_app_settings AFTER DELETE ON projects"
     " BEGIN DELETE FROM app_settings WHERE scope = 'project' AND scope_id = OLD.id; END",
 )
+
+
+def _ensure_projects(conn: sqlite3.Connection) -> None:
+    """Bring §4.1 ``projects`` into existence before v6 names it in a trigger.
+
+    ``CREATE TRIGGER ... ON projects`` fails with ``no such table: main.projects``
+    when the ladder is walked without ``initialize_schema`` (v0/v1/v2 -> v6: the
+    ladder-only path ``_v4_campaigns`` already tolerates). The DDL is read from
+    ``storage.db`` rather than re-typed, so a ladder-created table is identical to
+    a fresh one and the later ``initialize_schema`` (``IF NOT EXISTS``) is a no-op.
+    """
+    existing = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'projects'"
+    ).fetchone()
+    if existing is not None:
+        return
+    from app.storage import db as _db
+
+    for statement in _db._DDL_STATEMENTS:
+        if "TABLE IF NOT EXISTS projects " in statement:
+            conn.execute(statement)
+            return
+    raise RuntimeError("storage.db no longer declares the §4.1 projects table")
 
 
 def _v6_app_settings(conn: sqlite3.Connection) -> None:
@@ -362,6 +387,9 @@ def _v6_app_settings(conn: sqlite3.Connection) -> None:
         conn.execute("BEGIN IMMEDIATE")
         started = True
     try:
+        # Ordering fix (F-054): the trigger in the tuple below needs ``projects``
+        # to exist on THIS path, not merely on a freshly initialized database.
+        _ensure_projects(conn)
         for statement in _APP_SETTINGS_V6:
             conn.execute(statement)
     except Exception:

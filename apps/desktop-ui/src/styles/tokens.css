@@ -452,6 +452,17 @@ body {
     grid-column: 1 / -1;
   }
 
+  /* At phone width the switcher and the settings button must stay readable,
+     so the product title yields instead of crushing them to "Ch…". */
+  .app-topbar__title {
+    display: none;
+  }
+
+  /* The connection pill keeps its coloured dot; the label would clip the row. */
+  .status-pill__label {
+    display: none;
+  }
+
   .app-pane--explorer {
     display: none;
   }
@@ -605,18 +616,6 @@ body {
   gap: var(--theme-space-2);
 }
 
-.settings-badge {
-  flex-shrink: 0;
-  height: 22px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 var(--theme-space-2);
-  border: 1px solid var(--theme-line-1);
-  border-radius: var(--theme-radius-pill);
-  color: var(--theme-fg-2);
-  font-size: var(--theme-text-xs);
-}
-
 .settings-facts {
   display: grid;
   gap: var(--theme-space-2);
@@ -639,44 +638,6 @@ body {
 .settings-facts dd {
   margin: 0;
   font-size: var(--theme-text-sm);
-}
-
-.settings-field {
-  display: grid;
-  gap: var(--theme-space-1);
-}
-
-.settings-field__label {
-  font-size: var(--theme-text-sm);
-  font-weight: 600;
-}
-
-.settings-field__hint,
-.settings-field__error {
-  margin: 0;
-  color: var(--theme-fg-3);
-  font-size: var(--theme-text-xs);
-}
-
-.settings-field__error {
-  color: var(--theme-danger);
-}
-
-.settings-input {
-  width: 100%;
-  height: 32px;
-  padding: 0 var(--theme-space-2);
-  border: 1px solid var(--theme-line-1);
-  border-radius: var(--theme-radius-sm);
-  background: var(--theme-bg-panel);
-  color: var(--theme-fg-1);
-  font: inherit;
-  font-size: var(--theme-text-sm);
-}
-
-.settings-input--mono {
-  font-family: var(--theme-font-mono);
-  font-size: var(--theme-text-xs);
 }
 
 .settings-grid {
@@ -712,16 +673,6 @@ body {
 .settings-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-}
-
-.settings-btn--primary {
-  border-color: var(--theme-accent);
-  background: var(--theme-accent);
-  color: var(--theme-accent-fg);
-}
-
-.settings-btn--primary:hover:not(:disabled) {
-  background: var(--theme-accent);
 }
 
 .settings-note {
@@ -766,15 +717,117 @@ body {
   font-family: var(--theme-font-mono);
 }
 
-.settings-link-btn {
-  padding: 0 var(--theme-space-1);
-  border: 0;
-  background: transparent;
-  color: var(--theme-fg-2);
+/* ── F-071 additions: project switcher, command palette, inline note ── */
+
+.app-topbar__project--control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--theme-space-1);
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 var(--theme-space-2);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-inset);
+  color: var(--theme-fg-1);
   font: inherit;
-  font-size: var(--theme-text-xs);
-  text-decoration: underline;
+  font-size: var(--theme-text-sm);
   cursor: pointer;
+}
+
+.app-topbar__project--control:hover {
+  background: var(--theme-bg-panel);
+}
+
+.app-topbar__project-name {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-pane__tabs {
+  flex-shrink: 0;
+  padding: var(--theme-space-2) var(--theme-space-3) 0;
+  border-bottom: 1px solid var(--theme-line-1);
+  overflow-x: auto;
+}
+
+.palette {
+  display: grid;
+  gap: var(--theme-space-2);
+}
+
+.palette__list {
+  display: grid;
+  gap: 2px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.palette__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--theme-space-3);
+  width: 100%;
+  min-height: 32px;
+  padding: 0 var(--theme-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--theme-radius-sm);
+  background: transparent;
+  color: var(--theme-fg-1);
+  font: inherit;
+  font-size: var(--theme-text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.palette__item[data-active="true"] {
+  border-color: var(--theme-line-1);
+  background: var(--theme-accent-soft);
+}
+
+.palette__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette__hint {
+  flex-shrink: 0;
+  color: var(--theme-fg-3);
+  font-size: var(--theme-text-xs);
+}
+
+.palette__empty {
+  margin: 0;
+  padding: var(--theme-space-2);
+  color: var(--theme-fg-2);
+  font-size: var(--theme-text-sm);
+}
+
+.ui-note {
+  margin: 0;
+  color: var(--theme-fg-2);
+  font-size: var(--theme-text-sm);
+  line-height: var(--theme-line-body);
+}
+
+.ui-note--danger {
+  color: var(--theme-danger);
+}
+
+.ui-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (max-width: 760px) {

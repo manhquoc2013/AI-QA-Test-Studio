@@ -76,8 +76,10 @@ test("middle_workspace_tabs_iso_case_script_diff_evidence", () => {
   assert.match(app, /case:\s*"Test Case \(ISO 29119\)"/);
   assert.match(app, /diff:\s*"Automation & Diff"/);
   assert.match(app, /evidence:\s*"Evidence"/);
-  assert.match(app, /role="tablist"/);
-  assert.match(app, /role="tab"/);
+  assert.match(app, /<Tabs\b/, "the tablist comes from the F-070 Tabs primitive");
+  const tabs = readRel("../src/ui/Tabs.tsx");
+  assert.match(tabs, /role="tablist"/);
+  assert.match(tabs, /role="tab"/);
   for (const tab of ["case", "diff", "evidence"]) {
     assert.match(app, new RegExp(`activeTab === "${tab}"`), `tab ${tab} switches a panel`);
   }
@@ -139,7 +141,7 @@ test("settings_popup_and_provider_catalog", () => {
   assert.match(dialog, /aria-modal="true"/);
   assert.match(dialog, /aria-labelledby="settings-title"/);
   assert.match(dialog, /PROVIDER_PRESETS\.map/, "preset dropdown is data-driven");
-  assert.match(dialog, /<select/, "provider is chosen from a dropdown");
+  assert.match(dialog, /<Select\b/, "provider is chosen from the Select primitive");
   assert.match(dialog, /Kiểm tra kết nối/);
 
   const catalog = readRel("../src/components/settings/providers.ts");

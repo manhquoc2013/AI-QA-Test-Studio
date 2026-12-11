@@ -3,6 +3,9 @@ import { TestTree } from "./components/explorer/TestTree";
 import { IsoCaseForm } from "./components/workspace/IsoCaseForm";
 import { ScriptDiffViewer } from "./components/workspace/ScriptDiffViewer";
 import { EvidenceTab } from "./components/workspace/EvidenceTab";
+import { Tabs } from "./ui";
+import { CommandPalette, type PaletteCommand } from "./shell/CommandPalette";
+import { ProjectSwitcher } from "./shell/ProjectSwitcher";
 import {
   AgentStreamPanel,
   type StreamEntry,
@@ -138,6 +141,7 @@ export function App() {
   const [stream, setStream] = useState<StreamEntry[]>([]);
   const [section, setSection] = useState<SectionId>("projects");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const entryIdRef = useRef(0);
 
   const { connectionState, subscribe, send } = useWebSocket(
@@ -182,6 +186,31 @@ export function App() {
       label: "Dự án",
     };
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return;
+      event.preventDefault();
+      setPaletteOpen((open) => !open);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const paletteCommands: PaletteCommand[] = [
+    ...RAIL_SECTIONS.map((item) => ({
+      id: `go-${item.id}`,
+      label: `Mở ${item.label}`,
+      hint: "Điều hướng",
+      run: () => setSection(item.id),
+    })),
+    {
+      id: "open-settings",
+      label: "Mở Cấu hình",
+      hint: "Hộp thoại",
+      run: () => setSettingsOpen(true),
+    },
+  ];
+
   return (
     <div className="app-shell">
       <nav className="app-rail" aria-label="Điều hướng chính">
@@ -214,7 +243,7 @@ export function App() {
 
       <header className="app-topbar">
         <span className="app-topbar__title">AI QA Test Studio</span>
-        <span className="app-topbar__project">Chưa chọn dự án</span>
+        <ProjectSwitcher />
         <span className="app-topbar__spacer" />
         <button
           type="button"
@@ -227,7 +256,9 @@ export function App() {
         </button>
         <span className="status-pill" data-state={connectionState}>
           <span className="status-pill__dot" />
-          Máy chủ: {CONNECTION_LABELS[connectionState] ?? connectionState}
+          <span className="status-pill__label">
+            Máy chủ: {CONNECTION_LABELS[connectionState] ?? connectionState}
+          </span>
         </span>
       </header>
 
@@ -240,52 +271,21 @@ export function App() {
 
           {/* Middle: Workspace with tab switching (AC-3, AC-6) */}
           <main className="app-pane app-pane--workspace">
-            <div
-              role="tablist"
-              aria-label="Workspace"
-              style={{
-                display: "flex",
-                gap: 4,
-                padding: "8px 12px 0",
-                borderBottom: "1px solid var(--theme-line-1)",
-                flexShrink: 0,
-                overflowX: "auto",
-              }}
-            >
-              {(Object.keys(TAB_LABELS) as WorkspaceTab[]).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  id={`workspace-tab-${tab}`}
-                  aria-selected={activeTab === tab}
-                  aria-controls={`workspace-panel-${tab}`}
-                  onClick={() => setActiveTab(tab)}
-                  style={{
-                    padding: "6px 12px",
-                    border: "1px solid var(--theme-line-1)",
-                    borderBottom: "none",
-                    borderRadius: "var(--theme-radius-sm) var(--theme-radius-sm) 0 0",
-                    background:
-                      activeTab === tab
-                        ? "var(--theme-bg-panel)"
-                        : "var(--theme-bg-inset)",
-                    color: "var(--theme-fg-1)",
-                    cursor: "pointer",
-                    fontSize: "var(--theme-text-sm)",
-                    lineHeight: "var(--theme-line-body)",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}
-                >
-                  {TAB_LABELS[tab]}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              items={(Object.keys(TAB_LABELS) as WorkspaceTab[]).map((tab) => ({
+                id: tab,
+                label: TAB_LABELS[tab],
+              }))}
+              value={activeTab}
+              onChange={(id: string) => setActiveTab(id as WorkspaceTab)}
+              label="Workspace"
+              idPrefix="workspace"
+              className="app-pane__tabs"
+            />
             <div
               role="tabpanel"
               id={`workspace-panel-${activeTab}`}
-              aria-labelledby={`workspace-tab-${activeTab}`}
+              aria-labelledby={`workspace-${activeTab}`}
               style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
             >
               {activeTab === "case" && (
@@ -335,6 +335,12 @@ export function App() {
           </button>
         </section>
       )}
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        commands={paletteCommands}
+      />
 
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
     </div>

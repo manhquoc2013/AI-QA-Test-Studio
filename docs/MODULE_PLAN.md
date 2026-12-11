@@ -2,7 +2,7 @@
 
 > Kế hoạch triển khai: ánh xạ 7 module / 25 feature MVP (GĐ0–GĐ4) về 4 giai đoạn của đặc tả,
 > thứ tự phụ thuộc, và chỉ mục tiêu chí nghiệm thu; §1.1 ghi lộ trình tiếp nối P0–P5 (M-008..M-014),
-> §1.2 ghi lộ trình P6 (M-015..M-020, đề xuất 2026-12-10).
+> §1.2 ghi lộ trình P6 (M-015..M-020, đăng ký 2026-12-10; M-015 released, M-016..M-020 còn lại).
 > **Nguồn uy quyền:** `docs/MASTER_SPECIFICATION.md` (v2.0.0-DETAILED — §4 schema, §5 agent,
 > §6 self-healing, §7 bảo mật, §8 UI, §9 cấu trúc repo, §10 giao thức, §11 lộ trình,
 > §12 checklist, §13 nhật ký quyết định).
@@ -52,22 +52,22 @@ M-009..M-014 đều đã đóng stage và release; nợ kỹ thuật còn lại 
 lifecycle + verdict/machine checks); F-024/F-025 đã thuộc M-007, F-026..F-029 thuộc M-009 nên phạm vi
 này không thể giữ id cũ.
 
-### 1.2. Lộ trình P6 — cấu hình, mô hình, reasoning, MCP/skill và UX/UI (đề xuất 2026-12-10)
+### 1.2. Lộ trình P6 — cấu hình, mô hình, reasoning, MCP/skill và UX/UI (đăng ký 2026-12-10)
 
 Sáu tính năng được yêu cầu ngày 2026-12-10 tách thành 6 module `M-015..M-020` / 20 feature
 `F-054..F-073`, chạy 5 đợt theo file-disjoint. Kế hoạch chi tiết:
 `reports/s-8fe2ad1ed3fc-272443114a54/ke-hoach-sdlc-p6-cau-hinh-va-ux.md`; đăng ký feature, schema v6,
 hợp đồng API và acceptance seed: `reports/s-8fe2ad1ed3fc-272443114a54/phu-luc-p6-dang-ky-module-feature.md`.
-Các dòng dưới là **đề xuất** — chưa scaffold, projection vẫn 13 module.
+Trạng thái đo tại projection 2026-12-10 (14 module verified / 5 proposed, 56 feature verified / 17 proposed).
 
-| Module | Tên | Feature | Đợt | Phụ thuộc |
-|---|---|---|---|---|
-| M-015 | Configuration Core | F-054..F-056 | P6.1 | M-002, M-009 |
-| M-016 | Model Connections | F-057..F-060 | P6.2 | M-015, M-004 |
-| M-017 | Adaptive Reasoning | F-061..F-063 | P6.3 | M-016, M-004 |
-| M-018 | MCP Connections & Policies | F-064..F-066 | P6.2 | M-015, M-014 |
-| M-019 | Skill Packages | F-067..F-069 | P6.3 | M-015, M-014, M-018 |
-| M-020 | Workbench UX & Configuration Center | F-070..F-073 | P6.1–P6.4 | M-007, M-015..M-019 |
+| Module | Tên | Feature | Đợt | Phụ thuộc | Trạng thái |
+|---|---|---|---|---|---|
+| M-015 | Configuration Core | F-054..F-056 | P6.1 | M-002, M-009 | **released** `90cd51d0e` (2026-12-10) — 10 stage Pass, white-box gate xanh, không có known defect |
+| M-016 | Model Connections | F-057..F-060 | P6.2 | M-015, M-004 | proposed — record đã mint, chưa chạy stage nào |
+| M-017 | Adaptive Reasoning | F-061..F-063 | P6.3 | M-016, M-004 | proposed — chưa chạy stage nào |
+| M-018 | MCP Connections & Policies | F-064..F-066 | P6.2 | M-015, M-014 | proposed — chưa chạy stage nào |
+| M-019 | Skill Packages | F-067..F-069 | P6.3 | M-015, M-014, M-018 | proposed — chưa chạy stage nào |
+| M-020 | Workbench UX & Configuration Center | F-070..F-073 | P6.1–P6.4 | M-007, M-015..M-019 | proposed — record đã mint; code P6.0 đã land trước pipeline (xem đối chiếu bên dưới) |
 
 Nguyên tắc: một settings store có kiểu (`app_settings`, ladder v6 — bước migration duy nhất của P6) làm
 nền chung; secret chỉ là tham chiếu `$secret` (`keyring://`, `env://`); provider/binding/policy là giá trị
@@ -75,13 +75,31 @@ JSON có schema nên không module nào khác chạm `migrations.py`. P6.0 phả
 topbar + 3 pane) và sửa §8/F-023 AC cùng `apps/desktop-ui/tests/app_shell.test.ts` trước khi M-020 viết
 code. Đăng ký module/feature qua `ai-kit-scaffold` ở seat điều phối, không chạy qua shell.
 
-**Trạng thái P6.0 (2026-12-10):** ADR-014..ADR-017 đã Accepted; §8 + F-023 AC-1 đã sửa (rail + topbar +
+**Trạng thái P6.0 (chốt 2026-12-10):** ADR-014..ADR-017 đã Accepted; §8 + F-023 AC-1 đã sửa (rail + topbar +
 3 pane, Settings là popup); `apps/desktop-ui/src/styles/tokens.css` + shell + popup settings + catalog
 provider đã land; `app/agents/complexity.py` chọn mức suy nghĩ tự động, adapter nhận `reasoning_effort`
 (ADR-016). **Đăng ký xong**: M-015..M-020 + F-054..F-073 đã được mint qua `ai-kit-scaffold` trong lane
-sdlc-studio (`docs/intel/_intake/LANE-1796881593378-72e4.json`); projection **19 module / 73 feature**
-(13 verified + 6 proposed, 53 verified + 20 proposed), không stage nào chạy. Việc còn lại của P6 là các
-đợt P6.1–P6.4 (M-016..M-020), bắt đầu bằng BA của M-015.
+sdlc-studio (`docs/intel/_intake/LANE-1796881593378-72e4.json`).
+
+**Trạng thái P6 (đo 2026-12-10, `scripts/rebuild-projection.ps1`, `rebuilt_at` 08:35:25Z):** projection
+**19 module / 73 feature** = 14 verified + 5 proposed, 56 verified + 17 proposed; không stage nào đang chạy;
+`main` ở `d74ecc869`. M-015 Configuration Core **đã release** (`90cd51d0e`) và land `main`. Việc còn lại là
+P6.2–P6.4 (M-016..M-020). Thứ tự chạy được ngay: **M-016 và M-018 song song** (cùng phụ thuộc M-015,
+file-disjoint: `services/**` provider/binding vs `app/mcp/**` policy), rồi M-017 (cần M-016) và M-019
+(cần M-018), M-020 sau cùng vì phụ thuộc cả năm.
+
+**Code trước pipeline của M-020 (đối chiếu 2026-12-10, trước khi mở P6.1):** phần P6.0 đã land nằm trong
+scope F-070/F-071 nhưng **chưa qua stage nào**, nên record vẫn `proposed`. Đã đáp ứng: F-070 đủ 12 primitive
++ một tầng token `--theme-*` (`node scripts/check-tokens.mjs` xanh: 0 colour literal ngoài `tokens.css`,
+contrast 4.88–17.63:1 ở cả hai theme, 6 component cũ đã chuyển sang primitive); F-071 có shell rail 56px +
+topbar 48px + 3 pane (280/1fr/340), Settings là popup có focus trap + Esc, responsive 1200/1024/760, rail
+đứng trước topbar trong DOM. Còn thiếu/lệch: `app.windows` + min 1100×720 trong `src-tauri/tauri.conf.json`
+(hiện không có mục `windows` nào), Ctrl/Cmd+K command palette, project switcher thật (đang là `<span>`
+"Chưa chọn dự án"), control chuyển theme (`data-theme` không được set ở đâu — dark chỉ theo OS), và việc
+dùng lại primitive trong `App.tsx` (tab strip tự viết bằng inline style) và `SettingsDialog.tsx` (tự định
+nghĩa `Field` thay vì import từ `src/ui`); `Tabs`/`Card`/`Table`/`Dialog`/`Switch`/`Select` hiện chưa được
+dùng ở đâu. BA/design của M-020 phải tính các phần này là "đã có" thay vì làm lại. Chi tiết từng mục:
+`reports/s-d8891c34ee47-d55337f12e0e/doi-chieu-M-020-code-voi-F-070-F-071.md`.
 
 ## 2. Thứ tự phụ thuộc
 
