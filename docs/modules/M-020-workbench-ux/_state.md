@@ -12,7 +12,7 @@ depends-on:
   - M-019
 blocked-by: []
 created: 2026-12-10T05:48:21Z
-last-updated: 2026-12-11T13:14:31Z
+last-updated: 2026-12-11T13:17:07Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:21Z
@@ -32,8 +32,6 @@ docs-path: docs/modules/M-020-workbench-ux
 intel-path: docs/intel
 stages-queue:
   - engineering-qa-engineer-wave-2
-  - utility-security-auditor-review
-  - engineering-code-reviewer
   - utility-evidence-auditor
 completed-stages:
   consulting-intelligence-extractor:
@@ -68,35 +66,19 @@ completed-stages:
     artifact: docs/modules/M-020-workbench-ux/dev/05-fe-dev-w1-workbench-ux.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-11T13:14:30Z
+    completed-at: 2026-12-11T13:14:42Z
+    handoff-checkpoint: msg_2653d6f4900176A1P7LI429hol
   utility-security-auditor-review:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-020-workbench-ux/security/06-security-review.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: SEC-R1
-        description: "TB-3 write door: `PUT /settings/{key}` for `models.providers` reaches `store.put` with only `validate_value`, so a provider record bypassing `HEADER_ALLOWLIST`, `kind`, `base_url` (userinfo/query/scheme), `secret_ref` namespace and numeric bounds is persisted and later honoured by the M-016 factory; the delivered UI now offers this as a prefilled editor. Route A (owner `backend-developer`): dispatch per-key validators inside `services/agent-orchestrator/app/settings/store.py:176`, or refuse a domain-registered key on the generic door. Route B (owner `frontend-developer`, M-020-scoped): render keys whose owner declares a validator read-only, linking to the M-016 route. Closure oracle in the report (`Must-fix items`, SEC-R1)."
-        request_ref: The deeper half — SettingsStore.put skipping providers.validate_provider (services/agent-orchestrator/app/settings/store.py:173-177) — is a service-side residual; state whether it is closed, compensated, or still open and name the owner.
-        check: python -m pytest services/agent-orchestrator/tests/test/test_model_providers.py -q -k settings_put
-        task_id: ses_8adedd8ed524400f99fe773ffa59969a2d4383c4dc9b6bae5f1a80708a03c86e
-    completed-at: 2026-12-11T13:09:32Z
-    rework-receipt:
-      checkpoint: msg_265391dbe001GZBgO4i3kIYVdU
-      targets:
-        - engineering-frontend-developer-wave-1
-      invalidated: []
-      round: 1
-      upstream:
-        - engineering-frontend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-11T13:16:00Z
+    handoff-checkpoint: msg_2653f0534001EHLx9zP1n8dq2o
     validation-receipt:
       candidate:
-        revision: 4f4b9e0328577fbd77e2285799e9f39f7f699686
-        tree: 6ae4cb258d7b79c006e1d9e5d92e756863d7ca539203706af7c6d430fb72e01a
+        revision: 68d3b252fa9c2a5bffcff4848bf247b870b8475a
+        tree: 783b72481ae0648d561fec587c2d3ada18d06d5ed621c090250c5d09665a1353
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
         inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
@@ -106,38 +88,15 @@ completed-stages:
       seat: security-auditor
       artifact: docs/modules/M-020-workbench-ux/security/06-security-review.md
   engineering-code-reviewer:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-020-workbench-ux/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: WO_FILE_NOT_DELIVERED
-        description: "`ProjectSwitcher.tsx:108-119` and `CommandPalette.tsx:112` are named by WO-F073-1 and by the design's StateView adoption map (rows 3-4) but absent from the candidate diff: hand-written `ui-note` loading/error/empty blocks remain, the switcher's error offers no retry (BR-13), and the palette still puts a status paragraph inside `role=\"listbox\"`. Next action: adopt `StateView` in both and lift the palette's empty status out of the listbox."
-        request_ref: AC-19
-        check: git show --stat 4f4b9e032 -- apps/desktop-ui/src/shell/ProjectSwitcher.tsx apps/desktop-ui/src/shell/CommandPalette.tsx (empty; no test is red — workbench_states.test.ts AC-19 covers only App.tsx and SettingsDialog.tsx)
-        task_id: ses_44e5fd273417e382b980804cc8c32427ce7064a9e15705e867b5f85badc3f539
-      - code: RESPONSIVE_FALLBACK_REGRESSION
-        description: "`App.tsx:324-331` renders the empty pane as `className=\"app-fallback\"` with inline `gridColumn:\"2 / -1\"`. No rule defines `.app-fallback`, and the inline value outranks the `≤760px` rule `tokens.css:470-472`; with the explorer hidden and a single-track shell the section is pushed into an implicit column 2, producing a blank first column and horizontal overflow at 390×760 (AC-23). Next action: keep `className=\"app-empty\"` as the design's adoption map states, drop the inline style, and remove or reuse the now-dead `.app-empty*` rules."
-        request_ref: AC-23
-        check: git diff 4f4b9e032^ 4f4b9e032 -- apps/desktop-ui/src/App.tsx apps/desktop-ui/src/styles/tokens.css (no `.app-fallback` rule; `.app-empty` override at tokens.css:470 unreachable — no automated check is red, the oracle does not exercise cascade)
-        task_id: ses_44e5fd273417e382b980804cc8c32427ce7064a9e15705e867b5f85badc3f539
-    completed-at: 2026-12-11T13:09:34Z
-    rework-receipt:
-      checkpoint: msg_265391dbe001GZBgO4i3kIYVdU
-      targets:
-        - engineering-frontend-developer-wave-1
-      invalidated: []
-      round: 1
-      upstream:
-        - engineering-frontend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-11T13:17:04Z
     validation-receipt:
       candidate:
-        revision: 4f4b9e0328577fbd77e2285799e9f39f7f699686
-        tree: 6ae4cb258d7b79c006e1d9e5d92e756863d7ca539203706af7c6d430fb72e01a
+        revision: 68d3b252fa9c2a5bffcff4848bf247b870b8475a
+        tree: 783b72481ae0648d561fec587c2d3ada18d06d5ed621c090250c5d09665a1353
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 8d9a01014ff3ae6df3355124dd81dca1e1098d10b4dc972d279619084597a86d
         inputs: bfa4399136cba0f46cba43634fa869d7c0e90c2f8e3698a784b649293cb7f495
@@ -183,16 +142,16 @@ completed-stages:
       seat: qa-engineer
       artifact: docs/modules/M-020-workbench-ux/qa/07-qa-report-w2.md
 kpi:
-  tokens-total: 23305231
+  tokens-total: 54657086
   cycle-time-start: 2026-12-10T05:48:21Z
   tokens-by-stage:
     engineering-business-analyst: 1639086
     engineering-qa-engineer-wave-1: 2840907
     engineering-solution-designer: 1945702
     utility-security-auditor-design: 1385582
-    engineering-frontend-developer-wave-1: 10292422
-    utility-security-auditor-review: 1364217
-    engineering-code-reviewer: 1317882
+    engineering-frontend-developer-wave-1: 13487106
+    utility-security-auditor-review: 2028557
+    engineering-code-reviewer: 2349086
     engineering-qa-engineer-wave-2: 1261740
   tokens-by-feature: {}
   appetite-turns: 0
@@ -204,11 +163,11 @@ kpi:
     engineering-qa-engineer-wave-1: 0.0648
     engineering-solution-designer: 0.0473
     utility-security-auditor-design: 0.0452
-    engineering-frontend-developer-wave-1: 0.1373
-    utility-security-auditor-review: 0.0366
-    engineering-code-reviewer: 0.0384
+    engineering-frontend-developer-wave-1: 0.1608
+    utility-security-auditor-review: 0.05
+    engineering-code-reviewer: 0.0579
     engineering-qa-engineer-wave-2: 0.0363
-  cost-usd: 0.4824
+  cost-usd: 0.9119
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -276,8 +235,8 @@ Workbench dùng được thực sự: bộ design token + primitive, shell rail 
 - engineering-solution-designer: Pass (2026-12-11)
 - utility-security-auditor-design: Pass (2026-12-11)
 - engineering-frontend-developer-wave-1: Pass (2026-12-11)
-- utility-security-auditor-review: Changes-requested (2026-12-11)
-- engineering-code-reviewer: Changes-requested (2026-12-11)
+- utility-security-auditor-review: Pass (2026-12-11)
+- engineering-code-reviewer: Pass (2026-12-11)
 - engineering-qa-engineer-wave-2: Changes-requested (2026-12-11)
 - utility-evidence-auditor: queued
 
