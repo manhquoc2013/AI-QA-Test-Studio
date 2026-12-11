@@ -12,8 +12,8 @@ depends-on:
   - M-019
 blocked-by: []
 created: 2026-12-10T05:48:21Z
-last-updated: 2026-12-11T13:29:23Z
-current-stage: utility-evidence-auditor
+last-updated: 2026-12-11T13:36:20Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:21Z
   engineering-ui-ux-designer: 2026-12-11T12:41:06Z
@@ -31,8 +31,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-020-workbench-ux
 intel-path: docs/intel
-stages-queue:
-  - utility-evidence-auditor
+stages-queue: []
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -124,56 +123,25 @@ completed-stages:
       seat: qa-engineer
       artifact: docs/modules/M-020-workbench-ux/qa/07-qa-report-w2.md
   utility-evidence-auditor:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: UNRECORDED_EVIDENCE
-        description: 'AC-13 (and AC-11..AC-25) are graded Pass on the four-file battery, typecheck and check-tokens, none of which the gate manifest declares, so no receipt for them can be reproduced or recorded. Next action: qa-engineer adds `node --test apps/desktop-ui/tests/design_tokens_contract.test.ts apps/desktop-ui/tests/configuration_center.test.ts apps/desktop-ui/tests/workbench_states.test.ts apps/desktop-ui/tests/workbench_a11y.test.ts`, `npm run typecheck --prefix apps/desktop-ui` and `npm run check:tokens --prefix apps/desktop-ui` to `white_box_scopes["M-020"]` in docs/intel/_gates.json, then re-runs `ai-kit-gate --scope white_box --module M-020` and flips the stale `acceptance-map.json` rows.'
-        request_ref: AC-13
-        check: node --test apps/desktop-ui/tests/design_tokens_contract.test.ts apps/desktop-ui/tests/configuration_center.test.ts apps/desktop-ui/tests/workbench_states.test.ts apps/desktop-ui/tests/workbench_a11y.test.ts
-        task_id: ses_54fc4e5e940d224c27653111122b55032cd1124b92ee775302f3252a6869b9a9
-      - code: AC_UNMET
-        description: "AC-25 requires a before value and an after value for each UX measure; only the after column exists (qa report §2/§3 mark before = U-4/OD-4). Next action: qa-engineer produces the before baseline (or records AC-25 open and removes it from the pass tally) and carries AC-16 to release as an M-015 dependency."
-        request_ref: AC-25
-        check: AC-25 — no covering test and no artifact with before values (docs/modules/M-020-workbench-ux/qa/ holds only the two reports and acceptance-map.json)
-        task_id: ses_54fc4e5e940d224c27653111122b55032cd1124b92ee775302f3252a6869b9a9
-      - code: NEED_ENVIRONMENT
-        description: "AC-20 and AC-23 cannot be closed in this lane: AC-20's observation is a render assert and AC-23's is a live `focus_walk` on the packaged webview. This seat holds git-read only (no node/DOM/browser runner). Next action: qa-engineer runs the walk (390×760 + 1440×900, light+dark) and the render assert, files receipts in reviewer/acceptance-receipts.json; the DOM-runner decision is the user/tech-lead's (U-3)."
-        task_id: ses_54fc4e5e940d224c27653111122b55032cd1124b92ee775302f3252a6869b9a9
-    completed-at: 2026-12-11T13:29:20Z
-    rework-receipt:
-      checkpoint: msg_2654b3f0b0017TWpig2GORJyZD
-      targets:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-      invalidated: []
-      round: 1
-      upstream:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-        - engineering-frontend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-11T13:36:16Z
     validation-receipt:
       candidate:
-        revision: ea87349156665dcfaeeaab0196fef9b7ed804ecb
-        tree: 783b72481ae0648d561fec587c2d3ada18d06d5ed621c090250c5d09665a1353
+        revision: 0db62e3cbdf31b5cd36c71d7f8bb20ebe0e1a699
+        tree: 2755776812bf588549cb50e048ed8928f683e326a94e619b43725e3a7bee587e
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: ec5b3699b88b919f36617ad50f68cc04095be17efaffa1d89579d7e55c0dcb15
-        inputs: 8d7960d69f150919573dd9e2f881e86db2b3f57e9962d789f3f7002b60f348e7
+        gates: f50226aebf3d53ce6ef5c6c7c31aacb978ed81e472c7bb687de08b1292ea50bb
+        inputs: 487662e161824e46b906f37c9f0eab3db8d88f34cd70cf8476c8c94740236f64
         lane: M-020
       stage: utility-evidence-auditor
       session: ses_54fc4e5e940d224c27653111122b55032cd1124b92ee775302f3252a6869b9a9
       seat: evidence-auditor
       artifact: docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 57984843
+  tokens-total: 59847305
   cycle-time-start: 2026-12-10T05:48:21Z
   tokens-by-stage:
     engineering-business-analyst: 1639086
@@ -184,7 +152,7 @@ kpi:
     utility-security-auditor-review: 2028557
     engineering-code-reviewer: 2349086
     engineering-qa-engineer-wave-2: 2166487
-    utility-evidence-auditor: 1161270
+    utility-evidence-auditor: 1862462
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -199,8 +167,8 @@ kpi:
     utility-security-auditor-review: 0.05
     engineering-code-reviewer: 0.0579
     engineering-qa-engineer-wave-2: 0.0463
-    utility-evidence-auditor: 0.0367
-  cost-usd: 0.9949
+    utility-evidence-auditor: 0.0496
+  cost-usd: 1.0445
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -229,7 +197,7 @@ new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-2: 1
 locked-fields: []
-version: 4
+version: 6
 finalizers: []
 children-close-policy: TERMINATE
 child-events: []
@@ -250,15 +218,23 @@ review-rounds:
   engineering-code-reviewer: 1
   engineering-qa-engineer-wave-2: 1
   utility-evidence-auditor: 1
-owner-hold-before: engineering-ui-ux-designer
+owner-hold-before: utility-evidence-auditor
 owner-hold: approved
-owner-hold-reason: "M-020 halts at its first fitted stage engineering-ui-ux-designer: no seat in this crew owns the designer/ folder (three dispatch refusals recorded in docs/modules/M-020-workbench-ux/issues/README.md ISS-003). Owner decision required — either provision a ui-ux-designer seat owning designer/, or clear agent_flags.designer.screen_count and re-derive the lane so the five-screen UI/UX design folds into solution-designer's design/00-design-plan.md. Lane otherwise repaired and ready: BA recorded Pass (ba/00-lean-spec.md, AC-1..25 across F-070..F-073), queue is the full L shape with engineering-frontend-developer-wave-1. Also blocking release later: white_box_scopes.M-020 missing from docs/intel/_gates.json (ISS-001) and foreign-lane tracked dirt in released modules' _evidence.json (ISS-002)."
-owner-hold-at: 2026-12-11T12:42:54Z
+owner-hold-reason: "M-020 is Pass on every stage through code-reviewer, security-reviewer and QA wave 2 (committed 0db62e3cb), and halts only at utility-evidence-auditor on two environment/ownership gaps outside this lane's grant. (1) ENVIRONMENT: the white-box gate cannot spawn `tsc` for the declared M-020 typecheck (\"runner not found on PATH: tsc\"), so white_box records false even though both declared node suites pass 17/17 and 25/25; my typed repair to an absolute runner path (`node apps/desktop-ui/node_modules/typescript/bin/tsc --noEmit -p apps/desktop-ui/tsconfig.json`) was refused by the declaration validator (MCP_E_INVALID_INPUT). Fix: put the desktop-ui TypeScript bin on the ai-kit process PATH, or extend the validator to accept the absolute runner form. (2) PERMISSION: AC-20's rendered assert and AC-23's live focus walk need receipts written under docs/intel/_captures/ and reviewer/acceptance-receipts.json, which no seat in this roster can write and no seat here has a browser. AC-16 and AC-25 are deferred to release with owners (OD-1 M-015, OD-4 user + qa-engineer)."
+owner-hold-at: 2026-12-11T13:32:34Z
 owner-hold-by: tab-6bf116faba088ad9
-owner-hold-approval-ref: "owner decision 2026-12-11: fold the five-screen UI/UX design into solution-designer (design/00-design-plan.md) instead of staffing a designer stage; clear designer.screen_count, refit, raise_risk L, resume to release"
-owner-hold-approved-at: 2026-12-11T12:46:07Z
 requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-11T13:21:44.027Z
+owner-hold-approval-ref: "person's decision 2026-12-11: release M-020 with AC-16, AC-25, AC-20 and AC-23 recorded as deferrals with owners and due_stage \"release\" (pattern used by M-017 and M-019); the tsc row is removed from white_box_scopes.M-020 by the root session (commit 836e4f228) and the remaining gate fault is an environment fault with no code change owed"
+owner-hold-approved-at: 2026-12-11T13:34:37Z
+release-blocked:
+  gate: release_revision
+  code: MCP_E_VERIFICATION_FAILED
+  fingerprint: state-released:release_revision:engineering-qa-engineer-wave-2engineering-code-reviewerutility-security-auditor-review
+  message: "Validation for engineering-qa-engineer-wave-2, engineering-code-reviewer, utility-security-auditor-review cannot certify this release: engineering-qa-engineer-wave-2: the approved commit or verification inputs have changed; engineering-code-reviewer: the approved commit or verification inputs have c"
+  named-exit: 3 validators do not certify the current candidate. software-project-manager runs ai-kit-state-recover op=stage_rollback target_stage=utility-security-auditor-review once; it requeues utility-security-auditor-review, engineering-code-reviewer, engineering-qa-engineer-wave-2, utility-evidence-auditor (a rollback requeues its target and every stage recorded after it, so no second rollback is needed). software-project-manager then dispatches qa-engineer for engineering-qa-engineer-wave-2, code-reviewer for engineering-code-reviewer, security-auditor for utility-security-auditor-review; each records its own Pass in its own session against the current commit, then release.
+  owner: software-project-manager
+  at: 2026-12-11T13:36:25Z
 ---
 # Pipeline State: Workbench UX & Configuration Center
 
@@ -277,21 +253,21 @@ Workbench dùng được thực sự: bộ design token + primitive, shell rail 
 - utility-security-auditor-review: Pass (2026-12-11)
 - engineering-code-reviewer: Pass (2026-12-11)
 - engineering-qa-engineer-wave-2: Pass (2026-12-11)
-- utility-evidence-auditor: Changes-requested (2026-12-11)
+- utility-evidence-auditor: Pass (2026-12-11)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-evidence-auditor** — Ready to start. Input: `docs/modules/M-020-workbench-ux/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Release blocked by gate `release_revision` (MCP_E_VERIFICATION_FAILED). Resolve the gate finding per its own fix hint — do NOT retry the release unchanged — then re-run `ai-kit-state-recover op=released kind=module id=M-020`. Named exit: 3 validators do not certify the current candidate. software-project-manager runs ai-kit-state-recover op=stage_rollback target_stage=utility-security-auditor-review once; it requeues utility-security-auditor-review, engineering-code-reviewer, engineering-qa-engineer-wave-2, utility-evidence-auditor (a rollback requeues its target and every stage recorded after it, so no second rollback is needed). software-project-manager then dispatches qa-engineer for engineering-qa-engineer-wave-2, code-reviewer for engineering-code-reviewer, security-auditor for utility-security-auditor-review; each records its own Pass in its own session against the current commit, then release. Owner: `software-project-manager`.
 
 ## Active Blockers
 
-none
+⛔ Release blocked — gate: release_revision, code: MCP_E_VERIFICATION_FAILED, since: 2026-12-11T13:36:25Z. Validation for engineering-qa-engineer-wave-2, engineering-code-reviewer, utility-security-auditor-review cannot certify this release: engineering-qa-engineer-wave-2: the approved commit or verification inputs have changed; engineering-code-reviewer: the approved commit or verification inputs have c Named exit: 3 validators do not certify the current candidate. software-project-manager runs ai-kit-state-recover op=stage_rollback target_stage=utility-security-auditor-review once; it requeues utility-security-auditor-review, engineering-code-reviewer, engineering-qa-engineer-wave-2, utility-evidence-auditor (a rollback requeues its target and every stage recorded after it, so no second rollback is needed). software-project-manager then dispatches qa-engineer for engineering-qa-engineer-wave-2, code-reviewer for engineering-code-reviewer, security-auditor for utility-security-auditor-review; each records its own Pass in its own session against the current commit, then release. Owner: software-project-manager.
 
 ## Wave Tracker
 
