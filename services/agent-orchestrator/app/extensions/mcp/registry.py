@@ -457,7 +457,7 @@ class McpRegistry:
                     sentence = (
                         "tiến trình con đã thoát"
                         if not client.alive()
-                        else f"không trả lời initialize trong {spec.interval_s:.0f}s"
+                        else f"không trả lời initialize trong {spec.timeout_s:.0f}s"
                     )
                     self._probe_errors[spec.id] = sentence
                     record.detail = {"error": sentence}
