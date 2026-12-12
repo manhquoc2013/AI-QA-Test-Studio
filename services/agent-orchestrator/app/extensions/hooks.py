@@ -110,6 +110,20 @@ class Extensions(LoadOutcome):
         self._engine: Optional[RuleEngine] = None
         self._engine_built = False
 
+    def rebind_audit(self, audit: Any) -> None:
+        """Point the sink (and the compiled gate) at the app that is asking now.
+
+        ``ensure_loaded`` loads once per process, but each app in that process
+        owns its own connection and its own writer. Keeping the first writer made
+        a second app's skill installs fail with ``queue is closed`` once the
+        first app's connection closed.
+        """
+        if audit is None or audit is self.audit:
+            return
+        self.audit = audit
+        self._engine = None
+        self._engine_built = False
+
     def rule_engine(self) -> RuleEngine:
         """The gate for this load; compiled once, reused by every artifact scan."""
         if not self._engine_built:
@@ -235,6 +249,10 @@ def ensure_loaded(
     """
     global _BOOTSTRAPPED
     with _BOOTSTRAP_LOCK:
+        if _ACTIVE is not None:
+            # Same process, possibly a newer app with its own connection: the
+            # audit rows must follow that connection, not the first one's.
+            _ACTIVE.rebind_audit(audit)
         if not force and _BOOTSTRAPPED:
             return _ACTIVE
         _BOOTSTRAPPED = True

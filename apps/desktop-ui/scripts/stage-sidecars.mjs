@@ -13,7 +13,7 @@
 // loudly with the command that would fix it, rather than shipping a shell whose
 // service cannot start.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -32,6 +32,17 @@ const fail = (message) => {
 };
 
 mkdirSync(BINARIES, { recursive: true });
+
+// The third-party pieces are provisioned at run time (POST /mcp/provision), so a
+// development copy left in the staging directory must never reach the bundle:
+// `resources: ["binaries/*"]` would swallow ~2 GB of wheels and a browser.
+for (const vendored of ["uv", "uv-cache", "node", "pw-browsers"]) {
+  const path = join(BINARIES, vendored);
+  if (existsSync(path)) {
+    rmSync(path, { recursive: true, force: true });
+    console.log(`stage-sidecars: removed dev-only ${vendored} from the bundle`);
+  }
+}
 
 for (const name of ["qa-runner-mcp", "qa-workspace-mcp"]) {
   const source = join(TARGET, "release", `${name}.exe`);

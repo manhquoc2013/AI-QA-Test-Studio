@@ -67,6 +67,23 @@ export interface McpConnectionWrite {
   applied: boolean;
 }
 
+/** One step of `GET /mcp/provision` (F-048: uv, tools, node, chromium). */
+export interface ProvisionStep {
+  id: string;
+  label: string;
+  state: "pending" | "running" | "done" | "failed";
+  detail: string | null;
+  /** Bytes fetched so far and the transfer's own total; 0 when unknown. */
+  done: number;
+  total: number;
+}
+
+export interface ProvisionStatus {
+  job: string | null;
+  state: "idle" | "running" | "done" | "failed";
+  steps: ProvisionStep[];
+}
+
 export interface McpConnectionsClient {
   list(): Promise<McpConnectionsList>;
   setEnabled(
@@ -74,6 +91,11 @@ export interface McpConnectionsClient {
     enabled: boolean,
     ifRevision: number,
   ): Promise<McpConnectionWrite>;
+  /** The live (or last) provisioning job; `idle` when none ever ran. */
+  provision(): Promise<ProvisionStatus>;
+  startProvision(): Promise<ProvisionStatus>;
+  /** Re-run after a failure; finished steps are skipped by artifact. */
+  retryProvision(jobId: string): Promise<ProvisionStatus>;
 }
 
 export interface McpConnectionsProps {
@@ -124,6 +146,15 @@ const REASON_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
 function stateBadge(state: string): { label: string; tone: BadgeTone } {
   return STATE_BADGE[state] ?? { label: state, tone: "neutral" };
 }
+
+// The provisioning step vocabulary is closed: pending | running | done | failed.
+const PROVISION_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
+  idle: { label: "Chưa cài", tone: "neutral" },
+  pending: { label: "Chờ", tone: "neutral" },
+  running: { label: "Đang tải", tone: "info" },
+  done: { label: "Xong", tone: "success" },
+  failed: { label: "Lỗi", tone: "danger" },
+};
 
 function reasonBadge(reason: string): { label: string; tone: BadgeTone } {
   return REASON_BADGE[reason] ?? { label: reason, tone: "neutral" };
@@ -204,6 +235,14 @@ export function createHttpMcpConnectionsClient(): McpConnectionsClient {
         method: "PUT",
         body: JSON.stringify({ enabled, if_revision: ifRevision }),
       }),
+    provision: () => request<ProvisionStatus>("/mcp/provision", { method: "GET" }),
+    startProvision: () =>
+      request<ProvisionStatus>("/mcp/provision", { method: "POST" }),
+    retryProvision: (jobId) =>
+      request<ProvisionStatus>(
+        `/mcp/provision/${encodeURIComponent(jobId)}/retry`,
+        { method: "POST" },
+      ),
   };
 }
 
@@ -280,7 +319,68 @@ export function McpConnections({ client }: McpConnectionsProps = {}) {
     [api, list],
   );
 
+  const [provision, setProvision] = useState<ProvisionStatus | null>(null);
+  const [provisionBusy, setProvisionBusy] = useState(false);
+
+  // The job runs server-side, so a reopened panel must show the live one; poll
+  // only while it moves, and stop the moment it settles.
+  useEffect(() => {
+    let alive = true;
+    const read = () => {
+      api
+        .provision()
+        .then((next) => {
+          if (alive) setProvision(next);
+        })
+        .catch(() => {
+          // An older service has no /mcp/provision; the button's own call then
+          // reports the real reason instead of pretending the job is absent.
+        });
+    };
+    read();
+    if (provision?.state !== "running") {
+      return () => {
+        alive = false;
+      };
+    }
+    const timer = setInterval(read, 2000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [api, provision?.state]);
+
+  const runProvision = useCallback(
+    async (jobId?: string) => {
+      setProvisionBusy(true);
+      setNote("");
+      try {
+        const next = jobId
+          ? await api.retryProvision(jobId)
+          : await api.startProvision();
+        setProvision(next);
+        setNote(
+          next.state === "running"
+            ? "Đang tải thành phần MCP — tiến trình ở bên dưới."
+            : "",
+        );
+      } catch (err: unknown) {
+        setNote(describeError(err));
+      } finally {
+        setProvisionBusy(false);
+      }
+    },
+    [api],
+  );
+
   const rows = list?.items ?? [];
+  const provisionBadge =
+    provision === null
+      ? (PROVISION_BADGE.idle ?? { label: "Chưa cài", tone: "neutral" })
+      : (PROVISION_BADGE[provision.state] ?? {
+          label: provision.state,
+          tone: "neutral" as BadgeTone,
+        });
   // `bundled` is the two app-owned servers, not a refusal — hide it so the
   // "held back" list only carries decisions an operator can act on.
   const heldBack = (list?.rejected ?? []).filter(
@@ -317,6 +417,90 @@ export function McpConnections({ client }: McpConnectionsProps = {}) {
           Tối đa {list.capacity} server chạy cùng lúc — server vượt hạn mức đứng
           ở “Chưa khởi động”; tắt bớt một server đang chạy rồi bật lại.
         </p>
+      ) : null}
+
+      <div className="settings-row">
+        <h4 className="settings-content__title">Thành phần MCP</h4>
+        <Badge tone={provisionBadge.tone} size="sm">
+          {provisionBadge.label}
+        </Badge>
+        <Button
+          size="sm"
+          style={{ marginLeft: "auto" }}
+          disabled={provisionBusy || provision?.state === "running"}
+          onClick={() =>
+            void runProvision(
+              provision?.state === "failed"
+                ? (provision.job ?? undefined)
+                : undefined,
+            )
+          }
+        >
+          {provision !== null && provision.state !== "idle"
+            ? "Tải lại thành phần"
+            : "Cài thành phần MCP"}
+        </Button>
+      </div>
+
+      <p className="settings-note">
+        uv, gói Python (markitdown, browser-use), Node với hai server MCP và
+        Chromium cho Playwright được tải khi bấm nút. Mất mạng thì bấm lại; bước
+        đã xong được giữ nguyên, không tải lại từ đầu.
+      </p>
+
+      {provision !== null && provision.steps.length > 0 ? (
+        <ul className="ui-list" aria-label="Tiến trình thành phần MCP">
+          {provision.steps.map((step) => {
+            const percent =
+              step.total > 0
+                ? Math.min(100, Math.round((step.done / step.total) * 100))
+                : null;
+            const badge = PROVISION_BADGE[step.state] ?? {
+              label: step.state,
+              tone: "neutral" as BadgeTone,
+            };
+            return (
+              <li key={step.id} className="ui-list__item settings-stack">
+                <div className="ui-actions">
+                  <span className="ui-text-sm">{step.label}</span>
+                  <Badge tone={badge.tone} size="sm">
+                    {badge.label}
+                  </Badge>
+                  {percent !== null ? (
+                    <span className="ui-text-sm ui-text-3">{percent}%</span>
+                  ) : null}
+                </div>
+                <div
+                  role="progressbar"
+                  aria-label={step.label}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={percent ?? 0}
+                  style={{
+                    height: "var(--theme-space-1)",
+                    borderRadius: "var(--theme-radius-pill)",
+                    background: "var(--theme-bg-inset)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <span
+                    style={{
+                      display: "block",
+                      height: "100%",
+                      width: `${percent ?? 0}%`,
+                      background: "var(--theme-accent)",
+                      transition:
+                        "width var(--theme-dur-base) var(--theme-ease)",
+                    }}
+                  />
+                </div>
+                {step.detail ? (
+                  <span className="ui-text-sm ui-text-3">{step.detail}</span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       ) : null}
 
       {loading && list === null ? (
