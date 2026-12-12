@@ -11,11 +11,18 @@
     "hosts": ["api.browser-use.com"]
   },
   "transport": "stdio",
-  "command": ["uvx", "browser-use", "--cli-mcp"],
+  "command": [
+    "@bin/uv/uvx.exe",
+    "--offline",
+    "--cache-dir",
+    "@bin/uv-cache",
+    "browser-use",
+    "--cli-mcp"
+  ],
   "args": [],
   "env": {},
   "health": {
-    "timeout_ms": 20000,
+    "timeout_ms": 60000,
     "interval_ms": 20000,
     "tool": "initialize"
   },

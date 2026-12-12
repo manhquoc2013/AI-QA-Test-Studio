@@ -9,10 +9,13 @@ an enable file therefore still spawns nothing on a clean clone.
 from __future__ import annotations
 
 import atexit
+import os
 import shutil
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional, Sequence
 
 from .client import McpClientError, McpRpcError, StdioClient
@@ -63,6 +66,30 @@ def _missing_command(argv: Sequence[str]) -> Optional[str]:
     if first.lower() in {"cmd", "cmd.exe", "sh", "sh.exe", "/bin/sh"}:
         return None
     return None if shutil.which(first) is not None else first
+
+
+def binaries_dir() -> str:
+    """Where the packaged launchers live (F-048: builtin means shipped here).
+
+    ``QA_BINARIES_DIR`` wins (the desktop shell sets it when it spawns the
+    service); a frozen build reads next to its own executable, which is the
+    resources directory the installer unpacks; a source checkout falls back to
+    ``apps/desktop-ui/src-tauri/binaries``.
+    """
+    configured = os.environ.get("QA_BINARIES_DIR")
+    if configured:
+        return configured
+    if getattr(sys, "frozen", False):
+        return str(Path(sys.executable).resolve().parent)
+    return str(
+        Path(__file__).resolve().parents[5] / "apps/desktop-ui/src-tauri/binaries"
+    )
+
+
+def _resolve_binaries(value: str) -> str:
+    """Expand the ``@bin/`` prefix a manifest uses for a packaged launcher."""
+    text = str(value)
+    return text.replace("@bin/", binaries_dir() + os.sep) if "@bin/" in text else text
 
 
 @dataclass
@@ -312,7 +339,7 @@ class McpRegistry:
         # instead of surfacing the interpreter's FileNotFoundError (the builtin
         # browser-use / markitdown servers run through `uvx`, which a machine
         # without `uv` does not have).
-        missing = _missing_command(spec.argv)
+        missing = _missing_command([_resolve_binaries(arg) for arg in spec.argv])
         if missing is not None:
             hint = INSTALL_HINTS.get(missing, f"cài `{missing}` rồi bật lại server")
             record.state = FAILED
@@ -328,8 +355,8 @@ class McpRegistry:
                 pass
             return
         try:
-            env = child_env(spec.env)
-            proc = spawn(spec.argv, env)
+            env = {name: _resolve_binaries(value) for name, value in child_env(spec.env).items()}
+            proc = spawn([_resolve_binaries(arg) for arg in spec.argv], env)
         except Exception as exc:  # unresolvable secret, bad argv, spawn refused
             record.state = FAILED
             # The class name alone is not actionable, and the raw exception text is
