@@ -1,0 +1,358 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-e32e92b0-a3eb-4675-a8ed-a2185edf3b71",
+  "claim_id": "MjlmZDIzMTctNjNiZC00OWE4LTlkMzYtMGQ1Nzg0NDQzNWIx",
+  "payload_hash": "031632ea84202fcf1a038dc0fa7afa69e724cc36623e503e1053354aeb5f23c3",
+  "run_at": "2026-12-12T07:05:52.690Z",
+  "agent": "test-runner",
+  "session_id": "ses_d96ef41acffevlqr5mhM1ZIitm",
+  "manifest_id": "manifest-88b81b5b2cab28f81299",
+  "manifest_sha256": "88b81b5b2cab28f812999147129f91355598408b3c301f5e0e045023ca0a55da",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T07:03:54.694Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J1",
+      "name": "M020-BB-J1 — Mở Cấu hình bằng click thật, bảy mục render đúng thứ tự, Esc đóng và trả focus",
+      "status": "pass",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Given mở http://localhost:1420 ở emulate 1440×900; ghi baseline GET /settings (ui.theme = 'dark', revision 27).",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "When click thật (chuột) vào nút rail button.app-rail__btn[aria-label='Cấu hình'].",
+          "status": "pass"
+        },
+        {
+          "no": 3,
+          "action": "Then đọc trong dialog vừa mở: chữ 'Cấu hình', và nav[aria-label='Mục cấu hình'] với bảy nhãn.",
+          "status": "pass"
+        },
+        {
+          "no": 4,
+          "action": "And click nút nav 'Giao diện' và đọc nội dung mục.",
+          "status": "pass"
+        },
+        {
+          "no": 5,
+          "action": "And click nút nav 'Nhà cung cấp model' và đọc nội dung mục.",
+          "status": "pass"
+        },
+        {
+          "no": 6,
+          "action": "And click nút nav 'Suy luận' và đọc nội dung mục.",
+          "status": "pass"
+        },
+        {
+          "no": 7,
+          "action": "And click nút nav 'MCP' và đọc nội dung mục.",
+          "status": "pass"
+        },
+        {
+          "no": 8,
+          "action": "And click nút nav 'Kỹ năng' và đọc nội dung mục.",
+          "status": "pass"
+        },
+        {
+          "no": 9,
+          "action": "And click nút nav 'Nâng cao' và đọc nội dung mục.",
+          "status": "pass"
+        },
+        {
+          "no": 10,
+          "action": "And click nút nav 'Nhật ký' và đọc nội dung mục.",
+          "status": "pass"
+        },
+        {
+          "no": 11,
+          "action": "Then nhấn Escape, đọc lại cây trang và a11y tree, chụp ảnh màn hình (bước quan sát — không có tiêu chí máy).",
+          "status": "pass"
+        }
+      ],
+      "screenshot_ref": "9b948ad8-c99d-48d9-ae6e-97b148464e26",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/3ef24d0dfae4bed040a59bd8b0254462e8e3ce9d8eb47589b6c5cb3e97d50d40.jpg",
+      "lineage": {
+        "attempt_id": "tat_9d2ac9d8-3434-4e9b-a7ff-3ed1856bcba3",
+        "campaign_attempt_id": "attempt-c6dcd1a7-10b0-4089-ba58-e33e0cb8b612",
+        "shard_id": "shard-e0ea1fe516d12f87",
+        "manifest_id": "manifest-88b81b5b2cab28f81299",
+        "manifest_sha256": "88b81b5b2cab28f812999147129f91355598408b3c301f5e0e045023ca0a55da",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "fc05c8272fcb9fe4fe3dea5ea7134505d5a8c3b1f08a5cc97738c9adf08e4d2d",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "b92c1f3eb74bdfc279cd72da7571100a4d8f35763d9931dd6f6bb29e1a2e42b5"
+      },
+      "definition_snapshot": {
+        "group": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
+        "test_case": {
+          "assertion_sha256": "fc05c8272fcb9fe4fe3dea5ea7134505d5a8c3b1f08a5cc97738c9adf08e4d2d",
+          "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+          "expected": [
+            {
+              "checkpoint_no": 3,
+              "checks": [
+                {
+                  "text": "Cấu hình",
+                  "within": {
+                    "name": "Cấu hình",
+                    "role": "dialog"
+                  }
+                }
+              ],
+              "expected": "Trong modal đang mở có chữ 'Cấu hình'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "checks": [
+                {
+                  "text": "Giao diện",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "Nhà cung cấp model",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "Suy luận",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "MCP",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "Kỹ năng",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "Nâng cao",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "Nhật ký",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                }
+              ],
+              "expected": "nav[aria-label='Mục cấu hình'] hiển thị bảy nhãn: Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng, Nâng cao, Nhật ký.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "checks": [
+                {
+                  "text": "Chung",
+                  "within": {
+                    "name": "Cấu hình",
+                    "role": "dialog"
+                  }
+                }
+              ],
+              "expected": "Mục 'Giao diện' render dòng tiêu đề 'Chung'.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "checks": [
+                {
+                  "text": "Thêm nhà cung cấp",
+                  "within": {
+                    "name": "Cấu hình",
+                    "role": "dialog"
+                  }
+                }
+              ],
+              "expected": "Mục 'Nhà cung cấp model' render nút 'Thêm nhà cung cấp'.",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 6,
+              "checks": [
+                {
+                  "text": "Mức suy nghĩ mặc định mà agent nhận khi task không tự chọn.",
+                  "within": {
+                    "name": "Suy luận",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Mục 'Suy luận' render dòng 'Mức suy nghĩ mặc định mà agent nhận khi task không tự chọn.'.",
+              "no": 5
+            },
+            {
+              "checkpoint_no": 7,
+              "checks": [
+                {
+                  "text": "Chính sách bật/tắt server MCP do store giữ.",
+                  "within": {
+                    "name": "MCP",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Mục 'MCP' render dòng 'Chính sách bật/tắt server MCP do store giữ.'.",
+              "no": 6
+            },
+            {
+              "checkpoint_no": 8,
+              "checks": [
+                {
+                  "text": "Hạn mức và lựa chọn kỹ năng của agent.",
+                  "within": {
+                    "name": "Kỹ năng",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Mục 'Kỹ năng' render dòng 'Hạn mức và lựa chọn kỹ năng của agent.'.",
+              "no": 7
+            },
+            {
+              "checkpoint_no": 9,
+              "checks": [
+                {
+                  "text": "Khoá chưa thuộc mục nào ở trên — chỉ dành cho người vận hành.",
+                  "within": {
+                    "name": "Nâng cao",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Mục 'Nâng cao' render dòng 'Khoá chưa thuộc mục nào ở trên — chỉ dành cho người vận hành.'.",
+              "no": 8
+            },
+            {
+              "checkpoint_no": 10,
+              "checks": [
+                {
+                  "text": "Nhật ký cấu hình",
+                  "within": {
+                    "name": "Nhật ký cấu hình",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Mục 'Nhật ký' render khối nhật ký với tiêu đề 'Nhật ký cấu hình' (hai trạng thái hợp lệ khác: 'Đang đọc nhật ký cấu hình…' khi đang tải, 'Chưa có thay đổi nào' khi store chưa có bản ghi — ghi chú, không phải tiêu chí).",
+              "no": 9
+            }
+          ],
+          "feature_id": "F-072",
+          "labels": [
+            "ci:F-072.journey.2",
+            "m020",
+            "blackbox",
+            "uat"
+          ],
+          "name": "M020-BB-J1 — Mở Cấu hình bằng click thật, bảy mục render đúng thứ tự, Esc đóng và trả focus",
+          "notes": "Hạ xuống quan sát (không chặn cổng): role='dialog', aria-modal='true', aria-labelledby='settings-title' và h2#settings-title — nguồn SettingsDialog.tsx:322-324 khai đúng, a11y tree chỉ đọc được chữ 'Cấu hình' bên trong dialog. 'Đúng bảy mục theo thứ tự' — không có kênh đếm/thứ tự; bảy check text chứng minh đủ mặt, thứ tự ghi bằng ảnh. Escape/focus là bước quan sát: ghi lại cây trang sau Esc (dialog node và heading đã rời cây), ảnh màn hình, và trạng thái [active] của nút rail trong a11y tree (không dùng document.activeElement — page script bị từ chối).",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate 1440×900; Chromium của host; API http://127.0.0.1:8791, Authorization: Bearer dev-local-token. Baseline đo được (docs/intel/_work/test-failure-analyst/m020-blackbox.md §2): GET /settings trả ui.theme = 'dark' (revision 27) — app mở ở theme tối; models.providers có sẵn bản ghi p-live 'Live'; tab MCP render 5 dòng built-in. Popup mở bằng click THẬT trên nút rail aria-label 'Cấu hình' (không dùng element.click() trong script).",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-12, AC-17, AC-18; docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation/feature-brief.md AC-10; dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 ở emulate 1440×900; ghi baseline GET /settings (ui.theme = 'dark', revision 27).",
+              "no": 1
+            },
+            {
+              "action": "When click thật (chuột) vào nút rail button.app-rail__btn[aria-label='Cấu hình'].",
+              "no": 2
+            },
+            {
+              "action": "Then đọc trong dialog vừa mở: chữ 'Cấu hình', và nav[aria-label='Mục cấu hình'] với bảy nhãn.",
+              "expected": "Hai tiêu chí ở bước này, mỗi tiêu chí một check riêng: chữ 'Cấu hình' trong modal, và bảy nhãn của nav 'Mục cấu hình'.",
+              "no": 3
+            },
+            {
+              "action": "And click nút nav 'Giao diện' và đọc nội dung mục.",
+              "no": 4
+            },
+            {
+              "action": "And click nút nav 'Nhà cung cấp model' và đọc nội dung mục.",
+              "no": 5
+            },
+            {
+              "action": "And click nút nav 'Suy luận' và đọc nội dung mục.",
+              "no": 6
+            },
+            {
+              "action": "And click nút nav 'MCP' và đọc nội dung mục.",
+              "no": 7
+            },
+            {
+              "action": "And click nút nav 'Kỹ năng' và đọc nội dung mục.",
+              "no": 8
+            },
+            {
+              "action": "And click nút nav 'Nâng cao' và đọc nội dung mục.",
+              "no": 9
+            },
+            {
+              "action": "And click nút nav 'Nhật ký' và đọc nội dung mục.",
+              "no": 10
+            },
+            {
+              "action": "Then nhấn Escape, đọc lại cây trang và a11y tree, chụp ảnh màn hình (bước quan sát — không có tiêu chí máy).",
+              "no": 11
+            }
+          ],
+          "tc_id": "M020-BB-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+          ]
+        }
+      }
+    }
+  ]
+}

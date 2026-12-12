@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "report": "uat-completion",
+  "feature_id": "F-071",
+  "generated_note": "Regenerated projection — reflects the latest verified-lineage outcome per UAT case.",
+  "build_under_test": null,
+  "environment": null,
+  "run_id": null,
+  "run_at": null,
+  "entry_criteria": {
+    "uat_cases_seeded": true,
+    "results_recorded": false
+  },
+  "counts": {
+    "total": 1,
+    "pass": 0,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "not_run": 1
+  },
+  "cases": [
+    {
+      "tc_id": "M020-BB-J5",
+      "name": "M020-BB-J5 — 390×760: rail là thanh icon ngang, không tràn ngang, Cấu hình vẫn mở/đóng được",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    }
+  ],
+  "defects": [],
+  "exit_criteria": {
+    "all_critical_and_high_cases_pass": false,
+    "no_open_critical_or_high_defects": true,
+    "any_outcome_recorded": false
+  },
+  "verdict": "pending",
+  "readiness_qa": null,
+  "journey_ready": {
+    "verdict": "blocked",
+    "blocking_cases": [
+      "M020-BB-J5"
+    ],
+    "overrides_applied": []
+  }
+}

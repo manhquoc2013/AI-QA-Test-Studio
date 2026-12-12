@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-BB-J3",
+  "run_id": "agent-e3cf2520-2162-4b50-84fa-a4f73e175723",
+  "claim_id": "M2QxYjgyYjAtYzFiMC00YmQ4LTg0MTMtYTU2NDhjNDEwYWJm",
+  "owner_session_id": "ses_d96dae746ffeKJCezJV5YuKYRX",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "7b894ff362c1410bea2f26c69b5c21c896a4614819d6f297ecd729751c77f459",
+  "evidence_sha256": "82678f66610e9894bcf4ea5b3f8f18e4428b816e8e2834419dc4151f666b45a9",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-BB-J3\\2026-12-12T07-28-02-809Z-agent-e3cf2520-2162-4b50-84fa-a4f73e175723.json",
+  "issued_at": "2026-12-12T07:28:02.809Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "Status note báo 'Đã lưu \"UAT Reference\" vào cấu hình.'.",
+      "tool_call_id": "chatcmpl-tool-be6bbe065d86dae2",
+      "step_call_id": "chatcmpl-tool-99eb0749a9dd3190",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 2,
+      "expected": "Danh sách 'Đã thêm' có dòng mang tên 'UAT Reference'.",
+      "tool_call_id": "chatcmpl-tool-8806c1c56ba2b38e",
+      "step_call_id": "chatcmpl-tool-99eb0749a9dd3190",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 3,
+      "expected": "Sau reload và mở lại popup, danh sách vẫn có dòng 'UAT Reference' — bản ghi đọc lại từ store.",
+      "tool_call_id": "chatcmpl-tool-879f4924265ca82f",
+      "step_call_id": "chatcmpl-tool-ac6de0bbd576351f",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 4,
+      "expected": "Status note báo 'Đã gỡ \"UAT Reference\" khỏi cấu hình.'.",
+      "tool_call_id": "chatcmpl-tool-979e92cd3096be27",
+      "step_call_id": "chatcmpl-tool-91ec739a2c3eb8bf",
+      "method": "browser.assert.checks"
+    }
+  ],
+  "oracle_failures": []
+}

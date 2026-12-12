@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-28c3d5f1-a6ec-4bb8-a58e-765555f98a74",
+  "tc_id": "M020-BB-J2",
+  "branch": "test",
+  "note": "Không thấy lỗi ứng dụng: đủ bốn giá trị đúng, màu nền đổi theo, lưu 200 ba lần, đọc 200 mười chín lần, bản ghi đầu và cuối đều 'dark' (revision 39 rồi 42). Vướng ở cách mô tả điểm kiểm tra: mỗi điểm chỉ ghi 'giá trị bằng light/dark' mà không nói đọc ở ô nào, nên popup dựng lại thì phép đo không gắn được vào điểm; bước đóng popup lại nhấn Escape cho cả trang. Người soạn ca nên ghi rõ ô 'settings-theme' ở từng điểm và đóng bằng nút 'Đóng cấu hình' rồi chạy lại.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/3ef24d0dfae4bed040a59bd8b0254462e8e3ce9d8eb47589b6c5cb3e97d50d40/image",
+  "session_id": "ses_d96e0138fffe766v9ACpn6aUje",
+  "updated_at": "2026-12-12T07:25:45.439Z"
+}

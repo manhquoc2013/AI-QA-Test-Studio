@@ -1,0 +1,10 @@
+{
+  "run_id": "agent-6b51312e-e695-46ab-845c-955aacfac8b2",
+  "report_id": "report-a1c335aae5a5fde1b938",
+  "published_at": "2026-12-12T08:21:46.559Z",
+  "formats": [
+    "completion.json",
+    "junit.xml",
+    "bao-cao-hoan-tat.vi.md"
+  ]
+}

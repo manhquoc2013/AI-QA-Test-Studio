@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-105d4b73-0135-41a3-a6de-7dae61b135c9",
+  "claim_id": "NTJjZjk4M2UtMjUyNS00ODc2LThhYzctNTEzOThhMmI2ZmM2",
+  "payload_hash": "ae3a01a49838a85ad3e75ae1d702695b0f6528bbbbb1f64c55a3f92af03a3938",
+  "run_at": "2026-12-12T06:51:48.829Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97008f75ffep0iePUmCKo78DP",
+  "manifest_id": "manifest-ccb01402c88725cac649",
+  "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T06:45:00.666Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 1,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J4",
+      "name": "M020-BB-J4 — Tab MCP liệt kê server built-in với toggle tắt và trạng thái 'Chưa chấp thuận'",
+      "status": "skip",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở ứng dụng, click thật nút 'Cấu hình', mở mục 'MCP'",
+          "status": "skip"
+        },
+        {
+          "no": 2,
+          "action": "Đọc bảng 'Kết nối MCP' và ghi lại mọi id server",
+          "status": "skip"
+        },
+        {
+          "no": 3,
+          "action": "Đọc công tắc 'Chạy <tên>', nhãn trạng thái và dòng chú thích của nhãn trên bốn server built-in",
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "action": "Rà request của trang để xác nhận không có request bật/tắt kết nối MCP nào",
+          "status": "skip"
+        }
+      ],
+      "error": "Ca này chưa được chạy như một ca độc lập: chưa có bước nào của ca được thực hiện dưới phạm vi của chính nó, nên không ghi nhận đạt hay hỏng. Lý do: phiên chạy đã dùng hết thời lượng cho phép khi đang làm ca trước đó. Ghi chú thêm (không thay thế cho việc chạy ca): khi mở mục MCP ở ca trước, tình trạng nhìn thấy được là — tiêu đề 'MCP' kèm nhãn '5 kết nối', nút 'Tải lại', bảng 'Kết nối MCP' có 5 dòng gồm MCP-BROWSER-USE, MCP-CONTEXT7, MCP-LOCAL-FIXTURE, MCP-MARKITDOWN, MCP-PLAYWRIGHT; mỗi dòng trạng thái 'Chưa chạy', nhãn 'Chưa chấp thuận', cột công cụ bằng 0, và công tắc 'Chạy <tên>' ở trạng thái tắt. Chưa kiểm tra được dòng chữ chú thích của nhãn 'Chưa chấp thuận' có đúng là opt_in_required hay không, và cũng chưa rà lại xem có request nào bật/tắt kết nối MCP được gửi đi trong suốt ca hay không — đúng hai điều mà ca này đòi hỏi.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_87a351f3-1cf7-465c-83d7-e0d981911e68",
+        "campaign_attempt_id": "attempt-b32d8da6-f8c6-42ac-a1ea-3e34b6dc882f",
+        "shard_id": "shard-705bcd7861be1481",
+        "manifest_id": "manifest-ccb01402c88725cac649",
+        "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "3b15946497624372b53646742bc6462bc06cfd340b659e24e434af98eaa79254",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "37f37c803b068d99613ee3225c3a8280e5bc718c3d4795dc7700e27f5d0a9ec7"
+      },
+      "definition_snapshot": {
+        "group": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
+        "test_case": {
+          "assertion_sha256": "3b15946497624372b53646742bc6462bc06cfd340b659e24e434af98eaa79254",
+          "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "checks": [
+                {
+                  "text": "MCP-PLAYWRIGHT",
+                  "within": {
+                    "name": "Kết nối MCP",
+                    "role": "table"
+                  }
+                },
+                {
+                  "text": "MCP-MARKITDOWN",
+                  "within": {
+                    "name": "Kết nối MCP",
+                    "role": "table"
+                  }
+                },
+                {
+                  "text": "MCP-CONTEXT7",
+                  "within": {
+                    "name": "Kết nối MCP",
+                    "role": "table"
+                  }
+                },
+                {
+                  "text": "MCP-BROWSER-USE",
+                  "within": {
+                    "name": "Kết nối MCP",
+                    "role": "table"
+                  }
+                }
+              ],
+              "expected": "Bảng 'Kết nối MCP' có ít nhất bốn server built-in với đúng id: MCP-PLAYWRIGHT, MCP-MARKITDOWN, MCP-CONTEXT7, MCP-BROWSER-USE.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Mỗi dòng trong bốn dòng trên có switch aria-label 'Chạy <tên server>' ở trạng thái unchecked (checked = false).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "checks": [
+                {
+                  "text": "Chưa chấp thuận",
+                  "within": {
+                    "name": "Kết nối MCP",
+                    "role": "table"
+                  }
+                }
+              ],
+              "expected": "Mỗi dòng trong bốn dòng trên có badge chữ 'Chưa chấp thuận' với title='opt_in_required' — bốn badge riêng biệt, không phải một.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Không có request PUT /mcp/connections nào trong network log, nên lựa chọn bật/tắt và revision của store MCP không đổi so với lúc mở tab.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-072",
+          "labels": [
+            "ci:F-072.permission.1",
+            "m020",
+            "blackbox",
+            "uat"
+          ],
+          "name": "M020-BB-J4 — Tab MCP liệt kê server built-in với toggle tắt và trạng thái 'Chưa chấp thuận'",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420 phục vụ bản desktop-ui của checkout này; khung nhìn 1440×900 bằng emulate; Chromium của host; theme Sáng; API orchestrator ở http://127.0.0.1:8791 với Authorization: Bearer dev-local-token; năm file built-in trong services/agent-orchestrator/app/extensions/builtin/mcp/*.json được loader nạp; popup Cấu hình mở bằng click thật trên nút rail aria-label 'Cấu hình'. Không bật/tắt server nào: PUT /mcp/connections nằm ngoài phạm vi ca này.",
+          "priority": "Major",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-11 (mục MCP render từ dữ liệu service); apps/desktop-ui/src/components/settings/McpConnections.tsx (switch 'Chạy <tên>', badge reason opt_in_required → 'Chưa chấp thuận'); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 ở khung nhìn 1440×900, click thật nút rail 'Cấu hình', rồi click nút nav 'MCP'.",
+              "no": 1
+            },
+            {
+              "action": "Then đọc bảng 'Kết nối MCP' và ghi lại mọi id server ở cột Server (dòng id monospace dưới tên).",
+              "expected": "Bảng 'Kết nối MCP' có ít nhất bốn server built-in với đúng id: MCP-PLAYWRIGHT, MCP-MARKITDOWN, MCP-CONTEXT7, MCP-BROWSER-USE.",
+              "no": 2
+            },
+            {
+              "action": "And với bốn id MCP-PLAYWRIGHT, MCP-MARKITDOWN, MCP-CONTEXT7, MCP-BROWSER-USE: đọc switch aria-label 'Chạy <tên server>' (checked hay không), badge trạng thái và badge lý do (title của badge).",
+              "expected": "Mỗi dòng trong bốn dòng trên có switch aria-label 'Chạy <tên server>' ở trạng thái unchecked (checked = false) và badge 'Chưa chấp thuận' với title='opt_in_required' — bốn badge riêng biệt.",
+              "no": 3
+            },
+            {
+              "action": "And rà network log của trang: xác nhận không có request PUT /mcp/connections nào được gửi trong suốt ca.",
+              "expected": "Không có request PUT /mcp/connections nào trong network log, nên lựa chọn bật/tắt và revision của store MCP không đổi so với lúc mở tab.",
+              "no": 4
+            }
+          ],
+          "tc_id": "M020-BB-J4",
+          "technique": "decision-table",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-7c7de824-2bdf-471e-8e45-80f18a48bf27",
+  "tc_id": "M020-BB-J2",
+  "branch": "test",
+  "note": "Không phải lỗi ứng dụng: cả 4 điểm kiểm tra đều đạt — ô chọn chủ đề là 'Sáng' rồi 'Tối', giữ nguyên sau mỗi lần đóng rồi mở lại hộp thoại Cấu hình, trạng thái cuối khớp giá trị đầu ca; mọi lần lưu và đọc cấu hình đều thành công. Ca bị ghi 'không xác định được' vì lượt chạy có thêm bước chờ 'hộp thoại đã biến mất' đặt sau khi hộp thoại đã đóng nên bước chờ không hoàn tất, khiến bản ghi không phát lại được. Chạy lại ca không kèm bước chờ thừa.",
+  "evidence_ref": "docs/intel/_tests/_evidence/M020-BB-J2/2026-12-12T07-52-41-760Z-agent-7c7de824-2bdf-471e-8e45-80f18a48bf27.json",
+  "session_id": "ses_d96c26ec2ffekbIrQauueMy81s",
+  "updated_at": "2026-12-12T07:53:47.826Z"
+}

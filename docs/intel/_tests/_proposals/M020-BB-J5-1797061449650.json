@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0",
+  "kind": "candidate",
+  "tc_id": "M020-BB-J5",
+  "approval": "pending",
+  "script_sha256": "425b7acf8c9554e1d25a124673b10d37b84113703fdca402605cfeebe0802f31",
+  "live_script_sha256": null,
+  "recording_session_id": "ses_d96ca6f5effe7tNtu3ZkC4zFLZ",
+  "base_url": "http://localhost:1420/",
+  "actions": [
+    {
+      "op": "goto",
+      "url": "http://localhost:1420/"
+    },
+    {
+      "op": "viewport",
+      "viewport": {
+        "width": 390,
+        "height": 760
+      },
+      "note": "recorded rendering environment (not a case oracle)"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=navigation[name=\"Điều hướng chính\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=navigation[name=\"Điều hướng chính\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=navigation[name=\"Điều hướng chính\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=navigation[name=\"Điều hướng chính\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Dự án\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Lượt chạy\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Hiện vật\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Tiện ích\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Giao diện",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "press",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "key": "Escape",
+      "press_target": "before"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "press",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "key": "Escape",
+      "press_target": "before"
+    }
+  ],
+  "replay_verdict": "pass",
+  "checked_points": [
+    {
+      "no": 2,
+      "checks": 4
+    },
+    {
+      "no": 3,
+      "checks": 6
+    },
+    {
+      "no": 4,
+      "checks": 1
+    },
+    {
+      "no": 5,
+      "checks": 0
+    }
+  ],
+  "unchecked_points": [],
+  "replay_session_id": "ses_replay_63c9daeb-6608-4e12-afe2-fafbc1dbdccc",
+  "observed_expectations": [
+    {
+      "op": "expect_state",
+      "selector": "internal:role=navigation[name=\"Điều hướng chính\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=navigation[name=\"Điều hướng chính\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=navigation[name=\"Điều hướng chính\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=navigation[name=\"Điều hướng chính\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Dự án\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Lượt chạy\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Hiện vật\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Tiện ích\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Giao diện",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    }
+  ],
+  "definition_sha256": "9e32da64e4a38cccafd549c3b1f0031f12a1ff996fd497fccb59901ffb32deb7",
+  "build_identity": {
+    "identity_id": "external-a920ec4b12be",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036"
+  }
+}

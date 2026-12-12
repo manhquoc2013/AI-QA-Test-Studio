@@ -1,0 +1,57 @@
+{
+  "payload": {
+    "schema_version": "1.0",
+    "report_id": "report-80088ac89731e4e3b82a",
+    "run_id": "agent-1c97b52e-cd53-4336-b01a-8541568b6243",
+    "completed_at": "2026-12-12T07:47:33.648Z",
+    "manifest_id": "manifest-80088ac89731e4e3b82a",
+    "manifest_sha256": "80088ac89731e4e3b82a897345f1ed6a38a441933cb2256a93dbff0e272a4000",
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T07:44:07.829Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    },
+    "release_authority": false,
+    "signing_trust": "engine-ephemeral",
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "tc_id": "M020-BB-J5",
+        "name": "M020-BB-J5 — 390×760: rail là thanh icon ngang, không tràn ngang, Cấu hình vẫn mở/đóng được",
+        "status": "pass",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_781e2746-ff79-43ed-8441-60696443c3e5",
+          "campaign_attempt_id": "attempt-9b100119-db86-4533-9d23-c2e90ccbcbe7",
+          "shard_id": "shard-a8ea98e0640761f2",
+          "manifest_id": "manifest-80088ac89731e4e3b82a",
+          "manifest_sha256": "80088ac89731e4e3b82a897345f1ed6a38a441933cb2256a93dbff0e272a4000",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "9e32da64e4a38cccafd549c3b1f0031f12a1ff996fd497fccb59901ffb32deb7",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "d02433aae30853f2f7ef470ea79f48380884e0bc2238a3653594309b3d085e60"
+        }
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value_base64": "5xv+OvD77pfn+FxmxygduXaD5UI6qi9olRNMQAZ/KLoRJ23A/9A/HOpkiHzGC0iE20h0kdsHe9oaJQiOEVWfBA==",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEARkbZX1Z2HW8MbwnFBOFK+OfSUIcuP4PAhtQu4csbj8o=\n-----END PUBLIC KEY-----\n",
+    "public_key_sha256": "33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"
+  }
+}

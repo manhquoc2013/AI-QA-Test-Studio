@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-6b51312e-e695-46ab-845c-955aacfac8b2",
+  "claim_id": "ODg3NGYxODAtMWFmYi00ZDNmLTgyN2QtNDBkNTNjMjVhNDFl",
+  "payload_hash": "1668f2eeabf349339cc908d3f9e548bcc00382deff6bb0b3b425abf4a450e027",
+  "run_at": "2026-12-12T08:15:44.727Z",
+  "agent": "test-runner",
+  "session_id": "ses_d96b1bf89ffe7M0zwMmq5ya0PW",
+  "manifest_id": "manifest-a1c335aae5a5fde1b938",
+  "manifest_sha256": "a1c335aae5a5fde1b938ca6a89c072fa2e42a56c0509992389186134e26ed0bf",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T08:11:05.701Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J4",
+      "name": "M020-BB-J4 — Tab MCP liệt kê server built-in với toggle tắt và trạng thái 'Chưa chấp thuận'",
+      "status": "error",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở http://localhost:1420 ở 1440×900, bấm thật nút rail 'Cấu hình', bấm thật nút nav 'MCP'; ghi lại số dòng và trạng thái quan sát được (bước quan sát)",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Đọc bảng 'Kết nối MCP' và xác nhận năm công tắc 'Chạy MCP-…' hiện ra",
+          "status": "pass"
+        },
+        {
+          "no": 3,
+          "action": "Đọc trạng thái enabled của năm công tắc",
+          "status": "pass"
+        },
+        {
+          "no": 4,
+          "action": "Đọc nhãn lý do trong khối 'Gate giữ lại …' dưới bảng 'Kết nối MCP'",
+          "status": "pass"
+        }
+      ],
+      "error": "Ca kiểm không được ghi nhận ĐẠT vì bước chỉnh màn hình 1440×900 lúc mở đầu (đặt simultaneously cỡ máy lẫn số đo) không có bản chiếu lại trung thực; hệ thống yêu cầu giữ ca này và ghi là LỖI, rồi chạy lại một ca trọn vẹn với bước chỉnh màn hình chỉ dùng số đo khung nhìn. Toàn bộ quan sát của ca vẫn đầy đủ và khớp mong đợi: bảng 'Kết nối MCP' có đúng 5 dòng; năm công tắc 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị và đều ở trạng thái bật được (không bị khoá); khối 'Gate giữ lại 5 kết nối (chưa chạy)' có dòng MCP-CONTEXT7 với nhãn 'Chưa chấp thuận'. Không bật/tắt server nào.",
+      "screenshot_ref": "681a8635-f95f-410b-bfb0-a5106e5b0eb7",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/9bd276b6886aac1dc7c562e7a257d899584873cdfde775fbdfbd076a65f8076a.jpg",
+      "lineage": {
+        "attempt_id": "tat_1f7a9c04-c595-4fff-a598-7886747bb3c3",
+        "campaign_attempt_id": "attempt-931effb7-9e7a-47fb-899a-1b98e061d7f8",
+        "shard_id": "shard-4211733219440d80",
+        "manifest_id": "manifest-a1c335aae5a5fde1b938",
+        "manifest_sha256": "a1c335aae5a5fde1b938ca6a89c072fa2e42a56c0509992389186134e26ed0bf",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "093a94f208990d76e9e701df5621309b66cda6db25816daa8653581d3c6fef18",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "f6b7069aaf99d52ec663410fa3d3c3fccdd076376a868102f002775b2adf6a7e"
+      },
+      "definition_snapshot": {
+        "group": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
+        "test_case": {
+          "assertion_sha256": "093a94f208990d76e9e701df5621309b66cda6db25816daa8653581d3c6fef18",
+          "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "checks": [
+                {
+                  "state": {
+                    "ref": "button.ui-switch[aria-label='Chạy MCP-BROWSER-USE']",
+                    "state": "visible"
+                  }
+                },
+                {
+                  "state": {
+                    "ref": "button.ui-switch[aria-label='Chạy MCP-CONTEXT7']",
+                    "state": "visible"
+                  }
+                },
+                {
+                  "state": {
+                    "ref": "button.ui-switch[aria-label='Chạy MCP-LOCAL-FIXTURE']",
+                    "state": "visible"
+                  }
+                },
+                {
+                  "state": {
+                    "ref": "button.ui-switch[aria-label='Chạy MCP-MARKITDOWN']",
+                    "state": "visible"
+                  }
+                },
+                {
+                  "state": {
+                    "ref": "button.ui-switch[aria-label='Chạy MCP-PLAYWRIGHT']",
+                    "state": "visible"
+                  }
+                }
+              ],
+              "expected": "Năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "checks": [
+                {
+                  "state": {
+                    "ref": "button.ui-switch[aria-label='Chạy MCP-BROWSER-USE']",
+                    "state": "enabled"
+                  }
+                },
+                {
+                  "state": {
+                    "ref": "button.ui-switch[aria-label='Chạy MCP-CONTEXT7']",
+                    "state": "enabled"
+                  }
+                },
+                {
+                  "state": {
+                    "ref": "button.ui-switch[aria-label='Chạy MCP-LOCAL-FIXTURE']",
+                    "state": "enabled"
+                  }
+                },
+                {
+                  "state": {
+                    "ref": "button.ui-switch[aria-label='Chạy MCP-MARKITDOWN']",
+                    "state": "enabled"
+                  }
+                },
+                {
+                  "state": {
+                    "ref": "button.ui-switch[aria-label='Chạy MCP-PLAYWRIGHT']",
+                    "state": "enabled"
+                  }
+                }
+              ],
+              "expected": "Cả năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều ở trạng thái enabled.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "checks": [
+                {
+                  "text": "MCP-CONTEXT7",
+                  "within": {
+                    "role": "list"
+                  }
+                },
+                {
+                  "text": "Chưa chấp thuận",
+                  "within": {
+                    "role": "list"
+                  }
+                }
+              ],
+              "expected": "Khối 'Gate giữ lại …' hiển thị dòng MCP-CONTEXT7 với badge 'Chưa chấp thuận'.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-072",
+          "labels": [
+            "ci:F-072.permission.1",
+            "m020",
+            "blackbox",
+            "uat"
+          ],
+          "name": "M020-BB-J4 — Tab MCP liệt kê server built-in với toggle tắt và trạng thái 'Chưa chấp thuận'",
+          "notes": "Bản sửa hướng kiểm (suite revision 15 → 16) theo memo docs/intel/_work/test-failure-analyst/m020-blackbox-j4-scope.md: (1) năm check visible/enabled bước 2–3 trước đây không nêu đích, nay bám ref CSS button.ui-switch[aria-label='Chạy MCP-<id>'] (state ref là kênh đo được, đã kiểm live); (2) check badge bước 4 trước đây scope within {role:'region', name:'MCP'} — vùng đó là section ConfigurationCenter chứa mcp.connections/mcp.policy, badge nằm ngoài nó; nay scope within {role:'list'}, đúng khối 'Gate giữ lại …' (ul.ui-list không có accessible name; role=list là duy nhất trong app vì Agent Stream dùng role=log — đã kiểm live cả hai scope). Badge có accessible name 'opt_in_required' (từ title) trong khi chữ hiển thị là 'Chưa chấp thuận' — oracle bám chữ hiển thị, không bám tên. 'Đúng 5 dòng' vẫn là quan sát (không có kênh đếm); năm check visible chứng minh đủ mặt năm switch, con số ghi ở precondition. Mã 'MCP-the exact-file test command' trong dispatch là MCP-PLAYWRIGHT (services/agent-orchestrator/app/extensions/builtin/mcp/playwright.json; analyst §2 §3).",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate 1440×900; Chromium của host; API http://127.0.0.1:8791, Authorization: Bearer dev-local-token. Build label của lần chạy: commit 4fa3fe1dbea6c482bdc06990134291359b591159 (git rev-parse HEAD; apps/desktop-ui/src và services/agent-orchestrator không có thay đổi chưa commit tại thời điểm reset). Baseline MCP đã reset có kiểm soát: PUT /settings/mcp.connections đưa value về [] (if_revision 8 → revision 9, scope global, scope_id ''), đọc lại bằng GET /settings sau khi phiên trình duyệt đóng vẫn là [] ở revision 9; GET /mcp/connections trả đúng 5 dòng built-in, tất cả enabled=false — MCP-BROWSER-USE, MCP-CONTEXT7, MCP-LOCAL-FIXTURE, MCP-MARKITDOWN, MCP-PLAYWRIGHT. Trong tab MCP: hai dòng MCP-BROWSER-USE và MCP-CONTEXT7 ở trạng thái 'Lỗi' (reason 'Khởi động thất bại' / 'Đạt giới hạn khởi động lại'); ba dòng còn lại 'Chưa chạy' với reason 'Chưa chấp thuận'; cả năm switch 'Chạy MCP-<id>' đều tắt; khối 'Gate giữ lại …' liệt kê các kết nối bị gate giữ và có dòng MCP-CONTEXT7. Không bật/tắt server nào.",
+          "priority": "Major",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-11 (mục MCP render từ dữ liệu service); apps/desktop-ui/src/components/settings/McpConnections.tsx (switch 'Chạy <tên>', badge reason opt_in_required → 'Chưa chấp thuận'; khối 'Gate giữ lại …' dựng từ list.rejected); docs/intel/_work/test-failure-analyst/m020-blackbox-j4-scope.md §7–§8; dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 ở 1440×900, click thật nút rail 'Cấu hình', click nút nav 'MCP'; ghi lại số dòng và trạng thái quan sát được (bước quan sát).",
+              "no": 1
+            },
+            {
+              "action": "Then đọc a11y tree của bảng 'Kết nối MCP' và xác nhận năm switch hiện ra.",
+              "expected": "Năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị.",
+              "no": 2
+            },
+            {
+              "action": "And đọc trạng thái enabled của năm switch.",
+              "expected": "Cả năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều ở trạng thái enabled.",
+              "no": 3
+            },
+            {
+              "action": "And đọc badge lý do trong khối 'Gate giữ lại …' (danh sách các kết nối bị gate giữ lại, nằm dưới bảng 'Kết nối MCP') — không phải vùng 'MCP' của ConfigurationCenter.",
+              "expected": "Khối 'Gate giữ lại …' hiển thị dòng MCP-CONTEXT7 với badge 'Chưa chấp thuận'.",
+              "no": 4
+            }
+          ],
+          "tc_id": "M020-BB-J4",
+          "technique": "decision-table",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+            "ses_18c9cbf7ba465aaba458883384757eb9ac32c61c972fd2156ab7453d6a3d76c2"
+          ]
+        }
+      }
+    }
+  ]
+}

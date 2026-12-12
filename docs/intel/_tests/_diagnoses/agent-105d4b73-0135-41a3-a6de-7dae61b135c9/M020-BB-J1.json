@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-105d4b73-0135-41a3-a6de-7dae61b135c9",
+  "tc_id": "M020-BB-J1",
+  "branch": "environment",
+  "note": "Không chấm được vì dụng cụ đo, không phải vì sản phẩm. Bước 13 đòi đọc trực tiếp phần tử đang giữ focus, nhưng phiên có kiểm soát không cho chạy mã trên trang nên chỉ có dấu hiệu gián tiếp: nút 'Cấu hình' ở thanh điều hướng được đánh dấu hoạt động, hộp thoại đã đóng — chưa đủ để ghi đạt. Hai ảnh đều ở giao diện Tối trong khi điều kiện ghi là Sáng. Không thấy lỗi người dùng. Cần: cách đọc focus được phép, đặt lại giao diện Sáng, rồi chạy lại; người thiết kế ca chốt bước 13.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/97acb83538c712ecfa96cf7329830716964c2df6e2a1866ec4d76fecb9ec7370/image",
+  "session_id": "ses_d96fadcc5ffe9e9f6cLhYgJ2Mh",
+  "updated_at": "2026-12-12T06:58:36.269Z"
+}

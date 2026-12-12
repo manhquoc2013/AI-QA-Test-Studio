@@ -1,0 +1,46 @@
+{
+  "route_id": "LANE-1797057505146-aaa8",
+  "intent": {
+    "artifact": "uat_cases",
+    "operation": "run",
+    "surface": "test_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "test-studio"
+    ]
+  },
+  "created_at": 1797057505156,
+  "lane": "test-studio",
+  "owner": "studio:test",
+  "dispatch_target": "test-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Run a black-box UAT campaign for M-020 against the running app and record the results as the module's black-box evidence.",
+  "reason": "A governed black-box UAT campaign for M-020 has to run end to end and be recorded as evidence; that is the Test Studio lane's own job.",
+  "signals": [
+    "black_box UAT còn thiếu cho M-020",
+    "app đang chạy ở localhost:1420 và 127.0.0.1:8791",
+    "release-gates chỉ có white_box"
+  ],
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join"
+  ],
+  "scale": {
+    "unit": "program",
+    "targets": [
+      "docs/intel/_tests/suite.json",
+      "docs/intel/_tests/_results/suite.json"
+    ],
+    "estimated_lines": 0,
+    "tier": "S3"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "dispatchTarget": "test-manager"
+  }
+}

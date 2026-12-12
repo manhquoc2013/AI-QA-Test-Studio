@@ -1,0 +1,276 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-105d4b73-0135-41a3-a6de-7dae61b135c9",
+  "claim_id": "M2U1MGIzNTgtZGNjMy00NWM5LWI5M2QtMzNkNmI5NDYzOTVj",
+  "payload_hash": "a2be0f5cd19865621db85f8b36a07bc52dc86e0f965c25eae1ae3b0a34cec80b",
+  "run_at": "2026-12-12T06:51:34.887Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97008f75ffep0iePUmCKo78DP",
+  "manifest_id": "manifest-ccb01402c88725cac649",
+  "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T06:45:00.666Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 1,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J2",
+      "name": "M020-BB-J2 — ui.theme đi vòng qua settings store: PUT 200, GET trả light/dark, data-theme theo store",
+      "status": "skip",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở ứng dụng, click thật nút 'Cấu hình', mở mục 'Giao diện'",
+          "status": "skip"
+        },
+        {
+          "no": 2,
+          "action": "Chọn 'Sáng' trong ô chọn giao diện",
+          "status": "skip"
+        },
+        {
+          "no": 3,
+          "action": "Ghi lại request lưu giao diện và status trả về",
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "action": "Đọc lại bản ghi ui.theme từ máy chủ và thuộc tính giao diện của trang",
+          "status": "skip"
+        },
+        {
+          "no": 5,
+          "action": "Đóng rồi mở lại hộp thoại, đọc lại ô chọn giao diện",
+          "status": "skip"
+        },
+        {
+          "no": 6,
+          "action": "Chọn 'Tối'",
+          "status": "skip"
+        },
+        {
+          "no": 7,
+          "action": "Ghi lại request lưu lần hai và đọc lại bản ghi từ máy chủ",
+          "status": "skip"
+        },
+        {
+          "no": 8,
+          "action": "Đóng rồi mở lại hộp thoại, đối chiếu nguồn giá trị với bản ghi tạm của trình duyệt",
+          "status": "skip"
+        }
+      ],
+      "error": "Ca này chưa được chạy trong lần chạy này. Phiên chạy dùng hết thời lượng cho phép khi đang làm ca trước đó (M020-BB-J1), nên chưa mở ứng dụng cho ca này, chưa chọn giá trị giao diện Sáng/Tối, và chưa đọc các request/blob trả về. Không có quan sát nào về việc lưu giao diện, về phản hồi của máy chủ, hay về giá trị hiển thị sau khi đóng rồi mở lại hộp thoại. Vì vậy không thể ghi nhận đạt hay hỏng; cần chạy lại ca này từ đầu trong một phiên chạy mới.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_e8064845-1426-4066-a9a5-dce7464b2eca",
+        "campaign_attempt_id": "attempt-b32d8da6-f8c6-42ac-a1ea-3e34b6dc882f",
+        "shard_id": "shard-705bcd7861be1481",
+        "manifest_id": "manifest-ccb01402c88725cac649",
+        "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "2eb3f9818f5f6c96aa34432fefc52fe21dd5938d959cb3c3fc0bd7d94391a2e2",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "943412381fa700ec32f9fb15b018034af901e640416643801f4ecade82ead6e1"
+      },
+      "definition_snapshot": {
+        "group": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
+        "test_case": {
+          "assertion_sha256": "2eb3f9818f5f6c96aa34432fefc52fe21dd5938d959cb3c3fc0bd7d94391a2e2",
+          "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "checks": [
+                {
+                  "value": {
+                    "value": "light"
+                  }
+                }
+              ],
+              "expected": "select#settings-theme nhận đúng lựa chọn 'Sáng' (value 'light') — đây là control của Field 'Giao diện' trong mục 'Giao diện'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "checks": [
+                {
+                  "request": {
+                    "method": "PUT",
+                    "status": 200,
+                    "url_contains": "/settings/ui.theme"
+                  }
+                }
+              ],
+              "expected": "PUT /settings/ui.theme trả status 200.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "checks": [
+                {
+                  "request": {
+                    "after": {
+                      "method": "PUT",
+                      "url_contains": "/settings/ui.theme"
+                    },
+                    "method": "GET",
+                    "status": 200,
+                    "url_contains": "/settings"
+                  }
+                }
+              ],
+              "expected": "Một GET http://127.0.0.1:8791/settings sau PUT trả 200 và body có item key 'ui.theme' với value 'light'.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 4,
+              "checks": [],
+              "expected": "<html data-theme='light'> sau khi chọn 'Sáng'.",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 5,
+              "checks": [
+                {
+                  "value": {
+                    "value": "light"
+                  }
+                }
+              ],
+              "expected": "Sau khi đóng và mở lại popup, select#settings-theme vẫn là 'light' — giá trị đến từ dòng store mà adoptStoredTheme đọc, không từ state của component vừa đóng.",
+              "no": 5
+            },
+            {
+              "checkpoint_no": 6,
+              "checks": [
+                {
+                  "value": {
+                    "value": "dark"
+                  }
+                }
+              ],
+              "expected": "select#settings-theme nhận lựa chọn 'Tối' (value 'dark').",
+              "no": 6
+            },
+            {
+              "checkpoint_no": 7,
+              "checks": [
+                {
+                  "request": {
+                    "method": "PUT",
+                    "status": 200,
+                    "url_contains": "/settings/ui.theme"
+                  }
+                },
+                {
+                  "request": {
+                    "after": {
+                      "method": "PUT",
+                      "url_contains": "/settings/ui.theme"
+                    },
+                    "method": "GET",
+                    "status": 200,
+                    "url_contains": "/settings"
+                  }
+                }
+              ],
+              "expected": "PUT /settings/ui.theme lần hai trả status 200, và một GET /settings sau đó trả 200 với item 'ui.theme' value 'dark'.",
+              "no": 7
+            },
+            {
+              "checkpoint_no": 8,
+              "expected": "<html data-theme='dark'> sau khi chọn 'Tối', và select#settings-theme sau khi mở lại popup vẫn là 'dark'.",
+              "no": 8
+            },
+            {
+              "checkpoint_no": 8,
+              "expected": "Nguồn chân lý là store: dòng key 'ui.theme' tồn tại trong GET /settings ở cả hai lần đo ('light' rồi 'dark'); localStorage key 'aiqa.theme' chỉ là bản phản chiếu và không được là nguồn duy nhất của giá trị.",
+              "no": 9
+            }
+          ],
+          "feature_id": "F-072",
+          "labels": [
+            "ci:F-072.rule.1",
+            "m020",
+            "blackbox",
+            "uat"
+          ],
+          "name": "M020-BB-J2 — ui.theme đi vòng qua settings store: PUT 200, GET trả light/dark, data-theme theo store",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420 phục vụ bản desktop-ui của checkout này; khung nhìn 1440×900 bằng emulate; Chromium của host; theme khởi đầu bất kỳ (ghi lại giá trị trước khi đo); API orchestrator ở http://127.0.0.1:8791 với Authorization: Bearer dev-local-token; popup Cấu hình mở bằng click thật trên nút rail aria-label 'Cấu hình'.",
+          "priority": "Major",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-16; apps/desktop-ui/src/api/settings.ts (PUT /settings/{key} → 200); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 ở khung nhìn 1440×900, click thật nút rail 'Cấu hình', rồi click nút nav 'Giao diện'.",
+              "no": 1
+            },
+            {
+              "action": "When chọn option 'Sáng' (value 'light') trong select#settings-theme.",
+              "expected": "select#settings-theme nhận đúng lựa chọn 'Sáng' (value 'light').",
+              "no": 2
+            },
+            {
+              "action": "Then mở network log của trang và ghi lại request PUT tới /settings/ui.theme cùng status trả về.",
+              "expected": "PUT /settings/ui.theme trả status 200.",
+              "no": 3
+            },
+            {
+              "action": "And gọi HTTP GET http://127.0.0.1:8791/settings?scope=global&scope_id= với header Authorization: Bearer dev-local-token; đọc item có key 'ui.theme'.",
+              "expected": "GET /settings sau PUT trả 200 và body có item key 'ui.theme' với value 'light'; <html data-theme='light'>.",
+              "no": 4
+            },
+            {
+              "action": "And nhấn Escape, mở lại popup bằng click thật nút rail 'Cấu hình', click 'Giao diện' và đọc lại select#settings-theme (giá trị do adoptStoredTheme đọc từ store khi popup mount).",
+              "expected": "Sau khi đóng và mở lại popup, select#settings-theme vẫn là 'light' — giá trị đến từ dòng store, không từ state của component vừa đóng.",
+              "no": 5
+            },
+            {
+              "action": "When chọn option 'Tối' (value 'dark') trong select#settings-theme.",
+              "expected": "select#settings-theme nhận lựa chọn 'Tối' (value 'dark').",
+              "no": 6
+            },
+            {
+              "action": "Then ghi lại request PUT tới /settings/ui.theme lần hai cùng status, rồi gọi lại HTTP GET http://127.0.0.1:8791/settings?scope=global&scope_id= và đọc item 'ui.theme'.",
+              "expected": "PUT /settings/ui.theme lần hai trả status 200, và GET /settings sau đó trả 200 với item 'ui.theme' value 'dark'.",
+              "no": 7
+            },
+            {
+              "action": "And nhấn Escape, mở lại popup, click 'Giao diện', đọc select#settings-theme và <html data-theme>; đối chiếu localStorage key 'aiqa.theme' chỉ là bản phản chiếu.",
+              "expected": "<html data-theme='dark'> sau khi chọn 'Tối'; select#settings-theme sau khi mở lại popup vẫn là 'dark'; nguồn chân lý là dòng 'ui.theme' trong store, localStorage 'aiqa.theme' chỉ là bản phản chiếu.",
+              "no": 8
+            }
+          ],
+          "tc_id": "M020-BB-J2",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+          ]
+        }
+      }
+    }
+  ]
+}

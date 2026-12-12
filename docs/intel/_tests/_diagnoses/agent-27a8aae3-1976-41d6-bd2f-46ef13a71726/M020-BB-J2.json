@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-27a8aae3-1976-41d6-bd2f-46ef13a71726",
+  "tc_id": "M020-BB-J2",
+  "branch": "test",
+  "note": "Không phải lỗi sản phẩm: PUT /settings/ui.theme và GET /settings đều 200 ở mọi lượt; hộp chọn đọc 'light' rồi 'dark', giữ qua hai lần mở lại; cuối 'dark' đúng baseline; ảnh khớp. Phía đo: chỉ hai tiêu chí có kiểm định thật (bước 3 và PUT); hai tiêu chí thử bằng kênh ảnh nên không xác định được, nên bước 4-10 không chốt; gọi thẳng 127.0.0.1:8791/settings bị từ chối vì ngoài máy chủ đã khai. Sửa ca: chốt bốn điều kiện giá trị (3, 6, 7, 10) ngay trên thao tác bước; đọc store từ nhật ký mạng.",
+  "evidence_ref": "docs/intel/_tests/_evidence-receipts/suite/agent-27a8aae3-1976-41d6-bd2f-46ef13a71726/MmY2OWI1MjMtMzM4NC00MzhhLThkNjItNDNmZmRjYjhkZTcw/M020-BB-J2.json",
+  "session_id": "ses_d96e97343ffeXe7zk3tiXya79c",
+  "updated_at": "2026-12-12T07:15:55.769Z"
+}

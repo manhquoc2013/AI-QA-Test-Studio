@@ -1,0 +1,125 @@
+{
+  "request_id": "ses_da0e8ef4fffev65M89X0b972So/msg_2696b6033001rBkyQjeURd2n20/call_00_gelcUVHLOCpXWNN3JvmA0603",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 4,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797064978173-316c",
+  "created_at": 1797064978562,
+  "request_summary": "Packaged builtin MCP servers spawn but never attach: all four report unhealthy with reason, last_error and message null.",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "services/agent-orchestrator/app/extensions/mcp/client.py",
+      "services/agent-orchestrator/app/extensions/mcp/process.py",
+      "services/agent-orchestrator/app/extensions/mcp/registry.py",
+      "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py"
+    ],
+    "impact_files": [
+      "services/agent-orchestrator/app/extensions/mcp/client.py",
+      "services/agent-orchestrator/app/extensions/mcp/process.py",
+      "services/agent-orchestrator/app/extensions/mcp/registry.py",
+      "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [],
+    "risk_effects": [],
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "services/agent-orchestrator/app/extensions/mcp/client.py",
+        "files": [
+          "services/agent-orchestrator/app/extensions/mcp/client.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/extensions/mcp/process.py",
+        "files": [
+          "services/agent-orchestrator/app/extensions/mcp/process.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/extensions/mcp/registry.py",
+        "files": [
+          "services/agent-orchestrator/app/extensions/mcp/registry.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: brownfield-extend of a released module — A32 reconcile-add path; never re-scaffold (4 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "Settings > MCP: toggle a packaged builtin server and read its row",
+  "blast_radius": 4,
+  "done_oracle": "Enabling MCP-MARKITDOWN on a machine where the @bin launcher exists yields either running with tools_count > 0, or failed with a named reason and last_error carrying the child's own message; never unhealthy with all four diagnostic fields null.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest -q tests/test/test_mcp_lifecycle.py tests/test/test_ext_mcp_registry.py",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 420000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 53,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: services/agent-orchestrator/app/extensions/mcp/client.py, services/agent-orchestrator/app/extensions/mcp/process.py, services/agent-orchestrator/app/extensions/mcp/registry.py, services/agent-orchestrator/tests/test/test_mcp_lifecycle.py",
+    "groups": []
+  },
+  "change_type": "hotfix",
+  "declared_write_scope": [
+    "services/agent-orchestrator/app/extensions/mcp/client.py",
+    "services/agent-orchestrator/app/extensions/mcp/process.py",
+    "services/agent-orchestrator/app/extensions/mcp/registry.py",
+    "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "c8e400bc9d0e4fbe0c4944220ec2b5895f1fd47d",
+    "dirty": true,
+    "captured_at": 1797064978726
+  },
+  "owner_candidates": [
+    {
+      "module_id": "M-018",
+      "slug": "mcp-connections-policies",
+      "overlap": 1,
+      "total": 4
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 5820000,
+    "turns": 334,
+    "turns_used": 0
+  },
+  "no_runtime_reason": "The check spawns a real child process through the registry; the proof is launcher resolution plus an error channel to spawn, not a packaged boot.",
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}

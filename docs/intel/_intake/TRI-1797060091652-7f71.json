@@ -1,0 +1,210 @@
+{
+  "request_id": "ses_da0e8ef4fffev65M89X0b972So/msg_26920da510022hpDaS7zZY1Zeq/call_00_CngPDHZXAVoB8e9DUGyy7188",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 11,
+      "packages": 1,
+      "write_regions": 2
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797060091652-7f71",
+  "created_at": 1797060091966,
+  "request_summary": "Fix the MCP startup diagnostics (missing binary, cold start, capacity) and replace the empty skills tab with a real skill list.",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "apps/desktop-ui/src/api/settings.ts",
+      "apps/desktop-ui/src/components/settings/sections.ts",
+      "apps/desktop-ui/src/components/settings/SettingsDialog.tsx",
+      "apps/desktop-ui/src/components/settings/SkillsPanel.tsx",
+      "apps/desktop-ui/tests/configuration_center.test.ts",
+      "apps/desktop-ui/tests/skills_panel.test.ts",
+      "services/agent-orchestrator/app/api/mcp_connections_router.py",
+      "services/agent-orchestrator/app/extensions/mcp/process.py",
+      "services/agent-orchestrator/app/extensions/mcp/registry.py",
+      "services/agent-orchestrator/tests/test/test_ext_mcp_registry.py",
+      "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py"
+    ],
+    "impact_files": [
+      "apps/desktop-ui/src/api/settings.ts",
+      "apps/desktop-ui/src/components/settings/sections.ts",
+      "apps/desktop-ui/src/components/settings/SettingsDialog.tsx",
+      "apps/desktop-ui/src/components/settings/SkillsPanel.tsx",
+      "apps/desktop-ui/tests/configuration_center.test.ts",
+      "apps/desktop-ui/tests/skills_panel.test.ts",
+      "services/agent-orchestrator/app/api/mcp_connections_router.py",
+      "services/agent-orchestrator/app/extensions/mcp/process.py",
+      "services/agent-orchestrator/app/extensions/mcp/registry.py",
+      "services/agent-orchestrator/tests/test/test_ext_mcp_registry.py",
+      "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py"
+    ],
+    "packages": [
+      ".",
+      "apps/desktop-ui"
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 2,
+    "brownfield_extend": true,
+    "one_way_door_hits": [],
+    "risk_effects": [],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 260,
+      "areas": 4,
+      "judged_pairs": 6,
+      "novel_pair_count": 1,
+      "novel_pairs": [
+        {
+          "a": "apps/desktop-ui/src/api",
+          "b": "services/agent-orchestrator/app/extensions/mcp",
+          "support": 0,
+          "confidence": 0
+        }
+      ],
+      "min_confidence": 0.05,
+      "risk_score": 1
+    },
+    "dev_footprint": "mixed",
+    "write_parts": [
+      {
+        "root": "apps/desktop-ui",
+        "files": [
+          "apps/desktop-ui/src/api/settings.ts",
+          "apps/desktop-ui/src/components/settings/sections.ts",
+          "apps/desktop-ui/src/components/settings/SettingsDialog.tsx",
+          "apps/desktop-ui/src/components/settings/SkillsPanel.tsx",
+          "apps/desktop-ui/tests/configuration_center.test.ts",
+          "apps/desktop-ui/tests/skills_panel.test.ts"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/api",
+        "files": [
+          "services/agent-orchestrator/app/api/mcp_connections_router.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/extensions/mcp/process.py",
+        "files": [
+          "services/agent-orchestrator/app/extensions/mcp/process.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/extensions/mcp/registry.py",
+        "files": [
+          "services/agent-orchestrator/app/extensions/mcp/registry.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_ext_mcp_registry.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_ext_mcp_registry.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: novel coupling: 1 directory pair(s) that git history shows changing independently (below confidence 0.05; risk score 1 over 260 commits): apps/desktop-ui/src/api + services/agent-orchestrator/app/extensions/mcp (confidence 0); review depth still follows identified risk (11 edit-target files / 1 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 2 write-scope clusters / co-change risk 1 (1/6 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "Settings dialog: MCP tab and Ky nang tab in the running app at localhost:1420",
+  "blast_radius": 11,
+  "done_oracle": "The MCP tab reports command_missing with an install hint and a visible concurrency cap instead of a silent failed/not_started, and the Ky nang tab lists the declared skills rather than raw schema JSON, with the touched pytest and node suites green.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest -q tests/test/test_ext_mcp_registry.py tests/test/test_mcp_lifecycle.py tests/test/test_mcp_connections.py",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 420000
+    },
+    {
+      "command": "node --test tests/skills_panel.test.ts tests/configuration_center.test.ts tests/app_shell.test.ts",
+      "cwd": "apps/desktop-ui",
+      "timeout_ms": 420000
+    },
+    {
+      "command": "bun test ./tests/f070_f071_contract.test.ts",
+      "cwd": "apps/desktop-ui",
+      "timeout_ms": 240000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 51,
+    "status": "selected",
+    "groups": [
+      {
+        "package": "apps/desktop-ui",
+        "runner": "bun",
+        "commands": [
+          "bun test --cwd apps/desktop-ui ./tests/f070_f071_contract.test.ts"
+        ],
+        "tests": [
+          {
+            "file": "tests/f070_f071_contract.test.ts",
+            "by": "mention",
+            "hops": 1
+          }
+        ]
+      }
+    ]
+  },
+  "change_type": "implementation",
+  "declared_write_scope": [
+    "apps/desktop-ui/src/api/settings.ts",
+    "apps/desktop-ui/src/components/settings/sections.ts",
+    "apps/desktop-ui/src/components/settings/SettingsDialog.tsx",
+    "apps/desktop-ui/src/components/settings/SkillsPanel.tsx",
+    "apps/desktop-ui/tests/configuration_center.test.ts",
+    "apps/desktop-ui/tests/skills_panel.test.ts",
+    "services/agent-orchestrator/app/api/mcp_connections_router.py",
+    "services/agent-orchestrator/app/extensions/mcp/process.py",
+    "services/agent-orchestrator/app/extensions/mcp/registry.py",
+    "services/agent-orchestrator/tests/test/test_ext_mcp_registry.py",
+    "services/agent-orchestrator/tests/test/test_mcp_lifecycle.py"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "a50a942e9812e8427457cabfabf6ad72ee0974f7",
+    "dirty": true,
+    "captured_at": 1797060092111
+  },
+  "owner_candidates": [
+    {
+      "module_id": "M-018",
+      "slug": "mcp-connections-policies",
+      "overlap": 2,
+      "total": 11
+    },
+    {
+      "module_id": "M-020",
+      "slug": "workbench-ux",
+      "overlap": 1,
+      "total": 11
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 6540000,
+    "turns": 358,
+    "turns_used": 0
+  },
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}

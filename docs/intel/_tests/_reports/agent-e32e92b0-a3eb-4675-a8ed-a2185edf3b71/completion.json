@@ -1,0 +1,57 @@
+{
+  "payload": {
+    "schema_version": "1.0",
+    "report_id": "report-88b81b5b2cab28f81299",
+    "run_id": "agent-e32e92b0-a3eb-4675-a8ed-a2185edf3b71",
+    "completed_at": "2026-12-12T07:06:26.421Z",
+    "manifest_id": "manifest-88b81b5b2cab28f81299",
+    "manifest_sha256": "88b81b5b2cab28f812999147129f91355598408b3c301f5e0e045023ca0a55da",
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T07:03:54.694Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    },
+    "release_authority": false,
+    "signing_trust": "engine-ephemeral",
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "tc_id": "M020-BB-J1",
+        "name": "M020-BB-J1 — Mở Cấu hình bằng click thật, bảy mục render đúng thứ tự, Esc đóng và trả focus",
+        "status": "pass",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_9d2ac9d8-3434-4e9b-a7ff-3ed1856bcba3",
+          "campaign_attempt_id": "attempt-c6dcd1a7-10b0-4089-ba58-e33e0cb8b612",
+          "shard_id": "shard-e0ea1fe516d12f87",
+          "manifest_id": "manifest-88b81b5b2cab28f81299",
+          "manifest_sha256": "88b81b5b2cab28f812999147129f91355598408b3c301f5e0e045023ca0a55da",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "fc05c8272fcb9fe4fe3dea5ea7134505d5a8c3b1f08a5cc97738c9adf08e4d2d",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "b92c1f3eb74bdfc279cd72da7571100a4d8f35763d9931dd6f6bb29e1a2e42b5"
+        }
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value_base64": "DdC2NMi3DyH9tYt5DnvBPcSRPt1DDrztbDf9sdhxSkcPbnKunBJIr5wwUIKoNYSW/pNay2M7qZoLBfupiKTVAw==",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEARkbZX1Z2HW8MbwnFBOFK+OfSUIcuP4PAhtQu4csbj8o=\n-----END PUBLIC KEY-----\n",
+    "public_key_sha256": "33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"
+  }
+}

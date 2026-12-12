@@ -12,12 +12,12 @@
     "results_recorded": false
   },
   "counts": {
-    "total": 4,
+    "total": 7,
     "pass": 0,
     "fail": 0,
     "error": 0,
     "skip": 0,
-    "not_run": 4
+    "not_run": 7
   },
   "cases": [
     {
@@ -67,6 +67,42 @@
       "signed_off_by": null,
       "signoff_ref": null,
       "error": null
+    },
+    {
+      "tc_id": "M020-BB-J1",
+      "name": "M020-BB-J1 — Mở Cấu hình bằng click thật, bảy mục render đúng thứ tự, Esc đóng và trả focus",
+      "severity_if_failing": "critical",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "M020-BB-J2",
+      "name": "M020-BB-J2 — ui.theme đi vòng qua settings store: chọn Sáng/Tối, mở lại popup đọc đúng giá trị đã lưu",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "M020-BB-J4",
+      "name": "M020-BB-J4 — Tab MCP liệt kê server built-in với toggle tắt và trạng thái 'Chưa chấp thuận'",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
     }
   ],
   "defects": [],
@@ -83,7 +119,10 @@
       "M020-AC17-390L",
       "M020-AC17-390D",
       "M020-AC17-1440L",
-      "M020-AC17-1440D"
+      "M020-AC17-1440D",
+      "M020-BB-J1",
+      "M020-BB-J2",
+      "M020-BB-J4"
     ],
     "overrides_applied": []
   }

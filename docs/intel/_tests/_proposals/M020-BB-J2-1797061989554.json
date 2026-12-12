@@ -1,0 +1,367 @@
+{
+  "schema_version": "1.0",
+  "kind": "candidate",
+  "tc_id": "M020-BB-J2",
+  "approval": "pending",
+  "script_sha256": "e8a2c1fc342479923ec96f5545bd3643646fff0d085757a57419e225a93855cc",
+  "live_script_sha256": null,
+  "recording_session_id": "ses_d96c22b37ffeM7VTESvAgdIx19",
+  "base_url": "http://localhost:1420/",
+  "actions": [
+    {
+      "op": "goto",
+      "url": "http://localhost:1420/"
+    },
+    {
+      "op": "viewport",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "note": "recorded rendering environment (not a case oracle)"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Dự án\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Giao diện\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "select",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "selection": {
+        "value": "light"
+      }
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "select",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "selection": {
+        "value": "light"
+      }
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "select",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "selection": {
+        "value": "light"
+      }
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button >> internal:has-text=\"×\"i",
+      "click_count": 1
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Giao diện\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "select",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "selection": {
+        "value": "dark"
+      }
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "dark",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=heading[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Giao diện\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "dark",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=heading[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "dark",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=heading[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "dark",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=heading[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Giao diện\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "dark",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    }
+  ],
+  "replay_verdict": "pass",
+  "checked_points": [
+    {
+      "no": 1,
+      "checks": 0
+    },
+    {
+      "no": 2,
+      "checks": 0
+    },
+    {
+      "no": 3,
+      "checks": 7
+    },
+    {
+      "no": 4,
+      "checks": 0
+    },
+    {
+      "no": 5,
+      "checks": 1
+    },
+    {
+      "no": 6,
+      "checks": 1
+    },
+    {
+      "no": 7,
+      "checks": 0
+    },
+    {
+      "no": 8,
+      "checks": 4
+    }
+  ],
+  "unchecked_points": [],
+  "replay_session_id": "ses_replay_f042d5af-4288-49d8-87ee-bee01c8f36d0",
+  "observed_expectations": [
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "light",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "dark",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "dark",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "dark",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "dark",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_value",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "equals": "dark",
+      "value_mode": "literal",
+      "value_source": "input",
+      "note": "observed (not confirmed)"
+    }
+  ],
+  "definition_sha256": "97fd65f6064ce191a27d08235182fab728c27f945c2b2dddfd05d8d8745d5bd4",
+  "build_identity": {
+    "identity_id": "external-a920ec4b12be",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036"
+  }
+}

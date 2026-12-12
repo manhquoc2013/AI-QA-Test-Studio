@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-BB-J2",
+  "run_id": "agent-28c3d5f1-a6ec-4bb8-a58e-765555f98a74",
+  "claim_id": "NGJhZmQ5MGEtZjMwMi00MjBlLTkyNjktNjc1ZTk1ZWVhYTYy",
+  "owner_session_id": "ses_d96e451eaffeJ7SbBmquIRSAh4",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "4ed66b5847736f34c324395106bc4595f2b0556412d2fcc2d73df36cc6dbb0d0",
+  "evidence_sha256": "ae199ed232e40e91b8b7c7b1f65ab5f57a0aef4ab2b5ce9505edc081d29198d2",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-BB-J2\\2026-12-12T07-20-17-521Z-agent-28c3d5f1-a6ec-4bb8-a58e-765555f98a74.json",
+  "issued_at": "2026-12-12T07:20:17.521Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "select#settings-theme mang giá trị 'light' sau khi chọn 'Sáng'.",
+      "tool_call_id": "chatcmpl-tool-8cfe4e2635dd5e78",
+      "step_call_id": "chatcmpl-tool-b1ba9e940520fcc5",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 2,
+      "expected": "Sau khi mở lại popup, select#settings-theme vẫn mang giá trị 'light' — giá trị đọc từ store.",
+      "tool_call_id": "chatcmpl-tool-aec50196c116ede4",
+      "step_call_id": "chatcmpl-tool-ad5da9a60e97fb16",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 3,
+      "expected": "select#settings-theme mang giá trị 'dark' sau khi chọn 'Tối'.",
+      "tool_call_id": "chatcmpl-tool-9f3f558db264e1cf",
+      "step_call_id": "chatcmpl-tool-8ec7fc2aa19497f6",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 4,
+      "expected": "Sau khi mở lại popup, select#settings-theme mang giá trị 'dark' — đúng baseline đo được.",
+      "tool_call_id": "chatcmpl-tool-b901c9eaab83c42e",
+      "step_call_id": "chatcmpl-tool-9d1e346cf63876f9",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 3,
+      "expected": "select#settings-theme mang giá trị 'light' sau khi chọn 'Sáng'.",
+      "tool_call_id": "chatcmpl-tool-9b6de699fd88dcd4",
+      "step_call_id": "chatcmpl-tool-b1ba9e940520fcc5",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 5,
+      "expected": "Sau khi mở lại popup, select#settings-theme vẫn mang giá trị 'light' — giá trị đọc từ store, không từ state của component vừa đóng.",
+      "tool_call_id": "chatcmpl-tool-b56bfdfd28cb6070",
+      "step_call_id": "chatcmpl-tool-ad5da9a60e97fb16",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 6,
+      "expected": "select#settings-theme mang giá trị 'dark' sau khi chọn 'Tối'.",
+      "tool_call_id": "chatcmpl-tool-8efbb5ffd4d7a896",
+      "step_call_id": "chatcmpl-tool-8ec7fc2aa19497f6",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 8,
+      "expected": "Sau khi mở lại popup, select#settings-theme mang giá trị 'dark' — đúng baseline và đúng vòng store.",
+      "tool_call_id": "chatcmpl-tool-95361f7b9f7b6f40",
+      "step_call_id": "chatcmpl-tool-9d1e346cf63876f9",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

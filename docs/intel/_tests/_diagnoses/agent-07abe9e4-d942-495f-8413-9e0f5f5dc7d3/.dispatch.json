@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.2",
+  "tc_ids": [
+    "M020-BB-J5"
+  ],
+  "requested_at": {
+    "M020-BB-J5": "2026-12-12T07:42:32.961Z"
+  },
+  "sessions": {
+    "M020-BB-J5": "ses_d96d0660dffe7jQWa1i3GwK1oH"
+  },
+  "request_keys": {
+    "M020-BB-J5": "diagnose-after:failure-history:agent-07abe9e4-d942-495f-8413-9e0f5f5dc7d3:68dc841a4432ff1f942bd6a674a23d3f2205f9a08c97c236f56e5c65dd2331ca"
+  },
+  "stalled": {}
+}

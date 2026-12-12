@@ -1,0 +1,142 @@
+{
+  "payload": {
+    "schema_version": "1.0",
+    "report_id": "report-ccb01402c88725cac649",
+    "run_id": "agent-105d4b73-0135-41a3-a6de-7dae61b135c9",
+    "completed_at": "2026-12-12T06:57:25.751Z",
+    "manifest_id": "manifest-ccb01402c88725cac649",
+    "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T06:45:00.666Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    },
+    "release_authority": false,
+    "signing_trust": "engine-ephemeral",
+    "total": 5,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 4,
+    "cases": [
+      {
+        "tc_id": "M020-BB-J1",
+        "name": "M020-BB-J1 — Mở Cấu hình bằng click thật, bảy mục render đúng thứ tự, Esc đóng và trả focus",
+        "status": "error",
+        "error": "Không chấm được đạt/bại cho toàn bộ ca này vì hai điểm sau, dù mọi nội dung quan sát được đều khớp với kỳ vọng của ca.\n\n1) Bước 13 không quan sát trực tiếp được: đề bài yêu cầu đọc đúng phần tử đang nhận focus sau khi nhấn Escape và nghiêm cấm suy ra. Trong phiên kiểm thử có kiểm soát này, công cụ không được phép chạy mã trên trang, nên không đọc được phần tử đang nhận focus một cách trực tiếp. Những gì tôi quan sát được là: cây khả năng truy cập đánh dấu nút 'Cấu hình' trong thanh 'Điều hướng chính' ở trạng thái đang hoạt động, và ảnh chụp cho thấy hộp thoại đã đóng. Đây là bằng chứng tốt về focus nhưng không phải phép đọc trực tiếp mà ca yêu cầu, nên tôi không ghi là đạt.\n\n2) Bước 3 và bước 4 không ghi nhận được kết quả kiểm tra vào hồ sơ chạy: hệ thống chặn không cho chuyển sang bước kế tiếp với lý do tiêu chí của bước 3 'chưa có kiểm tra nào được ghi nhận là đạt'. Tôi đã gửi đúng lệnh kiểm tra mà hệ thống yêu cầu nhiều lần và nó trả về ĐẠT (chữ 'Cấu hình' nằm trong hộp thoại 'Cấu hình'; tiêu đề cấp 2 mang chữ 'Cấu hình'; chỉ có đúng một phần tử là hộp thoại modal có liên kết tiêu đề tới settings-title), nhưng hệ thống vẫn không ghi nhận. Vì bị chặn ở bước 3, các bước sau không thể đăng ký theo quy trình; tôi vẫn bấm và đọc toàn bộ các mục còn lại, và tất cả đều khớp.\n\nGhi chú về điều kiện tiên quyết: đề bài ghi theme khởi đầu là Sáng, nhưng thực tế ứng dụng đang ở theme Tối (ô chọn 'Giao diện' mang giá trị 'dark'; thẻ html chỉ có lang=\"vi\", không có thuộc tính theme nào). Điều này không ảnh hưởng tới các kiểm tra cấu trúc và nội dung, nhưng khác với điều kiện tiên quyết đã ghi, nên người phụ trách nên xác nhận.\n\nGhi chú về một lệnh kiểm tra báo BẠI ở bước 12: đó là phép thử 'ẩn' áp lên một phần tử không còn tồn tại, nên công cụ báo không tìm thấy phần tử. Điều đó chính là bằng chứng hộp thoại đã đóng (cây trang sau Escape không còn tiêu đề 'Cấu hình' cấp 2 và không còn danh sách bảy mục), không phải lỗi của ứng dụng.\n\nKết quả quan sát được của cả 13 bước nằm trong hồ sơ bằng chứng 13 bước của ca này.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_2ee8a9d1-d31d-455b-980f-acbbe07587bb",
+          "campaign_attempt_id": "attempt-c158ab2c-2cec-471a-8adb-0bb960ec3501",
+          "shard_id": "shard-705bcd7861be1481",
+          "manifest_id": "manifest-ccb01402c88725cac649",
+          "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "9060eeaa6123bee4a10a842d26593802510bedd25da5d1b588d00a150c47fee8",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "9503b3cffe4cd628a001d7fcdb02cc278f684298cb5668676f9cd3465d810c87"
+        }
+      },
+      {
+        "tc_id": "M020-BB-J2",
+        "name": "M020-BB-J2 — ui.theme đi vòng qua settings store: PUT 200, GET trả light/dark, data-theme theo store",
+        "status": "skip",
+        "error": "Ca này chưa được chạy trong lần chạy này. Phiên chạy dùng hết thời lượng cho phép khi đang làm ca trước đó (M020-BB-J1), nên chưa mở ứng dụng cho ca này, chưa chọn giá trị giao diện Sáng/Tối, và chưa đọc các request/blob trả về. Không có quan sát nào về việc lưu giao diện, về phản hồi của máy chủ, hay về giá trị hiển thị sau khi đóng rồi mở lại hộp thoại. Vì vậy không thể ghi nhận đạt hay hỏng; cần chạy lại ca này từ đầu trong một phiên chạy mới.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_e8064845-1426-4066-a9a5-dce7464b2eca",
+          "campaign_attempt_id": "attempt-b32d8da6-f8c6-42ac-a1ea-3e34b6dc882f",
+          "shard_id": "shard-705bcd7861be1481",
+          "manifest_id": "manifest-ccb01402c88725cac649",
+          "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "2eb3f9818f5f6c96aa34432fefc52fe21dd5938d959cb3c3fc0bd7d94391a2e2",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "943412381fa700ec32f9fb15b018034af901e640416643801f4ecade82ead6e1"
+        }
+      },
+      {
+        "tc_id": "M020-BB-J3",
+        "name": "M020-BB-J3 — Lưu, liệt kê, reload rồi gỡ một nhà cung cấp với tham chiếu env://QA_UAT_KEY",
+        "status": "skip",
+        "error": "Ca này chưa được chạy trong lần chạy này. Phiên chạy hết thời lượng cho phép khi đang làm ca trước đó, nên chưa mở mục 'Nhà cung cấp model', chưa điền biểu mẫu, chưa lưu, chưa nạp lại trang và chưa gỡ bản ghi. Không có quan sát nào về thông báo lưu/gỡ, về phản hồi của máy chủ, về danh sách sau khi nạp lại, hay về nội dung các request gửi đi. Vì vậy không thể ghi nhận đạt hay hỏng. Hai điều cần biết cho lần chạy tới: (1) ca này chưa để lại dữ liệu dọn dẹp — không có bản ghi nào tên 'UAT Reference' được tạo ra; (2) khi mở hộp thoại Cấu hình ở ca trước, danh sách 'Đã thêm' đã có sẵn một bản ghi tên 'Live' (model gpt-4o-mini, địa chỉ https://api.openai.com/v1), nên số đếm trên nhãn sẽ tính cả bản ghi đó, không bắt đầu từ 0.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_eba8bbd9-94dd-431d-abc0-9b24df3df6b7",
+          "campaign_attempt_id": "attempt-b32d8da6-f8c6-42ac-a1ea-3e34b6dc882f",
+          "shard_id": "shard-705bcd7861be1481",
+          "manifest_id": "manifest-ccb01402c88725cac649",
+          "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "42b88160d57c8f292ba9b27bc2f4f427966799d5cdcafcc7dcb5108dcdbec306",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "8ff8b7985fd726d1b67577c52c32a1fc7faac85b5009a524d00e9daee23d47ca"
+        }
+      },
+      {
+        "tc_id": "M020-BB-J4",
+        "name": "M020-BB-J4 — Tab MCP liệt kê server built-in với toggle tắt và trạng thái 'Chưa chấp thuận'",
+        "status": "skip",
+        "error": "Ca này chưa được chạy như một ca độc lập: chưa có bước nào của ca được thực hiện dưới phạm vi của chính nó, nên không ghi nhận đạt hay hỏng. Lý do: phiên chạy đã dùng hết thời lượng cho phép khi đang làm ca trước đó. Ghi chú thêm (không thay thế cho việc chạy ca): khi mở mục MCP ở ca trước, tình trạng nhìn thấy được là — tiêu đề 'MCP' kèm nhãn '5 kết nối', nút 'Tải lại', bảng 'Kết nối MCP' có 5 dòng gồm MCP-BROWSER-USE, MCP-CONTEXT7, MCP-LOCAL-FIXTURE, MCP-MARKITDOWN, MCP-PLAYWRIGHT; mỗi dòng trạng thái 'Chưa chạy', nhãn 'Chưa chấp thuận', cột công cụ bằng 0, và công tắc 'Chạy <tên>' ở trạng thái tắt. Chưa kiểm tra được dòng chữ chú thích của nhãn 'Chưa chấp thuận' có đúng là opt_in_required hay không, và cũng chưa rà lại xem có request nào bật/tắt kết nối MCP được gửi đi trong suốt ca hay không — đúng hai điều mà ca này đòi hỏi.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_87a351f3-1cf7-465c-83d7-e0d981911e68",
+          "campaign_attempt_id": "attempt-b32d8da6-f8c6-42ac-a1ea-3e34b6dc882f",
+          "shard_id": "shard-705bcd7861be1481",
+          "manifest_id": "manifest-ccb01402c88725cac649",
+          "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "3b15946497624372b53646742bc6462bc06cfd340b659e24e434af98eaa79254",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "37f37c803b068d99613ee3225c3a8280e5bc718c3d4795dc7700e27f5d0a9ec7"
+        }
+      },
+      {
+        "tc_id": "M020-BB-J5",
+        "name": "M020-BB-J5 — 390×760: rail là thanh icon ngang, không tràn ngang, Cấu hình vẫn mở/đóng được",
+        "status": "skip",
+        "error": "Ca này chưa được chạy. Toàn bộ ca đo ở khung nhìn 390x760, nhưng phiên chạy chỉ làm việc ở khung nhìn 1440x900 của ca trước đó và kết thúc trước khi kịp đổi khung nhìn — chưa từng nạp lại trang ở chiều rộng 390. Vì vậy không có một số đo nào về vị trí hay bề rộng của thanh icon, của thanh trên, của từng nút icon, cũng không có ảnh chụp nào ở 390x760 và cũng chưa đóng mở lại hộp thoại Cấu hình ở bề rộng này. Không thể ghi nhận đạt hay hỏng. Lưu ý cho người xét: vì chưa đo ở 390x760, nhận định trong mô tả ca (rằng tài liệu cũ ghi 'nút rail bị ẩn ở ≤760px' còn giao diện hiện tại vẫn giữ nút) vẫn chưa được kiểm chứng bằng số đo thật trong lần chạy này.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_0929fb24-e5a5-48c5-bfd9-3f770607b50d",
+          "campaign_attempt_id": "attempt-b32d8da6-f8c6-42ac-a1ea-3e34b6dc882f",
+          "shard_id": "shard-705bcd7861be1481",
+          "manifest_id": "manifest-ccb01402c88725cac649",
+          "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "ae67b2d808f06fe3f083cf143e7517cdc174b7c83deb9d96cf0348626ab3f2a4",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "a0fb72c827ed3058d3c26c93168ff398d9ec3309f576e7538413d658741a037d"
+        }
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value_base64": "2stuitCCo3UI4vRqKtIJBH0Ho99sWtDm3yR9/t8i3hWhgDrpErsX7EUfXSU/jGvNbv/1gKkDomvqD5xm+esVBQ==",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEARkbZX1Z2HW8MbwnFBOFK+OfSUIcuP4PAhtQu4csbj8o=\n-----END PUBLIC KEY-----\n",
+    "public_key_sha256": "33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"
+  }
+}

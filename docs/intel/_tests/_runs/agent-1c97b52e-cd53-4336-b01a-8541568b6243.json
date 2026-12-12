@@ -1,0 +1,299 @@
+{
+  "schema_version": "1.0",
+  "kind": "agent",
+  "run_id": "agent-1c97b52e-cd53-4336-b01a-8541568b6243",
+  "state_revision": 8,
+  "state": "completed",
+  "session_id": "ses_d96ca6f5effe7tNtu3ZkC4zFLZ",
+  "started_by_session_id": "ses_bd0a067b89cb5f94d8a23129ca8858925530a21eed4e87b25cac53e3f6a176ae",
+  "requires_credentials": false,
+  "scope": {
+    "tc_ids": [
+      "M020-BB-J5"
+    ]
+  },
+  "target": "web",
+  "base_url": "http://localhost:1420/",
+  "stage_timings": [
+    {
+      "stage": "target.open-browser",
+      "ms": 984,
+      "started_at": "2026-12-12T07:44:08.207Z"
+    },
+    {
+      "stage": "target.ready",
+      "ms": 992,
+      "started_at": "2026-12-12T07:44:08.199Z"
+    },
+    {
+      "stage": "run.bind-context",
+      "ms": 0,
+      "started_at": "2026-12-12T07:44:09.313Z"
+    }
+  ],
+  "manifest": {
+    "schema_version": "1.0",
+    "manifest_id": "manifest-80088ac89731e4e3b82a",
+    "manifest_sha256": "80088ac89731e4e3b82a897345f1ed6a38a441933cb2256a93dbff0e272a4000",
+    "plan_sha256": "c80ef3c8832ffda4eeac1fc259cb4f407a8a316f9407984873d5065ec583ff3b",
+    "campaign_run_id": "agent-1c97b52e-cd53-4336-b01a-8541568b6243",
+    "created_at": "2026-12-12T07:44:08.107Z",
+    "suite": {
+      "id": "suite",
+      "path": "docs/intel/_tests/suite.json",
+      "content_sha256": "16c6e65881f853037d174fa4a3ee3fc995d34e2022080d894771b4656eeff688"
+    },
+    "cases": [
+      {
+        "tc_id": "M020-BB-J5",
+        "test_type": "uat",
+        "definition_sha256": "9e32da64e4a38cccafd549c3b1f0031f12a1ff996fd497fccb59901ffb32deb7",
+        "definition_snapshot": {
+          "group": "F-071 — App Shell & Navigation: rail 390×760",
+          "test_case": {
+            "assertion_sha256": "9e32da64e4a38cccafd549c3b1f0031f12a1ff996fd497fccb59901ffb32deb7",
+            "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "checks": [
+                  {
+                    "state": {
+                      "ref": "nav[aria-label='Điều hướng chính']",
+                      "state": "visible"
+                    }
+                  }
+                ],
+                "expected": "nav[aria-label='Điều hướng chính'] hiển thị ở 390×760.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 3,
+                "checks": [
+                  {
+                    "state": {
+                      "ref": "button.app-rail__btn[aria-label='Dự án']",
+                      "state": "visible"
+                    }
+                  }
+                ],
+                "expected": "Nút rail 'Dự án' hiển thị.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 3,
+                "checks": [
+                  {
+                    "state": {
+                      "ref": "button.app-rail__btn[aria-label='Lượt chạy']",
+                      "state": "visible"
+                    }
+                  }
+                ],
+                "expected": "Nút rail 'Lượt chạy' hiển thị.",
+                "no": 3
+              },
+              {
+                "checkpoint_no": 3,
+                "checks": [
+                  {
+                    "state": {
+                      "ref": "button.app-rail__btn[aria-label='Hiện vật']",
+                      "state": "visible"
+                    }
+                  }
+                ],
+                "expected": "Nút rail 'Hiện vật' hiển thị.",
+                "no": 4
+              },
+              {
+                "checkpoint_no": 3,
+                "checks": [
+                  {
+                    "state": {
+                      "ref": "button.app-rail__btn[aria-label='Tiện ích']",
+                      "state": "visible"
+                    }
+                  }
+                ],
+                "expected": "Nút rail 'Tiện ích' hiển thị.",
+                "no": 5
+              },
+              {
+                "checkpoint_no": 3,
+                "checks": [
+                  {
+                    "state": {
+                      "ref": "button.app-rail__btn[aria-label='Cấu hình']",
+                      "state": "visible"
+                    }
+                  }
+                ],
+                "expected": "Nút rail 'Cấu hình' hiển thị.",
+                "no": 6
+              },
+              {
+                "checkpoint_no": 3,
+                "checks": [
+                  {
+                    "state": {
+                      "ref": "button.app-rail__btn[aria-label='Cấu hình']",
+                      "state": "enabled"
+                    }
+                  }
+                ],
+                "expected": "Nút rail 'Cấu hình' ở trạng thái enabled.",
+                "no": 7
+              },
+              {
+                "checkpoint_no": 4,
+                "checks": [
+                  {
+                    "text": "Giao diện",
+                    "within": {
+                      "name": "Mục cấu hình",
+                      "role": "navigation"
+                    }
+                  }
+                ],
+                "expected": "Sau click thật, nav 'Mục cấu hình' hiển thị nhãn 'Giao diện' — dialog đã mở ở 390×760.",
+                "no": 8
+              }
+            ],
+            "feature_id": "F-071",
+            "labels": [
+              "ci:F-071.gui.1",
+              "m020",
+              "blackbox",
+              "uat"
+            ],
+            "name": "M020-BB-J5 — 390×760: rail là thanh icon ngang, không tràn ngang, Cấu hình vẫn mở/đóng được",
+            "notes": "Hạ xuống quan sát: toàn bộ hình học — rộng 390, không tràn ngang, các icon cùng y-centre, nút Cấu hình 40×40 — đo bằng inspect (x 0, y 48, 390×44) và ảnh chụp màn hình; bộ check của campaign không có kênh geometry/overflow/scrollWidth. Trạng thái đóng dialog sau Esc cũng chỉ quan sát: cây trang sau Esc không còn dialog node và heading, nút rail 'Cấu hình' mang [active] trong a11y tree; không dùng document.activeElement. Nhóm F-072 (AC-17) ghi 'nút rail bị ẩn ở ≤760px' trong khi tokens.css:413-441 giữ rail hiện thành thanh ngang — ca này theo CSS đang chạy.",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate width=390 height=760 (KHÔNG dùng preset 'mobile' 390×844); Chromium của host; API http://127.0.0.1:8791, Authorization: Bearer dev-local-token. Baseline đo được: rail nav[aria-label='Điều hướng chính'] có hộp x 0, y 48, 390×44 (thanh ngang dưới topbar); a11y tree tại 390 KHÔNG expose node dialog, nên bằng chứng mở dialog là text trong navigation 'Mục cấu hình'. Click mở Cấu hình là click thật trên nút rail.",
+            "priority": "Major",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation/feature-brief.md AC-9, AC-10; apps/desktop-ui/src/styles/tokens.css:413-441 (@media max-width: 760px); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+            },
+            "steps": [
+              {
+                "action": "Given emulate khung nhìn width=390 height=760, mở http://localhost:1420 rồi reload; đọc hộp rail bằng inspect và ghi lại (bước quan sát).",
+                "no": 1
+              },
+              {
+                "action": "Then xác nhận rail hiển thị.",
+                "expected": "nav[aria-label='Điều hướng chính'] hiển thị ở 390×760.",
+                "no": 2
+              },
+              {
+                "action": "And xác nhận năm nút rail đều hiển thị và nút 'Cấu hình' enabled.",
+                "expected": "Năm nút rail hiển thị và nút 'Cấu hình' ở trạng thái enabled.",
+                "no": 3
+              },
+              {
+                "action": "When click thật (chuột) vào nút rail button.app-rail__btn[aria-label='Cấu hình'].",
+                "expected": "Sau click, nav 'Mục cấu hình' hiển thị nhãn 'Giao diện' — popup đã mở ở 390×760.",
+                "no": 4
+              },
+              {
+                "action": "Then nhấn Escape, đọc lại cây trang và a11y tree, chụp ảnh màn hình (bước quan sát).",
+                "no": 5
+              }
+            ],
+            "tc_id": "M020-BB-J5",
+            "technique": "state-transition",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+              "ses_bd0a067b89cb5f94d8a23129ca8858925530a21eed4e87b25cac53e3f6a176ae"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      }
+    ],
+    "target": {
+      "source": "manual",
+      "kind": "web",
+      "readiness": "probe-passed",
+      "base_url": "http://localhost:1420/"
+    },
+    "variable_keys": [
+      "baseUrl"
+    ],
+    "requires_credentials": false,
+    "executor": {
+      "registry_version": "1.0",
+      "host_capacity": 8,
+      "shards": [
+        {
+          "shard_id": "shard-a8ea98e0640761f2",
+          "wave": 0,
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "capacity_weight": 4,
+          "retry_limit": 1,
+          "tc_ids": [
+            "M020-BB-J5"
+          ]
+        }
+      ]
+    },
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T07:44:07.829Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    }
+  },
+  "created_at": "2026-12-12T07:44:08.107Z",
+  "updated_at": "2026-12-12T07:47:33.648Z",
+  "finished_at": "2026-12-12T07:47:33.648Z",
+  "total": 1,
+  "completed": 1,
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J5",
+      "state": "pass",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/916ec72054deeb94c66ffd5e4dd908105b4d223313683b91f9aaa47d5a41fa7e.jpg"
+    }
+  ],
+  "attempts": [
+    {
+      "attempt_id": "attempt-9b100119-db86-4533-9d23-c2e90ccbcbe7",
+      "control_run_id": "agent-1c97b52e-cd53-4336-b01a-8541568b6243-attempt-1",
+      "number": 1,
+      "session_id": "ses_d96ca6f5effe7tNtu3ZkC4zFLZ",
+      "state": "completed",
+      "started_at": "2026-12-12T07:44:09.650Z",
+      "finished_at": "2026-12-12T07:47:28.902Z",
+      "shard_id": "shard-a8ea98e0640761f2",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false
+    }
+  ],
+  "reports": {
+    "json_path": "docs/intel/_tests/_reports/agent-1c97b52e-cd53-4336-b01a-8541568b6243/completion.json",
+    "junit_path": "docs/intel/_tests/_reports/agent-1c97b52e-cd53-4336-b01a-8541568b6243/junit.xml",
+    "human_path": "docs/intel/_tests/_reports/agent-1c97b52e-cd53-4336-b01a-8541568b6243/bao-cao-hoan-tat.vi.md",
+    "signature_sha256": "7337556591768f727a1a487ccb85946c8a62203a11caa24295f379a42a00a4fc",
+    "signing_trust": "engine-ephemeral",
+    "release_authority": false
+  }
+}

@@ -1,0 +1,388 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-105d4b73-0135-41a3-a6de-7dae61b135c9",
+  "claim_id": "NDVlM2ZhNmMtMGRmOS00ZDY2LTliMGQtY2M3MTA5ZWU2MDEx",
+  "payload_hash": "d64a3a4d5d8d0dc21cae359a0ce7ce8183590e39c6cdb4aede25850c097bded1",
+  "run_at": "2026-12-12T06:51:10.996Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97008f75ffep0iePUmCKo78DP",
+  "manifest_id": "manifest-ccb01402c88725cac649",
+  "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T06:45:00.666Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J1",
+      "name": "M020-BB-J1 — Mở Cấu hình bằng click thật, bảy mục render đúng thứ tự, Esc đóng và trả focus",
+      "status": "fail",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở http://localhost:1420 ở 1440x900, xác nhận nút rail 'Cấu hình' trong nav 'Điều hướng chính'",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Click thật vào nút rail 'Cấu hình'",
+          "status": "pass"
+        },
+        {
+          "no": 3,
+          "action": "Kiểm tra hộp thoại modal",
+          "status": "pass"
+        },
+        {
+          "no": 4,
+          "action": "Đọc bảy mục cấu hình theo thứ tự",
+          "status": "pass"
+        },
+        {
+          "no": 5,
+          "action": "Mở mục 'Giao diện' và đọc nội dung",
+          "status": "pass"
+        },
+        {
+          "no": 6,
+          "action": "Mở mục 'Nhà cung cấp model' và đọc nội dung",
+          "status": "pass"
+        },
+        {
+          "no": 7,
+          "action": "Mở mục 'Suy luận' và đọc nội dung",
+          "status": "pass"
+        },
+        {
+          "no": 8,
+          "action": "Mở mục 'MCP' và đọc nội dung",
+          "status": "fail"
+        },
+        {
+          "no": 9,
+          "action": "Mở mục 'Kỹ năng'",
+          "status": "skip"
+        },
+        {
+          "no": 10,
+          "action": "Mở mục 'Nâng cao'",
+          "status": "skip"
+        },
+        {
+          "no": 11,
+          "action": "Mở mục 'Nhật ký'",
+          "status": "skip"
+        },
+        {
+          "no": 12,
+          "action": "Nhấn Escape",
+          "status": "skip"
+        },
+        {
+          "no": 13,
+          "action": "Đọc phần tử nhận focus sau Escape",
+          "status": "skip"
+        }
+      ],
+      "error": "Ca bị ghi nhận FAIL do lỗi sequencing của người chạy, không phải do lỗi sản phẩm. Bước 1-7 đã được kiểm và PASS tại action point của chính nó. Ở bước 8 (mục MCP), một câu kiểm tra đã được gửi TRƯỚC khi lệnh click vào nút 'MCP' kịp chuyển màn hình, nên nó đọc trên mục 'Suy luận' và báo 'không có vùng MCP'. Ngay sau đó mục MCP đã được mở thật và ĐỦ mọi nội dung mong đợi: h3 'MCP', badge '5 kết nối', dòng 'Bật một kết nối là chấp thuận đúng manifest đang pin (digest do server ghi)...', bảng 'Kết nối MCP' với 5 dòng, và section aria-label 'MCP' chứa dòng 'Chính sách bật/tắt server MCP do store giữ.'. Không có lỗi console. Bước 9-13 (Kỹ năng, Nâng cao, Nhật ký, Escape, đọc focus sau Escape) chưa kịp thực hiện vì hết ngân sách bước của phiên chạy.",
+      "screenshot_ref": "3ef2bd66-2df6-42f3-937a-37a1d27a8902",
+      "duration_ms": 900000,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/30d1be0d7c2dd4047e1769b577a9c0b17297dd125984c4f577861d6a5da60923.jpg",
+      "lineage": {
+        "attempt_id": "tat_f43788a5-ef96-4e6b-a664-33fc988d150b",
+        "campaign_attempt_id": "attempt-b32d8da6-f8c6-42ac-a1ea-3e34b6dc882f",
+        "shard_id": "shard-705bcd7861be1481",
+        "manifest_id": "manifest-ccb01402c88725cac649",
+        "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "9060eeaa6123bee4a10a842d26593802510bedd25da5d1b588d00a150c47fee8",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "e07ec77c9014c07734969f1d1ea050617543a596dbb7ed93f9904fbe72557fbe"
+      },
+      "definition_snapshot": {
+        "group": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
+        "test_case": {
+          "assertion_sha256": "9060eeaa6123bee4a10a842d26593802510bedd25da5d1b588d00a150c47fee8",
+          "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+          "expected": [
+            {
+              "checkpoint_no": 3,
+              "checks": [
+                {
+                  "text": "Cấu hình",
+                  "within": {
+                    "name": "Cấu hình",
+                    "role": "dialog"
+                  }
+                }
+              ],
+              "expected": "Hộp thoại là modal: [role='dialog'][aria-modal='true'] có aria-labelledby='settings-title' và chứa h2#settings-title với chữ 'Cấu hình'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 4,
+              "checks": [
+                {
+                  "text": "Giao diện",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "Nhà cung cấp model",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "Suy luận",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "MCP",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "Kỹ năng",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "Nâng cao",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                },
+                {
+                  "text": "Nhật ký",
+                  "within": {
+                    "name": "Mục cấu hình",
+                    "role": "navigation"
+                  }
+                }
+              ],
+              "expected": "nav[aria-label='Mục cấu hình'] có đúng BẢY nút, theo thứ tự: Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng, Nâng cao, Nhật ký.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 5,
+              "checks": [
+                {
+                  "text": "Chung",
+                  "within": {
+                    "name": "Nội dung cấu hình",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Mục 'Giao diện' render h3 'Chung', hai dòng fact 'Ngôn ngữ: Tiếng Việt' và 'Mức suy nghĩ', và Field 'Giao diện' với select#settings-theme; aria-current='page' nằm trên nút nav 'Giao diện'.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 6,
+              "checks": [
+                {
+                  "text": "Thêm nhà cung cấp",
+                  "within": {
+                    "name": "Nội dung cấu hình",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Mục 'Nhà cung cấp model' render h3 'Nhà cung cấp model' cùng badge '<n> đã thêm', danh sách ul[aria-label='Đã thêm'] (hoặc StateView 'Chưa có nhà cung cấp nào được lưu' khi danh sách rỗng), form với các nhãn 'Nhà cung cấp', 'Tên hiển thị', 'Model', 'Base URL', 'Tham chiếu khóa' và nút 'Thêm nhà cung cấp'; aria-current='page' nằm trên nút nav 'Nhà cung cấp model'.",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 7,
+              "checks": [
+                {
+                  "text": "Mức suy nghĩ mặc định mà agent nhận khi task không tự chọn.",
+                  "within": {
+                    "name": "Suy luận",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Mục 'Suy luận' render section aria-label 'Suy luận' với h3 'Suy luận' và dòng mô tả 'Mức suy nghĩ mặc định mà agent nhận khi task không tự chọn.'; aria-current='page' nằm trên nút nav 'Suy luận'.",
+              "no": 5
+            },
+            {
+              "checkpoint_no": 8,
+              "checks": [
+                {
+                  "text": "Chính sách bật/tắt server MCP do store giữ.",
+                  "within": {
+                    "name": "MCP",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Mục 'MCP' render khối McpConnections với h3 'MCP', dòng 'Bật một kết nối là chấp thuận đúng manifest đang pin (digest do server ghi).', bảng 'Kết nối MCP' (hoặc StateView loading/error của chính khối khi API chưa trả lời), và section aria-label 'MCP' của Configuration Center với dòng 'Chính sách bật/tắt server MCP do store giữ.'; aria-current='page' nằm trên nút nav 'MCP'.",
+              "no": 6
+            },
+            {
+              "checkpoint_no": 9,
+              "checks": [
+                {
+                  "text": "Hạn mức và lựa chọn kỹ năng của agent.",
+                  "within": {
+                    "name": "Kỹ năng",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Mục 'Kỹ năng' render section aria-label 'Kỹ năng' với h3 'Kỹ năng' và dòng mô tả 'Hạn mức và lựa chọn kỹ năng của agent.'; aria-current='page' nằm trên nút nav 'Kỹ năng'.",
+              "no": 7
+            },
+            {
+              "checkpoint_no": 10,
+              "checks": [
+                {
+                  "text": "Khoá chưa thuộc mục nào ở trên — chỉ dành cho người vận hành.",
+                  "within": {
+                    "name": "Nâng cao",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Mục 'Nâng cao' render section aria-label 'Nâng cao' với h3 'Nâng cao' và dòng mô tả 'Khoá chưa thuộc mục nào ở trên — chỉ dành cho người vận hành.'; aria-current='page' nằm trên nút nav 'Nâng cao'.",
+              "no": 8
+            },
+            {
+              "checkpoint_no": 11,
+              "expected": "Mục 'Nhật ký' render khối audit của riêng nó thay cho nội dung mục trước; ghi lại chính xác một trong ba trạng thái quan sát được: StateView 'Đang đọc nhật ký cấu hình…', StateView 'Chưa có thay đổi nào', hoặc section aria-label 'Nhật ký cấu hình' chứa Card 'Nhật ký cấu hình' với bảng cột Khoá, Phạm vi, Người thực hiện, Bản, Lúc. aria-current='page' nằm trên nút nav 'Nhật ký'.",
+              "no": 9
+            },
+            {
+              "checkpoint_no": 12,
+              "expected": "[role='dialog'] không còn trong cây trang sau Escape: h2#settings-title và nav[aria-label='Mục cấu hình'] đều biến mất, ba pane của .app-shell vẫn còn.",
+              "no": 10
+            },
+            {
+              "checkpoint_no": 13,
+              "expected": "document.activeElement sau Esc là nút rail đã mở popup, tức button.app-rail__btn[aria-label='Cấu hình']; ghi lại chính xác phần tử quan sát được, kể cả nếu là body (không được suy ra).",
+              "no": 11
+            }
+          ],
+          "feature_id": "F-072",
+          "labels": [
+            "ci:F-072.journey.2",
+            "m020",
+            "blackbox",
+            "uat"
+          ],
+          "name": "M020-BB-J1 — Mở Cấu hình bằng click thật, bảy mục render đúng thứ tự, Esc đóng và trả focus",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420 phục vụ bản desktop-ui của checkout này (Vite dev); khung nhìn 1440×900 bằng emulate (width=1440, height=900); Chromium của host; theme khởi đầu Sáng (<html data-theme='light'>); API orchestrator ở http://127.0.0.1:8791 với Authorization: Bearer dev-local-token. Popup mở bằng một click THẬT trên nút rail aria-label 'Cấu hình' — không dùng element.click() trong script, vì nó không dời focus và kỳ vọng Esc/focus sẽ âm tính giả.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-12, AC-17, AC-18; docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation/feature-brief.md AC-10; dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 ở khung nhìn 1440×900 và xác nhận nút rail button.app-rail__btn[aria-label='Cấu hình'] hiện trong nav[aria-label='Điều hướng chính'].",
+              "no": 1
+            },
+            {
+              "action": "When click thật (chuột) vào nút rail aria-label 'Cấu hình'.",
+              "no": 2
+            },
+            {
+              "action": "Then kiểm tra hộp thoại vừa mở: [role='dialog'][aria-modal='true'] với aria-labelledby='settings-title' chứa h2#settings-title 'Cấu hình'.",
+              "expected": "Hộp thoại là modal: [role='dialog'][aria-modal='true'] có aria-labelledby='settings-title' và chứa h2#settings-title với chữ 'Cấu hình'.",
+              "no": 3
+            },
+            {
+              "action": "And đọc nav[aria-label='Mục cấu hình'] và ghi lại đúng bảy nhãn theo thứ tự render.",
+              "expected": "nav[aria-label='Mục cấu hình'] có đúng BẢY nút, theo thứ tự: Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng, Nâng cao, Nhật ký.",
+              "no": 4
+            },
+            {
+              "action": "And click nút nav 'Giao diện' và đọc nội dung mục đang render.",
+              "expected": "Mục 'Giao diện' render h3 'Chung', hai dòng fact 'Ngôn ngữ: Tiếng Việt' và 'Mức suy nghĩ', và Field 'Giao diện' với select#settings-theme; aria-current='page' nằm trên nút nav 'Giao diện'.",
+              "no": 5
+            },
+            {
+              "action": "And click nút nav 'Nhà cung cấp model' và đọc nội dung mục đang render.",
+              "expected": "Mục 'Nhà cung cấp model' render h3 'Nhà cung cấp model', danh sách ul[aria-label='Đã thêm'] (hoặc StateView 'Chưa có nhà cung cấp nào được lưu' khi rỗng), form với các nhãn 'Nhà cung cấp', 'Tên hiển thị', 'Model', 'Base URL', 'Tham chiếu khóa' và nút 'Thêm nhà cung cấp'; aria-current='page' trên nút nav 'Nhà cung cấp model'.",
+              "no": 6
+            },
+            {
+              "action": "And click nút nav 'Suy luận' và đọc nội dung mục đang render.",
+              "expected": "Mục 'Suy luận' render section aria-label 'Suy luận' với h3 'Suy luận' và dòng 'Mức suy nghĩ mặc định mà agent nhận khi task không tự chọn.'; aria-current='page' trên nút nav 'Suy luận'.",
+              "no": 7
+            },
+            {
+              "action": "And click nút nav 'MCP' và đọc nội dung mục đang render.",
+              "expected": "Mục 'MCP' render khối McpConnections với h3 'MCP', dòng 'Bật một kết nối là chấp thuận đúng manifest đang pin (digest do server ghi).', bảng 'Kết nối MCP' (hoặc StateView loading/error của chính khối), và section aria-label 'MCP' với dòng 'Chính sách bật/tắt server MCP do store giữ.'; aria-current='page' trên nút nav 'MCP'.",
+              "no": 8
+            },
+            {
+              "action": "And click nút nav 'Kỹ năng' và đọc nội dung mục đang render.",
+              "expected": "Mục 'Kỹ năng' render section aria-label 'Kỹ năng' với h3 'Kỹ năng' và dòng 'Hạn mức và lựa chọn kỹ năng của agent.'; aria-current='page' trên nút nav 'Kỹ năng'.",
+              "no": 9
+            },
+            {
+              "action": "And click nút nav 'Nâng cao' và đọc nội dung mục đang render.",
+              "expected": "Mục 'Nâng cao' render section aria-label 'Nâng cao' với h3 'Nâng cao' và dòng 'Khoá chưa thuộc mục nào ở trên — chỉ dành cho người vận hành.'; aria-current='page' trên nút nav 'Nâng cao'.",
+              "no": 10
+            },
+            {
+              "action": "And click nút nav 'Nhật ký' và đọc nội dung mục đang render; ghi lại chính xác trạng thái quan sát được của khối nhật ký.",
+              "expected": "Mục 'Nhật ký' render khối audit của riêng nó; ghi lại chính xác một trong ba trạng thái: StateView 'Đang đọc nhật ký cấu hình…', StateView 'Chưa có thay đổi nào', hoặc section aria-label 'Nhật ký cấu hình' chứa Card 'Nhật ký cấu hình' với bảng cột Khoá, Phạm vi, Người thực hiện, Bản, Lúc; aria-current='page' trên nút nav 'Nhật ký'.",
+              "no": 11
+            },
+            {
+              "action": "Then nhấn Escape.",
+              "expected": "[role='dialog'] không còn trong cây trang sau Escape: h2#settings-title và nav[aria-label='Mục cấu hình'] đều biến mất, ba pane của .app-shell vẫn còn.",
+              "no": 12
+            },
+            {
+              "action": "And đọc document.activeElement sau Esc, ghi lại chính xác phần tử nhận focus (kể cả nếu là body), rồi chụp ảnh màn hình.",
+              "expected": "document.activeElement sau Esc là nút rail đã mở popup, tức button.app-rail__btn[aria-label='Cấu hình']; ghi lại chính xác phần tử quan sát được, kể cả nếu là body.",
+              "no": 13
+            }
+          ],
+          "tc_id": "M020-BB-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+          ]
+        }
+      }
+    }
+  ]
+}

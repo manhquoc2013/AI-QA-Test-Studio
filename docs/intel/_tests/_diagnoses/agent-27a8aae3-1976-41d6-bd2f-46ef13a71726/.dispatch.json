@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.2",
+  "tc_ids": [
+    "M020-BB-J2"
+  ],
+  "requested_at": {
+    "M020-BB-J2": "2026-12-12T07:14:58.614Z"
+  },
+  "sessions": {
+    "M020-BB-J2": "ses_d96e97343ffeXe7zk3tiXya79c"
+  },
+  "request_keys": {
+    "M020-BB-J2": "diagnose-after:failure-history:agent-27a8aae3-1976-41d6-bd2f-46ef13a71726:d699539a427547b510e547b730d68cbea87b20d0b8436ef9f4994122b5414bf5"
+  },
+  "stalled": {}
+}

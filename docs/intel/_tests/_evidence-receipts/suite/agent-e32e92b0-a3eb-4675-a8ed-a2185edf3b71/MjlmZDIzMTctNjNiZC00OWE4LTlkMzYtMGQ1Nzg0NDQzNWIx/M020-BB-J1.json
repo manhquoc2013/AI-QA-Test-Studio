@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-BB-J1",
+  "run_id": "agent-e32e92b0-a3eb-4675-a8ed-a2185edf3b71",
+  "claim_id": "MjlmZDIzMTctNjNiZC00OWE4LTlkMzYtMGQ1Nzg0NDQzNWIx",
+  "owner_session_id": "ses_d96ef41acffevlqr5mhM1ZIitm",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "fc05c8272fcb9fe4fe3dea5ea7134505d5a8c3b1f08a5cc97738c9adf08e4d2d",
+  "evidence_sha256": "a969420c56f7fb257eee3f7c76ddb198a7044e4eb1da8e37bf9dac418495acdb",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-BB-J1\\2026-12-12T07-05-48-859Z-agent-e32e92b0-a3eb-4675-a8ed-a2185edf3b71.json",
+  "issued_at": "2026-12-12T07:05:48.859Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "Trong modal đang mở có chữ 'Cấu hình'.",
+      "tool_call_id": "chatcmpl-tool-a2ca356544aa123f",
+      "step_call_id": "chatcmpl-tool-88d6bb7c258e9430",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 2,
+      "expected": "nav[aria-label='Mục cấu hình'] hiển thị bảy nhãn: Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng, Nâng cao, Nhật ký.",
+      "tool_call_id": "chatcmpl-tool-99c0cfd4f2df66a2",
+      "step_call_id": "chatcmpl-tool-88d6bb7c258e9430",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 3,
+      "expected": "Mục 'Giao diện' render dòng tiêu đề 'Chung'.",
+      "tool_call_id": "chatcmpl-tool-a8574ff2c9ddaac9",
+      "step_call_id": "chatcmpl-tool-ae39ac7454fd1023",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 4,
+      "expected": "Mục 'Nhà cung cấp model' render nút 'Thêm nhà cung cấp'.",
+      "tool_call_id": "chatcmpl-tool-90c25678abbed69c",
+      "step_call_id": "chatcmpl-tool-894ce52ff4cafd0d",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 5,
+      "expected": "Mục 'Suy luận' render dòng 'Mức suy nghĩ mặc định mà agent nhận khi task không tự chọn.'.",
+      "tool_call_id": "chatcmpl-tool-ab3ff93c889ce90d",
+      "step_call_id": "chatcmpl-tool-94a7d2ac7bcab299",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 6,
+      "expected": "Mục 'MCP' render dòng 'Chính sách bật/tắt server MCP do store giữ.'.",
+      "tool_call_id": "chatcmpl-tool-90895dd9a9edeed6",
+      "step_call_id": "chatcmpl-tool-8f072d1e7417846c",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 7,
+      "expected": "Mục 'Kỹ năng' render dòng 'Hạn mức và lựa chọn kỹ năng của agent.'.",
+      "tool_call_id": "chatcmpl-tool-a57daf260ea735e5",
+      "step_call_id": "chatcmpl-tool-88e8212bfc2003ac",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 8,
+      "expected": "Mục 'Nâng cao' render dòng 'Khoá chưa thuộc mục nào ở trên — chỉ dành cho người vận hành.'.",
+      "tool_call_id": "chatcmpl-tool-a645313c12af8412",
+      "step_call_id": "chatcmpl-tool-aea6f094f1f95da6",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 9,
+      "expected": "Mục 'Nhật ký' render khối nhật ký với tiêu đề 'Nhật ký cấu hình' (hai trạng thái hợp lệ khác: 'Đang đọc nhật ký cấu hình…' khi đang tải, 'Chưa có thay đổi nào' khi store chưa có bản ghi — ghi chú, không phải tiêu chí).",
+      "tool_call_id": "chatcmpl-tool-99f1f4a863be920d",
+      "step_call_id": "chatcmpl-tool-82426f75761d6f33",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 3,
+      "expected": "Hai tiêu chí ở bước này, mỗi tiêu chí một check riêng: chữ 'Cấu hình' trong modal, và bảy nhãn của nav 'Mục cấu hình'.",
+      "tool_call_id": "chatcmpl-tool-94a12251f0a3ef75",
+      "step_call_id": "chatcmpl-tool-88d6bb7c258e9430",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

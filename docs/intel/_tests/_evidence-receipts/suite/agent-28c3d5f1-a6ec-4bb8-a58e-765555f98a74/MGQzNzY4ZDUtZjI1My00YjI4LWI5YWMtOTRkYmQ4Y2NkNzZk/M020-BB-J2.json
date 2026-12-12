@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-BB-J2",
+  "run_id": "agent-28c3d5f1-a6ec-4bb8-a58e-765555f98a74",
+  "claim_id": "MGQzNzY4ZDUtZjI1My00YjI4LWI5YWMtOTRkYmQ4Y2NkNzZk",
+  "owner_session_id": "ses_d96df83fbffeSoQuFXe2mExrRa",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "4ed66b5847736f34c324395106bc4595f2b0556412d2fcc2d73df36cc6dbb0d0",
+  "evidence_sha256": "b5a641b5b3b6af4f33fd7186643ecb89ee9468467dfb1ba60a3f455332e78c4f",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-BB-J2\\2026-12-12T07-25-08-934Z-agent-28c3d5f1-a6ec-4bb8-a58e-765555f98a74.json",
+  "issued_at": "2026-12-12T07:25:08.934Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "select#settings-theme mang giá trị 'light' sau khi chọn 'Sáng'.",
+      "tool_call_id": "chatcmpl-tool-853c66fab9091afb",
+      "step_call_id": "chatcmpl-tool-83a7b063d445c761",
+      "method": "browser.assert.checks"
+    }
+  ],
+  "oracle_failures": []
+}

@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-28c3d5f1-a6ec-4bb8-a58e-765555f98a74",
+  "claim_id": "MGQzNzY4ZDUtZjI1My00YjI4LWI5YWMtOTRkYmQ4Y2NkNzZk",
+  "payload_hash": "b27fff08cb0d12514a29907dc4f41a8ebf792b0371d747893b8fb0fcfa27abf2",
+  "run_at": "2026-12-12T07:25:24.086Z",
+  "agent": "test-runner",
+  "session_id": "ses_d96df83fbffeSoQuFXe2mExrRa",
+  "manifest_id": "manifest-40dfd715c5f2b8267568",
+  "manifest_sha256": "40dfd715c5f2b8267568071ac8b9f7b04bec2817894d5f309246263c580d8cc4",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T07:15:51.435Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J2",
+      "name": "M020-BB-J2 — ui.theme đi vòng qua settings store: chọn Sáng/Tối, mở lại popup đọc đúng giá trị đã lưu",
+      "status": "error",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở 1440×900, đọc bản ghi gốc qua network log của trang: GET settings 200, ui.theme 'dark', revision 39",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Bấm thật nút rail 'Cấu hình' rồi nút nav 'Giao diện' — popup mở, mục Giao diện được chọn",
+          "status": "pass"
+        },
+        {
+          "no": 3,
+          "action": "Chọn 'Sáng' → ô chủ đề mang giá trị 'light' (đo trực tiếp)",
+          "status": "pass"
+        },
+        {
+          "no": 4,
+          "action": "PUT settings/ui.theme 200; GET settings 200 kèm thể trả lời (ui.theme 'dark' revision 39 trước khi lưu)",
+          "status": "pass"
+        },
+        {
+          "no": 5,
+          "action": "Đóng popup, mở lại bằng nút rail, bấm 'Giao diện', đọc lại: đo được 'light' như mong đợi, nhưng điểm kiểm tra không chốt được nên không chứng nhận được bước này",
+          "status": "skip"
+        },
+        {
+          "no": 6,
+          "action": "Chọn 'Tối' → đo được 'dark' như mong đợi, nhưng điểm kiểm tra không chốt được nên không chứng nhận được bước này",
+          "status": "skip"
+        },
+        {
+          "no": 7,
+          "action": "PUT settings/ui.theme lần hai 200; GET settings lần hai 200, thể trả lời cuối ui.theme 'dark' revision 42",
+          "status": "pass"
+        },
+        {
+          "no": 8,
+          "action": "Đóng popup, mở lại, bấm 'Giao diện', đọc lại: đo được 'dark' đúng giá trị gốc, nhưng điểm kiểm tra không chốt được nên không chứng nhận được bước này",
+          "status": "skip"
+        }
+      ],
+      "error": "Đo được đủ bốn giá trị mong đợi nhưng không chốt được điểm kiểm tra của bước 3 (khi kiểm tra lại) và các bước 5, 6, 8: mỗi điểm chỉ ghi 'giá trị bằng light/dark' mà không nói rõ phải đọc ở ô nào, nên sau khi popup Cấu hình bị dựng lại lúc mở lại, kết quả đo không gắn vào điểm kiểm tra nữa và hệ thống từ chối cho bấm tiếp. Ba lượt mở lại vì vậy bị bỏ qua ở phần chứng nhận, dù thao tác và phép đo đã thực hiện đủ.\n\nNhững gì quan sát trực tiếp trên ứng dụng, tất cả đều ĐÚNG như ca mô tả: chọn 'Sáng' → ô chủ đề (id settings-theme) mang giá trị 'light'; đóng rồi mở lại popup → vẫn 'light' (đọc từ bản ghi, không phải trạng thái component vừa đóng); chọn 'Tối' → 'dark'; đóng rồi mở lại popup → 'dark', đúng giá trị gốc. Thuộc tính html data-theme cũng đổi theo ('light' rồi 'dark').\n\nKênh lưu trữ đọc qua đúng network log của trang: PUT settings/ui.theme 3 lần đều 200; GET settings 19 lần đều 200; thể trả lời đầu ca ui.theme = 'dark' revision 39, thể trả lời cuối ui.theme = 'dark' revision 42 — giá trị kết thúc đúng bằng giá trị gốc, bản ghi không bị lệch sau ca. Không phát hiện lỗi ứng dụng trên luồng này.\n\nNguyên nhân vướng nằm ở cách bộ kiểm tra mô tả điểm kiểm tra, không phải ở sản phẩm: cần ghi rõ ô phải đọc (id settings-theme) vào từng điểm kiểm tra, và cho phép đóng popup bằng nút 'Đóng cấu hình' của chính popup thay vì phím Escape gửi cho cả trang, rồi chạy lại ca này.",
+      "screenshot_ref": "802e354c-e338-4f42-88e9-1109d9c45d54",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/3ef24d0dfae4bed040a59bd8b0254462e8e3ce9d8eb47589b6c5cb3e97d50d40.jpg",
+      "lineage": {
+        "attempt_id": "tat_22991f91-9c06-44b3-9910-9b6bf2975ea7",
+        "campaign_attempt_id": "attempt-dfb48436-2948-4c3e-bfa2-859a16495943",
+        "shard_id": "shard-6f17932ee2ded33e",
+        "manifest_id": "manifest-40dfd715c5f2b8267568",
+        "manifest_sha256": "40dfd715c5f2b8267568071ac8b9f7b04bec2817894d5f309246263c580d8cc4",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "4ed66b5847736f34c324395106bc4595f2b0556412d2fcc2d73df36cc6dbb0d0",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "0dfdbd631ed4875219f13cb6ca53ac7a57c11b1df1ecc5a357a4ea6209730320"
+      },
+      "definition_snapshot": {
+        "group": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
+        "test_case": {
+          "assertion_sha256": "4ed66b5847736f34c324395106bc4595f2b0556412d2fcc2d73df36cc6dbb0d0",
+          "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+          "expected": [
+            {
+              "checkpoint_no": 3,
+              "checks": [
+                {
+                  "value": {
+                    "value": "light"
+                  }
+                }
+              ],
+              "expected": "select#settings-theme mang giá trị 'light' sau khi chọn 'Sáng'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 5,
+              "checks": [
+                {
+                  "value": {
+                    "value": "light"
+                  }
+                }
+              ],
+              "expected": "Sau khi mở lại popup, select#settings-theme vẫn mang giá trị 'light' — giá trị đọc từ store.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 6,
+              "checks": [
+                {
+                  "value": {
+                    "value": "dark"
+                  }
+                }
+              ],
+              "expected": "select#settings-theme mang giá trị 'dark' sau khi chọn 'Tối'.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 8,
+              "checks": [
+                {
+                  "value": {
+                    "value": "dark"
+                  }
+                }
+              ],
+              "expected": "Sau khi mở lại popup, select#settings-theme mang giá trị 'dark' — đúng baseline đo được.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-072",
+          "labels": [
+            "ci:F-072.rule.1",
+            "m020",
+            "blackbox",
+            "uat"
+          ],
+          "name": "M020-BB-J2 — ui.theme đi vòng qua settings store: chọn Sáng/Tối, mở lại popup đọc đúng giá trị đã lưu",
+          "notes": "Kênh đo của campaign không nhận check kiểu request và không đọc được thuộc tính, nên KHÔNG có tiêu chí máy cho: status PUT /settings/ui.theme (200 ở cả ba lần lưu), status GET /settings (200 ở mọi lượt đọc) và thuộc tính <html data-theme>. Đó là quan sát: đọc network log của trang, ghi status + response body vào bằng chứng, và ghi thuộc tính qua ảnh/chú thích; trang chỉ set data-theme bằng page script (apps/desktop-ui/src/shell/theme.ts:63). Ghi chú thêm: theme tối đang được áp thật ở tầng vẽ (chữ rgb(232,236,241) trên nền rgb(20,24,29), contrast 15.02:1) — docs/intel/_work/test-failure-analyst/m020-blackbox.md §2.",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate 1440×900; Chromium của host. Baseline đo tại lượt chạy: GET /settings trả ui.theme = \"dark\", revision 30 — app mở ở theme tối; ca chọn Sáng rồi Tối và kết thúc ở \"dark\" = đúng baseline, nên store không bị đổi lệch sau ca. Không gọi trực tiếp http://127.0.0.1:8791: read store đi qua network log của chính trang.",
+          "priority": "Major",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-16; apps/desktop-ui/src/api/settings.ts (PUT /settings/{key} → 200); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 ở 1440×900; đọc GET /settings và ghi baseline ui.theme = \"dark\", revision 30 (bước quan sát).",
+              "no": 1
+            },
+            {
+              "action": "When click thật nút rail 'Cấu hình' và click nút nav 'Giao diện'.",
+              "no": 2
+            },
+            {
+              "action": "And chọn option 'Sáng' trong select#settings-theme.",
+              "expected": "select#settings-theme mang giá trị 'light' sau khi chọn 'Sáng'.",
+              "no": 3
+            },
+            {
+              "action": "Then đọc network log của trang và ghi lại status của PUT /settings/ui.theme cùng status + response body của GET /settings vào bằng chứng (bước quan sát — không có tiêu chí máy).",
+              "no": 4
+            },
+            {
+              "action": "And nhấn Escape, mở lại popup bằng click thật nút rail 'Cấu hình', click 'Giao diện' và đọc lại select#settings-theme.",
+              "expected": "Sau khi mở lại popup, select#settings-theme vẫn mang giá trị 'light' — giá trị đọc từ store, không từ state của component vừa đóng.",
+              "no": 5
+            },
+            {
+              "action": "When chọn option 'Tối' trong select#settings-theme.",
+              "expected": "select#settings-theme mang giá trị 'dark' sau khi chọn 'Tối'.",
+              "no": 6
+            },
+            {
+              "action": "Then đọc network log và ghi lại status của PUT /settings/ui.theme lần hai cùng status + body của GET /settings lần hai (bước quan sát).",
+              "no": 7
+            },
+            {
+              "action": "And nhấn Escape, mở lại popup, click 'Giao diện' và đọc lại select#settings-theme — trạng thái cuối phải bằng baseline 'dark'.",
+              "expected": "Sau khi mở lại popup, select#settings-theme mang giá trị 'dark' — đúng baseline và đúng vòng store.",
+              "no": 8
+            }
+          ],
+          "tc_id": "M020-BB-J2",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+          ]
+        }
+      }
+    }
+  ]
+}

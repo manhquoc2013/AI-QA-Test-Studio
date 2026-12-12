@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0",
+  "kind": "agent",
+  "run_id": "agent-e3cf2520-2162-4b50-84fa-a4f73e175723",
+  "state_revision": 8,
+  "state": "completed",
+  "session_id": "ses_d96dae746ffeKJCezJV5YuKYRX",
+  "started_by_session_id": "ses_bd0a067b89cb5f94d8a23129ca8858925530a21eed4e87b25cac53e3f6a176ae",
+  "requires_credentials": false,
+  "scope": {
+    "tc_ids": [
+      "M020-BB-J3"
+    ]
+  },
+  "target": "web",
+  "base_url": "http://localhost:1420/",
+  "stage_timings": [
+    {
+      "stage": "target.open-browser",
+      "ms": 1260,
+      "started_at": "2026-12-12T07:26:08.851Z"
+    },
+    {
+      "stage": "target.ready",
+      "ms": 1264,
+      "started_at": "2026-12-12T07:26:08.848Z"
+    },
+    {
+      "stage": "run.bind-context",
+      "ms": 0,
+      "started_at": "2026-12-12T07:26:10.132Z"
+    }
+  ],
+  "manifest": {
+    "schema_version": "1.0",
+    "manifest_id": "manifest-36f0c95f20a9b6e55ccf",
+    "manifest_sha256": "36f0c95f20a9b6e55ccf1a37399cdca1c21d1700f3d875521a9b09daf251d46b",
+    "plan_sha256": "8a2936b60347fb589c9834ec731df2f8eee44d61d73e7c3d5c8723d2621241ce",
+    "campaign_run_id": "agent-e3cf2520-2162-4b50-84fa-a4f73e175723",
+    "created_at": "2026-12-12T07:26:08.806Z",
+    "suite": {
+      "id": "suite",
+      "path": "docs/intel/_tests/suite.json",
+      "content_sha256": "2ed2181751ebcd371ead0c47e82cd3ded3c146dd97173f603f28cfdceb8e8769"
+    },
+    "cases": [
+      {
+        "tc_id": "M020-BB-J3",
+        "test_type": "uat",
+        "definition_sha256": "7b894ff362c1410bea2f26c69b5c21c896a4614819d6f297ecd729751c77f459",
+        "definition_snapshot": {
+          "group": "F-057 — Provider Records: lưu / liệt kê / reload / gỡ qua UI",
+          "test_case": {
+            "assertion_sha256": "7b894ff362c1410bea2f26c69b5c21c896a4614819d6f297ecd729751c77f459",
+            "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+            "expected": [
+              {
+                "checkpoint_no": 4,
+                "checks": [
+                  {
+                    "text": "Đã lưu \"UAT Reference\" vào cấu hình.",
+                    "within": {
+                      "name": "Cấu hình",
+                      "role": "dialog"
+                    }
+                  }
+                ],
+                "expected": "Status note báo 'Đã lưu \"UAT Reference\" vào cấu hình.'.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 4,
+                "checks": [
+                  {
+                    "text": "UAT Reference",
+                    "within": {
+                      "name": "Đã thêm",
+                      "role": "list"
+                    }
+                  }
+                ],
+                "expected": "Danh sách 'Đã thêm' có dòng mang tên 'UAT Reference'.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 6,
+                "checks": [
+                  {
+                    "text": "UAT Reference",
+                    "within": {
+                      "name": "Đã thêm",
+                      "role": "list"
+                    }
+                  }
+                ],
+                "expected": "Sau reload và mở lại popup, danh sách vẫn có dòng 'UAT Reference' — bản ghi đọc lại từ store.",
+                "no": 3
+              },
+              {
+                "checkpoint_no": 8,
+                "checks": [
+                  {
+                    "text": "Đã gỡ \"UAT Reference\" khỏi cấu hình.",
+                    "within": {
+                      "name": "Cấu hình",
+                      "role": "dialog"
+                    }
+                  }
+                ],
+                "expected": "Status note báo 'Đã gỡ \"UAT Reference\" khỏi cấu hình.'.",
+                "no": 4
+              }
+            ],
+            "feature_id": "F-057",
+            "labels": [
+              "ci:F-057.journey.1",
+              "m020",
+              "blackbox",
+              "uat"
+            ],
+            "name": "M020-BB-J3 — Lưu, liệt kê, reload rồi gỡ một nhà cung cấp với tham chiếu env://QA_UAT_KEY",
+            "notes": "Kênh đo của campaign không nhận check kiểu request, và không có check kind cho sự vắng mặt, nên KHÔNG có tiêu chí máy cho: status PUT /models/providers/p-uat-reference, status GET /models/providers, status DELETE /models/providers/p-uat-reference, và việc dòng 'UAT Reference' đã biến mất khỏi danh sách. Đó là quan sát: đọc network log của trang ghi status + response body, và ghi danh sách sau khi gỡ bằng ảnh. Bốn tiêu chí UI còn lại giữ nguyên dạng text: note lưu, dòng trong danh sách, dòng còn nguyên sau reload, note gỡ. Nút gỡ của dòng mang nhãn 'Gỡ' và aria-label 'Gỡ UAT Reference' (SettingsDialog.tsx:415-421); danh sách là ul[aria-label='Đã thêm'] (:405).",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate 1440×900; Chromium của host. Baseline đo được: models.providers đã có bản ghi p-live 'Live' (kind openai, model gpt-4o-mini, secret_ref env://QA_LIVE_KEY) — danh sách KHÔNG rỗng, nên nhánh 'Chưa có nhà cung cấp nào được lưu' không phải nhánh sống. Nếu id p-uat-reference đã tồn tại thì gỡ trước bằng chính các bước của ca này. Chỉ dùng tham chiếu env://QA_UAT_KEY — không nhập khoá literal ở bất kỳ trường nào.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-016-model-connections/_features/F-057-provider-records/feature-brief.md F-057-AC-2, F-057-AC-5, F-057-AC-7; docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-13 (chỉ tham chiếu secret); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 ở 1440×900, click thật nút rail 'Cấu hình', click nút nav 'Nhà cung cấp model'; ghi lại danh sách đang có (bước quan sát, phải thấy dòng 'Live').",
+                "no": 1
+              },
+              {
+                "action": "When chọn option preset OpenAI-compatible tùy chỉnh trong select#provider-preset.",
+                "no": 2
+              },
+              {
+                "action": "And điền form: tên 'UAT Reference', model 'gpt-4o-mini', base URL 'https://api.example.test/v1', tham chiếu khóa 'env://QA_UAT_KEY'.",
+                "no": 3
+              },
+              {
+                "action": "And click nút 'Thêm nhà cung cấp', rồi đọc status note và danh sách ul[aria-label='Đã thêm'].",
+                "no": 4
+              },
+              {
+                "action": "Then đọc network log: ghi lại status của PUT /models/providers/p-uat-reference và response body (bước quan sát — không có tiêu chí máy).",
+                "no": 5
+              },
+              {
+                "action": "And reload trang, mở lại Cấu hình → 'Nhà cung cấp model', đọc danh sách 'Đã thêm' — đây là bằng chứng lưu bền trong store.",
+                "no": 6
+              },
+              {
+                "action": "And đọc network log: ghi lại status của GET /models/providers mà popup phát ra khi mount (bước quan sát).",
+                "no": 7
+              },
+              {
+                "action": "When click nút 'Gỡ' của dòng 'UAT Reference' (aria-label 'Gỡ UAT Reference'), rồi đọc status note.",
+                "no": 8
+              },
+              {
+                "action": "Then đọc network log: ghi lại status của DELETE /models/providers/p-uat-reference (bước quan sát).",
+                "no": 9
+              },
+              {
+                "action": "And ghi nhận dòng 'UAT Reference' đã biến mất khỏi danh sách 'Đã thêm' kèm ảnh chụp (bước quan sát).",
+                "no": 10
+              }
+            ],
+            "tc_id": "M020-BB-J3",
+            "technique": "equivalence",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      }
+    ],
+    "target": {
+      "source": "manual",
+      "kind": "web",
+      "readiness": "probe-passed",
+      "base_url": "http://localhost:1420/"
+    },
+    "variable_keys": [
+      "baseUrl"
+    ],
+    "requires_credentials": false,
+    "executor": {
+      "registry_version": "1.0",
+      "host_capacity": 8,
+      "shards": [
+        {
+          "shard_id": "shard-46f3ffa37365f4d7",
+          "wave": 0,
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "capacity_weight": 4,
+          "retry_limit": 1,
+          "tc_ids": [
+            "M020-BB-J3"
+          ]
+        }
+      ]
+    },
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T07:26:08.552Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    }
+  },
+  "created_at": "2026-12-12T07:26:08.806Z",
+  "updated_at": "2026-12-12T07:28:44.197Z",
+  "finished_at": "2026-12-12T07:28:44.197Z",
+  "total": 1,
+  "completed": 1,
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J3",
+      "state": "pass",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/db577aef44e994fb5f546a10aa34cbaf2b9786c324be0a2a5cc5891908a937aa.jpg"
+    }
+  ],
+  "attempts": [
+    {
+      "attempt_id": "attempt-218f7f78-142c-439f-9937-0c0981e451bc",
+      "control_run_id": "agent-e3cf2520-2162-4b50-84fa-a4f73e175723-attempt-1",
+      "number": 1,
+      "session_id": "ses_d96dae746ffeKJCezJV5YuKYRX",
+      "state": "completed",
+      "started_at": "2026-12-12T07:26:10.211Z",
+      "finished_at": "2026-12-12T07:28:38.466Z",
+      "shard_id": "shard-46f3ffa37365f4d7",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false
+    }
+  ],
+  "reports": {
+    "json_path": "docs/intel/_tests/_reports/agent-e3cf2520-2162-4b50-84fa-a4f73e175723/completion.json",
+    "junit_path": "docs/intel/_tests/_reports/agent-e3cf2520-2162-4b50-84fa-a4f73e175723/junit.xml",
+    "human_path": "docs/intel/_tests/_reports/agent-e3cf2520-2162-4b50-84fa-a4f73e175723/bao-cao-hoan-tat.vi.md",
+    "signature_sha256": "18659655c0a0be9c3743f600db4c629e666a01ac9b0b24c9d701338eee68befa",
+    "signing_trust": "engine-ephemeral",
+    "release_authority": false
+  }
+}
