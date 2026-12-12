@@ -187,6 +187,9 @@ class McpRegistry:
         self.audit_errors: list[str] = []
         self._lock = threading.RLock()
         self._records: dict[str, ServerRecord] = {}
+        #: The last sentence a probe produced per server. It survives a restart,
+        #: which is what the failing row needs: a respawn used to erase it.
+        self._probe_errors: dict[str, str] = {}
         self._clients: dict[str, StdioClient] = {}
         self._threads: dict[str, threading.Thread] = {}
         self._stop = threading.Event()
@@ -428,6 +431,18 @@ class McpRegistry:
                     self._refresh_tools(spec, client)
             else:
                 record.misses += 1
+                if not record.detail:
+                    # The row used to read "unhealthy" with reason, last_error and
+                    # message all null: a person could not tell a dead child from a
+                    # mute one, and the packaged servers were exactly that. Record
+                    # the sentence the panel shows; ``reason`` keeps its closed set.
+                    sentence = (
+                        "tiến trình con đã thoát"
+                        if not client.alive()
+                        else f"không trả lời initialize trong {spec.interval_s:.0f}s"
+                    )
+                    self._probe_errors[spec.id] = sentence
+                    record.detail = {"error": sentence}
                 if record.misses == 1:
                     record.state = UNHEALTHY
                 if record.misses >= MISS_LIMIT:
@@ -488,7 +503,12 @@ class McpRegistry:
         record = self._records[spec.id]
         record.state = FAILED
         record.tools = ()
+        # Keep the sentence the monitor captured (a dead or mute child) and add
+        # the closed reason on top: the panel shows ``last_error`` from here, and
+        # dropping it left the row with nothing a person could act on.
         record.detail = {"reason": "restart_cap"}
+        if self._probe_errors.get(spec.id):
+            record.detail["error"] = self._probe_errors[spec.id]
         self.loaded[spec.id] = {"started": False, "reason": "restart_cap"}
         try:
             # ADR-012:26 — dropping the tools is the observable side of fail-closed.

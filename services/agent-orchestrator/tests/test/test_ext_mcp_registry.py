@@ -475,6 +475,33 @@ def test_over_capacity_names_the_bound_and_the_fix(tmp_path, monkeypatch):
         registry.stop()
 
 
+def test_a_mute_child_names_its_failure(tmp_path, monkeypatch):
+    """A child that exits without answering is reported, not left blank.
+
+    Before this, a packaged server that spawned and died showed ``unhealthy``
+    with ``reason``, ``last_error`` and ``message`` all null — indistinguishable
+    from a server that never started.
+    """
+    payload = _server("s1", tools=("ping",))
+    payload["command"] = [sys.executable, "-c", "raise SystemExit(0)"]
+    outcome, _ledger = _load(tmp_path, [payload], monkeypatch)
+    specs = _specs(outcome)
+    assert specs, outcome
+    registry, _ = _registry()
+    try:
+        registry.start(specs, enabled=frozenset({"s1"}))
+        record = registry.server("s1")
+        assert record is not None
+        assert _wait(
+            lambda: record.state in ("unhealthy", "failed") and bool((record.detail or {}).get("error")),
+            timeout=15.0,
+        ), (record.state, record.detail)
+        assert set(record.detail) <= {"error", "reason", "hint"}, record.detail
+        assert record.detail["error"], record.detail
+    finally:
+        registry.stop()
+
+
 def test_unresolvable_secret_is_explained_not_dumped(tmp_path, monkeypatch):
     """A ref the store cannot resolve maps to one sentence; the ref never leaks."""
     payload = _server(
