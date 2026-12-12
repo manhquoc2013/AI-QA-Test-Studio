@@ -1,0 +1,73 @@
+/**
+ * F-057 provider client: the read/write path over `models.providers`.
+ *
+ * The record shape is the service's own (`app/models/providers.py:45-56`); the
+ * credential travels as a **reference** (`secret_ref`), never as a literal, so
+ * nothing here can put a key in a request body. Reads and writes share
+ * `requestJson`, which pins `redirect: "error"` and the friendly error text.
+ */
+import { runtimeConfig, type RuntimeConfig } from "../runtime";
+import { requestJson } from "./settings";
+
+export interface ProviderRecord {
+  id: string;
+  kind: string;
+  name: string;
+  base_url: string;
+  model: string;
+  secret_ref: string;
+  timeout: number;
+  retry: number;
+  enabled: boolean;
+}
+
+export interface ProviderList {
+  items: ProviderRecord[];
+  revision: number;
+  etag: string;
+}
+
+export interface ProviderSaveResult {
+  provider: ProviderRecord;
+  revision: number;
+  etag: string;
+}
+
+/** Every provider the ladder resolves here, with the layer's own revision. */
+export async function listProviders(
+  config: RuntimeConfig = runtimeConfig(),
+): Promise<ProviderList> {
+  const { body } = await requestJson<ProviderList>("/models/providers", {}, config);
+  return body;
+}
+
+/** One upsert, guarded by the revision the list read. A 409 means "re-read". */
+export async function saveProvider(
+  record: ProviderRecord,
+  ifRevision: number,
+  config: RuntimeConfig = runtimeConfig(),
+): Promise<ProviderSaveResult> {
+  // The id travels in the path only: `WRITABLE_FIELDS` is the record minus `id`
+  // plus `if_revision`, and a body that repeats the id is refused as unknown.
+  const { id, ...fields } = record;
+  const { body } = await requestJson<ProviderSaveResult>(
+    `/models/providers/${encodeURIComponent(id)}`,
+    { method: "PUT", body: JSON.stringify({ ...fields, if_revision: ifRevision }) },
+    config,
+  );
+  return body;
+}
+
+/** Remove one record. The revision makes the read-then-delete a single CAS. */
+export async function deleteProvider(
+  id: string,
+  ifRevision: number,
+  config: RuntimeConfig = runtimeConfig(),
+): Promise<{ deleted: string; revision: number }> {
+  const { body } = await requestJson<{ deleted: string; revision: number }>(
+    `/models/providers/${encodeURIComponent(id)}`,
+    { method: "DELETE", body: JSON.stringify({ if_revision: ifRevision }) },
+    config,
+  );
+  return body;
+}

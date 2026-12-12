@@ -14,7 +14,7 @@ test("every preset prefills a draft and hosted ones need a key", () => {
     const draft = draftForPreset(preset.id, "");
     const filled = {
       ...draft,
-      apiKey: preset.requiresKey ? "sk-test" : "",
+      apiKey: preset.requiresKey ? "env://QA_TEST_KEY" : "",
     };
     const result = validateProvider(filled);
     if (preset.id === "custom") {
@@ -69,9 +69,16 @@ test("credentials or query strings in the URL are refused", () => {
   assert.match(validateProvider(withQuery).errors.baseUrl, /query/);
 });
 
-test("hosted presets require an API key; local Ollama does not", () => {
-  const openai = { ...draftForPreset("openai", ""), apiKey: "" };
-  assert.match(validateProvider(openai).errors.apiKey, /API key/);
+test("a hosted provider needs a credential REFERENCE, never a literal key", () => {
+  const missing = { ...draftForPreset("openai", ""), apiKey: "" };
+  assert.match(validateProvider(missing).errors.apiKey, /tham chiếu/);
+  // A pasted key is refused before it can reach a request body (AC-13).
+  const literal = { ...draftForPreset("openai", ""), apiKey: "sk-live-123" };
+  assert.match(validateProvider(literal).errors.apiKey, /không dán khóa/);
+  const envRef = { ...draftForPreset("openai", ""), apiKey: "env://OPENAI_API_KEY" };
+  assert.equal(validateProvider(envRef).errors.apiKey, "");
+  const keyring = { ...draftForPreset("openai", ""), apiKey: "keyring://qa/openai" };
+  assert.equal(validateProvider(keyring).errors.apiKey, "");
   const ollama = { ...draftForPreset("ollama", ""), apiKey: "" };
   assert.equal(validateProvider(ollama).ok, true);
 });

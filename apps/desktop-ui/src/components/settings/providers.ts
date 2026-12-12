@@ -174,8 +174,14 @@ export function validateProvider(draft: ProviderDraft): ProviderValidation {
     }
   }
 
-  if (preset.requiresKey && draft.apiKey.trim().length === 0) {
-    errors.apiKey = "Nhập API key cho nhà cung cấp này.";
+  // A credential is never a literal in this product (AC-13): the form collects a
+  // reference and the service resolves it when it calls the provider.
+  const ref = draft.apiKey.trim();
+  if (preset.requiresKey && ref.length === 0) {
+    errors.apiKey = "Nhập tham chiếu khóa: env://TEN_BIEN hoặc keyring://…";
+  } else if (ref.length > 0 && !/^(env|keyring):\/\/\S+$/.test(ref)) {
+    errors.apiKey =
+      "Chỉ nhận tham chiếu env://TEN_BIEN hoặc keyring://…, không dán khóa trực tiếp.";
   }
   if (!local && draft.presetId === "ollama") {
     errors.baseUrl = "Ollama chỉ chạy trên máy cục bộ.";

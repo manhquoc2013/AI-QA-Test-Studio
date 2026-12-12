@@ -433,3 +433,35 @@ def test_a_provider_stored_at_global_is_listed_and_probed_from_project_scope(
     probed = client.post("/models/providers/p1/test", params=params)
     assert probed.status_code == 200, probed.text
     assert probed.json().get("code") != "not_found", probed.text
+
+
+# -- the settings UI's save path: PUT then a fresh GET reads the record back ----
+
+
+def test_a_saved_provider_is_read_back_masked_and_the_id_stays_in_the_path(
+    tmp_path: Any,
+) -> None:
+    """M-020 config flow: what the form saves is what the next open lists.
+
+    The second half pins the refusal the form actually hit: the record id is the
+    path key, so a body that repeats it is an unknown field (422), and the client
+    must strip it before sending.
+    """
+    _, _, client = make_app(tmp_path)
+    saved = put(client, "p-gateway-qa", provider(name="Gateway QA"))
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["provider"]["secret_ref"] == {
+        "$secret": "env://***",
+        "is_set": True,
+    }, "the read-back carries the reference, never the resolved value"
+
+    listed = client.get("/models/providers")
+    assert listed.status_code == 200, listed.text
+    items = listed.json()["items"]
+    assert [item["id"] for item in items] == ["p-gateway-qa"], listed.text
+    assert items[0]["name"] == "Gateway QA"
+    assert items[0]["model"] == "gpt-4o-mini"
+
+    with_id = put(client, "p-gateway-qa", provider(id="p-gateway-qa"))
+    assert with_id.status_code == 422, with_id.text
+    assert code_of(with_id) == "unknown_field"
