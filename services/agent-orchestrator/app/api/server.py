@@ -8,8 +8,10 @@ Endpoints, all bound to loopback only:
   ``WS_EVENT_NAMES`` (``apps/desktop-ui/src/types/sop.ts``).
 - ``/settings`` — the seven settings routes of ``settings_router`` (M-015),
   mounted behind one token dependency: TM-1's 401 lands before any statement.
-- ``GET /projects`` — read-only project list for the workbench switcher
-  (M-020/F-071), behind the same token dependency.
+- ``/projects`` and ``/runs`` — the workbench data routes of ``runs_router``
+  (M-020/F-070, F-071): the project list, project create, a project's cases and
+  runs, and a run's record and evidence directory, all behind the same token
+  dependency.
 
 Handshake order (DR-7, TM-1/TM-2/TM-4): ``Origin`` → accept → token → subscribe.
 
@@ -46,6 +48,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSock
 from app.api.events import OVERFLOW_CLOSE_CODE, WS_EVENT_NAMES, EventBus
 from app.api.models_router import router as models_router
 from app.api.reasoning_router import router as reasoning_router
+from app.api.runs_router import router as runs_router
 from app.api.settings_router import router as settings_router
 from app.api.skills_router import router as skills_router
 from app.llm.factory import LLMFactory
@@ -422,6 +425,11 @@ def create_app(    *,
         return {
             "items": [{"id": row["project_id"], "name": row["name"]} for row in rows],
         }
+
+    # M-020/F-070/F-071: project create, the per-project case/run lists and the
+    # run record + evidence listing, behind the same single gate as the list
+    # above — an anonymous call is a 401 before any statement runs (TM-1).
+    app.include_router(runs_router, dependencies=[Depends(_require_settings_token)])
 
     @app.websocket("/ws")
     async def ws_bridge(websocket: WebSocket) -> None:
