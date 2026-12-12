@@ -193,6 +193,9 @@ class BrowserCoderAgent:
                 system=SYSTEM_PROMPT,
                 user=_build_prompt(case, url, snapshot),
                 schema=BindingPlan,
+                # F-069: the step asks for its builtin skill explicitly; the registry
+                # still decides (budget, pins, MCP health), so a refusal is a trace.
+                skills=("S-HEADROOM",),
             )
         except StepFailed as exc:
             return BindingPlan(missing=[f"llm step failed: {exc}"])
