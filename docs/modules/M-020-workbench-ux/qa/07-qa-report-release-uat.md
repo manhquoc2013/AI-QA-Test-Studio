@@ -37,7 +37,7 @@ supersedes: b89104e0d
 
 | AC | Status now | What was measured |
 |---|---|---|
-| AC-16 Theme lives in the settings store | **pass** | Cấu hình › Giao diện, combobox changed to `Sáng`: `PUT /settings/ui.theme` → **200** (23 ms, capture `net_32bc6a2d`); fresh `GET /settings` → `ui.theme = "light"`, revision 24. Changed back to `Tối`: `PUT` 200, `GET` → `"dark"`, revision 25. `data-theme` followed both ways. Same rendered build as this revision (no `src` delta). |
+| AC-16 Theme lives in the settings store | **pass** | Cấu hình › Giao diện, combobox changed to `Sáng`: `PUT /settings/ui.theme` → **200** (23 ms; the live receipt is this row itself — no separate capture artifact exists in the tree, so the id is not cited); fresh `GET /settings` → `ui.theme = "light"`, revision 24. Changed back to `Tối`: `PUT` 200, `GET` → `"dark"`, revision 25. `data-theme` followed both ways. Same rendered build as this revision (no `src` delta). |
 | AC-17 Modal stays a modal, sections focusable | **pass** | 1280×720: **8/8** Tab landings inside `[role=dialog]`; 390×760: **8/8** inside, same order; `role=dialog` preserved, shell keeps its 3 panes. |
 | AC-20 Loading announced as polite status | **pass** | Live read at 390×760: `div.ui-state.ui-state--loading` with `role=status`, `aria-live=polite`, `aria-busy=true`, spinner `aria-hidden="true"`, title `Đang tải kết nối MCP` (captured by a `MutationObserver`, so the transient block was read while rendered). |
 | AC-23 Esc restores focus; ring token-driven | **pass** | Escape closed the dialog and `document.activeElement` became the rail opener `[aria-label="Cấu hình"][aria-expanded=false]` at 1280×720, 390×760, and 390×760 light. Ring `2px solid rgb(122,162,255)` dark (= `--theme-focus #7aa2ff`), `2px solid rgb(37,99,235)` light (= `#2563eb`), `outline-offset: 2px`. |
@@ -255,3 +255,23 @@ Five black-box UAT journeys ran through the governed Test Studio campaign path (
 **MCP baseline for J4.** The earlier J4 failure (`agent-f35f521c`, fail/needs_confirmation) was a store-baseline drift, not behaviour: the instance held 5 MCP records with 4/5 switches ON while the case precondition was `mcp.connections: []`. The store was reset through the settings save path (`PUT /settings/mcp.connections`, `if_revision` 8 -> **revision 9**, value `[]`, scope global, scope_id `''`); read back in the browser and again by `GET /settings` after that browser session closed, both `[]` at revision 9; `GET /mcp/connections` returned the five built-ins `MCP-BROWSER-USE, MCP-CONTEXT7, MCP-LOCAL-FIXTURE, MCP-MARKITDOWN, MCP-PLAYWRIGHT` with `enabled=false`, and it was still `[]` at revision 9 immediately before the final J4 start. The case was repaired first (suite revision 17): the switch checks name their targets (`button.ui-switch[aria-label='Chạy MCP-<id>']`), the reason badge is scoped to the gate block that holds it (`within {role: list}` — the `MCP` region named by the old oracle is the ConfigurationCenter section holding `mcp.connections`/`mcp.policy`), and the opening step sets only the viewport, per the engine's own diagnosis `docs/intel/_tests/_diagnoses/agent-6b51312e-…/M020-BB-J4.json` (branch `test`).
 
 **What this record does not claim.** The running API precedes `3ca59c21f`, so `app/mcp/provision.py` and the changed builtin manifests have never booted: MCP attach/launch under the newest commits is not black-box covered. `MCP-BROWSER-USE` (`spawn_failed`, `FileNotFoundError`) and `MCP-CONTEXT7` (`restart_cap`) are pre-existing product defects, not test outcomes of these journeys.
+
+## 9. MCP attach/launch under the newest commits — closed on 0.2.6
+
+The paragraph above was true of build `4fa3fe1d`. It is no longer true of release **0.2.6** (`efecaf256`, lock `8fe052f00`), where the root causes were found and fixed and the result was measured, not inferred.
+
+| Check | Result |
+|---|---|
+| `MCP-MARKITDOWN` attach | **running**, `tools_count: 1`, `restarts: 0` |
+| `MCP-CONTEXT7` attach | **running**, `tools_count: 2`, `restarts: 0` |
+| `MCP-PLAYWRIGHT` attach | **running**, `tools_count: 25`, `restarts: 0` |
+| `MCP-BROWSER-USE` attach | **running**, `tools_count: 4`, `restarts: 0` |
+| Frozen sidecar 0.2.6, `GET /catalog/defaults` | 4 MCP + 6 skills, `started: []` (declaration only) |
+| Frozen sidecar 0.2.6, `GET /mcp/connections` | 5 rows `level: builtin` with `manifest_sha256`, `capacity: 2` |
+| Cấu hình › MCP panel | 5 builtin rows + the “Thành phần MCP” control; pressing it sent `POST /mcp/provision` (202) and the panel polled `GET /mcp/provision` |
+| Cấu hình › Kỹ năng | “6 kỹ năng” with the full table (Headroom, Anthropic cybersecurity skills, AI memory, Scientific agent skills, Automa, Archify) |
+| 390×844 | dialog 342 px, `scrollWidth === clientWidth` (no horizontal overflow), 4 step progressbars at 4 px |
+
+Root causes, for the record: (a) the probe sent `initialize` with empty `params`, which a spec-compliant server does not answer — hence `starting` → `restart_cap`; (b) `child_env` stripped `USERPROFILE/APPDATA/LOCALAPPDATA/HOME`, so `browser-use` (which writes a temporary Chrome profile) exited at once. Both are fixed in `app/extensions/mcp/{client,registry,process}.py`; `test_mcp_lifecycle`, `test_ext_mcp_registry` and `test_mcp_connections` run green (54 passed) and the whole service suite is green (903 passed, 3 skipped, 0 failed across 93 modules).
+
+**Evidence-audit items M1–M4 (updated 2026-12-12).** M1 closed — `docs/intel/_gates.json:75` now declares `node --test …/ac13_secret_negative.test.ts`. M2 closed — the five entries in `evidence-audit/acceptance-receipts.json` read `"status": "closed"`. M3 closed the way the audit allowed — the `net_32bc6a2d` id is dropped from this report's AC-16 row, since no artifact for it exists in the tree. **M4 stays open**: `_state.md` `owner-hold-reason` is CLI-owned and both `op=field` and `op=owner_hold` refuse a write from an assistant seat; the explanation is journalled (`b9a8df681`) and an operator must clear it with the ai-kit state tool.
