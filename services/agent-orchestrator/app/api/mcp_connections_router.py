@@ -21,6 +21,7 @@ from app.api.model_providers_router import (
 )
 from app.extensions.manifest import ManifestInvalid, parse_manifest
 from app.extensions.mcp_registry import MAX_CONCURRENT_SERVERS
+from app.mcp.provision import Provisioner
 from app.mcp.connection_keys import (
     CONNECTIONS_KEY,
     McpRefusal,
@@ -348,3 +349,29 @@ def health_rows(app: Any) -> list[dict[str, Any]]:
             }
         )
     return out
+
+
+# -- provisioning (F-048): the third-party launchers, downloaded on request ----
+
+_provisioner = Provisioner()
+
+
+@router.get("/provision")
+def read_provision(_request: Request) -> JSONResponse:
+    """The live job (or the last one), for the panel's poll."""
+    return JSONResponse(status_code=200, content=Provisioner.summary(_provisioner.latest()))
+
+
+@router.post("/provision")
+def start_provision(_request: Request) -> JSONResponse:
+    """Start (or join) the one job that fetches uv, the tools, Node and Chromium."""
+    job = _provisioner.start()
+    return JSONResponse(status_code=202, content=Provisioner.summary(job))
+
+
+@router.get("/provision/{job_id}")
+def read_provision_job(job_id: str, _request: Request) -> JSONResponse:
+    job = _provisioner.get(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail={"code": "unknown_provision_job"})
+    return JSONResponse(status_code=200, content=Provisioner.summary(job))
