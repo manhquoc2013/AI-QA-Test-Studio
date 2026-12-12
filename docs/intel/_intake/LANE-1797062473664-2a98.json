@@ -1,0 +1,48 @@
+{
+  "route_id": "LANE-1797062473664-2a98",
+  "intent": {
+    "artifact": "uat_case",
+    "operation": "run",
+    "surface": "test_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "test-studio"
+    ]
+  },
+  "created_at": 1797062473669,
+  "lane": "test-studio",
+  "owner": "studio:test",
+  "dispatch_target": "test-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Re-run M-020 black-box journey J4 on a reset MCP baseline (all switches off, mcp.connections empty) and stamp its verdict into the module's QA record.",
+  "reason": "The failing item is a governed UAT case whose verdict is stamped by the Test Studio campaign path; its failure came from the case's baseline, not the app.",
+  "signals": [
+    "M020-BB-J4 fail/needs_confirmation run agent-f35f521c",
+    "MCP store held 5 records with 4/5 switches ON while the case expects mcp.connections=[]",
+    "suite revision 15, coverage 8/8, J1/J2/J3/J5 pass",
+    "build fingerprint external-a920ec4b12be spans two commits"
+  ],
+  "deliverable_kind": "uat_case",
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join"
+  ],
+  "scale": {
+    "unit": "section",
+    "targets": [
+      "docs/intel/_tests/suite.json",
+      "docs/intel/_tests/_results/suite.json"
+    ],
+    "estimated_lines": 20,
+    "tier": "S1"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "dispatchTarget": "test-manager"
+  }
+}

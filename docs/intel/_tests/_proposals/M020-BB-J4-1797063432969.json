@@ -1,0 +1,553 @@
+{
+  "schema_version": "1.0",
+  "kind": "candidate",
+  "tc_id": "M020-BB-J4",
+  "approval": "pending",
+  "script_sha256": "8bbe515a9a85e499a579045ee5de2ae685759eabe66650c3bbd3f5c441f41d7b",
+  "live_script_sha256": null,
+  "recording_session_id": "ses_d96ac24cdffeDGie7UQ4Yx2HOm",
+  "base_url": "http://localhost:1420/",
+  "actions": [
+    {
+      "op": "goto",
+      "url": "http://localhost:1420/"
+    },
+    {
+      "op": "viewport",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "note": "recorded rendering environment (not a case oracle)"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"MCP\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "scroll",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "wheel",
+      "wheel": {
+        "x": 720,
+        "y": 450,
+        "delta_x": 0,
+        "delta_y": 420,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "note": "recorded pointer wheel input (not a case oracle)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=list",
+      "contains": "MCP-CONTEXT7",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=list",
+      "contains": "Chưa chấp thuận",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "scroll",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]"
+    },
+    {
+      "op": "wheel",
+      "wheel": {
+        "x": 720,
+        "y": 450,
+        "delta_x": 0,
+        "delta_y": 420,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "note": "recorded pointer wheel input (not a case oracle)"
+    }
+  ],
+  "replay_verdict": "pass",
+  "checked_points": [
+    {
+      "no": 1,
+      "checks": 0
+    },
+    {
+      "no": 2,
+      "checks": 30
+    },
+    {
+      "no": 3,
+      "checks": 5
+    },
+    {
+      "no": 4,
+      "checks": 2
+    }
+  ],
+  "unchecked_points": [],
+  "replay_session_id": "ses_replay_7a749c9b-90ba-4521-b67b-ecbaf88ed700",
+  "observed_expectations": [
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "visible",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_state",
+      "selector": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+      "state": "enabled",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=list",
+      "contains": "MCP-CONTEXT7",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=list",
+      "contains": "Chưa chấp thuận",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    }
+  ],
+  "definition_sha256": "093a94f208990d76e9e701df5621309b66cda6db25816daa8653581d3c6fef18",
+  "build_identity": {
+    "identity_id": "external-a920ec4b12be",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036"
+  }
+}

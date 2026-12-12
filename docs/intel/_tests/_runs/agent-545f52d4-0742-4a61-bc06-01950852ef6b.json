@@ -1,0 +1,646 @@
+{
+  "schema_version": "1.0",
+  "kind": "agent",
+  "run_id": "agent-545f52d4-0742-4a61-bc06-01950852ef6b",
+  "state_revision": 6,
+  "state": "completed",
+  "session_id": "ses_d969a2801ffeL6xtcHk74tJ83z",
+  "started_by_session_id": "ses_18c9cbf7ba465aaba458883384757eb9ac32c61c972fd2156ab7453d6a3d76c2",
+  "requires_credentials": false,
+  "scope": {
+    "tc_ids": [
+      "M020-BB-J4"
+    ]
+  },
+  "target": "web",
+  "base_url": "http://localhost:1420/",
+  "stage_timings": [
+    {
+      "stage": "target.open-browser",
+      "ms": 716,
+      "started_at": "2026-12-12T08:36:52.025Z"
+    },
+    {
+      "stage": "target.ready",
+      "ms": 719,
+      "started_at": "2026-12-12T08:36:52.023Z"
+    },
+    {
+      "stage": "run.bind-context",
+      "ms": 0,
+      "started_at": "2026-12-12T08:36:52.764Z"
+    }
+  ],
+  "manifest": {
+    "schema_version": "1.0",
+    "manifest_id": "manifest-0983ab48ec480ee8334f",
+    "manifest_sha256": "0983ab48ec480ee8334f0d832891106f5f7dfc5e3e80a7f874b8f1fbffd198c4",
+    "plan_sha256": "72c6a4e7704f95e0902f4e7aa4364a2bf5c8536eaaba0a8996dc99afb02e0fd4",
+    "campaign_run_id": "agent-545f52d4-0742-4a61-bc06-01950852ef6b",
+    "created_at": "2026-12-12T08:36:51.983Z",
+    "suite": {
+      "id": "suite",
+      "path": "docs/intel/_tests/suite.json",
+      "content_sha256": "6bebdf74d9ece0d0321c32e6c34cbce9f749c3f19f3cdfb7b45775efaef7e08b"
+    },
+    "cases": [
+      {
+        "tc_id": "M020-BB-J4",
+        "test_type": "uat",
+        "definition_sha256": "093a94f208990d76e9e701df5621309b66cda6db25816daa8653581d3c6fef18",
+        "definition_snapshot": {
+          "group": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
+          "test_case": {
+            "assertion_sha256": "093a94f208990d76e9e701df5621309b66cda6db25816daa8653581d3c6fef18",
+            "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "checks": [
+                  {
+                    "state": {
+                      "ref": "button.ui-switch[aria-label='Chạy MCP-BROWSER-USE']",
+                      "state": "visible"
+                    }
+                  },
+                  {
+                    "state": {
+                      "ref": "button.ui-switch[aria-label='Chạy MCP-CONTEXT7']",
+                      "state": "visible"
+                    }
+                  },
+                  {
+                    "state": {
+                      "ref": "button.ui-switch[aria-label='Chạy MCP-LOCAL-FIXTURE']",
+                      "state": "visible"
+                    }
+                  },
+                  {
+                    "state": {
+                      "ref": "button.ui-switch[aria-label='Chạy MCP-MARKITDOWN']",
+                      "state": "visible"
+                    }
+                  },
+                  {
+                    "state": {
+                      "ref": "button.ui-switch[aria-label='Chạy MCP-PLAYWRIGHT']",
+                      "state": "visible"
+                    }
+                  }
+                ],
+                "expected": "Năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 3,
+                "checks": [
+                  {
+                    "state": {
+                      "ref": "button.ui-switch[aria-label='Chạy MCP-BROWSER-USE']",
+                      "state": "enabled"
+                    }
+                  },
+                  {
+                    "state": {
+                      "ref": "button.ui-switch[aria-label='Chạy MCP-CONTEXT7']",
+                      "state": "enabled"
+                    }
+                  },
+                  {
+                    "state": {
+                      "ref": "button.ui-switch[aria-label='Chạy MCP-LOCAL-FIXTURE']",
+                      "state": "enabled"
+                    }
+                  },
+                  {
+                    "state": {
+                      "ref": "button.ui-switch[aria-label='Chạy MCP-MARKITDOWN']",
+                      "state": "enabled"
+                    }
+                  },
+                  {
+                    "state": {
+                      "ref": "button.ui-switch[aria-label='Chạy MCP-PLAYWRIGHT']",
+                      "state": "enabled"
+                    }
+                  }
+                ],
+                "expected": "Cả năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều ở trạng thái enabled.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 4,
+                "checks": [
+                  {
+                    "text": "MCP-CONTEXT7",
+                    "within": {
+                      "role": "list"
+                    }
+                  },
+                  {
+                    "text": "Chưa chấp thuận",
+                    "within": {
+                      "role": "list"
+                    }
+                  }
+                ],
+                "expected": "Khối 'Gate giữ lại …' hiển thị dòng MCP-CONTEXT7 với badge 'Chưa chấp thuận'.",
+                "no": 3
+              }
+            ],
+            "feature_id": "F-072",
+            "labels": [
+              "ci:F-072.permission.1",
+              "m020",
+              "blackbox",
+              "uat"
+            ],
+            "name": "M020-BB-J4 — Tab MCP liệt kê server built-in với toggle tắt và trạng thái 'Chưa chấp thuận'",
+            "notes": "Bản sửa hướng kiểm (suite revision 15 → 16) theo memo docs/intel/_work/test-failure-analyst/m020-blackbox-j4-scope.md: (1) năm check visible/enabled bước 2–3 bám ref CSS button.ui-switch[aria-label='Chạy MCP-<id>']; (2) check badge bước 4 scope within {role:'list'} — khối 'Gate giữ lại …' (region 'MCP' là section ConfigurationCenter giữ mcp.connections/mcp.policy, badge nằm ngoài nó). Bản sửa bước 1 (revision 16 → 17): bước mở đầu chỉ đặt số đo khung nhìn theo chẩn đoán engine docs/intel/_tests/_diagnoses/agent-6b51312e-e695-46ab-845c-955aacfac8b2/M020-BB-J4.json (branch=test). Revision 17 → 18 chỉ cập nhật precondition cho build c8e400bc9 và baseline sau restart (năm dòng declared/opt_in_required, không còn dòng 'Lỗi'); không sửa kết quả mong đợi nào. Badge có accessible name 'opt_in_required' (từ title) trong khi chữ hiển thị là 'Chưa chấp thuận' — oracle bám chữ hiển thị. 'Đúng 5 dòng' vẫn là quan sát (không có kênh đếm).",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "http://localhost:1420 (Vite dev của checkout này); viewport 1440×900 (chỉ số đo khung nhìn, không giả lập thiết bị); Chromium của host; API http://127.0.0.1:8791, Authorization: Bearer dev-local-token. Build label của lần chạy: commit c8e400bc9d0e4fbe0c4944220ec2b5895f1fd47d — service được khởi động lại từ đúng checkout này lúc 2026-12-12T15:33 (+0700), `GET /mcp/provision` trả 200 {\"job\":null,\"steps\":[],\"state\":\"idle\"} và manifest_sha256 của cả năm MCP built-in khớp sha256 của app/extensions/builtin/mcp/*.json tại HEAD, nên code và manifest mới nhất đang thực sự phục vụ. Baseline MCP: mcp.connections value [] ở revision 9, scope global, scope_id '' (không cần PUT reset trong lần này — đọc lại ngay trước khi chạy); GET /mcp/connections trả đúng 5 dòng built-in, tất cả enabled=false, state 'declared', reason 'opt_in_required' — MCP-BROWSER-USE, MCP-CONTEXT7, MCP-LOCAL-FIXTURE, MCP-MARKITDOWN, MCP-PLAYWRIGHT; không dòng nào ở trạng thái 'Lỗi' sau lần khởi động lại này. Trong tab MCP: cả năm dòng 'Chưa chạy' với reason 'Chưa chấp thuận', đếm công cụ 0; cả năm switch 'Chạy MCP-<id>' đều tắt; khối 'Gate giữ lại …' liệt kê các kết nối bị gate giữ và có dòng MCP-CONTEXT7. Không bật/tắt server nào.",
+            "priority": "Major",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-11 (mục MCP render từ dữ liệu service); apps/desktop-ui/src/components/settings/McpConnections.tsx (switch 'Chạy <tên>', badge reason opt_in_required → 'Chưa chấp thuận'; khối 'Gate giữ lại …' dựng từ list.rejected); docs/intel/_work/test-failure-analyst/m020-blackbox-j4-scope.md §7–§8; docs/intel/_tests/_diagnoses/agent-6b51312e-e695-46ab-845c-955aacfac8b2/M020-BB-J4.json (branch=test); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+            },
+            "steps": [
+              {
+                "action": "Given đặt khung nhìn (viewport) 1440×900 — chỉ đặt số đo khung nhìn, không giả lập thiết bị — rồi mở http://localhost:1420, click thật nút rail 'Cấu hình', click nút nav 'MCP'; ghi lại số dòng và trạng thái quan sát được (bước quan sát).",
+                "no": 1
+              },
+              {
+                "action": "Then đọc a11y tree của bảng 'Kết nối MCP' và xác nhận năm switch hiện ra.",
+                "expected": "Năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị.",
+                "no": 2
+              },
+              {
+                "action": "And đọc trạng thái enabled của năm switch.",
+                "expected": "Cả năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều ở trạng thái enabled.",
+                "no": 3
+              },
+              {
+                "action": "And đọc badge lý do trong khối 'Gate giữ lại …' (danh sách các kết nối bị gate giữ lại, nằm dưới bảng 'Kết nối MCP') — không phải vùng 'MCP' của ConfigurationCenter.",
+                "expected": "Khối 'Gate giữ lại …' hiển thị dòng MCP-CONTEXT7 với badge 'Chưa chấp thuận'.",
+                "no": 4
+              }
+            ],
+            "tc_id": "M020-BB-J4",
+            "technique": "decision-table",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+              "ses_18c9cbf7ba465aaba458883384757eb9ac32c61c972fd2156ab7453d6a3d76c2"
+            ]
+          }
+        },
+        "executor_id": "candidate-replay",
+        "capacity_weight": 1,
+        "candidate_replay": {
+          "proposal_path": "docs/intel/_tests/_proposals/M020-BB-J4-1797063432969.json",
+          "script_sha256": "8bbe515a9a85e499a579045ee5de2ae685759eabe66650c3bbd3f5c441f41d7b"
+        }
+      }
+    ],
+    "target": {
+      "source": "manual",
+      "kind": "web",
+      "readiness": "probe-passed",
+      "base_url": "http://localhost:1420/"
+    },
+    "variable_keys": [
+      "baseUrl"
+    ],
+    "requires_credentials": false,
+    "executor": {
+      "registry_version": "1.0",
+      "host_capacity": 8,
+      "shards": [
+        {
+          "shard_id": "shard-c4a3e6670c7f164d",
+          "wave": 0,
+          "executor_id": "candidate-replay",
+          "executor_version": "1.0.0",
+          "capacity_weight": 1,
+          "retry_limit": 1,
+          "tc_ids": [
+            "M020-BB-J4"
+          ]
+        }
+      ]
+    },
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T08:36:51.826Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    }
+  },
+  "created_at": "2026-12-12T08:36:51.983Z",
+  "updated_at": "2026-12-12T08:37:04.472Z",
+  "finished_at": "2026-12-12T08:37:04.472Z",
+  "total": 1,
+  "completed": 1,
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J4",
+      "state": "pass",
+      "candidate_note": "Machine replay of the pending candidate 8bbe515a9a85 (candidate-replay executor, no model calls, 11559 ms). The candidate stays unapproved; approving the proposal promotes it to the live script."
+    }
+  ],
+  "attempts": [
+    {
+      "attempt_id": "attempt-b8ad79ed-b777-43ff-93a8-7d3a56d1e96f",
+      "control_run_id": "agent-545f52d4-0742-4a61-bc06-01950852ef6b-attempt-1",
+      "number": 1,
+      "session_id": "ses_d969a2801ffeL6xtcHk74tJ83z",
+      "state": "completed",
+      "started_at": "2026-12-12T08:36:51.983Z",
+      "finished_at": "2026-12-12T08:37:04.472Z",
+      "steps": [
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 1,
+          "op": "goto",
+          "status": "pass",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 2,
+          "op": "viewport",
+          "status": "pass",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 3,
+          "op": "reload",
+          "status": "pass",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 4,
+          "op": "click",
+          "status": "pass",
+          "locator": "internal:role=button[name=\"Cấu hình\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 5,
+          "op": "click",
+          "status": "pass",
+          "locator": "internal:role=button[name=\"MCP\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 6,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 7,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 8,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 9,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 10,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 11,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 12,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 13,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 14,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 15,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 16,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 17,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 18,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 19,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 20,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 21,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 22,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 23,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 24,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 25,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 26,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 27,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 28,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 29,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 30,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 31,
+          "op": "scroll",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 32,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 33,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 34,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 35,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 36,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 37,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 38,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-CONTEXT7\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 39,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-LOCAL-FIXTURE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 40,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-MARKITDOWN\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 41,
+          "op": "expect_state",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-PLAYWRIGHT\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 42,
+          "op": "wheel",
+          "status": "pass",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 43,
+          "op": "expect_text",
+          "status": "pass",
+          "locator": "internal:role=list",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 44,
+          "op": "expect_text",
+          "status": "pass",
+          "locator": "internal:role=list",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 45,
+          "op": "scroll",
+          "status": "pass",
+          "locator": "internal:role=switch[name=\"Chạy MCP-BROWSER-USE\"s]",
+          "decision": "replayed"
+        },
+        {
+          "tc_id": "M020-BB-J4",
+          "no": 46,
+          "op": "wheel",
+          "status": "pass",
+          "decision": "replayed"
+        }
+      ]
+    }
+  ],
+  "reports": {
+    "json_path": "docs/intel/_tests/_reports/agent-545f52d4-0742-4a61-bc06-01950852ef6b/completion.json",
+    "junit_path": "docs/intel/_tests/_reports/agent-545f52d4-0742-4a61-bc06-01950852ef6b/junit.xml",
+    "human_path": "docs/intel/_tests/_reports/agent-545f52d4-0742-4a61-bc06-01950852ef6b/bao-cao-hoan-tat.vi.md",
+    "signature_sha256": "2394ff42a7dbba439a0085b8c593ab153e5ef3b5d2cec23b0dbabad36575fc2a",
+    "signing_trust": "engine-ephemeral",
+    "release_authority": false
+  }
+}

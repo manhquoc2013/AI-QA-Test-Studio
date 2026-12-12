@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-BB-J5",
+  "run_id": "agent-07abe9e4-d942-495f-8413-9e0f5f5dc7d3",
+  "claim_id": "NTIzZWQxNGYtYTMxYi00NDhkLWJhMGUtODM5MTFhMmM0NDdj",
+  "owner_session_id": "ses_d96d34261ffeSP90bj805vYYqv",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "9d828953cda38c2d601f9cb6c688a6f1aae1f7ef07793c81f506adb1367c5bcc",
+  "evidence_sha256": "1125f37d7d47cbc06306718ca9fa1cb438f16aa6e5a5fea159200395eea27ddf",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-BB-J5\\2026-12-12T07-37-25-157Z-agent-07abe9e4-d942-495f-8413-9e0f5f5dc7d3.json",
+  "issued_at": "2026-12-12T07:37:25.157Z",
+  "oracle_checks": [
+    {
+      "no": 2,
+      "expected": "nav[aria-label='Điều hướng chính'] hiển thị ở 390×760.",
+      "tool_call_id": "chatcmpl-tool-83cf401bd4855ff8",
+      "step_call_id": "chatcmpl-tool-ae0dde86dc77fb30",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

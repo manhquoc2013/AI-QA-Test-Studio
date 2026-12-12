@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-6b51312e-e695-46ab-845c-955aacfac8b2",
+  "tc_id": "M020-BB-J4",
+  "branch": "test",
+  "note": "Không phải lỗi ứng dụng: bốn bước đều ghi đạt; khung hình khớp mức nền (5 dòng, hai 'Lỗi', ba 'Chưa chạy'/'Chưa chấp thuận', năm công tắc hiện, bấm được, đều tắt). Ca ghi LỖI vì bước chỉnh màn hình 1440×900 lúc mở đặt đồng thời cỡ máy lẫn số đo khung nhìn nên không phát lại trung thực. Sửa bước mở đầu để chỉ đặt số đo khung nhìn rồi chạy lại ca. Ảnh dừng trước danh sách 'Gate giữ lại …' nên dòng MCP-CONTEXT7 và nhãn 'Chưa chấp thuận' trong khối đó chưa thấy; cần ảnh cuộn tới danh sách.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_annotations/fa061c804f4739f3bf5b2729351785012bcbc482037b5be233846b18629f8bd1.json",
+  "session_id": "ses_d96ad702affe1opbakFRBdxLMo",
+  "updated_at": "2026-12-12T08:17:12.925Z"
+}

@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0",
+  "kind": "candidate",
+  "tc_id": "M020-BB-J3",
+  "approval": "pending",
+  "script_sha256": "67c758ad56594583ecd01a9d7ff9972e0f21d7b879dcba6f08a2c7895614fc05",
+  "live_script_sha256": null,
+  "recording_session_id": "ses_d96dae746ffeKJCezJV5YuKYRX",
+  "base_url": "http://localhost:1420/",
+  "actions": [
+    {
+      "op": "goto",
+      "url": "http://localhost:1420/"
+    },
+    {
+      "op": "viewport",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "note": "recorded rendering environment (not a case oracle)"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Nhà cung cấp model\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "select",
+      "selector": "internal:role=combobox[name=\"Nhà cung cấp\"s]",
+      "selection": {
+        "value": "custom"
+      }
+    },
+    {
+      "op": "fill",
+      "selector": "internal:role=textbox[name=\"Tên hiển thị\"s]",
+      "value": "UAT Reference"
+    },
+    {
+      "op": "fill",
+      "selector": "internal:role=combobox[name=\"Model\"s]",
+      "value": "gpt-4o-mini"
+    },
+    {
+      "op": "fill",
+      "selector": "internal:role=textbox[name=\"Base URL\"s]",
+      "value": "https://api.example.test/v1"
+    },
+    {
+      "op": "fill",
+      "selector": "internal:role=textbox[name=\"Tham chiếu khóa\"s]",
+      "value": "env://QA_UAT_KEY"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Thêm nhà cung cấp\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "contains": "Đã lưu \"UAT Reference\" vào cấu hình.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=list[name=\"Đã thêm\"s]",
+      "contains": "UAT Reference",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Nhà cung cấp model\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=list[name=\"Đã thêm\"s]",
+      "contains": "UAT Reference",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Gỡ UAT Reference\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "contains": "Đã gỡ \"UAT Reference\" khỏi cấu hình.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    }
+  ],
+  "replay_verdict": "pass",
+  "checked_points": [
+    {
+      "no": 1,
+      "checks": 0
+    },
+    {
+      "no": 2,
+      "checks": 0
+    },
+    {
+      "no": 3,
+      "checks": 0
+    },
+    {
+      "no": 4,
+      "checks": 2
+    },
+    {
+      "no": 6,
+      "checks": 1
+    },
+    {
+      "no": 8,
+      "checks": 1
+    }
+  ],
+  "unchecked_points": [],
+  "replay_session_id": "ses_replay_57c4b8f2-b3c7-485a-94ad-7187e83364ad",
+  "observed_expectations": [
+    {
+      "op": "expect_text",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "contains": "Đã lưu \"UAT Reference\" vào cấu hình.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=list[name=\"Đã thêm\"s]",
+      "contains": "UAT Reference",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=list[name=\"Đã thêm\"s]",
+      "contains": "UAT Reference",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "contains": "Đã gỡ \"UAT Reference\" khỏi cấu hình.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    }
+  ],
+  "definition_sha256": "7b894ff362c1410bea2f26c69b5c21c896a4614819d6f297ecd729751c77f459",
+  "build_identity": {
+    "identity_id": "external-a920ec4b12be",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036"
+  }
+}

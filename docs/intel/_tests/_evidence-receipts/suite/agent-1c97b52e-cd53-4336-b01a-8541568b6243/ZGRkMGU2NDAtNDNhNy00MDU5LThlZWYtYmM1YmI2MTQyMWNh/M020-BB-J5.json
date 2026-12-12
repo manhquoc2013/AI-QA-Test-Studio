@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-BB-J5",
+  "run_id": "agent-1c97b52e-cd53-4336-b01a-8541568b6243",
+  "claim_id": "ZGRkMGU2NDAtNDNhNy00MDU5LThlZWYtYmM1YmI2MTQyMWNh",
+  "owner_session_id": "ses_d96ca6f5effe7tNtu3ZkC4zFLZ",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "9e32da64e4a38cccafd549c3b1f0031f12a1ff996fd497fccb59901ffb32deb7",
+  "evidence_sha256": "f3ee02ab84cb6abd4034a7055630f6bb90bad2eba77a1b8e795bbd63e3175ac0",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-BB-J5\\2026-12-12T07-46-49-156Z-agent-1c97b52e-cd53-4336-b01a-8541568b6243.json",
+  "issued_at": "2026-12-12T07:46:49.156Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "nav[aria-label='Điều hướng chính'] hiển thị ở 390×760.",
+      "tool_call_id": "chatcmpl-tool-8d38621665351fed",
+      "step_call_id": "chatcmpl-tool-824f1923a1d279f6",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 2,
+      "expected": "Nút rail 'Dự án' hiển thị.",
+      "tool_call_id": "chatcmpl-tool-9854354380dbe24f",
+      "step_call_id": "chatcmpl-tool-b4ba74471f1d25c4",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 3,
+      "expected": "Nút rail 'Lượt chạy' hiển thị.",
+      "tool_call_id": "chatcmpl-tool-85c854cb2865ec75",
+      "step_call_id": "chatcmpl-tool-b4ba74471f1d25c4",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 4,
+      "expected": "Nút rail 'Hiện vật' hiển thị.",
+      "tool_call_id": "chatcmpl-tool-afd5ac872c70c904",
+      "step_call_id": "chatcmpl-tool-b4ba74471f1d25c4",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 5,
+      "expected": "Nút rail 'Tiện ích' hiển thị.",
+      "tool_call_id": "chatcmpl-tool-b8695ade64213283",
+      "step_call_id": "chatcmpl-tool-b4ba74471f1d25c4",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 6,
+      "expected": "Nút rail 'Cấu hình' hiển thị.",
+      "tool_call_id": "chatcmpl-tool-bc00ff204dc249f4",
+      "step_call_id": "chatcmpl-tool-b4ba74471f1d25c4",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 7,
+      "expected": "Nút rail 'Cấu hình' ở trạng thái enabled.",
+      "tool_call_id": "chatcmpl-tool-ab76af725ff6453c",
+      "step_call_id": "chatcmpl-tool-b4ba74471f1d25c4",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 8,
+      "expected": "Sau click thật, nav 'Mục cấu hình' hiển thị nhãn 'Giao diện' — dialog đã mở ở 390×760.",
+      "tool_call_id": "chatcmpl-tool-9bf5ea402bc33e63",
+      "step_call_id": "chatcmpl-tool-827186eb08858a38",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 2,
+      "expected": "nav[aria-label='Điều hướng chính'] hiển thị ở 390×760.",
+      "tool_call_id": "chatcmpl-tool-93609db979ce541a",
+      "step_call_id": "chatcmpl-tool-824f1923a1d279f6",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 3,
+      "expected": "Năm nút rail hiển thị và nút 'Cấu hình' ở trạng thái enabled.",
+      "tool_call_id": "chatcmpl-tool-9bad879cd6e622ec",
+      "step_call_id": "chatcmpl-tool-b4ba74471f1d25c4",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 4,
+      "expected": "Sau click, nav 'Mục cấu hình' hiển thị nhãn 'Giao diện' — popup đã mở ở 390×760.",
+      "tool_call_id": "chatcmpl-tool-9a4f50c99460b18c",
+      "step_call_id": "chatcmpl-tool-827186eb08858a38",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

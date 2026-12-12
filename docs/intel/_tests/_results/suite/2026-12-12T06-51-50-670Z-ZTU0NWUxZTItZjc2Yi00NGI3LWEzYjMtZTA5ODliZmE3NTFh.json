@@ -1,0 +1,206 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-105d4b73-0135-41a3-a6de-7dae61b135c9",
+  "claim_id": "ZTU0NWUxZTItZjc2Yi00NGI3LWEzYjMtZTA5ODliZmE3NTFh",
+  "payload_hash": "108e523527d0ec4835fa584f78759b391e67b342ea691a1229e7be459c62fc39",
+  "run_at": "2026-12-12T06:51:55.143Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97008f75ffep0iePUmCKo78DP",
+  "manifest_id": "manifest-ccb01402c88725cac649",
+  "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T06:45:00.666Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 1,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J5",
+      "name": "M020-BB-J5 — 390×760: rail là thanh icon ngang, không tràn ngang, Cấu hình vẫn mở/đóng được",
+      "status": "skip",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Đặt khung nhìn 390x760 rồi nạp lại trang",
+          "status": "skip"
+        },
+        {
+          "no": 2,
+          "action": "Đọc hộp bao của thanh icon, của thanh trên và của từng nút icon",
+          "status": "skip"
+        },
+        {
+          "no": 3,
+          "action": "Đọc hộp bao của mọi phần tử hiển thị để tìm phần tử tràn ngang",
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "action": "Đo nút 'Cấu hình' trên thanh icon (hiển thị, trong màn hình, 40x40)",
+          "status": "skip"
+        },
+        {
+          "no": 5,
+          "action": "Click thật vào nút 'Cấu hình'",
+          "status": "skip"
+        },
+        {
+          "no": 6,
+          "action": "Kiểm tra hộp thoại mở ra ở 390x760",
+          "status": "skip"
+        },
+        {
+          "no": 7,
+          "action": "Nhấn Escape",
+          "status": "skip"
+        },
+        {
+          "no": 8,
+          "action": "Xác nhận hộp thoại đã đóng và đọc phần tử đang giữ focus",
+          "status": "skip"
+        }
+      ],
+      "error": "Ca này chưa được chạy. Toàn bộ ca đo ở khung nhìn 390x760, nhưng phiên chạy chỉ làm việc ở khung nhìn 1440x900 của ca trước đó và kết thúc trước khi kịp đổi khung nhìn — chưa từng nạp lại trang ở chiều rộng 390. Vì vậy không có một số đo nào về vị trí hay bề rộng của thanh icon, của thanh trên, của từng nút icon, cũng không có ảnh chụp nào ở 390x760 và cũng chưa đóng mở lại hộp thoại Cấu hình ở bề rộng này. Không thể ghi nhận đạt hay hỏng. Lưu ý cho người xét: vì chưa đo ở 390x760, nhận định trong mô tả ca (rằng tài liệu cũ ghi 'nút rail bị ẩn ở ≤760px' còn giao diện hiện tại vẫn giữ nút) vẫn chưa được kiểm chứng bằng số đo thật trong lần chạy này.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_0929fb24-e5a5-48c5-bfd9-3f770607b50d",
+        "campaign_attempt_id": "attempt-b32d8da6-f8c6-42ac-a1ea-3e34b6dc882f",
+        "shard_id": "shard-705bcd7861be1481",
+        "manifest_id": "manifest-ccb01402c88725cac649",
+        "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "ae67b2d808f06fe3f083cf143e7517cdc174b7c83deb9d96cf0348626ab3f2a4",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "a0fb72c827ed3058d3c26c93168ff398d9ec3309f576e7538413d658741a037d"
+      },
+      "definition_snapshot": {
+        "group": "F-071 — App Shell & Navigation: rail 390×760",
+        "test_case": {
+          "assertion_sha256": "ae67b2d808f06fe3f083cf143e7517cdc174b7c83deb9d96cf0348626ab3f2a4",
+          "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Ở 390×760, rail nav[aria-label='Điều hướng chính'] (.app-rail) là thanh icon NGANG: bounding box trải hết bề rộng viewport (left ≈ 0, right ≈ 390) và mép trên nằm dưới topbar .app-topbar; các nút icon button.app-rail__btn có cùng y-centre và x tăng dần từ trái sang phải (một hàng ngang, không phải cột dọc); rail hiển thị và không bị cắt. Ghi lại computed flex-direction/grid-row như quan sát TUỲ CHỌN nếu kênh đo có — không phải tiêu chí pass/fail.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Không phần tử hiển thị nào vượt biên ngang ở 390×760: mọi element visible có bounding box nằm trong 0..390 (không rect.right > 390, không rect.left < 0), và bounding box của chính rail có right ≤ 390. Vị trí/bề rộng cuộn ngang của trang chỉ là bằng chứng phụ nếu đọc được, không phải tiêu chí; ảnh chụp màn hình ở 390×760 là bằng chứng cho mục này.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Nút rail button.app-rail__btn[aria-label='Cấu hình'] hiển thị trong thanh icon ngang, bounding box nằm trọn trong viewport 390×760, kích thước 40×40 — vẫn với tới được ở bề rộng này.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 6,
+              "checks": [
+                {
+                  "text": "Cấu hình",
+                  "within": {
+                    "name": "Cấu hình",
+                    "role": "dialog"
+                  }
+                }
+              ],
+              "expected": "Click thật mở popup: [role='dialog'][aria-modal='true'] với h2#settings-title 'Cấu hình' và nav[aria-label='Mục cấu hình'] bảy mục.",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 7,
+              "expected": "Escape đóng popup: [role='dialog'] và h2#settings-title không còn trong cây trang ở 390×760.",
+              "no": 5
+            },
+            {
+              "checkpoint_no": 8,
+              "expected": "Sau Escape, phần tử đang giữ focus đọc từ cây accessibility là button.app-rail__btn[aria-label='Cấu hình'] — hoặc đúng phần tử thực sự giữ focus (ghi lại chính xác, kể cả body) nếu trình duyệt đặt focus chỗ khác; không được suy ra và không được coi document.activeElement/computed style là kênh đo sẵn có.",
+              "no": 6
+            }
+          ],
+          "feature_id": "F-071",
+          "labels": [
+            "ci:F-071.gui.1",
+            "m020",
+            "blackbox",
+            "uat"
+          ],
+          "name": "M020-BB-J5 — 390×760: rail là thanh icon ngang, không tràn ngang, Cấu hình vẫn mở/đóng được",
+          "notes": "Nhóm F-072 (AC-17) ghi 'nút rail bị ẩn ở ≤760px'; tokens.css:413-441 hiện chỉ đổi .app-rail sang flex-direction row, grid-row 2, grid-column 1 / -1 — nút 'Cấu hình' vẫn hiện. Ca này đo theo CSS đang chạy, không theo câu mô tả cũ. Kênh đo của campaign không đọc được computed style/scrollWidth; hình học bounding box + cây a11y là bằng chứng của ca này (docs/intel/_work/test-manager/m020-uat.md §1).",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420 phục vụ bản desktop-ui của checkout này; khung nhìn emulate width=390, height=760 (KHÔNG dùng preset 'mobile' 390×844); Chromium của host; theme Sáng; API orchestrator ở http://127.0.0.1:8791 với Authorization: Bearer dev-local-token. Click mở Cấu hình là click thật trên nút rail, không dùng element.click() trong script.",
+          "priority": "Major",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation/feature-brief.md AC-9, AC-10; apps/desktop-ui/src/styles/tokens.css:413-441 (@media max-width: 760px); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+          },
+          "steps": [
+            {
+              "action": "Given emulate khung nhìn 390×760 (width=390, height=760), mở http://localhost:1420 rồi reload trang để áp khung nhìn.",
+              "no": 1
+            },
+            {
+              "action": "Then đọc bounding box từ element box/visibility và cây accessibility: left, right, top, width của nav[aria-label='Điều hướng chính'], top của topbar .app-topbar, và left/right/top/y-centre của từng button.app-rail__btn; so sánh một hàng ngang với một cột dọc.",
+              "expected": "Ở 390×760, rail nav[aria-label='Điều hướng chính'] (.app-rail) là thanh icon NGANG: bounding box trải hết bề rộng viewport (left ≈ 0, right ≈ 390) và mép trên nằm dưới topbar .app-topbar; các nút icon button.app-rail__btn có cùng y-centre và x tăng dần từ trái sang phải; rail hiển thị và không bị cắt.",
+              "no": 2
+            },
+            {
+              "action": "And đọc bounding box của mọi phần tử hiển thị trong trang (element box/visibility) và so rect.left/rect.right với 0 và 390, gồm cả rail; đọc thêm vị trí/bề rộng cuộn ngang của trang nếu kênh có (bằng chứng phụ); chụp ảnh màn hình ở 390×760.",
+              "expected": "Không phần tử hiển thị nào vượt biên ngang ở 390×760: mọi element visible có bounding box trong 0..390, bounding box của rail có right ≤ 390.",
+              "no": 3
+            },
+            {
+              "action": "And đo nút rail button.app-rail__btn[aria-label='Cấu hình']: hiển thị, bounding box nằm trong 0..390 × 0..760, kích thước 40×40.",
+              "expected": "Nút rail button.app-rail__btn[aria-label='Cấu hình'] hiển thị trong thanh icon ngang, bounding box nằm trọn trong viewport 390×760, kích thước 40×40 — vẫn với tới được ở bề rộng này.",
+              "no": 4
+            },
+            {
+              "action": "When click thật (chuột) vào nút rail aria-label 'Cấu hình'.",
+              "no": 5
+            },
+            {
+              "action": "Then kiểm tra popup: [role='dialog'][aria-modal='true'] với aria-labelledby='settings-title' chứa h2#settings-title 'Cấu hình'; chụp ảnh màn hình ở 390×760.",
+              "expected": "Click thật mở popup: [role='dialog'][aria-modal='true'] với h2#settings-title 'Cấu hình' và nav[aria-label='Mục cấu hình'] bảy mục.",
+              "no": 6
+            },
+            {
+              "action": "And nhấn Escape.",
+              "expected": "Escape đóng popup: [role='dialog'] và h2#settings-title không còn trong cây trang ở 390×760.",
+              "no": 7
+            },
+            {
+              "action": "Then xác nhận [role='dialog'] không còn trong cây trang và đọc phần tử đang giữ focus từ cây accessibility sau Esc, ghi lại chính xác (kể cả nếu là body).",
+              "expected": "Sau Escape, phần tử đang giữ focus đọc từ cây accessibility là button.app-rail__btn[aria-label='Cấu hình'] — hoặc đúng phần tử thực sự giữ focus (ghi lại chính xác, kể cả body).",
+              "no": 8
+            }
+          ],
+          "tc_id": "M020-BB-J5",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "payload": {
+    "schema_version": "1.0",
+    "report_id": "report-05af0b4260f7c1e29703",
+    "run_id": "agent-27a8aae3-1976-41d6-bd2f-46ef13a71726",
+    "completed_at": "2026-12-12T07:15:03.541Z",
+    "manifest_id": "manifest-05af0b4260f7c1e29703",
+    "manifest_sha256": "05af0b4260f7c1e297037bf48f0a7a2ee6d67469582579a1065a48f3c747c585",
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T07:06:29.229Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    },
+    "release_authority": false,
+    "signing_trust": "engine-ephemeral",
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "cases": [
+      {
+        "tc_id": "M020-BB-J2",
+        "name": "M020-BB-J2 — ui.theme đi vòng qua settings store: PUT 200, GET trả light/dark, data-theme theo store",
+        "status": "error",
+        "error": "Ca không đóng dấu được các bước 4-10, nên không thể xác nhận đạt dù mọi thứ đo được đều đúng. Lý do phía đo: hệ thống kiểm soát bước chạy không nhận đóng dấu cho các tiêu chí kiểm tra lượt gọi lưu/đọc cấu hình (PUT /settings/ui.theme, GET /settings), và việc gọi thẳng địa chỉ 127.0.0.1:8791 bị chặn vì nằm ngoài địa chỉ ca khai báo — các lượt đọc cửa hàng cấu hình phải lấy từ nhật ký mạng của chính ứng dụng. Những gì đo được đều đúng như ca mô tả: PUT /settings/ui.theme trả 200 ở cả ba lượt lưu; GET /settings trả 200 ở mọi lượt đọc; hộp chọn chủ đề đọc ra 'light' sau khi chọn Sáng và 'dark' sau khi chọn Tối; sau hai lần đóng rồi mở lại hộp thoại giá trị vẫn là 'light' rồi 'dark', tức đọc lại từ cửa hàng cấu hình chứ không từ bộ nhớ của hộp thoại vừa đóng; trạng thái cuối đúng baseline 'dark'. Khác biệt duy nhất với mô tả ca: revision của khóa ui.theme đo lúc chạy là 30 chứ không phải 27 như lúc soạn, còn giá trị baseline 'dark' thì đúng. Không ghi nhận lỗi sản phẩm.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_913b2aee-6381-45dd-8d1d-9beb4f022dc6",
+          "campaign_attempt_id": "attempt-ceefab00-d8a7-4ec0-8d35-8c69c2cfce93",
+          "shard_id": "shard-6f17932ee2ded33e",
+          "manifest_id": "manifest-05af0b4260f7c1e29703",
+          "manifest_sha256": "05af0b4260f7c1e297037bf48f0a7a2ee6d67469582579a1065a48f3c747c585",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "d2361bb1bc8f0087cbb6447f7d06b6b7bd3ed5ef9f72f73ba4596ed6512ad275",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "851490f8f7f195356659706b0f5cd03bc48fdb5e54099f7c2719a45c3b3dd234"
+        }
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value_base64": "CYUMB5qb/tmHCrrwJhT3O+CCNMCGU75avHHb5VwlxifQ4WYzQgJNxk+Swse1KyZ3Z39DpqH7oD7lDT8rbSffDg==",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEARkbZX1Z2HW8MbwnFBOFK+OfSUIcuP4PAhtQu4csbj8o=\n-----END PUBLIC KEY-----\n",
+    "public_key_sha256": "33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"
+  }
+}

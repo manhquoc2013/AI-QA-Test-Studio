@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-BB-J1",
+  "run_id": "agent-105d4b73-0135-41a3-a6de-7dae61b135c9",
+  "claim_id": "ZTIxNTUxNWEtZjU2Ny00MGI1LTg2ZDctMDUxOTFjZjM0MjUx",
+  "owner_session_id": "ses_d96f9d9e9ffeWg18b0RG6x01zr",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "9060eeaa6123bee4a10a842d26593802510bedd25da5d1b588d00a150c47fee8",
+  "evidence_sha256": "e76edad6e221192df3170d2745a106452dabc33e0e1cc839b679b5efacb03fd6",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-BB-J1\\2026-12-12T06-57-01-017Z-agent-105d4b73-0135-41a3-a6de-7dae61b135c9.json",
+  "issued_at": "2026-12-12T06:57:01.017Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "Hộp thoại là modal: [role='dialog'][aria-modal='true'] có aria-labelledby='settings-title' và chứa h2#settings-title với chữ 'Cấu hình'.",
+      "tool_call_id": "chatcmpl-tool-8bf766eb1e8c142a",
+      "step_call_id": "chatcmpl-tool-9cde3a0167a135af",
+      "method": "browser.assert.checks"
+    }
+  ],
+  "oracle_failures": [
+    {
+      "no": 3,
+      "expected": "{\"ref\":\"[role='dialog'][aria-modal='true'][aria-labelledby='settings-title']\",\"state\":\"hidden\"}",
+      "tool_call_id": "chatcmpl-tool-8bc57b5a807853e3",
+      "step_call_id": "chatcmpl-tool-9cde3a0167a135af",
+      "method": "browser.assert"
+    }
+  ]
+}

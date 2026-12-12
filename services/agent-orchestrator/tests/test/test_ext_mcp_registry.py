@@ -427,3 +427,99 @@ def test_restart_refused_when_the_audit_write_fails(tmp_path, monkeypatch):
         assert len(_spawns(ledger)) == spawns == 1, (spawns, registry.audit_errors)
     finally:
         registry.stop()
+
+
+def test_missing_launcher_is_named_not_spawned(tmp_path, monkeypatch):
+    """A launcher absent from PATH is reported by name, with one install hint.
+
+    ``uvx`` is the real case: two builtin manifests run through it and a machine
+    without ``uv`` used to see only ``spawn_failed/FileNotFoundError``.
+    """
+    payload = _server("s1", tools=("ping",))
+    payload["command"] = ["ai-qa-no-such-launcher", "--cli-mcp"]
+    outcome, ledger = _load(tmp_path, [payload], monkeypatch)
+    specs = _specs(outcome)
+    assert specs, outcome
+    registry, _ = _registry()
+    try:
+        registry.start(specs, enabled=frozenset({"s1"}))
+        record = registry.server("s1")
+        assert record is not None
+        assert record.state == "failed"
+        assert record.detail["reason"] == "command_missing"
+        assert record.detail["error"] == "ai-qa-no-such-launcher"
+        assert "ai-qa-no-such-launcher" in record.detail["hint"]
+        loaded = registry.loaded["s1"]
+        assert loaded["reason"] == "command_missing"
+        assert "ai-qa-no-such-launcher" in loaded["message"]
+        assert _spawns(ledger) == [], "a missing launcher is never spawned"
+    finally:
+        registry.stop()
+
+
+def test_over_capacity_names_the_bound_and_the_fix(tmp_path, monkeypatch):
+    """F-064-AC-5: the third opted-in server is idle *by the bound*, and says so."""
+    payloads = [_server(ident, tools=("ping",)) for ident in ("s1", "s2", "s3")]
+    outcome, _ledger = _load(tmp_path, payloads, monkeypatch)
+    registry, module = _registry()
+    try:
+        registry.start(_specs(outcome), enabled=frozenset({"s1", "s2", "s3"}))
+        rejected = [row for row in registry.rejected if row["decision"] == "over_capacity"]
+        assert [row["id"] for row in rejected] == ["s3"], registry.rejected
+        assert rejected[0]["message"], rejected[0]
+        assert str(module.MAX_CONCURRENT_SERVERS) in rejected[0]["message"]
+        loaded = registry.loaded["s3"]
+        assert loaded["reason"] == "over_capacity"
+        assert str(module.MAX_CONCURRENT_SERVERS) in loaded["message"]
+    finally:
+        registry.stop()
+
+
+def test_a_mute_child_names_its_failure(tmp_path, monkeypatch):
+    """A child that exits without answering is reported, not left blank.
+
+    Before this, a packaged server that spawned and died showed ``unhealthy``
+    with ``reason``, ``last_error`` and ``message`` all null — indistinguishable
+    from a server that never started.
+    """
+    payload = _server("s1", tools=("ping",))
+    payload["command"] = [sys.executable, "-c", "raise SystemExit(0)"]
+    outcome, _ledger = _load(tmp_path, [payload], monkeypatch)
+    specs = _specs(outcome)
+    assert specs, outcome
+    registry, _ = _registry()
+    try:
+        registry.start(specs, enabled=frozenset({"s1"}))
+        record = registry.server("s1")
+        assert record is not None
+        assert _wait(
+            lambda: record.state in ("unhealthy", "failed") and bool((record.detail or {}).get("error")),
+            timeout=15.0,
+        ), (record.state, record.detail)
+        assert set(record.detail) <= {"error", "reason", "hint"}, record.detail
+        assert record.detail["error"], record.detail
+    finally:
+        registry.stop()
+
+
+def test_unresolvable_secret_is_explained_not_dumped(tmp_path, monkeypatch):
+    """A ref the store cannot resolve maps to one sentence; the ref never leaks."""
+    payload = _server(
+        "s1", tools=("ping",), extra_env={"STUB_EXTRA": "env://QA_SURELY_UNSET_42"}
+    )
+    monkeypatch.delenv("QA_SURELY_UNSET_42", raising=False)
+    outcome, ledger = _load(tmp_path, [payload], monkeypatch)
+    specs = _specs(outcome)
+    assert specs, outcome
+    registry, _ = _registry()
+    try:
+        registry.start(specs, enabled=frozenset({"s1"}))
+        record = registry.server("s1")
+        assert record is not None and record.state == "failed"
+        assert record.detail["reason"] == "spawn_failed"
+        assert record.detail["error"] == "UnresolvableSecretRefError"
+        assert "tham chiếu khóa" in record.detail["hint"]
+        assert "QA_SURELY_UNSET_42" not in json.dumps(record.detail)
+        assert _spawns(ledger) == []
+    finally:
+        registry.stop()

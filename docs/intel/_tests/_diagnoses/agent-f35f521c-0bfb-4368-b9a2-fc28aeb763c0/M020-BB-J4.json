@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-f35f521c-0bfb-4368-b9a2-fc28aeb763c0",
+  "tc_id": "M020-BB-J4",
+  "branch": "test",
+  "note": "Lỗi phía ca, không phải sản phẩm. Hai ô kiểm đầu chỉ nói 'hiển thị'/'bật được' mà không nêu đích, nên 10 lượt kiểm trực tiếp đều đạt nhưng không gắn được, không sang được bước 3–4. Ô kiểm thứ ba chỉ vào vùng tên 'MCP' là khối lưu trữ mcp.connections/mcp.policy (sections.ts:48), không chứa 'Chưa chấp thuận'; chữ đó nằm ở danh sách gate chặn trong McpConnections.tsx, cạnh MCP-CONTEXT7. Nền hiện tại cũng lệch: 2 dòng 'Lỗi', 4/5 công tắc BẬT, 5 bản ghi bật sẵn — cần trả về rỗng rồi chạy lại.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/337aa3a21dfedfd9985a60e91715869882e7c7f153bb1ab3416aaf3ad8ac7a85/image",
+  "session_id": "ses_d96d57200ffe2nwMD1jq2cDD2T",
+  "updated_at": "2026-12-12T07:34:23.044Z"
+}

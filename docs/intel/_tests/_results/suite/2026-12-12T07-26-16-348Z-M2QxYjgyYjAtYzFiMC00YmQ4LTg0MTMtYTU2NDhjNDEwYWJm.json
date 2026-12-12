@@ -1,0 +1,236 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-e3cf2520-2162-4b50-84fa-a4f73e175723",
+  "claim_id": "M2QxYjgyYjAtYzFiMC00YmQ4LTg0MTMtYTU2NDhjNDEwYWJm",
+  "payload_hash": "1fe12abf0922f0528c68a05f996087fae7f4a8d6180d946bcfd076f2f20af5f6",
+  "run_at": "2026-12-12T07:28:06.717Z",
+  "agent": "test-runner",
+  "session_id": "ses_d96dae746ffeKJCezJV5YuKYRX",
+  "manifest_id": "manifest-36f0c95f20a9b6e55ccf",
+  "manifest_sha256": "36f0c95f20a9b6e55ccf1a37399cdca1c21d1700f3d875521a9b09daf251d46b",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T07:26:08.552Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J3",
+      "name": "M020-BB-J3 — Lưu, liệt kê, reload rồi gỡ một nhà cung cấp với tham chiếu env://QA_UAT_KEY",
+      "status": "pass",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở 1420 ở 1440×900, mở Cấu hình → 'Nhà cung cấp model', ghi lại danh sách đang có",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Chọn preset 'Tùy chỉnh (OpenAI-compatible)' trong select#provider-preset",
+          "status": "pass"
+        },
+        {
+          "no": 3,
+          "action": "Điền tên 'UAT Reference', model 'gpt-4o-mini', base URL 'https://api.example.test/v1', tham chiếu khóa 'env://QA_UAT_KEY'",
+          "status": "pass"
+        },
+        {
+          "no": 4,
+          "action": "Bấm 'Thêm nhà cung cấp', đọc status note và danh sách 'Đã thêm'",
+          "status": "pass"
+        },
+        {
+          "no": 5,
+          "action": "Quan sát network: PUT /models/providers/p-uat-reference",
+          "status": "pass"
+        },
+        {
+          "no": 6,
+          "action": "Reload, mở lại popup, đọc danh sách 'Đã thêm'",
+          "status": "pass"
+        },
+        {
+          "no": 7,
+          "action": "Quan sát network: GET /models/providers khi popup mount",
+          "status": "pass"
+        },
+        {
+          "no": 8,
+          "action": "Bấm 'Gỡ UAT Reference', đọc status note",
+          "status": "pass"
+        },
+        {
+          "no": 9,
+          "action": "Quan sát network: DELETE /models/providers/p-uat-reference",
+          "status": "pass"
+        },
+        {
+          "no": 10,
+          "action": "Ghi nhận dòng 'UAT Reference' đã biến mất khỏi danh sách kèm ảnh",
+          "status": "pass"
+        }
+      ],
+      "screenshot_ref": "dda2f309-2c64-46be-aad5-047c220f66af",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/db577aef44e994fb5f546a10aa34cbaf2b9786c324be0a2a5cc5891908a937aa.jpg",
+      "lineage": {
+        "attempt_id": "tat_2c11869f-da40-48a9-92c9-7d09118efa23",
+        "campaign_attempt_id": "attempt-218f7f78-142c-439f-9937-0c0981e451bc",
+        "shard_id": "shard-46f3ffa37365f4d7",
+        "manifest_id": "manifest-36f0c95f20a9b6e55ccf",
+        "manifest_sha256": "36f0c95f20a9b6e55ccf1a37399cdca1c21d1700f3d875521a9b09daf251d46b",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "7b894ff362c1410bea2f26c69b5c21c896a4614819d6f297ecd729751c77f459",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "10de5cba17cede21695804f0826914c1d02ffb2074493e3fa7d66d75a87f4918"
+      },
+      "definition_snapshot": {
+        "group": "F-057 — Provider Records: lưu / liệt kê / reload / gỡ qua UI",
+        "test_case": {
+          "assertion_sha256": "7b894ff362c1410bea2f26c69b5c21c896a4614819d6f297ecd729751c77f459",
+          "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+          "expected": [
+            {
+              "checkpoint_no": 4,
+              "checks": [
+                {
+                  "text": "Đã lưu \"UAT Reference\" vào cấu hình.",
+                  "within": {
+                    "name": "Cấu hình",
+                    "role": "dialog"
+                  }
+                }
+              ],
+              "expected": "Status note báo 'Đã lưu \"UAT Reference\" vào cấu hình.'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 4,
+              "checks": [
+                {
+                  "text": "UAT Reference",
+                  "within": {
+                    "name": "Đã thêm",
+                    "role": "list"
+                  }
+                }
+              ],
+              "expected": "Danh sách 'Đã thêm' có dòng mang tên 'UAT Reference'.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 6,
+              "checks": [
+                {
+                  "text": "UAT Reference",
+                  "within": {
+                    "name": "Đã thêm",
+                    "role": "list"
+                  }
+                }
+              ],
+              "expected": "Sau reload và mở lại popup, danh sách vẫn có dòng 'UAT Reference' — bản ghi đọc lại từ store.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 8,
+              "checks": [
+                {
+                  "text": "Đã gỡ \"UAT Reference\" khỏi cấu hình.",
+                  "within": {
+                    "name": "Cấu hình",
+                    "role": "dialog"
+                  }
+                }
+              ],
+              "expected": "Status note báo 'Đã gỡ \"UAT Reference\" khỏi cấu hình.'.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-057",
+          "labels": [
+            "ci:F-057.journey.1",
+            "m020",
+            "blackbox",
+            "uat"
+          ],
+          "name": "M020-BB-J3 — Lưu, liệt kê, reload rồi gỡ một nhà cung cấp với tham chiếu env://QA_UAT_KEY",
+          "notes": "Kênh đo của campaign không nhận check kiểu request, và không có check kind cho sự vắng mặt, nên KHÔNG có tiêu chí máy cho: status PUT /models/providers/p-uat-reference, status GET /models/providers, status DELETE /models/providers/p-uat-reference, và việc dòng 'UAT Reference' đã biến mất khỏi danh sách. Đó là quan sát: đọc network log của trang ghi status + response body, và ghi danh sách sau khi gỡ bằng ảnh. Bốn tiêu chí UI còn lại giữ nguyên dạng text: note lưu, dòng trong danh sách, dòng còn nguyên sau reload, note gỡ. Nút gỡ của dòng mang nhãn 'Gỡ' và aria-label 'Gỡ UAT Reference' (SettingsDialog.tsx:415-421); danh sách là ul[aria-label='Đã thêm'] (:405).",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate 1440×900; Chromium của host. Baseline đo được: models.providers đã có bản ghi p-live 'Live' (kind openai, model gpt-4o-mini, secret_ref env://QA_LIVE_KEY) — danh sách KHÔNG rỗng, nên nhánh 'Chưa có nhà cung cấp nào được lưu' không phải nhánh sống. Nếu id p-uat-reference đã tồn tại thì gỡ trước bằng chính các bước của ca này. Chỉ dùng tham chiếu env://QA_UAT_KEY — không nhập khoá literal ở bất kỳ trường nào.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-016-model-connections/_features/F-057-provider-records/feature-brief.md F-057-AC-2, F-057-AC-5, F-057-AC-7; docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-13 (chỉ tham chiếu secret); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 ở 1440×900, click thật nút rail 'Cấu hình', click nút nav 'Nhà cung cấp model'; ghi lại danh sách đang có (bước quan sát, phải thấy dòng 'Live').",
+              "no": 1
+            },
+            {
+              "action": "When chọn option preset OpenAI-compatible tùy chỉnh trong select#provider-preset.",
+              "no": 2
+            },
+            {
+              "action": "And điền form: tên 'UAT Reference', model 'gpt-4o-mini', base URL 'https://api.example.test/v1', tham chiếu khóa 'env://QA_UAT_KEY'.",
+              "no": 3
+            },
+            {
+              "action": "And click nút 'Thêm nhà cung cấp', rồi đọc status note và danh sách ul[aria-label='Đã thêm'].",
+              "no": 4
+            },
+            {
+              "action": "Then đọc network log: ghi lại status của PUT /models/providers/p-uat-reference và response body (bước quan sát — không có tiêu chí máy).",
+              "no": 5
+            },
+            {
+              "action": "And reload trang, mở lại Cấu hình → 'Nhà cung cấp model', đọc danh sách 'Đã thêm' — đây là bằng chứng lưu bền trong store.",
+              "no": 6
+            },
+            {
+              "action": "And đọc network log: ghi lại status của GET /models/providers mà popup phát ra khi mount (bước quan sát).",
+              "no": 7
+            },
+            {
+              "action": "When click nút 'Gỡ' của dòng 'UAT Reference' (aria-label 'Gỡ UAT Reference'), rồi đọc status note.",
+              "no": 8
+            },
+            {
+              "action": "Then đọc network log: ghi lại status của DELETE /models/providers/p-uat-reference (bước quan sát).",
+              "no": 9
+            },
+            {
+              "action": "And ghi nhận dòng 'UAT Reference' đã biến mất khỏi danh sách 'Đã thêm' kèm ảnh chụp (bước quan sát).",
+              "no": 10
+            }
+          ],
+          "tc_id": "M020-BB-J3",
+          "technique": "equivalence",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+          ]
+        }
+      }
+    }
+  ]
+}

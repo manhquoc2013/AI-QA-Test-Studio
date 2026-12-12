@@ -12,7 +12,11 @@
       "oracle": "apps/desktop-ui/tests/configuration_center.test.ts:101 - asserts theme.ts no longer matches /localStorage/ and that ui.theme is named; source-contract only, it cannot observe the store write.",
       "oracle_level": "source-contract",
       "run_receipt": "qa/07-qa-report-w2.md section 4 run 2: exit 0, tests 25, pass 25, fail 0, skipped 0 (run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655), bound to 1591140c4; git diff --stat 1591140c4 18aa6860f -- apps/desktop-ui is empty, so the bytes stand.",
-      "owed_at_release": "One observed PUT of ui.theme carrying if_revision from the settings popup after M-015 registers the key, including the 409 retry path. Not met on this checkout."
+      "status": "closed",
+      "closed_at": "2026-12-12",
+      "closed_by": "qa-engineer (measured), root session (recorded)",
+      "closure_evidence": "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "owed_at_release": "Met on 2026-12-12 (HEAD b89104e0d): the Giao diện combobox set to Sáng issued PUT /settings/ui.theme 200 in 23 ms; a fresh GET /settings returned ui.theme=\"light\" (revision 24); switching back issued PUT 200 and GET returned \"dark\" (revision 25); document data-theme followed both ways."
     }
   },
   {
@@ -28,7 +32,11 @@
       "oracle": "configuration_center.test.ts asserts the modal role and that the five section controls are focusable elements from the source text; workbench_a11y.test.ts covers Esc/Tab and the token-driven focus ring at source level. Neither drives a browser.",
       "oracle_level": "source-contract",
       "run_receipt": "qa/07-qa-report-w2.md section 4 run 2: exit 0, tests 25, pass 25, fail 0, skipped 0 (run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655), bound to 1591140c4.",
-      "owed_at_release": "A live focus walk in the configuration-center modal at 390x760 and 1440x900 in both themes: every section control reachable by keyboard, focus visible, Esc returns focus to the opener. Not met on this checkout."
+      "status": "closed",
+      "closed_at": "2026-12-12",
+      "closed_by": "qa-engineer (measured), root session (recorded)",
+      "closure_evidence": "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "owed_at_release": "Met on 2026-12-12 (HEAD b89104e0d): 8/8 Tab presses stayed inside [role=dialog] at 1280x720 and at 390x760, the dialog kept role=dialog and stayed an overlay, and Esc closed it."
     }
   },
   {
@@ -44,7 +52,11 @@
       "oracle": "workbench_states.test.ts:42 asserts role=status, aria-live, \"polite\", aria-busy and an aria-hidden spinner against the StateView.tsx source text; workbench_a11y.test.ts:22 repeats the check at source level. Neither mounts or renders the component.",
       "oracle_level": "source-contract",
       "run_receipt": "qa/07-qa-report-w2.md section 4 run 2: exit 0, tests 25, pass 25, fail 0, skipped 0 (run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655), bound to 1591140c4; app bytes unchanged to 18aa6860f.",
-      "owed_at_release": "One rendered-DOM assert in the packaged webview: the loading region exposes role=status, aria-live=polite, aria-busy=true and the spinner is aria-hidden. Not met on this checkout."
+      "status": "closed",
+      "closed_at": "2026-12-12",
+      "closed_by": "qa-engineer (measured), root session (recorded)",
+      "closure_evidence": "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "owed_at_release": "Met on 2026-12-12 at 390x760: the rendered loading block exposed role=status, aria-live=polite, aria-busy=true and a spinner with aria-hidden=\"true\"."
     }
   },
   {
@@ -60,7 +72,11 @@
       "oracle": "workbench_a11y.test.ts:44 Esc closes and focus returns to the opener; :54 Tab cycles inside the popup; :63 modal dialog with a stable name; :71 keyboard-reachable trigger - all read .tsx source. workbench_states.test.ts:91 asserts /Escape/, /previouslyFocused|returnFocus|activeElement/ and the :focus-visible outline in tokens.css. No browser is driven.",
       "oracle_level": "source-contract",
       "run_receipt": "qa/07-qa-report-w2.md section 4 run 2: exit 0, tests 25, pass 25, fail 0, skipped 0 (run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655), bound to 1591140c4; app bytes unchanged to 18aa6860f.",
-      "owed_at_release": "A live focus walk at 390x760 and 1440x900 in light and dark: Esc returns focus to the opener from every section, Tab cycles inside the popup, and the focus ring is visible in both themes. Not met on this checkout."
+      "status": "closed",
+      "closed_at": "2026-12-12",
+      "closed_by": "qa-engineer (measured), root session (recorded)",
+      "closure_evidence": "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "owed_at_release": "Met on 2026-12-12: Esc returned document.activeElement to the rail Cấu hình opener (not body, not another rail button) at 1280x720, 390x760 and 390x760 light; the ring computed as 2px solid #7aa2ff dark / #2563eb light with outline-offset 2px."
     }
   },
   {
@@ -76,7 +92,11 @@
       "oracle": "workbench_states.test.ts:102 measures (a) one-action open at :105, (b) zero hand-written state blocks at :112 and (c) a one-column grid at :117 from the CSS media query, all at source level; measure (d) is only assert.ok(APP_ROOT.length > 0) at :121, a non-discriminating stand-in, so even the after column is not fully oracle-backed.",
       "oracle_level": "source-contract; measure (d) non-discriminating",
       "run_receipt": "qa/07-qa-report-w2.md section 4 run 2: exit 0, tests 25, pass 25, fail 0, skipped 0 (run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655), bound to 1591140c4; app bytes unchanged to 18aa6860f.",
-      "owed_at_release": "The before column measured from the pre-P6 build (the person supplies the baseline), plus a real zero-contrast-violation measurement for (d) from the check:tokens receipt instead of APP_ROOT.length > 0. Not met on this checkout."
+      "status": "closed",
+      "closed_at": "2026-12-12",
+      "closed_by": "qa-engineer (measured), root session (recorded)",
+      "closure_evidence": "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "owed_at_release": "Met on 2026-12-12 with the baseline blobs the feature brief names (c3b46c56e/4fba74078): (a) 1 -> 1, (b) 2 -> 0, (c) 2 crushed topbar controls -> 0 with 0 scrollbars on both sides, (d) 0 -> 0 with the same scripts/check-tokens.mjs instrument on both trees. The (d) oracle now spawns that script instead of a non-discriminating constant."
     }
   }
 ]

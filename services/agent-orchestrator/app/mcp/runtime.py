@@ -266,7 +266,12 @@ class McpConnectionsRuntime:
         registry = self.registry
         for row in getattr(registry, "rejected", ()) if registry is not None else ():
             if row.get("id") not in seen:
-                rejected.append({"id": row.get("id"), "decision": row.get("decision")})
+                carried = {"id": row.get("id"), "decision": row.get("decision")}
+                # The registry's sentence for the decision rides along: the wire
+                # ``reason`` is a closed set, so the explanation has this channel.
+                if row.get("message"):
+                    carried["message"] = row["message"]
+                rejected.append(carried)
                 seen.add(row.get("id"))
         return spawn, rejected
 

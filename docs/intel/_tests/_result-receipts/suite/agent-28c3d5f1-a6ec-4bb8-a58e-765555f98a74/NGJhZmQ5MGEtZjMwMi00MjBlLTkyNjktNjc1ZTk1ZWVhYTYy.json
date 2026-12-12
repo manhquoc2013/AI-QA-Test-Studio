@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "state": "committed",
+  "test_plan_id": "suite",
+  "run_id": "agent-28c3d5f1-a6ec-4bb8-a58e-765555f98a74",
+  "claim_id": "NGJhZmQ5MGEtZjMwMi00MjBlLTkyNjktNjc1ZTk1ZWVhYTYy",
+  "owner_session_id": "ses_d96e451eaffeJ7SbBmquIRSAh4",
+  "owner_agent": "test-runner",
+  "request_sha256": "22ba1d5034b587f27566e54d946ca354c58dc1559d17545dd5d4e8636080aeb3",
+  "payload_sha256": "158a292a3ff6b2661153ce0f9d19c3f5f5429b8fcc366fd2e495371f0da62ae3",
+  "summary": {
+    "passed": 5,
+    "failed": 8,
+    "skipped": 4,
+    "total": 17
+  },
+  "recorded_ids": [
+    "M020-BB-J2"
+  ],
+  "rejected_ids": [],
+  "invalid_stripped": 0
+}

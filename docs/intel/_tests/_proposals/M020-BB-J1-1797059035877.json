@@ -1,0 +1,373 @@
+{
+  "schema_version": "1.0",
+  "kind": "candidate",
+  "tc_id": "M020-BB-J1",
+  "approval": "pending",
+  "script_sha256": "04ea7bdcb8f0096a621163532553f015ff8d8c1cf0c36ca4d9c05c91863fc52a",
+  "live_script_sha256": null,
+  "recording_session_id": "ses_d96ef41acffevlqr5mhM1ZIitm",
+  "base_url": "http://localhost:1420/",
+  "actions": [
+    {
+      "op": "goto",
+      "url": "http://localhost:1420/"
+    },
+    {
+      "op": "viewport",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "note": "recorded rendering environment (not a case oracle)"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "contains": "Cấu hình",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Giao diện",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Nhà cung cấp model",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Suy luận",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "MCP",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Kỹ năng",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Nâng cao",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Nhật ký",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Giao diện\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "contains": "Chung",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Nhà cung cấp model\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "contains": "Thêm nhà cung cấp",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Suy luận\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=region[name=\"Suy luận\"s]",
+      "contains": "Mức suy nghĩ mặc định mà agent nhận khi task không tự chọn.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"MCP\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=region[name=\"MCP\"s]",
+      "contains": "Chính sách bật/tắt server MCP do store giữ.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Kỹ năng\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=region[name=\"Kỹ năng\"s]",
+      "contains": "Hạn mức và lựa chọn kỹ năng của agent.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Nâng cao\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=region[name=\"Nâng cao\"s]",
+      "contains": "Khoá chưa thuộc mục nào ở trên — chỉ dành cho người vận hành.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"Nhật ký\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=region[name=\"Nhật ký cấu hình\"s]",
+      "contains": "Nhật ký cấu hình",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "focus",
+      "selector": "internal:role=button[name=\"Nhật ký\"s]"
+    },
+    {
+      "op": "press",
+      "selector": "internal:role=button[name=\"Nhật ký\"s]",
+      "key": "Escape",
+      "press_target": "before"
+    }
+  ],
+  "replay_verdict": "pass",
+  "checked_points": [
+    {
+      "no": 1,
+      "checks": 0
+    },
+    {
+      "no": 2,
+      "checks": 0
+    },
+    {
+      "no": 3,
+      "checks": 8
+    },
+    {
+      "no": 4,
+      "checks": 1
+    },
+    {
+      "no": 5,
+      "checks": 1
+    },
+    {
+      "no": 6,
+      "checks": 1
+    },
+    {
+      "no": 7,
+      "checks": 1
+    },
+    {
+      "no": 8,
+      "checks": 1
+    },
+    {
+      "no": 9,
+      "checks": 1
+    },
+    {
+      "no": 10,
+      "checks": 1
+    },
+    {
+      "no": 11,
+      "checks": 0
+    }
+  ],
+  "unchecked_points": [],
+  "replay_session_id": "ses_replay_7fd5533a-a75d-4f87-b33d-3678f2810f4e",
+  "observed_expectations": [
+    {
+      "op": "expect_text",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "contains": "Cấu hình",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Giao diện",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Nhà cung cấp model",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Suy luận",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "MCP",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Kỹ năng",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Nâng cao",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=navigation[name=\"Mục cấu hình\"s]",
+      "contains": "Nhật ký",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "contains": "Chung",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=dialog[name=\"Cấu hình\"s]",
+      "contains": "Thêm nhà cung cấp",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=region[name=\"Suy luận\"s]",
+      "contains": "Mức suy nghĩ mặc định mà agent nhận khi task không tự chọn.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=region[name=\"MCP\"s]",
+      "contains": "Chính sách bật/tắt server MCP do store giữ.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=region[name=\"Kỹ năng\"s]",
+      "contains": "Hạn mức và lựa chọn kỹ năng của agent.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=region[name=\"Nâng cao\"s]",
+      "contains": "Khoá chưa thuộc mục nào ở trên — chỉ dành cho người vận hành.",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "internal:role=region[name=\"Nhật ký cấu hình\"s]",
+      "contains": "Nhật ký cấu hình",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    }
+  ],
+  "definition_sha256": "fc05c8272fcb9fe4fe3dea5ea7134505d5a8c3b1f08a5cc97738c9adf08e4d2d",
+  "build_identity": {
+    "identity_id": "external-a920ec4b12be",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036"
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-105d4b73-0135-41a3-a6de-7dae61b135c9",
+  "claim_id": "NTg1ZmJkODEtZTUwMC00YjAyLWFkYzUtYjdmNzA3YmUyZDJm",
+  "payload_hash": "d781015e16a5f64a0423573f70d2f5b3a8de963d739391ed5415064153f8d508",
+  "run_at": "2026-12-12T06:51:41.123Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97008f75ffep0iePUmCKo78DP",
+  "manifest_id": "manifest-ccb01402c88725cac649",
+  "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T06:45:00.666Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 1,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J3",
+      "name": "M020-BB-J3 — Lưu, liệt kê, reload rồi gỡ một nhà cung cấp với tham chiếu env://QA_UAT_KEY",
+      "status": "skip",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở ứng dụng, click thật nút 'Cấu hình', mở mục 'Nhà cung cấp model'",
+          "status": "skip"
+        },
+        {
+          "no": 2,
+          "action": "Chọn loại 'Tùy chỉnh (OpenAI-compatible)'",
+          "status": "skip"
+        },
+        {
+          "no": 3,
+          "action": "Điền tên, model, địa chỉ và tham chiếu khóa",
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "action": "Bấm 'Thêm nhà cung cấp'",
+          "status": "skip"
+        },
+        {
+          "no": 5,
+          "action": "Đọc thông báo lưu và danh sách 'Đã thêm'",
+          "status": "skip"
+        },
+        {
+          "no": 6,
+          "action": "Nạp lại trang, mở lại hộp thoại và đọc lại danh sách",
+          "status": "skip"
+        },
+        {
+          "no": 7,
+          "action": "Bấm nút gỡ bản ghi",
+          "status": "skip"
+        },
+        {
+          "no": 8,
+          "action": "Đọc thông báo gỡ và danh sách sau khi gỡ",
+          "status": "skip"
+        },
+        {
+          "no": 9,
+          "action": "Đọc lại danh sách nhà cung cấp trực tiếp từ máy chủ",
+          "status": "skip"
+        },
+        {
+          "no": 10,
+          "action": "Rà toàn bộ request gửi đi để tìm khóa thô",
+          "status": "skip"
+        }
+      ],
+      "error": "Ca này chưa được chạy trong lần chạy này. Phiên chạy hết thời lượng cho phép khi đang làm ca trước đó, nên chưa mở mục 'Nhà cung cấp model', chưa điền biểu mẫu, chưa lưu, chưa nạp lại trang và chưa gỡ bản ghi. Không có quan sát nào về thông báo lưu/gỡ, về phản hồi của máy chủ, về danh sách sau khi nạp lại, hay về nội dung các request gửi đi. Vì vậy không thể ghi nhận đạt hay hỏng. Hai điều cần biết cho lần chạy tới: (1) ca này chưa để lại dữ liệu dọn dẹp — không có bản ghi nào tên 'UAT Reference' được tạo ra; (2) khi mở hộp thoại Cấu hình ở ca trước, danh sách 'Đã thêm' đã có sẵn một bản ghi tên 'Live' (model gpt-4o-mini, địa chỉ https://api.openai.com/v1), nên số đếm trên nhãn sẽ tính cả bản ghi đó, không bắt đầu từ 0.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_eba8bbd9-94dd-431d-abc0-9b24df3df6b7",
+        "campaign_attempt_id": "attempt-b32d8da6-f8c6-42ac-a1ea-3e34b6dc882f",
+        "shard_id": "shard-705bcd7861be1481",
+        "manifest_id": "manifest-ccb01402c88725cac649",
+        "manifest_sha256": "ccb01402c88725cac6497a96159c67fd0fe06c11869f550a8275fa17a4459598",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "42b88160d57c8f292ba9b27bc2f4f427966799d5cdcafcc7dcb5108dcdbec306",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "8ff8b7985fd726d1b67577c52c32a1fc7faac85b5009a524d00e9daee23d47ca"
+      },
+      "definition_snapshot": {
+        "group": "F-057 — Provider Records: lưu / liệt kê / reload / gỡ qua UI",
+        "test_case": {
+          "assertion_sha256": "42b88160d57c8f292ba9b27bc2f4f427966799d5cdcafcc7dcb5108dcdbec306",
+          "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+          "expected": [
+            {
+              "checkpoint_no": 1,
+              "expected": "Mục 'Nhà cung cấp model' render h3 'Nhà cung cấp model', form với các nhãn 'Nhà cung cấp', 'Tên hiển thị', 'Model', 'Base URL', 'Tham chiếu khóa', và nút 'Thêm nhà cung cấp'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "checks": [
+                {
+                  "value": {
+                    "value": "UAT Reference"
+                  }
+                },
+                {
+                  "value": {
+                    "value": "env://QA_UAT_KEY"
+                  }
+                }
+              ],
+              "expected": "Form giữ đúng giá trị đã nhập: #provider-name = 'UAT Reference', #provider-model = 'gpt-4o-mini', #provider-url = 'https://api.example.test/v1', #provider-secret-ref = 'env://QA_UAT_KEY'.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 5,
+              "checks": [
+                {
+                  "text": "Đã lưu \"UAT Reference\" vào cấu hình.",
+                  "within": {
+                    "name": "Cấu hình",
+                    "role": "dialog"
+                  }
+                }
+              ],
+              "expected": "UI báo lưu thành công: status note hiện 'Đã lưu \"UAT Reference\" vào cấu hình.'",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "checks": [
+                {
+                  "request": {
+                    "method": "PUT",
+                    "status": 200,
+                    "url_contains": "/models/providers/p-uat-reference"
+                  }
+                }
+              ],
+              "expected": "Bản ghi được ghi vào store: PUT /models/providers/p-uat-reference trả status 200.",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 5,
+              "checks": [
+                {
+                  "text": "UAT Reference"
+                },
+                {
+                  "text": "https://api.example.test/v1"
+                }
+              ],
+              "expected": "Bản ghi được liệt kê trong ul[aria-label='Đã thêm'] với tên 'UAT Reference', model 'gpt-4o-mini', base URL 'https://api.example.test/v1' và nút 'Gỡ UAT Reference'; badge đếm tăng thêm một.",
+              "no": 5
+            },
+            {
+              "checkpoint_no": 6,
+              "checks": [
+                {
+                  "request": {
+                    "method": "GET",
+                    "status": 200,
+                    "url_contains": "/models/providers"
+                  }
+                },
+                {
+                  "text": "UAT Reference"
+                }
+              ],
+              "expected": "Sau reload, popup đọc lại GET /models/providers (status 200) và bản ghi 'UAT Reference' vẫn được liệt kê — nghĩa là nó đến từ store, không từ state của component cũ.",
+              "no": 6
+            },
+            {
+              "checkpoint_no": 8,
+              "checks": [
+                {
+                  "text": "Đã gỡ \"UAT Reference\" khỏi cấu hình.",
+                  "within": {
+                    "name": "Cấu hình",
+                    "role": "dialog"
+                  }
+                }
+              ],
+              "expected": "UI báo gỡ thành công: status note hiện 'Đã gỡ \"UAT Reference\" khỏi cấu hình.'",
+              "no": 7
+            },
+            {
+              "checkpoint_no": 8,
+              "checks": [
+                {
+                  "request": {
+                    "method": "DELETE",
+                    "status": 200,
+                    "url_contains": "/models/providers/p-uat-reference"
+                  }
+                }
+              ],
+              "expected": "Store nhận lệnh gỡ: DELETE /models/providers/p-uat-reference trả status 200.",
+              "no": 8
+            },
+            {
+              "checkpoint_no": 8,
+              "expected": "Dòng 'UAT Reference' biến mất khỏi ul[aria-label='Đã thêm'] và badge đếm giảm về đúng số bản ghi còn lại; không còn nút 'Gỡ UAT Reference'.",
+              "no": 9
+            },
+            {
+              "checkpoint_no": 9,
+              "checks": [
+                {
+                  "request": {
+                    "method": "GET",
+                    "status": 200,
+                    "url_contains": "/models/providers"
+                  }
+                }
+              ],
+              "expected": "GET http://127.0.0.1:8791/models/providers trả 200 và items không còn bản ghi id 'p-uat-reference'.",
+              "no": 10
+            },
+            {
+              "checkpoint_no": 10,
+              "expected": "Không request body nào chứa khoá literal: mọi body PUT /models/providers chỉ mang 'secret_ref': 'env://QA_UAT_KEY', không có chuỗi khoá thô nào ở bất kỳ request nào của ca.",
+              "no": 11
+            }
+          ],
+          "feature_id": "F-057",
+          "labels": [
+            "ci:F-057.journey.1",
+            "m020",
+            "blackbox",
+            "uat"
+          ],
+          "name": "M020-BB-J3 — Lưu, liệt kê, reload rồi gỡ một nhà cung cấp với tham chiếu env://QA_UAT_KEY",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420 phục vụ bản desktop-ui của checkout này; khung nhìn 1440×900 bằng emulate; Chromium của host; theme Sáng; API orchestrator ở http://127.0.0.1:8791 với Authorization: Bearer dev-local-token. Store chưa có bản ghi id 'p-uat-reference' (nếu có, gỡ trước bằng đúng ca này). Credential chỉ dùng tham chiếu env://QA_UAT_KEY — tuyệt đối không nhập khoá literal.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-016-model-connections/_features/F-057-provider-records/feature-brief.md F-057-AC-2, F-057-AC-5, F-057-AC-7; docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-13 (chỉ tham chiếu secret); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 ở khung nhìn 1440×900, click thật nút rail 'Cấu hình', rồi click nút nav 'Nhà cung cấp model'.",
+              "expected": "Mục 'Nhà cung cấp model' render h3 'Nhà cung cấp model', form với các nhãn 'Nhà cung cấp', 'Tên hiển thị', 'Model', 'Base URL', 'Tham chiếu khóa', và nút 'Thêm nhà cung cấp'.",
+              "no": 1
+            },
+            {
+              "action": "When chọn option 'Tùy chỉnh (OpenAI-compatible)' (value 'custom') trong select#provider-preset.",
+              "no": 2
+            },
+            {
+              "action": "And điền form: #provider-name = 'UAT Reference', #provider-model = 'gpt-4o-mini', #provider-url = 'https://api.example.test/v1', #provider-secret-ref = 'env://QA_UAT_KEY'.",
+              "expected": "Form giữ đúng: #provider-name = 'UAT Reference', #provider-model = 'gpt-4o-mini', #provider-url = 'https://api.example.test/v1', #provider-secret-ref = 'env://QA_UAT_KEY'.",
+              "no": 3
+            },
+            {
+              "action": "And click button 'Thêm nhà cung cấp'.",
+              "no": 4
+            },
+            {
+              "action": "Then đọc status note (role='status') và danh sách ul[aria-label='Đã thêm']; ghi lại request PUT tới /models/providers/p-uat-reference cùng status.",
+              "expected": "UI báo 'Đã lưu \"UAT Reference\" vào cấu hình.'; PUT /models/providers/p-uat-reference trả 200; ul[aria-label='Đã thêm'] có dòng 'UAT Reference' / 'gpt-4o-mini' / 'https://api.example.test/v1' và nút 'Gỡ UAT Reference'.",
+              "no": 5
+            },
+            {
+              "action": "And reload trang, mở lại Cấu hình → 'Nhà cung cấp model', đọc danh sách 'Đã thêm' và ghi lại request GET /models/providers mà popup phát ra khi mount.",
+              "expected": "Sau reload, popup đọc lại GET /models/providers (200) và bản ghi 'UAT Reference' vẫn được liệt kê — nó đến từ store, không từ state của component cũ.",
+              "no": 6
+            },
+            {
+              "action": "When click button aria-label 'Gỡ UAT Reference'.",
+              "no": 7
+            },
+            {
+              "action": "Then đọc status note (role='status') và danh sách 'Đã thêm'; ghi lại request DELETE tới /models/providers/p-uat-reference cùng status.",
+              "expected": "UI báo 'Đã gỡ \"UAT Reference\" khỏi cấu hình.'; DELETE /models/providers/p-uat-reference trả 200; dòng 'UAT Reference' và nút 'Gỡ UAT Reference' biến mất khỏi danh sách, badge đếm giảm về đúng số bản ghi còn lại.",
+              "no": 8
+            },
+            {
+              "action": "And gọi HTTP GET http://127.0.0.1:8791/models/providers với header Authorization: Bearer dev-local-token; tìm id 'p-uat-reference' trong items.",
+              "expected": "GET /models/providers trả 200 và items không còn bản ghi id 'p-uat-reference'.",
+              "no": 9
+            },
+            {
+              "action": "And rà toàn bộ network log của ca: đọc body của mọi request PUT /models/providers và ghi lại giá trị trường secret_ref.",
+              "expected": "Không request body nào chứa khoá literal: mọi body PUT /models/providers chỉ mang 'secret_ref': 'env://QA_UAT_KEY', không có chuỗi khoá thô nào ở bất kỳ request nào của ca.",
+              "no": 10
+            }
+          ],
+          "tc_id": "M020-BB-J3",
+          "technique": "equivalence",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+          ]
+        }
+      }
+    }
+  ]
+}

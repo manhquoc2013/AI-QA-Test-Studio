@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-f35f521c-0bfb-4368-b9a2-fc28aeb763c0",
+  "claim_id": "MTg3NDQwMmUtZGE4Zi00ZWU2LWJmYzktNzRjNDJmYzNiYzJl",
+  "payload_hash": "cfdd5dac564020dc22be26f97244275900bfccca4e706bf6cce660d9596dbf06",
+  "run_at": "2026-12-12T07:32:01.218Z",
+  "agent": "test-runner",
+  "session_id": "ses_d96d87a61ffe4NdAm2mSoNkYk8",
+  "manifest_id": "manifest-a7908629b69e4ff3ab82",
+  "manifest_sha256": "a7908629b69e4ff3ab82b88b1285b5f303986210d9a53e87c9ee857123cdb8c8",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T07:28:47.508Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J4",
+      "name": "M020-BB-J4 — Tab MCP liệt kê server built-in với toggle tắt và trạng thái 'Chưa chấp thuận'",
+      "status": "fail",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở 1440×900, bấm 'Cấu hình', bấm 'MCP', ghi nhận số dòng và trạng thái",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Đọc cây tiếp cận của bảng 'Kết nối MCP', xác nhận năm switch hiện ra",
+          "status": "pass"
+        },
+        {
+          "no": 3,
+          "action": "Đọc trạng thái enabled của năm switch",
+          "status": "pass"
+        },
+        {
+          "no": 4,
+          "action": "Đọc badge lý do trong vùng MCP",
+          "status": "fail"
+        }
+      ],
+      "error": "Không chứng minh được ba dự kiến theo đúng bộ kiểm tra đã khóa, nên không ghi PASS.\n\n1) Dự kiến 3 (badge 'Chưa chấp thuận' trong vùng 'MCP'): nội dung này KHÔNG nằm trong vùng có tên 'MCP'. Vùng 'MCP' chỉ chứa 'Chính sách bật/tắt server MCP do store giữ.', 'mcp.connections', 'mcp.policy' và hai nút 'Lưu thay đổi'/'Hoàn tác' (235 ký tự, không có chữ 'Chưa chấp thuận'). Chữ 'Chưa chấp thuận' thật ra hiển thị ở khối 'Gate giữ lại 4 kết nối (chưa chạy):' gán cho MCP-CONTEXT7 — vẫn hiện trên thẻ MCP nhưng khác vùng mà bộ kiểm tra chỉ định. Công cụ kiểm tra cũng không nhận tham số thu hẹp theo vùng nên không phát được đúng bộ kiểm tra này.\n\n2) Dự kiến 1 và 2 (năm công tắc hiển thị / enabled): mười lượt kiểm tra trực tiếp trên giao diện đều PASS và một lượt kiểm tra hình ảnh cho câu dự kiến 1 PASS, nhưng hệ thống không ghi nhận cho các ô kiểm đã khóa (chúng không có đích để gắn).\n\n3) Không tiến được từ bước 2 sang bước 3 và 4: hàng đợi kiểm tra bắt buộc nạp lại bước 2 nhiều lần vẫn báo 'chưa có kiểm tra nào đạt', nên các kiểm tra bước 3 và 4 không có điểm hành động được chấp nhận.\n\nNgoài ra điều kiện tiên quyết không còn đúng ở lượt chạy lại này: hai dòng 'Lỗi' (MCP-BROWSER-USE 'Khởi động thất bại'; MCP-CONTEXT7 'Đạt giới hạn khởi động lại', '2 lần khởi động lại') thay vì 'Chưa chạy'; 4/5 công tắc đang BẬT thay vì 'đều tắt'; 'mcp.connections' chứa 5 bản ghi 'enabled': true thay vì mảng rỗng. Không được phép bật/tắt server nên không khôi phục được trạng thái; không đọc được API http://127.0.0.1:8791 vì nguồn này chưa khai báo cho lượt chạy.",
+      "screenshot_ref": "41f80e3c-dd30-43db-a8db-32b0510314a8",
+      "needs_confirmation": {
+        "expected": "Vùng 'MCP' hiển thị badge 'Chưa chấp thuận' (bộ kiểm tra đã khóa: text 'Chưa chấp thuận' thu hẹp trong role=region, name='MCP'); đồng thời năm switch 'Chạy MCP-BROWSER-USE/CONTEXT7/LOCAL-FIXTURE/MARKITDOWN/PLAYWRIGHT' hiển thị và enabled.",
+        "observed": "Chữ 'Chưa chấp thuận' hiển thị trên thẻ MCP nhưng ở khối 'Gate giữ lại 4 kết nối (chưa chạy):' (gán cho MCP-CONTEXT7), không nằm trong vùng a11y tên 'MCP'; năm switch vẫn hiển thị và enabled (mười kiểm tra trực tiếp PASS), nhưng bốn trong năm công tắc đang BẬT và hai dòng ở trạng thái 'Lỗi', khác baseline 'đều tắt' / 'Chưa chạy'."
+      },
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/337aa3a21dfedfd9985a60e91715869882e7c7f153bb1ab3416aaf3ad8ac7a85.jpg",
+      "lineage": {
+        "attempt_id": "tat_b892b1f1-392b-4d25-9374-cf5013bbf550",
+        "campaign_attempt_id": "attempt-96505022-d1ed-41c2-be15-f0b9949f9b3f",
+        "shard_id": "shard-4211733219440d80",
+        "manifest_id": "manifest-a7908629b69e4ff3ab82",
+        "manifest_sha256": "a7908629b69e4ff3ab82b88b1285b5f303986210d9a53e87c9ee857123cdb8c8",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "2cef473d7464524205255b617256775fdb2becc77247334dc32b6f6cc8f0a222",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "149effdf0791bc9a70c180b73033022d566d325a05fd7252e68786ce10c15b7a"
+      },
+      "definition_snapshot": {
+        "group": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
+        "test_case": {
+          "assertion_sha256": "2cef473d7464524205255b617256775fdb2becc77247334dc32b6f6cc8f0a222",
+          "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "checks": [
+                {
+                  "state": {
+                    "state": "visible"
+                  }
+                },
+                {
+                  "state": {
+                    "state": "visible"
+                  }
+                },
+                {
+                  "state": {
+                    "state": "visible"
+                  }
+                },
+                {
+                  "state": {
+                    "state": "visible"
+                  }
+                },
+                {
+                  "state": {
+                    "state": "visible"
+                  }
+                }
+              ],
+              "expected": "Năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "checks": [
+                {
+                  "state": {
+                    "state": "enabled"
+                  }
+                },
+                {
+                  "state": {
+                    "state": "enabled"
+                  }
+                },
+                {
+                  "state": {
+                    "state": "enabled"
+                  }
+                },
+                {
+                  "state": {
+                    "state": "enabled"
+                  }
+                },
+                {
+                  "state": {
+                    "state": "enabled"
+                  }
+                }
+              ],
+              "expected": "Cả năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều ở trạng thái enabled.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "checks": [
+                {
+                  "text": "Chưa chấp thuận",
+                  "within": {
+                    "name": "MCP",
+                    "role": "region"
+                  }
+                }
+              ],
+              "expected": "Vùng 'MCP' hiển thị badge 'Chưa chấp thuận'.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-072",
+          "labels": [
+            "ci:F-072.permission.1",
+            "m020",
+            "blackbox",
+            "uat"
+          ],
+          "name": "M020-BB-J4 — Tab MCP liệt kê server built-in với toggle tắt và trạng thái 'Chưa chấp thuận'",
+          "notes": "Hạ xuống quan sát: 'đúng 5 dòng' (không có kênh đếm) — năm check visible/enabled chứng minh đủ mặt năm switch, con số 5 ghi ở precondition. Không đặt tiêu chí 'không có request PUT /mcp/connections' vì đó là chứng minh vắng mặt, không có kênh. Mã 'MCP-the exact-file test command' trong dispatch là MCP-PLAYWRIGHT (services/agent-orchestrator/app/extensions/builtin/mcp/playwright.json; analyst §2 §3).",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate 1440×900; Chromium của host; API http://127.0.0.1:8791, Authorization: Bearer dev-local-token. Baseline đo được: tab MCP render đúng 5 dòng built-in — MCP-BROWSER-USE, MCP-CONTEXT7, MCP-LOCAL-FIXTURE, MCP-MARKITDOWN, MCP-PLAYWRIGHT — mỗi dòng 'Chưa chạy' / 'Chưa chấp thuận' / đếm 0; 5 switch tên 'Chạy MCP-<id>' đều tắt; mcp.connections = [] (revision 0). Không bật/tắt server nào.",
+          "priority": "Major",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-11 (mục MCP render từ dữ liệu service); apps/desktop-ui/src/components/settings/McpConnections.tsx (switch 'Chạy <tên>', badge reason opt_in_required → 'Chưa chấp thuận'); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 ở 1440×900, click thật nút rail 'Cấu hình', click nút nav 'MCP'; ghi lại số dòng và trạng thái quan sát được (bước quan sát).",
+              "no": 1
+            },
+            {
+              "action": "Then đọc a11y tree của bảng 'Kết nối MCP' và xác nhận năm switch hiện ra.",
+              "expected": "Năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị.",
+              "no": 2
+            },
+            {
+              "action": "And đọc trạng thái enabled của năm switch.",
+              "expected": "Cả năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều ở trạng thái enabled.",
+              "no": 3
+            },
+            {
+              "action": "And đọc badge lý do trong vùng MCP.",
+              "expected": "Vùng 'MCP' hiển thị chữ 'Chưa chấp thuận'.",
+              "no": 4
+            }
+          ],
+          "tc_id": "M020-BB-J4",
+          "technique": "decision-table",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+          ]
+        }
+      }
+    }
+  ]
+}

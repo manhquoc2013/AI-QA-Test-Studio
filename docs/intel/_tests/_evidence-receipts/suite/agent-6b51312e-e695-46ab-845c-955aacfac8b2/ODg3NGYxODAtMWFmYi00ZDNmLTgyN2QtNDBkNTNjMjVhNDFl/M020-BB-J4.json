@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-BB-J4",
+  "run_id": "agent-6b51312e-e695-46ab-845c-955aacfac8b2",
+  "claim_id": "ODg3NGYxODAtMWFmYi00ZDNmLTgyN2QtNDBkNTNjMjVhNDFl",
+  "owner_session_id": "ses_d96b1bf89ffe7M0zwMmq5ya0PW",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "093a94f208990d76e9e701df5621309b66cda6db25816daa8653581d3c6fef18",
+  "evidence_sha256": "c661b8d404e5c1127178325f1a7ececbe28e36fda6c2d50b57c34398b161cd8d",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-BB-J4\\2026-12-12T08-15-35-443Z-agent-6b51312e-e695-46ab-845c-955aacfac8b2.json",
+  "issued_at": "2026-12-12T08:15:35.443Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "Năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị.",
+      "tool_call_id": "chatcmpl-tool-9420e367527e7fa9",
+      "step_call_id": "chatcmpl-tool-888bb03df3dfefc0",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 2,
+      "expected": "Cả năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều ở trạng thái enabled.",
+      "tool_call_id": "chatcmpl-tool-98d032cc757c55c2",
+      "step_call_id": "chatcmpl-tool-b06b14c34e0678e6",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 3,
+      "expected": "Khối 'Gate giữ lại …' hiển thị dòng MCP-CONTEXT7 với badge 'Chưa chấp thuận'.",
+      "tool_call_id": "chatcmpl-tool-bdba262aaff3cb19",
+      "step_call_id": "chatcmpl-tool-85193fd4330f4711",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 2,
+      "expected": "Năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị.",
+      "tool_call_id": "chatcmpl-tool-a26a8cbaeaf6fa49",
+      "step_call_id": "chatcmpl-tool-888bb03df3dfefc0",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 3,
+      "expected": "Cả năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều ở trạng thái enabled.",
+      "tool_call_id": "chatcmpl-tool-a29b0955da1b2bc2",
+      "step_call_id": "chatcmpl-tool-b06b14c34e0678e6",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 4,
+      "expected": "Khối 'Gate giữ lại …' hiển thị dòng MCP-CONTEXT7 với badge 'Chưa chấp thuận'.",
+      "tool_call_id": "chatcmpl-tool-8bc17623cef305ee",
+      "step_call_id": "chatcmpl-tool-85193fd4330f4711",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

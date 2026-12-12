@@ -1,0 +1,58 @@
+{
+  "payload": {
+    "schema_version": "1.0",
+    "report_id": "report-0983ab48ec480ee8334f",
+    "run_id": "agent-545f52d4-0742-4a61-bc06-01950852ef6b",
+    "completed_at": "2026-12-12T08:37:04.472Z",
+    "manifest_id": "manifest-0983ab48ec480ee8334f",
+    "manifest_sha256": "0983ab48ec480ee8334f0d832891106f5f7dfc5e3e80a7f874b8f1fbffd198c4",
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T08:36:51.826Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    },
+    "release_authority": false,
+    "signing_trust": "engine-ephemeral",
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "tc_id": "M020-BB-J4",
+        "name": "M020-BB-J4 — Tab MCP liệt kê server built-in với toggle tắt và trạng thái 'Chưa chấp thuận'",
+        "status": "pass",
+        "duration_ms": 11559,
+        "executor": "script",
+        "lineage": {
+          "attempt_id": "tat_144b32f9-c361-4844-916c-d7b2e3f02ae6",
+          "campaign_attempt_id": "attempt-b8ad79ed-b777-43ff-93a8-7d3a56d1e96f",
+          "shard_id": "shard-c4a3e6670c7f164d",
+          "manifest_id": "manifest-0983ab48ec480ee8334f",
+          "manifest_sha256": "0983ab48ec480ee8334f0d832891106f5f7dfc5e3e80a7f874b8f1fbffd198c4",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "093a94f208990d76e9e701df5621309b66cda6db25816daa8653581d3c6fef18",
+          "executor_id": "candidate-replay",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "3eb82a0a536eb5bc1094357121e78dcf70344e40552e4ac644205f46bd3b0052"
+        }
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value_base64": "oTOAjCUedfKOcTtHPwqQyyMnwUwgooddnwMjZ42LAA85Hl79hGZtMYo9y/ByN2mr8Wp90lbJyAbmpTKhxXzhAA==",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEARkbZX1Z2HW8MbwnFBOFK+OfSUIcuP4PAhtQu4csbj8o=\n-----END PUBLIC KEY-----\n",
+    "public_key_sha256": "33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"
+  }
+}

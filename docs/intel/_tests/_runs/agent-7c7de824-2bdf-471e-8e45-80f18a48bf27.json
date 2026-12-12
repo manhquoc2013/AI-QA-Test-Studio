@@ -1,0 +1,275 @@
+{
+  "schema_version": "1.0",
+  "kind": "agent",
+  "run_id": "agent-7c7de824-2bdf-471e-8e45-80f18a48bf27",
+  "state_revision": 11,
+  "state": "completed",
+  "session_id": "ses_d96c73e53ffebEns3VLHlBC5wJ",
+  "started_by_session_id": "ses_bd0a067b89cb5f94d8a23129ca8858925530a21eed4e87b25cac53e3f6a176ae",
+  "requires_credentials": false,
+  "scope": {
+    "tc_ids": [
+      "M020-BB-J2"
+    ]
+  },
+  "target": "web",
+  "base_url": "http://localhost:1420/",
+  "stage_timings": [
+    {
+      "stage": "target.open-browser",
+      "ms": 746,
+      "started_at": "2026-12-12T07:47:37.244Z"
+    },
+    {
+      "stage": "target.ready",
+      "ms": 750,
+      "started_at": "2026-12-12T07:47:37.240Z"
+    },
+    {
+      "stage": "run.bind-context",
+      "ms": 0,
+      "started_at": "2026-12-12T07:47:38.015Z"
+    }
+  ],
+  "manifest": {
+    "schema_version": "1.0",
+    "manifest_id": "manifest-24ef36896742cc439b07",
+    "manifest_sha256": "24ef36896742cc439b0772f85ec9296cc9184082e1b45753fb998c06c751075b",
+    "plan_sha256": "ea53e264e20161d945cd2e2ee69d1c42e5a3d9b53b182c89a15ffd4b8e38d1b6",
+    "campaign_run_id": "agent-7c7de824-2bdf-471e-8e45-80f18a48bf27",
+    "created_at": "2026-12-12T07:47:37.189Z",
+    "suite": {
+      "id": "suite",
+      "path": "docs/intel/_tests/suite.json",
+      "content_sha256": "16c6e65881f853037d174fa4a3ee3fc995d34e2022080d894771b4656eeff688"
+    },
+    "cases": [
+      {
+        "tc_id": "M020-BB-J2",
+        "test_type": "uat",
+        "definition_sha256": "97fd65f6064ce191a27d08235182fab728c27f945c2b2dddfd05d8d8745d5bd4",
+        "definition_snapshot": {
+          "group": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
+          "test_case": {
+            "assertion_sha256": "97fd65f6064ce191a27d08235182fab728c27f945c2b2dddfd05d8d8745d5bd4",
+            "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+            "expected": [
+              {
+                "checkpoint_no": 3,
+                "checks": [
+                  {
+                    "value": {
+                      "ref": "select#settings-theme",
+                      "value": "light"
+                    }
+                  }
+                ],
+                "expected": "select#settings-theme mang giá trị 'light' sau khi chọn 'Sáng'.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 5,
+                "checks": [
+                  {
+                    "value": {
+                      "ref": "select#settings-theme",
+                      "value": "light"
+                    }
+                  }
+                ],
+                "expected": "Sau khi đóng và mở lại popup, select#settings-theme vẫn mang giá trị 'light' — giá trị đọc từ store.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 6,
+                "checks": [
+                  {
+                    "value": {
+                      "ref": "select#settings-theme",
+                      "value": "dark"
+                    }
+                  }
+                ],
+                "expected": "select#settings-theme mang giá trị 'dark' sau khi chọn 'Tối'.",
+                "no": 3
+              },
+              {
+                "checkpoint_no": 8,
+                "checks": [
+                  {
+                    "value": {
+                      "ref": "select#settings-theme",
+                      "value": "dark"
+                    }
+                  }
+                ],
+                "expected": "Sau khi đóng và mở lại popup, select#settings-theme mang giá trị 'dark' — đúng baseline đo được.",
+                "no": 4
+              }
+            ],
+            "feature_id": "F-072",
+            "labels": [
+              "ci:F-072.rule.1",
+              "m020",
+              "blackbox",
+              "uat"
+            ],
+            "name": "M020-BB-J2 — ui.theme đi vòng qua settings store: chọn Sáng/Tối, mở lại popup đọc đúng giá trị đã lưu",
+            "notes": "Kênh đo của campaign không nhận check kiểu request và không đọc được thuộc tính, nên KHÔNG có tiêu chí máy cho: status PUT /settings/ui.theme (200 ở cả ba lần lưu), status GET /settings (200 ở mọi lượt đọc) và thuộc tính <html data-theme>. Đó là quan sát: đọc network log của trang, ghi status + response body vào bằng chứng, và ghi thuộc tính qua ảnh/chú thích; trang chỉ set data-theme bằng page script (apps/desktop-ui/src/shell/theme.ts:63). Ghi chú thêm: theme tối đang được áp thật ở tầng vẽ (chữ rgb(232,236,241) trên nền rgb(20,24,29), contrast 15.02:1) — docs/intel/_work/test-failure-analyst/m020-blackbox.md §2.",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate 1440×900; Chromium của host. Baseline đo tại lượt chạy gần nhất: GET /settings trả ui.theme = \"dark\", revision 42 — app mở ở theme tối; ca chọn Sáng rồi Tối và kết thúc ở \"dark\" = đúng baseline. Không gọi trực tiếp http://127.0.0.1:8791: read store đi qua network log của chính trang. Mỗi điểm kiểm tra đọc đúng ô select#settings-theme.",
+            "priority": "Major",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-16; apps/desktop-ui/src/api/settings.ts (PUT /settings/{key} → 200); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 ở 1440×900; đọc network log của trang và ghi baseline ui.theme = \"dark\" (bước quan sát).",
+                "no": 1
+              },
+              {
+                "action": "When click thật nút rail 'Cấu hình' và click nút nav 'Giao diện'.",
+                "no": 2
+              },
+              {
+                "action": "And chọn option 'Sáng' trong select#settings-theme.",
+                "expected": "select#settings-theme mang giá trị 'light' sau khi chọn 'Sáng'.",
+                "no": 3
+              },
+              {
+                "action": "Then đọc network log của trang và ghi lại status của PUT /settings/ui.theme cùng status + response body của GET /settings vào bằng chứng (bước quan sát — không có tiêu chí máy).",
+                "no": 4
+              },
+              {
+                "action": "And đóng popup bằng nút 'Đóng cấu hình' của chính popup (không dùng Escape), rồi mở lại bằng click thật nút rail 'Cấu hình', click 'Giao diện' và đọc lại select#settings-theme.",
+                "expected": "Sau khi đóng và mở lại popup, select#settings-theme vẫn mang giá trị 'light' — giá trị đọc từ store, không từ state của component vừa đóng.",
+                "no": 5
+              },
+              {
+                "action": "When chọn option 'Tối' trong select#settings-theme.",
+                "expected": "select#settings-theme mang giá trị 'dark' sau khi chọn 'Tối'.",
+                "no": 6
+              },
+              {
+                "action": "Then đọc network log và ghi lại status của PUT /settings/ui.theme lần hai cùng status + body của GET /settings lần hai (bước quan sát).",
+                "no": 7
+              },
+              {
+                "action": "And đóng popup bằng nút 'Đóng cấu hình', mở lại, click 'Giao diện' và đọc lại select#settings-theme — trạng thái cuối phải bằng baseline 'dark'.",
+                "expected": "Sau khi đóng và mở lại popup, select#settings-theme mang giá trị 'dark' — đúng baseline và đúng vòng store.",
+                "no": 8
+              }
+            ],
+            "tc_id": "M020-BB-J2",
+            "technique": "state-transition",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+              "ses_bd0a067b89cb5f94d8a23129ca8858925530a21eed4e87b25cac53e3f6a176ae"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      }
+    ],
+    "target": {
+      "source": "manual",
+      "kind": "web",
+      "readiness": "probe-passed",
+      "base_url": "http://localhost:1420/"
+    },
+    "variable_keys": [
+      "baseUrl"
+    ],
+    "requires_credentials": false,
+    "executor": {
+      "registry_version": "1.0",
+      "host_capacity": 8,
+      "shards": [
+        {
+          "shard_id": "shard-6f17932ee2ded33e",
+          "wave": 0,
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "capacity_weight": 4,
+          "retry_limit": 1,
+          "tc_ids": [
+            "M020-BB-J2"
+          ]
+        }
+      ]
+    },
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T07:47:36.991Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    }
+  },
+  "created_at": "2026-12-12T07:47:37.189Z",
+  "updated_at": "2026-12-12T08:00:25.660Z",
+  "finished_at": "2026-12-12T08:00:25.660Z",
+  "total": 1,
+  "completed": 1,
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-BB-J2",
+      "state": "pass",
+      "candidate_note": "Re-run in a fresh attempt: the failure analyst attributed the previous failure to the test, not the product (Khong phai loi san pham: ca 4 diem kiem tra deu dat khi do truc tiep (light sau khi chon Sang va sau khi dong/mo lai popup; dark sau khi chon Toi va sau khi dong/mo lai, khop baseline rev 42). PUT /settings/ui.theme deu 200, GET /settings d). The re-run's outcome is the case's result; the f"
+    }
+  ],
+  "attempts": [
+    {
+      "attempt_id": "attempt-99901b70-e4cd-4f20-82ff-4af1fd10e283",
+      "control_run_id": "agent-7c7de824-2bdf-471e-8e45-80f18a48bf27-attempt-1",
+      "number": 1,
+      "session_id": "ses_d96c73e53ffebEns3VLHlBC5wJ",
+      "state": "completed",
+      "started_at": "2026-12-12T07:47:38.122Z",
+      "finished_at": "2026-12-12T07:53:09.437Z",
+      "shard_id": "shard-6f17932ee2ded33e",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false
+    },
+    {
+      "attempt_id": "attempt-6e7a69a9-f870-4a4c-830d-7407a96eb213",
+      "control_run_id": "agent-7c7de824-2bdf-471e-8e45-80f18a48bf27-attempt-2",
+      "number": 2,
+      "session_id": "ses_d96c22b37ffeM7VTESvAgdIx19",
+      "state": "completed",
+      "started_at": "2026-12-12T07:53:09.554Z",
+      "finished_at": "2026-12-12T08:00:19.141Z",
+      "shard_id": "shard-6f17932ee2ded33e",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false,
+      "diagnosed_retry": "M020-BB-J2"
+    }
+  ],
+  "reports": {
+    "json_path": "docs/intel/_tests/_reports/agent-7c7de824-2bdf-471e-8e45-80f18a48bf27/completion.json",
+    "junit_path": "docs/intel/_tests/_reports/agent-7c7de824-2bdf-471e-8e45-80f18a48bf27/junit.xml",
+    "human_path": "docs/intel/_tests/_reports/agent-7c7de824-2bdf-471e-8e45-80f18a48bf27/bao-cao-hoan-tat.vi.md",
+    "signature_sha256": "6ec8ceccf4d157c766d2d0fa78057eb5792223c2956963bb3196c5d47b63cd46",
+    "signing_trust": "engine-ephemeral",
+    "release_authority": false
+  }
+}

@@ -20,6 +20,8 @@ from app.api.model_providers_router import (
     resolve_scope,
 )
 from app.extensions.manifest import ManifestInvalid, parse_manifest
+from app.extensions.mcp_registry import MAX_CONCURRENT_SERVERS
+from app.mcp.provision import Provisioner
 from app.mcp.connection_keys import (
     CONNECTIONS_KEY,
     McpRefusal,
@@ -91,12 +93,18 @@ def _item(
 ) -> dict[str, Any]:
     registry = getattr(runtime, "registry", None)
     live = registry.server(record["id"]) if registry is not None else None
+    message = None
     if live is not None:
+        detail = live.detail or {}
         state = _state_of(live.state)
         tools_count = len(live.tools)
         restarts = live.restarts
-        reason = (live.detail or {}).get("reason") or gate_reason
-        last_error = (live.detail or {}).get("error")
+        reason = detail.get("reason") or gate_reason
+        last_error = detail.get("error")
+        # The registry's own sentence for the failure: which binary is absent and
+        # what installs it. Without it the row shows a bare reason code and the
+        # person has nothing to act on (F-066 keeps ``reason`` a closed set).
+        message = detail.get("hint")
     else:
         state = "declared"
         tools_count = 0
@@ -115,6 +123,7 @@ def _item(
         "restarts": restarts,
         "reason": reason,
         "last_error": last_error,
+        "message": message,
         "revision": revision,
     }
 
@@ -151,10 +160,24 @@ def list_connections(request: Request, scope: str = "global", scope_id: str = ""
         _item(runtime, record, loaded.get(record["id"]), revision, reasons.get(record["id"]))
         for record in valid
     ]
+    # A row held back by the concurrency bound has a closed reason code, so the
+    # explanation travels on the row: the refusal names the bound and the action.
+    notes = {row["id"]: row.get("message") for row in rejected if row.get("message")}
+    for item in items:
+        if not item.get("message") and item["id"] in notes:
+            item["message"] = notes[item["id"]]
     etag = f'"{revision}"'
     return JSONResponse(
         status_code=200,
-        content={"items": items, "revision": revision, "etag": etag, "rejected": rejected},
+        content={
+            "items": items,
+            "revision": revision,
+            "etag": etag,
+            "rejected": rejected,
+            # The concurrency bound is a product rule (ADR-012), not a fault: the
+            # list states it so "not started" never reads as a broken server.
+            "capacity": MAX_CONCURRENT_SERVERS,
+        },
         headers={"ETag": etag},
     )
 
@@ -326,3 +349,38 @@ def health_rows(app: Any) -> list[dict[str, Any]]:
             }
         )
     return out
+
+
+# -- provisioning (F-048): the third-party launchers, downloaded on request ----
+
+_provisioner = Provisioner()
+
+
+@router.get("/provision")
+def read_provision(_request: Request) -> JSONResponse:
+    """The live job (or the last one), for the panel's poll."""
+    return JSONResponse(status_code=200, content=Provisioner.summary(_provisioner.latest()))
+
+
+@router.post("/provision")
+def start_provision(_request: Request) -> JSONResponse:
+    """Start (or join) the one job that fetches uv, the tools, Node and Chromium."""
+    job = _provisioner.start()
+    return JSONResponse(status_code=202, content=Provisioner.summary(job))
+
+
+@router.get("/provision/{job_id}")
+def read_provision_job(job_id: str, _request: Request) -> JSONResponse:
+    job = _provisioner.get(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail={"code": "unknown_provision_job"})
+    return JSONResponse(status_code=200, content=Provisioner.summary(job))
+
+
+@router.post("/provision/{job_id}/retry")
+def retry_provision(job_id: str, _request: Request) -> JSONResponse:
+    """Run the job again after a failure; steps already on disk are skipped."""
+    job = _provisioner.retry(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail={"code": "unknown_provision_job"})
+    return JSONResponse(status_code=202, content=Provisioner.summary(job))

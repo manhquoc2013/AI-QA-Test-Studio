@@ -1,7 +1,7 @@
 {
   "name": "desktop-ui",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "check:tokens": "node scripts/check-tokens.mjs",
     "tauri": "tauri",
-    "tauri:bundle": "tauri build --config src-tauri/tauri.bundle.conf.json"
+    "tauri:bundle": "node scripts/stage-sidecars.mjs && tauri build --config src-tauri/tauri.bundle.conf.json"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.1.1",

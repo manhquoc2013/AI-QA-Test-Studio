@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Test Studio" tests="1" failures="0" skipped="0" timestamp="2026-12-12T07:28:44.197Z">
+  <properties>
+    <property name="manifest_id" value="manifest-36f0c95f20a9b6e55ccf"/>
+    <property name="build_identity" value="external-a920ec4b12be"/>
+    <property name="report_id" value="report-36f0c95f20a9b6e55ccf"/>
+    <property name="payload_signature_ed25519" value="HboPN0AZqqrhkxtV+lxfNDTKTgiCRH6y/k0BqkVeK2eFF1+YODk6MxnzRBn25ohHTwPUCwh9xtvkXjuW1mB6Dw=="/>
+    <property name="public_key_pem_base64" value="LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUNvd0JRWURLMlZ3QXlFQVJrYlpYMVoySFc4TWJ3bkZCT0ZLK09mU1VJY3VQNFBBaHRRdTRjc2JqOG89Ci0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLQo="/>
+    <property name="public_key_sha256" value="33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"/>
+  </properties>
+  <testcase classname="TestStudio" name="M020-BB-J3" time="0.000"></testcase>
+</testsuite>
+<!-- test-studio-signature:eyJhcnRpZmFjdCI6Imp1bml0IiwicmVwb3J0X2lkIjoicmVwb3J0LTM2ZjBjOTVmMjBhOWI2ZTU1Y2NmIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsInZhbHVlX2Jhc2U2NCI6IjFaWEY0WFptd3kxOTJ4T1lCYnVGMVExMENsNjBZbk94VFhic2RnY0tyci9WMnNOKzNaeW92U0dYYThTOGtEKzRGRit5dTF2QkJPbXZqelFTUEFhb0JnPT0iLCJwdWJsaWNfa2V5X3BlbSI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tXG5NQ293QlFZREsyVndBeUVBUmtiWlgxWjJIVzhNYnduRkJPRksrT2ZTVUljdVA0UEFodFF1NGNzYmo4bz1cbi0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLVxuIiwicHVibGljX2tleV9zaGEyNTYiOiIzM2Q4Yzk2NmMwMDQxYTlmM2Q5ZmRhMTA0MjIxYTAzNzE2MTU0OGZiODA2ZDQwYmVlZTljOWIxZDA0ZDE5ZWQ0In0 -->

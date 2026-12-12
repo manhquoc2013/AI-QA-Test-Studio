@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Test Studio" tests="1" failures="1" skipped="0" timestamp="2026-12-12T07:42:49.839Z">
+  <properties>
+    <property name="manifest_id" value="manifest-44472f1e7d508a51b9fe"/>
+    <property name="build_identity" value="external-a920ec4b12be"/>
+    <property name="report_id" value="report-44472f1e7d508a51b9fe"/>
+    <property name="payload_signature_ed25519" value="IdgagHVFa0WiVkMp5cQlBA7+FjlQuOCuSWpaCTFdyYsIFPZQESNJFGQcGcLTgNJ7ZaHCFYas81sVDSGVgfNGBA=="/>
+    <property name="public_key_pem_base64" value="LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUNvd0JRWURLMlZ3QXlFQVJrYlpYMVoySFc4TWJ3bkZCT0ZLK09mU1VJY3VQNFBBaHRRdTRjc2JqOG89Ci0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLQo="/>
+    <property name="public_key_sha256" value="33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"/>
+  </properties>
+  <testcase classname="TestStudio" name="M020-BB-J5" time="0.000"><failure message="Không ghi nhận được là ĐẠT vì ca không đi hết được các điểm kiểm tra: bảy điểm kiểm tra ở bước 2–3 chỉ ghi trạng thái (&apos;hiển thị&apos;, &apos;bật được&apos;) mà không nêu tên phần tử nào, nên kết quả đo không gắn được vào điểm kiểm tra; ca bị giữ ở bước 2 và không chuyển sang được bước 3–4 (kể cả điểm kiểm tra nhãn &apos;Giao diện&apos; vốn đã kiểm trực tiếp và đúng). Đây là lỗi khai ca, không phải lỗi sản phẩm. Toàn bộ mong đợi của ca đều đúng khi quan sát trực tiếp ở 390×760: thanh &apos;Điều hướng chính&apos; là thanh icon ngang ngay dưới thanh trên (x 0, y 48, 390×44); đủ năm nút Dự án / Lượt chạy / Hiện vật / Tiện ích / Cấu hình, mỗi nút 40×40 cùng một hàng, biên phải nút cuối 311 &lt; 390, không tràn ngang, không có thanh cuộn ngang; nút &apos;Cấu hình&apos; bật được; bấm thật mở hộp Cấu hình, điều hướng &apos;Mục cấu hình&apos; có nhãn &apos;Giao diện&apos;; nhấn Escape đóng hộp (cây trang không còn node hội thoại, nút rail &apos;Cấu hình&apos; ở trạng thái đang chọn)."/></testcase>
+</testsuite>
+<!-- test-studio-signature:eyJhcnRpZmFjdCI6Imp1bml0IiwicmVwb3J0X2lkIjoicmVwb3J0LTQ0NDcyZjFlN2Q1MDhhNTFiOWZlIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsInZhbHVlX2Jhc2U2NCI6Im93bUEyeGpNZ0NKeDd3aTk5S25QbHdCNDJqUndJcTFCeUdYenZRUEcrVS93TEh4NjExd1oxSG9lUlkwWWtxdUI4NExmVUZCRHRIVGF4WjlobENaYUJBPT0iLCJwdWJsaWNfa2V5X3BlbSI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tXG5NQ293QlFZREsyVndBeUVBUmtiWlgxWjJIVzhNYnduRkJPRksrT2ZTVUljdVA0UEFodFF1NGNzYmo4bz1cbi0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLVxuIiwicHVibGljX2tleV9zaGEyNTYiOiIzM2Q4Yzk2NmMwMDQxYTlmM2Q5ZmRhMTA0MjIxYTAzNzE2MTU0OGZiODA2ZDQwYmVlZTljOWIxZDA0ZDE5ZWQ0In0 -->

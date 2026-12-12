@@ -36,6 +36,8 @@ export interface McpConnectionItem {
   restarts: number;
   reason: string | null;
   last_error: string | null;
+  /** The registry's actionable sentence for a failure, when it has one. */
+  message?: string | null;
   revision: number;
 }
 
@@ -43,6 +45,8 @@ export interface McpConnectionItem {
 export interface McpConnectionRejection {
   id: string;
   decision: string;
+  /** Why the gate held it back, in words a person can act on. */
+  message?: string;
 }
 
 export interface McpConnectionsList {
@@ -51,6 +55,8 @@ export interface McpConnectionsList {
   revision: number;
   etag: string;
   rejected: McpConnectionRejection[];
+  /** How many servers may run at once (ADR-012); absent on older services. */
+  capacity?: number;
 }
 
 export interface McpConnectionWrite {
@@ -109,6 +115,8 @@ const REASON_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
   condition_unmet: { label: "Điều kiện chưa thoả", tone: "warning" },
   restart_cap: { label: "Đạt giới hạn khởi động lại", tone: "danger" },
   spawn_failed: { label: "Khởi động thất bại", tone: "danger" },
+  command_missing: { label: "Thiếu lệnh khởi động", tone: "danger" },
+  over_capacity: { label: "Đã đủ server đang chạy", tone: "warning" },
   not_started: { label: "Chưa khởi động", tone: "neutral" },
   not_loaded: { label: "Không có trong loader", tone: "neutral" },
 };
@@ -304,6 +312,13 @@ export function McpConnections({ client }: McpConnectionsProps = {}) {
         ghi). Manifest đổi thì lựa chọn cũ hết hiệu lực và phải chấp thuận lại.
       </p>
 
+      {list?.capacity ? (
+        <p className="settings-note">
+          Tối đa {list.capacity} server chạy cùng lúc — server vượt hạn mức đứng
+          ở “Chưa khởi động”; tắt bớt một server đang chạy rồi bật lại.
+        </p>
+      ) : null}
+
       {loading && list === null ? (
         <StateView state="loading" title="Đang tải kết nối MCP" />
       ) : null}
@@ -375,6 +390,9 @@ export function McpConnections({ client }: McpConnectionsProps = {}) {
                         {row.last_error}
                       </p>
                     ) : null}
+                    {row.message ? (
+                      <p className="ui-text-sm ui-text-3">{row.message}</p>
+                    ) : null}
                   </td>
                   <td className="ui-text-sm">{row.tools_count}</td>
                   <td>
@@ -427,6 +445,9 @@ export function McpConnections({ client }: McpConnectionsProps = {}) {
                   <Badge tone={reason.tone} size="sm" title={row.decision}>
                     {reason.label}
                   </Badge>
+                  {row.message ? (
+                    <span className="ui-text-sm ui-text-3">{row.message}</span>
+                  ) : null}
                 </li>
               );
             })}

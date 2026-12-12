@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-07abe9e4-d942-495f-8413-9e0f5f5dc7d3",
+  "tc_id": "M020-BB-J5",
+  "branch": "test",
+  "note": "Hai lần chạy cùng build, dữ liệu và đích cho cùng kết quả: giao diện đúng — rail ngang x0, y48, 390×44; năm nút 40×40, mép phải nút cuối 311 < 390, không cuộn ngang; nút Cấu hình bật được, mở hộp có 'Giao diện', Escape đóng hộp. Chỗ vướng là khai ca: bảy điểm kiểm tra ở bước 2–3 chỉ ghi trạng thái mà không nêu phần tử đích, nên kết quả đo không gắn được và hệ thống giữ bước 3–4. Cần nêu rõ đích (thanh điều hướng, từng nút) rồi chạy lại; điểm kiểm 'Giao diện' ở bước 4 đã đạt.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_annotations/34a5da4a29c540e7469c2219a2d751fd22a1c5ae8ffc84c69894e30f729a0841.json",
+  "session_id": "ses_d96d0660dffe7jQWa1i3GwK1oH",
+  "updated_at": "2026-12-12T07:43:03.963Z"
+}

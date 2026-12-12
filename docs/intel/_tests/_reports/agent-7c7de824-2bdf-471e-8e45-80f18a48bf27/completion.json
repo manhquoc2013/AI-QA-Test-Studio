@@ -1,0 +1,57 @@
+{
+  "payload": {
+    "schema_version": "1.0",
+    "report_id": "report-24ef36896742cc439b07",
+    "run_id": "agent-7c7de824-2bdf-471e-8e45-80f18a48bf27",
+    "completed_at": "2026-12-12T08:00:25.660Z",
+    "manifest_id": "manifest-24ef36896742cc439b07",
+    "manifest_sha256": "24ef36896742cc439b0772f85ec9296cc9184082e1b45753fb998c06c751075b",
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T07:47:36.991Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    },
+    "release_authority": false,
+    "signing_trust": "engine-ephemeral",
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "tc_id": "M020-BB-J2",
+        "name": "M020-BB-J2 — ui.theme đi vòng qua settings store: chọn Sáng/Tối, mở lại popup đọc đúng giá trị đã lưu",
+        "status": "pass",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_c1d1f01f-ea2c-4e87-ba1e-aa59a1367605",
+          "campaign_attempt_id": "attempt-6e7a69a9-f870-4a4c-830d-7407a96eb213",
+          "shard_id": "shard-6f17932ee2ded33e",
+          "manifest_id": "manifest-24ef36896742cc439b07",
+          "manifest_sha256": "24ef36896742cc439b0772f85ec9296cc9184082e1b45753fb998c06c751075b",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "97fd65f6064ce191a27d08235182fab728c27f945c2b2dddfd05d8d8745d5bd4",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "e8e8ac6c13518e98bf5e717419cf97e041cb075a4b8a91823e2d1ad3df01baff"
+        }
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value_base64": "qdtt7WWr5GgQ/XMVW1XjCiy5gXdIcZxuL7xWUQ8YDwfha/vvsRGjC6oUBcV5aoFjnP20jR5kByl+xHl0DzTmAg==",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEARkbZX1Z2HW8MbwnFBOFK+OfSUIcuP4PAhtQu4csbj8o=\n-----END PUBLIC KEY-----\n",
+    "public_key_sha256": "33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"
+  }
+}

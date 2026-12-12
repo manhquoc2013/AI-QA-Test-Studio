@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-BB-J4",
+  "run_id": "agent-f35f521c-0bfb-4368-b9a2-fc28aeb763c0",
+  "claim_id": "NDhiZDE3MDgtOGU5Yi00M2E4LTkwYmEtOTkyYzIyMDQ5MDRm",
+  "owner_session_id": "ses_d96d52766ffes90CotbdKf5nEc",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "2cef473d7464524205255b617256775fdb2becc77247334dc32b6f6cc8f0a222",
+  "evidence_sha256": "7858950eee81f6f4ceb117abc4b89910820be71d466804ea39d08ac3856073b2",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-BB-J4\\2026-12-12T07-33-55-436Z-agent-f35f521c-0bfb-4368-b9a2-fc28aeb763c0.json",
+  "issued_at": "2026-12-12T07:33:55.436Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "Năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị.",
+      "tool_call_id": "chatcmpl-tool-b661cf54282416dc",
+      "step_call_id": "chatcmpl-tool-91cf7e63723de78d",
+      "method": "browser.assert.checks"
+    }
+  ],
+  "oracle_failures": [
+    {
+      "no": 2,
+      "expected": "{\"text\":\"Chưa chấp thuận\",\"within\":{\"role\":\"region\",\"name\":\"MCP\"}}",
+      "tool_call_id": "chatcmpl-tool-a8c08834e744c90e",
+      "step_call_id": "chatcmpl-tool-91cf7e63723de78d",
+      "method": "browser.assert"
+    }
+  ]
+}

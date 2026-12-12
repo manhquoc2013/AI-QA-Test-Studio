@@ -11,11 +11,14 @@
     "hosts": ["mcp.context7.com"]
   },
   "transport": "stdio",
-  "command": ["cmd", "/c", "npx", "-y", "@upstash/context7-mcp"],
+  "command": [
+    "@bin/node/node.exe",
+    "@bin/node/node_modules/@upstash/context7-mcp/dist/index.js"
+  ],
   "args": [],
   "env": {},
   "health": {
-    "timeout_ms": 8000,
+    "timeout_ms": 30000,
     "interval_ms": 15000,
     "tool": "initialize"
   },

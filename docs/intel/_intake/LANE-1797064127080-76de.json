@@ -1,0 +1,48 @@
+{
+  "route_id": "LANE-1797064127080-76de",
+  "intent": {
+    "artifact": "acceptance_evidence",
+    "operation": "update",
+    "surface": "test_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "test-studio"
+    ]
+  },
+  "created_at": 1797064127087,
+  "lane": "test-studio",
+  "owner": "studio:test",
+  "dispatch_target": "test-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Append the verified black-box evidence section to M-020's QA record and re-run J4 once on the newest tree.",
+  "reason": "The remaining work is stamped UAT evidence: append the verified black-box section to the module's QA record and re-stamp J4 on the newest tree.",
+  "signals": [
+    "J4 pass run agent-1e8c8527",
+    "build label 4fa3fe1dbea6c482bdc06990134291359b591159",
+    "qa append parked at docs/intel/_work/test-manager/m020-blackbox-qa-record-append.md",
+    "service on 8791 predates HEAD 3ca59c21f"
+  ],
+  "deliverable_kind": "acceptance_evidence",
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join"
+  ],
+  "scale": {
+    "unit": "section",
+    "targets": [
+      "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "docs/intel/_tests/_results/suite.json"
+    ],
+    "estimated_lines": 40,
+    "tier": "S1"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "dispatchTarget": "test-manager"
+  }
+}

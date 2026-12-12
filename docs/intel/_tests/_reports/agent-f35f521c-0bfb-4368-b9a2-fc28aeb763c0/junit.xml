@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Test Studio" tests="1" failures="1" skipped="0" timestamp="2026-12-12T07:34:19.255Z">
+  <properties>
+    <property name="manifest_id" value="manifest-a7908629b69e4ff3ab82"/>
+    <property name="build_identity" value="external-a920ec4b12be"/>
+    <property name="report_id" value="report-a7908629b69e4ff3ab82"/>
+    <property name="payload_signature_ed25519" value="iLj5M/7yMFtMNNC5gO1PlaAJat+BDPcm/FgEoJygAgx/Tc0oimOmmZS4E4p+JmECp3A+Ts5+8W4DVl5bLy+mDg=="/>
+    <property name="public_key_pem_base64" value="LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUNvd0JRWURLMlZ3QXlFQVJrYlpYMVoySFc4TWJ3bkZCT0ZLK09mU1VJY3VQNFBBaHRRdTRjc2JqOG89Ci0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLQo="/>
+    <property name="public_key_sha256" value="33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"/>
+  </properties>
+  <testcase classname="TestStudio" name="M020-BB-J4" time="0.000"><failure message="Kiểm tra thứ ba của ca không đạt khi chạy đúng như ô kiểm đã khóa: ô kiểm giới hạn vào vùng &apos;MCP&apos; nhưng vùng đó (khối chứa nội dung lưu trữ mcp.connections / mcp.policy) không chứa chữ &apos;Chưa chấp thuận&apos;. Trên màn hình, chữ &apos;Chưa chấp thuận&apos; vẫn hiển thị, ở khối &apos;Gate giữ lại 4 kết nối (chưa chạy)&apos; cạnh dòng MCP-CONTEXT7. Ngoài ra hai ô kiểm đầu chỉ nêu trạng thái hiển thị/bật được mà không nêu đích cụ thể, nên dù cả mười lần kiểm tra trên từng công tắc đều đạt, hệ thống vẫn không cho chuyển sang bước 3 và bước 4. Điều kiện tiên quyết cũng lệch: 2 dòng báo &apos;Lỗi&apos;, 4/5 công tắc đang BẬT, khối lưu trữ còn 5 bản ghi — không phải mức nền &apos;tất cả tắt, không có bản ghi&apos;."/></testcase>
+</testsuite>
+<!-- test-studio-signature:eyJhcnRpZmFjdCI6Imp1bml0IiwicmVwb3J0X2lkIjoicmVwb3J0LWE3OTA4NjI5YjY5ZTRmZjNhYjgyIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsInZhbHVlX2Jhc2U2NCI6IitjSE1KSkt3Wm0yWnBzVGJKdTdsTk1iNXp5cmRQZW9lN09mRnlKcktNV3VqcHg0ODdGcUJXSDRHUk1DMGQ5WVZ4dlA4d3EvcTk0SENiNWtrYk9GN0F3PT0iLCJwdWJsaWNfa2V5X3BlbSI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tXG5NQ293QlFZREsyVndBeUVBUmtiWlgxWjJIVzhNYnduRkJPRksrT2ZTVUljdVA0UEFodFF1NGNzYmo4bz1cbi0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLVxuIiwicHVibGljX2tleV9zaGEyNTYiOiIzM2Q4Yzk2NmMwMDQxYTlmM2Q5ZmRhMTA0MjIxYTAzNzE2MTU0OGZiODA2ZDQwYmVlZTljOWIxZDA0ZDE5ZWQ0In0 -->

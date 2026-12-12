@@ -9,9 +9,13 @@ an enable file therefore still spawns nothing on a clean clone.
 from __future__ import annotations
 
 import atexit
+import os
+import shutil
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional, Sequence
 
 from .client import McpClientError, McpRpcError, StdioClient
@@ -29,6 +33,63 @@ DECLARED = "declared"
 MAX_CONCURRENT_SERVERS = 2
 #: Two consecutive misses are "unhealthy" (NFR-2: detected inside 2 cycles).
 MISS_LIMIT = 2
+
+#: One install hint per launcher the builtin manifests use. A command that is not
+#: on PATH is reported with the hint, never silently replaced by another binary.
+INSTALL_HINTS: dict[str, str] = {
+    "uvx": "cài uv (pip install uv) rồi bật lại",
+    "npx": "cài Node.js (kèm npx) rồi bật lại",
+    "python": "cài Python 3.12 và thêm vào PATH",
+}
+
+#: The actionable sentence for a spawn that was refused after the command
+#: resolved. The exception's text never travels: only a fixed sentence per class.
+SPAWN_HINTS: dict[str, str] = {
+    "UnresolvableSecretRefError": (
+        "không đọc được giá trị tham chiếu khóa của server này — "
+        "kiểm tra biến môi trường hoặc kho credential"
+    ),
+    "FileNotFoundError": "không tìm thấy lệnh khởi động",
+    "PermissionError": "không có quyền chạy lệnh khởi động",
+}
+
+
+def _missing_command(argv: Sequence[str]) -> Optional[str]:
+    """The first token that does not resolve on PATH, or ``None`` when it does.
+
+    A manifest that wraps a shell (`cmd /c npx …`) is left alone: the shell is
+    what resolves the rest, and the manifests name it deliberately.
+    """
+    if not argv:
+        return None
+    first = str(argv[0])
+    if first.lower() in {"cmd", "cmd.exe", "sh", "sh.exe", "/bin/sh"}:
+        return None
+    return None if shutil.which(first) is not None else first
+
+
+def binaries_dir() -> str:
+    """Where the packaged launchers live (F-048: builtin means shipped here).
+
+    ``QA_BINARIES_DIR`` wins (the desktop shell sets it when it spawns the
+    service); a frozen build reads next to its own executable, which is the
+    resources directory the installer unpacks; a source checkout falls back to
+    ``apps/desktop-ui/src-tauri/binaries``.
+    """
+    configured = os.environ.get("QA_BINARIES_DIR")
+    if configured:
+        return configured
+    if getattr(sys, "frozen", False):
+        return str(Path(sys.executable).resolve().parent)
+    return str(
+        Path(__file__).resolve().parents[5] / "apps/desktop-ui/src-tauri/binaries"
+    )
+
+
+def _resolve_binaries(value: str) -> str:
+    """Expand the ``@bin/`` prefix a manifest uses for a packaged launcher."""
+    text = str(value)
+    return text.replace("@bin/", binaries_dir() + os.sep) if "@bin/" in text else text
 
 
 @dataclass
@@ -126,6 +187,9 @@ class McpRegistry:
         self.audit_errors: list[str] = []
         self._lock = threading.RLock()
         self._records: dict[str, ServerRecord] = {}
+        #: The last sentence a probe produced per server. It survives a restart,
+        #: which is what the failing row needs: a respawn used to erase it.
+        self._probe_errors: dict[str, str] = {}
         self._clients: dict[str, StdioClient] = {}
         self._threads: dict[str, threading.Thread] = {}
         self._stop = threading.Event()
@@ -178,8 +242,13 @@ class McpRegistry:
 
         opted_in = [spec for spec in normalised if spec.id in wanted]
         overflow = opted_in[MAX_CONCURRENT_SERVERS:]
+        capacity_note = (
+            f"đã đủ {MAX_CONCURRENT_SERVERS} server đang chạy; tắt một server khác trước"
+        )
         for spec in overflow:
-            self.rejected.append({"id": spec.id, "decision": "over_capacity"})
+            self.rejected.append(
+                {"id": spec.id, "decision": "over_capacity", "message": capacity_note}
+            )
         live = opted_in[:MAX_CONCURRENT_SERVERS]
 
         with self._lock:
@@ -187,7 +256,13 @@ class McpRegistry:
                 record = ServerRecord(id=spec.id)
                 self._records.setdefault(spec.id, record)
                 if spec.id in wanted and spec not in live:
-                    self.loaded[spec.id] = {"started": False, "reason": "not_started"}
+                    # Not "not_started": the server asked to run and was refused by
+                    # the concurrency bound (ADR-012), so the list says which bound.
+                    self.loaded[spec.id] = {
+                        "started": False,
+                        "reason": "over_capacity",
+                        "message": capacity_note,
+                    }
                 if spec.id not in wanted:
                     self.loaded[spec.id] = {"started": False, "reason": "opt_in_required"}
 
@@ -262,12 +337,41 @@ class McpRegistry:
     def _spawn(self, spec: ServerSpec) -> None:
         record = self._records[spec.id]
         record.state = STARTING
+        # A command that is not on PATH is a different failure from a refused
+        # spawn, and the person can act on it: name the binary and one hint
+        # instead of surfacing the interpreter's FileNotFoundError (the builtin
+        # browser-use / markitdown servers run through `uvx`, which a machine
+        # without `uv` does not have).
+        missing = _missing_command([_resolve_binaries(arg) for arg in spec.argv])
+        if missing is not None:
+            hint = INSTALL_HINTS.get(missing, f"cài `{missing}` rồi bật lại server")
+            record.state = FAILED
+            record.detail = {"reason": "command_missing", "error": missing, "hint": hint}
+            self.loaded[spec.id] = {
+                "started": False,
+                "reason": "command_missing",
+                "message": f"thiếu lệnh `{missing}` — {hint}",
+            }
+            try:
+                self._audit_row("failed", spec.id, None, "command_missing", spec.level)
+            except Exception:  # nothing runs: the refusal is already complete
+                pass
+            return
         try:
-            env = child_env(spec.env)
-            proc = spawn(spec.argv, env)
+            env = {name: _resolve_binaries(value) for name, value in child_env(spec.env).items()}
+            proc = spawn([_resolve_binaries(arg) for arg in spec.argv], env)
         except Exception as exc:  # unresolvable secret, bad argv, spawn refused
             record.state = FAILED
-            record.detail = {"reason": "spawn_failed", "error": type(exc).__name__}
+            # The class name alone is not actionable, and the raw exception text is
+            # not allowed on the wire: map the known failures to one sentence each.
+            record.detail = {
+                "reason": "spawn_failed",
+                "error": type(exc).__name__,
+                "hint": SPAWN_HINTS.get(
+                    type(exc).__name__,
+                    "không khởi động được tiến trình — xem nhật ký của server",
+                ),
+            }
             self.loaded[spec.id] = {"started": False, "reason": "spawn_failed"}
             try:
                 self._audit_row("failed", spec.id, None, "spawn_failed", spec.level)
@@ -327,6 +431,18 @@ class McpRegistry:
                     self._refresh_tools(spec, client)
             else:
                 record.misses += 1
+                if not record.detail:
+                    # The row used to read "unhealthy" with reason, last_error and
+                    # message all null: a person could not tell a dead child from a
+                    # mute one, and the packaged servers were exactly that. Record
+                    # the sentence the panel shows; ``reason`` keeps its closed set.
+                    sentence = (
+                        "tiến trình con đã thoát"
+                        if not client.alive()
+                        else f"không trả lời initialize trong {spec.interval_s:.0f}s"
+                    )
+                    self._probe_errors[spec.id] = sentence
+                    record.detail = {"error": sentence}
                 if record.misses == 1:
                     record.state = UNHEALTHY
                 if record.misses >= MISS_LIMIT:
@@ -387,7 +503,12 @@ class McpRegistry:
         record = self._records[spec.id]
         record.state = FAILED
         record.tools = ()
+        # Keep the sentence the monitor captured (a dead or mute child) and add
+        # the closed reason on top: the panel shows ``last_error`` from here, and
+        # dropping it left the row with nothing a person could act on.
         record.detail = {"reason": "restart_cap"}
+        if self._probe_errors.get(spec.id):
+            record.detail["error"] = self._probe_errors[spec.id]
         self.loaded[spec.id] = {"started": False, "reason": "restart_cap"}
         try:
             # ADR-012:26 — dropping the tools is the observable side of fail-closed.

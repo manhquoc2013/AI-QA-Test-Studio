@@ -75,7 +75,8 @@ class TestArchitect:
         # D2/F-013: every key comes from app.agents.keys, never a local frame
         step_key = keys.chat_step_key(project_id, text)
         artifact = self._runtime.run_step(
-            step_key, system=_SYSTEM_PROMPT, user=user, schema=SopArtifact
+            step_key, system=_SYSTEM_PROMPT, user=user, schema=SopArtifact,
+            skills=("S-EVIDENCE-FIRST",),
         )
         # pin the tenant boundary — never trust a project_id the model invented
         artifact.project_id = project_id
@@ -145,6 +146,7 @@ class TestArchitect:
                 system=_SYSTEM_PROMPT,
                 user=user,
                 schema=SopArtifact,
+                skills=("S-EVIDENCE-FIRST",),
             )
             artifact.project_id = project_id
             kept = self._keep_new_cases(artifact, generated)

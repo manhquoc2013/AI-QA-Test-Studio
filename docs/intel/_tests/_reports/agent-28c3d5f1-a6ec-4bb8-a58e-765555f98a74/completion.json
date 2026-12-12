@@ -1,0 +1,58 @@
+{
+  "payload": {
+    "schema_version": "1.0",
+    "report_id": "report-40dfd715c5f2b8267568",
+    "run_id": "agent-28c3d5f1-a6ec-4bb8-a58e-765555f98a74",
+    "completed_at": "2026-12-12T07:25:32.839Z",
+    "manifest_id": "manifest-40dfd715c5f2b8267568",
+    "manifest_sha256": "40dfd715c5f2b8267568071ac8b9f7b04bec2817894d5f309246263c580d8cc4",
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T07:15:51.435Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    },
+    "release_authority": false,
+    "signing_trust": "engine-ephemeral",
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "cases": [
+      {
+        "tc_id": "M020-BB-J2",
+        "name": "M020-BB-J2 — ui.theme đi vòng qua settings store: chọn Sáng/Tối, mở lại popup đọc đúng giá trị đã lưu",
+        "status": "error",
+        "error": "Đo được đủ bốn giá trị mong đợi nhưng không chốt được điểm kiểm tra của bước 3 (khi kiểm tra lại) và các bước 5, 6, 8: mỗi điểm chỉ ghi 'giá trị bằng light/dark' mà không nói rõ phải đọc ở ô nào, nên sau khi popup Cấu hình bị dựng lại lúc mở lại, kết quả đo không gắn vào điểm kiểm tra nữa và hệ thống từ chối cho bấm tiếp. Ba lượt mở lại vì vậy bị bỏ qua ở phần chứng nhận, dù thao tác và phép đo đã thực hiện đủ.\n\nNhững gì quan sát trực tiếp trên ứng dụng, tất cả đều ĐÚNG như ca mô tả: chọn 'Sáng' → ô chủ đề (id settings-theme) mang giá trị 'light'; đóng rồi mở lại popup → vẫn 'light' (đọc từ bản ghi, không phải trạng thái component vừa đóng); chọn 'Tối' → 'dark'; đóng rồi mở lại popup → 'dark', đúng giá trị gốc. Thuộc tính html data-theme cũng đổi theo ('light' rồi 'dark').\n\nKênh lưu trữ đọc qua đúng network log của trang: PUT settings/ui.theme 3 lần đều 200; GET settings 19 lần đều 200; thể trả lời đầu ca ui.theme = 'dark' revision 39, thể trả lời cuối ui.theme = 'dark' revision 42 — giá trị kết thúc đúng bằng giá trị gốc, bản ghi không bị lệch sau ca. Không phát hiện lỗi ứng dụng trên luồng này.\n\nNguyên nhân vướng nằm ở cách bộ kiểm tra mô tả điểm kiểm tra, không phải ở sản phẩm: cần ghi rõ ô phải đọc (id settings-theme) vào từng điểm kiểm tra, và cho phép đóng popup bằng nút 'Đóng cấu hình' của chính popup thay vì phím Escape gửi cho cả trang, rồi chạy lại ca này.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_22991f91-9c06-44b3-9910-9b6bf2975ea7",
+          "campaign_attempt_id": "attempt-dfb48436-2948-4c3e-bfa2-859a16495943",
+          "shard_id": "shard-6f17932ee2ded33e",
+          "manifest_id": "manifest-40dfd715c5f2b8267568",
+          "manifest_sha256": "40dfd715c5f2b8267568071ac8b9f7b04bec2817894d5f309246263c580d8cc4",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "4ed66b5847736f34c324395106bc4595f2b0556412d2fcc2d73df36cc6dbb0d0",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "0dfdbd631ed4875219f13cb6ca53ac7a57c11b1df1ecc5a357a4ea6209730320"
+        }
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value_base64": "y2uS8R/xRdFY3l5hxAOvl1fjpOYlRMGpGvPaCQuVN3nCtOk/u3Po5h9sARfNybI4seAml83sZG3ZwDss7jDpBg==",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEARkbZX1Z2HW8MbwnFBOFK+OfSUIcuP4PAhtQu4csbj8o=\n-----END PUBLIC KEY-----\n",
+    "public_key_sha256": "33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"
+  }
+}

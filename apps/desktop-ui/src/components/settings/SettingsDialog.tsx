@@ -44,6 +44,7 @@ import { ReasoningStatus, loadReasoningOverride, type ReasoningOverride } from "
 import { IconButton, StateView } from "../../ui";
 import { AuditLog } from "./AuditLog";
 import { ConfigurationCenter } from "./ConfigurationCenter";
+import { SkillsPanel } from "./SkillsPanel";
 import { adoptStoredTheme, persistThemeChoice } from "./themeStore";
 
 // F-062-AC-5: the screen owns the Vietnamese copy; the component only maps the
@@ -559,7 +560,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </div>
             )}
 
-            {tab === "skills" && <ConfigurationCenter section="skills" />}
+            {tab === "skills" && <SkillsPanel />}
 
             {tab === "advanced" && <ConfigurationCenter section="advanced" />}
 

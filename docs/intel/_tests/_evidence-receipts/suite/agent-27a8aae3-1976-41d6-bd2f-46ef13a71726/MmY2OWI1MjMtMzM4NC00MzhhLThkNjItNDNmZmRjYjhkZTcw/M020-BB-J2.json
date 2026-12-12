@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-BB-J2",
+  "run_id": "agent-27a8aae3-1976-41d6-bd2f-46ef13a71726",
+  "claim_id": "MmY2OWI1MjMtMzM4NC00MzhhLThkNjItNDNmZmRjYjhkZTcw",
+  "owner_session_id": "ses_d96e93528ffeg4G8NbK6MJqiiz",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "d2361bb1bc8f0087cbb6447f7d06b6b7bd3ed5ef9f72f73ba4596ed6512ad275",
+  "evidence_sha256": "d17ddee231250cfc2887f6bec7657797659f2826b4fa70d4c8e87935682c2b27",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-BB-J2\\2026-12-12T07-14-41-041Z-agent-27a8aae3-1976-41d6-bd2f-46ef13a71726.json",
+  "issued_at": "2026-12-12T07:14:41.041Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "select#settings-theme mang giá trị 'light' sau khi chọn 'Sáng'.",
+      "tool_call_id": "chatcmpl-tool-bede22f8bcb15b4b",
+      "step_call_id": "chatcmpl-tool-aa6968016a2b5642",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 2,
+      "expected": "PUT /settings/ui.theme trả status 200.",
+      "tool_call_id": "chatcmpl-tool-917ae77e252951c3",
+      "step_call_id": "chatcmpl-tool-88ea3fe31040cee0",
+      "method": "browser.assert.checks"
+    },
+    {
+      "no": 3,
+      "expected": "select#settings-theme mang giá trị 'light' sau khi chọn 'Sáng'.",
+      "tool_call_id": "chatcmpl-tool-bc704dee1c9e1489",
+      "step_call_id": "chatcmpl-tool-aa6968016a2b5642",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 4,
+      "expected": "PUT /settings/ui.theme trả status 200.",
+      "tool_call_id": "chatcmpl-tool-be50faa54390cbc2",
+      "step_call_id": "chatcmpl-tool-88ea3fe31040cee0",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}
