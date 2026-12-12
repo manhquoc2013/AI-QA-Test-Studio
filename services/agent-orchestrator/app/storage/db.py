@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 from pathlib import Path
-from typing import Union
+from typing import Any, Union
 
 PathLike = Union[str, Path]
 
@@ -115,13 +116,52 @@ class _NamedRow:
         return f"_NamedRow({self._values!r})"
 
 
+class _LockedConnection(sqlite3.Connection):
+    """The one connection the API shares between its worker threads.
+
+    ``check_same_thread=False`` lets the single-writer queue run on its own
+    thread over this connection, but SQLite still refuses *simultaneous* use of
+    one connection: two overlapping ``execute`` calls raise
+    ``InterfaceError("bad parameter or other API misuse")`` — the 500 a
+    concurrent ``GET /settings`` produced. Every statement and transaction
+    therefore takes one re-entrant lock. This is a local single-user service,
+    so serialising the statements costs nothing it needs.
+    """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._statement_lock = threading.RLock()
+
+    def execute(self, *args: Any, **kwargs: Any) -> Any:  # type: ignore[override]
+        with self._statement_lock:
+            return super().execute(*args, **kwargs)
+
+    def executemany(self, *args: Any, **kwargs: Any) -> Any:  # type: ignore[override]
+        with self._statement_lock:
+            return super().executemany(*args, **kwargs)
+
+    def executescript(self, *args: Any, **kwargs: Any) -> Any:  # type: ignore[override]
+        with self._statement_lock:
+            return super().executescript(*args, **kwargs)
+
+    def commit(self) -> None:  # type: ignore[override]
+        with self._statement_lock:
+            super().commit()
+
+    def rollback(self) -> None:  # type: ignore[override]
+        with self._statement_lock:
+            super().rollback()
+
+
 def open_connection(path: PathLike) -> sqlite3.Connection:
     """Open a connection with the §4.1 PRAGMAs applied on every connect.
 
     check_same_thread=False: the single-writer queue executes write operations
     on its own thread over the caller-created connection (§13, design-plan:11).
+    The factory keeps every statement serialised, because SQLite refuses two
+    threads inside one connection at the same time.
     """
-    conn = sqlite3.connect(path, check_same_thread=False)
+    conn = sqlite3.connect(path, check_same_thread=False, factory=_LockedConnection)
     # Named access for every reader (``row["verdict"]``) while integer indexing
     # keeps working for ``_row(keys, row)``; the campaign/verdict readers rely on
     # it, and it changes no stored byte.
