@@ -1,0 +1,87 @@
+{
+  "request_id": "ses_da0e8ef4fffev65M89X0b972So/msg_268a91c6e001jq8sfvWXq4Pl3p/call_00_vQyy0Wq7OKdjHqFtiZQv0531",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 1,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797052243720-1ffe",
+  "created_at": 1797052244066,
+  "request_summary": "Release M-020 after the acceptance oracles were re-measured (AC-16/17/20/23 pass, AC-25 deferred with owner and due_stage release).",
+  "change_class": "C0",
+  "handling": "inline",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-020-workbench-ux/_state.md"
+    ],
+    "impact_files": [
+      "docs/modules/M-020-workbench-ux/_state.md"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "risk_effects": [],
+    "dev_footprint": "unknown"
+  },
+  "rationale": "C0: 1 edit-target files in one package, no one-way door (1 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "ai-kit state op=released for M-020 in docs/modules/M-020-workbench-ux/_state.md",
+  "blast_radius": 1,
+  "done_oracle": "M-020 answers released: true with current-stage closed, the white-box gate passes, and scripts/rebuild-projection.ps1 reports the module verified.",
+  "verification_commands": [
+    {
+      "command": "node --test tests/settings_focus.test.ts",
+      "cwd": "apps/desktop-ui",
+      "timeout_ms": 300000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 51,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-020-workbench-ux/_state.md",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "b89104e0d0105801855603e30db67a04c8840bd0",
+    "dirty": true,
+    "captured_at": 1797052244209
+  },
+  "owner_candidates": [
+    {
+      "module_id": "M-020",
+      "slug": "workbench-ux",
+      "overlap": 1,
+      "total": 1
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 1140000,
+    "turns": 48,
+    "turns_used": 0
+  },
+  "no_runtime_reason": "The change is the M-020 release record: the product source and the acceptance proofs are already committed; only the gate transition and the projection remain.",
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "inline",
+  "route_reason": "C0 with no identified one-way-door risk, inside this session's scope budget"
+}
