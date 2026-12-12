@@ -46,6 +46,7 @@ from typing import Any, Iterable, Optional
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 
 from app.api.events import OVERFLOW_CLOSE_CODE, WS_EVENT_NAMES, EventBus
+from app.api.catalog_router import router as catalog_router
 from app.api.models_router import router as models_router
 from app.api.reasoning_router import router as reasoning_router
 from app.api.runs_router import router as runs_router
@@ -430,6 +431,10 @@ def create_app(    *,
     # run record + evidence listing, behind the same single gate as the list
     # above — an anonymous call is a 401 before any statement runs (TM-1).
     app.include_router(runs_router, dependencies=[Depends(_require_settings_token)])
+    # M-020: the declared defaults (four MCP servers, the system skills) — a
+    # catalogue a person opts into, read behind the same gate. Nothing here
+    # spawns or installs anything when it is read.
+    app.include_router(catalog_router, dependencies=[Depends(_require_settings_token)])
 
     @app.websocket("/ws")
     async def ws_bridge(websocket: WebSocket) -> None:
