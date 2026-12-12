@@ -1,6 +1,6 @@
 [package]
 name = "ai-qa-test-studio"
-version = "0.2.4"
+version = "0.2.5"
 description = "Desktop shell for AI QA Test Studio (M-007 F-023): hosts the bundled React UI"
 edition = "2021"
 rust-version = "1.77"
