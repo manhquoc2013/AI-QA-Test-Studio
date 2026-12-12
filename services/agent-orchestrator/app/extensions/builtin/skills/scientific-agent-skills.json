@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "S-SCIENTIFIC",
+  "kind": "skill",
+  "name": "Scientific agent — kỷ luật bằng chứng",
+  "version": "1.0.0",
+  "requires": {
+    "mcp": []
+  },
+  "permissions": {
+    "fs_read": [],
+    "fs_write": [],
+    "hosts": []
+  },
+  "description": "Mọi khẳng định phải có nguồn hoặc phép đo; nói rõ giới hạn của kết luận.",
+  "prompt": "Trước khi kết luận: nêu nguồn (đường dẫn file, lệnh đã chạy, hoặc tài liệu) cho từng khẳng định. Tách phần đo được khỏi phần suy luận, và nêu điều kiện làm kết luận sai.",
+  "token_budget": 2200
+}

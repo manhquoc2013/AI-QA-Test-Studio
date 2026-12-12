@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "MCP-BROWSER-USE",
+  "kind": "mcp",
+  "name": "Browser-use — điều khiển trình duyệt theo mục tiêu",
+  "version": "1.0.0",
+  "requires": {},
+  "permissions": {
+    "fs_read": [],
+    "fs_write": [],
+    "hosts": ["api.browser-use.com"]
+  },
+  "transport": "stdio",
+  "command": ["uvx", "browser-use", "--cli-mcp"],
+  "args": [],
+  "env": {},
+  "health": {
+    "timeout_ms": 20000,
+    "interval_ms": 20000,
+    "tool": "initialize"
+  },
+  "restart": {
+    "max_restarts": 2,
+    "backoff_ms": 1000
+  }
+}

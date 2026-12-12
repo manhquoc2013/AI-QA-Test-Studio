@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "S-CYBERSECURITY",
+  "kind": "skill",
+  "name": "Cybersecurity review — rà theo checklist",
+  "version": "1.0.0",
+  "requires": {
+    "mcp": []
+  },
+  "permissions": {
+    "fs_read": [],
+    "fs_write": [],
+    "hosts": []
+  },
+  "description": "Rà bảo mật từng thay đổi: xác thực, phân quyền, bí mật, injection, và đường thoát dữ liệu ra ngoài.",
+  "prompt": "Với mỗi route mới hoặc sửa: kiểm tra có nằm sau token gate không, tham số có bị dùng để dựng đường dẫn/lệnh không, secret chỉ ở dạng tham chiếu, và phản hồi có làm lộ dữ liệu ngoài phạm vi không. Mỗi phát hiện kèm đường tái hiện.",
+  "token_budget": 2500
+}
