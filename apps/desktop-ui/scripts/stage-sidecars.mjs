@@ -56,6 +56,11 @@ const pyinstaller = spawnSync(
     "orchestrator",
     "--paths",
     ".",
+    // The builtin manifests are data, not code: without this the frozen service
+    // ships with an empty package builtin directory, so the five MCP servers and
+    // six skills it "declares" do not exist in an installed app (M-014 F-048).
+    "--add-data",
+    `${join(SERVICE, "app/extensions/builtin")};app/extensions/builtin`,
     "--distpath",
     BINARIES,
     "--workpath",
