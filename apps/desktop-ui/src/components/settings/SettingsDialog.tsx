@@ -107,37 +107,79 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus();
+
+    // Only controls a person can actually reach: a hidden tab panel or a
+    // disabled button must never become a Tab stop, or the cycle lands on
+    // nothing and the next press escapes to the page behind the modal.
+    const reachable = (): HTMLElement[] => {
+      const node = dialogRef.current;
+      if (!node) return [];
+      return Array.from(
+        node.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]),' +
+            ' select:not([disabled]), textarea:not([disabled]),' +
+            ' [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+    };
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         onClose();
         return;
       }
-      if (event.key !== "Tab" || !dialogRef.current) {
+      if (event.key !== "Tab") {
         return;
       }
-      const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      );
-      if (focusable.length === 0) {
+      const node = dialogRef.current;
+      if (!node) {
         return;
       }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
+      const items = reachable();
+      if (items.length === 0) {
+        event.preventDefault();
+        node.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
       if (!first || !last) {
+        event.preventDefault();
+        node.focus();
         return;
       }
-      if (event.shiftKey && document.activeElement === first) {
+      const active = document.activeElement as HTMLElement | null;
+      if (active === null || !node.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+      if (event.shiftKey && active === first) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && active === last) {
         event.preventDefault();
         first.focus();
       }
     };
+
+    // AC-17: the modal owns focus for as long as it is open. A stray focus that
+    // lands behind the overlay (a click on the page, a widget closing) is pulled
+    // back to the dialog instead of leaving the cycle one element short.
+    const onFocusIn = (event: FocusEvent) => {
+      const node = dialogRef.current;
+      const target = event.target as Node | null;
+      if (node && target && !node.contains(target)) {
+        node.focus();
+      }
+    };
+
     document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("focusin", onFocusIn);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("focusin", onFocusIn);
       previous?.focus();
     };
   }, [onClose]);
