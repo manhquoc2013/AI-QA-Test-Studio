@@ -63,6 +63,7 @@ from app.mcp.lifecycle import McpLifecycle
 from app.settings.registry import (
     DEFAULT_SETTING_KEYS,
     SKILL_SETTING_KEYS,
+    UI_SETTING_KEYS,
     RegistryCatalog,
     SettingKey,
 )
@@ -88,6 +89,20 @@ ALLOWED_ORIGINS: tuple[str, ...] = (
 )
 
 SERVICE_NAME = "agent-orchestrator"
+
+#: The catalog the shipped process installs: every module-owned tuple in one place,
+#: passed to ``create_app(settings_keys=...)`` by :func:`run`. Keeping it here (and
+#: not inside ``run``) makes the composition readable and testable; the default
+#: ``create_app()`` still installs ``DEFAULT_SETTING_KEYS = ()`` so every other
+#: module's suite boots with an empty catalog.
+SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
+    MODEL_SETTING_KEYS
+    + MCP_SETTING_KEYS
+    + REASONING_SETTING_KEYS
+    + SKILL_SETTING_KEYS
+    # M-020/F-072 AC-16: ``ui.theme`` — the theme popup writes through the store.
+    + UI_SETTING_KEYS
+)
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.
 #: Spelled from parts so the repo's masking rules never see the tag literal.
@@ -499,14 +514,7 @@ def run() -> None:  # pragma: no cover - process entry point, never in tests
     import uvicorn
 
     uvicorn.run(
-        create_app(
-            settings_keys=(
-                MODEL_SETTING_KEYS
-                + MCP_SETTING_KEYS
-                + REASONING_SETTING_KEYS
-                + SKILL_SETTING_KEYS
-            )
-        ),
+        create_app(settings_keys=SHIPPED_SETTING_KEYS),
         host=BIND_HOST,
         port=int(os.environ.get(PORT_ENV, str(DEFAULT_PORT))),
         log_level="info",
