@@ -400,16 +400,22 @@
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 3
     },
+    "docs/modules/M-020-workbench-ux/_state.md": {
+      "content_hash": "sha256:4b329820bb3d7c9cc001bbf0a87ac7a6251a00cd291e522b9dc74744636b4412",
+      "last_modified": "2026-12-12T06:03:28Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 1
+    },
     "docs/modules/M-020-workbench-ux/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:e8fa44a0ef9d0b1a7bf36f6a1214f347a9149d07e92e1b2ada6a87be79140827",
-      "last_modified": "2026-12-11T14:52:39Z",
+      "content_hash": "sha256:e4bb849b0c630698c61c9eb7e204d3f3b6e80d5fc0e5cc350740ecae9d9668ed",
+      "last_modified": "2026-12-12T06:24:29Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "1915423afc45831696258f4d9db5f9f248488295",
+      "signed_blob": "eada4df3813df796e5ba1a0334243bdabe081c3d",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 1
+      "version": 2
     }
   },
   "audit_log": [
