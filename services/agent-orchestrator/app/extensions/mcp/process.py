@@ -25,6 +25,15 @@ ALLOWED_ENV: tuple[str, ...] = (
     "COMSPEC",
     "PATHEXT",
     "TEMP",
+    # A packaged server that keeps state in the user's profile (browser-use
+    # writes a temp browser profile) exits at once when these are missing. They
+    # are locations, not credentials, so they stay outside the secret rules.
+    "USERPROFILE",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "HOME",
     "TMP",
     "HOME",
     "LANG",
