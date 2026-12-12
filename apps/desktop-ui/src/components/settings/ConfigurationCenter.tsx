@@ -14,7 +14,7 @@ import {
 } from "../../api/settings";
 import { SchemaField } from "./SchemaField";
 import { domainOwner, groupBySection, sectionById, type SettingsSectionId } from "./sections";
-import { themePreferenceFromSchema } from "./themeStore";
+import { THEME_SETTING_KEY } from "./themeStore";
 
 /** F-056-AC-7 — the dry run the save button is gated on. Writes nothing. */
 const VALIDATE_PATH = "/settings/validate";
@@ -69,8 +69,17 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
     void load();
   }, [load]);
 
-  const items = useMemo(() => groupBySection(schema).get(section) ?? [], [schema, section]);
-  const themePreference = useMemo(() => themePreferenceFromSchema(schema), [schema]);
+  const sectionItems = useMemo(
+    () => groupBySection(schema).get(section) ?? [],
+    [schema, section],
+  );
+  const items = useMemo(() => {
+    // The dialog carries its own theme control and writes the same store row, so
+    // the generic list skips that key instead of showing a second select for it.
+    return section === "general"
+      ? sectionItems.filter((item) => item.key !== THEME_SETTING_KEY)
+      : sectionItems;
+  }, [section, sectionItems]);
 
   const changedKeys = items.filter((item) => drafts[item.key] !== undefined).map((item) => item.key);
   const dirty = changedKeys.length > 0;
@@ -144,13 +153,13 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
           ifRevision: records[key]?.revision ?? 0,
         });
       }
-      setNote(`Đã lưu ${changedKeys.length} mục vào store.`);
+      setNote(changedKeys.length === 1 ? "Đã lưu thay đổi." : `Đã lưu ${changedKeys.length} thay đổi.`);
       await load();
     } catch (error) {
       if (error instanceof SettingsConflictError) {
         // 409 stale_revision: the row moved after this form loaded it.
         setConflict(
-          `Dữ liệu đã thay đổi ở nơi khác (stale_revision). Bản đang sửa không được ghi đè.`,
+          `Cấu hình vừa được thay đổi ở nơi khác. Bản đang sửa không được ghi đè.`,
         );
       } else if (error instanceof SettingsValidationError) {
         setErrors((current) => ({ ...current, ...error.fieldErrors }));
@@ -181,6 +190,11 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
     );
   }
 
+  // Nothing left to render: this section only held the theme row the dialog owns.
+  if (items.length === 0 && sectionItems.length > 0) {
+    return null;
+  }
+
   return (
     <section className="settings-section" aria-label={meta.label}>
       <div className="settings-stack">
@@ -206,8 +220,8 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
         {items.length === 0 ? (
           <StateView
             state="empty"
-            title="Chưa có khoá nào"
-            description={`Store chưa khai báo khoá nào thuộc mục ${meta.label}.`}
+            title="Chưa có mục nào"
+            description={`Phần ${meta.label} chưa có mục nào để cấu hình.`}
             action={
               <Button type="button" variant="secondary" size="sm" onClick={() => void load()}>
                 Tải lại
@@ -226,13 +240,13 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
                     key={item.key}
                     label={item.key}
                     htmlFor={`settings-owned-${item.key.replace(/[^\w-]+/g, "-")}`}
-                    hint={`${owner.owner} sở hữu và kiểm tra khoá này.`}
+                    hint={`${owner.owner} quản lý mục này.`}
                   >
                     <p
                       id={`settings-owned-${item.key.replace(/[^\w-]+/g, "-")}`}
                       className="settings-note"
                     >
-                      Chỉ đọc ở đây — sửa tại {owner.route}.
+                      Chỉ đọc ở đây — sửa trong {owner.route}.
                     </p>
                   </Field>
                 );
@@ -251,12 +265,6 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
             })}
           </div>
         )}
-
-        {themePreference ? (
-          <p className="settings-note" role="status">
-            Giao diện đang đọc từ settings store ({themePreference.choice}).
-          </p>
-        ) : null}
 
         <div className="settings-savebar">
           <Button

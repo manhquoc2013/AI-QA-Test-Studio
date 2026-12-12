@@ -328,7 +328,10 @@ def create_app(    *,
     app.state.auth_timeout = auth_timeout
     #: Token auth gates every real boot; only the injected in-process seam is exempt.
     app.state.auth_required = app.state.auth_token is not None or owns_connection
-    app.state.allowed_origins = configured_origins()
+    #: The WS gate reads the same list as CORS: a dev origin that may read a
+    #: response may also open its socket (DR-7), otherwise the shell connects
+    #: and the plain Vite build is refused with 403.
+    app.state.allowed_origins = configured_origins() | DEV_LOOPBACK_ORIGINS
     app.state.schema_version = SCHEMA_VERSION
     app.state.settings_registry = registry
     # M-017: the same audited write path, with the effort enum refused under its

@@ -348,19 +348,19 @@ SKILL_SETTING_KEYS: tuple[SettingKey, ...] = (
         key="skills.limits",
         type="object",
         default={"max_bytes": 8 * 1024 * 1024, "max_entries": 2_000},
-        description="Install caps: uncompressed bytes and entry count, both inclusive (D-2).",
+        description="Giới hạn khi cài: số byte và số mục, tính cả hai đầu.",
     ),
     SettingKey(
         key="skills.pins",
         type="object",
         default={},
-        description='Pinned skills: {"<skill_id>": {"version": "<semver>"}} (D-4).',
+        description='Kỹ năng đã ghim: {"<skill_id>": {"version": "<semver>"}}.',
     ),
     SettingKey(
         key="skills.selection",
         type="object",
         default={"enabled": True, "default_token_budget": 10_000},
-        description="Selection switch and the default remaining budget a step may spend (D-6).",
+        description="Bật/tắt việc chọn kỹ năng và ngân sách mặc định còn lại cho mỗi bước.",
     ),
 )
 
@@ -380,6 +380,6 @@ UI_SETTING_KEYS: tuple[SettingKey, ...] = (
         type="enum",
         default="system",
         enum=("system", "light", "dark"),
-        description="Theme preference the desktop shell applies: system | light | dark (F-072 AC-16).",
+        description="Giao diện áp dụng cho toàn bộ ứng dụng: theo hệ thống, sáng hoặc tối.",
     ),
 )
