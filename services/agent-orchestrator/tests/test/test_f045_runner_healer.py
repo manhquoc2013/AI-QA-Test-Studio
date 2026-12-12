@@ -51,7 +51,11 @@ def _runner_binary() -> Path:
     override = os.environ.get("QA_RUNNER_MCP_BIN")
     exe = "qa-runner-mcp.exe" if os.name == "nt" else "qa-runner-mcp"
     candidates = [Path(override)] if override else []
-    candidates.append(WORKSPACE_ROOT / "target" / "debug" / exe)
+    # `CARGO_TARGET_DIR` is how this workspace builds (it points outside the
+    # checkout on the dev machine). Looking only under the checkout reported
+    # "binary unavailable" for a build that had in fact succeeded.
+    target_root = Path(os.environ.get("CARGO_TARGET_DIR") or (WORKSPACE_ROOT / "target"))
+    candidates.append(target_root / "debug" / exe)
     for candidate in candidates:
         if candidate.exists():
             return candidate
