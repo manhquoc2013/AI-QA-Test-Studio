@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f",
+  "claim_id": "Mzk5YzMzNGUtZWRjNS00ZDY5LWIxZWYtYjFiYTFiYWU4MTE5",
+  "payload_hash": "bc312aca32b91bab7e03df8cb81901ba8a5d2df8c6128a017fddb64e5518fe61",
+  "run_at": "2026-12-12T04:22:08.508Z",
+  "agent": "test-runner",
+  "session_id": "ses_d978902c7ffeiMBSNjfMGzBe6B",
+  "manifest_id": "manifest-fbd6074bb1285cc06b7a",
+  "manifest_sha256": "fbd6074bb1285cc06b7a751275479b98ffe50a37c925422decb9bbb70e8ea7b8",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T04:15:58.245Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 1,
+  "cases": [
+    {
+      "tc_id": "M020-AC23-1440D",
+      "name": "AC-23 / 1440×900 / Tối — đi bộ bàn phím, Esc trả focus, vòng focus hiển thị",
+      "status": "skip",
+      "error": "Chưa chạy: phiên chạy này đã đụng trần số bước thực hiện khi đang xử lý hai case 1440×900 của AC-17, nên không một bước nào của case AC-23 này được thực hiện: chưa mở popup rồi đi bộ Tab ghi thứ tự từng control, chưa đo ba mục Giao diện / Suy luận / Kỹ năng (Enter mở mục, ghi focus, Escape, ghi focus sau Escape, mở lại trước lần đo kế), chưa thực hiện chuỗi Tab 8 lần và Shift+Tab 5 lần, và chưa chụp ảnh vòng focus trong theme Tối để đối chiếu token màu #7aa2ff với đường viền 2px kiểu solid, lệch nền 2px. Không có quan sát thực tế nào cho riêng case này nên không đủ căn cứ để kết luận đạt hay không đạt. Ghi chú bối cảnh, không thay cho phán định của case này: trong hai case AC-17 cùng độ rộng 1440×900 và cùng theme Tối ở lượt chạy này, Escape đều đóng popup và trả focus về nút rail 'Cấu hình', nhưng cũng tại đó focus đã văng ra khỏi hộp thoại khi Tab qua điều khiển cuối vùng nội dung (ra các nút rail 'Dự án', 'Cấu hình', 'Hiện vật'). Cần chạy lại case này trong một lượt mới để đo đủ, kể cả phần vòng focus.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_cdea41e5-0220-4bcb-ab0b-183395929683",
+        "campaign_attempt_id": "attempt-587a17df-063d-4537-abe1-de5670569e36",
+        "shard_id": "shard-4f1852f6ece29702",
+        "manifest_id": "manifest-fbd6074bb1285cc06b7a",
+        "manifest_sha256": "fbd6074bb1285cc06b7a751275479b98ffe50a37c925422decb9bbb70e8ea7b8",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "6c6a1558cf7126f1f5480df2d516f9d42bf6611544061fdc915fc87a6f49dc46",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "f657219b04335d8541b3d8c540b06bdf42972bd106644ed76fcefc2f86245c62"
+      },
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "6c6a1558cf7126f1f5480df2d516f9d42bf6611544061fdc915fc87a6f49dc46",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Mọi control tới được bằng Tab theo thứ tự đọc.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Esc trả focus ở cả ba mục: popup biến mất, focus về nút rail 'Cấu hình'.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Không có bẫy focus ngoài dialog; ghi chính xác nếu có lần rơi ra ngoài.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "Vòng focus hiển thị rõ trong theme Tối (token --theme-focus #7aa2ff; outline 2px solid, offset 2px).",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.gui.1",
+            "m020",
+            "ac23",
+            "uat",
+            "1440x900",
+            "dark"
+          ],
+          "name": "AC-23 / 1440×900 / Tối — đi bộ bàn phím, Esc trả focus, vòng focus hiển thị",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420; khung nhìn 1440×900 bằng emulate; theme Tối; popup mở bằng nút rail 'Cấu hình'. Focus chỉ bằng Tab.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-23; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-23"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 1440×900; mở popup bằng nút rail 'Cấu hình'; chọn 'Tối'; xác nhận <html data-theme='dark'>.",
+              "no": 1
+            },
+            {
+              "action": "When Tab qua các control trong popup, ghi thứ tự phần tử nhận focus.",
+              "no": 2
+            },
+            {
+              "action": "And với ba mục Giao diện, Suy luận, Kỹ năng: Enter mở mục, ghi focus, Escape, ghi focus sau Esc; mở lại popup trước lần đo kế tiếp.",
+              "no": 3
+            },
+            {
+              "action": "And Tab 8 lần và Shift+Tab 5 lần; ghi mọi phần tử focus nằm ngoài [role='dialog'].",
+              "no": 4
+            },
+            {
+              "action": "Then Tab tới một control trong popup và chụp ảnh màn hình có vòng focus.",
+              "no": 5
+            }
+          ],
+          "tc_id": "M020-AC23-1440D",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

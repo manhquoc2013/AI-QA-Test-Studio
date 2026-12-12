@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717",
+  "tc_id": "M020-AC20-1440D",
+  "branch": "environment",
+  "note": "Ứng dụng đúng: hai khối tải đủ role=status, aria-live=polite, aria-busy=true, mỗi spinner aria-hidden=true, ảnh 1440×900 nền Tối, API treo nên khối ở nguyên, không lỗi trong nhật ký. Không ghi được kết quả đạt vì bản ghi của chính lượt này mất khả năng phát lại: bối cảnh trình duyệt bị thay bằng bối cảnh mới khi mở cổng 1421, nên bước điều hướng mở đầu và bước đặt khung nhìn không được ghi trung thực. Cần chạy lại trong lượt mới với bối cảnh giữ nguyên; nếu lặp lại thì là lỗi ở khâu ghi phiên.",
+  "evidence_ref": "docs/intel/_tests/_evidence/M020-AC20-1440D/2026-12-12T03-59-43-420Z-agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717.json",
+  "session_id": "ses_d97a06e2cffeL5177Vtq4E6yCW",
+  "updated_at": "2026-12-12T04:00:55.902Z"
+}

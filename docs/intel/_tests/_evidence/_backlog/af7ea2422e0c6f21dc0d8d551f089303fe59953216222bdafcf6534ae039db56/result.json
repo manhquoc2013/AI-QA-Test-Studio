@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "claim_id": "M2ExZTY1YjYtNGI1MC00MzllLTg3MDctNTdiNzFmZjgyZWUw",
+  "payload_hash": "4519627e852a5ed5920c628bd4ac8a2803de84efe7ca366ae41c3cb3d89f983a",
+  "run_at": "2026-12-12T03:14:04.435Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97c7d332ffe2UGlf4y1n4je7O",
+  "manifest_id": "manifest-005f712676512918a40b",
+  "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T02:57:38.099Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC23-1440L",
+      "name": "AC-23 / 1440×900 / Sáng — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Sáng",
+      "status": "fail",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở 1440×900, mở popup, chọn 'Sáng', xác nhận html data-theme='light' và --theme-focus",
+          "status": "fail"
+        },
+        {
+          "no": 2,
+          "action": "Tab từ đầu tới cuối popup, ghi thứ tự phần tử nhận focus",
+          "status": "fail"
+        },
+        {
+          "no": 3,
+          "action": "Năm mục: Enter mở mục, ghi focus + số đo vòng focus, rồi Escape và mở lại",
+          "status": "fail"
+        },
+        {
+          "no": 4,
+          "action": "Tab 25 lần + Shift+Tab 10 lần, ghi mỗi lần focus có trong popup hay không",
+          "status": "skip"
+        },
+        {
+          "no": 5,
+          "action": "Chụp ảnh có vòng focus khi đang Tab, kèm 1440×900 và theme Sáng",
+          "status": "pass"
+        }
+      ],
+      "error": "Ba kết quả mong đợi không khẳng định được và một bước không làm được, nên ca này không thể đạt:\n1) Vòng focus theo token Sáng (outlineColor 'rgb(37, 99, 235)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#2563eb') KHÔNG đo được trên trang đang chạy: môi trường kiểm thử này bị khoá không cho chạy mã trong trang, bảng kiểu của công cụ kiểm tra phần tử không có dòng outline, và công cụ đi bộ focus không khả dụng trên đích này. Chỉ thấy vòng focus xanh bằng mắt qua ảnh; giá trị token chỉ đọc được trong tệp mẫu (tokens.css dòng 46 và 220-223) — là bằng chứng nguồn, không phải số đo.\n2) '0/35 lần focus ra ngoài popup' chưa được kiểm chứng hết: trong ngân sách bước chỉ ghi nhận được focus tại 14 điểm (tất cả đều trong popup, 0 lần rơi ra ngoài); chuỗi 25 Tab + 10 Shift+Tab liên tục chưa chạy đủ.\n3) Điều kiện chuẩn không đúng như ca nêu: không tồn tại nút mở popup button.settings-btn (bộ khớp 0 phần tử) — nút mở thật là nút 'Cấu hình' ở thanh điều hướng trái, và mã nguồn ứng dụng bị một phiên build khác sửa ngay trong lúc chạy (02:29–02:33), nên giao diện đang phục vụ không ổn định. Thân popup hiện 'Không đọc được cấu hình' / 'Failed to fetch' vì máy chủ cấu hình 127.0.0.1:8765 chặn CORS (thiếu Access-Control-Allow-Origin) → năm mục sinh theo cấu hình không có control nào để Tab tới, chỉ có ô chọn theme và nút 'Thử lại'.\nĐiểm đạt: khung nhìn 1440×900 và theme Sáng đúng (html data-theme=\"light\"); bảy nút mục và ô chọn theme đều tới được bằng Tab; Escape đóng popup và trả focus về nút đã mở (quan sát trực tiếp ở ba mục, hai mục còn lại suy ra từ việc mở lại thành công).",
+      "screenshot_ref": "7ae787e6-c039-4be1-9c91-82412f07c0c6",
+      "needs_confirmation": {
+        "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục, nút 'Đóng cấu hình'.",
+        "observed": "Nút 'Đóng cấu hình' (dấu × ở đầu popup) là control ĐẦU TIÊN nhận focus khi Tab từ popup mở ra, rồi mới tới bảy nút mục ('Giao diện', 'Nhà cung cấp model', 'Suy luận', 'MCP', 'Kỹ năng', 'Nâng cao', 'Nhật ký'), sau đó tới ô chọn theme và các control trong thân; popup không có nút đóng nào ở cuối. Ngoài ra còn một nút 'Đóng cấu hình' thứ hai (lớp phủ nền) nằm ngay trước popup trong trang. Bộ định vị ảnh cũng trả UNDETERMINED cho tiêu chí này."
+      },
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/0f9670e5be5d0bbfe1ea9d910ac30e743524c26fbb890c9dedbcd22ebb6774b2.jpg",
+      "lineage": {
+        "attempt_id": "tat_acffa23e-6ddc-463c-88e8-5d3e302419c0",
+        "campaign_attempt_id": "attempt-8c05b418-de7b-476e-bab6-ccf96a50284f",
+        "shard_id": "shard-27aa297270111d55",
+        "manifest_id": "manifest-005f712676512918a40b",
+        "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "3409b2f4d72f7128d08cd34996bacfe83a3aad2a0efd7f0bbe3e0befdcdb22b2",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "6525bf5224f2d8a4fa387aaf0387cb675a8d8f3d67f76851d46ec05ab93695e6"
+      },
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "3409b2f4d72f7128d08cd34996bacfe83a3aad2a0efd7f0bbe3e0befdcdb22b2",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục, nút 'Đóng cấu hình'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Esc trả focus từ MỌI mục: sau Escape ở cả năm mục, [role='dialog'] biến mất và document.activeElement là button.settings-btn.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Focus ring theo token ở theme Sáng: outlineColor 'rgb(37, 99, 235)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#2563eb'.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Không có bẫy focus ngoài dialog: 0/35 lần focus ra ngoài [role='dialog'].",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "Bằng chứng: ảnh chụp có focus ring hiển thị, kèm khung nhìn 1440×900 và theme Sáng.",
+              "no": 5
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.gui.1",
+            "m020",
+            "ac23",
+            "uat",
+            "1440x900",
+            "light"
+          ],
+          "name": "AC-23 / 1440×900 / Sáng — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Sáng",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 1440×900 bằng emulate. Trình duyệt Chromium của host. Theme Sáng. Focus phải bằng press Tab (bàn phím thật).",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-23; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-23"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 1440×900; mở popup bằng button.settings-btn; chọn 'Sáng' trong select#settings-theme; xác nhận <html data-theme='light'> và --theme-focus = '#2563eb'.",
+              "no": 1
+            },
+            {
+              "action": "When đi qua toàn bộ control trong dialog chỉ bằng bàn phím: Tab từ đầu tới cuối dialog, ghi lại thứ tự phần tử nhận focus.",
+              "no": 2
+            },
+            {
+              "action": "And với mỗi trong năm mục: Enter mở mục, ghi document.activeElement + outlineColor/outlineWidth/outlineStyle/outlineOffset, rồi Escape — xác nhận dialog đóng và focus quay lại button.settings-btn; mở lại popup trước lần đo kế tiếp.",
+              "no": 3
+            },
+            {
+              "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi document.activeElement có nằm trong [role='dialog'] hay không.",
+              "no": 4
+            },
+            {
+              "action": "Then chụp ảnh màn hình khi một control trong dialog đang có focus ring (bằng Tab), kèm bảng đo của theme Sáng.",
+              "no": 5
+            }
+          ],
+          "tc_id": "M020-AC23-1440L",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

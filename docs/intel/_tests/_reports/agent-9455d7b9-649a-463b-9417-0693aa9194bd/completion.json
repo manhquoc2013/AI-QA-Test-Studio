@@ -1,0 +1,289 @@
+{
+  "payload": {
+    "schema_version": "1.0",
+    "report_id": "report-005f712676512918a40b",
+    "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+    "completed_at": "2026-12-12T03:44:35.944Z",
+    "manifest_id": "manifest-005f712676512918a40b",
+    "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T02:57:38.099Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    },
+    "release_authority": false,
+    "signing_trust": "engine-ephemeral",
+    "total": 12,
+    "passed": 0,
+    "failed": 11,
+    "skipped": 1,
+    "cases": [
+      {
+        "tc_id": "M020-AC17-1440D",
+        "name": "AC-17 / 1440×900 / Tối — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+        "status": "fail",
+        "error": "Một tiêu chí không đạt và hai tiêu chí không quan sát được bằng công cụ của run có kiểm soát. (1) KHÔNG ĐẠT — bẫy focus: một lần Shift+Tab từ dialog container đưa focus tới button.settings-overlay__backdrop ('Đóng cấu hình') nằm NGOÀI [role='dialog'] (lặp lại 2/2); Enter ở nút này đóng popup. (2) KHÔNG ĐỌC ĐƯỢC — focus ring (outlineStyle/outlineWidth/outlineOffset/outlineColor), --theme-focus ('#7aa2ff') và chuỗi gridTemplateColumns của .app-shell: run có kiểm soát từ chối evaluate và inspect không trả các tính chất này; trong DOM cũng không có phần tử tiêu thụ token (không có .ui-badge--info). (3) ĐIỀU KIỆN TIÊN QUYẾT CHƯA ĐẠT — orchestrator 127.0.0.1:8765 bị CORS chặn (GET /settings/schema và /settings?scope=... → net::ERR_FAILED), nên mọi mục trong popup hiện 'Không đọc được cấu hình / Failed to fetch'; WS 'Máy chủ: Đã kết nối' vẫn OK. Sau các lỗi fetch này, focus nhiều lần bị dialog container (tabindex=-1) giành lại, khiến chỉ 3/5 mục (Giao diện, Nhà cung cấp model, Suy luận) tới được bằng Tab/Enter trong giới hạn bước; MCP và Kỹ năng chưa đi tới được.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_24ba58e9-f09a-42a0-8171-efae9c85d7d0",
+          "campaign_attempt_id": "attempt-f6cf270d-708f-4fab-98ac-49244b977a2c",
+          "shard_id": "shard-d8de625b30add987",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "983dfbbd73637ffbeed04d4ea612d7139d7ca8742208407779fe3b531089564b",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "14063ff87b0eacd1c9d92f87352523d66e367774591aeded8747b859aeefbd14"
+        }
+      },
+      {
+        "tc_id": "M020-AC17-1440L",
+        "name": "AC-17 / 1440×900 / Sáng — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+        "status": "error",
+        "error": "Ca này CHƯA được thực hiện trong lượt chạy — không có bất kỳ quan sát nào riêng cho ca này, nên mọi kết quả mong đợi đều chưa được kiểm chứng. Lý do: ngân sách bước của lượt (60 bước) đã hết khi đang làm ca M020-AC17-1440D. Hai trở ngại còn nguyên, cả hai đã được ghi nhận ở ca đã chạy: (1) dịch vụ điều phối ở 127.0.0.1:8765 chặn nguồn http://localhost:1420 (thiếu header cho phép nguồn) nên mọi mục trong popup Cấu hình báo 'Không đọc được cấu hình / Failed to fetch'; (2) lượt chạy có kiểm soát không cho phép đọc giá trị thực tế của kiểu trên phần tử đang được focus (kiểu viền, độ rộng viền, độ lệch viền, màu viền), của biến giao diện --theme-focus = '#2563eb', và của chuỗi cột .app-shell — ba điều này không kiểm chứng được bằng bộ công cụ được cấp. Cần chạy lại ca này nguyên văn sau khi sửa môi trường.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_2e5e3c41-ada7-4261-b4bf-c0a4e6eb6b9f",
+          "campaign_attempt_id": "attempt-f6cf270d-708f-4fab-98ac-49244b977a2c",
+          "shard_id": "shard-d8de625b30add987",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "1acd80bb5bf087f874f7c1f7d07e609d742eaf1dc01a43abb82cd4c28b3ce1de",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "f400fdd07de4db2eb8b1086d2c043ae1de2e17c0258226bbac5293e8eee10a52"
+        }
+      },
+      {
+        "tc_id": "M020-AC17-390D",
+        "name": "AC-17 / 390×760 / Tối — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+        "status": "error",
+        "error": "Ca này CHƯA được thực hiện trong lượt chạy — chưa từng thiết lập khung nhìn 390×760, chưa mở popup, chưa đo lớp phủ, nên không có quan sát nào riêng cho ca này và không kết luận được gì cho các kết quả mong đợi. Lý do: ngân sách bước của lượt (60 bước) đã hết khi đang làm ca 1440×900 / Tối. Trở ngại môi trường còn nguyên và đã ghi nhận ở ca đã chạy: dịch vụ điều phối 127.0.0.1:8765 chặn nguồn http://localhost:1420 khiến mọi mục trong popup Cấu hình báo 'Không đọc được cấu hình / Failed to fetch'. Ngoài ra ba trị số ca này đòi hỏi không đọc được bằng bộ công cụ được cấp trong lượt chạy có kiểm soát: màu và kiểu viền lúc bàn phím đang focus, biến giao diện --theme-focus = '#7aa2ff', và chuỗi cột của .app-shell.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_d863bf0b-25bc-43ee-891e-04aea54f66f8",
+          "campaign_attempt_id": "attempt-f6cf270d-708f-4fab-98ac-49244b977a2c",
+          "shard_id": "shard-d8de625b30add987",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "129105e05f71a15c3448344b33531b9acb0544045869856254906bcb4e4a36eb",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "08e39f753542405d3596316c9725940987de057465dae63234cb3edb62ba52f5"
+        }
+      },
+      {
+        "tc_id": "M020-AC17-390L",
+        "name": "AC-17 / 390×760 / Sáng — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+        "status": "fail",
+        "error": "Hộp thoại Cấu hình không giữ được focus trong khung nhìn 390×760. Khi popup đang mở, sau 16 lần nhấn Tab có tới 10 lần focus nằm NGOÀI hộp thoại: các nút Dự án, Lượt chạy, Hiện vật, Tiện ích, Cấu hình trên thanh điều hướng bên trái; nút 'Chưa chọn dự án' trên thanh trên; ba tab 'Test Case (ISO 29119)', 'Automation & Diff', 'Evidence'; và nút nền phía sau hộp thoại. Yêu cầu nghiệp vụ là 0 lần focus ra ngoài, nên tiêu chí 'Tab không thoát khỏi hộp thoại' KHÔNG đạt — người dùng đang mở hộp thoại vẫn có thể dùng phím Enter kích hoạt các điều khiển phía sau. Ngoài ra, sau khi nhấn Escape, hộp thoại biến mất đúng nhưng focus KHÔNG được trả về nút 'Cấu hình' đã mở nó: trang trở lại trạng thái không có phần tử nào được nhận phím (nhấn Tab thì focus bắt đầu lại từ nút đầu tiên 'Dự án'). Cùng lúc trang báo lỗi 'themePreferenceFromSchema is not defined' ở phần Cấu hình, nên lỗi hoàn trả focus này có thể do lỗi đó gây ra — cần chạy lại khi trang không lỗi để tách bạch. Những điều chưa đo được trên môi trường chạy có kiểm soát này (không phải lỗi của sản phẩm): giá trị chính xác của viền focus (kiểu net, dày 2px, lech 2px, màu rgb(37, 99, 235)) và biến màu #2563eb — công cụ chạy bị khoá không cho đọc giá trị hiển thị tính ra của phần tử; chuỗi cột của khung shell cũng không đọc trực tiếp được (đã bù bằng cách so vị trí và cách xếp của shell lúc mở với lúc đóng, khác nhau = đạt); vị trí và kích thước lớp phủ làm mờ không đo được vì phần tu lớp phủ không tìm thấy theo tên lúc hộp thoại mở. Phần chưa chạy hết: 9/25 lần Tab và toàn bộ 10 lần Shift+Tab.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_058a0b0e-948c-4d4f-a784-cd19afac617e",
+          "campaign_attempt_id": "attempt-79c5bc31-57f8-4fd7-987e-075a3a003917",
+          "shard_id": "shard-d8de625b30add987",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "fcec2c0654254d6e3eb15c8321c1a9302de330401a5381eeb4a1071f1dbe44fd",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "a83196861776060bc8d020bc2be81b6efd4e0c1d146bde7db05eadf46062dbf8"
+        }
+      },
+      {
+        "tc_id": "M020-AC20-1440D",
+        "name": "AC-20 / 1440×900 / Tối — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "error",
+        "error": "Không quan sát được khối đang tải nên cả ba kết quả mong đợi đều chưa kiểm chứng được (không phải ca trượt — sản phẩm chưa bị chứng minh là sai). Điều quan sát được: (1) mọi yêu cầu tới 127.0.0.1:8765 từ nguồn http://localhost:1420 bị chặn CORS ('No Access-Control-Allow-Origin header', net::ERR_FAILED, hết trong 2-49 ms), nên khối đang tải chỉ tồn tại vài mili-giây rồi chuyển ngay sang khối lỗi 'Không tải được danh sách MCP'; (2) tìm khối bằng bộ chọn [role='status'][aria-live='polite'][aria-busy='true'] và .ui-state--loading ở bốn thời điểm - khi mở popup, khi vào mục MCP, khi vào mục Nhật ký, và ngay sau khi tải lại trang - luôn cho 0 phần tử, vì mỗi thao tác bấm hay tải trang chỉ kết thúc sau khi trang đã ổn định; (3) ứng dụng không tự làm mới định kỳ nên không có lần xuất hiện nào khác để bắt; (4) cách đo mà ca yêu cầu (đoạn mã theo dõi thay đổi DOM chạy ngay trên trang) bị từ chối trong lượt chạy có kiểm soát này, và không có cách giữ request chờ lâu hơn vì phản hồi giả lập trả về tức thì. Đã kiểm chứng được phần điều kiện tiên quyết: khung nhìn 1440x900, popup Cấu hình mở với 7 mục, chọn 'Tối' và html data-theme=\"dark\" khớp đúng một phần tử. Không có ảnh khối đang tải; ảnh kèm theo là trạng thái sau khi khối đã biến mất. Ghi chú thêm: trong lượt chạy, dịch vụ điều phối ở cổng 8765 bị chặn CORS còn một instance tạm thời ở cổng 8791 trả lời bình thường rồi mất kết nối (ws://127.0.0.1:8791/ws báo ERR_CONNECTION_REFUSED) - điều kiện tiên quyết 'orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN' không được đáp ứng.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_2a9cd6ca-5880-4e1c-8208-ac085235e6a0",
+          "campaign_attempt_id": "attempt-0e205a1e-4730-40cf-b2ff-3ac3949bce0e",
+          "shard_id": "shard-d8de625b30add987",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "c02c0bfe0c7964ffd87c70161f1e0b5b26d44122a9af497bff841d58d4662001",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "943b923f69e7b93d9f7b83336f995e1ca19c72e988d3e9ae813b19bf4e696c0a"
+        }
+      },
+      {
+        "tc_id": "M020-AC20-1440L",
+        "name": "AC-20 / 1440×900 / Sáng — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "error",
+        "error": "CHƯA QUAN SÁT ĐƯỢC KHỐI LOADING THẬT — ca không thực hiện được, chưa kết luận đạt hay hỏng.\n\n1) Bước 2 đòi chạy một đoạn mã ngay trong trang (MutationObserver trên document.body rồi chờ [aria-busy='true']) — phiên kiểm thử được quản lý không cho phép chạy mã trong trang. Cách thay thế mà chính phân tích lỗi trước đề nghị (gộp cú bấm mục 'MCP' với điểm chụp trạng thái theo thời điểm trong cùng một lượt) đã được khai báo đúng hợp đồng: điểm chụp số 2, chọn đúng '.ui-state--loading', và đã đọc đủ toàn bộ nguồn ca được chỉ định trong cùng một lượt đọc (feature-brief F-073 AC-20, acceptance-receipts AC-20, workbench_states.test.ts, workbench_a11y.test.ts). Lần gọi nào cũng bị từ chối với đúng một câu: 'The complete original source read is unavailable for this timed trace; no action ran.' — bốn lần liên tiếp, không có thao tác nào được thực hiện, nên khối loading chưa hề được đọc từ DOM đang chạy: không có bằng chứng cho role='status', aria-live='polite', aria-busy='true', cũng không có bằng chứng cho aria-hidden='true' của span.ui-state__spinner.\n\n2) Tiền đề môi trường cũng chưa đạt (giống lần chạy trước): mọi yêu cầu tới máy chủ 127.0.0.1:8765 bị chặn vì máy chủ không nhận nguồn http://localhost:1420. Nguyên văn lỗi trình duyệt: \"Access to fetch at 'http://127.0.0.1:8765/settings/schema' from origin 'http://localhost:1420' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource\" và 'Failed to load resource: net::ERR_FAILED'. Vì thế popup Cấu hình hiện ngay khối lỗi 'Không đọc được cấu hình' / 'Failed to fetch', còn khối chờ 'Đang tải kết nối MCP' chỉ tồn tại vài phần chục giây — không đọc nổi bằng cách xem thông thường.\n\n3) Những gì ĐÃ quan sát thật trong phiên này: trang đích http://localhost:1420/ chạy và mở được; khung nhìn đúng 1440×900 (đầu mỗi lần quan sát ghi '1440x900 renderer-css, DPR 1'); popup Cấu hình mở được với bảy mục, mục 'MCP' đúng là nút điều hướng thứ tư; chọn 'Sáng' trong ô 'Chủ đề giao diện' cho kết quả kiểm chứng trong markup: <html lang=\"vi\" data-theme=\"light\">.\n\n4) Không kèm ảnh chụp nào cho khối loading, vì chính bộ máy phải chụp trạng thái đó là bộ máy từ chối; các ảnh còn lại chỉ chụp được khối lỗi do chặn nguồn. Đề nghị xử lý ở phía ca: (a) cho máy chủ 127.0.0.1:8765 nhận đúng nguồn http://localhost:1420 (QA_ORCH_ORIGINS) để khối chờ tồn tại đủ lâu, và (b) cho phép điểm chụp trạng thái theo thời điểm nhận bản đọc nguồn của ca, hoặc cho phép đọc markup trong lúc chờ. Khi đó chạy lại nguyên văn ca này.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_32df0a09-8e1b-46ec-969a-80b780a65c57",
+          "campaign_attempt_id": "attempt-669f875b-3fb2-4262-801c-11cde54298b7",
+          "shard_id": "shard-27aa297270111d55",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "e3d18512209f86af80a97cd54809209b5ec97451322eea06e22e014ba9d35d28",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "acf9a48fcbf81425405df99115ac33f45c6ec4b604c484c56d0502f261f0ce1d"
+        }
+      },
+      {
+        "tc_id": "M020-AC20-390D",
+        "name": "AC-20 / 390×760 / Tối — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "error",
+        "error": "Không đọc được khối 'Đang tải kết nối MCP' khi chạy lại ở khung 390×760 nền Tối. Máy chủ cấu hình trả lời trong 8–43 mili giây, nên khối chờ chỉ hiện vài chục mili giây rồi bị thay bằng bảng; phiên kiểm thử được quản lý không cho chạy mã trong trang để bắt khoảnh khắc đó, còn cơ chế chụp đúng lúc khối xuất hiện thì bị từ chối với lý do 'không có bản đọc nguồn gốc đầy đủ cho dấu vết thời gian'. Đã lặp lại với mục 'Nhật ký' theo bước 4: bảng cũng hiện dữ liệu ngay, không bắt được khối chờ nào. Vì vậy cả ba điều kiện của ca (role='status', aria-live='polite', aria-busy='true'; spinner aria-hidden='true' và không có thuộc tính chờ thừa; ảnh chụp khung chờ kèm outerHTML và tiêu đề khối) đều chưa có bằng chứng — chưa kết luận đạt hay hỏng. Đã kiểm chứng được: khung 390×760 và nền Tối đạt (đầu trang mang data-theme='dark'), bảng 'Kết nối MCP' mở tới nơi ở 390×760 ('Chưa có MCP server nào', '0 kết nối'), và vùng trạng thái rỗng của chính bảng này được công bố là 'status'. Lưu ý: trên bản đang chạy không có nút nào mang lớp settings-btn, nên hộp thoại Cấu hình được mở bằng nút 'Cấu hình' của ứng dụng.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_b53b5b67-fb5e-49ef-b4cb-e51570740e9e",
+          "campaign_attempt_id": "attempt-df6c5bfc-ba13-43ab-bb65-3bfda8a0bd47",
+          "shard_id": "shard-27aa297270111d55",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "58c29cd12f4c045e1dc4f791d2fac5120c84b880c986d33923015e7b38ad8c39",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "8c8e08657b30ce296d874bc94c9db886c2372a216c91be582b1b56f4dc50934c"
+        }
+      },
+      {
+        "tc_id": "M020-AC20-390L",
+        "name": "AC-20 / 390×760 / Sáng — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "error",
+        "error": "Không đọc được khối loading nên không đủ căn cứ kết luận đạt hay hỏng cho cả ba tiêu chí.\n\nĐiều đã quan sát: khung nhìn 390×760 và nền Sáng đều đúng (thẻ html mang data-theme=\"light\"); hộp thoại Cấu hình mở được; mục MCP và mục Nhật ký đều tải được dữ liệu thật từ máy chủ cấu hình ở cổng 8791 (bảng 'Nhật ký cấu hình' hiện các dòng ui.theme / global / localoperator / phiên bản 1–8). Môi trường do đó không phải là nguyên nhân.\n\nVì sao không đọc được khối chờ: khối này chỉ tồn tại lúc request đang treo. Nhật ký mạng của chính ứng dụng cho thấy các request đó hoàn tất trong 4–18 ms, nên khối biến mất trước khi có thể đọc. Cả ba đường đều bí: (1) chạy mã trong trang để bắt đúng thời điểm khối xuất hiện — bị từ chối vì đây là phiên kiểm thử được quản lý; (2) giữ cho phản hồi mạng treo để khối ở lại — công cụ chặn request chỉ cho phép trả ngay hoặc hủy, không có tùy chọn trì hoãn; đã thử khai báo độ dài nội dung và cách đóng gói dữ liệu từng phần nhưng nội dung vẫn được trả trọn vẹn tức thì; (3) bấm liên tục để khối hiện lại — mỗi lần đọc vẫn trễ hơn cửa sổ 4–18 ms, kể cả khi chờ tới 600 ms cho dòng chữ 'Đang đọc nhật ký cấu hình'.\n\nHai điểm làm ca khó chạy, nên sửa ở phía ca chứ không phải ở ứng dụng: nút mở hộp thoại không có lớp 'settings-btn' (thực tế là nút 'Cấu hình' ở cột trái), và vùng MCP gọi '/mcp/connections' chứ không phải '/mcp/servers'. Ca cũng đòi một bước chạy mã trong trang mà phiên được quản lý không cho phép; cần một cách giữ trạng thái chờ mà công cụ thật sự hỗ trợ.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_390a5ae6-ecca-4585-b34c-9e5a29e4d5d1",
+          "campaign_attempt_id": "attempt-6e3e961c-fcc2-4470-95d5-17d50f22535b",
+          "shard_id": "shard-27aa297270111d55",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "602280b1090fd5b20b4cfc9681eb7aa904f13cfab5a08c493e48865b288ff62a",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "16976490735250126b211e23b84b6b6940ae8f2e5c90272349763e1408032b46"
+        }
+      },
+      {
+        "tc_id": "M020-AC23-1440D",
+        "name": "AC-23 / 1440×900 / Tối — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Tối",
+        "status": "fail",
+        "error": "Ca không đạt theo đúng từng chữ của kỳ vọng khoá, và hai kỳ vọng không đo được bằng bộ công cụ của phiên thử nghiệm được quản lý.\n\nA. Kỳ vọng Esc không khớp tên bộ chọn: sau Escape ở cả năm mục, [role='dialog'] biến mất và focus về nút mở hộp thoại — nhưng bản dựng này không có phần tử nào mang lớp 'settings-btn' (lớp đó chỉ còn trong bảng style, không thành phần nào dùng); nút mở là nút 'Cấu hình' (aria-label 'Cấu hình') ở thanh bên. Hành vi đúng, tên bộ chọn trong kỳ vọng lỗi thời.\n\nB. Bảng đo vòng focus trên từng điều khiển không đọc được: không có cách nào đọc giá trị style tính toán của phần tử đang focus trong phiên này. Kiểm tra phần tử chỉ trả về hộp, độ hiển thị, màu nền/chữ (không có thuộc tính viền ngoài); đánh giá bằng ảnh trả 'không xác định' vì ảnh và cây khả năng tiếp cận không chứng minh được chính xác 'rgb(122, 162, 255)', '2px', 'solid', '2px'. ĐÃ quan sát trực tiếp từ tập tin style đang chạy trong trang (không phải mã nguồn): trang chỉ có ĐÚNG MỘT luật viền ngoài ':focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px }' và khối theme Tối khai báo '--theme-focus: #7aa2ff' (= rgb(122,162,255)), không có luật nào ghi đè — khớp bảng đo mong đợi nhưng chưa đo trên chính từng điều khiển.\n\nC. Thứ tự Tab đầy đủ theo thứ tự đọc không ghi trọn vẹn: giữa các lần nhấn phím, focus trong hộp thoại tự quay về vùng chứa (hộp thoại bị dựng lại nhiều lần). Kèm theo: thân mục luôn báo 'Không đọc được cấu hình — Failed to fetch' do máy chủ điều phối 127.0.0.1:8765 chặn CORS ('Access to fetch at http://127.0.0.1:8765/settings/schema ... No Access-Control-Allow-Origin' lặp lại), vi phạm tiền đề 'orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN' và làm giảm số điều khiển trong thân mục.\n\nĐã kiểm chứng đạt: khung nhìn 1440×900 thật (renderer-css, DPR 1); <html lang='vi' data-theme='dark'> sau khi chọn 'Tối' ở select#settings-theme ('Tối' [selected]); Esc đóng hộp thoại và trả focus về nút mở ở CẢ NĂM mục (Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng); 25 lần Tab + 10 lần Shift+Tab bằng phím thật, mọi vị trí focus quan sát được đều nằm TRONG [role='dialog'] (0 lần nhảy ra ngoài tại các điểm quan sát được); Tab thật tới được nút đóng, nút điều hướng và điều khiển trong thân mục (nút chọn tệp .zip, nút 'Thử lại').",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_739c4523-27e7-47e0-b1d0-6163d15b3bc5",
+          "campaign_attempt_id": "attempt-38df3d05-83b7-4651-a941-a9560db029fe",
+          "shard_id": "shard-27aa297270111d55",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "1c8cbb2404b3bdc4f4bbd2b084b349c123ff0c418e52234060198c1df4e8e0c2",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "75ee9cba244e5a0d255941a794c137227cd97e1b03acc076a16aa885cfeef96b"
+        }
+      },
+      {
+        "tc_id": "M020-AC23-1440L",
+        "name": "AC-23 / 1440×900 / Sáng — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Sáng",
+        "status": "fail",
+        "error": "Ba kết quả mong đợi không khẳng định được và một bước không làm được, nên ca này không thể đạt:\n1) Vòng focus theo token Sáng (outlineColor 'rgb(37, 99, 235)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#2563eb') KHÔNG đo được trên trang đang chạy: môi trường kiểm thử này bị khoá không cho chạy mã trong trang, bảng kiểu của công cụ kiểm tra phần tử không có dòng outline, và công cụ đi bộ focus không khả dụng trên đích này. Chỉ thấy vòng focus xanh bằng mắt qua ảnh; giá trị token chỉ đọc được trong tệp mẫu (tokens.css dòng 46 và 220-223) — là bằng chứng nguồn, không phải số đo.\n2) '0/35 lần focus ra ngoài popup' chưa được kiểm chứng hết: trong ngân sách bước chỉ ghi nhận được focus tại 14 điểm (tất cả đều trong popup, 0 lần rơi ra ngoài); chuỗi 25 Tab + 10 Shift+Tab liên tục chưa chạy đủ.\n3) Điều kiện chuẩn không đúng như ca nêu: không tồn tại nút mở popup button.settings-btn (bộ khớp 0 phần tử) — nút mở thật là nút 'Cấu hình' ở thanh điều hướng trái, và mã nguồn ứng dụng bị một phiên build khác sửa ngay trong lúc chạy (02:29–02:33), nên giao diện đang phục vụ không ổn định. Thân popup hiện 'Không đọc được cấu hình' / 'Failed to fetch' vì máy chủ cấu hình 127.0.0.1:8765 chặn CORS (thiếu Access-Control-Allow-Origin) → năm mục sinh theo cấu hình không có control nào để Tab tới, chỉ có ô chọn theme và nút 'Thử lại'.\nĐiểm đạt: khung nhìn 1440×900 và theme Sáng đúng (html data-theme=\"light\"); bảy nút mục và ô chọn theme đều tới được bằng Tab; Escape đóng popup và trả focus về nút đã mở (quan sát trực tiếp ở ba mục, hai mục còn lại suy ra từ việc mở lại thành công).",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_acffa23e-6ddc-463c-88e8-5d3e302419c0",
+          "campaign_attempt_id": "attempt-8c05b418-de7b-476e-bab6-ccf96a50284f",
+          "shard_id": "shard-27aa297270111d55",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "3409b2f4d72f7128d08cd34996bacfe83a3aad2a0efd7f0bbe3e0befdcdb22b2",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "6525bf5224f2d8a4fa387aaf0387cb675a8d8f3d67f76851d46ec05ab93695e6"
+        }
+      },
+      {
+        "tc_id": "M020-AC23-390D",
+        "name": "AC-23 / 390×760 / Tối — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Tối",
+        "status": "fail",
+        "error": "Hai điểm ca nêu không đọc được nguyên văn trên bản đang chạy (cần người dùng quyết — xem needs_confirmation): (1) ca ghi tieu diem quay ve button.settings-btn nhung trang nay khong co phan tu nao khop button.settings-btn; nut mo hop thoai la button class app-rail__btn, aria-label Cau hinh. (2) Bon gia tri tinh toan cua vong tieu diem va bien --theme-focus khong doc duoc tu chinh phan tu dang nhan tieu diem vi phien kiem thu co kiem soat khong cho chay script cua trang, va bang thuoc tinh cua cong cu kiem tra phan tu khong co dong vien. Ngoai ra khi ket thuc may chua ghi nhan du phep kiem tra gan voi moc buoc 2-5 nen khong du dieu kien ghi DAT.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_744c941e-8d40-4469-9e37-3c63df2b15b8",
+          "campaign_attempt_id": "attempt-dc1f45c8-be8e-4de1-8de3-7af6b489366e",
+          "shard_id": "shard-a82d2ac180b68ac2",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "4683c554b35c8abc27a9f0dc39e00b7597909deefbe78c1269a544926fc1c506",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "52e5ad73125bd69f77eb590811e78f9326a73d7c9ff8a8878827fdadef73d883"
+        }
+      },
+      {
+        "tc_id": "M020-AC23-390L",
+        "name": "AC-23 / 390×760 / Sáng — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Sáng",
+        "status": "skip",
+        "error": "Case chưa được chạy trong lượt này nên không có quan sát nào để ghi. Lý do: lượt chạy bị giới hạn số bước và đã dành toàn bộ cho case M020-AC23-390D (theme Tối) ở khung nhìn 390×760, case đó cũng chưa chạy xong. Chưa mở ứng dụng ở theme Sáng, chưa chọn 'Sáng', chưa đi bộ bàn phím, chưa đo phím Escape và chưa chụp ảnh nào cho case này — nên không có cơ sở để nói đạt hay không đạt. Case cần một lượt chạy riêng (cần khoảng 90 lượt nhấn phím lẻ, mỗi lần một bước).",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_cf4ae394-3efc-4456-8d35-8f528df7faa0",
+          "campaign_attempt_id": "attempt-545f17a0-e885-4214-9015-823734a19f38",
+          "shard_id": "shard-a82d2ac180b68ac2",
+          "manifest_id": "manifest-005f712676512918a40b",
+          "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "7b3bd633334512093e1eacad58f7aaf8ce95e22b42e2134cc90b04941423713d",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "180e357dd61209d4f98145783477805c822ff3c7188a73322ba68dea7e4b10e0"
+        }
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value_base64": "U6vOTVUo2RyCpjgQv1mwawaOfJ14rkihqkpuUBzp1n8kqjczLd+oxUZALVk+LTRCDs24zJpsUyWcRg11cshmBg==",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEARkbZX1Z2HW8MbwnFBOFK+OfSUIcuP4PAhtQu4csbj8o=\n-----END PUBLIC KEY-----\n",
+    "public_key_sha256": "33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"
+  }
+}

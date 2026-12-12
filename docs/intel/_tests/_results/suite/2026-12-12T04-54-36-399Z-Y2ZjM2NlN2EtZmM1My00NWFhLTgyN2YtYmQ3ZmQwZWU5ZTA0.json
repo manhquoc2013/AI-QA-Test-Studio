@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "blocked-classification-ac20-390d",
+  "claim_id": "Y2ZjM2NlN2EtZmM1My00NWFhLTgyN2YtYmQ3ZmQwZWU5ZTA0",
+  "payload_hash": "9558bad9f170ce11d778ff4ca0a588ee70b64f28c6f7a4a6b0829b9124af7650",
+  "run_at": "2026-12-12T04:54:41.123Z",
+  "agent": "test-manager",
+  "session_id": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 1,
+  "cases": [
+    {
+      "tc_id": "M020-AC20-390D",
+      "name": "AC-20 / 390×760 / Tối — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+      "status": "skip",
+      "error": "BLOCKED — không có kênh đo để phán định, không phải lỗi sản phẩm. Quan sát đã có (hai lần, độc lập: run agent-ffda2b6e-3036-4cd6-8200-34bc76212804 và run agent-7d8fd570-14d7-4577-b69c-1347d084f53f trên bản external-17b5a9b64f35, http://localhost:1421 khung nhìn 390×760 theme Tối): khối loading hiển thị đúng <div class=\"ui-state ui-state--loading\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\"><span class=\"ui-state__spinner\" aria-hidden=\"true\"></span><p class=\"ui-state__title\">Đang tải kết nối MCP</p></div> cùng khối thứ hai 'Đang tải MCP…'; ảnh chụp khối loading đã được chấm ĐẠT. Nhưng phiên kiểm thử có kiểm soát không có phép kiểm tra nào so được thuộc tính ARIA trên trang đã chạy (cấm chạy mã trang; bộ kiểm tra chỉ so chữ/giá trị ô/trạng thái hiển thị/đường dẫn; bộ chấm ảnh không thấy aria-live/aria-busy/aria-hidden trong cây trợ năng), nên không thể ghi PASS/FAIL. Phân loại: BLOCKED vì thiếu kênh đo; điều kiện gỡ: cấp một loại kiểm tra đọc được thuộc tính ARIA hoặc cho phép evaluate trong phiên chạy.",
+      "executor": "agent",
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "11fdf529c1099f4100dcf870c27fd47ce8a0fde3c8faba7d048da8e847256f64",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 3,
+              "expected": "Khối loading trong DOM có role='status', aria-live='polite', aria-busy='true'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Spinner .ui-state__spinner có aria-hidden='true'.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Ảnh chụp khối loading + markup/aria, khung nhìn 390×760, theme Tối.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.state.1",
+            "m020",
+            "ac20",
+            "uat",
+            "390x760",
+            "dark"
+          ],
+          "name": "AC-20 / 390×760 / Tối — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1421 (VITE_QA_ORCH_PORT=8799, cổng treo); khung nhìn 390×760 bằng emulate; theme Tối; popup mở bằng Ctrl+K → Enter 'Mở Cấu hình'.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-20; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-20"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1421 với khung nhìn 390×760; mở popup bằng Ctrl+K → Enter 'Mở Cấu hình'; chọn 'Tối' trong select#settings-theme.",
+              "no": 1
+            },
+            {
+              "action": "When chọn mục 'MCP' (nút nav thứ tư) — API đang treo nên khối loading ở lại.",
+              "no": 2
+            },
+            {
+              "action": "Then đọc trong cây trang khối loading: role, aria-live, aria-busy của phần tử có aria-busy='true'; aria-hidden của .ui-state__spinner; title của khối.",
+              "no": 3
+            },
+            {
+              "action": "And chụp ảnh màn hình khối loading đó.",
+              "no": 4
+            }
+          ],
+          "tc_id": "M020-AC20-390D",
+          "technique": "pairwise",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

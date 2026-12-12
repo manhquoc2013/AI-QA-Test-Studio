@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "tc_id": "M020-AC20-390L",
+  "branch": "test",
+  "note": "Không đọc được khối chờ, nhưng lần này môi trường không phải nguyên nhân: MCP và Nhật ký tải dữ liệu thật từ cổng 8791. Request chỉ 4-18 ms nên khối biến mất trước khi đọc; mã trong trang bị từ chối, công cụ chặn request không có tuỳ chọn trì hoãn. Hai điểm sai ở phía ca: không có lớp settings-btn (nút thật ở cột trái) và vùng MCP gọi /mcp/connections chứ không phải /mcp/servers. Cần sửa điểm vào, đúng đường dẫn và cách giữ request chờ. Đạt: 390×760, nền Sáng, bảy nút mục.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_annotations/70f74390e921256c0be044f0c3d0e3345937bdffcc28b56c637a7c6a665431d7.json",
+  "session_id": "ses_d97c86a87ffenkMFKALsaLjYas",
+  "updated_at": "2026-12-12T03:33:15.002Z"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.2",
+  "tc_ids": [
+    "M020-AC17-1440D",
+    "M020-AC23-1440L",
+    "M020-AC17-1440L",
+    "M020-AC23-390D",
+    "M020-AC23-390L"
+  ],
+  "requested_at": {
+    "M020-AC17-1440D": "2026-12-12T04:19:50.391Z",
+    "M020-AC23-1440L": "2026-12-12T04:27:03.041Z",
+    "M020-AC17-1440L": "2026-12-12T04:21:18.698Z",
+    "M020-AC23-390D": "2026-12-12T04:23:52.732Z",
+    "M020-AC23-390L": "2026-12-12T04:24:54.373Z"
+  },
+  "sessions": {
+    "M020-AC17-1440D": "ses_d978578d2ffeZRXHjav410eMIP",
+    "M020-AC23-1440L": "ses_d978578d2ffeZRXHjav410eMIP",
+    "M020-AC17-1440L": "ses_d978578d2ffeZRXHjav410eMIP",
+    "M020-AC23-390D": "ses_d978578d2ffeZRXHjav410eMIP",
+    "M020-AC23-390L": "ses_d978578d2ffeZRXHjav410eMIP"
+  },
+  "request_keys": {
+    "M020-AC17-1440D": "diagnose-after:failure-history:agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f:f7b554eba9596982f55ac9b3b01329bd0f8e8b4fdfffedcc8786bdf8b9488ed6",
+    "M020-AC23-1440L": "diagnose-after:failure-history:agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f:6d4d2d17298456d70168a08bf79a5abff30650da9edb9cc88634264885a83c58",
+    "M020-AC17-1440L": "diagnose-after:failure-history:agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f:30eda65ae724365e8ff3bd565bc5daeb63c1c403f8e22be06e8546a04c93e285",
+    "M020-AC23-390D": "diagnose-after:failure-history:agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f:66e330a12553bbb5d752b02c278e587e6248e669fae4de3c6c9571ee579f10da",
+    "M020-AC23-390L": "diagnose-after:failure-history:agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f:a77dbcd1f650af53daccdc358140ab205dea3bc28302c4695b92e9a3930bde5e"
+  },
+  "stalled": {}
+}

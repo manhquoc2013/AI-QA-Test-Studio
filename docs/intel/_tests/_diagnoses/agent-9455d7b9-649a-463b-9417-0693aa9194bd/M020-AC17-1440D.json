@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "tc_id": "M020-AC17-1440D",
+  "branch": "product",
+  "note": "Tiêu chí không đạt có thật: Shift+Tab từ thân hộp thoại đưa focus ra nút nền 'Đóng cấu hình' nằm ngoài hộp thoại (2/2 lần), Enter ở đó đóng popup — trái hợp đồng 'Tab không thoát'. Nguyên nhân: nút nền là button thường không bị loại khỏi thứ tự Tab, vòng giữ focus chỉ chặn ở phần tử đầu/cuối. Phép đo vòng focus và độ rộng cột chưa đọc được; thân mục báo 'Failed to fetch' do máy chủ cấu hình chặn nguồn. Các tiêu chí còn lại chưa đo được.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/46c2377edaaca4e7d14bad9f76149783e1e2e5330fa6ba89812f0177773d67cf/image",
+  "session_id": "ses_d97cd8f0dffePboJeikuCzTAnB",
+  "updated_at": "2026-12-12T03:07:12.701Z"
+}

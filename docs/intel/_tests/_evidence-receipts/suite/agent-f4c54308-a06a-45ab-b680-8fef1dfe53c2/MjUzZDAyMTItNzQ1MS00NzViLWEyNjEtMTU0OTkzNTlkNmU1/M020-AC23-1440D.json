@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC23-1440D",
+  "run_id": "agent-f4c54308-a06a-45ab-b680-8fef1dfe53c2",
+  "claim_id": "MjUzZDAyMTItNzQ1MS00NzViLWEyNjEtMTU0OTkzNTlkNmU1",
+  "owner_session_id": "ses_d977ddeb2ffeXwYbTkATMJUZha",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "6c6a1558cf7126f1f5480df2d516f9d42bf6611544061fdc915fc87a6f49dc46",
+  "evidence_sha256": "6dbe6700540ddcf15d105c9b616ad92dad96278c3e34dd8da16c456fcf06f7b9",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC23-1440D\\2026-12-12T04-37-12-431Z-agent-f4c54308-a06a-45ab-b680-8fef1dfe53c2.json",
+  "issued_at": "2026-12-12T04:37:12.431Z",
+  "oracle_checks": [
+    {
+      "no": 4,
+      "expected": "Vòng focus hiển thị rõ trong theme Tối (token --theme-focus #7aa2ff; outline 2px solid, offset 2px).",
+      "tool_call_id": "chatcmpl-tool-a5f72fb0593fafc8",
+      "step_call_id": "chatcmpl-tool-80e7d8465ed9229e",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": [
+    {
+      "no": 2,
+      "expected": "{\"ref\":\".settings-nav > button:focus[aria-current]:count\",\"state\":\"visible\"}",
+      "tool_call_id": "chatcmpl-tool-ababce42aff20d53",
+      "step_call_id": "chatcmpl-tool-8a94a3d3793b3145",
+      "method": "browser.assert"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "claim_id": "MzZiZjE0NzAtYzgyMC00NjJmLWFhYzMtODNhOTRiNGJjNDgx",
+  "payload_hash": "6baf678633878dbee49041e3168342947dc22524ae4a8f3fdf1d5b1219dca3b1",
+  "run_at": "2026-12-12T03:04:08.387Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97d0ba7cffe7IIanWon4h8hbr",
+  "manifest_id": "manifest-005f712676512918a40b",
+  "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T02:57:38.099Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC23-1440D",
+      "name": "AC-23 / 1440×900 / Tối — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Tối",
+      "status": "fail",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở popup bằng nút 'Cấu hình', chọn 'Tối', khung nhìn 1440×900",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Đi bộ bàn phím bằng Tab, ghi thứ tự phần tử nhận focus",
+          "status": "fail"
+        },
+        {
+          "no": 3,
+          "action": "Đo phần tử nhận focus + vòng focus ở từng mục, Escape trả focus",
+          "status": "pass"
+        },
+        {
+          "no": 4,
+          "action": "Tab 25 lần + Shift+Tab 10 lần, kiểm tra bẫy focus",
+          "status": "skip"
+        },
+        {
+          "no": 5,
+          "action": "Chụp ảnh có vòng focus hiển thị",
+          "status": "fail"
+        }
+      ],
+      "error": "Không đo được vòng focus theo token ở theme Tối: outlineColor 'rgb(122, 162, 255)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px' và giá trị tính toán của --theme-focus = '#7aa2ff' — phiên kiểm thử được quản lý này cấm chạy đoạn mã trong trang, còn bảng kiểu đọc được từ công cụ kiểm tra phần tử không có nhóm thuộc tính outline. Không làm được phép thử 25 lần Tab + 10 lần Shift+Tab (mỗi lần cần một lượt đọc trang riêng) nên không có dữ liệu cho 0/35 lần focus ra ngoài hộp thoại; cũng mới phủ được 1/5 mục cho kiểm tra Escape. Đã kiểm chứng: mở popup bằng nút 'Cấu hình', chọn 'Tối' ở 1440×900 (nền tối); Escape ở mục 'Giao diện' làm hộp thoại biến mất hoàn toàn và focus quay về đúng nút 'Cấu hình' trên thanh trên.",
+      "screenshot_ref": "6bf8be39-4cd1-476f-9676-84a90a3ea3b1",
+      "needs_confirmation": {
+        "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục, nút 'Đóng cấu hình'.",
+        "observed": "Khi hộp thoại mở, bản thân hộp thoại nhận focus trước; lần Tab đầu tiên tới nút 'Đóng cấu hình' (dấu × ở đầu hộp thoại), lần Tab thứ hai mới tới nút mục thứ nhất 'Giao diện'. Chưa đi hết 7 nút mục, ô 'Giao diện', các control trong thân mục và nút đóng ở cuối."
+      },
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/333596adec2379c308c635f1aca2cfceb24ef96b2ad00d4f8a802653f2639f50.jpg",
+      "lineage": {
+        "attempt_id": "tat_a9b2bf61-2a23-4f2c-adf4-45b6c4f07f5f",
+        "campaign_attempt_id": "attempt-65740d88-727a-4ced-b25e-e2748f97dcb5",
+        "shard_id": "shard-27aa297270111d55",
+        "manifest_id": "manifest-005f712676512918a40b",
+        "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "1c8cbb2404b3bdc4f4bbd2b084b349c123ff0c418e52234060198c1df4e8e0c2",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "d164d1c9dd421164a9a6acdee3c621b7789dc864c4c95ac1ec7f2b33da1e2add"
+      },
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "1c8cbb2404b3bdc4f4bbd2b084b349c123ff0c418e52234060198c1df4e8e0c2",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục, nút 'Đóng cấu hình'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Esc trả focus từ MỌI mục: sau Escape ở cả năm mục, [role='dialog'] biến mất và document.activeElement là button.settings-btn.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Focus ring theo token ở theme Tối: outlineColor 'rgb(122, 162, 255)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#7aa2ff'.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Không có bẫy focus ngoài dialog: 0/35 lần focus ra ngoài [role='dialog'].",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "Bằng chứng: ảnh chụp có focus ring hiển thị, kèm khung nhìn 1440×900 và theme Tối.",
+              "no": 5
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.gui.1",
+            "m020",
+            "ac23",
+            "uat",
+            "1440x900",
+            "dark"
+          ],
+          "name": "AC-23 / 1440×900 / Tối — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Tối",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 1440×900 bằng emulate. Trình duyệt Chromium của host. Theme Tối. Focus phải bằng press Tab (bàn phím thật).",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-23; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-23"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 1440×900; mở popup bằng button.settings-btn; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'> và --theme-focus = '#7aa2ff'.",
+              "no": 1
+            },
+            {
+              "action": "When đi qua toàn bộ control trong dialog chỉ bằng bàn phím: Tab từ đầu tới cuối dialog, ghi lại thứ tự phần tử nhận focus.",
+              "no": 2
+            },
+            {
+              "action": "And với mỗi trong năm mục: Enter mở mục, ghi document.activeElement + outlineColor/outlineWidth/outlineStyle/outlineOffset, rồi Escape — xác nhận dialog đóng và focus quay lại button.settings-btn; mở lại popup trước lần đo kế tiếp.",
+              "no": 3
+            },
+            {
+              "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi document.activeElement có nằm trong [role='dialog'] hay không.",
+              "no": 4
+            },
+            {
+              "action": "Then chụp ảnh màn hình khi một control trong dialog đang có focus ring (bằng Tab), kèm bảng đo của theme Tối.",
+              "no": 5
+            }
+          ],
+          "tc_id": "M020-AC23-1440D",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

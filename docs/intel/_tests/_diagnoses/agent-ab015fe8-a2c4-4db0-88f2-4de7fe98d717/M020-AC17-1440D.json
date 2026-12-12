@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717",
+  "tc_id": "M020-AC17-1440D",
+  "branch": "product",
+  "note": "Tab thứ 5 thoát khỏi popup: danh sách phần tử focus trong hộp thoại Cấu hình không loại trừ nút bị vô hiệu, nên 'phần tử cuối' là nút 'Hoàn tác' đang vô hiệu; nút đó không nhận được focus nên điều kiện quay vòng không bao giờ đúng, và Tab đi tiếp ra hậu cảnh ('Dự án', 'Lượt chạy', 'Hiện vật') khi popup vẫn mở. Làm lại cho kết quả giống hệt. Cách sửa: loại trừ nút bị vô hiệu như hộp thoại dùng chung đã làm. Ngoài ra thanh nav có bảy mục còn ca nêu năm — cần xác nhận lại câu chữ ca.",
+  "evidence_ref": "docs/intel/_tests/_evidence/M020-AC17-1440D/2026-12-12T03-57-41-987Z-agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717.json",
+  "session_id": "ses_d97a06e2cffeL5177Vtq4E6yCW",
+  "updated_at": "2026-12-12T03:58:47.261Z"
+}

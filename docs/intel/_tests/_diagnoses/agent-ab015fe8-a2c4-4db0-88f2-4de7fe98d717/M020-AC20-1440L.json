@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717",
+  "tc_id": "M020-AC20-1440L",
+  "branch": "environment",
+  "note": "Ứng dụng đúng: khối tải đủ role=status, aria-live=polite, aria-busy=true, spinner aria-hidden=true, ảnh 1440×900 nền Sáng, không quan sát nào trái tiêu chí. Không đóng dấu đạt được vì lượt chạy chuẩn bị sẵn trang ở cổng 1420 trong khi ca yêu cầu 1421; mở đúng 1421 thì trang chuẩn bị bị thay bằng trang mới nên mất đoạn khởi tạo đầu và bản ghi không phát lại được. Cần cấp đúng địa chỉ 1421 cho lượt chạy rồi chạy lại; nếu vẫn mất bản ghi thì là lỗi ở khâu ghi phiên.",
+  "evidence_ref": "docs/intel/_tests/_evidence/M020-AC20-1440L/2026-12-12T03-50-06-106Z-agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717.json",
+  "session_id": "ses_d97a06e2cffeL5177Vtq4E6yCW",
+  "updated_at": "2026-12-12T04:03:36.851Z"
+}

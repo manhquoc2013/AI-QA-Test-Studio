@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "claim_id": "NWVjMDExYTEtNDVkNy00ZTcyLWJjNGItMzU2NzA0ZTAzOWNi",
+  "payload_hash": "f3caeeb5c72c3fb743f1a3eca9e94232d23a3c208ef2c9350fcce6db849a158c",
+  "run_at": "2026-12-12T03:44:10.865Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97ae1224ffeYqHDsm1rAL4MUG",
+  "manifest_id": "manifest-005f712676512918a40b",
+  "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T02:57:38.099Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC23-390D",
+      "name": "AC-23 / 390×760 / Tối — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Tối",
+      "status": "fail",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở 390x760, mở popup, chọn Tối, xác nhận data-theme và token",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Đi hết dialog bằng Tab, ghi thứ tự tiêu điểm",
+          "status": "pass"
+        },
+        {
+          "no": 3,
+          "action": "Mỗi mục: Enter mở, ghi phần tử tiêu điểm, Escape trả tiêu điểm, mở lại popup",
+          "status": "fail"
+        },
+        {
+          "no": 4,
+          "action": "Tab 25 lần và Shift+Tab 10 lần, ghi mỗi phần tử nhận tiêu điểm",
+          "status": "pass"
+        },
+        {
+          "no": 5,
+          "action": "Chụp ảnh khi control trong dialog có vòng tiêu điểm bằng Tab, kèm 390x760 và theme Tối",
+          "status": "pass"
+        }
+      ],
+      "error": "Hai điểm ca nêu không đọc được nguyên văn trên bản đang chạy (cần người dùng quyết — xem needs_confirmation): (1) ca ghi tieu diem quay ve button.settings-btn nhung trang nay khong co phan tu nao khop button.settings-btn; nut mo hop thoai la button class app-rail__btn, aria-label Cau hinh. (2) Bon gia tri tinh toan cua vong tieu diem va bien --theme-focus khong doc duoc tu chinh phan tu dang nhan tieu diem vi phien kiem thu co kiem soat khong cho chay script cua trang, va bang thuoc tinh cua cong cu kiem tra phan tu khong co dong vien. Ngoai ra khi ket thuc may chua ghi nhan du phep kiem tra gan voi moc buoc 2-5 nen khong du dieu kien ghi DAT.",
+      "screenshot_ref": "269566fd-6c3e-4ffa-b8bb-7ecdba1a63e8",
+      "needs_confirmation": {
+        "expected": "Esc trả focus từ MỌI mục: sau Escape ở cả năm mục, [role='dialog'] biến mất và document.activeElement là button.settings-btn. Focus ring theo token ở theme Tối: outlineColor 'rgb(122, 162, 255)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#7aa2ff'.",
+        "observed": "Hành vi đúng; chỉ hai chi tiết không đọc được nguyên văn. (1) Sau Escape ở cả 7 mục (ca nêu năm mục, thực tế hộp thoại có bảy mục), hộp thoại biến mất hoàn toàn và tiêu điểm quay về đúng nút mở hộp thoại mỗi lần; nút đó là button class app-rail__btn, aria-label Cau hinh, aria-haspopup dialog — tìm button.settings-btn cho 0 kết quả. (2) Vòng tiêu điểm hiện rõ trên cả 9 control khi Tab tới (đã đánh giá bằng ảnh, nền Tối, khung 390x760): viền liền màu xanh nhạt phù hợp #7aa2ff, dày và hở khoảng 2px, khác hẳn ảnh cùng control khi mất tiêu điểm. Bốn giá trị tính toán vaBien --theme-focus chỉ xác nhận được qua tệp định dạng mà máy chủ đích đang phục vụ (khai báo đúng các giá trị đó; toàn bộ mã giao diện chỉ có duy nhất một luật khai báo viền), không đọc trực tiếp được từ phần tử đang tiêu điểm."
+      },
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/b26b3e15da14a5ea932d3cee191721f6be388e0480841fed25e3f73fe1906712.jpg",
+      "lineage": {
+        "attempt_id": "tat_744c941e-8d40-4469-9e37-3c63df2b15b8",
+        "campaign_attempt_id": "attempt-dc1f45c8-be8e-4de1-8de3-7af6b489366e",
+        "shard_id": "shard-a82d2ac180b68ac2",
+        "manifest_id": "manifest-005f712676512918a40b",
+        "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "4683c554b35c8abc27a9f0dc39e00b7597909deefbe78c1269a544926fc1c506",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "52e5ad73125bd69f77eb590811e78f9326a73d7c9ff8a8878827fdadef73d883"
+      },
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "4683c554b35c8abc27a9f0dc39e00b7597909deefbe78c1269a544926fc1c506",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục, nút 'Đóng cấu hình'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Esc trả focus từ MỌI mục: sau Escape ở cả năm mục, [role='dialog'] biến mất và document.activeElement là button.settings-btn.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Focus ring theo token ở theme Tối: outlineColor 'rgb(122, 162, 255)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#7aa2ff'.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Không có bẫy focus ngoài dialog: 0/35 lần focus ra ngoài [role='dialog'].",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "Bằng chứng: ảnh chụp có focus ring hiển thị, kèm khung nhìn 390×760 và theme Tối.",
+              "no": 5
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.gui.1",
+            "m020",
+            "ac23",
+            "uat",
+            "390x760",
+            "dark"
+          ],
+          "name": "AC-23 / 390×760 / Tối — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Tối",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 390×760 bằng emulate. Trình duyệt Chromium của host. Theme Tối. Focus phải bằng press Tab (bàn phím thật) để :focus-visible kích hoạt.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-23; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-23"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 390×760; mở popup bằng button.settings-btn; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'> và --theme-focus = '#7aa2ff'.",
+              "no": 1
+            },
+            {
+              "action": "When đi qua toàn bộ control trong dialog chỉ bằng bàn phím: Tab từ đầu tới cuối dialog, ghi lại thứ tự phần tử nhận focus.",
+              "no": 2
+            },
+            {
+              "action": "And với mỗi trong năm mục: Enter mở mục, ghi document.activeElement + outlineColor/outlineWidth/outlineStyle/outlineOffset, rồi Escape — xác nhận dialog đóng và focus quay lại button.settings-btn; mở lại popup trước lần đo kế tiếp.",
+              "no": 3
+            },
+            {
+              "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi document.activeElement có nằm trong [role='dialog'] hay không.",
+              "no": 4
+            },
+            {
+              "action": "Then chụp ảnh màn hình khi một control trong dialog đang có focus ring (bằng Tab), kèm bảng đo của theme Tối.",
+              "no": 5
+            }
+          ],
+          "tc_id": "M020-AC23-390D",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

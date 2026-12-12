@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "tc_id": "M020-AC23-1440D",
+  "branch": "unresolved",
+  "note": "Quan sát khác kỳ vọng khoá — cần người quyết. Kỳ vọng: Tab qua bảy nút mục, ô chọn theme, control thân mục, rồi nút 'Đóng cấu hình'. Quan sát: hộp thoại nhận focus trước; Tab 1 tới 'Đóng cấu hình' (×), Tab 2 tới 'Giao diện'. Kỳ vọng gọi nút mở là button.settings-btn; bản dựng chỉ có nút 'Cấu hình' ở thanh bên. Vòng focus chỉ thấy bằng mắt. Thân mục báo 'Không đọc được cấu hình — Failed to fetch' do máy chủ 127.0.0.1:8765 chặn nguồn Vite. Thứ tự đọc đúng: nút đóng trước hay sau bảy mục?",
+  "evidence_ref": "docs/intel/_tests/_evidence/_annotations/7029a7cbcc18492e108b4c3d3d33ee3aa3ea1450398059e7a58fc810a9ba0400.json",
+  "session_id": "ses_d97c86a87ffenkMFKALsaLjYas",
+  "updated_at": "2026-12-12T03:17:57.421Z"
+}

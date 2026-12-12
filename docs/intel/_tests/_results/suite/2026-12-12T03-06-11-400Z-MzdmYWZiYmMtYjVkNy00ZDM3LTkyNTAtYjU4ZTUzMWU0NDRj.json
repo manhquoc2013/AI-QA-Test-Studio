@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "claim_id": "MzdmYWZiYmMtYjVkNy00ZDM3LTkyNTAtYjU4ZTUzMWU0NDRj",
+  "payload_hash": "76133d6f739022109871ccea7c42e4a74a90130baffa4c594c378ced38de24e2",
+  "run_at": "2026-12-12T03:06:15.975Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97d0a721ffeapyr5fHxSdUld4",
+  "manifest_id": "manifest-005f712676512918a40b",
+  "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T02:57:38.099Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC17-1440L",
+      "name": "AC-17 / 1440×900 / Sáng — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+      "status": "error",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở trang với khung nhìn 1440×900, ghi số cột của .app-shell khi popup đóng",
+          "status": "skip"
+        },
+        {
+          "no": 2,
+          "action": "Nhấn Tab tới nút Cấu hình rồi Enter để mở popup",
+          "status": "skip"
+        },
+        {
+          "no": 3,
+          "action": "Chọn 'Sáng' trong ô chọn giao diện",
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "action": "Đi bộ bàn phím qua năm mục của danh sách cấu hình",
+          "status": "skip"
+        },
+        {
+          "no": 5,
+          "action": "Nhấn Tab 25 lần và Shift+Tab 10 lần",
+          "status": "skip"
+        },
+        {
+          "no": 6,
+          "action": "Đo lại khung khi popup mở, đo lớp phủ, nhấn Escape và chụp ảnh cuối",
+          "status": "skip"
+        }
+      ],
+      "error": "Ca này CHƯA được thực hiện trong lượt chạy — không có bất kỳ quan sát nào riêng cho ca này, nên mọi kết quả mong đợi đều chưa được kiểm chứng. Lý do: ngân sách bước của lượt (60 bước) đã hết khi đang làm ca M020-AC17-1440D. Hai trở ngại còn nguyên, cả hai đã được ghi nhận ở ca đã chạy: (1) dịch vụ điều phối ở 127.0.0.1:8765 chặn nguồn http://localhost:1420 (thiếu header cho phép nguồn) nên mọi mục trong popup Cấu hình báo 'Không đọc được cấu hình / Failed to fetch'; (2) lượt chạy có kiểm soát không cho phép đọc giá trị thực tế của kiểu trên phần tử đang được focus (kiểu viền, độ rộng viền, độ lệch viền, màu viền), của biến giao diện --theme-focus = '#2563eb', và của chuỗi cột .app-shell — ba điều này không kiểm chứng được bằng bộ công cụ được cấp. Cần chạy lại ca này nguyên văn sau khi sửa môi trường.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_2e5e3c41-ada7-4261-b4bf-c0a4e6eb6b9f",
+        "campaign_attempt_id": "attempt-f6cf270d-708f-4fab-98ac-49244b977a2c",
+        "shard_id": "shard-d8de625b30add987",
+        "manifest_id": "manifest-005f712676512918a40b",
+        "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "1acd80bb5bf087f874f7c1f7d07e609d742eaf1dc01a43abb82cd4c28b3ce1de",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "f400fdd07de4db2eb8b1086d2c043ae1de2e17c0258226bbac5293e8eee10a52"
+      },
+      "definition_snapshot": {
+        "group": "F-072 — Configuration Center: popup là modal, five sections bằng bàn phím (AC-17)",
+        "test_case": {
+          "assertion_sha256": "1acd80bb5bf087f874f7c1f7d07e609d742eaf1dc01a43abb82cd4c28b3ce1de",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Mở được hoàn toàn bằng bàn phím: [role='dialog'][aria-modal='true'][aria-labelledby='settings-title'] chứa h2#settings-title 'Cấu hình'; nút mở focus được bằng Tab.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Theme Sáng: <html data-theme='light'>, --theme-focus = #2563eb.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Năm mục điều hướng được bằng Tab/Enter; aria-current='page' dời đúng nút vừa Enter; focus ring: outlineStyle 'solid', outlineWidth '2px', outlineOffset '2px', outlineColor 'rgb(37, 99, 235)'.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "Tab không thoát khỏi dialog: 0/35 lần focus ra ngoài [role='dialog'].",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 6,
+              "expected": "Dialog không chiếm thành cột thứ tư: gridTemplateColumns của .app-shell giữ nguyên bốn track khi popup mở (popup là overlay position 'fixed', không phải cột thứ năm); .settings-overlay rect phủ khung nhìn 1440×900.",
+              "no": 5
+            },
+            {
+              "checkpoint_no": 6,
+              "expected": "Esc đóng và trả focus: [role='dialog'] biến mất; document.activeElement là button.settings-btn.",
+              "no": 6
+            }
+          ],
+          "feature_id": "F-072",
+          "labels": [
+            "ci:F-072.journey.1",
+            "m020",
+            "ac17",
+            "uat",
+            "1440x900",
+            "light"
+          ],
+          "name": "AC-17 / 1440×900 / Sáng — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 1440×900 bằng emulate (preset 'desktop' đúng 1440×900). Trình duyệt Chromium của host. Theme Sáng.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-17; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-17"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 1440×900 (emulate width=1440, height=900); xác nhận window.innerWidth = 1440, window.innerHeight = 900; ghi gridTemplateColumns của .app-shell khi popup đóng — phải là bốn track (rail 56px + 3 pane).",
+              "no": 1
+            },
+            {
+              "action": "When nhấn Tab tới button.settings-btn rồi Enter để mở popup; ghi document.activeElement ngay trước khi Enter.",
+              "no": 2
+            },
+            {
+              "action": "And chọn 'Sáng' trong select#settings-theme; xác nhận <html data-theme='light'> và --theme-focus = '#2563eb'.",
+              "no": 3
+            },
+            {
+              "action": "And đi bộ focus bằng bàn phím qua nav[aria-label='Mục cấu hình'], Enter lần lượt Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng; sau mỗi Enter đọc aria-current và đo outline của document.activeElement.",
+              "no": 4
+            },
+            {
+              "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi document.activeElement có nằm trong [role='dialog'] hay không.",
+              "no": 5
+            },
+            {
+              "action": "Then đo gridTemplateColumns của .app-shell khi popup mở (phải bằng bước 1), position + rect của .settings-overlay (fixed, phủ 1440×900), rồi nhấn Escape và chụp ảnh màn hình cuối.",
+              "no": 6
+            }
+          ],
+          "tc_id": "M020-AC17-1440L",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

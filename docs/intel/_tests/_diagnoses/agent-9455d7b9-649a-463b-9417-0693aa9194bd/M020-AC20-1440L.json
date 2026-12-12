@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "tc_id": "M020-AC20-1440L",
+  "branch": "test",
+  "note": "Ca chạy được bước 1 (1440×900, Sáng, popup đủ bảy mục) nhưng chưa từng thấy khối đang tải. Bước 2 cần mã đo chạy trong trang: phiên kiểm thử từ chối, cách thay thế bằng điểm chụp theo thời điểm cũng bị từ chối bốn lần; tự trả lời yêu cầu mạng thì không trì hoãn được. Máy chủ 127.0.0.1:8765 vẫn chặn nguồn http://localhost:1420 ('Không đọc được cấu hình — Failed to fetch'); bản sửa trong commit c9468fc83 cần khởi động lại dịch vụ. Cần cách bắt trạng thái khác rồi chạy lại.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_annotations/133d57b1014f67b30ee189b3c2038637a31b0cbc8f5ee3beb5bf837adcc3c8ec.json",
+  "session_id": "ses_d97c86a87ffenkMFKALsaLjYas",
+  "updated_at": "2026-12-12T03:13:02.289Z"
+}

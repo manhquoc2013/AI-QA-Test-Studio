@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC23-390D",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "claim_id": "NWVjMDExYTEtNDVkNy00ZTcyLWJjNGItMzU2NzA0ZTAzOWNi",
+  "owner_session_id": "ses_d97ae1224ffeYqHDsm1rAL4MUG",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "4683c554b35c8abc27a9f0dc39e00b7597909deefbe78c1269a544926fc1c506",
+  "evidence_sha256": "96d778b492d9fa3d23b5bddd9b58a68296bea221dcaef5b3ad8562c6b9860958",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC23-390D\\2026-12-12T03-43-54-385Z-agent-9455d7b9-649a-463b-9417-0693aa9194bd.json",
+  "issued_at": "2026-12-12T03:43:54.385Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục, nút 'Đóng cấu hình'.",
+      "tool_call_id": "chatcmpl-tool-9b69c7b36b371905",
+      "step_call_id": "chatcmpl-tool-80e8d609cc6fa0e1",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-f4c54308-a06a-45ab-b680-8fef1dfe53c2",
+  "claim_id": "NDA2MDkxYzEtODMwYS00ZGQzLTk3MzYtZTIwYzUxN2ExMTRh",
+  "payload_hash": "71e45e437f2438cc44e80d7325dbb3a3dc84dcb588eee6a98f1e0032e0184354",
+  "run_at": "2026-12-12T04:31:37.415Z",
+  "agent": "test-runner",
+  "session_id": "ses_d977ddeb2ffeXwYbTkATMJUZha",
+  "manifest_id": "manifest-5c3322ee93f6ecf119f0",
+  "manifest_sha256": "5c3322ee93f6ecf119f0390f6df1cb6cabf3604892d5ef4e8f9acdc7276557b7",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T04:28:08.385Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC17-390D",
+      "name": "AC-17 / 390×760 / Tối — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+      "status": "fail",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở http://localhost:1420 với khung nhìn 390×760 (emulate); xác nhận khung nhìn",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Mở popup bằng Ctrl+K → Enter trên lệnh 'Mở Cấu hình'; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'>",
+          "status": "pass"
+        },
+        {
+          "no": 3,
+          "action": "Tab qua năm nút nav, Enter từng nút và đọc nút đang giữ aria-current='page'",
+          "status": "pass"
+        },
+        {
+          "no": 4,
+          "action": "Nhấn Tab 8 lần, mỗi lần ghi phần tử focus và việc nó có nằm trong [role='dialog']",
+          "status": "fail"
+        },
+        {
+          "no": 5,
+          "action": "Escape; xác nhận popup đóng, ghi phần tử focus sau Esc, chụp ảnh màn hình",
+          "status": "pass"
+        }
+      ],
+      "error": "Tiêu chí 4 không đạt: nhấn Tab 8 lần từ nút nav 'Kỹ năng' thì 4 lần đầu vẫn trong popup (Nâng cao, Nhật ký, ô nhập 'Giới hạn kỹ năng mỗi bước', ô nhập 'Kỹ năng ghim'), nhưng lần Tab thứ 5 rơi ra ngoài [role='dialog'] — không phần tử nào trong trang còn khớp :focus, focus rời khỏi popup. Nguyên nhân: hai nút 'Lưu thay đổi' và 'Hoàn tác' ở cuối bị vô hiệu hoá nên bị bỏ khỏi thứ tự Tab, và popup không có vòng focus chặn lại. Các tiêu chí còn lại đều đạt: popup là modal [role='dialog'][aria-modal='true'][aria-labelledby='settings-title'] chứa h2#settings-title 'Cấu hình', nằm trong lớp phủ cùng nút nền 'Đóng cấu hình', .app-shell vẫn đủ ba pane (nav.app-rail, header.app-topbar, main) và popup không phải cột thứ tư; theme Tối <html data-theme=\"dark\">; cả năm mục điều hướng được bằng Tab/Enter và Enter đặt aria-current='page' đúng nút vừa Enter; Escape đóng popup (cây trang không còn [role='dialog']). Ghi chú thêm: sau Escape không phần tử nào trong trang khớp :focus, kể cả nút rail 'Cấu hình' — focus nằm ở body, không trả về nút mở popup.",
+      "screenshot_ref": "4803a411-3889-4872-917f-78343cf5a245",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/916ec72054deeb94c66ffd5e4dd908105b4d223313683b91f9aaa47d5a41fa7e.jpg",
+      "lineage": {
+        "attempt_id": "tat_a4b9cbe9-7a20-43d4-b30f-e7a2cd178e5c",
+        "campaign_attempt_id": "attempt-a287ec34-e2f9-42d8-96b4-8a1045b46a82",
+        "shard_id": "shard-bb0695cc779084f8",
+        "manifest_id": "manifest-5c3322ee93f6ecf119f0",
+        "manifest_sha256": "5c3322ee93f6ecf119f0390f6df1cb6cabf3604892d5ef4e8f9acdc7276557b7",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "548e74fdc09c0275fec68e4e6266680435295cfd14db04f83e0a75b9a63c30f1",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "9036abb29e5f5ad149269d4298bf5cf749a331eadf0f60494459e65912bd1cd9"
+      },
+      "definition_snapshot": {
+        "group": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
+        "test_case": {
+          "assertion_sha256": "548e74fdc09c0275fec68e4e6266680435295cfd14db04f83e0a75b9a63c30f1",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Popup là modal: [role='dialog'][aria-modal='true'][aria-labelledby='settings-title'] chứa h2#settings-title 'Cấu hình'; nằm trên overlay với backdrop 'Đóng cấu hình'; ba pane shell vẫn phía sau — không phải cột thứ tư.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "Theme Tối: <html data-theme='dark'>.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Năm mục điều hướng được bằng Tab/Enter; Enter đặt aria-current='page' trên đúng nút vừa Enter.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Tab không thoát khỏi dialog: 8/8 lần Tab vẫn trong [role='dialog']; ghi chính xác nếu có lần rơi ra ngoài.",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "Esc đóng và trả focus: [role='dialog'] biến mất; ghi chính xác phần tử focus sau Esc.",
+              "no": 5
+            }
+          ],
+          "feature_id": "F-072",
+          "labels": [
+            "ci:F-072.journey.1",
+            "m020",
+            "ac17",
+            "uat",
+            "390x760",
+            "dark"
+          ],
+          "name": "AC-17 / 390×760 / Tối — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420; khung nhìn 390×760 bằng emulate; Chromium của host; theme Tối. Popup mở bằng bàn phím: Ctrl+K rồi Enter trên lệnh 'Mở Cấu hình'.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-17; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-17"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 390×760 (emulate); xác nhận khung nhìn.",
+              "no": 1
+            },
+            {
+              "action": "When mở popup bằng Ctrl+K → Enter trên lệnh 'Mở Cấu hình'; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'>.",
+              "no": 2
+            },
+            {
+              "action": "And Tab qua năm nút nav (Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng), Enter từng nút và đọc nút đang giữ aria-current='page'.",
+              "no": 3
+            },
+            {
+              "action": "And nhấn Tab 8 lần, mỗi lần ghi phần tử focus và việc nó có nằm trong [role='dialog'].",
+              "no": 4
+            },
+            {
+              "action": "Then Escape; xác nhận popup đóng, ghi phần tử focus sau Esc, chụp ảnh màn hình.",
+              "no": 5
+            }
+          ],
+          "tc_id": "M020-AC17-390D",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

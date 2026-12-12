@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC17-1440D",
+  "run_id": "agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717",
+  "claim_id": "MTNmOWQ1ZjMtY2RlOS00ODJmLWI5MTMtZjhkNjM4ZjIyMmRl",
+  "owner_session_id": "ses_d979e68daffeAgkaCL4A8qXjDx",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "13d0725a012a39a0a3401037a5bf92b058d1e130109c0eca61fe67674094ae3b",
+  "evidence_sha256": "e0ab2a7a46b0bff32fe0ac73708ad4621452a2c23f9dddd0c8abef87b36735d8",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC17-1440D\\2026-12-12T03-57-41-987Z-agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717.json",
+  "issued_at": "2026-12-12T03:57:41.987Z",
+  "oracle_checks": [],
+  "oracle_failures": [
+    {
+      "no": 4,
+      "expected": "{\"ref\":\"[role='dialog'] :focus\",\"state\":\"visible\"}",
+      "tool_call_id": "chatcmpl-tool-916a8d31274a0170",
+      "step_call_id": "chatcmpl-tool-882c9fe0ab95b136",
+      "method": "browser.assert"
+    },
+    {
+      "no": 5,
+      "expected": "{\"ref\":\".settings-overlay\",\"state\":\"hidden\"}",
+      "tool_call_id": "chatcmpl-tool-b5c0b6ebb6fac278",
+      "step_call_id": "chatcmpl-tool-850f8f87e4a3c7bc",
+      "method": "browser.assert"
+    },
+    {
+      "no": 5,
+      "expected": "{\"ref\":\"[role='dialog']\",\"state\":\"hidden\"}",
+      "tool_call_id": "chatcmpl-tool-97836c1c5c70a0ab",
+      "step_call_id": "chatcmpl-tool-850f8f87e4a3c7bc",
+      "method": "browser.assert"
+    }
+  ]
+}

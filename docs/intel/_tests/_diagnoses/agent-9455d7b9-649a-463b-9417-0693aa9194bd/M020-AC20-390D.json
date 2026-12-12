@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "tc_id": "M020-AC20-390D",
+  "branch": "test",
+  "note": "Không bắt được khối 'Đang tải kết nối MCP': máy chủ trả lời 8-43 ms nên khối sống vài chục ms; phiên không cho chạy mã trong trang, điểm chụp đúng lúc bị từ chối vì thiếu bản đọc nguồn đầy đủ; thử 'Nhật ký' cũng không được. Đạt: 390×760, Tối, bảng MCP mở ('Chưa có MCP server nào'), vùng rỗng công bố 'status'. Trang báo 'Không tải được danh sách MCP' và 'Không đọc được cấu hình — Failed to fetch' do 127.0.0.1:8765 chặn nguồn Vite. Cần giữ request chờ rồi chạy lại.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_annotations/cb6062dc461d8794244f1a31facce9c15a274b011f59dcb439b18f8f832c8a40.json",
+  "session_id": "ses_d97c86a87ffenkMFKALsaLjYas",
+  "updated_at": "2026-12-12T03:29:24.864Z"
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f",
+  "tc_id": "M020-AC23-390L",
+  "branch": "unresolved",
+  "note": "Quan sát khớp (nền Sáng, vòng Tab 9 control đúng thứ tự, sau 9 Tab ở ô chọn chủ đề, viền focus xanh rõ), nhưng chưa chốt đạt vì thiết bị chạy không đo được phần tử giữ focus bàn phím hay giá trị vòng focus, và hết ngân sách bước nên Escape cho Suy luận/Kỹ năng cùng 8 Tab + 5 Shift+Tab chưa đo trong ca này. Cần lượt chạy đo focus bàn phím và vòng focus bằng ảnh ở 390×760 nền Sáng, mở bằng Ctrl+K. (Oracle đã cho phép ghi body sau Escape.)",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/b0fb878d9f92cd7ef835c958bedc95933271eb65ce19dba310ca016e3529e8ab/image",
+  "session_id": "ses_d978578d2ffeZRXHjav410eMIP",
+  "updated_at": "2026-12-12T04:26:44.224Z"
+}

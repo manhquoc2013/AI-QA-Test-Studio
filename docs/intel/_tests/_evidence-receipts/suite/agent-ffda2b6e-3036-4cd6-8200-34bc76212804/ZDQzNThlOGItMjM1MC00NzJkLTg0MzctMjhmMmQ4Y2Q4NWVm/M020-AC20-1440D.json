@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC20-1440D",
+  "run_id": "agent-ffda2b6e-3036-4cd6-8200-34bc76212804",
+  "claim_id": "ZDQzNThlOGItMjM1MC00NzJkLTg0MzctMjhmMmQ4Y2Q4NWVm",
+  "owner_session_id": "ses_d9793d435ffeuehDBD8VQf7Psn",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "9f32f200038cf51ed042950d925016ca64225faae985b70d417763d47f12b655",
+  "evidence_sha256": "c50f58c765955d3a2f33dc331d02ec82653960b435d78f974ba921ae523e50ba",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC20-1440D\\2026-12-12T04-07-29-586Z-agent-ffda2b6e-3036-4cd6-8200-34bc76212804.json",
+  "issued_at": "2026-12-12T04:07:29.586Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "Khối loading trong DOM có role='status', aria-live='polite', aria-busy='true'.",
+      "tool_call_id": "chatcmpl-tool-9e7b189ce9014fa3",
+      "step_call_id": "chatcmpl-tool-a30d8d63986fff45",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 2,
+      "expected": "Spinner .ui-state__spinner có aria-hidden='true'.",
+      "tool_call_id": "chatcmpl-tool-ab44d47a6c2067e8",
+      "step_call_id": "chatcmpl-tool-a30d8d63986fff45",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 3,
+      "expected": "Ảnh chụp khối loading + markup/aria, khung nhìn 1440×900, theme Tối.",
+      "tool_call_id": "chatcmpl-tool-9efa30a6fcb809fc",
+      "step_call_id": "chatcmpl-tool-9bb84507e6cfb59d",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

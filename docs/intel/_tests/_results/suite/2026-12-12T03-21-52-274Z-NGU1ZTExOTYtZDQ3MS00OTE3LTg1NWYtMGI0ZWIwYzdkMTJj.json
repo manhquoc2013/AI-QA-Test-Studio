@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "claim_id": "NGU1ZTExOTYtZDQ3MS00OTE3LTg1NWYtMGI0ZWIwYzdkMTJj",
+  "payload_hash": "b8c92dc489ccb1060304c045b9055baae78a9bccf343d21db62feaf3c35873ba",
+  "run_at": "2026-12-12T03:28:21.287Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97bb049effeD6PgRvn0TO7ncG",
+  "manifest_id": "manifest-005f712676512918a40b",
+  "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T02:57:38.099Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC20-390D",
+      "name": "AC-20 / 390×760 / Tối — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+      "status": "error",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở http://localhost:1420 ở khung 390×760, mở hộp thoại Cấu hình, chọn 'Tối' trong danh sách 'Giao diện', xác nhận <html data-theme='dark'>",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Bấm mục 'MCP' (mục thứ tư) và đọc khối chờ trong 400 ms",
+          "status": "skip"
+        },
+        {
+          "no": 3,
+          "action": "Đối chiếu khối với hợp đồng AC-20 và chụp ảnh khi khối còn trên màn hình",
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "action": "Lặp lại với mục 'Nhật ký' nếu mục MCP không bắt được khối",
+          "status": "skip"
+        }
+      ],
+      "error": "Không đọc được khối 'Đang tải kết nối MCP' khi chạy lại ở khung 390×760 nền Tối. Máy chủ cấu hình trả lời trong 8–43 mili giây, nên khối chờ chỉ hiện vài chục mili giây rồi bị thay bằng bảng; phiên kiểm thử được quản lý không cho chạy mã trong trang để bắt khoảnh khắc đó, còn cơ chế chụp đúng lúc khối xuất hiện thì bị từ chối với lý do 'không có bản đọc nguồn gốc đầy đủ cho dấu vết thời gian'. Đã lặp lại với mục 'Nhật ký' theo bước 4: bảng cũng hiện dữ liệu ngay, không bắt được khối chờ nào. Vì vậy cả ba điều kiện của ca (role='status', aria-live='polite', aria-busy='true'; spinner aria-hidden='true' và không có thuộc tính chờ thừa; ảnh chụp khung chờ kèm outerHTML và tiêu đề khối) đều chưa có bằng chứng — chưa kết luận đạt hay hỏng. Đã kiểm chứng được: khung 390×760 và nền Tối đạt (đầu trang mang data-theme='dark'), bảng 'Kết nối MCP' mở tới nơi ở 390×760 ('Chưa có MCP server nào', '0 kết nối'), và vùng trạng thái rỗng của chính bảng này được công bố là 'status'. Lưu ý: trên bản đang chạy không có nút nào mang lớp settings-btn, nên hộp thoại Cấu hình được mở bằng nút 'Cấu hình' của ứng dụng.",
+      "screenshot_ref": "60c89d22-bdf8-4aa3-a521-12f00d69e43e",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/d0683a7641fdb91d42f657d6c1e89949310b1226e63ddace7c46bf8d58f4ee33.jpg",
+      "lineage": {
+        "attempt_id": "tat_b53b5b67-fb5e-49ef-b4cb-e51570740e9e",
+        "campaign_attempt_id": "attempt-df6c5bfc-ba13-43ab-bb65-3bfda8a0bd47",
+        "shard_id": "shard-27aa297270111d55",
+        "manifest_id": "manifest-005f712676512918a40b",
+        "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "58c29cd12f4c045e1dc4f791d2fac5120c84b880c986d33923015e7b38ad8c39",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "8c8e08657b30ce296d874bc94c9db886c2372a216c91be582b1b56f4dc50934c"
+      },
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "58c29cd12f4c045e1dc4f791d2fac5120c84b880c986d33923015e7b38ad8c39",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Khối loading trong DOM sống: .ui-state.ui-state--loading có role = 'status', aria-live = 'polite', aria-busy = 'true'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "span.ui-state__spinner có aria-hidden = 'true'; không thuộc tính aria-live/aria-busy thừa nào khác trong khối.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Bằng chứng: ảnh chụp khung loading + outerHTML + tiêu đề khối, kèm khung nhìn 390×760 và theme Tối.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.state.1",
+            "m020",
+            "ac20",
+            "uat",
+            "390x760",
+            "dark"
+          ],
+          "name": "AC-20 / 390×760 / Tối — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 390×760 bằng emulate. Trình duyệt Chromium của host. Theme Tối. Khối loading chỉ tồn tại trong lúc fetch chờ — bắt bằng evaluate + MutationObserver.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-20; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-20"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 390×760; mở popup bằng button.settings-btn; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'>.",
+              "no": 1
+            },
+            {
+              "action": "When chạy một evaluate duy nhất: MutationObserver trên document.body, click nút nav thứ tư ('MCP'), đợi tối đa 400 ms [aria-busy='true'], trả về outerHTML + role/aria-live/aria-busy + aria-hidden của span.ui-state__spinner + text .ui-state__title.",
+              "no": 2
+            },
+            {
+              "action": "Then đối chiếu khối với hợp đồng AC-20 và chụp ảnh màn hình ngay khi khối còn trong DOM.",
+              "no": 3
+            },
+            {
+              "action": "And nếu mục MCP không bắt được khối trong 400 ms, lặp lại với mục 'Nhật ký' và ghi rõ khối nào đã bắt được.",
+              "no": 4
+            }
+          ],
+          "tc_id": "M020-AC20-390D",
+          "technique": "pairwise",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

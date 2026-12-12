@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-ffda2b6e-3036-4cd6-8200-34bc76212804",
+  "claim_id": "NWU4YTQwZTYtN2FlNS00MTFmLTkyYmEtYTIyNDhhNTE1ZDEw",
+  "payload_hash": "447a655d7a7b33c4ad135313bcbe01bdbde41fd4eeb797e7f7f10fa4c8234488",
+  "run_at": "2026-12-12T04:11:24.815Z",
+  "agent": "test-runner",
+  "session_id": "ses_d9793d435ffeuehDBD8VQf7Psn",
+  "manifest_id": "manifest-c379682d578ff56b3ec5",
+  "manifest_sha256": "c379682d578ff56b3ec5260ef7de436576367920f6242067c4d2e3f5fca3998b",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-17b5a9b64f35",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1",
+    "created_at": "2026-12-12T04:04:09.277Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1421/",
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC20-390L",
+      "name": "AC-20 / 390×760 / Sáng — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+      "status": "pass",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở http://localhost:1421 với khung nhìn 390×760; mở popup bằng Ctrl+K → Enter trên lệnh 'Mở Cấu hình'; chọn 'Sáng'",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Chọn mục 'MCP' (nút nav thứ tư) — vùng này gọi API đang treo nên khối loading ở lại",
+          "status": "pass"
+        },
+        {
+          "no": 3,
+          "action": "Đọc trong cây trang khối loading: aria-busy, role, aria-live, aria-hidden của spinner, title của khối",
+          "status": "pass"
+        },
+        {
+          "no": 4,
+          "action": "Chụp ảnh màn hình khối loading đó",
+          "status": "pass"
+        }
+      ],
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_e6f1dc03-ab59-465d-bd73-1da8d16d224e",
+        "campaign_attempt_id": "attempt-f3719102-e94d-4ac8-8f68-3d0c12922d43",
+        "shard_id": "shard-d87ec25e314515bc",
+        "manifest_id": "manifest-c379682d578ff56b3ec5",
+        "manifest_sha256": "c379682d578ff56b3ec5260ef7de436576367920f6242067c4d2e3f5fca3998b",
+        "build_identity_id": "external-17b5a9b64f35",
+        "build_content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1",
+        "definition_sha256": "276dc6c3a6818b26853a2448b99bb118d07cb89068bc2e3fa098aad092b22ffc",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "00d15b523999d275f018574f28b4dfb423a53391a02e965811f4a886b0f1c5b7",
+        "evidence_sha256": "bfa5fc4a449e5afd283d2bd6aa4fa5a0bdcf63104f967dabf3d837c03fa831a5"
+      },
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "276dc6c3a6818b26853a2448b99bb118d07cb89068bc2e3fa098aad092b22ffc",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 3,
+              "expected": "Khối loading trong DOM đang chạy có role='status', aria-live='polite', aria-busy='true' (.ui-state.ui-state--loading) — đọc từ cây trang của app.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Spinner .ui-state__spinner bên trong khối có aria-hidden='true'.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Ảnh chụp khối loading kèm markup/aria đầy đủ, khung nhìn 390×760, theme Sáng.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.state.1",
+            "m020",
+            "ac20",
+            "uat",
+            "390x760",
+            "light"
+          ],
+          "name": "AC-20 / 390×760 / Sáng — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1421 phục vụ cùng mã nguồn desktop-ui với VITE_QA_ORCH_PORT=8799 (cổng treo: nhận kết nối, không bao giờ trả lời) → mọi fetch của app ở trạng thái chờ. Khung nhìn 390×760 bằng emulate; Chromium của host; theme Sáng; popup mở bằng Ctrl+K → Enter trên lệnh 'Mở Cấu hình'.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-20; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-20"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1421 với khung nhìn 390×760 (emulate); mở popup bằng Ctrl+K → Enter 'Mở Cấu hình'; chọn 'Sáng' trong select#settings-theme.",
+              "no": 1
+            },
+            {
+              "action": "When chọn mục 'MCP' (nút nav thứ tư) — vùng này gọi API đang treo nên khối loading ở lại.",
+              "no": 2
+            },
+            {
+              "action": "Then đọc trong cây trang khối loading: phần tử có aria-busy='true', giá trị role và aria-live của nó, aria-hidden của .ui-state__spinner, và title của khối.",
+              "no": 3
+            },
+            {
+              "action": "And chụp ảnh màn hình khối loading đó.",
+              "no": 4
+            }
+          ],
+          "tc_id": "M020-AC20-390L",
+          "technique": "pairwise",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

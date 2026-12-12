@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "claim_id": "MzZhN2I3NTAtNzRlMi00NTYyLTlkNWUtMzRlODMyMDVlMjgw",
+  "payload_hash": "836425c7f131c2df8e01f68d2b2a612aa25bfe40450816154e38367761945a45",
+  "run_at": "2026-12-12T03:16:55.819Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97c6011affeHBR0RJXXrBtZDS",
+  "manifest_id": "manifest-005f712676512918a40b",
+  "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T02:57:38.099Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC23-1440D",
+      "name": "AC-23 / 1440×900 / Tối — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Tối",
+      "status": "fail",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở http://localhost:1420 với khung nhìn 1440×900; mở popup cấu hình; chọn 'Tối' trong select#settings-theme; xác nhận data-theme='dark' và --theme-focus = '#7aa2ff'",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Đi qua toàn bộ control trong dialog chỉ bằng bàn phím: Tab từ đầu tới cuối dialog, ghi lại thứ tự phần tử nhận focus",
+          "status": "skip"
+        },
+        {
+          "no": 3,
+          "action": "Với mỗi trong năm mục: Enter mở mục, ghi phần tử đang nhận focus + bốn giá trị viền ngoài, rồi Escape — xác nhận dialog đóng và focus quay lại nút mở",
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "action": "Nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi phần tử đang nhận focus có nằm trong [role='dialog'] hay không",
+          "status": "pass"
+        },
+        {
+          "no": 5,
+          "action": "Chụp ảnh màn hình khi một control trong dialog đang có focus ring (bằng Tab), kèm bảng đo của theme Tối",
+          "status": "pass"
+        }
+      ],
+      "error": "Ca không đạt theo đúng từng chữ của kỳ vọng khoá, và hai kỳ vọng không đo được bằng bộ công cụ của phiên thử nghiệm được quản lý.\n\nA. Kỳ vọng Esc không khớp tên bộ chọn: sau Escape ở cả năm mục, [role='dialog'] biến mất và focus về nút mở hộp thoại — nhưng bản dựng này không có phần tử nào mang lớp 'settings-btn' (lớp đó chỉ còn trong bảng style, không thành phần nào dùng); nút mở là nút 'Cấu hình' (aria-label 'Cấu hình') ở thanh bên. Hành vi đúng, tên bộ chọn trong kỳ vọng lỗi thời.\n\nB. Bảng đo vòng focus trên từng điều khiển không đọc được: không có cách nào đọc giá trị style tính toán của phần tử đang focus trong phiên này. Kiểm tra phần tử chỉ trả về hộp, độ hiển thị, màu nền/chữ (không có thuộc tính viền ngoài); đánh giá bằng ảnh trả 'không xác định' vì ảnh và cây khả năng tiếp cận không chứng minh được chính xác 'rgb(122, 162, 255)', '2px', 'solid', '2px'. ĐÃ quan sát trực tiếp từ tập tin style đang chạy trong trang (không phải mã nguồn): trang chỉ có ĐÚNG MỘT luật viền ngoài ':focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px }' và khối theme Tối khai báo '--theme-focus: #7aa2ff' (= rgb(122,162,255)), không có luật nào ghi đè — khớp bảng đo mong đợi nhưng chưa đo trên chính từng điều khiển.\n\nC. Thứ tự Tab đầy đủ theo thứ tự đọc không ghi trọn vẹn: giữa các lần nhấn phím, focus trong hộp thoại tự quay về vùng chứa (hộp thoại bị dựng lại nhiều lần). Kèm theo: thân mục luôn báo 'Không đọc được cấu hình — Failed to fetch' do máy chủ điều phối 127.0.0.1:8765 chặn CORS ('Access to fetch at http://127.0.0.1:8765/settings/schema ... No Access-Control-Allow-Origin' lặp lại), vi phạm tiền đề 'orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN' và làm giảm số điều khiển trong thân mục.\n\nĐã kiểm chứng đạt: khung nhìn 1440×900 thật (renderer-css, DPR 1); <html lang='vi' data-theme='dark'> sau khi chọn 'Tối' ở select#settings-theme ('Tối' [selected]); Esc đóng hộp thoại và trả focus về nút mở ở CẢ NĂM mục (Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng); 25 lần Tab + 10 lần Shift+Tab bằng phím thật, mọi vị trí focus quan sát được đều nằm TRONG [role='dialog'] (0 lần nhảy ra ngoài tại các điểm quan sát được); Tab thật tới được nút đóng, nút điều hướng và điều khiển trong thân mục (nút chọn tệp .zip, nút 'Thử lại').",
+      "screenshot_ref": "4c3c05ae-2b6e-48d9-9def-90d93a6bdc7e",
+      "needs_confirmation": {
+        "expected": "Esc trả focus từ MỌI mục: sau Escape ở cả năm mục, [role='dialog'] biến mất và document.activeElement là button.settings-btn.",
+        "observed": "Sau Escape ở cả năm mục, [role='dialog'] biến mất và focus về nút mở hộp thoại; nhưng trang không có phần tử nào mang lớp 'settings-btn'. Nút mở là nút 'Cấu hình' (aria-label 'Cấu hình', lớp app-rail__btn) ở thanh công cụ bên, và chính nút này nhận focus sau mọi lần Escape. Ngoài ra hai kỳ vọng về bảng đo vòng focus và thứ tự Tab đầy đủ không đo được trong phiên này (không đọc được giá trị style tính toán; focus trong hộp thoại tự reset về vùng chứa khi máy chủ điều phối bị chặn CORS)."
+      },
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/2ac316553532e8b15fe0476328b5474d878ef2438f57b73f2ed224d5dc1400b8.jpg",
+      "lineage": {
+        "attempt_id": "tat_739c4523-27e7-47e0-b1d0-6163d15b3bc5",
+        "campaign_attempt_id": "attempt-38df3d05-83b7-4651-a941-a9560db029fe",
+        "shard_id": "shard-27aa297270111d55",
+        "manifest_id": "manifest-005f712676512918a40b",
+        "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "1c8cbb2404b3bdc4f4bbd2b084b349c123ff0c418e52234060198c1df4e8e0c2",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "75ee9cba244e5a0d255941a794c137227cd97e1b03acc076a16aa885cfeef96b"
+      },
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "1c8cbb2404b3bdc4f4bbd2b084b349c123ff0c418e52234060198c1df4e8e0c2",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục, nút 'Đóng cấu hình'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Esc trả focus từ MỌI mục: sau Escape ở cả năm mục, [role='dialog'] biến mất và document.activeElement là button.settings-btn.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Focus ring theo token ở theme Tối: outlineColor 'rgb(122, 162, 255)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#7aa2ff'.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Không có bẫy focus ngoài dialog: 0/35 lần focus ra ngoài [role='dialog'].",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "Bằng chứng: ảnh chụp có focus ring hiển thị, kèm khung nhìn 1440×900 và theme Tối.",
+              "no": 5
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.gui.1",
+            "m020",
+            "ac23",
+            "uat",
+            "1440x900",
+            "dark"
+          ],
+          "name": "AC-23 / 1440×900 / Tối — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Tối",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 1440×900 bằng emulate. Trình duyệt Chromium của host. Theme Tối. Focus phải bằng press Tab (bàn phím thật).",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-23; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-23"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 1440×900; mở popup bằng button.settings-btn; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'> và --theme-focus = '#7aa2ff'.",
+              "no": 1
+            },
+            {
+              "action": "When đi qua toàn bộ control trong dialog chỉ bằng bàn phím: Tab từ đầu tới cuối dialog, ghi lại thứ tự phần tử nhận focus.",
+              "no": 2
+            },
+            {
+              "action": "And với mỗi trong năm mục: Enter mở mục, ghi document.activeElement + outlineColor/outlineWidth/outlineStyle/outlineOffset, rồi Escape — xác nhận dialog đóng và focus quay lại button.settings-btn; mở lại popup trước lần đo kế tiếp.",
+              "no": 3
+            },
+            {
+              "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi document.activeElement có nằm trong [role='dialog'] hay không.",
+              "no": 4
+            },
+            {
+              "action": "Then chụp ảnh màn hình khi một control trong dialog đang có focus ring (bằng Tab), kèm bảng đo của theme Tối.",
+              "no": 5
+            }
+          ],
+          "tc_id": "M020-AC23-1440D",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "tc_id": "M020-AC17-1440L",
+  "branch": "unresolved",
+  "note": "Ca chưa được thực hiện: ngân sách bước của lượt hết khi đang làm ca theme Tối cùng bộ, nên không có quan sát nào và mọi tiêu chí chưa kiểm chứng. Hai trở ngại đã biết vẫn còn: dịch vụ điều phối chặn nguồn http://localhost:1420 nên các mục báo 'Failed to fetch', và bộ công cụ không đọc được kiểu viền, biến --theme-focus hay chuỗi cột .app-shell. Ca theme Tối cùng bộ đã thấy focus lọt ra nút nền 'Đóng cấu hình'. Cần chạy lại nguyên văn sau khi sửa môi trường.",
+  "session_id": "ses_d97cd8f0dffePboJeikuCzTAnB",
+  "updated_at": "2026-12-12T03:07:52.441Z"
+}
