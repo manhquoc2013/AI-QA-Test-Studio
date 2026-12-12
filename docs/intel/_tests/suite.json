@@ -1,12 +1,12 @@
 {
   "_pipeline": {
-    "done": 12,
-    "feature": "M-020 AC-17 / AC-20 / AC-23",
-    "note": "12 UAT cases + 3 coverage items stamped; target bring-up in flight",
-    "phase": "reviewing",
-    "session_id": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
-    "total": 12,
-    "updated_at": "2026-12-12T02:55:33.393Z"
+    "done": 1,
+    "feature": "M-020 black-box (J2, J3)",
+    "note": "Bỏ check request; chuyển status HTTP sang bước quan sát",
+    "phase": "writing",
+    "session_id": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+    "total": 1,
+    "updated_at": "2026-12-12T07:15:38.866Z"
   },
   "_pipelines": {
     "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e": {
@@ -17,6 +17,15 @@
       "session_id": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
       "total": 12,
       "updated_at": "2026-12-12T02:55:33.393Z"
+    },
+    "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f": {
+      "done": 1,
+      "feature": "M-020 black-box (J2, J3)",
+      "note": "Bỏ check request; chuyển status HTTP sang bước quan sát",
+      "phase": "writing",
+      "session_id": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+      "total": 1,
+      "updated_at": "2026-12-12T07:15:38.866Z"
     }
   },
   "coverage_items": [
@@ -49,6 +58,56 @@
       "technique": "state-transition",
       "tier": "Critical",
       "title": "Đi bộ bàn phím: mọi control tới được bằng Tab theo thứ tự đọc, focus ring hiển thị ở cả hai theme, Esc đóng popup và trả focus về nút đã mở, không bẫy focus ngoài dialog (AC-23)"
+    },
+    {
+      "dimension": "journey",
+      "feature_id": "F-072",
+      "item_id": "F-072.journey.2",
+      "source_ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-12, AC-17; dispatch brief LANE-1797057505146-aaa8 J1",
+      "status": "open",
+      "technique": "state-transition",
+      "tier": "Critical",
+      "title": "mở Cấu hình bằng click thật, bảy mục render, Esc đóng và trả focus về nút mở"
+    },
+    {
+      "dimension": "rule",
+      "feature_id": "F-072",
+      "item_id": "F-072.rule.1",
+      "source_ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-16; dispatch brief LANE-1797057505146-aaa8 J2",
+      "status": "open",
+      "technique": "state-transition",
+      "tier": "Major",
+      "title": "ui.theme đi vòng qua store (PUT 200 → GET trả light/dark → data-theme theo)"
+    },
+    {
+      "dimension": "journey",
+      "feature_id": "F-057",
+      "item_id": "F-057.journey.1",
+      "source_ref": "docs/modules/M-016-model-connections/_features/F-057-provider-records/feature-brief.md F-057-AC-2, F-057-AC-5, F-057-AC-7; dispatch brief LANE-1797057505146-aaa8 J3",
+      "status": "open",
+      "technique": "equivalence",
+      "tier": "Critical",
+      "title": "lưu / liệt kê / reload / gỡ một nhà cung cấp với tham chiếu env://QA_UAT_KEY"
+    },
+    {
+      "dimension": "permission",
+      "feature_id": "F-072",
+      "item_id": "F-072.permission.1",
+      "source_ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-11; apps/desktop-ui/src/components/settings/McpConnections.tsx; dispatch brief LANE-1797057505146-aaa8 J4",
+      "status": "open",
+      "technique": "decision-table",
+      "tier": "Major",
+      "title": "tab MCP liệt kê server built-in với toggle tắt và trạng thái opt_in_required"
+    },
+    {
+      "dimension": "gui",
+      "feature_id": "F-071",
+      "item_id": "F-071.gui.1",
+      "source_ref": "docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation/feature-brief.md AC-9, AC-10; apps/desktop-ui/src/styles/tokens.css:413-441; dispatch brief LANE-1797057505146-aaa8 J5",
+      "status": "open",
+      "technique": "state-transition",
+      "tier": "Major",
+      "title": "390×760 rail thành thanh icon ngang, không tràn ngang, dialog mở/đóng bằng bàn phím"
     }
   ],
   "created_at": "2026-12-07T10:42:15.967Z",
@@ -604,7 +663,7 @@
       ]
     },
     {
-      "description": "AC-17 đo trên bản chạy thật (http://localhost:1420). Popup chỉ còn một nút mở ở desktop: nút rail aria-label 'Cấu hình'; nút đó bị ẩn ở ≤760px nên ca 390×760 mở bằng bàn phím qua palette (Ctrl+K → 'Mở Cấu hình'). Ghi lại chính xác phần tử nhận focus sau Esc, kể cả khi là body.",
+      "description": "AC-17 đo trên bản chạy thật (http://localhost:1420). Popup chỉ còn một nút mở: nút rail aria-label 'Cấu hình'. Ở 390×760 rail KHÔNG bị ẩn — nó thành thanh icon ngang 44px và vẫn có nút đó (đo được: opener tại x=271, aria-label='Cấu hình'), nên ca 390×760 mở bằng click thật vào nút, không dùng palette. Ghi lại chính xác phần tử nhận focus sau Esc, kể cả khi là body.",
       "name": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
       "sections": [
         {
@@ -652,7 +711,7 @@
               "name": "AC-17 / 390×760 / Sáng — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
               "oracle_confidence": "spec",
               "origin": "agent",
-              "preconditions": "http://localhost:1420 phục vụ bản desktop-ui đang chạy; khung nhìn 390×760 bằng emulate (width=390, height=760; không dùng preset 'mobile' = 390×844); Chromium của host; theme Sáng. Ở 390×760 nút rail bị ẩn nên popup mở bằng bàn phím: Ctrl+K rồi Enter trên lệnh 'Mở Cấu hình'.",
+              "preconditions": "http://localhost:1420 phục vụ bản desktop-ui đang chạy; khung nhìn 390×760 bằng emulate (width=390, height=760; không dùng preset 'mobile' = 390×844); Chromium của host; theme Sáng. Ở 390×760 rail hiện thành thanh icon ngang 44px và vẫn có nút button.app-rail__btn[aria-label='Cấu hình']; popup mở bằng click thật vào nút đó.",
               "priority": "Critical",
               "source": {
                 "kind": "document",
@@ -664,7 +723,7 @@
                   "no": 1
                 },
                 {
-                  "action": "When mở popup Cấu hình bằng bàn phím: bấm Ctrl+K, gõ hoặc Enter trên lệnh 'Mở Cấu hình'; sau đó chọn 'Sáng' trong select#settings-theme và xác nhận <html data-theme='light'>.",
+                  "action": "When mở popup Cấu hình bằng click thật vào button.app-rail__btn[aria-label='Cấu hình']; sau đó chọn 'Sáng' trong select#settings-theme và xác nhận <html data-theme='light'>.",
                   "no": 2
                 },
                 {
@@ -729,7 +788,7 @@
               "name": "AC-17 / 390×760 / Tối — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
               "oracle_confidence": "spec",
               "origin": "agent",
-              "preconditions": "http://localhost:1420; khung nhìn 390×760 bằng emulate; Chromium của host; theme Tối. Popup mở bằng bàn phím: Ctrl+K rồi Enter trên lệnh 'Mở Cấu hình'.",
+              "preconditions": "http://localhost:1420; khung nhìn 390×760 bằng emulate; Chromium của host; theme Tối. Rail ở 390×760 là thanh icon ngang và có button.app-rail__btn[aria-label='Cấu hình']; popup mở bằng click thật vào nút đó.",
               "priority": "Critical",
               "source": {
                 "kind": "document",
@@ -741,7 +800,7 @@
                   "no": 1
                 },
                 {
-                  "action": "When mở popup bằng Ctrl+K → Enter trên lệnh 'Mở Cấu hình'; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'>.",
+                  "action": "When mở popup bằng click thật vào button.app-rail__btn[aria-label='Cấu hình']; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'>.",
                   "no": 2
                 },
                 {
@@ -919,11 +978,524 @@
               ]
             }
           ]
+        },
+        {
+          "name": "UAT M-020 black-box — Cấu hình: điều hướng, theme qua store, MCP",
+          "test_cases": [
+            {
+              "assertion_sha256": "fc05c8272fcb9fe4fe3dea5ea7134505d5a8c3b1f08a5cc97738c9adf08e4d2d",
+              "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+              "expected": [
+                {
+                  "checkpoint_no": 3,
+                  "checks": [
+                    {
+                      "text": "Cấu hình",
+                      "within": {
+                        "name": "Cấu hình",
+                        "role": "dialog"
+                      }
+                    }
+                  ],
+                  "expected": "Trong modal đang mở có chữ 'Cấu hình'.",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 3,
+                  "checks": [
+                    {
+                      "text": "Giao diện",
+                      "within": {
+                        "name": "Mục cấu hình",
+                        "role": "navigation"
+                      }
+                    },
+                    {
+                      "text": "Nhà cung cấp model",
+                      "within": {
+                        "name": "Mục cấu hình",
+                        "role": "navigation"
+                      }
+                    },
+                    {
+                      "text": "Suy luận",
+                      "within": {
+                        "name": "Mục cấu hình",
+                        "role": "navigation"
+                      }
+                    },
+                    {
+                      "text": "MCP",
+                      "within": {
+                        "name": "Mục cấu hình",
+                        "role": "navigation"
+                      }
+                    },
+                    {
+                      "text": "Kỹ năng",
+                      "within": {
+                        "name": "Mục cấu hình",
+                        "role": "navigation"
+                      }
+                    },
+                    {
+                      "text": "Nâng cao",
+                      "within": {
+                        "name": "Mục cấu hình",
+                        "role": "navigation"
+                      }
+                    },
+                    {
+                      "text": "Nhật ký",
+                      "within": {
+                        "name": "Mục cấu hình",
+                        "role": "navigation"
+                      }
+                    }
+                  ],
+                  "expected": "nav[aria-label='Mục cấu hình'] hiển thị bảy nhãn: Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng, Nâng cao, Nhật ký.",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 4,
+                  "checks": [
+                    {
+                      "text": "Chung",
+                      "within": {
+                        "name": "Cấu hình",
+                        "role": "dialog"
+                      }
+                    }
+                  ],
+                  "expected": "Mục 'Giao diện' render dòng tiêu đề 'Chung'.",
+                  "no": 3
+                },
+                {
+                  "checkpoint_no": 5,
+                  "checks": [
+                    {
+                      "text": "Thêm nhà cung cấp",
+                      "within": {
+                        "name": "Cấu hình",
+                        "role": "dialog"
+                      }
+                    }
+                  ],
+                  "expected": "Mục 'Nhà cung cấp model' render nút 'Thêm nhà cung cấp'.",
+                  "no": 4
+                },
+                {
+                  "checkpoint_no": 6,
+                  "checks": [
+                    {
+                      "text": "Mức suy nghĩ mặc định mà agent nhận khi task không tự chọn.",
+                      "within": {
+                        "name": "Suy luận",
+                        "role": "region"
+                      }
+                    }
+                  ],
+                  "expected": "Mục 'Suy luận' render dòng 'Mức suy nghĩ mặc định mà agent nhận khi task không tự chọn.'.",
+                  "no": 5
+                },
+                {
+                  "checkpoint_no": 7,
+                  "checks": [
+                    {
+                      "text": "Chính sách bật/tắt server MCP do store giữ.",
+                      "within": {
+                        "name": "MCP",
+                        "role": "region"
+                      }
+                    }
+                  ],
+                  "expected": "Mục 'MCP' render dòng 'Chính sách bật/tắt server MCP do store giữ.'.",
+                  "no": 6
+                },
+                {
+                  "checkpoint_no": 8,
+                  "checks": [
+                    {
+                      "text": "Hạn mức và lựa chọn kỹ năng của agent.",
+                      "within": {
+                        "name": "Kỹ năng",
+                        "role": "region"
+                      }
+                    }
+                  ],
+                  "expected": "Mục 'Kỹ năng' render dòng 'Hạn mức và lựa chọn kỹ năng của agent.'.",
+                  "no": 7
+                },
+                {
+                  "checkpoint_no": 9,
+                  "checks": [
+                    {
+                      "text": "Khoá chưa thuộc mục nào ở trên — chỉ dành cho người vận hành.",
+                      "within": {
+                        "name": "Nâng cao",
+                        "role": "region"
+                      }
+                    }
+                  ],
+                  "expected": "Mục 'Nâng cao' render dòng 'Khoá chưa thuộc mục nào ở trên — chỉ dành cho người vận hành.'.",
+                  "no": 8
+                },
+                {
+                  "checkpoint_no": 10,
+                  "checks": [
+                    {
+                      "text": "Nhật ký cấu hình",
+                      "within": {
+                        "name": "Nhật ký cấu hình",
+                        "role": "region"
+                      }
+                    }
+                  ],
+                  "expected": "Mục 'Nhật ký' render khối nhật ký với tiêu đề 'Nhật ký cấu hình' (hai trạng thái hợp lệ khác: 'Đang đọc nhật ký cấu hình…' khi đang tải, 'Chưa có thay đổi nào' khi store chưa có bản ghi — ghi chú, không phải tiêu chí).",
+                  "no": 9
+                }
+              ],
+              "feature_id": "F-072",
+              "labels": [
+                "ci:F-072.journey.2",
+                "m020",
+                "blackbox",
+                "uat"
+              ],
+              "name": "M020-BB-J1 — Mở Cấu hình bằng click thật, bảy mục render đúng thứ tự, Esc đóng và trả focus",
+              "notes": "Hạ xuống quan sát (không chặn cổng): role='dialog', aria-modal='true', aria-labelledby='settings-title' và h2#settings-title — nguồn SettingsDialog.tsx:322-324 khai đúng, a11y tree chỉ đọc được chữ 'Cấu hình' bên trong dialog. 'Đúng bảy mục theo thứ tự' — không có kênh đếm/thứ tự; bảy check text chứng minh đủ mặt, thứ tự ghi bằng ảnh. Escape/focus là bước quan sát: ghi lại cây trang sau Esc (dialog node và heading đã rời cây), ảnh màn hình, và trạng thái [active] của nút rail trong a11y tree (không dùng document.activeElement — page script bị từ chối).",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate 1440×900; Chromium của host; API http://127.0.0.1:8791, Authorization: Bearer dev-local-token. Baseline đo được (docs/intel/_work/test-failure-analyst/m020-blackbox.md §2): GET /settings trả ui.theme = 'dark' (revision 27) — app mở ở theme tối; models.providers có sẵn bản ghi p-live 'Live'; tab MCP render 5 dòng built-in. Popup mở bằng click THẬT trên nút rail aria-label 'Cấu hình' (không dùng element.click() trong script).",
+              "priority": "Critical",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-12, AC-17, AC-18; docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation/feature-brief.md AC-10; dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+              },
+              "steps": [
+                {
+                  "action": "Given mở http://localhost:1420 ở emulate 1440×900; ghi baseline GET /settings (ui.theme = 'dark', revision 27).",
+                  "no": 1
+                },
+                {
+                  "action": "When click thật (chuột) vào nút rail button.app-rail__btn[aria-label='Cấu hình'].",
+                  "no": 2
+                },
+                {
+                  "action": "Then đọc trong dialog vừa mở: chữ 'Cấu hình', và nav[aria-label='Mục cấu hình'] với bảy nhãn.",
+                  "expected": "Hai tiêu chí ở bước này, mỗi tiêu chí một check riêng: chữ 'Cấu hình' trong modal, và bảy nhãn của nav 'Mục cấu hình'.",
+                  "no": 3
+                },
+                {
+                  "action": "And click nút nav 'Giao diện' và đọc nội dung mục.",
+                  "no": 4
+                },
+                {
+                  "action": "And click nút nav 'Nhà cung cấp model' và đọc nội dung mục.",
+                  "no": 5
+                },
+                {
+                  "action": "And click nút nav 'Suy luận' và đọc nội dung mục.",
+                  "no": 6
+                },
+                {
+                  "action": "And click nút nav 'MCP' và đọc nội dung mục.",
+                  "no": 7
+                },
+                {
+                  "action": "And click nút nav 'Kỹ năng' và đọc nội dung mục.",
+                  "no": 8
+                },
+                {
+                  "action": "And click nút nav 'Nâng cao' và đọc nội dung mục.",
+                  "no": 9
+                },
+                {
+                  "action": "And click nút nav 'Nhật ký' và đọc nội dung mục.",
+                  "no": 10
+                },
+                {
+                  "action": "Then nhấn Escape, đọc lại cây trang và a11y tree, chụp ảnh màn hình (bước quan sát — không có tiêu chí máy).",
+                  "no": 11
+                }
+              ],
+              "tc_id": "M020-BB-J1",
+              "technique": "state-transition",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+              ]
+            },
+            {
+              "assertion_sha256": "97fd65f6064ce191a27d08235182fab728c27f945c2b2dddfd05d8d8745d5bd4",
+              "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+              "expected": [
+                {
+                  "checkpoint_no": 3,
+                  "checks": [
+                    {
+                      "value": {
+                        "ref": "select#settings-theme",
+                        "value": "light"
+                      }
+                    }
+                  ],
+                  "expected": "select#settings-theme mang giá trị 'light' sau khi chọn 'Sáng'.",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 5,
+                  "checks": [
+                    {
+                      "value": {
+                        "ref": "select#settings-theme",
+                        "value": "light"
+                      }
+                    }
+                  ],
+                  "expected": "Sau khi đóng và mở lại popup, select#settings-theme vẫn mang giá trị 'light' — giá trị đọc từ store.",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 6,
+                  "checks": [
+                    {
+                      "value": {
+                        "ref": "select#settings-theme",
+                        "value": "dark"
+                      }
+                    }
+                  ],
+                  "expected": "select#settings-theme mang giá trị 'dark' sau khi chọn 'Tối'.",
+                  "no": 3
+                },
+                {
+                  "checkpoint_no": 8,
+                  "checks": [
+                    {
+                      "value": {
+                        "ref": "select#settings-theme",
+                        "value": "dark"
+                      }
+                    }
+                  ],
+                  "expected": "Sau khi đóng và mở lại popup, select#settings-theme mang giá trị 'dark' — đúng baseline đo được.",
+                  "no": 4
+                }
+              ],
+              "feature_id": "F-072",
+              "labels": [
+                "ci:F-072.rule.1",
+                "m020",
+                "blackbox",
+                "uat"
+              ],
+              "name": "M020-BB-J2 — ui.theme đi vòng qua settings store: chọn Sáng/Tối, mở lại popup đọc đúng giá trị đã lưu",
+              "notes": "Kênh đo của campaign không nhận check kiểu request và không đọc được thuộc tính, nên KHÔNG có tiêu chí máy cho: status PUT /settings/ui.theme (200 ở cả ba lần lưu), status GET /settings (200 ở mọi lượt đọc) và thuộc tính <html data-theme>. Đó là quan sát: đọc network log của trang, ghi status + response body vào bằng chứng, và ghi thuộc tính qua ảnh/chú thích; trang chỉ set data-theme bằng page script (apps/desktop-ui/src/shell/theme.ts:63). Ghi chú thêm: theme tối đang được áp thật ở tầng vẽ (chữ rgb(232,236,241) trên nền rgb(20,24,29), contrast 15.02:1) — docs/intel/_work/test-failure-analyst/m020-blackbox.md §2.",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate 1440×900; Chromium của host. Baseline đo tại lượt chạy gần nhất: GET /settings trả ui.theme = \"dark\", revision 42 — app mở ở theme tối; ca chọn Sáng rồi Tối và kết thúc ở \"dark\" = đúng baseline. Không gọi trực tiếp http://127.0.0.1:8791: read store đi qua network log của chính trang. Mỗi điểm kiểm tra đọc đúng ô select#settings-theme.",
+              "priority": "Major",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-16; apps/desktop-ui/src/api/settings.ts (PUT /settings/{key} → 200); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+              },
+              "steps": [
+                {
+                  "action": "Given mở http://localhost:1420 ở 1440×900; đọc network log của trang và ghi baseline ui.theme = \"dark\" (bước quan sát).",
+                  "no": 1
+                },
+                {
+                  "action": "When click thật nút rail 'Cấu hình' và click nút nav 'Giao diện'.",
+                  "no": 2
+                },
+                {
+                  "action": "And chọn option 'Sáng' trong select#settings-theme.",
+                  "expected": "select#settings-theme mang giá trị 'light' sau khi chọn 'Sáng'.",
+                  "no": 3
+                },
+                {
+                  "action": "Then đọc network log của trang và ghi lại status của PUT /settings/ui.theme cùng status + response body của GET /settings vào bằng chứng (bước quan sát — không có tiêu chí máy).",
+                  "no": 4
+                },
+                {
+                  "action": "And đóng popup bằng nút 'Đóng cấu hình' của chính popup (không dùng Escape), rồi mở lại bằng click thật nút rail 'Cấu hình', click 'Giao diện' và đọc lại select#settings-theme.",
+                  "expected": "Sau khi đóng và mở lại popup, select#settings-theme vẫn mang giá trị 'light' — giá trị đọc từ store, không từ state của component vừa đóng.",
+                  "no": 5
+                },
+                {
+                  "action": "When chọn option 'Tối' trong select#settings-theme.",
+                  "expected": "select#settings-theme mang giá trị 'dark' sau khi chọn 'Tối'.",
+                  "no": 6
+                },
+                {
+                  "action": "Then đọc network log và ghi lại status của PUT /settings/ui.theme lần hai cùng status + body của GET /settings lần hai (bước quan sát).",
+                  "no": 7
+                },
+                {
+                  "action": "And đóng popup bằng nút 'Đóng cấu hình', mở lại, click 'Giao diện' và đọc lại select#settings-theme — trạng thái cuối phải bằng baseline 'dark'.",
+                  "expected": "Sau khi đóng và mở lại popup, select#settings-theme mang giá trị 'dark' — đúng baseline và đúng vòng store.",
+                  "no": 8
+                }
+              ],
+              "tc_id": "M020-BB-J2",
+              "technique": "state-transition",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+                "ses_bd0a067b89cb5f94d8a23129ca8858925530a21eed4e87b25cac53e3f6a176ae"
+              ]
+            },
+            {
+              "assertion_sha256": "093a94f208990d76e9e701df5621309b66cda6db25816daa8653581d3c6fef18",
+              "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+              "expected": [
+                {
+                  "checkpoint_no": 2,
+                  "checks": [
+                    {
+                      "state": {
+                        "ref": "button.ui-switch[aria-label='Chạy MCP-BROWSER-USE']",
+                        "state": "visible"
+                      }
+                    },
+                    {
+                      "state": {
+                        "ref": "button.ui-switch[aria-label='Chạy MCP-CONTEXT7']",
+                        "state": "visible"
+                      }
+                    },
+                    {
+                      "state": {
+                        "ref": "button.ui-switch[aria-label='Chạy MCP-LOCAL-FIXTURE']",
+                        "state": "visible"
+                      }
+                    },
+                    {
+                      "state": {
+                        "ref": "button.ui-switch[aria-label='Chạy MCP-MARKITDOWN']",
+                        "state": "visible"
+                      }
+                    },
+                    {
+                      "state": {
+                        "ref": "button.ui-switch[aria-label='Chạy MCP-PLAYWRIGHT']",
+                        "state": "visible"
+                      }
+                    }
+                  ],
+                  "expected": "Năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị.",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 3,
+                  "checks": [
+                    {
+                      "state": {
+                        "ref": "button.ui-switch[aria-label='Chạy MCP-BROWSER-USE']",
+                        "state": "enabled"
+                      }
+                    },
+                    {
+                      "state": {
+                        "ref": "button.ui-switch[aria-label='Chạy MCP-CONTEXT7']",
+                        "state": "enabled"
+                      }
+                    },
+                    {
+                      "state": {
+                        "ref": "button.ui-switch[aria-label='Chạy MCP-LOCAL-FIXTURE']",
+                        "state": "enabled"
+                      }
+                    },
+                    {
+                      "state": {
+                        "ref": "button.ui-switch[aria-label='Chạy MCP-MARKITDOWN']",
+                        "state": "enabled"
+                      }
+                    },
+                    {
+                      "state": {
+                        "ref": "button.ui-switch[aria-label='Chạy MCP-PLAYWRIGHT']",
+                        "state": "enabled"
+                      }
+                    }
+                  ],
+                  "expected": "Cả năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều ở trạng thái enabled.",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 4,
+                  "checks": [
+                    {
+                      "text": "MCP-CONTEXT7",
+                      "within": {
+                        "role": "list"
+                      }
+                    },
+                    {
+                      "text": "Chưa chấp thuận",
+                      "within": {
+                        "role": "list"
+                      }
+                    }
+                  ],
+                  "expected": "Khối 'Gate giữ lại …' hiển thị dòng MCP-CONTEXT7 với badge 'Chưa chấp thuận'.",
+                  "no": 3
+                }
+              ],
+              "feature_id": "F-072",
+              "labels": [
+                "ci:F-072.permission.1",
+                "m020",
+                "blackbox",
+                "uat"
+              ],
+              "name": "M020-BB-J4 — Tab MCP liệt kê server built-in với toggle tắt và trạng thái 'Chưa chấp thuận'",
+              "notes": "Bản sửa hướng kiểm (suite revision 15 → 16) theo memo docs/intel/_work/test-failure-analyst/m020-blackbox-j4-scope.md: (1) năm check visible/enabled bước 2–3 bám ref CSS button.ui-switch[aria-label='Chạy MCP-<id>']; (2) check badge bước 4 scope within {role:'list'} — khối 'Gate giữ lại …' (region 'MCP' là section ConfigurationCenter giữ mcp.connections/mcp.policy, badge nằm ngoài nó). Bản sửa bước 1 (revision 16 → 17): bước mở đầu chỉ đặt số đo khung nhìn theo chẩn đoán engine docs/intel/_tests/_diagnoses/agent-6b51312e-e695-46ab-845c-955aacfac8b2/M020-BB-J4.json (branch=test). Revision 17 → 18 chỉ cập nhật precondition cho build c8e400bc9 và baseline sau restart (năm dòng declared/opt_in_required, không còn dòng 'Lỗi'); không sửa kết quả mong đợi nào. Badge có accessible name 'opt_in_required' (từ title) trong khi chữ hiển thị là 'Chưa chấp thuận' — oracle bám chữ hiển thị. 'Đúng 5 dòng' vẫn là quan sát (không có kênh đếm).",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "http://localhost:1420 (Vite dev của checkout này); viewport 1440×900 (chỉ số đo khung nhìn, không giả lập thiết bị); Chromium của host; API http://127.0.0.1:8791, Authorization: Bearer dev-local-token. Build label của lần chạy: commit c8e400bc9d0e4fbe0c4944220ec2b5895f1fd47d — service được khởi động lại từ đúng checkout này lúc 2026-12-12T15:33 (+0700), `GET /mcp/provision` trả 200 {\"job\":null,\"steps\":[],\"state\":\"idle\"} và manifest_sha256 của cả năm MCP built-in khớp sha256 của app/extensions/builtin/mcp/*.json tại HEAD, nên code và manifest mới nhất đang thực sự phục vụ. Baseline MCP: mcp.connections value [] ở revision 9, scope global, scope_id '' (không cần PUT reset trong lần này — đọc lại ngay trước khi chạy); GET /mcp/connections trả đúng 5 dòng built-in, tất cả enabled=false, state 'declared', reason 'opt_in_required' — MCP-BROWSER-USE, MCP-CONTEXT7, MCP-LOCAL-FIXTURE, MCP-MARKITDOWN, MCP-PLAYWRIGHT; không dòng nào ở trạng thái 'Lỗi' sau lần khởi động lại này. Trong tab MCP: cả năm dòng 'Chưa chạy' với reason 'Chưa chấp thuận', đếm công cụ 0; cả năm switch 'Chạy MCP-<id>' đều tắt; khối 'Gate giữ lại …' liệt kê các kết nối bị gate giữ và có dòng MCP-CONTEXT7. Không bật/tắt server nào.",
+              "priority": "Major",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-11 (mục MCP render từ dữ liệu service); apps/desktop-ui/src/components/settings/McpConnections.tsx (switch 'Chạy <tên>', badge reason opt_in_required → 'Chưa chấp thuận'; khối 'Gate giữ lại …' dựng từ list.rejected); docs/intel/_work/test-failure-analyst/m020-blackbox-j4-scope.md §7–§8; docs/intel/_tests/_diagnoses/agent-6b51312e-e695-46ab-845c-955aacfac8b2/M020-BB-J4.json (branch=test); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+              },
+              "steps": [
+                {
+                  "action": "Given đặt khung nhìn (viewport) 1440×900 — chỉ đặt số đo khung nhìn, không giả lập thiết bị — rồi mở http://localhost:1420, click thật nút rail 'Cấu hình', click nút nav 'MCP'; ghi lại số dòng và trạng thái quan sát được (bước quan sát).",
+                  "no": 1
+                },
+                {
+                  "action": "Then đọc a11y tree của bảng 'Kết nối MCP' và xác nhận năm switch hiện ra.",
+                  "expected": "Năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều hiển thị.",
+                  "no": 2
+                },
+                {
+                  "action": "And đọc trạng thái enabled của năm switch.",
+                  "expected": "Cả năm switch 'Chạy MCP-BROWSER-USE', 'Chạy MCP-CONTEXT7', 'Chạy MCP-LOCAL-FIXTURE', 'Chạy MCP-MARKITDOWN', 'Chạy MCP-PLAYWRIGHT' đều ở trạng thái enabled.",
+                  "no": 3
+                },
+                {
+                  "action": "And đọc badge lý do trong khối 'Gate giữ lại …' (danh sách các kết nối bị gate giữ lại, nằm dưới bảng 'Kết nối MCP') — không phải vùng 'MCP' của ConfigurationCenter.",
+                  "expected": "Khối 'Gate giữ lại …' hiển thị dòng MCP-CONTEXT7 với badge 'Chưa chấp thuận'.",
+                  "no": 4
+                }
+              ],
+              "tc_id": "M020-BB-J4",
+              "technique": "decision-table",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+                "ses_18c9cbf7ba465aaba458883384757eb9ac32c61c972fd2156ab7453d6a3d76c2"
+              ]
+            }
+          ]
         }
       ]
     },
     {
-      "description": "AC-20 đo trên http://localhost:1421 — cùng mã nguồn nhưng VITE_QA_ORCH_PORT trỏ tới cổng treo 127.0.0.1:8799, nên lệnh gọi API của app không bao giờ trả lời và khối loading của StateView tồn tại lâu đủ để đọc từ cây trang (không cần chạy mã trong trang).",
+      "description": "AC-20 đo trên một instance Vite thứ hai ở http://localhost:1421 — cùng mã nguồn nhưng VITE_QA_ORCH_PORT trỏ tới cổng treo 127.0.0.1:8799, nên lệnh gọi API của app không bao giờ trả lời và khối loading của StateView tồn tại lâu đủ để đọc từ cây trang (không cần chạy mã trong trang). Trước khi chạy phải dựng instance đó: `npm run dev -- --port 1421` với `VITE_QA_ORCH_PORT=8799`, và một listener nhận kết nối nhưng không trả lời ở 8799.",
       "name": "F-073 — States & a11y: loading trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
       "sections": [
         {
@@ -961,7 +1533,7 @@
               "name": "AC-20 / 390×760 / Sáng — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
               "oracle_confidence": "spec",
               "origin": "agent",
-              "preconditions": "http://localhost:1421 phục vụ cùng mã nguồn desktop-ui với VITE_QA_ORCH_PORT=8799 (cổng treo: nhận kết nối, không bao giờ trả lời) → mọi fetch của app ở trạng thái chờ. Khung nhìn 390×760 bằng emulate; Chromium của host; theme Sáng; popup mở bằng Ctrl+K → Enter trên lệnh 'Mở Cấu hình'.",
+              "preconditions": "http://localhost:1421 phục vụ cùng mã nguồn desktop-ui với VITE_QA_ORCH_PORT=8799 (cổng treo: nhận kết nối, không bao giờ trả lời) → mọi fetch của app ở trạng thái chờ; dựng instance bằng `npm run dev -- --port 1421` trước khi chạy. Khung nhìn 390×760 bằng emulate; Chromium của host; theme Sáng; popup mở bằng click thật vào button.app-rail__btn[aria-label='Cấu hình'].",
               "priority": "Critical",
               "source": {
                 "kind": "document",
@@ -969,7 +1541,7 @@
               },
               "steps": [
                 {
-                  "action": "Given mở http://localhost:1421 với khung nhìn 390×760 (emulate); mở popup bằng Ctrl+K → Enter 'Mở Cấu hình'; chọn 'Sáng' trong select#settings-theme.",
+                  "action": "Given mở http://localhost:1421 với khung nhìn 390×760 (emulate); mở popup bằng click thật vào button.app-rail__btn[aria-label='Cấu hình']; chọn 'Sáng' trong select#settings-theme.",
                   "no": 1
                 },
                 {
@@ -1024,7 +1596,7 @@
               "name": "AC-20 / 390×760 / Tối — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
               "oracle_confidence": "spec",
               "origin": "agent",
-              "preconditions": "http://localhost:1421 (VITE_QA_ORCH_PORT=8799, cổng treo); khung nhìn 390×760 bằng emulate; theme Tối; popup mở bằng Ctrl+K → Enter 'Mở Cấu hình'.",
+              "preconditions": "http://localhost:1421 (instance Vite thứ hai, VITE_QA_ORCH_PORT=8799 cổng treo); khung nhìn 390×760 bằng emulate; theme Tối; popup mở bằng click thật vào button.app-rail__btn[aria-label='Cấu hình'].",
               "priority": "Critical",
               "source": {
                 "kind": "document",
@@ -1032,7 +1604,7 @@
               },
               "steps": [
                 {
-                  "action": "Given mở http://localhost:1421 với khung nhìn 390×760; mở popup bằng Ctrl+K → Enter 'Mở Cấu hình'; chọn 'Tối' trong select#settings-theme.",
+                  "action": "Given mở http://localhost:1421 với khung nhìn 390×760; mở popup bằng click thật vào button.app-rail__btn[aria-label='Cấu hình']; chọn 'Tối' trong select#settings-theme.",
                   "no": 1
                 },
                 {
@@ -1223,7 +1795,7 @@
               "name": "AC-23 / 390×760 / Sáng — đi bộ bàn phím, Esc trả focus, vòng focus hiển thị",
               "oracle_confidence": "spec",
               "origin": "agent",
-              "preconditions": "http://localhost:1420; khung nhìn 390×760 bằng emulate; Chromium của host; theme Sáng; popup mở bằng Ctrl+K → Enter 'Mở Cấu hình' (nút rail bị ẩn ở ≤760px). Mọi lần focus đi bằng phím Tab (không dùng chuột, không focus lập trình).",
+              "preconditions": "http://localhost:1420; khung nhìn 390×760 bằng emulate; Chromium của host; theme Sáng; popup mở bằng click thật vào button.app-rail__btn[aria-label='Cấu hình'] (rail ở 390×760 hiện thành thanh icon ngang, nút này vẫn hiện). Mọi lần focus đi bằng phím Tab (không dùng chuột, không focus lập trình).",
               "priority": "Critical",
               "source": {
                 "kind": "document",
@@ -1231,7 +1803,7 @@
               },
               "steps": [
                 {
-                  "action": "Given mở http://localhost:1420 với khung nhìn 390×760; mở popup bằng Ctrl+K → Enter 'Mở Cấu hình'; chọn 'Sáng' trong select#settings-theme; xác nhận <html data-theme='light'>.",
+                  "action": "Given mở http://localhost:1420 với khung nhìn 390×760; mở popup bằng click thật vào button.app-rail__btn[aria-label='Cấu hình']; chọn 'Sáng' trong select#settings-theme; xác nhận <html data-theme='light'>.",
                   "no": 1
                 },
                 {
@@ -1295,7 +1867,7 @@
               "name": "AC-23 / 390×760 / Tối — đi bộ bàn phím, Esc trả focus, vòng focus hiển thị",
               "oracle_confidence": "spec",
               "origin": "agent",
-              "preconditions": "http://localhost:1420; khung nhìn 390×760 bằng emulate; theme Tối; popup mở bằng Ctrl+K → Enter 'Mở Cấu hình'. Focus chỉ bằng Tab.",
+              "preconditions": "http://localhost:1420; khung nhìn 390×760 bằng emulate; theme Tối; popup mở bằng click thật vào button.app-rail__btn[aria-label='Cấu hình']. Focus chỉ bằng Tab.",
               "priority": "Critical",
               "source": {
                 "kind": "document",
@@ -1303,7 +1875,7 @@
               },
               "steps": [
                 {
-                  "action": "Given mở http://localhost:1420 với khung nhìn 390×760; mở popup bằng Ctrl+K → Enter 'Mở Cấu hình'; chọn 'Tối'; xác nhận <html data-theme='dark'>.",
+                  "action": "Given mở http://localhost:1420 với khung nhìn 390×760; mở popup bằng click thật vào button.app-rail__btn[aria-label='Cấu hình']; chọn 'Tối'; xác nhận <html data-theme='dark'>.",
                   "no": 1
                 },
                 {
@@ -1477,11 +2049,320 @@
           ]
         }
       ]
+    },
+    {
+      "description": "Black-box UAT cho bản ghi provider qua UI Cấu hình › Nhà cung cấp model (F-057): lưu với tham chiếu credential env://, liệt kê từ store, còn nguyên sau reload, rồi gỡ và biến mất khỏi cả danh sách lẫn GET /models/providers.",
+      "name": "F-057 — Provider Records: lưu / liệt kê / reload / gỡ qua UI",
+      "sections": [
+        {
+          "name": "UAT M-020 black-box — provider qua UI",
+          "test_cases": [
+            {
+              "assertion_sha256": "7b894ff362c1410bea2f26c69b5c21c896a4614819d6f297ecd729751c77f459",
+              "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+              "expected": [
+                {
+                  "checkpoint_no": 4,
+                  "checks": [
+                    {
+                      "text": "Đã lưu \"UAT Reference\" vào cấu hình.",
+                      "within": {
+                        "name": "Cấu hình",
+                        "role": "dialog"
+                      }
+                    }
+                  ],
+                  "expected": "Status note báo 'Đã lưu \"UAT Reference\" vào cấu hình.'.",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 4,
+                  "checks": [
+                    {
+                      "text": "UAT Reference",
+                      "within": {
+                        "name": "Đã thêm",
+                        "role": "list"
+                      }
+                    }
+                  ],
+                  "expected": "Danh sách 'Đã thêm' có dòng mang tên 'UAT Reference'.",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 6,
+                  "checks": [
+                    {
+                      "text": "UAT Reference",
+                      "within": {
+                        "name": "Đã thêm",
+                        "role": "list"
+                      }
+                    }
+                  ],
+                  "expected": "Sau reload và mở lại popup, danh sách vẫn có dòng 'UAT Reference' — bản ghi đọc lại từ store.",
+                  "no": 3
+                },
+                {
+                  "checkpoint_no": 8,
+                  "checks": [
+                    {
+                      "text": "Đã gỡ \"UAT Reference\" khỏi cấu hình.",
+                      "within": {
+                        "name": "Cấu hình",
+                        "role": "dialog"
+                      }
+                    }
+                  ],
+                  "expected": "Status note báo 'Đã gỡ \"UAT Reference\" khỏi cấu hình.'.",
+                  "no": 4
+                }
+              ],
+              "feature_id": "F-057",
+              "labels": [
+                "ci:F-057.journey.1",
+                "m020",
+                "blackbox",
+                "uat"
+              ],
+              "name": "M020-BB-J3 — Lưu, liệt kê, reload rồi gỡ một nhà cung cấp với tham chiếu env://QA_UAT_KEY",
+              "notes": "Kênh đo của campaign không nhận check kiểu request, và không có check kind cho sự vắng mặt, nên KHÔNG có tiêu chí máy cho: status PUT /models/providers/p-uat-reference, status GET /models/providers, status DELETE /models/providers/p-uat-reference, và việc dòng 'UAT Reference' đã biến mất khỏi danh sách. Đó là quan sát: đọc network log của trang ghi status + response body, và ghi danh sách sau khi gỡ bằng ảnh. Bốn tiêu chí UI còn lại giữ nguyên dạng text: note lưu, dòng trong danh sách, dòng còn nguyên sau reload, note gỡ. Nút gỡ của dòng mang nhãn 'Gỡ' và aria-label 'Gỡ UAT Reference' (SettingsDialog.tsx:415-421); danh sách là ul[aria-label='Đã thêm'] (:405).",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate 1440×900; Chromium của host. Baseline đo được: models.providers đã có bản ghi p-live 'Live' (kind openai, model gpt-4o-mini, secret_ref env://QA_LIVE_KEY) — danh sách KHÔNG rỗng, nên nhánh 'Chưa có nhà cung cấp nào được lưu' không phải nhánh sống. Nếu id p-uat-reference đã tồn tại thì gỡ trước bằng chính các bước của ca này. Chỉ dùng tham chiếu env://QA_UAT_KEY — không nhập khoá literal ở bất kỳ trường nào.",
+              "priority": "Critical",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-016-model-connections/_features/F-057-provider-records/feature-brief.md F-057-AC-2, F-057-AC-5, F-057-AC-7; docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-13 (chỉ tham chiếu secret); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+              },
+              "steps": [
+                {
+                  "action": "Given mở http://localhost:1420 ở 1440×900, click thật nút rail 'Cấu hình', click nút nav 'Nhà cung cấp model'; ghi lại danh sách đang có (bước quan sát, phải thấy dòng 'Live').",
+                  "no": 1
+                },
+                {
+                  "action": "When chọn option preset OpenAI-compatible tùy chỉnh trong select#provider-preset.",
+                  "no": 2
+                },
+                {
+                  "action": "And điền form: tên 'UAT Reference', model 'gpt-4o-mini', base URL 'https://api.example.test/v1', tham chiếu khóa 'env://QA_UAT_KEY'.",
+                  "no": 3
+                },
+                {
+                  "action": "And click nút 'Thêm nhà cung cấp', rồi đọc status note và danh sách ul[aria-label='Đã thêm'].",
+                  "no": 4
+                },
+                {
+                  "action": "Then đọc network log: ghi lại status của PUT /models/providers/p-uat-reference và response body (bước quan sát — không có tiêu chí máy).",
+                  "no": 5
+                },
+                {
+                  "action": "And reload trang, mở lại Cấu hình → 'Nhà cung cấp model', đọc danh sách 'Đã thêm' — đây là bằng chứng lưu bền trong store.",
+                  "no": 6
+                },
+                {
+                  "action": "And đọc network log: ghi lại status của GET /models/providers mà popup phát ra khi mount (bước quan sát).",
+                  "no": 7
+                },
+                {
+                  "action": "When click nút 'Gỡ' của dòng 'UAT Reference' (aria-label 'Gỡ UAT Reference'), rồi đọc status note.",
+                  "no": 8
+                },
+                {
+                  "action": "Then đọc network log: ghi lại status của DELETE /models/providers/p-uat-reference (bước quan sát).",
+                  "no": 9
+                },
+                {
+                  "action": "And ghi nhận dòng 'UAT Reference' đã biến mất khỏi danh sách 'Đã thêm' kèm ảnh chụp (bước quan sát).",
+                  "no": 10
+                }
+              ],
+              "tc_id": "M020-BB-J3",
+              "technique": "equivalence",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Black-box UAT cho shell ở 390×760 (F-071 AC-9/AC-10): rail thành thanh icon ngang ngay dưới topbar, không tràn ngang, nút Cấu hình vẫn với tới được và popup mở/đóng bằng bàn phím.",
+      "name": "F-071 — App Shell & Navigation: rail 390×760",
+      "sections": [
+        {
+          "name": "UAT M-020 black-box — 390×760",
+          "test_cases": [
+            {
+              "assertion_sha256": "9e32da64e4a38cccafd549c3b1f0031f12a1ff996fd497fccb59901ffb32deb7",
+              "authored_session": "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+              "expected": [
+                {
+                  "checkpoint_no": 2,
+                  "checks": [
+                    {
+                      "state": {
+                        "ref": "nav[aria-label='Điều hướng chính']",
+                        "state": "visible"
+                      }
+                    }
+                  ],
+                  "expected": "nav[aria-label='Điều hướng chính'] hiển thị ở 390×760.",
+                  "no": 1
+                },
+                {
+                  "checkpoint_no": 3,
+                  "checks": [
+                    {
+                      "state": {
+                        "ref": "button.app-rail__btn[aria-label='Dự án']",
+                        "state": "visible"
+                      }
+                    }
+                  ],
+                  "expected": "Nút rail 'Dự án' hiển thị.",
+                  "no": 2
+                },
+                {
+                  "checkpoint_no": 3,
+                  "checks": [
+                    {
+                      "state": {
+                        "ref": "button.app-rail__btn[aria-label='Lượt chạy']",
+                        "state": "visible"
+                      }
+                    }
+                  ],
+                  "expected": "Nút rail 'Lượt chạy' hiển thị.",
+                  "no": 3
+                },
+                {
+                  "checkpoint_no": 3,
+                  "checks": [
+                    {
+                      "state": {
+                        "ref": "button.app-rail__btn[aria-label='Hiện vật']",
+                        "state": "visible"
+                      }
+                    }
+                  ],
+                  "expected": "Nút rail 'Hiện vật' hiển thị.",
+                  "no": 4
+                },
+                {
+                  "checkpoint_no": 3,
+                  "checks": [
+                    {
+                      "state": {
+                        "ref": "button.app-rail__btn[aria-label='Tiện ích']",
+                        "state": "visible"
+                      }
+                    }
+                  ],
+                  "expected": "Nút rail 'Tiện ích' hiển thị.",
+                  "no": 5
+                },
+                {
+                  "checkpoint_no": 3,
+                  "checks": [
+                    {
+                      "state": {
+                        "ref": "button.app-rail__btn[aria-label='Cấu hình']",
+                        "state": "visible"
+                      }
+                    }
+                  ],
+                  "expected": "Nút rail 'Cấu hình' hiển thị.",
+                  "no": 6
+                },
+                {
+                  "checkpoint_no": 3,
+                  "checks": [
+                    {
+                      "state": {
+                        "ref": "button.app-rail__btn[aria-label='Cấu hình']",
+                        "state": "enabled"
+                      }
+                    }
+                  ],
+                  "expected": "Nút rail 'Cấu hình' ở trạng thái enabled.",
+                  "no": 7
+                },
+                {
+                  "checkpoint_no": 4,
+                  "checks": [
+                    {
+                      "text": "Giao diện",
+                      "within": {
+                        "name": "Mục cấu hình",
+                        "role": "navigation"
+                      }
+                    }
+                  ],
+                  "expected": "Sau click thật, nav 'Mục cấu hình' hiển thị nhãn 'Giao diện' — dialog đã mở ở 390×760.",
+                  "no": 8
+                }
+              ],
+              "feature_id": "F-071",
+              "labels": [
+                "ci:F-071.gui.1",
+                "m020",
+                "blackbox",
+                "uat"
+              ],
+              "name": "M020-BB-J5 — 390×760: rail là thanh icon ngang, không tràn ngang, Cấu hình vẫn mở/đóng được",
+              "notes": "Hạ xuống quan sát: toàn bộ hình học — rộng 390, không tràn ngang, các icon cùng y-centre, nút Cấu hình 40×40 — đo bằng inspect (x 0, y 48, 390×44) và ảnh chụp màn hình; bộ check của campaign không có kênh geometry/overflow/scrollWidth. Trạng thái đóng dialog sau Esc cũng chỉ quan sát: cây trang sau Esc không còn dialog node và heading, nút rail 'Cấu hình' mang [active] trong a11y tree; không dùng document.activeElement. Nhóm F-072 (AC-17) ghi 'nút rail bị ẩn ở ≤760px' trong khi tokens.css:413-441 giữ rail hiện thành thanh ngang — ca này theo CSS đang chạy.",
+              "oracle_confidence": "spec",
+              "origin": "agent",
+              "preconditions": "http://localhost:1420 (Vite dev của checkout này); emulate width=390 height=760 (KHÔNG dùng preset 'mobile' 390×844); Chromium của host; API http://127.0.0.1:8791, Authorization: Bearer dev-local-token. Baseline đo được: rail nav[aria-label='Điều hướng chính'] có hộp x 0, y 48, 390×44 (thanh ngang dưới topbar); a11y tree tại 390 KHÔNG expose node dialog, nên bằng chứng mở dialog là text trong navigation 'Mục cấu hình'. Click mở Cấu hình là click thật trên nút rail.",
+              "priority": "Major",
+              "source": {
+                "kind": "document",
+                "ref": "docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation/feature-brief.md AC-9, AC-10; apps/desktop-ui/src/styles/tokens.css:413-441 (@media max-width: 760px); dispatch brief LANE-1797057505146-aaa8 journeys J1–J5"
+              },
+              "steps": [
+                {
+                  "action": "Given emulate khung nhìn width=390 height=760, mở http://localhost:1420 rồi reload; đọc hộp rail bằng inspect và ghi lại (bước quan sát).",
+                  "no": 1
+                },
+                {
+                  "action": "Then xác nhận rail hiển thị.",
+                  "expected": "nav[aria-label='Điều hướng chính'] hiển thị ở 390×760.",
+                  "no": 2
+                },
+                {
+                  "action": "And xác nhận năm nút rail đều hiển thị và nút 'Cấu hình' enabled.",
+                  "expected": "Năm nút rail hiển thị và nút 'Cấu hình' ở trạng thái enabled.",
+                  "no": 3
+                },
+                {
+                  "action": "When click thật (chuột) vào nút rail button.app-rail__btn[aria-label='Cấu hình'].",
+                  "expected": "Sau click, nav 'Mục cấu hình' hiển thị nhãn 'Giao diện' — popup đã mở ở 390×760.",
+                  "no": 4
+                },
+                {
+                  "action": "Then nhấn Escape, đọc lại cây trang và a11y tree, chụp ảnh màn hình (bước quan sát).",
+                  "no": 5
+                }
+              ],
+              "tc_id": "M020-BB-J5",
+              "technique": "state-transition",
+              "test_type": "uat",
+              "written_sessions": [
+                "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
+                "ses_bd0a067b89cb5f94d8a23129ca8858925530a21eed4e87b25cac53e3f6a176ae"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "id": "suite",
   "ready": true,
-  "revision": 7,
+  "revision": 18,
   "schema_version": "1.0",
   "sources": [
     "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md",
@@ -1489,5 +2370,5 @@
     "docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json"
   ],
   "title": "AI-QA Test Studio — Test Suite",
-  "updated_at": "2026-12-12T03:45:12.981Z"
+  "updated_at": "2026-12-12T08:36:07.545Z"
 }
