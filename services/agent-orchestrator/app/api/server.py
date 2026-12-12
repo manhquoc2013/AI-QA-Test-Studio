@@ -69,12 +69,20 @@ from app.settings.registry import (
 )
 from app.storage import initialize_schema, open_connection
 from app.storage.migrations import SCHEMA_VERSION, migrate
+from fastapi.middleware.cors import CORSMiddleware
 
 #: Loopback only — the UI and the orchestrator share one machine (no LAN bind).
 BIND_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 TOKEN_ENV = "QA_ORCH_TOKEN"
 ORIGINS_ENV = "QA_ORCH_ORIGINS"
+#: Vite's dev origin — a plain ``npm run dev`` serves the same UI without the
+#: Tauri shell, so its loopback origin has to be readable too. TM-1 still gates
+#: every route behind the per-launch bearer token; CORS only decides whether a
+#: listed browser origin may read the response.
+DEV_LOOPBACK_ORIGINS: frozenset[str] = frozenset(
+    {"http://localhost:1420", "http://127.0.0.1:1420"}
+)
 DB_PATH_ENV = "QA_DB_PATH"
 PORT_ENV = "QA_ORCH_PORT"
 #: How long a tokened client may take to send its first frame.
@@ -294,6 +302,17 @@ def create_app(    *,
                 _app.state.connection.close()
 
     app = FastAPI(title=SERVICE_NAME, version="0.1.0", lifespan=lifespan)
+    # DR-7: the shell presents a Tauri origin and the dev server presents Vite's;
+    # both are listed, and ``QA_ORCH_ORIGINS`` adds any other dev origin the
+    # launcher names. Without this the browser blocks the response it is already
+    # authorized to call, which is the "Failed to fetch" the UI reported.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=sorted(configured_origins() | DEV_LOOPBACK_ORIGINS),
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
+        max_age=600,
+    )
     app.state.events = events if events is not None else EventBus()
     app.state.repository = Repository(connection)
     #: ACT-1: the rule gate is armed for the whole process, not only in ``main()``.
