@@ -16,6 +16,22 @@
     }
   },
   {
+    "ac_id": "AC-17",
+    "stage": "release",
+    "acting_agent": "evidence-auditor",
+    "evidence": {
+      "claim": "AC-17 the configuration center stays a modal and its sections are focusable controls.",
+      "report_ref": "docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md (deferral table)",
+      "owner": "qa-engineer",
+      "defer_reason": "The modal/role/focusable-control contract is proven at source level only; the live focus walk inside the modal was never driven because no seat in this lane has a browser. The criterion was previously recorded as pass with a named gap, which the release gate correctly read as evidence still owed, so it is now recorded as deferred and never as a pass.",
+      "executable_oracle": "apps/desktop-ui/tests/configuration_center.test.ts (AC-17), complemented by apps/desktop-ui/tests/workbench_a11y.test.ts",
+      "oracle": "configuration_center.test.ts asserts the modal role and that the five section controls are focusable elements from the source text; workbench_a11y.test.ts covers Esc/Tab and the token-driven focus ring at source level. Neither drives a browser.",
+      "oracle_level": "source-contract",
+      "run_receipt": "qa/07-qa-report-w2.md section 4 run 2: exit 0, tests 25, pass 25, fail 0, skipped 0 (run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655), bound to 1591140c4.",
+      "owed_at_release": "A live focus walk in the configuration-center modal at 390x760 and 1440x900 in both themes: every section control reachable by keyboard, focus visible, Esc returns focus to the opener. Not met on this checkout."
+    }
+  },
+  {
     "ac_id": "AC-20",
     "stage": "release",
     "acting_agent": "evidence-auditor",
