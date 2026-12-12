@@ -375,3 +375,12 @@ def read_provision_job(job_id: str, _request: Request) -> JSONResponse:
     if job is None:
         raise HTTPException(status_code=404, detail={"code": "unknown_provision_job"})
     return JSONResponse(status_code=200, content=Provisioner.summary(job))
+
+
+@router.post("/provision/{job_id}/retry")
+def retry_provision(job_id: str, _request: Request) -> JSONResponse:
+    """Run the job again after a failure; steps already on disk are skipped."""
+    job = _provisioner.retry(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail={"code": "unknown_provision_job"})
+    return JSONResponse(status_code=202, content=Provisioner.summary(job))

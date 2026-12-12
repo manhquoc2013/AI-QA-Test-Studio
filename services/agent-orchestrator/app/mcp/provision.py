@@ -61,6 +61,20 @@ class ProvisionError(RuntimeError):
 
 def _download(url: str, target: Path, progress: Callable[[int, int], None]) -> None:
     """Fetch ``url`` to ``target``, reporting (done, total) as it goes."""
+    attempts = 3
+    for attempt in range(1, attempts + 1):
+        try:
+            _download_once(url, target, progress)
+            return
+        except Exception:
+            if attempt == attempts:
+                raise
+            # A dropped connection is the normal failure on a slow link: wait,
+            # then start the transfer again from zero rather than leave a stub.
+            time.sleep(2 * attempt)
+
+
+def _download_once(url: str, target: Path, progress: Callable[[int, int], None]) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(target.suffix + ".part")
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 - pinned https
@@ -123,6 +137,15 @@ class Provisioner:
         threading.Thread(target=self._run, args=(job,), name="mcp-provision", daemon=True).start()
         return job
 
+    def retry(self, job_id: str) -> Optional[dict[str, Any]]:
+        """Run again after a failure. Finished steps are skipped by artifact."""
+        previous = self.get(job_id)
+        if previous is None:
+            return None
+        if previous["state"] == "running":
+            return previous
+        return self.start()
+
     def get(self, job_id: str) -> Optional[dict[str, Any]]:
         with self._lock:
             return self._jobs.get(job_id)
@@ -179,6 +202,11 @@ class Provisioner:
         uv_exe = root / "uv" / "uv.exe"
         if not uv_exe.exists():
             raise ProvisionError("thiếu uv — bước trước chưa xong")
+        installed = root / "uv-tools"
+        missing = [name for name in PY_TOOLS if not (installed / name).is_dir()]
+        if not missing:
+            step["detail"] = "đã có sẵn cả hai gói"
+            return
         env = {
             **os.environ,
             "UV_CACHE_DIR": str(root / "uv-cache"),
@@ -186,15 +214,11 @@ class Provisioner:
             "UV_TOOL_BIN_DIR": str(root / "uv-bin"),
             "UV_LINK_MODE": "copy",
         }
-        for package in PY_TOOLS:
+        for package in missing:
             step["detail"] = f"đang cài {package}"
-            result = subprocess.run(
+            result = self._run_with_retry(
                 [str(uv_exe), "tool", "install", package],
                 env=env,
-                capture_output=True,
-                text=True,
-                timeout=1800,
-                check=False,
             )
             if result.returncode != 0:
                 raise ProvisionError(f"uv không cài được {package}: {result.stderr[-300:]}")
@@ -210,14 +234,13 @@ class Provisioner:
         if not node_exe.exists():
             raise ProvisionError("gói Node.js không chứa node.exe")
         npm = node_dir / "node_modules" / "npm" / "bin" / "npm-cli.js"
+        if (node_dir / "node_modules" / "@playwright" / "mcp").is_dir():
+            step["detail"] = "đã có sẵn hai server Node"
+            return
         step["detail"] = "đang cài hai server Node"
-        result = subprocess.run(
+        result = self._run_with_retry(
             [str(node_exe), str(npm), "install", "--prefix", str(node_dir),
              "--omit=dev", "--no-audit", "--no-fund", *NODE_PACKAGES],
-            capture_output=True,
-            text=True,
-            timeout=1800,
-            check=False,
         )
         if result.returncode != 0:
             raise ProvisionError(f"npm thất bại: {result.stderr[-300:]}")
@@ -227,17 +250,32 @@ class Provisioner:
         cli = root / "node" / "node_modules" / "playwright" / "cli.js"
         if not node_exe.exists() or not cli.exists():
             raise ProvisionError("thiếu Playwright — bước Node chưa xong")
+        if any((root / "pw-browsers").glob("chromium-*")):
+            step["detail"] = "Chromium đã có sẵn"
+            return
         step["detail"] = "đang tải Chromium"
-        result = subprocess.run(
+        result = self._run_with_retry(
             [str(node_exe), str(cli), "install", "chromium"],
             env={**os.environ, "PLAYWRIGHT_BROWSERS_PATH": str(root / "pw-browsers")},
-            capture_output=True,
-            text=True,
-            timeout=1800,
-            check=False,
         )
         if result.returncode != 0:
             raise ProvisionError(f"Playwright không tải được Chromium: {result.stderr[-300:]}")
+
+    @staticmethod
+    def _run_with_retry(command: list[str], *, env: Optional[dict[str, str]] = None,
+                        attempts: int = 3) -> subprocess.CompletedProcess[str]:
+        """Run a downloader/installer, retrying the transient failures only."""
+        last: Optional[subprocess.CompletedProcess[str]] = None
+        for attempt in range(1, attempts + 1):
+            last = subprocess.run(
+                command, env=env, capture_output=True, text=True, timeout=1800, check=False
+            )
+            if last.returncode == 0:
+                return last
+            if attempt < attempts:
+                time.sleep(2 * attempt)
+        assert last is not None
+        return last
 
     # -- read model --------------------------------------------------------
 
