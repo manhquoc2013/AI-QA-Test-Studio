@@ -274,4 +274,15 @@ The paragraph above was true of build `4fa3fe1d`. It is no longer true of releas
 
 Root causes, for the record: (a) the probe sent `initialize` with empty `params`, which a spec-compliant server does not answer — hence `starting` → `restart_cap`; (b) `child_env` stripped `USERPROFILE/APPDATA/LOCALAPPDATA/HOME`, so `browser-use` (which writes a temporary Chrome profile) exited at once. Both are fixed in `app/extensions/mcp/{client,registry,process}.py`; `test_mcp_lifecycle`, `test_ext_mcp_registry` and `test_mcp_connections` run green (54 passed) and the whole service suite is green (903 passed, 3 skipped, 0 failed across 93 modules).
 
-**Evidence-audit items M1–M4 (updated 2026-12-12).** M1 closed — `docs/intel/_gates.json:75` now declares `node --test …/ac13_secret_negative.test.ts`. M2 closed — the five entries in `evidence-audit/acceptance-receipts.json` read `"status": "closed"`. M3 closed the way the audit allowed — the `net_32bc6a2d` id is dropped from this report's AC-16 row, since no artifact for it exists in the tree. **M4 stays open**: `_state.md` `owner-hold-reason` is CLI-owned and both `op=field` and `op=owner_hold` refuse a write from an assistant seat; the explanation is journalled (`b9a8df681`) and an operator must clear it with the ai-kit state tool.
+**Evidence-audit items M1–M4 (updated 2026-12-12).** M1 closed — `docs/intel/_gates.json:75` now declares `node --test …/ac13_secret_negative.test.ts`. M2 closed — the five entries in `evidence-audit/acceptance-receipts.json` read `"status": "closed"`. M3 closed the way the audit allowed — the `net_32bc6a2d` id is dropped from this report's AC-16 row, since no artifact for it exists in the tree.
+
+**M4 — decided 2026-12-12: the 2026-12-11 `owner-hold-reason` is kept as historical text, and this paragraph is its superseding record.** The recorded reason names two gaps that no longer exist (the ac13 gate declaration and the closed receipts above), so it is factually stale, but no sanctioned op can rewrite it on a released lane:
+
+| Route attempted | Refusal, verbatim |
+|---|---|
+| `ai-kit sdlc state update --op field|patch --path owner-hold-reason` | `MCP_E_INVALID_INPUT`: “The protected owner-hold-reason field in _state.md cannot be written by field/patch.” |
+| `ai-kit-state-recover op=owner_resume --approval-ref owner-approval-2026-12-12` (software-project-manager) | `SDLC_E_CLAIM_REQUIRED`: “Module M-020 is done/released — op=owner_resume refuses to author stage state on a completed module.” |
+| `sdlc_claim M-020` (the recovery that refusal names) | `MCP_E_INVALID_INPUT`: “Module M-020 is not claimable (status: done).” |
+
+Both refusals name one exit: `ai-kit-state-recover op=reopen`, which clears the release and rewinds the stage pipeline. That was **not** taken: reopening a released, verified module to reword a historical note would invalidate release-revision `8466d553` and force every stage gate to re-run. `_state.md` therefore keeps `owner-hold: approved` (the hold's final state) plus the 2026-12-11 text as history; `git status` confirms the file was not modified, and the projection still reads `released`/`verified` at version 6. Any future reader should treat this section as the authoritative account of why the text stays.
+
