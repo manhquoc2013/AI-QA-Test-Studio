@@ -424,6 +424,11 @@ def test_over_capacity_refusal_names_the_third_id(tmp_path: Path, monkeypatch: A
         third = _item(client, "MCP-C")
         assert third["state"] == "declared", third
         assert third.get("reason") == "not_started", third
+        # The closed reason code cannot explain itself, so the list carries the
+        # bound and the action: a person must see *why* the third is idle.
+        assert listed.get("capacity") == 2, listed
+        assert over and over[0].get("message"), listed
+        assert third.get("message"), third
     assert len(_spawns(ledger)) >= 2, _spawns(ledger)
 
 

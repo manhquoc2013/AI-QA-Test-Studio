@@ -39,6 +39,17 @@ INSTALL_HINTS: dict[str, str] = {
     "python": "cài Python 3.12 và thêm vào PATH",
 }
 
+#: The actionable sentence for a spawn that was refused after the command
+#: resolved. The exception's text never travels: only a fixed sentence per class.
+SPAWN_HINTS: dict[str, str] = {
+    "UnresolvableSecretRefError": (
+        "không đọc được giá trị tham chiếu khóa của server này — "
+        "kiểm tra biến môi trường hoặc kho credential"
+    ),
+    "FileNotFoundError": "không tìm thấy lệnh khởi động",
+    "PermissionError": "không có quyền chạy lệnh khởi động",
+}
+
 
 def _missing_command(argv: Sequence[str]) -> Optional[str]:
     """The first token that does not resolve on PATH, or ``None`` when it does.
@@ -321,7 +332,16 @@ class McpRegistry:
             proc = spawn(spec.argv, env)
         except Exception as exc:  # unresolvable secret, bad argv, spawn refused
             record.state = FAILED
-            record.detail = {"reason": "spawn_failed", "error": type(exc).__name__}
+            # The class name alone is not actionable, and the raw exception text is
+            # not allowed on the wire: map the known failures to one sentence each.
+            record.detail = {
+                "reason": "spawn_failed",
+                "error": type(exc).__name__,
+                "hint": SPAWN_HINTS.get(
+                    type(exc).__name__,
+                    "không khởi động được tiến trình — xem nhật ký của server",
+                ),
+            }
             self.loaded[spec.id] = {"started": False, "reason": "spawn_failed"}
             try:
                 self._audit_row("failed", spec.id, None, "spawn_failed", spec.level)

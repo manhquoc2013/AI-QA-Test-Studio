@@ -92,12 +92,18 @@ def _item(
 ) -> dict[str, Any]:
     registry = getattr(runtime, "registry", None)
     live = registry.server(record["id"]) if registry is not None else None
+    message = None
     if live is not None:
+        detail = live.detail or {}
         state = _state_of(live.state)
         tools_count = len(live.tools)
         restarts = live.restarts
-        reason = (live.detail or {}).get("reason") or gate_reason
-        last_error = (live.detail or {}).get("error")
+        reason = detail.get("reason") or gate_reason
+        last_error = detail.get("error")
+        # The registry's own sentence for the failure: which binary is absent and
+        # what installs it. Without it the row shows a bare reason code and the
+        # person has nothing to act on (F-066 keeps ``reason`` a closed set).
+        message = detail.get("hint")
     else:
         state = "declared"
         tools_count = 0
@@ -116,6 +122,7 @@ def _item(
         "restarts": restarts,
         "reason": reason,
         "last_error": last_error,
+        "message": message,
         "revision": revision,
     }
 
@@ -152,6 +159,12 @@ def list_connections(request: Request, scope: str = "global", scope_id: str = ""
         _item(runtime, record, loaded.get(record["id"]), revision, reasons.get(record["id"]))
         for record in valid
     ]
+    # A row held back by the concurrency bound has a closed reason code, so the
+    # explanation travels on the row: the refusal names the bound and the action.
+    notes = {row["id"]: row.get("message") for row in rejected if row.get("message")}
+    for item in items:
+        if not item.get("message") and item["id"] in notes:
+            item["message"] = notes[item["id"]]
     etag = f'"{revision}"'
     return JSONResponse(
         status_code=200,
