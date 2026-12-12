@@ -465,3 +465,45 @@ def test_a_saved_provider_is_read_back_masked_and_the_id_stays_in_the_path(
     with_id = put(client, "p-gateway-qa", provider(id="p-gateway-qa"))
     assert with_id.status_code == 422, with_id.text
     assert code_of(with_id) == "unknown_field"
+
+
+# -- SEC-R1 / TM-1: the generic settings route runs the record's validator -----
+
+
+def test_a_generic_settings_put_refuses_a_provider_the_route_would_refuse(
+    tmp_path: Any,
+) -> None:
+    """`PUT /settings/models.providers` must not accept what `PUT /models/providers/{id}` refuses.
+
+    Before the fix the store's "list of objects" check was the only gate on the
+    generic route, so a credential literal or an off-box http endpoint could be
+    persisted without ever reaching ``providers.validate_provider``.
+    """
+    _, conn, client = make_app(tmp_path)
+    audit_before = audit_rows(conn)
+
+    literal = [provider(id="p-smuggle", secret_ref=RAW_SECRET)]
+    refused = client.put(
+        "/settings/models.providers", json={"value": literal, "if_revision": 0}
+    )
+    assert refused.status_code == 422, refused.text
+    assert code_of(refused) == "secret_literal", refused.text
+    assert '"value[0]' in refused.text, "the refusal names the record"
+
+    off_box = [provider(id="p-plain", base_url="http://10.0.0.5/v1")]
+    refused_http = client.put(
+        "/settings/models.providers", json={"value": off_box, "if_revision": 0}
+    )
+    assert refused_http.status_code == 422, refused_http.text
+    assert code_of(refused_http) == "invalid_base_url", refused_http.text
+
+    assert stored_value(conn) is None, "a refused value writes no row"
+    assert audit_rows(conn) == audit_before, "and leaves no audit entry"
+
+    accepted = client.put(
+        "/settings/models.providers",
+        json={"value": [provider(id="p-good")], "if_revision": 0},
+    )
+    assert accepted.status_code == 200, accepted.text
+    stored = stored_value(conn)
+    assert [item["id"] for item in stored] == ["p-good"], stored
