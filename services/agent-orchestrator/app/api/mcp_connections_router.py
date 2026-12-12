@@ -20,6 +20,7 @@ from app.api.model_providers_router import (
     resolve_scope,
 )
 from app.extensions.manifest import ManifestInvalid, parse_manifest
+from app.extensions.mcp_registry import MAX_CONCURRENT_SERVERS
 from app.mcp.connection_keys import (
     CONNECTIONS_KEY,
     McpRefusal,
@@ -154,7 +155,15 @@ def list_connections(request: Request, scope: str = "global", scope_id: str = ""
     etag = f'"{revision}"'
     return JSONResponse(
         status_code=200,
-        content={"items": items, "revision": revision, "etag": etag, "rejected": rejected},
+        content={
+            "items": items,
+            "revision": revision,
+            "etag": etag,
+            "rejected": rejected,
+            # The concurrency bound is a product rule (ADR-012), not a fault: the
+            # list states it so "not started" never reads as a broken server.
+            "capacity": MAX_CONCURRENT_SERVERS,
+        },
         headers={"ETag": etag},
     )
 

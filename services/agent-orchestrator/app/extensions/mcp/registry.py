@@ -9,6 +9,7 @@ an enable file therefore still spawns nothing on a clean clone.
 from __future__ import annotations
 
 import atexit
+import shutil
 import threading
 import time
 from dataclasses import dataclass, field
@@ -29,6 +30,28 @@ DECLARED = "declared"
 MAX_CONCURRENT_SERVERS = 2
 #: Two consecutive misses are "unhealthy" (NFR-2: detected inside 2 cycles).
 MISS_LIMIT = 2
+
+#: One install hint per launcher the builtin manifests use. A command that is not
+#: on PATH is reported with the hint, never silently replaced by another binary.
+INSTALL_HINTS: dict[str, str] = {
+    "uvx": "cài uv (pip install uv) rồi bật lại",
+    "npx": "cài Node.js (kèm npx) rồi bật lại",
+    "python": "cài Python 3.12 và thêm vào PATH",
+}
+
+
+def _missing_command(argv: Sequence[str]) -> Optional[str]:
+    """The first token that does not resolve on PATH, or ``None`` when it does.
+
+    A manifest that wraps a shell (`cmd /c npx …`) is left alone: the shell is
+    what resolves the rest, and the manifests name it deliberately.
+    """
+    if not argv:
+        return None
+    first = str(argv[0])
+    if first.lower() in {"cmd", "cmd.exe", "sh", "sh.exe", "/bin/sh"}:
+        return None
+    return None if shutil.which(first) is not None else first
 
 
 @dataclass
@@ -178,8 +201,13 @@ class McpRegistry:
 
         opted_in = [spec for spec in normalised if spec.id in wanted]
         overflow = opted_in[MAX_CONCURRENT_SERVERS:]
+        capacity_note = (
+            f"đã đủ {MAX_CONCURRENT_SERVERS} server đang chạy; tắt một server khác trước"
+        )
         for spec in overflow:
-            self.rejected.append({"id": spec.id, "decision": "over_capacity"})
+            self.rejected.append(
+                {"id": spec.id, "decision": "over_capacity", "message": capacity_note}
+            )
         live = opted_in[:MAX_CONCURRENT_SERVERS]
 
         with self._lock:
@@ -187,7 +215,13 @@ class McpRegistry:
                 record = ServerRecord(id=spec.id)
                 self._records.setdefault(spec.id, record)
                 if spec.id in wanted and spec not in live:
-                    self.loaded[spec.id] = {"started": False, "reason": "not_started"}
+                    # Not "not_started": the server asked to run and was refused by
+                    # the concurrency bound (ADR-012), so the list says which bound.
+                    self.loaded[spec.id] = {
+                        "started": False,
+                        "reason": "over_capacity",
+                        "message": capacity_note,
+                    }
                 if spec.id not in wanted:
                     self.loaded[spec.id] = {"started": False, "reason": "opt_in_required"}
 
@@ -262,6 +296,26 @@ class McpRegistry:
     def _spawn(self, spec: ServerSpec) -> None:
         record = self._records[spec.id]
         record.state = STARTING
+        # A command that is not on PATH is a different failure from a refused
+        # spawn, and the person can act on it: name the binary and one hint
+        # instead of surfacing the interpreter's FileNotFoundError (the builtin
+        # browser-use / markitdown servers run through `uvx`, which a machine
+        # without `uv` does not have).
+        missing = _missing_command(spec.argv)
+        if missing is not None:
+            hint = INSTALL_HINTS.get(missing, f"cài `{missing}` rồi bật lại server")
+            record.state = FAILED
+            record.detail = {"reason": "command_missing", "error": missing, "hint": hint}
+            self.loaded[spec.id] = {
+                "started": False,
+                "reason": "command_missing",
+                "message": f"thiếu lệnh `{missing}` — {hint}",
+            }
+            try:
+                self._audit_row("failed", spec.id, None, "command_missing", spec.level)
+            except Exception:  # nothing runs: the refusal is already complete
+                pass
+            return
         try:
             env = child_env(spec.env)
             proc = spawn(spec.argv, env)
