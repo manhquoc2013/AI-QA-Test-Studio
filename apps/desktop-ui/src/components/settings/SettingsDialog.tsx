@@ -190,7 +190,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             Cấu hình
           </h2>
           <p className="settings-dialog__preview">
-            Sinh từ /settings/schema — mỗi lần lưu ghi vào store và vào nhật ký cấu hình.
+            Thay đổi được lưu và áp dụng ngay cho phiên làm việc hiện tại.
           </p>
           <IconButton aria-label="Đóng cấu hình" ghost onClick={onClose}>
             ×

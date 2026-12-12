@@ -245,15 +245,6 @@ export function App() {
         <span className="app-topbar__title">AI QA Test Studio</span>
         <ProjectSwitcher />
         <span className="app-topbar__spacer" />
-        <button
-          type="button"
-          className="settings-btn"
-          aria-haspopup="dialog"
-          aria-expanded={settingsOpen}
-          onClick={() => setSettingsOpen(true)}
-        >
-          Cấu hình
-        </button>
         <span className="status-pill" data-state={connectionState}>
           <span className="status-pill__dot" />
           <span className="status-pill__label">
