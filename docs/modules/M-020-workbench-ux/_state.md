@@ -2,7 +2,7 @@
 feature-id: M-020
 feature-name: Workbench UX & Configuration Center
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on:
   - M-007
   - M-015
@@ -12,7 +12,7 @@ depends-on:
   - M-019
 blocked-by: []
 created: 2026-12-10T05:48:21Z
-last-updated: 2026-12-11T14:52:45Z
+last-updated: 2026-12-12T06:29:15Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:21Z
@@ -21,9 +21,10 @@ stage-starts:
   engineering-qa-engineer-wave-1: 2026-12-11T12:41:06Z
   utility-security-auditor-design: 2026-12-11T12:52:38Z
   engineering-frontend-developer-wave-1: 2026-12-11T12:55:47Z
-  utility-security-auditor-review: 2026-12-11T13:36:43Z
-  engineering-qa-engineer-wave-2: 2026-12-11T13:39:21Z
-  utility-evidence-auditor: 2026-12-11T14:52:37Z
+  engineering-code-reviewer: 2026-12-12T06:03:28Z
+  utility-security-auditor-review: 2026-12-12T06:17:28Z
+  engineering-qa-engineer-wave-2: 2026-12-12T06:17:28Z
+  utility-evidence-auditor: 2026-12-12T06:24:27Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -71,17 +72,17 @@ completed-stages:
     artifact: docs/modules/M-020-workbench-ux/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-11T13:39:20Z
+    completed-at: 2026-12-12T06:17:27Z
     validation-receipt:
       candidate:
-        revision: bf1a4170b0f55e685993ef69c59ddce0e1a4c193
-        tree: 2755776812bf588549cb50e048ed8928f683e326a94e619b43725e3a7bee587e
+        revision: 8466d55328bca03fdddf5fe310f097534c529d4c
+        tree: cbe5226052a3d338cc31c2b0793e6fad90b3c800f3e43d4f1c9af4c64dce47a8
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: f50226aebf3d53ce6ef5c6c7c31aacb978ed81e472c7bb687de08b1292ea50bb
-        inputs: 487662e161824e46b906f37c9f0eab3db8d88f34cd70cf8476c8c94740236f64
+        gates: 72b8e069521f7b37aef705b0c9f0e84b49b55cca3d8825f9c0251eba8f015d73
+        inputs: fdf5cdadd033fa2c5514421e339408c5d8b966ec0ce23d0e2e5695c4a5e08120
         lane: M-020
       stage: engineering-code-reviewer
-      session: ses_44e5fd273417e382b980804cc8c32427ce7064a9e15705e867b5f85badc3f539
+      session: ses_56d13ce76245fd3d0a114ca21e42e41a6e6872d2e0e8a8642dd923ffa9fa69e8
       seat: code-reviewer
       artifact: docs/modules/M-020-workbench-ux/reviewer/08-review-report.md
   utility-security-auditor-review:
@@ -89,17 +90,17 @@ completed-stages:
     artifact: docs/modules/M-020-workbench-ux/security/06-security-review.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-11T13:39:26Z
+    completed-at: 2026-12-12T06:17:31Z
     validation-receipt:
       candidate:
-        revision: bf1a4170b0f55e685993ef69c59ddce0e1a4c193
-        tree: 2755776812bf588549cb50e048ed8928f683e326a94e619b43725e3a7bee587e
+        revision: 8466d55328bca03fdddf5fe310f097534c529d4c
+        tree: cbe5226052a3d338cc31c2b0793e6fad90b3c800f3e43d4f1c9af4c64dce47a8
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: f50226aebf3d53ce6ef5c6c7c31aacb978ed81e472c7bb687de08b1292ea50bb
-        inputs: 487662e161824e46b906f37c9f0eab3db8d88f34cd70cf8476c8c94740236f64
+        gates: 72b8e069521f7b37aef705b0c9f0e84b49b55cca3d8825f9c0251eba8f015d73
+        inputs: fdf5cdadd033fa2c5514421e339408c5d8b966ec0ce23d0e2e5695c4a5e08120
         lane: M-020
       stage: utility-security-auditor-review
-      session: ses_8adedd8ed524400f99fe773ffa59969a2d4383c4dc9b6bae5f1a80708a03c86e
+      session: ses_27655f00122ba16da1c5a1a8f228dcda845fb40cf89cc25c67dc0e20e7a2d7a2
       seat: security-auditor
       artifact: docs/modules/M-020-workbench-ux/security/06-security-review.md
   engineering-qa-engineer-wave-2:
@@ -107,17 +108,17 @@ completed-stages:
     artifact: docs/modules/M-020-workbench-ux/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-11T14:52:37Z
+    completed-at: 2026-12-12T06:24:27Z
     validation-receipt:
       candidate:
-        revision: 1591140c48ac79f49bc62b15ab1362ec2fa3e657
-        tree: 2755776812bf588549cb50e048ed8928f683e326a94e619b43725e3a7bee587e
+        revision: 8466d55328bca03fdddf5fe310f097534c529d4c
+        tree: cbe5226052a3d338cc31c2b0793e6fad90b3c800f3e43d4f1c9af4c64dce47a8
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 72b8e069521f7b37aef705b0c9f0e84b49b55cca3d8825f9c0251eba8f015d73
         inputs: fdf5cdadd033fa2c5514421e339408c5d8b966ec0ce23d0e2e5695c4a5e08120
         lane: M-020
       stage: engineering-qa-engineer-wave-2
-      session: ses_c71af71d607b11b1c6d0e480df2d1fd749b4fa5757df7d2048de158d03ccea84
+      session: ses_762ffef5de6b4edb614db16a682332cc01f1d79aafb1670ab0c1c8bd0e4749ec
       seat: qa-engineer
       artifact: docs/modules/M-020-workbench-ux/qa/07-qa-report-w2.md
   utility-evidence-auditor:
@@ -125,21 +126,21 @@ completed-stages:
     artifact: docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-11T14:52:42Z
+    completed-at: 2026-12-12T06:29:02Z
     validation-receipt:
       candidate:
-        revision: 1591140c48ac79f49bc62b15ab1362ec2fa3e657
-        tree: 2755776812bf588549cb50e048ed8928f683e326a94e619b43725e3a7bee587e
+        revision: 8466d55328bca03fdddf5fe310f097534c529d4c
+        tree: cbe5226052a3d338cc31c2b0793e6fad90b3c800f3e43d4f1c9af4c64dce47a8
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 72b8e069521f7b37aef705b0c9f0e84b49b55cca3d8825f9c0251eba8f015d73
         inputs: fdf5cdadd033fa2c5514421e339408c5d8b966ec0ce23d0e2e5695c4a5e08120
         lane: M-020
       stage: utility-evidence-auditor
-      session: ses_54fc4e5e940d224c27653111122b55032cd1124b92ee775302f3252a6869b9a9
+      session: ses_8c017d25a8183eb79baa50d7579ac5b2323a814c472c8044a5a0d9fd5846033f
       seat: evidence-auditor
       artifact: docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 72048275
+  tokens-total: 97287080
   cycle-time-start: 2026-12-10T05:48:21Z
   tokens-by-stage:
     engineering-business-analyst: 1639086
@@ -147,10 +148,10 @@ kpi:
     engineering-solution-designer: 1945702
     utility-security-auditor-design: 1385582
     engineering-frontend-developer-wave-1: 13487106
-    utility-security-auditor-review: 2265469
-    engineering-code-reviewer: 2807145
-    engineering-qa-engineer-wave-2: 635115
-    utility-evidence-auditor: 4005922
+    utility-security-auditor-review: 1029985
+    engineering-code-reviewer: 2605379
+    engineering-qa-engineer-wave-2: 10106639
+    utility-evidence-auditor: 2574295
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -162,11 +163,11 @@ kpi:
     engineering-solution-designer: 0.0473
     utility-security-auditor-design: 0.0452
     engineering-frontend-developer-wave-1: 0.1608
-    utility-security-auditor-review: 0.0598
-    engineering-code-reviewer: 0.0661
-    engineering-qa-engineer-wave-2: 0.0158
-    utility-evidence-auditor: 0.0694
-  cost-usd: 1.3094999999999999
+    utility-security-auditor-review: 0.0333
+    engineering-code-reviewer: 0.0542
+    engineering-qa-engineer-wave-2: 0.1225
+    utility-evidence-auditor: 0.0639
+  cost-usd: 1.7262000000000002
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -185,8 +186,8 @@ kpi:
     engineering-frontend-developer-wave-1: 2
     utility-security-auditor-review: 3
     engineering-code-reviewer: 3
-    engineering-qa-engineer-wave-2: 1
-    utility-evidence-auditor: 2
+    engineering-qa-engineer-wave-2: 3
+    utility-evidence-auditor: 1
   first-code-at: 2026-12-11T12:48:58.894Z
   first-code-seat: qa-engineer
   first-code-path: apps/desktop-ui/tests/design_tokens_contract.test.ts
@@ -197,6 +198,7 @@ new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-2: 1
   utility-security-auditor-review: 1
+  engineering-code-reviewer: 1
 locked-fields: []
 version: 6
 finalizers: []
@@ -217,7 +219,7 @@ review-rounds:
   engineering-business-analyst: 1
   utility-security-auditor-review: 1
   engineering-code-reviewer: 1
-  engineering-qa-engineer-wave-2: 3
+  engineering-qa-engineer-wave-2: 5
   utility-evidence-auditor: 1
 owner-hold-before: utility-evidence-auditor
 owner-hold: approved
@@ -225,30 +227,50 @@ owner-hold-reason: "M-020 is Pass on every stage through code-reviewer, security
 owner-hold-at: 2026-12-11T13:32:34Z
 owner-hold-by: tab-6bf116faba088ad9
 requeued-at:
-  engineering-qa-engineer-wave-2: 2026-12-11T13:36:43.090Z
-  utility-security-auditor-review: 2026-12-11T13:36:43.090Z
-  engineering-code-reviewer: 2026-12-11T13:36:43.090Z
-  utility-evidence-auditor: 2026-12-11T13:36:43.090Z
+  engineering-qa-engineer-wave-2: 2026-12-12T06:03:28.741Z
+  utility-security-auditor-review: 2026-12-12T06:03:28.741Z
+  engineering-code-reviewer: 2026-12-12T06:03:28.741Z
+  utility-evidence-auditor: 2026-12-12T06:03:28.741Z
 owner-hold-approval-ref: "person's decision 2026-12-11: release M-020 with AC-16, AC-25, AC-20 and AC-23 recorded as deferrals with owners and due_stage \"release\" (pattern used by M-017 and M-019); the tsc row is removed from white_box_scopes.M-020 by the root session (commit 836e4f228) and the remaining gate fault is an environment fault with no code change owed"
 owner-hold-approved-at: 2026-12-11T13:34:37Z
-reopened-at: 2026-12-11T13:36:43Z
+reopened-at: 2026-12-12T06:03:28Z
 reopened-reason: stage_rollback via update_state
 reopen-resolution:
-  reopened-at: 2026-12-11T13:36:43Z
-  closed-at: 2026-12-11T14:52:42Z
+  reopened-at: 2026-12-12T06:03:28Z
+  closed-at: 2026-12-12T06:29:02Z
   re-recorded:
     - "engineering-code-reviewer: Pass (dispatched)"
     - "utility-security-auditor-review: Pass (dispatched)"
     - "engineering-qa-engineer-wave-2: Pass (dispatched)"
     - "utility-evidence-auditor: Pass (dispatched)"
-release-blocked:
-  gate: acceptance_oracle
-  code: MCP_E_VERIFICATION_FAILED
-  fingerprint: state-released:acceptance_oracle:verification-failed
-  message: 'Cannot release "M-020": 5 acceptance-oracle finding(s) — the release would record that acceptance was met while nothing proves it (5 acceptance_criterion_deferred).'
-  named-exit: "Do NOT clear this by deleting the criterion or by relaxing the map. Pick the matching exit: (1) acceptance_map_missing — the QA seat authors qa/acceptance-map.json (one entry per criterion, each naming the test that proves it); (2) acceptance_map_malformed — rewrite qa/acceptance-map.json as a TOP-LEVEL ARRAY `[{ac_id, file, test_name}, ...]`; a wrapper object is read only when its single array holds the entry objects, and this one has none or several, so no entry set can be chosen. The wrapper shape belongs to the ATDD collection map under test/acceptance/<slug>/, a different file; (3) acceptance_case_unproven — fill that entry's `file` + `test_name` with the executable test, or drop the entry if the criterion was withdrawn (and say so in the QA report); (3b) acceptance_case_file_missing / acceptance_case_test_missing — the QA seat that authored the map writes that test now, in that file, under that exact name (it holds the acceptance-test write grant; red before development is fine),"
-  owner: software-project-manager
-  at: 2026-12-12T05:13:42Z
+release-revision: 8466d55328bca03fdddf5fe310f097534c529d4c
+release-close-records:
+  docs/intel/knowledge/lesson/m-020-rework.md:
+    sha256: 2324f33096962468f6770755411d20d4bddea0a34167cb8e5e84f0a515defb7b
+    shared: false
+  docs/intel/knowledge/retro/recurring-themes.md:
+    sha256: 5b6e9fb038691eca4623bdefdf6ac24f803c7d39bc062ca34ab66ffde8c8b3c6
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-020--578e51.md:
+    sha256: 3fae1b67808f091aae1636994cfd55e0c956f655beab9663f212d23e6e92e7f0
+    shared: false
+  docs/modules/M-020-workbench-ux/release/10-release-note.md:
+    sha256: 9057632ea12aa500146d712f8c0b8af7d3dd86ad38e11e52871de4e5a6c16bed
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: node --test apps/desktop-ui/tests/app_shell.test.ts apps/desktop-ui/tests/f070_f071_contract.test.ts
+        ok: true
+        exit_code: 0
+      - command: node --test apps/desktop-ui/tests/design_tokens_contract.test.ts apps/desktop-ui/tests/configuration_center.test.ts apps/desktop-ui/tests/workbench_states.test.ts apps/desktop-ui/tests/workbench_a11y.test.ts
+        ok: true
+        exit_code: 0
+contract-closure: "ticket closure for M-020: 0 accepted / 3 cancelled / 1 failed of 13 work item(s), plus 9 certified by this release record"
 ---
 # Pipeline State: Workbench UX & Configuration Center
 
@@ -264,10 +286,10 @@ Workbench dùng được thực sự: bộ design token + primitive, shell rail 
 - engineering-solution-designer: Pass (2026-12-11)
 - utility-security-auditor-design: Pass (2026-12-11)
 - engineering-frontend-developer-wave-1: Pass (2026-12-11)
-- engineering-code-reviewer: Pass (2026-12-11)
-- utility-security-auditor-review: Pass (2026-12-11)
-- engineering-qa-engineer-wave-2: Pass (2026-12-11)
-- utility-evidence-auditor: Pass (2026-12-11)
+- engineering-code-reviewer: Pass (2026-12-12)
+- utility-security-auditor-review: Pass (2026-12-12)
+- engineering-qa-engineer-wave-2: Pass (2026-12-12)
+- utility-evidence-auditor: Pass (2026-12-12)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -277,11 +299,11 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-Release blocked by gate `acceptance_oracle` (MCP_E_VERIFICATION_FAILED). Resolve the gate finding per its own fix hint — do NOT retry the release unchanged — then re-run `ai-kit-state-recover op=released kind=module id=M-020`. Named exit: Do NOT clear this by deleting the criterion or by relaxing the map. Pick the matching exit: (1) acceptance_map_missing — the QA seat authors qa/acceptance-map.json (one entry per criterion, each naming the test that proves it); (2) acceptance_map_malformed — rewrite qa/acceptance-map.json as a TOP-LEVEL ARRAY `[{ac_id, file, test_name}, ...]`; a wrapper object is read only when its single array holds the entry objects, and this one has none or several, so no entry set can be chosen. The wrapper shape belongs to the ATDD collection map under test/acceptance/<slug>/, a different file; (3) acceptance_case_unproven — fill that entry's `file` + `test_name` with the executable test, or drop the entry if the criterion was withdrawn (and say so in the QA report); (3b) acceptance_case_file_missing / acceptance_case_test_missing — the QA seat that authored the map writes that test now, in that file, under that exact name (it holds the acceptance-test write grant; red before development is fine), Owner: `software-project-manager`.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
-⛔ Release blocked — gate: acceptance_oracle, code: MCP_E_VERIFICATION_FAILED, since: 2026-12-12T05:13:42Z. Cannot release "M-020": 5 acceptance-oracle finding(s) — the release would record that acceptance was met while nothing proves it (5 acceptance_criterion_deferred). Named exit: Do NOT clear this by deleting the criterion or by relaxing the map. Pick the matching exit: (1) acceptance_map_missing — the QA seat authors qa/acceptance-map.json (one entry per criterion, each naming the test that proves it); (2) acceptance_map_malformed — rewrite qa/acceptance-map.json as a TOP-LEVEL ARRAY `[{ac_id, file, test_name}, ...]`; a wrapper object is read only when its single array holds the entry objects, and this one has none or several, so no entry set can be chosen. The wrapper shape belongs to the ATDD collection map under test/acceptance/<slug>/, a different file; (3) acceptance_case_unproven — fill that entry's `file` + `test_name` with the executable test, or drop the entry if the criterion was withdrawn (and say so in the QA report); (3b) acceptance_case_file_missing / acceptance_case_test_missing — the QA seat that authored the map writes that test now, in that file, under that exact name (it holds the acceptance-test write grant; red before development is fine), Owner: software-project-manager.
+none
 
 ## Wave Tracker
 
