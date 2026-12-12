@@ -15,6 +15,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 
+from app.models.providers import PROVIDERS_KEY, validate_provider
 from app.settings.registry import SettingValueError, UnknownSettingKey
 from app.settings.resolve import ScopeError
 from app.settings.store import MAX_AUDIT_LIMIT, MissingRow, SettingsStore, StaleRevision
@@ -22,6 +23,39 @@ from app.settings.store import MAX_AUDIT_LIMIT, MissingRow, SettingsStore, Stale
 router = APIRouter(prefix="/settings", tags=["settings"])
 
 _MISSING = object()
+
+
+def _validate_records(key: str, value: Any) -> None:
+    """SEC-R1/TM-1: the generic write path may not store a record its own route
+    would refuse.
+
+    ``models.providers`` is a ``list`` setting, so the store's type check accepts
+    any list of objects. The provider route validates each record (slug id, https
+    off-box, reference-not-literal credential, allow-listed headers, bounded
+    timeout/retry); a plain ``PUT /settings/models.providers`` skipped all of it
+    and could persist a record the provider route would never have written. The
+    same validator runs here, before the CAS write, so a refused record leaves no
+    row and no audit entry.
+    """
+    if key != PROVIDERS_KEY or not isinstance(value, list):
+        return
+    for index, item in enumerate(value):
+        if not isinstance(item, dict):
+            continue  # the store's list-of-objects check reports the shape
+        record = {name: field for name, field in item.items() if name != "id"}
+        try:
+            validate_provider(item.get("id"), record)
+        except SettingValueError as exc:
+            # The wire carries no free-text message, so the record index rides on
+            # the field name: `value[2].secret_ref` says which record and why.
+            raise SettingValueError(
+                exc.code,
+                f"models.providers[{index}]: {exc}",
+                key=key,
+                field=f"value[{index}].{exc.field}" if exc.field else f"value[{index}]",
+                expected=exc.expected,
+                allowed=exc.allowed,
+            ) from None
 
 
 def get_schema(request: Request) -> dict[str, Any]:
@@ -106,6 +140,7 @@ async def validate_setting(request: Request) -> dict[str, Any]:
             detail={"code": "invalid_type", "field": "scope", "expected": "string"},
         )
     try:
+        _validate_records(key, body["value"])
         valid, errors, normalized = _store(request).validate(
             key=key, scope=scope, scope_id=scope_id, value=body["value"]
         )
@@ -146,6 +181,7 @@ async def put_setting(key: str, request: Request) -> Response:
             },
         )
     try:
+        _validate_records(key, body["value"])
         result = _store(request).put(
             key=key,
             scope=scope,
