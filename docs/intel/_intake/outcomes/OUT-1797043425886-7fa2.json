@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1797043425886,
+  "triage_id": "TRI-1796992569240-47ee",
+  "task_id": "ses_6930697c3470082e0b0c3523d958656787edc9b1e47552625ec67150b59bbf3f",
+  "seat": "evidence-auditor",
+  "verdict": "Blocked",
+  "attribution": "brief",
+  "measured": {
+    "loc_changed": 0,
+    "files_touched": 0
+  }
+}
