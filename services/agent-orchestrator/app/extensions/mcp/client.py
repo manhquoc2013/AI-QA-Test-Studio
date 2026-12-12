@@ -64,6 +64,18 @@ class StdioClient:
     def alive(self) -> bool:
         return self._proc.poll() is None
 
+    def notify(self, method: str, params: dict[str, Any] | None = None) -> None:
+        """Send a JSON-RPC notification (no id, no reply) — the MCP handshake needs one."""
+        with self._lock:
+            stdin = self._proc.stdin
+            if stdin is None or not self.alive():
+                raise McpClosed("child is gone")
+            try:
+                stdin.write(json.dumps({"jsonrpc": "2.0", "method": method, "params": params or {}}) + "\n")
+                stdin.flush()
+            except (BrokenPipeError, OSError, ValueError) as exc:
+                raise McpClosed(f"cannot write to child: {exc}") from None
+
     def request(
         self,
         method: str,

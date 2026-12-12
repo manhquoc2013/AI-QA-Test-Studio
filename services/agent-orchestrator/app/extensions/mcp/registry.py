@@ -42,6 +42,14 @@ INSTALL_HINTS: dict[str, str] = {
     "python": "cài Python 3.12 và thêm vào PATH",
 }
 
+#: The MCP initialize handshake. A spec-compliant server answers this and stays
+#: silent for anything sent before it, so the params are not optional.
+INITIALIZE_PARAMS: dict[str, Any] = {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {},
+    "clientInfo": {"name": "ai-qa-test-studio", "version": "1.0.0"},
+}
+
 #: The actionable sentence for a spawn that was refused after the command
 #: resolved. The exception's text never travels: only a fixed sentence per class.
 SPAWN_HINTS: dict[str, str] = {
@@ -394,10 +402,20 @@ class McpRegistry:
             raise
 
     def _probe(self, spec: ServerSpec, client: StdioClient) -> bool:
+        method = spec.health_tool
+        # MCP requires the initialize handshake to carry the protocol version and
+        # the client identity; an empty ``params`` makes a spec-compliant server
+        # wait instead of answering, which is what the packaged servers did.
+        params = INITIALIZE_PARAMS if method == "initialize" else {}
         try:
-            client.request(spec.health_tool, {}, timeout=spec.timeout_s)
+            client.request(method, params, timeout=spec.timeout_s)
         except McpClientError:
             return False
+        if method == "initialize":
+            try:
+                client.notify("notifications/initialized")
+            except McpClientError:
+                return False
         return True
 
     def _refresh_tools(self, spec: ServerSpec, client: StdioClient) -> None:
