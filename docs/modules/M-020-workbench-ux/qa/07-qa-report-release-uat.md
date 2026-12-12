@@ -235,3 +235,23 @@ only. The only files written are this report and `qa/acceptance-map.json`.
 | `node --test tests/settings_focus.test.ts` | 2 passed, 2 total, 0 fail, exit 0 (re-run after the doc edits) | `run_call_00_OCTAoi10HzZUI6dNYVAu6958` (earlier: `run_call_00_rihJZfFX28QglMKSRfYh1745`) |
 | `node scripts/check-tokens.mjs` (HEAD) | exit 0, `colour literals : 0`, 14 pairs 4.88–17.63:1 | §3.1 (d) |
 | `node scripts/check-tokens.mjs` (c3b46c56e tree) | exit 0, `colour literals : 0`, 14 pairs 4.88–17.63:1 | §3.1 (d) |
+
+---
+
+## 8. Black-box UAT record (M-020) — campaign `m020-blackbox`
+
+Five black-box UAT journeys ran through the governed Test Studio campaign path (suite `docs/intel/_tests/suite.json`, verdicts stamped into `docs/intel/_tests/_results/suite.json`), not by hand. Target `http://localhost:1420` (Vite dev of this checkout) against the service on `127.0.0.1:8791`; executor: host Chromium at 1440×900 / 390×760.
+
+**Build label: commit `4fa3fe1dbea6c482bdc06990134291359b591159`** (`git rev-parse HEAD` at the MCP store reset). The branch advanced after the reset (`ac17368ca`, `3ca59c21f`, then `0aaa076bc`); the running API process predates `3ca59c21f` (`GET /mcp/provision` -> 404 while the route exists on disk, against `GET /mcp/connections` -> 401) and `git diff --name-status 4fa3fe1d..3ca59c21f -- apps/desktop-ui/src` is empty, so the app exercised here is the `4fa3fe1d` tree. Campaign build identity: `external-a920ec4b12be` (target fingerprint `c6110e0f5e7b…`).
+
+| Case | Coverage item | Verdict | Campaign run | Evidence |
+|---|---|---|---|---|
+| M020-BB-J1 | F-072.journey.2 | pass | `agent-e32e92b0-a3eb-4675-a8ed-a2185edf3b71` | stamped result + frames under `docs/intel/_tests/_evidence/M020-BB-J1/` |
+| M020-BB-J2 | F-072.rule.1 | pass | `agent-7c7de824-2bdf-471e-8e45-80f18a48bf27` | `_evidence/M020-BB-J2/` |
+| M020-BB-J3 | F-057.journey.1 | pass | `agent-e3cf2520-2162-4b50-84fa-a4f73e175723` | `_evidence/M020-BB-J3/` |
+| M020-BB-J4 | F-072.permission.1 | pass | `agent-6b51312e-e695-46ab-845c-955aacfac8b2` (adaptive-agent) and `agent-1e8c8527-a857-41d7-ae08-4eaf4ce27982` (deterministic replay of the same expectation set) | screenshot ref `92875ac5-…` -> `_evidence/_frames/8512a8d3….jpg`; replay evidence_sha256 `376ee3e0…` |
+| M020-BB-J5 | F-071.gui.1 | pass | `agent-1c97b52e-cd53-4336-b01a-8541568b6243` | `_evidence/M020-BB-J5/` |
+
+**MCP baseline for J4.** The earlier J4 failure (`agent-f35f521c`, fail/needs_confirmation) was a store-baseline drift, not behaviour: the instance held 5 MCP records with 4/5 switches ON while the case precondition was `mcp.connections: []`. The store was reset through the settings save path (`PUT /settings/mcp.connections`, `if_revision` 8 -> **revision 9**, value `[]`, scope global, scope_id `''`); read back in the browser and again by `GET /settings` after that browser session closed, both `[]` at revision 9; `GET /mcp/connections` returned the five built-ins `MCP-BROWSER-USE, MCP-CONTEXT7, MCP-LOCAL-FIXTURE, MCP-MARKITDOWN, MCP-PLAYWRIGHT` with `enabled=false`, and it was still `[]` at revision 9 immediately before the final J4 start. The case was repaired first (suite revision 17): the switch checks name their targets (`button.ui-switch[aria-label='Chạy MCP-<id>']`), the reason badge is scoped to the gate block that holds it (`within {role: list}` — the `MCP` region named by the old oracle is the ConfigurationCenter section holding `mcp.connections`/`mcp.policy`), and the opening step sets only the viewport, per the engine's own diagnosis `docs/intel/_tests/_diagnoses/agent-6b51312e-…/M020-BB-J4.json` (branch `test`).
+
+**What this record does not claim.** The running API precedes `3ca59c21f`, so `app/mcp/provision.py` and the changed builtin manifests have never booted: MCP attach/launch under the newest commits is not black-box covered. `MCP-BROWSER-USE` (`spawn_failed`, `FileNotFoundError`) and `MCP-CONTEXT7` (`restart_cap`) are pre-existing product defects, not test outcomes of these journeys.
