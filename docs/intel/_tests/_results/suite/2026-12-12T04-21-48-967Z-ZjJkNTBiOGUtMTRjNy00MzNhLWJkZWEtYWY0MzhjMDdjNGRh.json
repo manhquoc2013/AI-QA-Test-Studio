@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f",
+  "claim_id": "ZjJkNTBiOGUtMTRjNy00MzNhLWJkZWEtYWY0MzhjMDdjNGRh",
+  "payload_hash": "a22af6abf287b44061caeedbd7460f41aa38494821707f74502cc0679ffc5b04",
+  "run_at": "2026-12-12T04:21:54.495Z",
+  "agent": "test-runner",
+  "session_id": "ses_d978902c7ffeiMBSNjfMGzBe6B",
+  "manifest_id": "manifest-fbd6074bb1285cc06b7a",
+  "manifest_sha256": "fbd6074bb1285cc06b7a751275479b98ffe50a37c925422decb9bbb70e8ea7b8",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T04:15:58.245Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 1,
+  "cases": [
+    {
+      "tc_id": "M020-AC17-390D",
+      "name": "AC-17 / 390×760 / Tối — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+      "status": "skip",
+      "error": "Chưa chạy: phiên chạy này đã đụng trần số bước thực hiện khi đang xử lý hai case 1440×900, nên không một bước nào của case này được thực hiện — chưa đổi khung nhìn xuống 390×760, chưa mở popup bằng Ctrl+K → 'Mở Cấu hình', chưa chọn theme Tối, chưa đi bộ Tab và chưa nhấn Escape. Không có bất kỳ quan sát thực tế nào về ứng dụng cho case này nên không đủ căn cứ để kết luận đạt hay không đạt; cần chạy lại trong một lượt mới.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_17afa883-e60e-4b17-94bc-c5f62a553aab",
+        "campaign_attempt_id": "attempt-587a17df-063d-4537-abe1-de5670569e36",
+        "shard_id": "shard-4f1852f6ece29702",
+        "manifest_id": "manifest-fbd6074bb1285cc06b7a",
+        "manifest_sha256": "fbd6074bb1285cc06b7a751275479b98ffe50a37c925422decb9bbb70e8ea7b8",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "548e74fdc09c0275fec68e4e6266680435295cfd14db04f83e0a75b9a63c30f1",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "b645f0e4ecc1c25c5f7901877484090c5b2ec515ce597bb71bdb2d33019df533"
+      },
+      "definition_snapshot": {
+        "group": "F-072 — Configuration Center: popup là modal, năm mục bằng bàn phím (AC-17)",
+        "test_case": {
+          "assertion_sha256": "548e74fdc09c0275fec68e4e6266680435295cfd14db04f83e0a75b9a63c30f1",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Popup là modal: [role='dialog'][aria-modal='true'][aria-labelledby='settings-title'] chứa h2#settings-title 'Cấu hình'; nằm trên overlay với backdrop 'Đóng cấu hình'; ba pane shell vẫn phía sau — không phải cột thứ tư.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "Theme Tối: <html data-theme='dark'>.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Năm mục điều hướng được bằng Tab/Enter; Enter đặt aria-current='page' trên đúng nút vừa Enter.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Tab không thoát khỏi dialog: 8/8 lần Tab vẫn trong [role='dialog']; ghi chính xác nếu có lần rơi ra ngoài.",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "Esc đóng và trả focus: [role='dialog'] biến mất; ghi chính xác phần tử focus sau Esc.",
+              "no": 5
+            }
+          ],
+          "feature_id": "F-072",
+          "labels": [
+            "ci:F-072.journey.1",
+            "m020",
+            "ac17",
+            "uat",
+            "390x760",
+            "dark"
+          ],
+          "name": "AC-17 / 390×760 / Tối — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420; khung nhìn 390×760 bằng emulate; Chromium của host; theme Tối. Popup mở bằng bàn phím: Ctrl+K rồi Enter trên lệnh 'Mở Cấu hình'.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-17; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-17"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 390×760 (emulate); xác nhận khung nhìn.",
+              "no": 1
+            },
+            {
+              "action": "When mở popup bằng Ctrl+K → Enter trên lệnh 'Mở Cấu hình'; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'>.",
+              "no": 2
+            },
+            {
+              "action": "And Tab qua năm nút nav (Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng), Enter từng nút và đọc nút đang giữ aria-current='page'.",
+              "no": 3
+            },
+            {
+              "action": "And nhấn Tab 8 lần, mỗi lần ghi phần tử focus và việc nó có nằm trong [role='dialog'].",
+              "no": 4
+            },
+            {
+              "action": "Then Escape; xác nhận popup đóng, ghi phần tử focus sau Esc, chụp ảnh màn hình.",
+              "no": 5
+            }
+          ],
+          "tc_id": "M020-AC17-390D",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

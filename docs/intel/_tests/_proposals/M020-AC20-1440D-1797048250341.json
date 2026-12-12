@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "kind": "candidate",
+  "tc_id": "M020-AC20-1440D",
+  "approval": "pending",
+  "script_sha256": "6035150ca560b4d32cc5a2c53756cc7feafe5653a969ef4ad01427842aeb18c7",
+  "live_script_sha256": null,
+  "recording_session_id": "ses_d9793d435ffeuehDBD8VQf7Psn",
+  "base_url": "http://localhost:1421/",
+  "actions": [
+    {
+      "op": "goto",
+      "url": "http://localhost:1421/"
+    },
+    {
+      "op": "viewport",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "note": "recorded rendering environment (not a case oracle)"
+    },
+    {
+      "op": "click",
+      "selector": "nav >> internal:has-text=\"Dự án\"i >> internal:role=button[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "select",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "selection": {
+        "value": "dark"
+      }
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"MCP\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_text",
+      "selector": "body",
+      "contains": "Đang tải kết nối MCP",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "body",
+      "contains": "Đang tải kết nối MCP",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    }
+  ],
+  "replay_verdict": "pass",
+  "checked_points": [
+    {
+      "no": 1,
+      "checks": 0
+    },
+    {
+      "no": 2,
+      "checks": 0
+    },
+    {
+      "no": 3,
+      "checks": 1
+    },
+    {
+      "no": 4,
+      "checks": 1
+    }
+  ],
+  "unchecked_points": [],
+  "replay_session_id": "ses_replay_9fd40b07-95ce-4089-a835-4b32b035267a",
+  "observed_expectations": [
+    {
+      "op": "expect_text",
+      "selector": "body",
+      "contains": "Đang tải kết nối MCP",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    },
+    {
+      "op": "expect_text",
+      "selector": "body",
+      "contains": "Đang tải kết nối MCP",
+      "value_mode": "literal",
+      "text_source": "inner_text",
+      "note": "observed (not confirmed)"
+    }
+  ],
+  "definition_sha256": "9f32f200038cf51ed042950d925016ca64225faae985b70d417763d47f12b655",
+  "build_identity": {
+    "identity_id": "external-17b5a9b64f35",
+    "content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1"
+  }
+}

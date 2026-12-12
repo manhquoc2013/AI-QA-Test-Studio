@@ -283,6 +283,26 @@ class Repository:
             stories.append(story)
         return {"project_id": project_id, "stories": stories}
 
+    def list_project_test_cases(self, project_id: str) -> list[dict[str, Any]]:
+        """Every case of one project, flat and in tree order (M-020/F-071 read).
+
+        Read-only and never queued. Same columns and order as the ``cases``
+        lists inside :meth:`load_tree`, so a client that switches from the tree
+        to this list sees identical rows; ``payload_json`` stays the stored
+        text — decoding a payload belongs to the reader, not here.
+        """
+        rows = self._conn.execute(
+            "SELECT c.id, c.scenario_id, c.code, c.title, c.objective, c.test_type,"
+            " c.priority, c.binding_status, c.review_flag, c.payload_json,"
+            " c.script_path, c.last_run_status, c.heal_confidence, c.updated_at"
+            " FROM test_cases c"
+            " JOIN test_scenarios s ON s.id = c.scenario_id"
+            " JOIN test_stories t ON t.id = s.story_id"
+            " WHERE t.project_id = ? ORDER BY t.rowid, s.rowid, c.rowid",
+            (project_id,),
+        ).fetchall()
+        return [dict(zip(_CASE_KEYS, row)) for row in rows]
+
     def search_chunks(
         self, project_id: str, query: str, limit: int = 10
     ) -> list[dict[str, Any]]:

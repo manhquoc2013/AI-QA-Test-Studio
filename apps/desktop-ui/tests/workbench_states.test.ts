@@ -6,6 +6,7 @@
 // Source-contract level for .tsx (Node type-stripping has no JSX transform);
 // the runtime focus walk named by AC-23 is recorded as a gap in the wave report.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +14,6 @@ import { test } from "node:test";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(HERE, "../src");
-const APP_ROOT = resolve(HERE, "..");
 
 function walk(dir: string, acc: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -117,6 +117,14 @@ test("AC-25 the four UX measures hold on the measured scenarios", () => {
   assert.match(narrow, /\.app-shell\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/, "one column at 390 wide");
   assert.doesNotMatch(narrow, /\d+px\s+\d+px\s+minmax/, "no multi-track grid survives below 760px");
 
-  // (d) zero contrast violations is the check-tokens exit-0 receipt quoted in the wave report.
-  assert.ok(APP_ROOT.length > 0);
+  // (d) zero contrast violations: run the contract's own instrument instead of
+  // asserting that a constant exists — the script is the measurement and its
+  // exit code is the number.
+  const contrast = spawnSync("node", [resolve(HERE, "../scripts/check-tokens.mjs")], {
+    cwd: resolve(HERE, ".."),
+    encoding: "utf8",
+  });
+  assert.equal(contrast.status, 0, `check-tokens failed:\n${contrast.stdout}\n${contrast.stderr}`);
+  assert.match(contrast.stdout, /check-tokens: OK/);
+  assert.match(contrast.stdout, /colour literals\s+:\s+0/);
 });

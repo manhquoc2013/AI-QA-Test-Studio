@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC23-1440L",
+  "run_id": "agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f",
+  "claim_id": "MjM5Nzg4ZGMtZmY0Zi00OGM0LWExYTktNTEwMmY2ZDU4Yzg4",
+  "owner_session_id": "ses_d978269bbffersxqecSZ9FaOyr",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "1231e37aecc549a68eae6c730f66ca6ad50b5f24657e14a60512cf4fac614240",
+  "evidence_sha256": "ec91daddbbf9d3b24a1fed9e61f43bcd71770ffbd41d14fe3fbde4cc36afa081",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC23-1440L\\2026-12-12T04-26-52-490Z-agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f.json",
+  "issued_at": "2026-12-12T04:26:52.490Z",
+  "oracle_checks": [
+    {
+      "no": 4,
+      "expected": "Vòng focus hiển thị rõ trong theme Sáng (token --theme-focus #2563eb; outline 2px solid, offset 2px).",
+      "tool_call_id": "chatcmpl-tool-93b8f58f8b46530b",
+      "step_call_id": "chatcmpl-tool-8be56e6a76d11aae",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": [
+    {
+      "no": 4,
+      "expected": "{\"ref\":\"d2e249\",\"value\":\"Sáng\"}",
+      "tool_call_id": "chatcmpl-tool-80f394b989f9d3b8",
+      "step_call_id": "chatcmpl-tool-9c52bbadad5b96f2",
+      "method": "browser.assert"
+    }
+  ]
+}

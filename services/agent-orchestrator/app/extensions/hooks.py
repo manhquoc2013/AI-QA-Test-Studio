@@ -241,8 +241,16 @@ def ensure_loaded(
         if _ACTIVE is not None and not force:
             return _ACTIVE  # another entry point already armed this process
         resolved = Path(root).expanduser() if root is not None else extensions_root()
-        if not resolved.exists():
+        if root is not None and not resolved.exists():
+            # A caller named a root that is not there: nothing to load, as before.
             return _ACTIVE
+        if root is None:
+            # A fresh install has no extensions tree yet, but the builtin level
+            # ships inside the package and must still load — otherwise the four
+            # default MCP servers are declared and never seen (the panel lists
+            # `runtime.loaded()`, which stayed empty). Creating the workspace
+            # level costs one directory and changes no permission.
+            resolved.mkdir(parents=True, exist_ok=True)
         writer = audit if audit is not None else _audit_writer(repository, db_path)
         return load(
             resolved, audit=writer, project_root=project_root, project_id=project_id

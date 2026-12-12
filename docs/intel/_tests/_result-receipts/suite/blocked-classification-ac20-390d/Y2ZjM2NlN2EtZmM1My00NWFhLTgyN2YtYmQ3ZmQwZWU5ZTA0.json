@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "state": "committed",
+  "test_plan_id": "suite",
+  "run_id": "blocked-classification-ac20-390d",
+  "claim_id": "Y2ZjM2NlN2EtZmM1My00NWFhLTgyN2YtYmQ3ZmQwZWU5ZTA0",
+  "owner_session_id": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+  "owner_agent": "test-manager",
+  "request_sha256": "915374220bc7c7cd2b0165ffeb8e5225d06d6576e83532f1e69165a44cb518c8",
+  "payload_sha256": "9558bad9f170ce11d778ff4ca0a588ee70b64f28c6f7a4a6b0829b9124af7650",
+  "summary": {
+    "passed": 4,
+    "failed": 7,
+    "skipped": 1,
+    "total": 12
+  },
+  "recorded_ids": [
+    "M020-AC20-390D"
+  ],
+  "rejected_ids": [],
+  "invalid_stripped": 0
+}

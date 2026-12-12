@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC23-1440D",
+  "run_id": "agent-f4c54308-a06a-45ab-b680-8fef1dfe53c2",
+  "claim_id": "Yzk1M2FjNDYtZDdhYy00NWZiLThmZDItM2U3NDU0M2E1MDg5",
+  "owner_session_id": "ses_d97748283ffeTQv6OqhxbyIE3J",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "6c6a1558cf7126f1f5480df2d516f9d42bf6611544061fdc915fc87a6f49dc46",
+  "evidence_sha256": "4dd2d7683a51050eb2ee6f2ff4f85c996c51095bec3b5a1597695090fb308b05",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC23-1440D\\2026-12-12T04-45-13-080Z-agent-f4c54308-a06a-45ab-b680-8fef1dfe53c2.json",
+  "issued_at": "2026-12-12T04:45:13.080Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "Mọi control tới được bằng Tab theo thứ tự đọc.",
+      "tool_call_id": "chatcmpl-tool-9b4b8be8134d1f36",
+      "step_call_id": "chatcmpl-tool-bdb5cb182abba288",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 2,
+      "expected": "Esc trả focus ở cả ba mục: popup biến mất, focus về nút rail 'Cấu hình'.",
+      "tool_call_id": "chatcmpl-tool-ae79e2fa573673a8",
+      "step_call_id": "chatcmpl-tool-9238236c60a617e1",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 3,
+      "expected": "Không có bẫy focus ngoài dialog; ghi chính xác nếu có lần rơi ra ngoài.",
+      "tool_call_id": "chatcmpl-tool-ac594f626712d611",
+      "step_call_id": "chatcmpl-tool-8b5a07aefc3d28ee",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 4,
+      "expected": "Vòng focus hiển thị rõ trong theme Tối (token --theme-focus #7aa2ff; outline 2px solid, offset 2px).",
+      "tool_call_id": "chatcmpl-tool-99b98c3717b4eee1",
+      "step_call_id": "chatcmpl-tool-a9a2ae356b7b2686",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

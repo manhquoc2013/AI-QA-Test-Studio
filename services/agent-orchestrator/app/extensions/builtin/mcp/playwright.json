@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "MCP-PLAYWRIGHT",
+  "kind": "mcp",
+  "name": "Playwright MCP — trình duyệt thật",
+  "version": "1.0.0",
+  "requires": {},
+  "permissions": {
+    "fs_read": [],
+    "fs_write": [],
+    "hosts": []
+  },
+  "transport": "stdio",
+  "command": ["cmd", "/c", "npx", "@playwright/mcp@latest"],
+  "args": [],
+  "env": {},
+  "health": {
+    "timeout_ms": 15000,
+    "interval_ms": 20000,
+    "tool": "initialize"
+  },
+  "restart": {
+    "max_restarts": 2,
+    "backoff_ms": 1000
+  }
+}

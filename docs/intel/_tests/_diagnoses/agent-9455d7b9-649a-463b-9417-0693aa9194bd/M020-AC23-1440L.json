@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "tc_id": "M020-AC23-1440L",
+  "branch": "test",
+  "note": "Vòng focus chỉ thấy bằng mắt; chưa đo được outline/--theme-focus. Chuỗi 25 Tab + 10 Shift+Tab mới ghi 14 điểm trong popup. Nút mở button.settings-btn vắng ở lần đo thứ hai — ảnh 03:04 còn nút 'Cấu hình' trên topbar, ảnh 03:07 không còn. Thân popup báo 'Không đọc được cấu hình' / 'Failed to fetch' do máy chủ 127.0.0.1:8765 chặn nguồn Vite; bản sửa c9468fc83 cần khởi động lại dịch vụ. Đạt: 1440×900, Sáng, bảy mục và ô chọn theme Tab tới được, Esc trả focus về nút mở.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_annotations/f6f35d0122aa192f673061815a66cddc38738fc6aecb0484d025bed1d52e158e.json",
+  "session_id": "ses_d97c86a87ffenkMFKALsaLjYas",
+  "updated_at": "2026-12-12T03:15:28.880Z"
+}

@@ -1,8 +1,23 @@
-import { useState } from "react";
-import { Button, Dialog, StateView, Table } from "../ui";
+import { useState, type FormEvent } from "react";
+import { Button, Dialog, Field, StateView, Table, TextInput } from "../ui";
 import { getJson } from "../api/http";
+import { createProject } from "../api/runs";
 
 export const PROJECT_STORAGE_KEY = "aiqa.project";
+
+/**
+ * Fired on success so the shell reloads the project's data without the switcher
+ * having to own it: `storage` does not fire in the window that wrote it.
+ */
+export const PROJECT_CHANGED_EVENT = "aiqa:project-changed";
+
+function announceProject(id: string | null): void {
+  try {
+    window.dispatchEvent(new CustomEvent(PROJECT_CHANGED_EVENT, { detail: { id } }));
+  } catch {
+    // A blocked dispatch only costs the live refresh; storage still holds the id.
+  }
+}
 
 interface ProjectRow {
   id: string;
@@ -40,6 +55,9 @@ export function ProjectSwitcher() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(readStoredProject);
+  const [draftName, setDraftName] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   const selected = rows?.find((row) => row.id === selectedId) ?? null;
 
@@ -67,7 +85,33 @@ export function ProjectSwitcher() {
   const choose = (id: string) => {
     setSelectedId(id);
     storeProject(id);
+    announceProject(id);
     setOpen(false);
+  };
+
+  const submitCreate = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = draftName.trim();
+    if (!name) {
+      setCreateError("Tên dự án không được để trống.");
+      return;
+    }
+    setCreating(true);
+    setCreateError(null);
+    try {
+      const created = await createProject(name);
+      setRows((prev) =>
+        prev ? [...prev.filter((row) => row.id !== created.id), created] : [created],
+      );
+      setDraftName("");
+      choose(created.id);
+      // Refresh from the server too: the optimistic row only keeps this launch honest.
+      void load();
+    } catch (cause) {
+      setCreateError(cause instanceof Error ? cause.message : "Không tạo được dự án.");
+    } finally {
+      setCreating(false);
+    }
   };
 
   return (
@@ -103,8 +147,30 @@ export function ProjectSwitcher() {
         open={open}
         onClose={() => setOpen(false)}
         title="Chọn dự án"
-        description="Danh sách đọc từ orchestrator (GET /projects)."
+        description="Tạo dự án mới, hoặc chọn một dự án đã có."
       >
+        <form className="ui-stack" aria-label="Tạo dự án mới" onSubmit={submitCreate}>
+          <Field
+            label="Tên dự án"
+            htmlFor="project-create-name"
+            hint="Mã dự án do dịch vụ sinh; tên dùng để hiển thị và tìm lại."
+            error={createError ?? undefined}
+          >
+            <TextInput
+              id="project-create-name"
+              value={draftName}
+              onChange={(e) => setDraftName(e.target.value)}
+              placeholder="Ví dụ: Cổng thanh toán"
+              autoComplete="off"
+              disabled={creating}
+            />
+          </Field>
+          <div className="ui-actions">
+            <Button type="submit" variant="primary" size="sm" disabled={creating}>
+              {creating ? "Đang tạo…" : "Tạo dự án"}
+            </Button>
+          </div>
+        </form>
         {loading ? (
           <StateView state="loading" title="Đang tải danh sách dự án…" />
         ) : error ? (
@@ -122,7 +188,7 @@ export function ProjectSwitcher() {
           <StateView
             state="empty"
             title="Chưa có dự án nào"
-            description="Workspace này chưa có dự án nào. Tạo dự án ở khu Dự án rồi mở lại danh sách."
+            description="Workspace này chưa có dự án nào. Nhập tên ở trên rồi bấm Tạo dự án."
             action={
               <Button size="sm" onClick={() => void load()}>
                 Tải lại

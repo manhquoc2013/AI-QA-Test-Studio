@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "tc_id": "M020-AC20-1440D",
+  "branch": "test",
+  "note": "Chưa quan sát được khối đang tải: bốn lần dò khối đều 0 phần tử vì thao tác chỉ kết thúc sau khi trang ổn định; khối sống 2-49 ms rồi chuyển sang khối lỗi. Ca cần đoạn mã theo dõi DOM trong trang, phiên kiểm thử từ chối; không giữ được request chờ. Tiền đề đạt: 1440×900, Tối, popup bảy mục. 8765 vẫn chặn CORS; instance tạm 8791 trả lời rồi mất kết nối. Cần giữ request chờ (hoặc đo trong trang) và 8765 nhận nguồn Vite rồi chạy lại.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_annotations/fd5c9addd4792027860ed90000a383055651a47291e62bd3967336cd70ff3714.json",
+  "session_id": "ses_d97c86a87ffenkMFKALsaLjYas",
+  "updated_at": "2026-12-12T03:21:31.730Z"
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "S-AI-MEMORY",
+  "kind": "skill",
+  "name": "AI memory — nhớ quyết định giữa các phiên",
+  "version": "1.0.0",
+  "requires": {
+    "mcp": []
+  },
+  "permissions": {
+    "fs_read": [],
+    "fs_write": [],
+    "hosts": []
+  },
+  "description": "Ghi lại quyết định, bẫy và quy ước để phiên sau không hỏi lại người dùng.",
+  "prompt": "Sau mỗi quyết định không hiển nhiên hoặc mỗi bẫy gặp phải: ghi một dòng dạng quy tắc, kèm bằng chứng ngắn. Không ghi lại điều code, test hay tài liệu đã nói rõ.",
+  "token_budget": 1500
+}

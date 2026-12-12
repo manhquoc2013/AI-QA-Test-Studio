@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "tc_id": "M020-AC17-390L",
+  "branch": "product",
+  "note": "Tab không bị giữ trong hộp thoại: 16 lần Tab có 10 lần focus ra ngoài (năm nút thanh bên, thanh trên, ba tab, nút nền) — trái yêu cầu 0 lần. Bẫy Tab chỉ quấn ở phần tử đầu/cuối, danh sách cuối gồm cả nút ẩn nên Tab từ control cuối nhảy về đầu trang. Sau Escape focus không về nút 'Cấu hình'; phần này chưa kết luận vì trang báo 'themePreferenceFromSchema is not defined'. Chưa chạy 9/25 Tab, 10 Shift+Tab; chưa đo viền focus.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/562390378b4ef9462839ed7ea27e116ea4dd4e06bf395974f5ebdde59b906bc6/result.json",
+  "session_id": "ses_d97c86a87ffenkMFKALsaLjYas",
+  "updated_at": "2026-12-12T03:25:20.990Z"
+}

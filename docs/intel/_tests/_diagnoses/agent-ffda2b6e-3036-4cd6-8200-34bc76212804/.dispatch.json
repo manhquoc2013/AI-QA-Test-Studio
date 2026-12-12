@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.2",
+  "tc_ids": [
+    "M020-AC20-390D"
+  ],
+  "requested_at": {
+    "M020-AC20-390D": "2026-12-12T04:15:26.496Z"
+  },
+  "sessions": {
+    "M020-AC20-390D": "ses_d978e3beaffeiUX6aNbaYvdkQS"
+  },
+  "request_keys": {
+    "M020-AC20-390D": "diagnose-after:failure-history:agent-ffda2b6e-3036-4cd6-8200-34bc76212804:4b57a576f6de68e6f4af784ebbaf3fab467424572e49d7bc17de026b135f75fb"
+  },
+  "stalled": {}
+}

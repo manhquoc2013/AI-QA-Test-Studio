@@ -348,18 +348,38 @@ SKILL_SETTING_KEYS: tuple[SettingKey, ...] = (
         key="skills.limits",
         type="object",
         default={"max_bytes": 8 * 1024 * 1024, "max_entries": 2_000},
-        description="Install caps: uncompressed bytes and entry count, both inclusive (D-2).",
+        description="Giới hạn khi cài: số byte và số mục, tính cả hai đầu.",
     ),
     SettingKey(
         key="skills.pins",
         type="object",
         default={},
-        description='Pinned skills: {"<skill_id>": {"version": "<semver>"}} (D-4).',
+        description='Kỹ năng đã ghim: {"<skill_id>": {"version": "<semver>"}}.',
     ),
     SettingKey(
         key="skills.selection",
         type="object",
         default={"enabled": True, "default_token_budget": 10_000},
-        description="Selection switch and the default remaining budget a step may spend (D-6).",
+        description="Bật/tắt việc chọn kỹ năng và ngân sách mặc định còn lại cho mỗi bước.",
+    ),
+)
+
+
+#: M-020 / F-072 AC-16 (OD-1): the single key the UI surface stores. It is owned by
+#: the workbench UX, not by the service: the theme popup writes it and
+#: ``shell/theme.ts`` reads it, so it stays out of ``DEFAULT_SETTING_KEYS`` for the
+#: same reason the skills tuple does — every other module's suite boots with ``()``
+#: and a bare ``create_app()`` declares no UI key. ``create_app(settings_keys=...)``
+#: installs it, which is what turns ``PUT /settings/ui.theme`` into a typed write
+#: instead of the ``localStorage`` fallback. ``enum`` is the registry's closed-set
+#: type: a value outside ``system | light | dark`` is a 422 ``enum_violation``, and
+#: ``secret=False`` keeps the choice in plain text (it is not a credential).
+UI_SETTING_KEYS: tuple[SettingKey, ...] = (
+    SettingKey(
+        key="ui.theme",
+        type="enum",
+        default="system",
+        enum=("system", "light", "dark"),
+        description="Giao diện áp dụng cho toàn bộ ứng dụng: theo hệ thống, sáng hoặc tối.",
     ),
 )

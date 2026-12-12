@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.2",
+  "tc_ids": [
+    "M020-AC20-1440L",
+    "M020-AC20-390D",
+    "M020-AC20-390L",
+    "M020-AC23-1440D",
+    "M020-AC23-1440L",
+    "M020-AC17-1440D",
+    "M020-AC17-1440L",
+    "M020-AC17-390D",
+    "M020-AC17-390L",
+    "M020-AC20-1440D",
+    "M020-AC23-390D"
+  ],
+  "requested_at": {
+    "M020-AC20-1440L": "2026-12-12T03:09:05.319Z",
+    "M020-AC20-390D": "2026-12-12T03:28:27.470Z",
+    "M020-AC20-390L": "2026-12-12T03:32:29.951Z",
+    "M020-AC23-1440D": "2026-12-12T03:16:57.606Z",
+    "M020-AC23-1440L": "2026-12-12T03:14:06.092Z",
+    "M020-AC17-1440D": "2026-12-12T03:05:30.278Z",
+    "M020-AC17-1440L": "2026-12-12T03:06:17.320Z",
+    "M020-AC17-390D": "2026-12-12T03:06:29.392Z",
+    "M020-AC17-390L": "2026-12-12T03:24:17.599Z",
+    "M020-AC20-1440D": "2026-12-12T03:20:53.594Z",
+    "M020-AC23-390D": "2026-12-12T03:44:11.964Z"
+  },
+  "sessions": {
+    "M020-AC20-1440L": "ses_d97c86a87ffenkMFKALsaLjYas",
+    "M020-AC20-390D": "ses_d97c86a87ffenkMFKALsaLjYas",
+    "M020-AC20-390L": "ses_d97c86a87ffenkMFKALsaLjYas",
+    "M020-AC23-1440D": "ses_d97c86a87ffenkMFKALsaLjYas",
+    "M020-AC23-1440L": "ses_d97c86a87ffenkMFKALsaLjYas",
+    "M020-AC17-1440D": "ses_d97cd8f0dffePboJeikuCzTAnB",
+    "M020-AC17-1440L": "ses_d97cd8f0dffePboJeikuCzTAnB",
+    "M020-AC17-390D": "ses_d97cd8f0dffePboJeikuCzTAnB",
+    "M020-AC17-390L": "ses_d97c86a87ffenkMFKALsaLjYas",
+    "M020-AC20-1440D": "ses_d97c86a87ffenkMFKALsaLjYas",
+    "M020-AC23-390D": "ses_d97a61a0bffeXamwMvYzFd7EKu"
+  },
+  "request_keys": {
+    "M020-AC20-1440L": "diagnose-after:failure-history:agent-9455d7b9-649a-463b-9417-0693aa9194bd:855aff475f1d6f0e0e37e859a69eb2c56724b34fc7133df03ae65d750072b0fa",
+    "M020-AC20-390D": "diagnose-after:failure-history:agent-9455d7b9-649a-463b-9417-0693aa9194bd:16aaf9bc8c75ee2cd624e6a46848b5ff694b36c18c3a1f60fa1f72debb431fda",
+    "M020-AC20-390L": "diagnose-after:failure-history:agent-9455d7b9-649a-463b-9417-0693aa9194bd:0360591dbac63a6e1a3bc4049b20734a406c364bc265a92f6e88998feee02d34",
+    "M020-AC23-1440D": "diagnose-after:failure-history:agent-9455d7b9-649a-463b-9417-0693aa9194bd:50de3b4b0809938345738eea3d6f75e83b2d3345d916156108d0a18a9b3537ed",
+    "M020-AC23-1440L": "diagnose-after:failure-history:agent-9455d7b9-649a-463b-9417-0693aa9194bd:14bc5035987b590a1ce1a91dbf412a1ee65138dcc7a0576e1a1943b7e727d6c3",
+    "M020-AC17-1440D": "diagnose-after:failure-history:agent-9455d7b9-649a-463b-9417-0693aa9194bd:b3355b60f187b50cccfb5a1fc7f88bc6d4f0a1cb39c8a9ec302fb38e9296921d",
+    "M020-AC17-1440L": "diagnose-after:failure-history:agent-9455d7b9-649a-463b-9417-0693aa9194bd:2dd32e9c63c6e6430df255d95b115f9ee26e31989df01d232d28d80e2aec66b1",
+    "M020-AC17-390D": "diagnose-after:failure-history:agent-9455d7b9-649a-463b-9417-0693aa9194bd:88a862e6e229c7a73c02ea297f0d993a2de8da922151918eacf0f193f070e7f3",
+    "M020-AC17-390L": "diagnose-after:failure-history:agent-9455d7b9-649a-463b-9417-0693aa9194bd:4c527889aead910c07e6e812c504e9fa40317543c42e6cd8a107c65ac1d3ebd3",
+    "M020-AC20-1440D": "diagnose-after:failure-history:agent-9455d7b9-649a-463b-9417-0693aa9194bd:047737d0505749df4124eeb9657d2c4ecf792be83577f676312997dd10b7b288",
+    "M020-AC23-390D": "diagnose-after:failure-history:agent-9455d7b9-649a-463b-9417-0693aa9194bd:ee7103318589f52cc45db2a093d7a366924ed0b213a3d6716a82c424121f8d79"
+  },
+  "stalled": {}
+}

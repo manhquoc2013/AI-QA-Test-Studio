@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC20-1440L",
+  "run_id": "agent-ffda2b6e-3036-4cd6-8200-34bc76212804",
+  "claim_id": "YTFlMzAwOTYtZjQ2ZC00NGZmLTkzNzgtZGNkYjQ2ZTllZTMx",
+  "owner_session_id": "ses_d9793d435ffeuehDBD8VQf7Psn",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "95ea5c0ba81301ef7de885dc1e96f38a09114b1679bf261cef6814fd87dee888",
+  "evidence_sha256": "859e09f009fb8ff77a97b3f660c9a80a77f34f95ca9d869f46653f73b754bcc3",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC20-1440L\\2026-12-12T04-08-38-944Z-agent-ffda2b6e-3036-4cd6-8200-34bc76212804.json",
+  "issued_at": "2026-12-12T04:08:38.944Z",
+  "oracle_checks": [
+    {
+      "no": 1,
+      "expected": "Khối loading trong DOM có role='status', aria-live='polite', aria-busy='true'.",
+      "tool_call_id": "chatcmpl-tool-b1c2110e7d9f3e19",
+      "step_call_id": "chatcmpl-tool-ab0e54d1c48aee20",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 2,
+      "expected": "Spinner .ui-state__spinner có aria-hidden='true'.",
+      "tool_call_id": "chatcmpl-tool-b11cf3c49fa13780",
+      "step_call_id": "chatcmpl-tool-ab0e54d1c48aee20",
+      "method": "browser.vision_assert"
+    },
+    {
+      "no": 3,
+      "expected": "Ảnh chụp khối loading + markup/aria, khung nhìn 1440×900, theme Sáng.",
+      "tool_call_id": "chatcmpl-tool-a5dc0e53fa9ec4aa",
+      "step_call_id": "chatcmpl-tool-98fc7767070d64ec",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

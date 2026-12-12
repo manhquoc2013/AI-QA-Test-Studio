@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC20-1440D",
+  "run_id": "agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717",
+  "claim_id": "YjhkNDllNGYtZWJmYy00OTRmLWEyNDctNDdkNTAxNGRjYTJl",
+  "owner_session_id": "ses_d97a50512ffebRRWd3rEYtl3xC",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "9f32f200038cf51ed042950d925016ca64225faae985b70d417763d47f12b655",
+  "evidence_sha256": "e2aec37e8c72d2608508d6de419c41638b37d691a740a37e00ef8fb45691fa39",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC20-1440D\\2026-12-12T03-51-37-547Z-agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717.json",
+  "issued_at": "2026-12-12T03:51:37.547Z",
+  "oracle_checks": [],
+  "oracle_failures": [
+    {
+      "no": 3,
+      "expected": "{\"ref\":\"[role='dialog'] [role='status'][aria-live='polite'][aria-busy='true']\",\"state\":\"visible\"}",
+      "tool_call_id": "chatcmpl-tool-8682ce30021ce043",
+      "step_call_id": "chatcmpl-tool-82c036833ea48243",
+      "method": "browser.assert"
+    },
+    {
+      "no": 3,
+      "expected": "{\"ref\":\"[role='dialog'] .ui-state__spinner[aria-hidden='true']\",\"state\":\"visible\"}",
+      "tool_call_id": "chatcmpl-tool-9aa9fbc0bc654b1d",
+      "step_call_id": "chatcmpl-tool-82c036833ea48243",
+      "method": "browser.assert"
+    }
+  ]
+}

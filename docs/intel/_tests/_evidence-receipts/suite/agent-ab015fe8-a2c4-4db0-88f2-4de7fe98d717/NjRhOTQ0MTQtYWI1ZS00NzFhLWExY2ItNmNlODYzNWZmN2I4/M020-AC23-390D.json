@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC23-390D",
+  "run_id": "agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717",
+  "claim_id": "NjRhOTQ0MTQtYWI1ZS00NzFhLWExY2ItNmNlODYzNWZmN2I4",
+  "owner_session_id": "ses_d979f820dffez7YErUloRFQV5s",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "36faa9fce99566fb51dda129b438c3d1ce3e8a06c92d5cdf4e13c4b523bc1732",
+  "evidence_sha256": "c00e267e8bce190e0b9c38af3437c2fa4e1624b4e7e2d59ed7ee7ef255271878",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC23-390D\\2026-12-12T03-55-11-061Z-agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717.json",
+  "issued_at": "2026-12-12T03:55:11.061Z",
+  "oracle_checks": [
+    {
+      "no": 4,
+      "expected": "Vòng focus hiển thị rõ trong theme Tối: ảnh chụp có viền focus (token --theme-focus #7aa2ff; :focus-visible outline 2px solid var(--theme-focus), offset 2px).",
+      "tool_call_id": "chatcmpl-tool-8ce275235bdcd7ba",
+      "step_call_id": "chatcmpl-tool-b387fd5df794a644",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717",
+  "tc_id": "M020-AC23-390D",
+  "branch": "unresolved",
+  "note": "Ba lần đo cho focus sau Esc là body (lần 1; Tab kế tiếp vào 'Dự án') và nút 'Dự án' (lần 2–3), không phải nút đã mở popup. Popup mở bằng Ctrl+K → 'Mở Cấu hình' nên phần tử đã mở nằm trong bảng lệnh và biến mất cùng nó; hộp thoại lưu phần tử đang focus lúc mở rồi trả lại khi đóng, nên khi phần tử đó bị gỡ, focus rơi về body. Cần chốt: ở 390×760 trả focus về phần tử đang focus trước khi mở có chấp nhận được không, và việc lần đo 1 rơi về body có chấp nhận được không.",
+  "evidence_ref": "docs/intel/_tests/_evidence/M020-AC23-390D/2026-12-12T03-55-11-061Z-agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717.json",
+  "session_id": "ses_d97a06e2cffeL5177Vtq4E6yCW",
+  "updated_at": "2026-12-12T03:56:32.807Z"
+}

@@ -1,11 +1,27 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TestTree } from "./components/explorer/TestTree";
+import { TestTree as ProjectTestTree } from "./components/workbench/TestTree";
 import { IsoCaseForm } from "./components/workspace/IsoCaseForm";
 import { ScriptDiffViewer } from "./components/workspace/ScriptDiffViewer";
 import { EvidenceTab } from "./components/workspace/EvidenceTab";
-import { Button, StateView, Tabs } from "./ui";
+import { Badge, Button, StateView, Table, Tabs } from "./ui";
+import type { BadgeTone } from "./ui";
 import { CommandPalette, type PaletteCommand } from "./shell/CommandPalette";
-import { ProjectSwitcher } from "./shell/ProjectSwitcher";
+import {
+  ProjectSwitcher,
+  PROJECT_CHANGED_EVENT,
+  PROJECT_STORAGE_KEY,
+} from "./shell/ProjectSwitcher";
+import {
+  listMcpConnections,
+  listProjectRuns,
+  listProjectTestCases,
+  listRunEvidence,
+  type EvidenceEntry as RunEvidenceEntry,
+  type McpConnectionRow,
+  type RunRow,
+  type TestCaseRow,
+} from "./api/runs";
 import {
   AgentStreamPanel,
   type StreamEntry,
@@ -46,6 +62,52 @@ const CONNECTION_LABELS: Record<string, string> = {
   closed: "Mất kết nối",
   error: "Lỗi kết nối",
 };
+
+/** Run status → badge tone; the colour is a role pair, never a literal. */
+const RUN_STATUS_TONE: Record<string, BadgeTone> = {
+  PENDING: "neutral",
+  RUNNING: "info",
+  PASSED: "success",
+  FAILED: "danger",
+  HEALED: "info",
+  SKIPPED: "neutral",
+  CANCELLED: "neutral",
+};
+
+function readStoredProjectId(): string | null {
+  try {
+    return window.localStorage.getItem(PROJECT_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** `http.ts` already turns a failure into a sentence a person can act on. */
+function describeError(cause: unknown, fallback: string): string {
+  const detail = cause instanceof Error ? cause.message.trim() : "";
+  return detail.length > 0 ? detail : fallback;
+}
+
+function formatDuration(ms: number | null): string {
+  if (ms === null || !Number.isFinite(ms)) return "—";
+  return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
+}
+
+function formatTimestamp(iso: string): string {
+  const parsed = new Date(iso);
+  return Number.isNaN(parsed.getTime()) ? iso : parsed.toLocaleString();
+}
+
+function formatBytes(size: number): string {
+  if (!Number.isFinite(size)) return "—";
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function runTone(status: string): BadgeTone {
+  return RUN_STATUS_TONE[status] ?? "neutral";
+}
 
 function RailIcon({ name, label }: { name: SectionId; label: string }): ReactNode {
   const common = {
@@ -144,6 +206,13 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const entryIdRef = useRef(0);
 
+  const [projectId, setProjectId] = useState<string | null>(readStoredProjectId);
+  const [cases, setCases] = useState<TestCaseRow[] | null>(null);
+  const [casesLoading, setCasesLoading] = useState(false);
+  const [casesError, setCasesError] = useState<string | null>(null);
+  const [casesReloadKey, setCasesReloadKey] = useState(0);
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+
   const { connectionState, subscribe, send } = useWebSocket(
     orchestratorWsUrl(RUNTIME),
     RUNTIME.token,
@@ -185,6 +254,51 @@ export function App() {
       id: "projects" as const,
       label: "Dự án",
     };
+
+  // The switcher owns the pick; the shell reloads on its event (localStorage's
+  // `storage` event never fires in the window that wrote the key).
+  useEffect(() => {
+    const onProjectChanged = (event: Event) => {
+      const detail = (event as CustomEvent<{ id?: string | null }>).detail;
+      const next = detail && typeof detail.id === "string" ? detail.id : null;
+      setProjectId(next);
+      setSelectedRunId(null);
+      setCases(null);
+      setCasesError(null);
+    };
+    window.addEventListener(PROJECT_CHANGED_EVENT, onProjectChanged);
+    return () => window.removeEventListener(PROJECT_CHANGED_EVENT, onProjectChanged);
+  }, []);
+
+  useEffect(() => {
+    // Read so the explorer's retry control re-runs this effect.
+    void casesReloadKey;
+    if (!projectId) {
+      setCases(null);
+      setCasesLoading(false);
+      setCasesError(null);
+      return;
+    }
+    let alive = true;
+    setCasesLoading(true);
+    setCasesError(null);
+    listProjectTestCases(projectId).then(
+      (rows) => {
+        if (!alive) return;
+        setCases(rows);
+        setCasesLoading(false);
+      },
+      (cause: unknown) => {
+        if (!alive) return;
+        setCases(null);
+        setCasesLoading(false);
+        setCasesError(describeError(cause, "Không tải được test case của dự án."));
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [projectId, casesReloadKey]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -245,15 +359,6 @@ export function App() {
         <span className="app-topbar__title">AI QA Test Studio</span>
         <ProjectSwitcher />
         <span className="app-topbar__spacer" />
-        <button
-          type="button"
-          className="settings-btn"
-          aria-haspopup="dialog"
-          aria-expanded={settingsOpen}
-          onClick={() => setSettingsOpen(true)}
-        >
-          Cấu hình
-        </button>
         <span className="status-pill" data-state={connectionState}>
           <span className="status-pill__dot" />
           <span className="status-pill__label">
@@ -264,9 +369,20 @@ export function App() {
 
       {section === "projects" ? (
         <>
-          {/* Left: Test Explorer — scrolls on its own (AC-1, AC-2, AC-6) */}
+          {/* Left: Test Explorer — the selected project's store rows, or the
+              live artifact tree until a project is chosen (AC-1, AC-2, AC-6) */}
           <aside className="app-pane app-pane--explorer">
-            <TestTree artifact={artifact} onSelectCase={setSelectedCase} />
+            {projectId ? (
+              <ProjectTestTree
+                projectId={projectId}
+                rows={cases}
+                loading={casesLoading}
+                error={casesError}
+                onRetry={() => setCasesReloadKey((key) => key + 1)}
+              />
+            ) : (
+              <TestTree artifact={artifact} onSelectCase={setSelectedCase} />
+            )}
           </aside>
 
           {/* Middle: Workspace with tab switching (AC-3, AC-6) */}
@@ -319,19 +435,23 @@ export function App() {
             />
           </aside>
         </>
-      ) : (
-        <section className="app-fallback" aria-label={activeSection.label}>
-          <StateView
-            state="empty"
-            title={activeSection.label}
-            description="Khu vực này sẽ được mở ở giai đoạn P6. Trong lúc đó workbench vẫn là màn hình làm việc chính."
-            action={
-              <Button size="sm" onClick={() => setSection("projects")}>
-                Quay lại Workbench
-              </Button>
-            }
+      ) : section === "runs" ? (
+        <RailPanel label={activeSection.label}>
+          <RunsPanel
+            projectId={projectId}
+            selectedRunId={selectedRunId}
+            onSelectRun={setSelectedRunId}
+            onOpenProjects={() => setSection("projects")}
           />
-        </section>
+        </RailPanel>
+      ) : section === "artifacts" ? (
+        <RailPanel label={activeSection.label}>
+          <ArtifactsPanel runId={selectedRunId} onOpenRuns={() => setSection("runs")} />
+        </RailPanel>
+      ) : (
+        <RailPanel label={activeSection.label}>
+          <ExtensionsPanel onOpenSettings={() => setSettingsOpen(true)} />
+        </RailPanel>
       )}
 
       <CommandPalette
@@ -341,6 +461,453 @@ export function App() {
       />
 
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+    </div>
+  );
+}
+
+/**
+ * The rail sections other than the workbench replace the three-pane body, so
+ * they take the same grid cell `.app-fallback` owns. `align-content: start` and
+ * `overflow: auto` keep a long table usable at any height — the shell itself
+ * stays locked to 100vh and never grows a second scroll container.
+ */
+function RailPanel({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section
+      className="app-fallback"
+      aria-label={label}
+      style={{ alignContent: "start", justifyItems: "stretch", overflow: "auto" }}
+    >
+      {children}
+    </section>
+  );
+}
+
+interface RunsPanelProps {
+  projectId: string | null;
+  selectedRunId: string | null;
+  onSelectRun: (runId: string) => void;
+  onOpenProjects: () => void;
+}
+
+/** Rail › Lượt chạy: the selected project's runs, with the row picking a run. */
+function RunsPanel({ projectId, selectedRunId, onSelectRun, onOpenProjects }: RunsPanelProps) {
+  const [runs, setRuns] = useState<RunRow[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    // Read so the retry control re-runs this effect.
+    void reloadKey;
+    if (!projectId) {
+      setRuns(null);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+    let alive = true;
+    setLoading(true);
+    setError(null);
+    listProjectRuns(projectId).then(
+      (rows) => {
+        if (!alive) return;
+        setRuns(rows);
+        setLoading(false);
+      },
+      (cause: unknown) => {
+        if (!alive) return;
+        setRuns(null);
+        setLoading(false);
+        setError(describeError(cause, "Không tải được lượt chạy của dự án."));
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [projectId, reloadKey]);
+
+  const retry = () => setReloadKey((key) => key + 1);
+
+  if (!projectId) {
+    return (
+      <StateView
+        state="empty"
+        title="Chưa chọn dự án"
+        description="Chọn một dự án ở góc trên để xem các lượt chạy của dự án đó."
+        action={
+          <Button size="sm" onClick={onOpenProjects}>
+            Mở Workbench
+          </Button>
+        }
+      />
+    );
+  }
+  if (loading) {
+    return (
+      <StateView
+        state="loading"
+        title="Đang tải lượt chạy"
+        description="Đang đọc các lượt chạy của dự án đang chọn."
+      />
+    );
+  }
+  if (error) {
+    return (
+      <StateView
+        state="error"
+        title="Không tải được lượt chạy"
+        description={error}
+        action={
+          <Button size="sm" onClick={retry}>
+            Thử lại
+          </Button>
+        }
+      />
+    );
+  }
+  if (!runs || runs.length === 0) {
+    return (
+      <StateView
+        state="empty"
+        title="Chưa có lượt chạy"
+        description={`Dự án ${projectId} chưa có lượt chạy nào. Chạy một campaign để bản ghi đầu tiên xuất hiện.`}
+        action={
+          <Button size="sm" onClick={retry}>
+            Tải lại
+          </Button>
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="ui-stack">
+      <div className="ui-row">
+        <h2 className="ui-heading">Lượt chạy</h2>
+        <span className="ui-row__meta">{runs.length} lượt</span>
+        <span className="app-topbar__spacer" />
+        <Button size="sm" onClick={retry}>
+          Tải lại
+        </Button>
+      </div>
+      <Table>
+        <caption className="ui-note">
+          Lượt chạy của dự án {projectId} — chọn một dòng để xem hiện vật của nó.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Mã</th>
+            <th scope="col">Case</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col">Thời lượng</th>
+            <th scope="col">Tạo lúc</th>
+            <th scope="col">
+              <span className="ui-visually-hidden">Chọn</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {runs.map((run) => (
+            <tr
+              key={run.run_id}
+              aria-selected={run.run_id === selectedRunId}
+              onClick={() => onSelectRun(run.run_id)}
+            >
+              <td className="ui-mono ui-table__truncate" title={run.run_id}>
+                {run.run_id}
+              </td>
+              <td className="ui-table__truncate" title={run.case_id}>
+                {run.case_id}
+              </td>
+              <td>
+                <Badge size="sm" tone={runTone(run.status)}>
+                  {run.status}
+                </Badge>
+              </td>
+              <td>{formatDuration(run.duration_ms)}</td>
+              <td>{formatTimestamp(run.created_at)}</td>
+              <td>
+                {run.run_id === selectedRunId ? (
+                  <span className="ui-note">Đang chọn</span>
+                ) : (
+                  <Button
+                    size="sm"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onSelectRun(run.run_id);
+                    }}
+                  >
+                    Chọn
+                  </Button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </div>
+  );
+}
+
+interface ArtifactsPanelProps {
+  runId: string | null;
+  onOpenRuns: () => void;
+}
+
+/** Rail › Hiện vật: the files the chosen run wrote, or why nothing is shown. */
+function ArtifactsPanel({ runId, onOpenRuns }: ArtifactsPanelProps) {
+  const [entries, setEntries] = useState<RunEvidenceEntry[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    // Read so the retry control re-runs this effect.
+    void reloadKey;
+    if (!runId) {
+      setEntries(null);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+    let alive = true;
+    setLoading(true);
+    setError(null);
+    listRunEvidence(runId).then(
+      (rows) => {
+        if (!alive) return;
+        setEntries(rows);
+        setLoading(false);
+      },
+      (cause: unknown) => {
+        if (!alive) return;
+        setEntries(null);
+        setLoading(false);
+        setError(describeError(cause, "Không tải được hiện vật của lượt chạy."));
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [runId, reloadKey]);
+
+  const retry = () => setReloadKey((key) => key + 1);
+
+  if (!runId) {
+    return (
+      <StateView
+        state="empty"
+        title="Chưa chọn lượt chạy"
+        description="Chọn một lượt chạy ở mục Lượt chạy để xem hiện vật (ảnh, snapshot, log) của nó."
+        action={
+          <Button size="sm" onClick={onOpenRuns}>
+            Mở Lượt chạy
+          </Button>
+        }
+      />
+    );
+  }
+  if (loading) {
+    return (
+      <StateView
+        state="loading"
+        title="Đang tải hiện vật"
+        description={`Đang đọc hiện vật của lượt chạy ${runId}.`}
+      />
+    );
+  }
+  if (error) {
+    return (
+      <StateView
+        state="error"
+        title="Không tải được hiện vật"
+        description={error}
+        action={
+          <Button size="sm" onClick={retry}>
+            Thử lại
+          </Button>
+        }
+      />
+    );
+  }
+  if (!entries || entries.length === 0) {
+    return (
+      <StateView
+        state="empty"
+        title="Lượt chạy chưa có hiện vật"
+        description={`Lượt chạy ${runId} không ghi tệp nào vào thư mục bằng chứng.`}
+        action={
+          <Button size="sm" onClick={retry}>
+            Tải lại
+          </Button>
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="ui-stack">
+      <div className="ui-row">
+        <h2 className="ui-heading">Hiện vật</h2>
+        <span className="ui-row__meta">{entries.length} tệp</span>
+        <span className="app-topbar__spacer" />
+        <Button size="sm" onClick={retry}>
+          Tải lại
+        </Button>
+      </div>
+      <Table>
+        <caption className="ui-note">Hiện vật của lượt chạy {runId}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Tệp</th>
+            <th scope="col">Loại</th>
+            <th scope="col">Kích thước</th>
+            <th scope="col">Tạo lúc</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((entry) => (
+            <tr key={entry.path}>
+              <td className="ui-table__truncate ui-mono" title={entry.path}>
+                {entry.name}
+              </td>
+              <td>
+                <Badge size="sm" tone="neutral">
+                  {entry.kind}
+                </Badge>
+              </td>
+              <td>{formatBytes(entry.size_bytes)}</td>
+              <td>{formatTimestamp(entry.created_at)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </div>
+  );
+}
+
+const MCP_STATE_LABEL: Record<string, string> = {
+  running: "Đang chạy",
+  starting: "Đang khởi động",
+  stopped: "Đã dừng",
+  error: "Lỗi",
+};
+
+/** Rail › Tiện ích: the MCP servers the service knows, read-only. */
+function ExtensionsPanel({ onOpenSettings }: { onOpenSettings: () => void }) {
+  const [items, setItems] = useState<McpConnectionRow[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    // Read so the retry control re-runs this effect.
+    void reloadKey;
+    let alive = true;
+    setLoading(true);
+    setError(null);
+    listMcpConnections().then(
+      (rows) => {
+        if (!alive) return;
+        setItems(rows);
+        setLoading(false);
+      },
+      (cause: unknown) => {
+        if (!alive) return;
+        setItems(null);
+        setLoading(false);
+        setError(describeError(cause, "Không đọc được danh sách kết nối MCP."));
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [reloadKey]);
+
+  const retry = () => setReloadKey((key) => key + 1);
+
+  if (loading) {
+    return (
+      <StateView
+        state="loading"
+        title="Đang tải tiện ích"
+        description="Đang đọc danh sách kết nối MCP của dịch vụ."
+      />
+    );
+  }
+  if (error) {
+    return (
+      <StateView
+        state="error"
+        title="Không tải được tiện ích"
+        description={error}
+        action={
+          <Button size="sm" onClick={retry}>
+            Thử lại
+          </Button>
+        }
+      />
+    );
+  }
+  if (!items || items.length === 0) {
+    return (
+      <StateView
+        state="empty"
+        title="Chưa có kết nối MCP nào"
+        description="Dịch vụ chưa khai báo MCP server nào. Thêm ở Cấu hình › MCP rồi tải lại."
+        action={<Button size="sm" onClick={onOpenSettings}>Mở Cấu hình</Button>}
+      />
+    );
+  }
+
+  return (
+    <div className="ui-stack">
+      <div className="ui-row">
+        <h2 className="ui-heading">Tiện ích</h2>
+        <span className="ui-row__meta">{items.length} kết nối</span>
+        <span className="app-topbar__spacer" />
+        <Button size="sm" onClick={retry}>
+          Tải lại
+        </Button>
+        <Button size="sm" onClick={onOpenSettings}>
+          Mở Cấu hình
+        </Button>
+      </div>
+      <Table>
+        <caption className="ui-note">Kết nối MCP mà dịch vụ đang giữ</caption>
+        <thead>
+          <tr>
+            <th scope="col">Tên</th>
+            <th scope="col">Mã</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col">Công cụ</th>
+            <th scope="col">Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr key={item.id}>
+              <td className="ui-table__truncate" title={item.name}>
+                {item.name}
+              </td>
+              <td className="ui-mono ui-table__truncate" title={item.id}>
+                {item.id}
+              </td>
+              <td>
+                <Badge size="sm" tone={item.state === "error" ? "danger" : "neutral"}>
+                  {MCP_STATE_LABEL[item.state] ?? item.state}
+                </Badge>
+                {item.enabled ? null : <span className="ui-row__meta"> (tắt)</span>}
+              </td>
+              <td>{item.tools_count}</td>
+              <td className="ui-table__truncate" title={item.last_error ?? item.reason ?? ""}>
+                {item.last_error ?? item.reason ?? item.level ?? "—"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
     </div>
   );
 }

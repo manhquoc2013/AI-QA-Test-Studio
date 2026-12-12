@@ -57,8 +57,15 @@ def _items(outcome, name):
     return value if value is not None else _attr(outcome, name)
 
 
-def test_clean_install_loads_three_builtin_samples(tmp_path, monkeypatch):
-    """AC-F048-2: 3 loaded, 0 rejected, hashes present, no spawn, no network."""
+def test_clean_install_loads_the_builtin_samples(tmp_path, monkeypatch):
+    """AC-F048-2: the samples load, 0 rejected, hashes present, no spawn, no network.
+
+    The count moved from 3 to 13 when the product owner asked for the default
+    MCP servers and system skills to ship built in (M-020): the three original
+    samples plus the four `mcp/*.json` servers and the six `skills/*.json`
+    declarations. What this oracle still guarantees is the part that matters —
+    every one of them is *declared*, none is started at load, and no socket opens.
+    """
     def _no_network(*args, **kwargs):
         raise AssertionError("loading extensions opened a network socket (T-05)")
 
@@ -71,16 +78,17 @@ def test_clean_install_loads_three_builtin_samples(tmp_path, monkeypatch):
     loaded = [_as_dict(item) for item in _items(outcome, "loaded") or ()]
     rejected = list(_items(outcome, "rejected") or ())
     assert rejected == [], f"builtin samples must load cleanly: {rejected}"
-    assert len(loaded) == 3
+    assert len(loaded) == 13
     kinds = {_attr(item, "kind") for item in loaded}
     assert kinds == {"rule", "skill", "mcp"}
     for item in loaded:
         assert _attr(item, "manifest_sha256"), f"{_attr(item, 'id')} report has no manifest_sha256"
 
     servers = [item for item in loaded if _attr(item, "kind") == "mcp"]
-    assert len(servers) == 1
-    assert _attr(servers[0], "started") in (False, None)  # declared, never started
-    assert conn.execute("SELECT COUNT(*) FROM plugin_audit").fetchone()[0] >= 3
+    assert len(servers) == 5
+    for server in servers:
+        assert _attr(server, "started") in (False, None)  # declared, never started
+    assert conn.execute("SELECT COUNT(*) FROM plugin_audit").fetchone()[0] >= 13
     builtin = _items(outcome, "builtin_root")
     assert builtin is None or "builtin" in str(builtin)
 
@@ -95,7 +103,7 @@ def test_builtin_override_records_hash_and_one_row(tmp_path):
     first = _ext("hooks").load(root, audit=writer)
     loaded = [_as_dict(item) for item in _items(first, "loaded") or ()]
     ids = [_attr(item, "id") for item in loaded]
-    assert len(ids) == 3
+    assert len(ids) == 13
     # Shadow a builtin RULE: the override manifest below declares ``kind: rule``,
     # so the target must be the rule sample for the (kind, id) chain to collide.
     target = next(

@@ -1,0 +1,290 @@
+{
+  "payload": {
+    "schema_version": "1.0",
+    "report_id": "report-58cb7df9460c7881c404",
+    "run_id": "agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717",
+    "completed_at": "2026-12-12T04:03:44.632Z",
+    "manifest_id": "manifest-58cb7df9460c7881c404",
+    "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T03:45:19.967Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    },
+    "release_authority": false,
+    "signing_trust": "engine-ephemeral",
+    "total": 12,
+    "passed": 0,
+    "failed": 4,
+    "skipped": 8,
+    "cases": [
+      {
+        "tc_id": "M020-AC17-1440D",
+        "name": "AC-17 / 1440×900 / Tối — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+        "status": "fail",
+        "error": "Mục tiêu 4 không đạt: Tab không bị giữ trong popup Cấu hình. Trong 8 lần nhấn Tab liên tiếp, chỉ 4 lần đầu còn ở trong popup (nút 'Nâng cao', nút 'Nhật ký', ô 'skills.limits', ô 'skills.pins'); lần thứ 5 tiêu điểm văng ra khỏi popup (toàn trang không còn phần tử nào nhận tiêu điểm), và các lần 6-8 rơi vào các nút rail nền phía sau ('Dự án', 'Lượt chạy', 'Hiện vật') trong khi popup vẫn mở. Đã làm lại đúng trạng thái đó một lần nữa và kết quả lặp lại giống hệt. Nguyên nhân quan sát được: hai nút 'Lưu thay đổi' và 'Hoàn tác' ở cuối mục đang bị vô hiệu nên không nhận Tab, nên tiêu điểm đi thẳng ra ngoài thay vì quay về nút đầu popup. Bốn mục tiêu còn lại đều đạt: popup là hộp thoại phủ nền có lớp nền mờ và ba cột shell phía sau (không phải cột thứ tư); nền Tối được áp dụng (html mang data-theme='dark', ô chọn giao diện giá trị 'dark'); năm mục điều hướng đủ bằng Tab/Enter và đúng nút vừa Enter mang trạng thái mục hiện hành (5/5, chỉ có một nút mang trạng thái này); Escape đóng popup và trả tiêu điểm về đúng nút rail 'Cấu hình'.",
+        "duration_ms": 540000,
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_014218e7-c3de-4798-86ec-4c631285dd28",
+          "campaign_attempt_id": "attempt-d72a0673-25f5-4d3d-b096-312dd0c03200",
+          "shard_id": "shard-d8de625b30add987",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "13d0725a012a39a0a3401037a5bf92b058d1e130109c0eca61fe67674094ae3b",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "bbabb9557e9f8e3bacf1e238495a9b176d759a17baa6f0c192d9bfe209f199f9"
+        }
+      },
+      {
+        "tc_id": "M020-AC17-1440L",
+        "name": "AC-17 / 1440×900 / Sáng — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+        "status": "skip",
+        "error": "Ca này chưa được thực hiện trong lượt chạy này, nên không có bất kỳ nhận định nào về ứng dụng — không phải đạt cũng không phải hỏng. Lý do: lượt chạy của tôi hết ngân sách bước sau hai ca trước (AC-17 1440×900/Tối và AC-20 1440×900/Tối); ba ca còn lại của AC-17 không kịp chạy, trong đó có ca này. Đề nghị chạy lại từ đầu sau khi sửa lỗi ứng dụng đã ghi nhận: khi đi bộ Tab trong hộp thoại Cấu hình ở 1440×900 chủ đề Tối, toàn bộ ứng dụng bị hủy khỏi trang vì lỗi ReferenceError: TextInput is not defined tại ProjectSwitcher (src/shell/ProjectSwitcher.tsx:180), nên cùng hành trình bàn phím này ở chủ đề Sáng nhiều khả năng sẽ chạm đúng lỗi đó.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_266daa3f-ecd0-4f6f-a3f5-4b6fea3135af",
+          "campaign_attempt_id": "attempt-39b549c0-3758-45d0-8277-553e6d2d6849",
+          "shard_id": "shard-d8de625b30add987",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "19e3efe7e9e53db14e6750045439242cbdc69f059debc22530f29df74f5dca5f",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "41c2af5b8770eb2e8ad0eb64b240e3c0fb5283ac1c6183006aaa34b88a424b9a"
+        }
+      },
+      {
+        "tc_id": "M020-AC17-390D",
+        "name": "AC-17 / 390×760 / Tối — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+        "status": "skip",
+        "error": "Ca này chưa được thực hiện trong lượt chạy, nên không có nhận định nào về ứng dụng — không phải đạt cũng không phải hỏng. Lý do: lượt chạy hết ngân sách bước sau hai ca trước, nên các bước của ca này (khung nhìn 390×760, mở hộp thoại bằng Ctrl+K rồi Enter trên lệnh 'Mở Cấu hình', chọn chủ đề Tối, đi bộ Tab qua năm mục và nhấn Escape) chưa từng được bắt đầu. Đề nghị chạy lại từ đầu sau khi sửa lỗi ứng dụng đã ghi nhận ở cùng hành trình bàn phím: khi Tab trong hộp thoại Cấu hình ở 1440×900 chủ đề Tối, toàn bộ ứng dụng bị hủy khỏi trang vì lỗi ReferenceError: TextInput is not defined tại ProjectSwitcher (src/shell/ProjectSwitcher.tsx:180).",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_725d7d62-d93e-405c-8f83-0b8d04acf32a",
+          "campaign_attempt_id": "attempt-39b549c0-3758-45d0-8277-553e6d2d6849",
+          "shard_id": "shard-d8de625b30add987",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "548e74fdc09c0275fec68e4e6266680435295cfd14db04f83e0a75b9a63c30f1",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "7575b33ea3f3229977aa7e1391481177c43e23d8f254e9592db151b93dd7d566"
+        }
+      },
+      {
+        "tc_id": "M020-AC17-390L",
+        "name": "AC-17 / 390×760 / Sáng — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+        "status": "skip",
+        "error": "Ca này chưa được thực hiện trong lượt chạy, nên không có nhận định nào về ứng dụng — không phải đạt cũng không phải hỏng. Lý do: lượt chạy hết ngân sách bước sau hai ca trước, nên các bước của ca này (khung nhìn 390×760 — không dùng预设 390×844, mở hộp thoại bằng Ctrl+K rồi Enter trên lệnh 'Mở Cấu hình' vì ở chiều ngang này nút rail bị ẩn, chọn chủ đề Sáng, đi bộ Tab qua năm mục trong nav 'Mục cấu hình', nhấn Tab tám lần và Escape) chưa từng được bắt đầu. Đề nghị chạy lại từ đầu sau khi sửa lỗi ứng dụng đã ghi nhận ở cùng hành trình bàn phím: khi Tab trong hộp thoại Cấu hình ở 1440×900 chủ đề Tối, toàn bộ ứng dụng bị hủy khỏi trang vì lỗi ReferenceError: TextInput is not defined tại ProjectSwitcher (src/shell/ProjectSwitcher.tsx:180).",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_b5396f57-4b3c-47fe-810a-34fb90b3ea49",
+          "campaign_attempt_id": "attempt-39b549c0-3758-45d0-8277-553e6d2d6849",
+          "shard_id": "shard-d8de625b30add987",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "37af19c8c0a677d0180c71b7520f4be8fb6018acef6482dcd456ba650ba1bf49",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "a1aa2ebab3dcf49eda153b5cb9377863e121f420bc13c6e316281461e38b33c6"
+        }
+      },
+      {
+        "tc_id": "M020-AC20-1440D",
+        "name": "AC-20 / 1440×900 / Tối — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "error",
+        "error": "Ca chạy bị chặn ở khâu bản ghi phiên duyệt, không phải ở sản phẩm. Bản ghi của lượt chạy này đã mất khả năng phát lại: bối cảnh trình duyệt được chuẩn bị sẵn đã bị thay bằng một bối cảnh mới khi mở đúng trang đích của ca (cổng 1421), nên phần điều hướng mở đầu và bước đặt khung nhìn 1440×900 kèm tải lại không còn được ghi lại trung thực; bước đặt khung nhìn có kèm cài đặt tỉ lệ thiết bị cũng không có bản phát lại tương ứng. Hệ thống vì vậy không cho ghi kết quả ĐẠT cho ca này và yêu cầu chạy lại trong một lượt chạy mới.\n\nToàn bộ nội dung kiểm trên sản phẩm đều ĐẠT (đã ghi trong bundles bằng chứng): khối 'Đang tải MCP…' có role='status', aria-live='polite', aria-busy='true', tiêu đề 'Đang tải MCP…'; khối 'Đang tải kết nối MCP' cũng có đủ role='status', aria-live='polite', aria-busy='true', tiêu đề 'Đang tải kết nối MCP'; spinner .ui-state__spinner của mỗi khối có aria-hidden='true'; khối loading vẫn ở nguyên vì API treo; ảnh chụp ở khung nhìn 1440×900, chủ đề Tối. Không có lỗi nào trong nhật ký trình duyệt.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_0cfbbe5e-9167-40e3-b307-5dbe70f47603",
+          "campaign_attempt_id": "attempt-ae450d8e-9314-49b7-b6da-e918f6657ca3",
+          "shard_id": "shard-d8de625b30add987",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "9f32f200038cf51ed042950d925016ca64225faae985b70d417763d47f12b655",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "c877c7431e2ae4b74c3cc990c28a7b6af53a12c8f66c9af0e5b3d5f464742d81"
+        }
+      },
+      {
+        "tc_id": "M020-AC20-1440L",
+        "name": "AC-20 / 1440×900 / Sáng — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "error",
+        "error": "Ca kiểm tra đã chạy trọn vẹn và cả ba điều cần đạt đều ĐẠT khi kiểm trực tiếp trên trang, nhưng không đóng dấu ĐẠT được vì bản ghi phiên chạy này không còn hợp lệ để chứng nhận. Cụ thể: trang mà ca chạy chuẩn bị sẵn đã bị thay bằng một trang mới khi tôi điều hướng tới đúng địa chỉ mà ca kiểm yêu cầu — http://localhost:1421/ (bản nối vào cổng 8799 không trả lời,Needed để khối tải ở lại), trong khi địa chỉ mà ca chạy được cấp sẵn là http://localhost:1420/ (bản đã nối được vào dịch vụ, nên khối tải sẽ biến mất rất nhanh). Mất đoạn khởi tạo trang đầu tiên nên bản ghi không tái chạy được, và hệ thống yêu cầu ghi nhận ca này là lỗi kỹ thuật chứ không phải Đạt. Quan sát thực tế vẫn còn đầy đủ trong gói bằng chứng: khối tải có role='status', aria-live='polite', aria-busy='true'; vòng xoay .ui-state__spinner có aria-hidden='true'; tiêu đề 'Đang tải MCP…' (và khối thứ hai 'Đang tải kết nối MCP'); khung nhìn 1440×900, theme Sáng; không có quan sát nào trái với điều cần đạt. Hướng xử lý: cấp đúng bản http://localhost:1421/ làm địa chỉ mục tiêu của ca chạy (hoặc cho phép mở sẵn trang ở địa chỉ này) rồi chạy lại trọn vẹn ca này — khi đó cả ba điều cần đạt đã có kiểm chứng tương ứng và sẽ đóng dấu ĐẠT được.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_5452df74-88f1-4e3d-9ffa-0efe6bfef194",
+          "campaign_attempt_id": "attempt-ddee6038-27c2-4716-9615-1ebf83fd0330",
+          "shard_id": "shard-27aa297270111d55",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "95ea5c0ba81301ef7de885dc1e96f38a09114b1679bf261cef6814fd87dee888",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "69fbc2505fb3bbf8700c694f4eb3e5bddb8dc54f396b1a303370f8d63351f89e"
+        }
+      },
+      {
+        "tc_id": "M020-AC20-390D",
+        "name": "AC-20 / 390×760 / Tối — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "skip",
+        "error": "CHƯA CHẠY — không có kết luận nào về ứng dụng.\n\nPhiên kiểm thử này đã hết ngân sách bước khi đang xử lý case đầu tiên của đợt, nên KHÔNG bước nào của case này được thực hiện và không có quan sát nào được ghi nhận. Tôi không gán trạng thái đạt/hỏng cho những bước mình chưa chạy.\n\nCase đã được phóng toả yêu cầu giữ và sẵn sàng cho runner khác nhận lại.\n\nGợi ý dựng cảnh cho runner sau: dùng chung cách dựng với case AC-20 1440×900 đã chạy — vào http://localhost:1421/, đặt khung nhìn 390×760, mở popup bằng Ctrl+K rồi Enter trên lệnh 'Mở Cấu hình', chọn 'Tối' tại ô chọn theme, rồi mở mục 'MCP' (nút nav thứ tư). Instance 1421 đang sống và giữ đúng tiền đề cổng treo.\n\nLưu ý: hai tiêu chí của nhóm này là thuộc tính ARIA (role, aria-live, aria-busy, aria-hidden). Ở case cùng nhóm đã chạy, cả bốn đều KHỚP khi đọc trực tiếp trên trang, nhưng bộ nhận biên nhận của run không chấp nhận dạng kiểm tra nào mà phiên này được phép dùng cho loại tiêu chí đó — nên vụ việc cần người dùng quyết định kiểu kiểm tra hợp lệ trước khi chạy lại.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_ad363dde-2568-422f-9a8c-683e1bea4472",
+          "campaign_attempt_id": "attempt-8c462b49-402a-4ebf-b4bb-077059ccfc9b",
+          "shard_id": "shard-27aa297270111d55",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "11fdf529c1099f4100dcf870c27fd47ce8a0fde3c8faba7d048da8e847256f64",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "db4f0ff4c9604d6a7681e71e81f919706f171c314a0fcc1aa6db0ddcaef6a54b"
+        }
+      },
+      {
+        "tc_id": "M020-AC20-390L",
+        "name": "AC-20 / 390×760 / Sáng — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "skip",
+        "error": "CHƯA CHẠY — không có kết luận nào về ứng dụng.\n\nPhiên kiểm thử này đã hết ngân sách bước khi đang xử lý case đầu tiên của đợt, nên KHÔNG bước nào của case này được thực hiện và không có quan sát nào được ghi nhận. Tôi không gán trạng thái đạt/hỏng cho những bước mình chưa chạy.\n\nCase đã được phóng toả yêu cầu giữ và sẵn sàng cho runner khác nhận lại.\n\nGợi ý dựng cảnh cho runner sau: case này trùng cách dựng với case AC-20 1440×900 / Sáng đã chạy trọn vẹn — chỉ khác khung nhìn 390×760; vào http://localhost:1421/, mở popup bằng Ctrl+K rồi Enter trên lệnh 'Mở Cấu hình', chọn 'Sáng', rồi mở mục 'MCP' (nút nav thứ tư). Instance 1421 đang sống và giữ đúng tiền đề cổng treo.\n\nLưu ý: hai tiêu chí của nhóm này là thuộc tính ARIA (role, aria-live, aria-busy, aria-hidden). Ở case cùng nhóm đã chạy, cả bốn đều KHỚP khi đọc trực tiếp trên trang, nhưng bộ nhận biên nhận của run không chấp nhận dạng kiểm tra nào mà phiên này được phép dùng cho loại tiêu chí đó — nên vụ việc cần người dùng quyết định kiểu kiểm tra hợp lệ trước khi chạy lại.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_c2fdcc54-ee0b-4b36-9bf6-ed8a0657f438",
+          "campaign_attempt_id": "attempt-8c462b49-402a-4ebf-b4bb-077059ccfc9b",
+          "shard_id": "shard-27aa297270111d55",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "276dc6c3a6818b26853a2448b99bb118d07cb89068bc2e3fa098aad092b22ffc",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "504edf9ea9d20432910fc5cf74e12a6b93edf05dfdb5102b57c69fdce4048c07"
+        }
+      },
+      {
+        "tc_id": "M020-AC23-1440D",
+        "name": "AC-23 / 1440×900 / Tối — đi bộ bàn phím, Esc trả focus, vòng focus hiển thị",
+        "status": "skip",
+        "error": "CHƯA CHẠY — không có kết luận nào về ứng dụng.\n\nPhiên kiểm thử này đã hết ngân sách bước khi đang xử lý case đầu tiên của đợt, nên KHÔNG bước nào của case này được thực hiện và không có quan sát nào được ghi nhận: không có lượt Tab nào được bấm, không đo thứ tự nhận focus, không đo Esc trả focus cho ba mục Giao diện / Suy luận / Kỹ năng, và không chụp ảnh vòng focus.\n\nCase đã được phóng toả yêu cầu giữ và sẵn sàng cho runner khác nhận lại.\n\nGợi ý dựng cảnh cho runner sau: http://localhost:1420 (không phải 1421), khung nhìn 1440×900, mở popup bằng nút rail 'Cấu hình', chọn 'Tối' rồi xác nhận <html data-theme='dark'>.\n\nLưu ý chặn trước: tiêu chí 'vòng focus hiển thị rõ trong theme Tối (màu token --theme-focus #7aa2ff; outline 2px solid, offset 2px)' là thuộc tính trình bày do máy tính toán, không phải văn bản nhìn thấy. Bộ điều kiện kiểm tra mà phiên này được phép dùng không đọc được loại thuộc tính đó, nên nếu không có quyết định về kiểu kiểm tra hợp lệ thì tiêu chí này sẽ phải ghi là không quan sát được, không phải đạt.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_a1a309a5-6e39-4681-922a-c5699e14f264",
+          "campaign_attempt_id": "attempt-8c462b49-402a-4ebf-b4bb-077059ccfc9b",
+          "shard_id": "shard-27aa297270111d55",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "6c6a1558cf7126f1f5480df2d516f9d42bf6611544061fdc915fc87a6f49dc46",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "3b1d197beacd5801c3e1f3e755dd7530da375b993286fd071367d0e33cebdf24"
+        }
+      },
+      {
+        "tc_id": "M020-AC23-1440L",
+        "name": "AC-23 / 1440×900 / Sáng — đi bộ bàn phím, Esc trả focus, vòng focus hiển thị",
+        "status": "skip",
+        "error": "CHƯA CHẠY — không có kết luận nào về ứng dụng.\n\nPhiên kiểm thử này đã hết ngân sách bước khi đang xử lý case đầu tiên của đợt, nên KHÔNG bước nào của case này được thực hiện và không có quan sát nào được ghi nhận: không có lượt Tab nào được bấm, không đo thứ tự nhận focus, không đo Esc trả focus cho ba mục Giao diện / Suy luận / Kỹ năng, và không chụp ảnh vòng focus.\n\nCase đã được phóng toả yêu cầu giữ và sẵn sàng cho runner khác nhận lại.\n\nGợi ý dựng cảnh cho runner sau: http://localhost:1420 (không phải 1421), khung nhìn 1440×900, mở popup bằng nút rail 'Cấu hình', chọn 'Sáng' rồi xác nhận <html data-theme='light'>.\n\nLưu ý chặn trước: tiêu chí 'vòng focus hiển thị rõ trong theme Sáng (màu token --theme-focus #2563eb; outline 2px solid, offset 2px)' là thuộc tính trình bày do máy tính toán, không phải văn bản nhìn thấy. Bộ điều kiện kiểm tra mà phiên này được phép dùng không đọc được loại thuộc tính đó, nên nếu không có quyết định về kiểu kiểm tra hợp lệ thì tiêu chí này sẽ phải ghi là không quan sát được, không phải đạt.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_85a5f921-227b-46e0-8a7e-4a23a357f672",
+          "campaign_attempt_id": "attempt-8c462b49-402a-4ebf-b4bb-077059ccfc9b",
+          "shard_id": "shard-27aa297270111d55",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "1231e37aecc549a68eae6c730f66ca6ad50b5f24657e14a60512cf4fac614240",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "532a8e3a919688feb962dba6b41c5cec9e0120bd520381e4ebeb6e708f500061"
+        }
+      },
+      {
+        "tc_id": "M020-AC23-390D",
+        "name": "AC-23 / 390×760 / Tối — đi bộ bàn phím, Esc trả focus, vòng focus hiển thị",
+        "status": "fail",
+        "error": "Nhịp đo 1–3 đều đạt: khung nhìn 390×760, theme Tối (markup gốc là <html lang=\"vi\" data-theme=\"dark\">), thứ tự Tab đầy đủ theo thứ tự đọc, không có focus nào rơi ra ngoài hộp thoại sau 8 lần Tab và 5 lần Shift+Tab, và vòng focus nền Tối thấy rõ trong ảnh. Khác biệt duy nhất: sau Escape, hộp thoại biến mất thật nhưng focus KHÔNG về nút đã mở popup — lần đo 1 focus rơi về body (không điều khiển nào trên trang đang focus; Tab kế tiếp rơi vào nút 'Dự án'), lần đo 2 và 3 focus về nút 'Dự án' trên thanh điều hướng bên trái (đúng phần tử được focus trước khi mở popup). Người kiểm tra cần quyết định: cách xử lý này có chấp nhận được ở 390×760 hay không, vì diễn giải trong ngoặc của tiêu chí cho phép ghi nhận phần tử quan sát được.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_4abbcee6-1ef8-480e-8e30-8af12e8b5f81",
+          "campaign_attempt_id": "attempt-4ecc3e80-71bc-4944-8f3c-4077e4964106",
+          "shard_id": "shard-a82d2ac180b68ac2",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "36faa9fce99566fb51dda129b438c3d1ce3e8a06c92d5cdf4e13c4b523bc1732",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "2de1aee9389ddb9853c0f412fd09a01ee787aed542901be0fdbb8f78ef30c697"
+        }
+      },
+      {
+        "tc_id": "M020-AC23-390L",
+        "name": "AC-23 / 390×760 / Sáng — đi bộ bàn phím, Esc trả focus, vòng focus hiển thị",
+        "status": "skip",
+        "error": "Chưa thực hiện lượt kiểm tra này — không có bất kỳ quan sát nào cho ca này, nên không thể kết luận đạt hay không đạt. Nguyên nhân: lượt chạy này đã dừng khi chạm trần số bước cho phép, trước khi sang ca thứ hai (ca Tối / 390×760 đã chạy trước đó và cần toàn bộ phần bước còn lại). Không có sẵn ảnh chụp, không có ghi nhận thứ tự Tab, không có phép đo Esc nào cho giao diện Sáng. Đề nghị: chạy lại riêng ca này từ đầu ở khung nhìn 390×760, nền Sáng.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_bf31bf1b-3809-4472-899d-812dbfba11ba",
+          "campaign_attempt_id": "attempt-4ecc3e80-71bc-4944-8f3c-4077e4964106",
+          "shard_id": "shard-a82d2ac180b68ac2",
+          "manifest_id": "manifest-58cb7df9460c7881c404",
+          "manifest_sha256": "58cb7df9460c7881c404cfdca31b185151a58df0565883f0ceeb2e127289c1bd",
+          "build_identity_id": "external-a920ec4b12be",
+          "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+          "definition_sha256": "e41e964c40a0b03804c8221d98646a8d96147526f335774f070c0c7cb8a6c7d5",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+          "evidence_sha256": "3c9931feac40b396d0b429ce00b49503a2159dee2e58248028a64cf26753a489"
+        }
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value_base64": "IgnzVG4iPlbX/v/3nIY92pAKRtvcL3sgI5udxxZYUVrG9g8azfNgqUw5yjzyNFpUQBBFmG8vd7o2JOzmQWoKDA==",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEARkbZX1Z2HW8MbwnFBOFK+OfSUIcuP4PAhtQu4csbj8o=\n-----END PUBLIC KEY-----\n",
+    "public_key_sha256": "33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"
+  }
+}

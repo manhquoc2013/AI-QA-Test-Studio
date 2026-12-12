@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f",
+  "claim_id": "ZDJlYjA4ZjMtMjE1MC00NjMwLTlhMjYtZjU1OTE1MzZlZTk0",
+  "payload_hash": "2eac9752603cea520918a280dcbec1301029eadf563a626250b2553741ab37ad",
+  "run_at": "2026-12-12T04:23:51.889Z",
+  "agent": "test-runner",
+  "session_id": "ses_d9788f84effe1UWjwMmk4jI7Eg",
+  "manifest_id": "manifest-fbd6074bb1285cc06b7a",
+  "manifest_sha256": "fbd6074bb1285cc06b7a751275479b98ffe50a37c925422decb9bbb70e8ea7b8",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T04:15:58.245Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC23-390D",
+      "name": "AC-23 / 390×760 / Tối — đi bộ bàn phím, Esc trả focus, vòng focus hiển thị",
+      "status": "error",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở 390x760, mở popup bằng Ctrl+K → Enter 'Mở Cấu hình', chọn 'Tối'",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Tab qua các control trong popup, ghi thứ tự focus",
+          "status": "pass"
+        },
+        {
+          "no": 3,
+          "action": "Enter mở mục rồi Escape ở ba mục, ghi focus trước/sau Esc",
+          "status": "pass"
+        },
+        {
+          "no": 4,
+          "action": "Tab 8 lần và Shift+Tab 5 lần",
+          "status": "pass"
+        },
+        {
+          "no": 5,
+          "action": "Tab tới một control và chụp ảnh có vòng focus",
+          "status": "pass"
+        }
+      ],
+      "error": "Toàn bộ quan sát trực tiếp đều khớp mong đợi, nhưng không ghi được kết quả đạt cho lượt chạy này vì bốn mong đợi của ca đều nói về vị trí focus bàn phím và vòng focus hiển thị trên màn hình, mà lượt chạy trên thiết bị này không có cách kiểm tra nào đo được: phép kiểm tra trang không cho biết phần tử nào đang giữ focus bàn phím, còn hai phép đo tự động đi bàn phím và đo vòng focus bằng ảnh thì thiết bị chạy không cung cấp, và lượt chạy có kiểm soát không cho chạy mã của trang. Chi tiết đã quan sát được: mở popup bằng Ctrl+K → Enter ở dòng 'Mở Cấu hình' tại 390x760; vòng Tab gồm 9 control theo đúng thứ tự đọc ('Đóng cấu hình' → 7 nút mục 'Giao diện', 'Nhà cung cấp model', 'Suy luận', 'MCP', 'Kỹ năng', 'Nâng cao', 'Nhật ký' → ô chọn chủ đề → quay về 'Đóng cấu hình'); Escape ở cả ba mục Giao diện, Suy luận, Kỹ năng đều làm popup biến mất, nhưng focus rơi về body chứ không về nút rail 'Cấu hình' (nút này bị ẩn ở bề ngang ≤760px); 8 lần Tab và 5 lần Shift+Tab không lần nào rơi ra ngoài hộp thoại; ảnh chụp 390x760 nền Tối cho thấy rõ viền focus xanh lam quanh mục đang chọn và ô chủ đề hiển thị 'Tối'. Cần một lượt chạy có phép đo focus bàn phím và đo vòng focus bằng ảnh để ghi nhận chính thức.",
+      "screenshot_ref": "4e100afa-a576-4a4b-8b71-699db3dcb33b",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/8c851792d481e01d216a5cbeea2e528fc0147f9d23089cec0ff347edf43ebe96.jpg",
+      "lineage": {
+        "attempt_id": "tat_dbf4751d-d6e7-4a20-960e-fdd880b88ca7",
+        "campaign_attempt_id": "attempt-327456cb-0c3a-4133-add3-06f5f89385f4",
+        "shard_id": "shard-f96e84949cb590ae",
+        "manifest_id": "manifest-fbd6074bb1285cc06b7a",
+        "manifest_sha256": "fbd6074bb1285cc06b7a751275479b98ffe50a37c925422decb9bbb70e8ea7b8",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "36faa9fce99566fb51dda129b438c3d1ce3e8a06c92d5cdf4e13c4b523bc1732",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "407a05683f5f95044514cf9c496d49d1c52cfc42d1abf079bd620b99bd07b652"
+      },
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "36faa9fce99566fb51dda129b438c3d1ce3e8a06c92d5cdf4e13c4b523bc1732",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Mọi control tới được bằng Tab theo thứ tự đọc.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Esc trả focus ở cả ba mục: popup biến mất, focus về nút đã mở (ở 390×760 ghi đúng phần tử quan sát được).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Không có bẫy focus ngoài dialog: ghi chính xác nếu có lần focus rơi ra ngoài [role='dialog'].",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "Vòng focus hiển thị rõ trong theme Tối: ảnh chụp có viền focus (token --theme-focus #7aa2ff; :focus-visible outline 2px solid var(--theme-focus), offset 2px).",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.gui.1",
+            "m020",
+            "ac23",
+            "uat",
+            "390x760",
+            "dark"
+          ],
+          "name": "AC-23 / 390×760 / Tối — đi bộ bàn phím, Esc trả focus, vòng focus hiển thị",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1420; khung nhìn 390×760 bằng emulate; theme Tối; popup mở bằng Ctrl+K → Enter 'Mở Cấu hình'. Focus chỉ bằng Tab.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-23; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-23"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 390×760; mở popup bằng Ctrl+K → Enter 'Mở Cấu hình'; chọn 'Tối'; xác nhận <html data-theme='dark'>.",
+              "no": 1
+            },
+            {
+              "action": "When Tab qua các control trong popup, ghi thứ tự phần tử nhận focus.",
+              "no": 2
+            },
+            {
+              "action": "And với ba mục Giao diện, Suy luận, Kỹ năng: Enter mở mục, ghi focus, Escape, ghi focus sau Esc; mở lại popup trước lần đo kế tiếp.",
+              "no": 3
+            },
+            {
+              "action": "And Tab 8 lần và Shift+Tab 5 lần; ghi mọi phần tử focus nằm ngoài [role='dialog'].",
+              "no": 4
+            },
+            {
+              "action": "Then Tab tới một control trong popup và chụp ảnh màn hình có vòng focus.",
+              "no": 5
+            }
+          ],
+          "tc_id": "M020-AC23-390D",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

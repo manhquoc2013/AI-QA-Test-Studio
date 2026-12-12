@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC17-1440D",
+  "run_id": "agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f",
+  "claim_id": "Y2I3M2U4NWItMDNmZC00ZWRiLWE4MDktZTk3NzU4OWU5OTky",
+  "owner_session_id": "ses_d978902c7ffeiMBSNjfMGzBe6B",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "13d0725a012a39a0a3401037a5bf92b058d1e130109c0eca61fe67674094ae3b",
+  "evidence_sha256": "b873b030985d1972dd083e909a35af534ea5b80c582648b3445a1acb36b928ee",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC17-1440D\\2026-12-12T04-19-39-241Z-agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f.json",
+  "issued_at": "2026-12-12T04:19:39.241Z",
+  "oracle_checks": [
+    {
+      "no": 2,
+      "expected": "Theme Tối: <html data-theme='dark'>.",
+      "tool_call_id": "chatcmpl-tool-b43e01b1d9b883c7",
+      "step_call_id": "chatcmpl-tool-846108551543e005",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

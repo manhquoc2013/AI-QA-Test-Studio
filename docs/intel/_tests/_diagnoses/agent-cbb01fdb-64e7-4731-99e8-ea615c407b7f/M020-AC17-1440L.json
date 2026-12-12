@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f",
+  "tc_id": "M020-AC17-1440L",
+  "branch": "product",
+  "note": "Dialog Cấu hình ở theme Sáng cũng không giữ focus: ở mục Kỹ năng, hai nút 'Lưu thay đổi' và 'Hoàn tác' đang bị vô hiệu nên sau ô 'skills.pins' không còn điểm dừng; bộ giữ focus lại lấy nút bị vô hiệu làm mốc cuối nên không quay về đầu, và Tab thứ 5 rời hộp thoại, Tab 6–8 rơi vào ba nút rail phía sau. Chỉ 4/8 nhịp Tab còn trong hộp thoại. Cùng nguyên nhân với ca theme Tối. Cần chỉ đếm phần tử thật sự nhận được focus.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/cae7636a4529298039857a710e36b6e133c43b976b3d2f7e5b111901cc5507c7/image",
+  "session_id": "ses_d978578d2ffeZRXHjav410eMIP",
+  "updated_at": "2026-12-12T04:24:26.751Z"
+}

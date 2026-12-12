@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "MCP-CONTEXT7",
+  "kind": "mcp",
+  "name": "Context7 — tài liệu thư viện mới nhất",
+  "version": "1.0.0",
+  "requires": {},
+  "permissions": {
+    "fs_read": [],
+    "fs_write": [],
+    "hosts": ["mcp.context7.com"]
+  },
+  "transport": "stdio",
+  "command": ["cmd", "/c", "npx", "-y", "@upstash/context7-mcp"],
+  "args": [],
+  "env": {},
+  "health": {
+    "timeout_ms": 8000,
+    "interval_ms": 15000,
+    "tool": "initialize"
+  },
+  "restart": {
+    "max_restarts": 2,
+    "backoff_ms": 500
+  }
+}

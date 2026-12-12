@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "kind": "candidate",
+  "tc_id": "M020-AC20-1440L",
+  "approval": "pending",
+  "script_sha256": "3df83ad019858b4b78bdada86f87431bb4c62a40773d946a666d7d194ebff82f",
+  "live_script_sha256": null,
+  "recording_session_id": "ses_d9793d435ffeuehDBD8VQf7Psn",
+  "base_url": "http://localhost:1421/",
+  "actions": [
+    {
+      "op": "goto",
+      "url": "http://localhost:1421/"
+    },
+    {
+      "op": "goto",
+      "url": "http://localhost:1421/"
+    },
+    {
+      "op": "reload"
+    },
+    {
+      "op": "click",
+      "selector": "nav >> internal:has-text=\"Dự án\"i >> internal:role=button[name=\"Cấu hình\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "select",
+      "selector": "internal:role=combobox[name=\"Giao diện\"s]",
+      "selection": {
+        "value": "light"
+      }
+    },
+    {
+      "op": "click",
+      "selector": "internal:role=button[name=\"MCP\"s]",
+      "click_count": 1
+    },
+    {
+      "op": "expect_storage",
+      "storage": {
+        "kind": "local",
+        "key": "aiqa.theme",
+        "origin": "http://localhost:1421",
+        "path": "/",
+        "value": "light",
+        "complete": true,
+        "session_id": "ses_d9793d435ffeuehDBD8VQf7Psn",
+        "captured_at": 1797048502828
+      },
+      "note": "observed (not confirmed)"
+    }
+  ],
+  "replay_verdict": "pass",
+  "checked_points": [
+    {
+      "no": 1,
+      "checks": 0
+    },
+    {
+      "no": 2,
+      "checks": 0
+    },
+    {
+      "no": 3,
+      "checks": 0
+    },
+    {
+      "no": 4,
+      "checks": 1
+    }
+  ],
+  "unchecked_points": [
+    3
+  ],
+  "replay_session_id": "ses_replay_ba78031f-1c80-4aa4-b9e3-7bcc022e8ad5",
+  "observed_expectations": [
+    {
+      "op": "expect_storage",
+      "storage": {
+        "kind": "local",
+        "key": "aiqa.theme",
+        "origin": "http://localhost:1421",
+        "path": "/",
+        "value": "light",
+        "complete": true,
+        "session_id": "ses_d9793d435ffeuehDBD8VQf7Psn",
+        "captured_at": 1797048502828
+      },
+      "note": "observed (not confirmed)"
+    }
+  ],
+  "definition_sha256": "95ea5c0ba81301ef7de885dc1e96f38a09114b1679bf261cef6814fd87dee888",
+  "build_identity": {
+    "identity_id": "external-17b5a9b64f35",
+    "content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1"
+  }
+}

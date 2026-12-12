@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Test Studio" tests="4" failures="1" skipped="0" timestamp="2026-12-12T04:15:54.086Z">
+  <properties>
+    <property name="manifest_id" value="manifest-c379682d578ff56b3ec5"/>
+    <property name="build_identity" value="external-17b5a9b64f35"/>
+    <property name="report_id" value="report-c379682d578ff56b3ec5"/>
+    <property name="payload_signature_ed25519" value="MK539IVJy4/SZ3aDuxdanBhM81Ia/g9iqC51OoqEadrCEclPME8JS9MMGiE0q2mLNweQ/RfvbgD7vfNtNkqxDw=="/>
+    <property name="public_key_pem_base64" value="LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUNvd0JRWURLMlZ3QXlFQVJrYlpYMVoySFc4TWJ3bkZCT0ZLK09mU1VJY3VQNFBBaHRRdTRjc2JqOG89Ci0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLQo="/>
+    <property name="public_key_sha256" value="33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"/>
+  </properties>
+  <testcase classname="TestStudio" name="M020-AC20-1440D" time="0.000"></testcase>
+  <testcase classname="TestStudio" name="M020-AC20-1440L" time="0.000"></testcase>
+  <testcase classname="TestStudio" name="M020-AC20-390D" time="0.000"><failure message="Hai tiêu chí về thuộc tính ARIA của khối loading (&apos;role=status, aria-live=polite, aria-busy=true&apos; và &apos;spinner .ui-state__spinner aria-hidden=true&apos;) không xác nhận chính thức được, vì đợt kiểm thử có kiểm soát không có kênh nào đọc được giá trị thuộc tính trên trang đã chạy: phiên này không được chạy đoạn mã của trang, bộ kiểm tra trên trang chỉ so được nội dung chữ, giá trị ô nhập, trạng thái hiển thị và đường dẫn (không so được thuộc tính ARIA), còn bộ chấm ảnh chỉ nhận ảnh chụp kèm cây trợ năng mà cây này không chứa aria-live/aria-busy/aria-hidden (bộ chấm trả lời &apos;không xác định&apos; hai lần cho cùng hai tiêu chí). Đã đọc trực tiếp cây trang và thấy đầy đủ: &lt;div class=&quot;ui-state ui-state--loading&quot; role=&quot;status&quot; aria-live=&quot;polite&quot; aria-busy=&quot;true&quot;&gt;&lt;span class=&quot;ui-state__spinner&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;p class=&quot;ui-state__title&quot;&gt;Đang tải kết nối MCP&lt;/p&gt;&lt;/div&gt;, khối thứ hai giống hệt với title &apos;Đang tải MCP…&apos;; cả hai là role &apos;status&apos; trong cây trợ năng, đang hiển thị trong hộp thoại &apos;Cấu hình&apos; ở khung nhìn 390×760 theme Tối. Tiêu chí thứ ba (ảnh chụp khối loading ở 390×760, theme Tối) đã được chấm ĐẠT. Không có dấu hiệu lỗi ứng dụng: mọi điều quan sát được đều khớp với mong đợi của ca, kể cả việc khối loading vẫn còn do các request tới cổng 8799 chưa có phản hồi."/></testcase>
+  <testcase classname="TestStudio" name="M020-AC20-390L" time="0.000"></testcase>
+</testsuite>
+<!-- test-studio-signature:eyJhcnRpZmFjdCI6Imp1bml0IiwicmVwb3J0X2lkIjoicmVwb3J0LWMzNzk2ODJkNTc4ZmY1NmIzZWM1IiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsInZhbHVlX2Jhc2U2NCI6IlBQL0k3N1k4OGJoaUROOHZRWmRGYlBKcFRURDZScStwMHgvRHorYkhML2JNKzcxQUQ5NEphRlhDZFVESFFNbHVHYTBlbkI3UXI3YnV5QnFtY3J4cUF3PT0iLCJwdWJsaWNfa2V5X3BlbSI6Ii0tLS0tQkVHSU4gUFVCTElDIEtFWS0tLS0tXG5NQ293QlFZREsyVndBeUVBUmtiWlgxWjJIVzhNYnduRkJPRksrT2ZTVUljdVA0UEFodFF1NGNzYmo4bz1cbi0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLVxuIiwicHVibGljX2tleV9zaGEyNTYiOiIzM2Q4Yzk2NmMwMDQxYTlmM2Q5ZmRhMTA0MjIxYTAzNzE2MTU0OGZiODA2ZDQwYmVlZTljOWIxZDA0ZDE5ZWQ0In0 -->

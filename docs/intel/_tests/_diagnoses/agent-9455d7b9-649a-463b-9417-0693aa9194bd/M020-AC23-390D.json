@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "tc_id": "M020-AC23-390D",
+  "branch": "unresolved",
+  "note": "Ứng dụng làm đúng điều AC-23 mong đợi: ở cả 7 mục, Escape đóng hộp thoại và tiêu điểm quay lại nút đã mở; vòng tiêu điểm hiện rõ ở nền Tối. Hai chỗ ca ghi lệch bản chạy: nút mở là nút 'Cấu hình' ở thanh điều hướng (đúng như tiêu chí số đo đã ghi 'rail gear'), không có phần tử settings-btn; và bốn giá trị viền cùng biến --theme-focus không đọc trực tiếp được trong phiên. Cần người duyệt xác nhận để viết lại ca theo nút 'Cấu hình' và đo vòng tiêu điểm bằng ảnh.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/68feb07201ead9e8d4e5f1e5313d1fbc40728d7c8b8251af7a4b9a219cdf2d50/image",
+  "session_id": "ses_d97a61a0bffeXamwMvYzFd7EKu",
+  "updated_at": "2026-12-12T03:46:31.131Z"
+}

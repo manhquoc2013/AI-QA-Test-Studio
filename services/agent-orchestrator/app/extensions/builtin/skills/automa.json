@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "S-AUTOMA",
+  "kind": "skill",
+  "name": "Automa — kịch bản tự động hoá giao diện",
+  "version": "1.0.0",
+  "requires": {
+    "mcp": ["MCP-PLAYWRIGHT"]
+  },
+  "permissions": {
+    "fs_read": [],
+    "fs_write": [],
+    "hosts": []
+  },
+  "description": "Ghép các bước giao diện thành kịch bản chạy lại được trên Playwright MCP.",
+  "prompt": "Mỗi kịch bản: một tiền điều kiện, các bước chọn theo vai trò/nhãn (không theo toạ độ), một điểm dừng chờ trạng thái ổn định, và bằng chứng cuối là ảnh chụp hoặc DOM đo được. Thiếu Playwright MCP thì báo rõ thay vì mô phỏng.",
+  "token_budget": 2500
+}

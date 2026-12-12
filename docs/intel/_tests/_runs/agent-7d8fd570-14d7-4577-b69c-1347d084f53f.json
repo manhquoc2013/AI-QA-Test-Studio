@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0",
+  "kind": "agent",
+  "run_id": "agent-7d8fd570-14d7-4577-b69c-1347d084f53f",
+  "state_revision": 32,
+  "state": "completed",
+  "session_id": "ses_d976d8968ffe1OdQ4uaqt99S0D",
+  "started_by_session_id": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+  "requires_credentials": false,
+  "scope": {
+    "tc_ids": [
+      "M020-AC20-390D"
+    ]
+  },
+  "target": "web",
+  "base_url": "http://localhost:1421/",
+  "stage_timings": [
+    {
+      "stage": "target.open-browser",
+      "ms": 968,
+      "started_at": "2026-12-12T04:45:59.010Z"
+    },
+    {
+      "stage": "target.ready",
+      "ms": 972,
+      "started_at": "2026-12-12T04:45:59.007Z"
+    },
+    {
+      "stage": "run.bind-context",
+      "ms": 0,
+      "started_at": "2026-12-12T04:45:59.999Z"
+    }
+  ],
+  "manifest": {
+    "schema_version": "1.0",
+    "manifest_id": "manifest-583c421b654167fe727e",
+    "manifest_sha256": "583c421b654167fe727ea1487e585dd0c95420163b6d52d9fcf86438eec35584",
+    "plan_sha256": "b826a9898ed9a7418be9bdb42dcd7c4199f94643490ad4b495c34b2f5daf36b6",
+    "campaign_run_id": "agent-7d8fd570-14d7-4577-b69c-1347d084f53f",
+    "created_at": "2026-12-12T04:45:58.969Z",
+    "suite": {
+      "id": "suite",
+      "path": "docs/intel/_tests/suite.json",
+      "content_sha256": "544687048e09aad035952f72818689e844e8fe7a56b07239e646f71b0e136259"
+    },
+    "cases": [
+      {
+        "tc_id": "M020-AC20-390D",
+        "test_type": "uat",
+        "definition_sha256": "11fdf529c1099f4100dcf870c27fd47ce8a0fde3c8faba7d048da8e847256f64",
+        "definition_snapshot": {
+          "group": "F-073 — States & a11y: loading trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+          "test_case": {
+            "assertion_sha256": "11fdf529c1099f4100dcf870c27fd47ce8a0fde3c8faba7d048da8e847256f64",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 3,
+                "expected": "Khối loading trong DOM có role='status', aria-live='polite', aria-busy='true'.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Spinner .ui-state__spinner có aria-hidden='true'.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 4,
+                "expected": "Ảnh chụp khối loading + markup/aria, khung nhìn 390×760, theme Tối.",
+                "no": 3
+              }
+            ],
+            "feature_id": "F-073",
+            "labels": [
+              "ci:F-073.state.1",
+              "m020",
+              "ac20",
+              "uat",
+              "390x760",
+              "dark"
+            ],
+            "name": "AC-20 / 390×760 / Tối — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "http://localhost:1421 (VITE_QA_ORCH_PORT=8799, cổng treo); khung nhìn 390×760 bằng emulate; theme Tối; popup mở bằng Ctrl+K → Enter 'Mở Cấu hình'.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-20; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-20"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1421 với khung nhìn 390×760; mở popup bằng Ctrl+K → Enter 'Mở Cấu hình'; chọn 'Tối' trong select#settings-theme.",
+                "no": 1
+              },
+              {
+                "action": "When chọn mục 'MCP' (nút nav thứ tư) — API đang treo nên khối loading ở lại.",
+                "no": 2
+              },
+              {
+                "action": "Then đọc trong cây trang khối loading: role, aria-live, aria-busy của phần tử có aria-busy='true'; aria-hidden của .ui-state__spinner; title của khối.",
+                "no": 3
+              },
+              {
+                "action": "And chụp ảnh màn hình khối loading đó.",
+                "no": 4
+              }
+            ],
+            "tc_id": "M020-AC20-390D",
+            "technique": "pairwise",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      }
+    ],
+    "target": {
+      "source": "manual",
+      "kind": "web",
+      "readiness": "probe-passed",
+      "base_url": "http://localhost:1421/"
+    },
+    "variable_keys": [
+      "baseUrl"
+    ],
+    "requires_credentials": false,
+    "executor": {
+      "registry_version": "1.0",
+      "host_capacity": 8,
+      "shards": [
+        {
+          "shard_id": "shard-63546c6a380bb2b2",
+          "wave": 0,
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "capacity_weight": 4,
+          "retry_limit": 1,
+          "tc_ids": [
+            "M020-AC20-390D"
+          ]
+        }
+      ]
+    },
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-17b5a9b64f35",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1",
+      "created_at": "2026-12-12T04:45:58.798Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    }
+  },
+  "created_at": "2026-12-12T04:45:58.969Z",
+  "updated_at": "2026-12-12T04:54:37.160Z",
+  "finished_at": "2026-12-12T04:53:55.739Z",
+  "total": 1,
+  "completed": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC20-390D",
+      "state": "error",
+      "error": "Ba điều kiện của kết quả mong đợi đều ĐẠT khi kiểm tra trực tiếp trên trang đang chạy, không phát hiện lỗi ứng dụng: (1) khối tải có role='status', aria-live='polite', aria-busy='true' — đúng nguyên văn trong mã nguồn trang, ở cả hai khối 'Đang tải kết nối MCP' và 'Đang tải MCP…'; (2) vòng quay .ui-state__spinner có aria-hidden='true' ở cả hai khối; (3) tiêu đề khối đọc được là 'Đang tải kết nối MCP' và 'Đang tải MCP…', chủ đề đang ở Tối (thẻ <html> mang data-theme='dark'), khung nhìn đúng 390×760, đã chụp ảnh khối loading và kiểm tra bằng ảnh ĐẠT. Ca test vẫn phải ghi là 'không xác minh được' vì lượt chạy có kiểm soát này không cho phép chạy đoạn mã đọc thuộc tính trên trang, trong khi bộ kiểm tra tự động của nền tảng chỉ chấp nhận kiểm tra văn bản hoặc kiểm tra bằng ảnh: cây trợ năng không hiển thị giá trị aria-live / aria-busy / aria-hidden, còn hai dòng kết quả mong đợi đầu tiên lại là thuộc tính đánh dấu trong mã nguồn — nên không có cách nào ràng buộc hai điều kiện đó vào lượt chạy. Kiểm tra bằng ảnh cho hai điều kiện này trả về 'không xác định' ba lần với đúng lý do đó. Không có lỗi ứng dụng nào được quan sát; đây là hạn chế của công cụ kiểm soát lượt chạy. Đề xuất cho người phụ trách: cho phép người chạy đọc thuộc tính đánh dấu trên trang, hoặc viết lại hai điều kiện đầu theo dạng cây trợ năng hiển thị được.",
+      "candidate_note": "Re-run in a fresh attempt: the failure analyst attributed the previous failure to the test, not the product (Do loi o buoc kiem tra cua nguoi chay, khong phai loi ung dung. Mot lenh kiem tra phu o buoc 3 dung cu trinh chon sai nen khong khop phan tu nao (0). Ca ba dieu kien nghiem thu deu dat khi kiem dung: role='status', aria-live='polite', aria-). The re-run's outcome is the case's result; the f",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/c9848c4556690794256faed1289ac87159e01557ec6028445f0865c9bd0c8b90.jpg"
+    }
+  ],
+  "attempts": [
+    {
+      "attempt_id": "attempt-5ef19287-8c4c-43d8-8b79-d7a1d49711d7",
+      "control_run_id": "agent-7d8fd570-14d7-4577-b69c-1347d084f53f-attempt-1",
+      "number": 1,
+      "session_id": "ses_d976d8968ffe1OdQ4uaqt99S0D",
+      "state": "completed",
+      "started_at": "2026-12-12T04:46:00.078Z",
+      "finished_at": "2026-12-12T04:50:03.045Z",
+      "shard_id": "shard-63546c6a380bb2b2",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false
+    },
+    {
+      "attempt_id": "attempt-4a765e97-2bc7-4c9b-8c33-4aa40e85ee9d",
+      "control_run_id": "agent-7d8fd570-14d7-4577-b69c-1347d084f53f-attempt-2",
+      "number": 2,
+      "session_id": "ses_d9769cea2ffe2cz2wbONXsbSLZ",
+      "state": "completed",
+      "started_at": "2026-12-12T04:50:03.164Z",
+      "finished_at": "2026-12-12T04:53:55.587Z",
+      "shard_id": "shard-63546c6a380bb2b2",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false,
+      "diagnosed_retry": "M020-AC20-390D"
+    }
+  ],
+  "reports": {
+    "json_path": "docs/intel/_tests/_reports/agent-7d8fd570-14d7-4577-b69c-1347d084f53f/completion.json",
+    "junit_path": "docs/intel/_tests/_reports/agent-7d8fd570-14d7-4577-b69c-1347d084f53f/junit.xml",
+    "human_path": "docs/intel/_tests/_reports/agent-7d8fd570-14d7-4577-b69c-1347d084f53f/bao-cao-hoan-tat.vi.md",
+    "signature_sha256": "4744d4c64bb7617d5be4c505ecdff7968d9260c3c3f75fafd233f9b6e191d885",
+    "signing_trust": "engine-ephemeral",
+    "release_authority": false
+  }
+}

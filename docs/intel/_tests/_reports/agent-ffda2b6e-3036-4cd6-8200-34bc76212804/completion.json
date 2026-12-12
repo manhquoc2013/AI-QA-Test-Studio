@@ -1,0 +1,118 @@
+{
+  "payload": {
+    "schema_version": "1.0",
+    "report_id": "report-c379682d578ff56b3ec5",
+    "run_id": "agent-ffda2b6e-3036-4cd6-8200-34bc76212804",
+    "completed_at": "2026-12-12T04:15:54.086Z",
+    "manifest_id": "manifest-c379682d578ff56b3ec5",
+    "manifest_sha256": "c379682d578ff56b3ec5260ef7de436576367920f6242067c4d2e3f5fca3998b",
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-17b5a9b64f35",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1",
+      "created_at": "2026-12-12T04:04:09.277Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    },
+    "release_authority": false,
+    "signing_trust": "engine-ephemeral",
+    "total": 4,
+    "passed": 3,
+    "failed": 1,
+    "skipped": 0,
+    "cases": [
+      {
+        "tc_id": "M020-AC20-1440D",
+        "name": "AC-20 / 1440×900 / Tối — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "pass",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_4bb5a765-6946-4124-b9a8-1a1aee04d515",
+          "campaign_attempt_id": "attempt-f3719102-e94d-4ac8-8f68-3d0c12922d43",
+          "shard_id": "shard-d87ec25e314515bc",
+          "manifest_id": "manifest-c379682d578ff56b3ec5",
+          "manifest_sha256": "c379682d578ff56b3ec5260ef7de436576367920f6242067c4d2e3f5fca3998b",
+          "build_identity_id": "external-17b5a9b64f35",
+          "build_content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1",
+          "definition_sha256": "9f32f200038cf51ed042950d925016ca64225faae985b70d417763d47f12b655",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "00d15b523999d275f018574f28b4dfb423a53391a02e965811f4a886b0f1c5b7",
+          "evidence_sha256": "2b4bf44286914f68aa67620178d1e9bad032c128be5d8a61895872592607d88a"
+        }
+      },
+      {
+        "tc_id": "M020-AC20-1440L",
+        "name": "AC-20 / 1440×900 / Sáng — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "pass",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_58baff2b-aa3a-4310-b4ee-ac97ee8f38cc",
+          "campaign_attempt_id": "attempt-f3719102-e94d-4ac8-8f68-3d0c12922d43",
+          "shard_id": "shard-d87ec25e314515bc",
+          "manifest_id": "manifest-c379682d578ff56b3ec5",
+          "manifest_sha256": "c379682d578ff56b3ec5260ef7de436576367920f6242067c4d2e3f5fca3998b",
+          "build_identity_id": "external-17b5a9b64f35",
+          "build_content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1",
+          "definition_sha256": "95ea5c0ba81301ef7de885dc1e96f38a09114b1679bf261cef6814fd87dee888",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "00d15b523999d275f018574f28b4dfb423a53391a02e965811f4a886b0f1c5b7",
+          "evidence_sha256": "64f6545338b89aad9cc3a19b76b3d315cac38085e381cf691693dc4d8b22155b"
+        }
+      },
+      {
+        "tc_id": "M020-AC20-390D",
+        "name": "AC-20 / 390×760 / Tối — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "error",
+        "error": "Hai tiêu chí về thuộc tính ARIA của khối loading ('role=status, aria-live=polite, aria-busy=true' và 'spinner .ui-state__spinner aria-hidden=true') không xác nhận chính thức được, vì đợt kiểm thử có kiểm soát không có kênh nào đọc được giá trị thuộc tính trên trang đã chạy: phiên này không được chạy đoạn mã của trang, bộ kiểm tra trên trang chỉ so được nội dung chữ, giá trị ô nhập, trạng thái hiển thị và đường dẫn (không so được thuộc tính ARIA), còn bộ chấm ảnh chỉ nhận ảnh chụp kèm cây trợ năng mà cây này không chứa aria-live/aria-busy/aria-hidden (bộ chấm trả lời 'không xác định' hai lần cho cùng hai tiêu chí). Đã đọc trực tiếp cây trang và thấy đầy đủ: <div class=\"ui-state ui-state--loading\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\"><span class=\"ui-state__spinner\" aria-hidden=\"true\"></span><p class=\"ui-state__title\">Đang tải kết nối MCP</p></div>, khối thứ hai giống hệt với title 'Đang tải MCP…'; cả hai là role 'status' trong cây trợ năng, đang hiển thị trong hộp thoại 'Cấu hình' ở khung nhìn 390×760 theme Tối. Tiêu chí thứ ba (ảnh chụp khối loading ở 390×760, theme Tối) đã được chấm ĐẠT. Không có dấu hiệu lỗi ứng dụng: mọi điều quan sát được đều khớp với mong đợi của ca, kể cả việc khối loading vẫn còn do các request tới cổng 8799 chưa có phản hồi.",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_167c742e-5876-4582-9f22-4db975a5eb2b",
+          "campaign_attempt_id": "attempt-7ddf57ce-3dd5-4f63-83a9-45ee13f7f965",
+          "shard_id": "shard-d87ec25e314515bc",
+          "manifest_id": "manifest-c379682d578ff56b3ec5",
+          "manifest_sha256": "c379682d578ff56b3ec5260ef7de436576367920f6242067c4d2e3f5fca3998b",
+          "build_identity_id": "external-17b5a9b64f35",
+          "build_content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1",
+          "definition_sha256": "11fdf529c1099f4100dcf870c27fd47ce8a0fde3c8faba7d048da8e847256f64",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "00d15b523999d275f018574f28b4dfb423a53391a02e965811f4a886b0f1c5b7",
+          "evidence_sha256": "4d5c9d2530ac5dd4af126d8786f556594f5f104f5c9a681b2dd65e181ac1853b"
+        }
+      },
+      {
+        "tc_id": "M020-AC20-390L",
+        "name": "AC-20 / 390×760 / Sáng — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+        "status": "pass",
+        "executor": "agent",
+        "lineage": {
+          "attempt_id": "tat_e6f1dc03-ab59-465d-bd73-1da8d16d224e",
+          "campaign_attempt_id": "attempt-f3719102-e94d-4ac8-8f68-3d0c12922d43",
+          "shard_id": "shard-d87ec25e314515bc",
+          "manifest_id": "manifest-c379682d578ff56b3ec5",
+          "manifest_sha256": "c379682d578ff56b3ec5260ef7de436576367920f6242067c4d2e3f5fca3998b",
+          "build_identity_id": "external-17b5a9b64f35",
+          "build_content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1",
+          "definition_sha256": "276dc6c3a6818b26853a2448b99bb118d07cb89068bc2e3fa098aad092b22ffc",
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "target_fingerprint": "00d15b523999d275f018574f28b4dfb423a53391a02e965811f4a886b0f1c5b7",
+          "evidence_sha256": "bfa5fc4a449e5afd283d2bd6aa4fa5a0bdcf63104f967dabf3d837c03fa831a5"
+        }
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value_base64": "MK539IVJy4/SZ3aDuxdanBhM81Ia/g9iqC51OoqEadrCEclPME8JS9MMGiE0q2mLNweQ/RfvbgD7vfNtNkqxDw==",
+    "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEARkbZX1Z2HW8MbwnFBOFK+OfSUIcuP4PAhtQu4csbj8o=\n-----END PUBLIC KEY-----\n",
+    "public_key_sha256": "33d8c966c0041a9f3d9fda104221a037161548fb806d40beee9c9b1d04d19ed4"
+  }
+}

@@ -1,0 +1,1440 @@
+{
+  "schema_version": "1.0",
+  "kind": "agent",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "state_revision": 40,
+  "state": "completed",
+  "session_id": "ses_d97d0ba7cffe7IIanWon4h8hbr",
+  "started_by_session_id": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+  "requires_credentials": false,
+  "scope": {
+    "tc_ids": [
+      "M020-AC17-390L",
+      "M020-AC17-390D",
+      "M020-AC17-1440L",
+      "M020-AC17-1440D",
+      "M020-AC20-390L",
+      "M020-AC20-390D",
+      "M020-AC20-1440L",
+      "M020-AC20-1440D",
+      "M020-AC23-390L",
+      "M020-AC23-390D",
+      "M020-AC23-1440L",
+      "M020-AC23-1440D"
+    ]
+  },
+  "target": "web",
+  "base_url": "http://localhost:1420/",
+  "stage_timings": [
+    {
+      "stage": "target.open-browser",
+      "ms": 1808,
+      "started_at": "2026-12-12T02:57:39.105Z"
+    },
+    {
+      "stage": "target.ready",
+      "ms": 1823,
+      "started_at": "2026-12-12T02:57:39.090Z"
+    },
+    {
+      "stage": "run.bind-context",
+      "ms": 1,
+      "started_at": "2026-12-12T02:57:40.967Z"
+    }
+  ],
+  "manifest": {
+    "schema_version": "1.0",
+    "manifest_id": "manifest-005f712676512918a40b",
+    "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+    "plan_sha256": "4946401652d4d99309fd2374e34fadcf326e99e1bab113b80bd7e1c8c8354d73",
+    "campaign_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+    "created_at": "2026-12-12T02:57:38.857Z",
+    "suite": {
+      "id": "suite",
+      "path": "docs/intel/_tests/suite.json",
+      "content_sha256": "f57eec2fa15b474fb11a66e1574ca36901d7648f54ee18a4f91374bbbd1f3c1e"
+    },
+    "cases": [
+      {
+        "tc_id": "M020-AC17-390L",
+        "test_type": "uat",
+        "definition_sha256": "fcec2c0654254d6e3eb15c8321c1a9302de330401a5381eeb4a1071f1dbe44fd",
+        "definition_snapshot": {
+          "group": "F-072 — Configuration Center: popup là modal, five sections bằng bàn phím (AC-17)",
+          "test_case": {
+            "assertion_sha256": "fcec2c0654254d6e3eb15c8321c1a9302de330401a5381eeb4a1071f1dbe44fd",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "Mở được hoàn toàn bằng bàn phím: sau Enter, popup là [role='dialog'][aria-modal='true'][aria-labelledby='settings-title'] chứa h2#settings-title 'Cấu hình'; phần tử mở được focus bằng Tab, không dùng chuột.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Theme Sáng áp dụng đúng: <html data-theme='light'> và --theme-focus = #2563eb.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 4,
+                "expected": "Năm mục điều hướng được bằng Tab/Enter: mỗi nút trong nav[aria-label='Mục cấu hình'] nhận focus bằng Tab; Enter đặt aria-current='page' trên đúng nút vừa Enter; nút đang focus có focus ring hiển thị: outlineStyle 'solid', outlineWidth '2px', outlineOffset '2px', outlineColor 'rgb(37, 99, 235)' (token #2563eb).",
+                "no": 3
+              },
+              {
+                "checkpoint_no": 5,
+                "expected": "Tab không thoát khỏi dialog: sau 25 lần Tab và 10 lần Shift+Tab, mọi document.activeElement đều nằm trong [role='dialog'] — 0 lần focus ra ngoài.",
+                "no": 4
+              },
+              {
+                "checkpoint_no": 6,
+                "expected": "Dialog không chiếm thành cột thứ tư: gridTemplateColumns của .app-shell đo lúc popup mở bằng đúng giá trị đo lúc đóng; .settings-overlay có position 'fixed' và getBoundingClientRect() phủ khung nhìn (left = 0, width = 390).",
+                "no": 5
+              },
+              {
+                "checkpoint_no": 6,
+                "expected": "Esc đóng và trả focus: [role='dialog'] không còn trong DOM và document.activeElement là button.settings-btn — đúng nút đã mở popup; ảnh chụp cuối cho thấy shell không còn popup.",
+                "no": 6
+              }
+            ],
+            "feature_id": "F-072",
+            "labels": [
+              "ci:F-072.journey.1",
+              "m020",
+              "ac17",
+              "uat",
+              "390x760",
+              "light"
+            ],
+            "name": "AC-17 / 390×760 / Sáng — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 390×760 đặt bằng emulate (width=390, height=760) — không dùng preset 'mobile' (preset đó là 390×844). Trình duyệt Chromium của host. Theme Sáng đặt qua select#settings-theme.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-17; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-17"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 390×760 (emulate width=390, height=760); xác nhận window.innerWidth = 390 và window.innerHeight = 760, rồi ghi lại getComputedStyle(document.querySelector('.app-shell')).gridTemplateColumns khi popup còn đóng.",
+                "no": 1
+              },
+              {
+                "action": "When nhấn Tab tới button.settings-btn (nút 'Cấu hình' trên topbar) rồi Enter để mở popup; ghi document.activeElement ngay trước khi Enter (phải là button.settings-btn).",
+                "no": 2
+              },
+              {
+                "action": "And chọn option 'Sáng' (value 'light') trong select#settings-theme ở mục 'Giao diện'; xác nhận document.documentElement.dataset.theme = 'light' và getComputedStyle(document.documentElement).getPropertyValue('--theme-focus').trim() = '#2563eb'.",
+                "no": 3
+              },
+              {
+                "action": "And đi bộ focus bằng bàn phím: Tab qua các nút của nav[aria-label='Mục cấu hình'] và Enter lần lượt năm nút Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng; sau mỗi Enter đọc tên nút đang giữ aria-current='page' và đo getComputedStyle(document.activeElement) cho outlineColor, outlineWidth, outlineStyle, outlineOffset.",
+                "no": 4
+              },
+              {
+                "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần; ở mỗi lần ghi lại document.activeElement có nằm trong [role='dialog'] hay không.",
+                "no": 5
+              },
+              {
+                "action": "Then đo getComputedStyle(document.querySelector('.app-shell')).gridTemplateColumns khi popup đang mở và so với giá trị ghi ở bước 1; đọc position và getBoundingClientRect() của .settings-overlay; sau đó nhấn Escape và chụp ảnh màn hình cuối.",
+                "no": 6
+              }
+            ],
+            "tc_id": "M020-AC17-390L",
+            "technique": "state-transition",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      },
+      {
+        "tc_id": "M020-AC17-390D",
+        "test_type": "uat",
+        "definition_sha256": "129105e05f71a15c3448344b33531b9acb0544045869856254906bcb4e4a36eb",
+        "definition_snapshot": {
+          "group": "F-072 — Configuration Center: popup là modal, five sections bằng bàn phím (AC-17)",
+          "test_case": {
+            "assertion_sha256": "129105e05f71a15c3448344b33531b9acb0544045869856254906bcb4e4a36eb",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "Mở được hoàn toàn bằng bàn phím: [role='dialog'][aria-modal='true'][aria-labelledby='settings-title'] chứa h2#settings-title 'Cấu hình'; nút mở focus được bằng Tab.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Theme Tối áp dụng đúng: <html data-theme='dark'> và --theme-focus = #7aa2ff.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 4,
+                "expected": "Năm mục điều hướng được bằng Tab/Enter; Enter đặt aria-current='page' đúng nút vừa Enter; focus ring của nút đang focus: outlineStyle 'solid', outlineWidth '2px', outlineOffset '2px', outlineColor 'rgb(122, 162, 255)' (token #7aa2ff).",
+                "no": 3
+              },
+              {
+                "checkpoint_no": 5,
+                "expected": "Tab không thoát khỏi dialog: 25 lần Tab + 10 lần Shift+Tab, 100% document.activeElement nằm trong [role='dialog'].",
+                "no": 4
+              },
+              {
+                "checkpoint_no": 6,
+                "expected": "Dialog không chiếm thành cột thứ tư: gridTemplateColumns của .app-shell không đổi khi mở popup; .settings-overlay position 'fixed', rect phủ khung nhìn (left = 0, width = 390).",
+                "no": 5
+              },
+              {
+                "checkpoint_no": 6,
+                "expected": "Esc đóng và trả focus: [role='dialog'] biến mất; document.activeElement là button.settings-btn.",
+                "no": 6
+              }
+            ],
+            "feature_id": "F-072",
+            "labels": [
+              "ci:F-072.journey.1",
+              "m020",
+              "ac17",
+              "uat",
+              "390x760",
+              "dark"
+            ],
+            "name": "AC-17 / 390×760 / Tối — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 390×760 bằng emulate. Trình duyệt Chromium của host. Theme Tối đặt qua select#settings-theme.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-17; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-17"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 390×760 (emulate); xác nhận window.innerWidth = 390, window.innerHeight = 760, và ghi getComputedStyle(document.querySelector('.app-shell')).gridTemplateColumns khi popup còn đóng.",
+                "no": 1
+              },
+              {
+                "action": "When nhấn Tab tới button.settings-btn rồi Enter để mở popup; ghi document.activeElement ngay trước khi Enter.",
+                "no": 2
+              },
+              {
+                "action": "And chọn option 'Tối' (value 'dark') trong select#settings-theme; xác nhận document.documentElement.dataset.theme = 'dark' và --theme-focus = '#7aa2ff'.",
+                "no": 3
+              },
+              {
+                "action": "And đi bộ focus bằng bàn phím qua nav[aria-label='Mục cấu hình'], Enter lần lượt Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng; sau mỗi Enter đọc aria-current và đo outlineColor/outlineWidth/outlineStyle/outlineOffset của document.activeElement.",
+                "no": 4
+              },
+              {
+                "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi document.activeElement có nằm trong [role='dialog'] hay không.",
+                "no": 5
+              },
+              {
+                "action": "Then đo gridTemplateColumns của .app-shell khi popup mở, so với bước 1; đọc position và rect của .settings-overlay; nhấn Escape; chụp ảnh màn hình cuối.",
+                "no": 6
+              }
+            ],
+            "tc_id": "M020-AC17-390D",
+            "technique": "state-transition",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      },
+      {
+        "tc_id": "M020-AC17-1440L",
+        "test_type": "uat",
+        "definition_sha256": "1acd80bb5bf087f874f7c1f7d07e609d742eaf1dc01a43abb82cd4c28b3ce1de",
+        "definition_snapshot": {
+          "group": "F-072 — Configuration Center: popup là modal, five sections bằng bàn phím (AC-17)",
+          "test_case": {
+            "assertion_sha256": "1acd80bb5bf087f874f7c1f7d07e609d742eaf1dc01a43abb82cd4c28b3ce1de",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "Mở được hoàn toàn bằng bàn phím: [role='dialog'][aria-modal='true'][aria-labelledby='settings-title'] chứa h2#settings-title 'Cấu hình'; nút mở focus được bằng Tab.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Theme Sáng: <html data-theme='light'>, --theme-focus = #2563eb.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 4,
+                "expected": "Năm mục điều hướng được bằng Tab/Enter; aria-current='page' dời đúng nút vừa Enter; focus ring: outlineStyle 'solid', outlineWidth '2px', outlineOffset '2px', outlineColor 'rgb(37, 99, 235)'.",
+                "no": 3
+              },
+              {
+                "checkpoint_no": 5,
+                "expected": "Tab không thoát khỏi dialog: 0/35 lần focus ra ngoài [role='dialog'].",
+                "no": 4
+              },
+              {
+                "checkpoint_no": 6,
+                "expected": "Dialog không chiếm thành cột thứ tư: gridTemplateColumns của .app-shell giữ nguyên bốn track khi popup mở (popup là overlay position 'fixed', không phải cột thứ năm); .settings-overlay rect phủ khung nhìn 1440×900.",
+                "no": 5
+              },
+              {
+                "checkpoint_no": 6,
+                "expected": "Esc đóng và trả focus: [role='dialog'] biến mất; document.activeElement là button.settings-btn.",
+                "no": 6
+              }
+            ],
+            "feature_id": "F-072",
+            "labels": [
+              "ci:F-072.journey.1",
+              "m020",
+              "ac17",
+              "uat",
+              "1440x900",
+              "light"
+            ],
+            "name": "AC-17 / 1440×900 / Sáng — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 1440×900 bằng emulate (preset 'desktop' đúng 1440×900). Trình duyệt Chromium của host. Theme Sáng.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-17; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-17"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 1440×900 (emulate width=1440, height=900); xác nhận window.innerWidth = 1440, window.innerHeight = 900; ghi gridTemplateColumns của .app-shell khi popup đóng — phải là bốn track (rail 56px + 3 pane).",
+                "no": 1
+              },
+              {
+                "action": "When nhấn Tab tới button.settings-btn rồi Enter để mở popup; ghi document.activeElement ngay trước khi Enter.",
+                "no": 2
+              },
+              {
+                "action": "And chọn 'Sáng' trong select#settings-theme; xác nhận <html data-theme='light'> và --theme-focus = '#2563eb'.",
+                "no": 3
+              },
+              {
+                "action": "And đi bộ focus bằng bàn phím qua nav[aria-label='Mục cấu hình'], Enter lần lượt Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng; sau mỗi Enter đọc aria-current và đo outline của document.activeElement.",
+                "no": 4
+              },
+              {
+                "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi document.activeElement có nằm trong [role='dialog'] hay không.",
+                "no": 5
+              },
+              {
+                "action": "Then đo gridTemplateColumns của .app-shell khi popup mở (phải bằng bước 1), position + rect của .settings-overlay (fixed, phủ 1440×900), rồi nhấn Escape và chụp ảnh màn hình cuối.",
+                "no": 6
+              }
+            ],
+            "tc_id": "M020-AC17-1440L",
+            "technique": "state-transition",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      },
+      {
+        "tc_id": "M020-AC17-1440D",
+        "test_type": "uat",
+        "definition_sha256": "983dfbbd73637ffbeed04d4ea612d7139d7ca8742208407779fe3b531089564b",
+        "definition_snapshot": {
+          "group": "F-072 — Configuration Center: popup là modal, five sections bằng bàn phím (AC-17)",
+          "test_case": {
+            "assertion_sha256": "983dfbbd73637ffbeed04d4ea612d7139d7ca8742208407779fe3b531089564b",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "Mở được hoàn toàn bằng bàn phím: [role='dialog'][aria-modal='true'][aria-labelledby='settings-title'] với h2#settings-title 'Cấu hình'.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Theme Tối: <html data-theme='dark'>, --theme-focus = #7aa2ff.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 4,
+                "expected": "Năm mục điều hướng được bằng Tab/Enter; aria-current='page' đúng nút vừa Enter; focus ring: outlineStyle 'solid', outlineWidth '2px', outlineOffset '2px', outlineColor 'rgb(122, 162, 255)'.",
+                "no": 3
+              },
+              {
+                "checkpoint_no": 5,
+                "expected": "Tab không thoát khỏi dialog: 0/35 lần focus ra ngoài.",
+                "no": 4
+              },
+              {
+                "checkpoint_no": 6,
+                "expected": "Dialog không chiếm thành cột thứ tư: gridTemplateColumns của .app-shell không đổi khi mở popup; .settings-overlay position 'fixed' phủ khung nhìn.",
+                "no": 5
+              },
+              {
+                "checkpoint_no": 6,
+                "expected": "Esc đóng và trả focus: [role='dialog'] biến mất; document.activeElement là button.settings-btn.",
+                "no": 6
+              }
+            ],
+            "feature_id": "F-072",
+            "labels": [
+              "ci:F-072.journey.1",
+              "m020",
+              "ac17",
+              "uat",
+              "1440x900",
+              "dark"
+            ],
+            "name": "AC-17 / 1440×900 / Tối — popup Cấu hình là modal, năm mục focusable, Tab không thoát, Esc trả focus",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 1440×900 bằng emulate. Trình duyệt Chromium của host. Theme Tối.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md AC-17; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-17"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 1440×900; xác nhận window.innerWidth = 1440, window.innerHeight = 900; ghi gridTemplateColumns của .app-shell khi popup đóng.",
+                "no": 1
+              },
+              {
+                "action": "When nhấn Tab tới button.settings-btn rồi Enter để mở popup; ghi document.activeElement ngay trước khi Enter.",
+                "no": 2
+              },
+              {
+                "action": "And chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'> và --theme-focus = '#7aa2ff'.",
+                "no": 3
+              },
+              {
+                "action": "And đi bộ focus bằng bàn phím qua nav[aria-label='Mục cấu hình'], Enter lần lượt năm mục đầu; sau mỗi Enter đọc aria-current và đo outline của document.activeElement.",
+                "no": 4
+              },
+              {
+                "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi document.activeElement có nằm trong [role='dialog'] hay không.",
+                "no": 5
+              },
+              {
+                "action": "Then đo lại gridTemplateColumns của .app-shell khi popup mở, position + rect của .settings-overlay, rồi nhấn Escape và chụp ảnh màn hình cuối.",
+                "no": 6
+              }
+            ],
+            "tc_id": "M020-AC17-1440D",
+            "technique": "state-transition",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      },
+      {
+        "tc_id": "M020-AC20-390L",
+        "test_type": "uat",
+        "definition_sha256": "602280b1090fd5b20b4cfc9681eb7aa904f13cfab5a08c493e48865b288ff62a",
+        "definition_snapshot": {
+          "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+          "test_case": {
+            "assertion_sha256": "602280b1090fd5b20b4cfc9681eb7aa904f13cfab5a08c493e48865b288ff62a",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "DOM sống render khối loading: phần tử khớp [aria-busy='true'] là .ui-state.ui-state--loading với role = 'status', aria-live = 'polite', aria-busy = 'true' — đọc từ DOM của app đang chạy, không phải từ mã nguồn.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 2,
+                "expected": "Spinner ẩn với công nghệ hỗ trợ: span.ui-state__spinner bên trong khối có aria-hidden = 'true'; không phần tử nào khác trong khối mang aria-busy hay aria-live khác.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Bằng chứng: ảnh chụp khung loading + outerHTML đầy đủ + tiêu đề khối ('Đang tải kết nối MCP' hoặc 'Đang đọc nhật ký cấu hình…'), kèm khung nhìn 390×760 và theme Sáng.",
+                "no": 3
+              }
+            ],
+            "feature_id": "F-073",
+            "labels": [
+              "ci:F-073.state.1",
+              "m020",
+              "ac20",
+              "uat",
+              "390x760",
+              "light"
+            ],
+            "name": "AC-20 / 390×760 / Sáng — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 390×760 bằng emulate. Trình duyệt Chromium của host. Theme Sáng. Khối loading chỉ tồn tại trong lúc fetch đang chờ, nên phải bắt bằng một evaluate duy nhất có MutationObserver — không đọc bằng một lần gọi riêng sau khi click.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-20; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-20"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 390×760 (emulate); mở popup bằng button.settings-btn; chọn 'Sáng' trong select#settings-theme; xác nhận <html data-theme='light'>.",
+                "no": 1
+              },
+              {
+                "action": "When chạy một evaluate duy nhất: gắn MutationObserver trên document.body (childList + subtree + attributes), click button.settings-nav__btn thứ tư ('MCP') — vùng MCP gọi GET /mcp/servers —, đợi tối đa 400 ms phần tử đầu tiên khớp [aria-busy='true'], rồi trả về outerHTML của nó, giá trị role / aria-live / aria-busy, và aria-hidden của span.ui-state__spinner bên trong, kèm text của .ui-state__title.",
+                "no": 2
+              },
+              {
+                "action": "Then đối chiếu khối vừa bắt được với hợp đồng AC-20 và chụp ảnh màn hình ngay khi khối còn trong DOM (observation id làm screenshot_ref).",
+                "no": 3
+              },
+              {
+                "action": "And nếu mục MCP không bắt được khối trong 400 ms, lặp lại bước 2 với mục 'Nhật ký' (GET /settings/audit) và ghi rõ khối nào đã bắt được.",
+                "no": 4
+              }
+            ],
+            "tc_id": "M020-AC20-390L",
+            "technique": "pairwise",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      },
+      {
+        "tc_id": "M020-AC20-390D",
+        "test_type": "uat",
+        "definition_sha256": "58c29cd12f4c045e1dc4f791d2fac5120c84b880c986d33923015e7b38ad8c39",
+        "definition_snapshot": {
+          "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+          "test_case": {
+            "assertion_sha256": "58c29cd12f4c045e1dc4f791d2fac5120c84b880c986d33923015e7b38ad8c39",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "Khối loading trong DOM sống: .ui-state.ui-state--loading có role = 'status', aria-live = 'polite', aria-busy = 'true'.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 2,
+                "expected": "span.ui-state__spinner có aria-hidden = 'true'; không thuộc tính aria-live/aria-busy thừa nào khác trong khối.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Bằng chứng: ảnh chụp khung loading + outerHTML + tiêu đề khối, kèm khung nhìn 390×760 và theme Tối.",
+                "no": 3
+              }
+            ],
+            "feature_id": "F-073",
+            "labels": [
+              "ci:F-073.state.1",
+              "m020",
+              "ac20",
+              "uat",
+              "390x760",
+              "dark"
+            ],
+            "name": "AC-20 / 390×760 / Tối — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 390×760 bằng emulate. Trình duyệt Chromium của host. Theme Tối. Khối loading chỉ tồn tại trong lúc fetch chờ — bắt bằng evaluate + MutationObserver.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-20; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-20"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 390×760; mở popup bằng button.settings-btn; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'>.",
+                "no": 1
+              },
+              {
+                "action": "When chạy một evaluate duy nhất: MutationObserver trên document.body, click nút nav thứ tư ('MCP'), đợi tối đa 400 ms [aria-busy='true'], trả về outerHTML + role/aria-live/aria-busy + aria-hidden của span.ui-state__spinner + text .ui-state__title.",
+                "no": 2
+              },
+              {
+                "action": "Then đối chiếu khối với hợp đồng AC-20 và chụp ảnh màn hình ngay khi khối còn trong DOM.",
+                "no": 3
+              },
+              {
+                "action": "And nếu mục MCP không bắt được khối trong 400 ms, lặp lại với mục 'Nhật ký' và ghi rõ khối nào đã bắt được.",
+                "no": 4
+              }
+            ],
+            "tc_id": "M020-AC20-390D",
+            "technique": "pairwise",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      },
+      {
+        "tc_id": "M020-AC20-1440L",
+        "test_type": "uat",
+        "definition_sha256": "e3d18512209f86af80a97cd54809209b5ec97451322eea06e22e014ba9d35d28",
+        "definition_snapshot": {
+          "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+          "test_case": {
+            "assertion_sha256": "e3d18512209f86af80a97cd54809209b5ec97451322eea06e22e014ba9d35d28",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "Khối loading trong DOM sống: .ui-state.ui-state--loading có role = 'status', aria-live = 'polite', aria-busy = 'true'.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 2,
+                "expected": "span.ui-state__spinner có aria-hidden = 'true'; không aria-live/aria-busy thừa khác trong khối.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Bằng chứng: ảnh chụp khung loading + outerHTML + tiêu đề khối, kèm khung nhìn 1440×900 và theme Sáng.",
+                "no": 3
+              }
+            ],
+            "feature_id": "F-073",
+            "labels": [
+              "ci:F-073.state.1",
+              "m020",
+              "ac20",
+              "uat",
+              "1440x900",
+              "light"
+            ],
+            "name": "AC-20 / 1440×900 / Sáng — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 1440×900 bằng emulate. Trình duyệt Chromium của host. Theme Sáng. Khối loading chỉ tồn tại trong lúc fetch chờ — bắt bằng evaluate + MutationObserver.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-20; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-20"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 1440×900; mở popup bằng button.settings-btn; chọn 'Sáng' trong select#settings-theme; xác nhận <html data-theme='light'>.",
+                "no": 1
+              },
+              {
+                "action": "When chạy một evaluate duy nhất: MutationObserver trên document.body, click nút nav thứ tư ('MCP'), đợi tối đa 400 ms [aria-busy='true'], trả về outerHTML + role/aria-live/aria-busy + aria-hidden của span.ui-state__spinner + text .ui-state__title.",
+                "no": 2
+              },
+              {
+                "action": "Then đối chiếu khối với hợp đồng AC-20 và chụp ảnh màn hình ngay khi khối còn trong DOM.",
+                "no": 3
+              },
+              {
+                "action": "And nếu mục MCP không bắt được khối trong 400 ms, lặp lại với mục 'Nhật ký' và ghi rõ khối nào đã bắt được.",
+                "no": 4
+              }
+            ],
+            "tc_id": "M020-AC20-1440L",
+            "technique": "pairwise",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      },
+      {
+        "tc_id": "M020-AC20-1440D",
+        "test_type": "uat",
+        "definition_sha256": "c02c0bfe0c7964ffd87c70161f1e0b5b26d44122a9af497bff841d58d4662001",
+        "definition_snapshot": {
+          "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+          "test_case": {
+            "assertion_sha256": "c02c0bfe0c7964ffd87c70161f1e0b5b26d44122a9af497bff841d58d4662001",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "Khối loading trong DOM sống: .ui-state.ui-state--loading có role = 'status', aria-live = 'polite', aria-busy = 'true'.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 2,
+                "expected": "span.ui-state__spinner có aria-hidden = 'true'; không aria-live/aria-busy thừa khác trong khối.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Bằng chứng: ảnh chụp khung loading + outerHTML + tiêu đề khối, kèm khung nhìn 1440×900 và theme Tối.",
+                "no": 3
+              }
+            ],
+            "feature_id": "F-073",
+            "labels": [
+              "ci:F-073.state.1",
+              "m020",
+              "ac20",
+              "uat",
+              "1440x900",
+              "dark"
+            ],
+            "name": "AC-20 / 1440×900 / Tối — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 1440×900 bằng emulate. Trình duyệt Chromium của host. Theme Tối. Khối loading chỉ tồn tại trong lúc fetch chờ — bắt bằng evaluate + MutationObserver.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-20; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-20"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 1440×900; mở popup bằng button.settings-btn; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'>.",
+                "no": 1
+              },
+              {
+                "action": "When chạy một evaluate duy nhất: MutationObserver trên document.body, click nút nav thứ tư ('MCP'), đợi tối đa 400 ms [aria-busy='true'], trả về outerHTML + role/aria-live/aria-busy + aria-hidden của span.ui-state__spinner + text .ui-state__title.",
+                "no": 2
+              },
+              {
+                "action": "Then đối chiếu khối với hợp đồng AC-20 và chụp ảnh màn hình ngay khi khối còn trong DOM.",
+                "no": 3
+              },
+              {
+                "action": "And nếu mục MCP không bắt được khối trong 400 ms, lặp lại với mục 'Nhật ký' và ghi rõ khối nào đã bắt được.",
+                "no": 4
+              }
+            ],
+            "tc_id": "M020-AC20-1440D",
+            "technique": "pairwise",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      },
+      {
+        "tc_id": "M020-AC23-390L",
+        "test_type": "uat",
+        "definition_sha256": "7b3bd633334512093e1eacad58f7aaf8ce95e22b42e2134cc90b04941423713d",
+        "definition_snapshot": {
+          "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+          "test_case": {
+            "assertion_sha256": "7b3bd633334512093e1eacad58f7aaf8ce95e22b42e2134cc90b04941423713d",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục và nút 'Đóng cấu hình' đều nhận focus bằng Tab, không cần chuột.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Esc trả focus từ MỌI mục: ở cả năm mục, sau Escape [role='dialog'] biến mất và document.activeElement là button.settings-btn — ghi lại phần tử focus trước và sau Esc cho từng mục.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Focus ring theo token ở theme Sáng: control đang focus có outlineColor 'rgb(37, 99, 235)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#2563eb'.",
+                "no": 3
+              },
+              {
+                "checkpoint_no": 4,
+                "expected": "Không có bẫy focus ngoài dialog: 25 lần Tab + 10 lần Shift+Tab đều ở trong [role='dialog'] (0 lần ra ngoài).",
+                "no": 4
+              },
+              {
+                "checkpoint_no": 5,
+                "expected": "Bằng chứng: ảnh chụp có focus ring hiển thị, kèm khung nhìn 390×760 và theme Sáng.",
+                "no": 5
+              }
+            ],
+            "feature_id": "F-073",
+            "labels": [
+              "ci:F-073.gui.1",
+              "m020",
+              "ac23",
+              "uat",
+              "390x760",
+              "light"
+            ],
+            "name": "AC-23 / 390×760 / Sáng — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Sáng",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 390×760 bằng emulate. Trình duyệt Chromium của host. Theme Sáng. Focus ring của app chỉ đến từ :focus-visible, nên mọi lần focus phải bằng press Tab (bàn phím thật), không dùng click hay lệnh focus lập trình.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-23; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-23"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 390×760; mở popup bằng button.settings-btn; chọn 'Sáng' trong select#settings-theme; xác nhận <html data-theme='light'> và --theme-focus = '#2563eb'.",
+                "no": 1
+              },
+              {
+                "action": "When đi qua toàn bộ control trong dialog chỉ bằng bàn phím: Tab từ phần tử đầu tới hết dialog và ghi lại thứ tự các phần tử nhận focus (7 nút nav, select#settings-theme, các control trong thân mục, button 'Đóng cấu hình').",
+                "no": 2
+              },
+              {
+                "action": "And với mỗi trong năm mục (Giao diện, Nhà cung cấp model, Suy luận, MCP, Kỹ năng): Enter để mở mục, ghi document.activeElement và các giá trị outlineColor/outlineWidth/outlineStyle/outlineOffset của nó, rồi Escape — xác nhận dialog đóng và document.activeElement quay lại button.settings-btn; mở lại popup trước lần đo kế tiếp.",
+                "no": 3
+              },
+              {
+                "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần; mỗi lần ghi lại document.activeElement có nằm trong [role='dialog'] hay không.",
+                "no": 4
+              },
+              {
+                "action": "Then chụp ảnh màn hình khi một control trong dialog đang có focus ring (bằng Tab), kèm bảng đo của theme Sáng.",
+                "no": 5
+              }
+            ],
+            "tc_id": "M020-AC23-390L",
+            "technique": "state-transition",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      },
+      {
+        "tc_id": "M020-AC23-390D",
+        "test_type": "uat",
+        "definition_sha256": "4683c554b35c8abc27a9f0dc39e00b7597909deefbe78c1269a544926fc1c506",
+        "definition_snapshot": {
+          "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+          "test_case": {
+            "assertion_sha256": "4683c554b35c8abc27a9f0dc39e00b7597909deefbe78c1269a544926fc1c506",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục, nút 'Đóng cấu hình'.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Esc trả focus từ MỌI mục: sau Escape ở cả năm mục, [role='dialog'] biến mất và document.activeElement là button.settings-btn.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Focus ring theo token ở theme Tối: outlineColor 'rgb(122, 162, 255)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#7aa2ff'.",
+                "no": 3
+              },
+              {
+                "checkpoint_no": 4,
+                "expected": "Không có bẫy focus ngoài dialog: 0/35 lần focus ra ngoài [role='dialog'].",
+                "no": 4
+              },
+              {
+                "checkpoint_no": 5,
+                "expected": "Bằng chứng: ảnh chụp có focus ring hiển thị, kèm khung nhìn 390×760 và theme Tối.",
+                "no": 5
+              }
+            ],
+            "feature_id": "F-073",
+            "labels": [
+              "ci:F-073.gui.1",
+              "m020",
+              "ac23",
+              "uat",
+              "390x760",
+              "dark"
+            ],
+            "name": "AC-23 / 390×760 / Tối — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Tối",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 390×760 bằng emulate. Trình duyệt Chromium của host. Theme Tối. Focus phải bằng press Tab (bàn phím thật) để :focus-visible kích hoạt.",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-23; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-23"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 390×760; mở popup bằng button.settings-btn; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'> và --theme-focus = '#7aa2ff'.",
+                "no": 1
+              },
+              {
+                "action": "When đi qua toàn bộ control trong dialog chỉ bằng bàn phím: Tab từ đầu tới cuối dialog, ghi lại thứ tự phần tử nhận focus.",
+                "no": 2
+              },
+              {
+                "action": "And với mỗi trong năm mục: Enter mở mục, ghi document.activeElement + outlineColor/outlineWidth/outlineStyle/outlineOffset, rồi Escape — xác nhận dialog đóng và focus quay lại button.settings-btn; mở lại popup trước lần đo kế tiếp.",
+                "no": 3
+              },
+              {
+                "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi document.activeElement có nằm trong [role='dialog'] hay không.",
+                "no": 4
+              },
+              {
+                "action": "Then chụp ảnh màn hình khi một control trong dialog đang có focus ring (bằng Tab), kèm bảng đo của theme Tối.",
+                "no": 5
+              }
+            ],
+            "tc_id": "M020-AC23-390D",
+            "technique": "state-transition",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      },
+      {
+        "tc_id": "M020-AC23-1440L",
+        "test_type": "uat",
+        "definition_sha256": "3409b2f4d72f7128d08cd34996bacfe83a3aad2a0efd7f0bbe3e0befdcdb22b2",
+        "definition_snapshot": {
+          "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+          "test_case": {
+            "assertion_sha256": "3409b2f4d72f7128d08cd34996bacfe83a3aad2a0efd7f0bbe3e0befdcdb22b2",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục, nút 'Đóng cấu hình'.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Esc trả focus từ MỌI mục: sau Escape ở cả năm mục, [role='dialog'] biến mất và document.activeElement là button.settings-btn.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Focus ring theo token ở theme Sáng: outlineColor 'rgb(37, 99, 235)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#2563eb'.",
+                "no": 3
+              },
+              {
+                "checkpoint_no": 4,
+                "expected": "Không có bẫy focus ngoài dialog: 0/35 lần focus ra ngoài [role='dialog'].",
+                "no": 4
+              },
+              {
+                "checkpoint_no": 5,
+                "expected": "Bằng chứng: ảnh chụp có focus ring hiển thị, kèm khung nhìn 1440×900 và theme Sáng.",
+                "no": 5
+              }
+            ],
+            "feature_id": "F-073",
+            "labels": [
+              "ci:F-073.gui.1",
+              "m020",
+              "ac23",
+              "uat",
+              "1440x900",
+              "light"
+            ],
+            "name": "AC-23 / 1440×900 / Sáng — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Sáng",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 1440×900 bằng emulate. Trình duyệt Chromium của host. Theme Sáng. Focus phải bằng press Tab (bàn phím thật).",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-23; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-23"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 1440×900; mở popup bằng button.settings-btn; chọn 'Sáng' trong select#settings-theme; xác nhận <html data-theme='light'> và --theme-focus = '#2563eb'.",
+                "no": 1
+              },
+              {
+                "action": "When đi qua toàn bộ control trong dialog chỉ bằng bàn phím: Tab từ đầu tới cuối dialog, ghi lại thứ tự phần tử nhận focus.",
+                "no": 2
+              },
+              {
+                "action": "And với mỗi trong năm mục: Enter mở mục, ghi document.activeElement + outlineColor/outlineWidth/outlineStyle/outlineOffset, rồi Escape — xác nhận dialog đóng và focus quay lại button.settings-btn; mở lại popup trước lần đo kế tiếp.",
+                "no": 3
+              },
+              {
+                "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi document.activeElement có nằm trong [role='dialog'] hay không.",
+                "no": 4
+              },
+              {
+                "action": "Then chụp ảnh màn hình khi một control trong dialog đang có focus ring (bằng Tab), kèm bảng đo của theme Sáng.",
+                "no": 5
+              }
+            ],
+            "tc_id": "M020-AC23-1440L",
+            "technique": "state-transition",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      },
+      {
+        "tc_id": "M020-AC23-1440D",
+        "test_type": "uat",
+        "definition_sha256": "1c8cbb2404b3bdc4f4bbd2b084b349c123ff0c418e52234060198c1df4e8e0c2",
+        "definition_snapshot": {
+          "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+          "test_case": {
+            "assertion_sha256": "1c8cbb2404b3bdc4f4bbd2b084b349c123ff0c418e52234060198c1df4e8e0c2",
+            "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+            "expected": [
+              {
+                "checkpoint_no": 2,
+                "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục, nút 'Đóng cấu hình'.",
+                "no": 1
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Esc trả focus từ MỌI mục: sau Escape ở cả năm mục, [role='dialog'] biến mất và document.activeElement là button.settings-btn.",
+                "no": 2
+              },
+              {
+                "checkpoint_no": 3,
+                "expected": "Focus ring theo token ở theme Tối: outlineColor 'rgb(122, 162, 255)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#7aa2ff'.",
+                "no": 3
+              },
+              {
+                "checkpoint_no": 4,
+                "expected": "Không có bẫy focus ngoài dialog: 0/35 lần focus ra ngoài [role='dialog'].",
+                "no": 4
+              },
+              {
+                "checkpoint_no": 5,
+                "expected": "Bằng chứng: ảnh chụp có focus ring hiển thị, kèm khung nhìn 1440×900 và theme Tối.",
+                "no": 5
+              }
+            ],
+            "feature_id": "F-073",
+            "labels": [
+              "ci:F-073.gui.1",
+              "m020",
+              "ac23",
+              "uat",
+              "1440x900",
+              "dark"
+            ],
+            "name": "AC-23 / 1440×900 / Tối — đi bộ bàn phím, Esc trả focus từ mọi mục, focus ring token ở theme Tối",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 1440×900 bằng emulate. Trình duyệt Chromium của host. Theme Tối. Focus phải bằng press Tab (bàn phím thật).",
+            "priority": "Critical",
+            "source": {
+              "kind": "document",
+              "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-23; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-23"
+            },
+            "steps": [
+              {
+                "action": "Given mở http://localhost:1420 với khung nhìn 1440×900; mở popup bằng button.settings-btn; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'> và --theme-focus = '#7aa2ff'.",
+                "no": 1
+              },
+              {
+                "action": "When đi qua toàn bộ control trong dialog chỉ bằng bàn phím: Tab từ đầu tới cuối dialog, ghi lại thứ tự phần tử nhận focus.",
+                "no": 2
+              },
+              {
+                "action": "And với mỗi trong năm mục: Enter mở mục, ghi document.activeElement + outlineColor/outlineWidth/outlineStyle/outlineOffset, rồi Escape — xác nhận dialog đóng và focus quay lại button.settings-btn; mở lại popup trước lần đo kế tiếp.",
+                "no": 3
+              },
+              {
+                "action": "And nhấn Tab 25 lần và Shift+Tab 10 lần, ghi lại mỗi document.activeElement có nằm trong [role='dialog'] hay không.",
+                "no": 4
+              },
+              {
+                "action": "Then chụp ảnh màn hình khi một control trong dialog đang có focus ring (bằng Tab), kèm bảng đo của theme Tối.",
+                "no": 5
+              }
+            ],
+            "tc_id": "M020-AC23-1440D",
+            "technique": "state-transition",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      }
+    ],
+    "target": {
+      "source": "manual",
+      "kind": "web",
+      "readiness": "probe-passed",
+      "base_url": "http://localhost:1420/"
+    },
+    "variable_keys": [
+      "baseUrl"
+    ],
+    "requires_credentials": false,
+    "executor": {
+      "registry_version": "1.0",
+      "host_capacity": 8,
+      "shards": [
+        {
+          "shard_id": "shard-d8de625b30add987",
+          "wave": 0,
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "capacity_weight": 4,
+          "retry_limit": 1,
+          "tc_ids": [
+            "M020-AC17-1440D",
+            "M020-AC17-1440L",
+            "M020-AC17-390D",
+            "M020-AC17-390L",
+            "M020-AC20-1440D"
+          ]
+        },
+        {
+          "shard_id": "shard-27aa297270111d55",
+          "wave": 0,
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "capacity_weight": 4,
+          "retry_limit": 1,
+          "tc_ids": [
+            "M020-AC20-1440L",
+            "M020-AC20-390D",
+            "M020-AC20-390L",
+            "M020-AC23-1440D",
+            "M020-AC23-1440L"
+          ]
+        },
+        {
+          "shard_id": "shard-a82d2ac180b68ac2",
+          "wave": 1,
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "capacity_weight": 4,
+          "retry_limit": 1,
+          "tc_ids": [
+            "M020-AC23-390D",
+            "M020-AC23-390L"
+          ]
+        }
+      ]
+    },
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-12T02:57:38.099Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    }
+  },
+  "created_at": "2026-12-12T02:57:38.857Z",
+  "updated_at": "2026-12-12T03:45:22.251Z",
+  "finished_at": "2026-12-12T03:44:35.944Z",
+  "total": 12,
+  "completed": 12,
+  "passed": 0,
+  "failed": 11,
+  "skipped": 1,
+  "cases": [
+    {
+      "tc_id": "M020-AC17-390L",
+      "state": "fail",
+      "needs_confirmation": {
+        "expected": "Esc đóng và trả focus: [role='dialog'] không còn trong DOM và document.activeElement là button.settings-btn — đúng nút đã mở popup; ảnh chụp cuối cho thấy shell không còn popup.",
+        "observed": "Hộp thoại đóng đúng (không còn trên trang, ảnh cuối chỉ còn shell), nhưng focus không trở về nút đã mở popup: không có phần tử nào được nhận phím, nhấn Tab thì focus bắt đầu lại từ nút 'Dự án'. Thêm nữa, nút mở popup thực tế nằm trên thanh điều hướng bên trái (nhãn 'Cấu hình'), không phải nút 'settings-btn' trên thanh trên như ca mô tả."
+      },
+      "candidate_note": "Re-run in a fresh attempt: the failure analyst attributed the previous failure to the environment, not the product (Ca chưa từng được chạy: 390×760 chưa đặt, popup chưa mở, cả sáu bước bị bỏ qua nên không có quan sát nào. Nguyên nhân: dịch vụ điều phối 127.0.0.1:8765 không cho nguồn http://localhost:1420 nên mọi mục trong popup chỉ báo 'Không đọc được cấ). The re-run's outcome is the case's result",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/0d650b673523aab7ce9aa3c138acfaf276135dabdc3f10167490616471beb125.jpg"
+    },
+    {
+      "tc_id": "M020-AC17-390D",
+      "state": "error",
+      "error": "Ca này CHƯA được thực hiện trong lượt chạy — chưa từng thiết lập khung nhìn 390×760, chưa mở popup, chưa đo lớp phủ, nên không có quan sát nào riêng cho ca này và không kết luận được gì cho các kết quả mong đợi. Lý do: ngân sách bước của lượt (60 bước) đã hết khi đang làm ca 1440×900 / Tối. Trở ngại môi trường còn nguyên và đã ghi nhận ở ca đã chạy: dịch vụ điều phối 127.0.0.1:8765 chặn nguồn http://localhost:1420 khiến mọi mục trong popup Cấu hình báo 'Không đọc được cấu hình / Failed to fetch'. Ngoài ra ba trị số ca này đòi hỏi không đọc được bằng bộ công cụ được cấp trong lượt chạy có kiểm soát: màu và kiểu viền lúc bàn phím đang focus, biến giao diện --theme-focus = '#7aa2ff', và chuỗi cột của .app-shell."
+    },
+    {
+      "tc_id": "M020-AC17-1440L",
+      "state": "error",
+      "error": "Ca này CHƯA được thực hiện trong lượt chạy — không có bất kỳ quan sát nào riêng cho ca này, nên mọi kết quả mong đợi đều chưa được kiểm chứng. Lý do: ngân sách bước của lượt (60 bước) đã hết khi đang làm ca M020-AC17-1440D. Hai trở ngại còn nguyên, cả hai đã được ghi nhận ở ca đã chạy: (1) dịch vụ điều phối ở 127.0.0.1:8765 chặn nguồn http://localhost:1420 (thiếu header cho phép nguồn) nên mọi mục trong popup Cấu hình báo 'Không đọc được cấu hình / Failed to fetch'; (2) lượt chạy có kiểm soát không cho phép đọc giá trị thực tế của kiểu trên phần tử đang được focus (kiểu viền, độ rộng viền, độ lệch viền, màu viền), của biến giao diện --theme-focus = '#2563eb', và của chuỗi cột .app-shell — ba điều này không kiểm chứng được bằng bộ công cụ được cấp. Cần chạy lại ca này nguyên văn sau khi sửa môi trường."
+    },
+    {
+      "tc_id": "M020-AC17-1440D",
+      "state": "fail",
+      "needs_confirmation": {
+        "expected": "Tab không thoát khỏi dialog: 0/35 lần focus ra ngoài.",
+        "observed": "Shift+Tab từ dialog container (phần tử được focus khi mở popup, tabindex=-1) chuyển focus sang button.settings-overlay__backdrop 'Đóng cấu hình' — phần tử này là sibling của dialog trong .settings-overlay nên KHÔNG nằm trong [role='dialog']; lặp lại 2/2 lần. Nhấn Enter ở nút backdrop đóng popup và trả focus về button.settings-btn."
+      },
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/46c2377edaaca4e7d14bad9f76149783e1e2e5330fa6ba89812f0177773d67cf.jpg"
+    },
+    {
+      "tc_id": "M020-AC20-390L",
+      "state": "error",
+      "error": "Không đọc được khối loading nên không đủ căn cứ kết luận đạt hay hỏng cho cả ba tiêu chí.\n\nĐiều đã quan sát: khung nhìn 390×760 và nền Sáng đều đúng (thẻ html mang data-theme=\"light\"); hộp thoại Cấu hình mở được; mục MCP và mục Nhật ký đều tải được dữ liệu thật từ máy chủ cấu hình ở cổng 8791 (bảng 'Nhật ký cấu hình' hiện các dòng ui.theme / global / localoperator / phiên bản 1–8). Môi trường do đó không phải là nguyên nhân.\n\nVì sao không đọc được khối chờ: khối này chỉ tồn tại lúc request đang treo. Nhật ký mạng của chính ứng dụng cho thấy các request đó hoàn tất trong 4–18 ms, nên khối biến mất trước khi có thể đọc. Cả ba đường đều bí: (1) chạy mã trong trang để bắt đúng thời điểm khối xuất hiện — bị từ chối vì đây là phiên kiểm thử được quản lý; (2) giữ cho phản hồi mạng treo để khối ở lại — công cụ chặn request chỉ cho phép trả ngay hoặc hủy, không có tùy chọn trì hoãn; đã thử khai báo độ dài nội dung và cách đóng gói dữ liệu từng phần nhưng nội dung vẫn được trả trọn vẹn tức thì; (3) bấm liên tục để khối hiện lại — mỗi lần đọc vẫn trễ hơn cửa sổ 4–18 ms, kể cả khi chờ tới 600 ms cho dòng chữ 'Đang đọc nhật ký cấu hình'.\n\nHai điểm làm ca khó chạy, nên sửa ở phía ca chứ không phải ở ứng dụng: nút mở hộp thoại không có lớp 'settings-btn' (thực tế là nút 'Cấu hình' ở cột trái), và vùng MCP gọi '/mcp/connections' chứ không phải '/mcp/servers'. Ca cũng đòi một bước chạy mã trong trang mà phiên được quản lý không cho phép; cần một cách giữ trạng thái chờ mà công cụ thật sự hỗ trợ.",
+      "candidate_note": "Re-run in a fresh attempt: the failure analyst attributed the previous failure to the test, not the product (Ca không đọc được khối loading ở 390×760 nền Sáng: mục MCP và Nhật ký chỉ còn trạng thái lỗi; bước đọc đòi chạy mã trong trang, phiên kiểm thử được quản lý không cho phép. Tiền đề môi trường cũng chưa đạt: yêu cầu tới máy chủ cấu hình bị ch). The re-run's outcome is the case's result; the f",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/1a270421925e1aaff48e310a8093f6d5f4cd1651857ee6302c0bc740d9b7de80.jpg"
+    },
+    {
+      "tc_id": "M020-AC20-390D",
+      "state": "error",
+      "error": "Không đọc được khối 'Đang tải kết nối MCP' khi chạy lại ở khung 390×760 nền Tối. Máy chủ cấu hình trả lời trong 8–43 mili giây, nên khối chờ chỉ hiện vài chục mili giây rồi bị thay bằng bảng; phiên kiểm thử được quản lý không cho chạy mã trong trang để bắt khoảnh khắc đó, còn cơ chế chụp đúng lúc khối xuất hiện thì bị từ chối với lý do 'không có bản đọc nguồn gốc đầy đủ cho dấu vết thời gian'. Đã lặp lại với mục 'Nhật ký' theo bước 4: bảng cũng hiện dữ liệu ngay, không bắt được khối chờ nào. Vì vậy cả ba điều kiện của ca (role='status', aria-live='polite', aria-busy='true'; spinner aria-hidden='true' và không có thuộc tính chờ thừa; ảnh chụp khung chờ kèm outerHTML và tiêu đề khối) đều chưa có bằng chứng — chưa kết luận đạt hay hỏng. Đã kiểm chứng được: khung 390×760 và nền Tối đạt (đầu trang mang data-theme='dark'), bảng 'Kết nối MCP' mở tới nơi ở 390×760 ('Chưa có MCP server nào', '0 kết nối'), và vùng trạng thái rỗng của chính bảng này được công bố là 'status'. Lưu ý: trên bản đang chạy không có nút nào mang lớp settings-btn, nên hộp thoại Cấu hình được mở bằng nút 'Cấu hình' của ứng dụng.",
+      "candidate_note": "Re-run in a fresh attempt: the failure analyst attributed the previous failure to the test, not the product (Ca không đọc được khối 'Đang tải kết nối MCP' ở 390×760 nền Tối: bước đọc đòi chạy mã trong trang để bắt khoảnh khắc rất ngắn, phiên kiểm thử được quản lý không cho phép. Tiền đề môi trường cũng chưa đạt: yêu cầu tới máy chủ cấu hình cục bộ). The re-run's outcome is the case's result; the f",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/d0683a7641fdb91d42f657d6c1e89949310b1226e63ddace7c46bf8d58f4ee33.jpg"
+    },
+    {
+      "tc_id": "M020-AC20-1440L",
+      "state": "error",
+      "error": "CHƯA QUAN SÁT ĐƯỢC KHỐI LOADING THẬT — ca không thực hiện được, chưa kết luận đạt hay hỏng.\n\n1) Bước 2 đòi chạy một đoạn mã ngay trong trang (MutationObserver trên document.body rồi chờ [aria-busy='true']) — phiên kiểm thử được quản lý không cho phép chạy mã trong trang. Cách thay thế mà chính phân tích lỗi trước đề nghị (gộp cú bấm mục 'MCP' với điểm chụp trạng thái theo thời điểm trong cùng một lượt) đã được khai báo đúng hợp đồng: điểm chụp số 2, chọn đúng '.ui-state--loading', và đã đọc đủ toàn bộ nguồn ca được chỉ định trong cùng một lượt đọc (feature-brief F-073 AC-20, acceptance-receipts AC-20, workbench_states.test.ts, workbench_a11y.test.ts). Lần gọi nào cũng bị từ chối với đúng một câu: 'The complete original source read is unavailable for this timed trace; no action ran.' — bốn lần liên tiếp, không có thao tác nào được thực hiện, nên khối loading chưa hề được đọc từ DOM đang chạy: không có bằng chứng cho role='status', aria-live='polite', aria-busy='true', cũng không có bằng chứng cho aria-hidden='true' của span.ui-state__spinner.\n\n2) Tiền đề môi trường cũng chưa đạt (giống lần chạy trước): mọi yêu cầu tới máy chủ 127.0.0.1:8765 bị chặn vì máy chủ không nhận nguồn http://localhost:1420. Nguyên văn lỗi trình duyệt: \"Access to fetch at 'http://127.0.0.1:8765/settings/schema' from origin 'http://localhost:1420' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource\" và 'Failed to load resource: net::ERR_FAILED'. Vì thế popup Cấu hình hiện ngay khối lỗi 'Không đọc được cấu hình' / 'Failed to fetch', còn khối chờ 'Đang tải kết nối MCP' chỉ tồn tại vài phần chục giây — không đọc nổi bằng cách xem thông thường.\n\n3) Những gì ĐÃ quan sát thật trong phiên này: trang đích http://localhost:1420/ chạy và mở được; khung nhìn đúng 1440×900 (đầu mỗi lần quan sát ghi '1440x900 renderer-css, DPR 1'); popup Cấu hình mở được với bảy mục, mục 'MCP' đúng là nút điều hướng thứ tư; chọn 'Sáng' trong ô 'Chủ đề giao diện' cho kết quả kiểm chứng trong markup: <html lang=\"vi\" data-theme=\"light\">.\n\n4) Không kèm ảnh chụp nào cho khối loading, vì chính bộ máy phải chụp trạng thái đó là bộ máy từ chối; các ảnh còn lại chỉ chụp được khối lỗi do chặn nguồn. Đề nghị xử lý ở phía ca: (a) cho máy chủ 127.0.0.1:8765 nhận đúng nguồn http://localhost:1420 (QA_ORCH_ORIGINS) để khối chờ tồn tại đủ lâu, và (b) cho phép điểm chụp trạng thái theo thời điểm nhận bản đọc nguồn của ca, hoặc cho phép đọc markup trong lúc chờ. Khi đó chạy lại nguyên văn ca này.",
+      "candidate_note": "Re-run in a fresh attempt: the failure analyst attributed the previous failure to the test, not the product (Ca không đọc được khối 'Đang tải kết nối MCP': bước đọc đòi chạy mã trong trang để bắt khoảnh khắc rất ngắn, phiên kiểm thử được quản lý không cho phép. Tiền đề môi trường cũng chưa đạt: yêu cầu tới 127.0.0.1:8765 bị chặn vì máy chủ không c). The re-run's outcome is the case's result; the f"
+    },
+    {
+      "tc_id": "M020-AC20-1440D",
+      "state": "error",
+      "error": "Không quan sát được khối đang tải nên cả ba kết quả mong đợi đều chưa kiểm chứng được (không phải ca trượt — sản phẩm chưa bị chứng minh là sai). Điều quan sát được: (1) mọi yêu cầu tới 127.0.0.1:8765 từ nguồn http://localhost:1420 bị chặn CORS ('No Access-Control-Allow-Origin header', net::ERR_FAILED, hết trong 2-49 ms), nên khối đang tải chỉ tồn tại vài mili-giây rồi chuyển ngay sang khối lỗi 'Không tải được danh sách MCP'; (2) tìm khối bằng bộ chọn [role='status'][aria-live='polite'][aria-busy='true'] và .ui-state--loading ở bốn thời điểm - khi mở popup, khi vào mục MCP, khi vào mục Nhật ký, và ngay sau khi tải lại trang - luôn cho 0 phần tử, vì mỗi thao tác bấm hay tải trang chỉ kết thúc sau khi trang đã ổn định; (3) ứng dụng không tự làm mới định kỳ nên không có lần xuất hiện nào khác để bắt; (4) cách đo mà ca yêu cầu (đoạn mã theo dõi thay đổi DOM chạy ngay trên trang) bị từ chối trong lượt chạy có kiểm soát này, và không có cách giữ request chờ lâu hơn vì phản hồi giả lập trả về tức thì. Đã kiểm chứng được phần điều kiện tiên quyết: khung nhìn 1440x900, popup Cấu hình mở với 7 mục, chọn 'Tối' và html data-theme=\"dark\" khớp đúng một phần tử. Không có ảnh khối đang tải; ảnh kèm theo là trạng thái sau khi khối đã biến mất. Ghi chú thêm: trong lượt chạy, dịch vụ điều phối ở cổng 8765 bị chặn CORS còn một instance tạm thời ở cổng 8791 trả lời bình thường rồi mất kết nối (ws://127.0.0.1:8791/ws báo ERR_CONNECTION_REFUSED) - điều kiện tiên quyết 'orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN' không được đáp ứng.",
+      "candidate_note": "Re-run in a fresh attempt: the failure analyst attributed the previous failure to the environment, not the product (Ca chưa từng được chạy: popup chưa mở lần nào, ba kết quả mong đợi chưa kiểm chứng. Hai điều kiện còn thiếu. Dịch vụ điều phối 127.0.0.1:8765 chặn nguồn http://localhost:1420 nên mọi request thất bại tức thì, vùng nội dung chỉ hiện 'Không đ). The re-run's outcome is the case's result",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/727f7f358e520d4cfbb3612459149e43403dfa35fc5c08ba3cb854fa85d06793.jpg"
+    },
+    {
+      "tc_id": "M020-AC23-390L",
+      "state": "skip",
+      "error": "Case chưa được chạy trong lượt này nên không có quan sát nào để ghi. Lý do: lượt chạy bị giới hạn số bước và đã dành toàn bộ cho case M020-AC23-390D (theme Tối) ở khung nhìn 390×760, case đó cũng chưa chạy xong. Chưa mở ứng dụng ở theme Sáng, chưa chọn 'Sáng', chưa đi bộ bàn phím, chưa đo phím Escape và chưa chụp ảnh nào cho case này — nên không có cơ sở để nói đạt hay không đạt. Case cần một lượt chạy riêng (cần khoảng 90 lượt nhấn phím lẻ, mỗi lần một bước).",
+      "cause": "blocked"
+    },
+    {
+      "tc_id": "M020-AC23-390D",
+      "state": "fail",
+      "needs_confirmation": {
+        "expected": "Esc trả focus từ MỌI mục: sau Escape ở cả năm mục, [role='dialog'] biến mất và document.activeElement là button.settings-btn. Focus ring theo token ở theme Tối: outlineColor 'rgb(122, 162, 255)', outlineWidth '2px', outlineStyle 'solid', outlineOffset '2px'; --theme-focus = '#7aa2ff'.",
+        "observed": "Hành vi đúng; chỉ hai chi tiết không đọc được nguyên văn. (1) Sau Escape ở cả 7 mục (ca nêu năm mục, thực tế hộp thoại có bảy mục), hộp thoại biến mất hoàn toàn và tiêu điểm quay về đúng nút mở hộp thoại mỗi lần; nút đó là button class app-rail__btn, aria-label Cau hinh, aria-haspopup dialog — tìm button.settings-btn cho 0 kết quả. (2) Vòng tiêu điểm hiện rõ trên cả 9 control khi Tab tới (đã đánh giá bằng ảnh, nền Tối, khung 390x760): viền liền màu xanh nhạt phù hợp #7aa2ff, dày và hở khoảng 2px, khác hẳn ảnh cùng control khi mất tiêu điểm. Bốn giá trị tính toán vaBien --theme-focus chỉ xác nhận được qua tệp định dạng mà máy chủ đích đang phục vụ (khai báo đúng các giá trị đó; toàn bộ mã giao diện chỉ có duy nhất một luật khai báo viền), không đọc trực tiếp được từ phần tử đang tiêu điểm."
+      },
+      "candidate_note": "Re-run in a fresh attempt: the failure analyst attributed the previous failure to the test, not the product (Vòng focus chỉ thấy bằng mắt trên ảnh (mục 'MCP' ở 390×760, nền Tối) — không đọc được outline 2px solid rgb(122, 162, 255) hay --theme-focus #7aa2ff vì phiên không cho đọc giá trị style và bảng thuộc tính không có dòng viền. Bước 4 chưa đủ:). The re-run's outcome is the case's result; the f",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/b26b3e15da14a5ea932d3cee191721f6be388e0480841fed25e3f73fe1906712.jpg"
+    },
+    {
+      "tc_id": "M020-AC23-1440L",
+      "state": "fail",
+      "needs_confirmation": {
+        "expected": "Mọi control tới được bằng Tab theo thứ tự đọc: 7 nút nav, select#settings-theme, các control trong thân mục, nút 'Đóng cấu hình'.",
+        "observed": "Nút 'Đóng cấu hình' (dấu × ở đầu popup) là control ĐẦU TIÊN nhận focus khi Tab từ popup mở ra, rồi mới tới bảy nút mục ('Giao diện', 'Nhà cung cấp model', 'Suy luận', 'MCP', 'Kỹ năng', 'Nâng cao', 'Nhật ký'), sau đó tới ô chọn theme và các control trong thân; popup không có nút đóng nào ở cuối. Ngoài ra còn một nút 'Đóng cấu hình' thứ hai (lớp phủ nền) nằm ngay trước popup trong trang. Bộ định vị ảnh cũng trả UNDETERMINED cho tiêu chí này."
+      },
+      "candidate_note": "Re-run in a fresh attempt: the failure analyst attributed the previous failure to the test, not the product (Ca dừng vì hết ngân sách bước: mới mở popup, chọn 'Sáng', chưa đi hết hộp thoại bằng Tab, chưa đo vòng focus (không chạy được mã trong trang, bảng kiểu không có outline). Ghi chép chéo ở theme Tối: Tab đầu tiên vào nút 'Đóng cấu hình' rồi m). The re-run's outcome is the case's result; the f",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/0f9670e5be5d0bbfe1ea9d910ac30e743524c26fbb890c9dedbcd22ebb6774b2.jpg"
+    },
+    {
+      "tc_id": "M020-AC23-1440D",
+      "state": "fail",
+      "needs_confirmation": {
+        "expected": "Esc trả focus từ MỌI mục: sau Escape ở cả năm mục, [role='dialog'] biến mất và document.activeElement là button.settings-btn.",
+        "observed": "Sau Escape ở cả năm mục, [role='dialog'] biến mất và focus về nút mở hộp thoại; nhưng trang không có phần tử nào mang lớp 'settings-btn'. Nút mở là nút 'Cấu hình' (aria-label 'Cấu hình', lớp app-rail__btn) ở thanh công cụ bên, và chính nút này nhận focus sau mọi lần Escape. Ngoài ra hai kỳ vọng về bảng đo vòng focus và thứ tự Tab đầy đủ không đo được trong phiên này (không đọc được giá trị style tính toán; focus trong hộp thoại tự reset về vùng chứa khi máy chủ điều phối bị chặn CORS)."
+      },
+      "candidate_note": "Re-run in a fresh attempt: the failure analyst attributed the previous failure to the test, not the product (Ca không đo được vòng focus ở 1440×900 nền Tối: bước viết 25+10 lần Tab và đọc outline bằng mã trong trang, phiên được quản lý không cho phép chạy mã dù công cụ có sẵn thao tác đi bộ bàn phím. Escape ở mục 'Giao diện' đóng hộp thoại và trả ). The re-run's outcome is the case's result; the f",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/2ac316553532e8b15fe0476328b5474d878ef2438f57b73f2ed224d5dc1400b8.jpg"
+    }
+  ],
+  "attempts": [
+    {
+      "attempt_id": "attempt-65740d88-727a-4ced-b25e-e2748f97dcb5",
+      "control_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd-attempt-1",
+      "number": 1,
+      "session_id": "ses_d97d0ba7cffe7IIanWon4h8hbr",
+      "state": "completed",
+      "started_at": "2026-12-12T02:57:41.151Z",
+      "finished_at": "2026-12-12T03:04:51.545Z",
+      "shard_id": "shard-27aa297270111d55",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false
+    },
+    {
+      "attempt_id": "attempt-f6cf270d-708f-4fab-98ac-49244b977a2c",
+      "control_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd-attempt-1",
+      "number": 2,
+      "session_id": "ses_d97d0a721ffeapyr5fHxSdUld4",
+      "state": "completed",
+      "started_at": "2026-12-12T02:57:42.954Z",
+      "finished_at": "2026-12-12T03:07:21.222Z",
+      "shard_id": "shard-d8de625b30add987",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false
+    },
+    {
+      "attempt_id": "attempt-669f875b-3fb2-4262-801c-11cde54298b7",
+      "control_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd-attempt-4",
+      "number": 4,
+      "session_id": "ses_d97ca1a2cffeV0k4IV90Z40NL3",
+      "state": "completed",
+      "started_at": "2026-12-12T03:04:52.410Z",
+      "finished_at": "2026-12-12T03:09:20.274Z",
+      "shard_id": "shard-27aa297270111d55",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false,
+      "diagnosed_retry": "M020-AC20-1440L"
+    },
+    {
+      "attempt_id": "attempt-8c05b418-de7b-476e-bab6-ccf96a50284f",
+      "control_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd-attempt-5",
+      "number": 5,
+      "session_id": "ses_d97c7d332ffe2UGlf4y1n4je7O",
+      "state": "completed",
+      "started_at": "2026-12-12T03:07:21.624Z",
+      "finished_at": "2026-12-12T03:14:28.008Z",
+      "shard_id": "shard-27aa297270111d55",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false,
+      "diagnosed_retry": "M020-AC23-1440L"
+    },
+    {
+      "attempt_id": "attempt-38df3d05-83b7-4651-a941-a9560db029fe",
+      "control_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd-attempt-6",
+      "number": 6,
+      "session_id": "ses_d97c6011affeHBR0RJXXrBtZDS",
+      "state": "completed",
+      "started_at": "2026-12-12T03:09:20.939Z",
+      "finished_at": "2026-12-12T03:17:09.895Z",
+      "shard_id": "shard-27aa297270111d55",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false,
+      "diagnosed_retry": "M020-AC23-1440D"
+    },
+    {
+      "attempt_id": "attempt-0e205a1e-4730-40cf-b2ff-3ac3949bce0e",
+      "control_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd-attempt-7",
+      "number": 7,
+      "session_id": "ses_d97c15081ffeGWnHrdxstKtKvY",
+      "state": "completed",
+      "started_at": "2026-12-12T03:14:28.337Z",
+      "finished_at": "2026-12-12T03:21:20.667Z",
+      "shard_id": "shard-d8de625b30add987",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false,
+      "diagnosed_retry": "M020-AC20-1440D"
+    },
+    {
+      "attempt_id": "attempt-79c5bc31-57f8-4fd7-987e-075a3a003917",
+      "control_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd-attempt-8",
+      "number": 8,
+      "session_id": "ses_d97bed525ffedByqzGJEDh4Hr3",
+      "state": "completed",
+      "started_at": "2026-12-12T03:17:10.982Z",
+      "finished_at": "2026-12-12T03:24:33.611Z",
+      "shard_id": "shard-d8de625b30add987",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false,
+      "diagnosed_retry": "M020-AC17-390L"
+    },
+    {
+      "attempt_id": "attempt-df6c5bfc-ba13-43ab-bb65-3bfda8a0bd47",
+      "control_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd-attempt-9",
+      "number": 9,
+      "session_id": "ses_d97bb049effeD6PgRvn0TO7ncG",
+      "state": "completed",
+      "started_at": "2026-12-12T03:21:20.981Z",
+      "finished_at": "2026-12-12T03:28:57.207Z",
+      "shard_id": "shard-27aa297270111d55",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false,
+      "diagnosed_retry": "M020-AC20-390D"
+    },
+    {
+      "attempt_id": "attempt-6e3e961c-fcc2-4470-95d5-17d50f22535b",
+      "control_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd-attempt-10",
+      "number": 10,
+      "session_id": "ses_d97b812e5ffeFIqn5RlQrmtHnh",
+      "state": "completed",
+      "started_at": "2026-12-12T03:24:33.929Z",
+      "finished_at": "2026-12-12T03:33:10.986Z",
+      "shard_id": "shard-27aa297270111d55",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false,
+      "diagnosed_retry": "M020-AC20-390L"
+    },
+    {
+      "attempt_id": "attempt-545f17a0-e885-4214-9015-823734a19f38",
+      "control_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd-attempt-1",
+      "number": 3,
+      "session_id": "ses_d97b40b9bffelrtoGVwpzJyk4X",
+      "state": "completed",
+      "started_at": "2026-12-12T03:28:57.924Z",
+      "finished_at": "2026-12-12T03:35:29.034Z",
+      "shard_id": "shard-a82d2ac180b68ac2",
+      "wave": 1,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false
+    },
+    {
+      "attempt_id": "attempt-dc1f45c8-be8e-4de1-8de3-7af6b489366e",
+      "control_run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd-attempt-11",
+      "number": 11,
+      "session_id": "ses_d97ae1224ffeYqHDsm1rAL4MUG",
+      "state": "completed",
+      "started_at": "2026-12-12T03:35:29.451Z",
+      "finished_at": "2026-12-12T03:44:35.811Z",
+      "shard_id": "shard-a82d2ac180b68ac2",
+      "wave": 1,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false,
+      "diagnosed_retry": "M020-AC23-390D"
+    }
+  ],
+  "reports": {
+    "json_path": "docs/intel/_tests/_reports/agent-9455d7b9-649a-463b-9417-0693aa9194bd/completion.json",
+    "junit_path": "docs/intel/_tests/_reports/agent-9455d7b9-649a-463b-9417-0693aa9194bd/junit.xml",
+    "human_path": "docs/intel/_tests/_reports/agent-9455d7b9-649a-463b-9417-0693aa9194bd/bao-cao-hoan-tat.vi.md",
+    "signature_sha256": "43857b9286f936116c4376846bb7297405bd09e60b5b8ce0341b7ed068b3ac53",
+    "signing_trust": "engine-ephemeral",
+    "release_authority": false
+  }
+}

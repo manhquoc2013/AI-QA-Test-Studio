@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC20-390D",
+  "run_id": "agent-7d8fd570-14d7-4577-b69c-1347d084f53f",
+  "claim_id": "NDhiNmJjZTQtMTY2Yi00MzVjLTgzNTUtODNlYTllMDQ0MmVi",
+  "owner_session_id": "ses_d9769cea2ffe2cz2wbONXsbSLZ",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "11fdf529c1099f4100dcf870c27fd47ce8a0fde3c8faba7d048da8e847256f64",
+  "evidence_sha256": "212f2add005bb2f3ebad4f4ea85a579c9211f0e9a9df16dac023505df984d935",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC20-390D\\2026-12-12T04-52-22-925Z-agent-7d8fd570-14d7-4577-b69c-1347d084f53f.json",
+  "issued_at": "2026-12-12T04:52:22.925Z",
+  "oracle_checks": [
+    {
+      "no": 3,
+      "expected": "Ảnh chụp khối loading + markup/aria, khung nhìn 390×760, theme Tối.",
+      "tool_call_id": "chatcmpl-tool-ab1fef68cafbd7a1",
+      "step_call_id": "chatcmpl-tool-b3320c6de066fcae",
+      "method": "browser.vision_assert"
+    }
+  ],
+  "oracle_failures": []
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "S-HEADROOM",
+  "kind": "skill",
+  "name": "Headroom — giữ ngữ cảnh trong ngân sách",
+  "version": "1.0.0",
+  "requires": {
+    "mcp": []
+  },
+  "permissions": {
+    "fs_read": [],
+    "fs_write": [],
+    "hosts": []
+  },
+  "description": "Cắt tỉa ngữ cảnh theo mức ưu tiên thay vì cắt thô, để phiên dài vẫn còn chỗ cho bằng chứng.",
+  "prompt": "Khi ngữ cảnh gần đầy: giữ nguyên yêu cầu gốc, quyết định đã chốt và bằng chứng mới nhất; tóm tắt phần đã ổn định thành một dòng mỗi mục; bỏ nội dung đã có trong file hoặc test. Nói rõ đã bỏ gì trước khi tiếp tục.",
+  "token_budget": 2000
+}

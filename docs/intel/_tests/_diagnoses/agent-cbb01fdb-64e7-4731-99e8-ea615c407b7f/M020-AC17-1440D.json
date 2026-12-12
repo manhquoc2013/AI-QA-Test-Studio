@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f",
+  "tc_id": "M020-AC17-1440D",
+  "branch": "product",
+  "note": "Popup Cấu hình không giữ được focus: ở mục Kỹ năng, hai nút 'Lưu thay đổi' và 'Hoàn tác' đang bị vô hiệu nên không nhận Tab, nên sau ô 'skills.pins' không còn điểm dừng nào; phần giữ focus lại lấy chính nút bị vô hiệu làm mốc cuối nên không quay về đầu popup. Vì thế Tab thứ 5 rời hộp thoại (không phần tử nào nhận focus), Tab 6–8 rơi vào các nút rail phía sau. Cần chỉ đếm phần tử thật sự nhận được focus.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/2ffff32767eb4470961ad5e5838f4788aabc7b7720e30e9a061a7e821fc00c88/image",
+  "session_id": "ses_d978578d2ffeZRXHjav410eMIP",
+  "updated_at": "2026-12-12T04:21:08.818Z"
+}

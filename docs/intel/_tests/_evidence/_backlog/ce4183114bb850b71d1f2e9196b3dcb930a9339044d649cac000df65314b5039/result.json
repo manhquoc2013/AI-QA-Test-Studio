@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "claim_id": "Y2NmZjYwMzYtM2ZhMS00MTc3LWE5NTgtMDdhNjlmYmMxMTc0",
+  "payload_hash": "47d70343470ad608a52661c6500808a7b41342e5f8ee12be86576ae9e9511e14",
+  "run_at": "2026-12-12T03:06:50.477Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97d0a721ffeapyr5fHxSdUld4",
+  "manifest_id": "manifest-005f712676512918a40b",
+  "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T02:57:38.099Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC20-1440D",
+      "name": "AC-20 / 1440×900 / Tối — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+      "status": "error",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở trang 1440×900, mở popup Cấu hình, chọn 'Tối'",
+          "status": "skip"
+        },
+        {
+          "no": 2,
+          "action": "Bắt khối đang tải trong DOM ngay sau khi chọn mục MCP",
+          "status": "skip"
+        },
+        {
+          "no": 3,
+          "action": "Đối chiếu khối với hợp đồng và chụp ảnh lúc khối còn trong DOM",
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "action": "Nếu mục MCP không bắt được trong 400 mili-giây thì lặp lại với mục 'Nhật ký'",
+          "status": "skip"
+        }
+      ],
+      "error": "Ca này CHƯA được thực hiện và ba kết quả mong đợi đều chưa kiểm chứng được. (1) Chưa chạy: ngân sách bước của lượt (60 bước) đã hết khi đang làm ca 1440×900 / Tối; riêng ca này chưa mở popup lần nào. (2) Không bắt được khối đang tải: khối trạng thái 'đang tải' chỉ tồn tại trong lúc chờ dữ liệu, còn bước 2 của ca lại đòi chạy một đoạn mã đo ngay trên trang — lượt chạy có kiểm soát từ chối việc chạy đoạn mã trên trang, và bộ công cụ được cấp không có cách nào khác để rình một trạng thái chỉ sống vài trăm mili-giây. Trong các lần quan sát ở ca bạn, vùng nội dung popup hiển thị thẳng khối lỗi 'Không đọc được cấu hình / Failed to fetch' chứ không thấy khối đang tải, vì mọi request tới 127.0.0.1:8765 thất bại tức thì do dịch vụ điều phối chặn nguồn http://localhost:1420. Vì vậy chưa lần nào nhìn thấy khối đang tải, nên không khẳng định được nó có vai 'status', có 'aria-live = polite', có 'aria-busy = true' hay vòng quay_trọn có bị ẩn khỏi trình đọc màn hình hay không. (3) Không có ảnh khung đang tải — chưa từng đạt tới trạng thái đó; không gửi ảnh kèm vì ảnh của trạng thái khác sẽ là bằng chứng sai lệch. Chạy lại nguyên văn ca này sau khi: cho phép đo trực tiếp trên trang (hoặc cho phép giữ request chờ để trạng thái đang tải kéo dài), và sửa cho dịch vụ điều phối chấp nhận nguồn http://localhost:1420.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_70f625a0-1e0d-4ac3-8b1d-d093b5e74088",
+        "campaign_attempt_id": "attempt-f6cf270d-708f-4fab-98ac-49244b977a2c",
+        "shard_id": "shard-d8de625b30add987",
+        "manifest_id": "manifest-005f712676512918a40b",
+        "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "c02c0bfe0c7964ffd87c70161f1e0b5b26d44122a9af497bff841d58d4662001",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "256330bc76d9233edc2cea5254a6d11b9f718073bbb8bd20a0adc547d73f9ed6"
+      },
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "c02c0bfe0c7964ffd87c70161f1e0b5b26d44122a9af497bff841d58d4662001",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "Khối loading trong DOM sống: .ui-state.ui-state--loading có role = 'status', aria-live = 'polite', aria-busy = 'true'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "span.ui-state__spinner có aria-hidden = 'true'; không aria-live/aria-busy thừa khác trong khối.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Bằng chứng: ảnh chụp khung loading + outerHTML + tiêu đề khối, kèm khung nhìn 1440×900 và theme Tối.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.state.1",
+            "m020",
+            "ac20",
+            "uat",
+            "1440x900",
+            "dark"
+          ],
+          "name": "AC-20 / 1440×900 / Tối — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 1440×900 bằng emulate. Trình duyệt Chromium của host. Theme Tối. Khối loading chỉ tồn tại trong lúc fetch chờ — bắt bằng evaluate + MutationObserver.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-20; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-20"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 1440×900; mở popup bằng button.settings-btn; chọn 'Tối' trong select#settings-theme; xác nhận <html data-theme='dark'>.",
+              "no": 1
+            },
+            {
+              "action": "When chạy một evaluate duy nhất: MutationObserver trên document.body, click nút nav thứ tư ('MCP'), đợi tối đa 400 ms [aria-busy='true'], trả về outerHTML + role/aria-live/aria-busy + aria-hidden của span.ui-state__spinner + text .ui-state__title.",
+              "no": 2
+            },
+            {
+              "action": "Then đối chiếu khối với hợp đồng AC-20 và chụp ảnh màn hình ngay khi khối còn trong DOM.",
+              "no": 3
+            },
+            {
+              "action": "And nếu mục MCP không bắt được khối trong 400 ms, lặp lại với mục 'Nhật ký' và ghi rõ khối nào đã bắt được.",
+              "no": 4
+            }
+          ],
+          "tc_id": "M020-AC20-1440D",
+          "technique": "pairwise",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

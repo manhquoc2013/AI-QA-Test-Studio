@@ -8,8 +8,10 @@ Endpoints, all bound to loopback only:
   ``WS_EVENT_NAMES`` (``apps/desktop-ui/src/types/sop.ts``).
 - ``/settings`` — the seven settings routes of ``settings_router`` (M-015),
   mounted behind one token dependency: TM-1's 401 lands before any statement.
-- ``GET /projects`` — read-only project list for the workbench switcher
-  (M-020/F-071), behind the same token dependency.
+- ``/projects`` and ``/runs`` — the workbench data routes of ``runs_router``
+  (M-020/F-070, F-071): the project list, project create, a project's cases and
+  runs, and a run's record and evidence directory, all behind the same token
+  dependency.
 
 Handshake order (DR-7, TM-1/TM-2/TM-4): ``Origin`` → accept → token → subscribe.
 
@@ -44,8 +46,10 @@ from typing import Any, Iterable, Optional
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 
 from app.api.events import OVERFLOW_CLOSE_CODE, WS_EVENT_NAMES, EventBus
+from app.api.catalog_router import router as catalog_router
 from app.api.models_router import router as models_router
 from app.api.reasoning_router import router as reasoning_router
+from app.api.runs_router import router as runs_router
 from app.api.settings_router import router as settings_router
 from app.api.skills_router import router as skills_router
 from app.llm.factory import LLMFactory
@@ -63,17 +67,26 @@ from app.mcp.lifecycle import McpLifecycle
 from app.settings.registry import (
     DEFAULT_SETTING_KEYS,
     SKILL_SETTING_KEYS,
+    UI_SETTING_KEYS,
     RegistryCatalog,
     SettingKey,
 )
 from app.storage import initialize_schema, open_connection
 from app.storage.migrations import SCHEMA_VERSION, migrate
+from fastapi.middleware.cors import CORSMiddleware
 
 #: Loopback only — the UI and the orchestrator share one machine (no LAN bind).
 BIND_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 TOKEN_ENV = "QA_ORCH_TOKEN"
 ORIGINS_ENV = "QA_ORCH_ORIGINS"
+#: Vite's dev origin — a plain ``npm run dev`` serves the same UI without the
+#: Tauri shell, so its loopback origin has to be readable too. TM-1 still gates
+#: every route behind the per-launch bearer token; CORS only decides whether a
+#: listed browser origin may read the response.
+DEV_LOOPBACK_ORIGINS: frozenset[str] = frozenset(
+    {"http://localhost:1420", "http://127.0.0.1:1420"}
+)
 DB_PATH_ENV = "QA_DB_PATH"
 PORT_ENV = "QA_ORCH_PORT"
 #: How long a tokened client may take to send its first frame.
@@ -88,6 +101,20 @@ ALLOWED_ORIGINS: tuple[str, ...] = (
 )
 
 SERVICE_NAME = "agent-orchestrator"
+
+#: The catalog the shipped process installs: every module-owned tuple in one place,
+#: passed to ``create_app(settings_keys=...)`` by :func:`run`. Keeping it here (and
+#: not inside ``run``) makes the composition readable and testable; the default
+#: ``create_app()`` still installs ``DEFAULT_SETTING_KEYS = ()`` so every other
+#: module's suite boots with an empty catalog.
+SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
+    MODEL_SETTING_KEYS
+    + MCP_SETTING_KEYS
+    + REASONING_SETTING_KEYS
+    + SKILL_SETTING_KEYS
+    # M-020/F-072 AC-16: ``ui.theme`` — the theme popup writes through the store.
+    + UI_SETTING_KEYS
+)
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.
 #: Spelled from parts so the repo's masking rules never see the tag literal.
@@ -279,6 +306,17 @@ def create_app(    *,
                 _app.state.connection.close()
 
     app = FastAPI(title=SERVICE_NAME, version="0.1.0", lifespan=lifespan)
+    # DR-7: the shell presents a Tauri origin and the dev server presents Vite's;
+    # both are listed, and ``QA_ORCH_ORIGINS`` adds any other dev origin the
+    # launcher names. Without this the browser blocks the response it is already
+    # authorized to call, which is the "Failed to fetch" the UI reported.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=sorted(configured_origins() | DEV_LOOPBACK_ORIGINS),
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
+        max_age=600,
+    )
     app.state.events = events if events is not None else EventBus()
     app.state.repository = Repository(connection)
     #: ACT-1: the rule gate is armed for the whole process, not only in ``main()``.
@@ -294,7 +332,10 @@ def create_app(    *,
     app.state.auth_timeout = auth_timeout
     #: Token auth gates every real boot; only the injected in-process seam is exempt.
     app.state.auth_required = app.state.auth_token is not None or owns_connection
-    app.state.allowed_origins = configured_origins()
+    #: The WS gate reads the same list as CORS: a dev origin that may read a
+    #: response may also open its socket (DR-7), otherwise the shell connects
+    #: and the plain Vite build is refused with 403.
+    app.state.allowed_origins = configured_origins() | DEV_LOOPBACK_ORIGINS
     app.state.schema_version = SCHEMA_VERSION
     app.state.settings_registry = registry
     # M-017: the same audited write path, with the effort enum refused under its
@@ -385,6 +426,15 @@ def create_app(    *,
         return {
             "items": [{"id": row["project_id"], "name": row["name"]} for row in rows],
         }
+
+    # M-020/F-070/F-071: project create, the per-project case/run lists and the
+    # run record + evidence listing, behind the same single gate as the list
+    # above — an anonymous call is a 401 before any statement runs (TM-1).
+    app.include_router(runs_router, dependencies=[Depends(_require_settings_token)])
+    # M-020: the declared defaults (four MCP servers, the system skills) — a
+    # catalogue a person opts into, read behind the same gate. Nothing here
+    # spawns or installs anything when it is read.
+    app.include_router(catalog_router, dependencies=[Depends(_require_settings_token)])
 
     @app.websocket("/ws")
     async def ws_bridge(websocket: WebSocket) -> None:
@@ -499,14 +549,7 @@ def run() -> None:  # pragma: no cover - process entry point, never in tests
     import uvicorn
 
     uvicorn.run(
-        create_app(
-            settings_keys=(
-                MODEL_SETTING_KEYS
-                + MCP_SETTING_KEYS
-                + REASONING_SETTING_KEYS
-                + SKILL_SETTING_KEYS
-            )
-        ),
+        create_app(settings_keys=SHIPPED_SETTING_KEYS),
         host=BIND_HOST,
         port=int(os.environ.get(PORT_ENV, str(DEFAULT_PORT))),
         log_level="info",

@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-f4c54308-a06a-45ab-b680-8fef1dfe53c2",
+  "tc_id": "M020-AC23-1440D",
+  "branch": "test",
+  "note": "Lần fail duy nhất đến từ kiểm tra do người chạy tự viết dùng bộ chọn CSS sai cú pháp (':count' không hợp lệ) nên không đánh giá được ứng dụng; viết lại đúng thì kiểm tra đó đạt. Bốn tiêu chí còn lại khớp: thứ tự Tab, Esc trả focus về nút 'Cấu hình' ở cả ba mục, 13/13 lần Tab/Shift+Tab trong hộp thoại, vòng focus đúng token. Cần bỏ kiểm tra tự phát, làm rõ tiêu chí 3 rồi chạy lại sạch; chuỗi 13 lần Tab không qua điểm cuối nội dung nên không bác bỏ lỗi focus thoát ra ngoài ở AC-17.",
+  "evidence_ref": "1a7b0f2ab8bc7219297651257e748c76b20539ff31a01c91b160e1eaba140e2c",
+  "session_id": "ses_d977aa080ffe0VaGcIEaSJ30Dw",
+  "updated_at": "2026-12-12T04:38:21.596Z"
+}

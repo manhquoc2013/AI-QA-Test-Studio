@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC17-1440D",
+  "run_id": "agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717",
+  "claim_id": "MzJlMTZmYjQtOTViNC00NWY1LTkyNzItYTExNDQ2OGEyY2Nj",
+  "owner_session_id": "ses_d97a50512ffebRRWd3rEYtl3xC",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "13d0725a012a39a0a3401037a5bf92b058d1e130109c0eca61fe67674094ae3b",
+  "evidence_sha256": "1b016781cfdace3cf91cdccb02cae6913b598cd0b24452e2b3862d49662106e6",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC17-1440D\\2026-12-12T03-50-11-872Z-agent-ab015fe8-a2c4-4db0-88f2-4de7fe98d717.json",
+  "issued_at": "2026-12-12T03:50:11.872Z",
+  "oracle_checks": [],
+  "oracle_failures": [
+    {
+      "no": 2,
+      "expected": "{\"ref\":\"button[aria-label='Đóng cấu hình']\",\"state\":\"visible\"}",
+      "tool_call_id": "chatcmpl-tool-a4634862de127aad",
+      "step_call_id": "chatcmpl-tool-9ecd85f2e28081dc",
+      "method": "browser.assert"
+    }
+  ]
+}

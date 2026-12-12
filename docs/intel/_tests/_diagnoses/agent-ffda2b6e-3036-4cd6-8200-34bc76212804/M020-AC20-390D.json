@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-ffda2b6e-3036-4cd6-8200-34bc76212804",
+  "tc_id": "M020-AC20-390D",
+  "branch": "environment",
+  "note": "Không phải lỗi ứng dụng: mở lại trang ở 390×760 nền Tối, hai khối loading đều có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden=true, đọc trực tiếp trên trang đang chạy. Ca không chấm được tiêu chí 1-2 vì phiên chạy không có kênh đọc thuộc tính trên trang, cây trợ năng lại không mang aria-live/aria-busy/aria-hidden. Cần người quyết: mở kênh đọc thuộc tính cho phiên chạy, hoặc thu hẹp hai tiêu chí về thứ quan sát được. Ảnh gốc không có điểm lệch nào.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_annotations/7ef1fc88ae558bac038f8a2e6c5bc93b07ff2b379e9be3e3fdff9ab19eb98802.json",
+  "session_id": "ses_d978e3beaffeiUX6aNbaYvdkQS",
+  "updated_at": "2026-12-12T04:17:26.555Z"
+}

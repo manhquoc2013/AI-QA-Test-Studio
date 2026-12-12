@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-7d8fd570-14d7-4577-b69c-1347d084f53f",
+  "tc_id": "M020-AC20-390D",
+  "branch": "environment",
+  "note": "Không lỗi ứng dụng: mã khối trạng thái phát đủ role=status, aria-live=polite, aria-busy=true và vòng quay aria-hidden=true; ảnh 390×760 nền tối có cả hai khối 'Đang tải kết nối MCP' và 'Đang tải MCP…'. Ca bị ghi 'không xác minh được' vì môi trường chạy không cho đọc thuộc tính, chỉ kiểm được văn bản hoặc ảnh, nên hai điều kiện đầu không ràng buộc được. Yêu cầu đã duyệt vẫn đòi đúng các thuộc tính đó, nên cần cho môi trường chạy đọc được thuộc tính, không hạ yêu cầu.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/c9848c4556690794256faed1289ac87159e01557ec6028445f0865c9bd0c8b90/image",
+  "session_id": "ses_d976a18bbffehNLt6rxVBG1xa3",
+  "updated_at": "2026-12-12T04:54:35.068Z"
+}

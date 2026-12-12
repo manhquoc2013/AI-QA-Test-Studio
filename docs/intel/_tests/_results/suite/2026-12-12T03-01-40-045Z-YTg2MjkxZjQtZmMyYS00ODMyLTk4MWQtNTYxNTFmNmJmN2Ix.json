@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "claim_id": "YTg2MjkxZjQtZmMyYS00ODMyLTk4MWQtNTYxNTFmNmJmN2Ix",
+  "payload_hash": "014e4f02bebbf374f97d195885544dd6eb38c2db9e03f93674c17ef2504930d3",
+  "run_at": "2026-12-12T03:02:37.576Z",
+  "agent": "test-runner",
+  "session_id": "ses_d97d0ba7cffe7IIanWon4h8hbr",
+  "manifest_id": "manifest-005f712676512918a40b",
+  "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-12T02:57:38.099Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC20-390L",
+      "name": "AC-20 / 390×760 / Sáng — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+      "status": "error",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở trang 390×760, mở popup Cấu hình, chọn 'Sáng'",
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "action": "Bấm mục MCP và đọc khối loading trong lúc chờ phản hồi",
+          "status": "fail"
+        },
+        {
+          "no": 3,
+          "action": "Đối chiếu khối với hợp đồng AC-20 và chụp ảnh khi khối còn trong DOM",
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "action": "Lặp lại với mục 'Nhật ký' (GET /settings/audit)",
+          "status": "fail"
+        }
+      ],
+      "error": "Không quan sát được khối loading ở 390×760 / theme Sáng, cả qua mục 'MCP' (GET /mcp/connections) lẫn mục 'Nhật ký' (GET /settings/audit?limit=20). Sau cú bấm, cây trang trả về đã là trạng thái cuối (khối lỗi), không còn khối 'Đang tải kết nối MCP' hay 'Đang đọc nhật ký cấu hình…'. Ca yêu cầu đọc DOM bằng một đoạn mã chạy ngay trong trang trong khoảng chờ (MutationObserver + đợi tối đa 400 ms), nhưng phiên kiểm thử được quản lý này không cho phép chạy đoạn mã trong trang; không có cách nào khác lấy được DOM trong khoảng vài mili-giây đó (tự trả lời yêu cầu mạng thì phản hồi đến ngay, ngắt mạng thì yêu cầu thất bại tức thì). Chưa kiểm chứng được: phần tử khớp aria-busy='true' là .ui-state.ui-state--loading với role='status', aria-live='polite'; span.ui-state__spinner aria-hidden='true'; ảnh chụp kèm markup đầy đủ của khối. Đã kiểm chứng được một phần: 390×760, theme Sáng với <html lang=\"vi\" data-theme=\"light\">, đủ 7 nút mục, và các khối trạng thái khác của cùng bộ komponen trong DOM đang chạy mang role='status' + aria-live='polite' (khối lỗi role='alert'). Tiền đề môi trường chưa đạt: /settings/schema, /settings, /settings/audit, /mcp/connections, /reasoning/status đều bị chặn vì máy chủ 127.0.0.1:8765 không gửi phép truy cập từ nguồn http://localhost:1420.",
+      "screenshot_ref": "4e4bb73a-f3ff-4652-a365-060ea1165341",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/3124c295f31362150f3a8bd09b743e153b4761d6f62a5d6597032eb9617c4a30.jpg",
+      "lineage": {
+        "attempt_id": "tat_78f75835-f566-46e7-818c-9b7ae4a290f7",
+        "campaign_attempt_id": "attempt-65740d88-727a-4ced-b25e-e2748f97dcb5",
+        "shard_id": "shard-27aa297270111d55",
+        "manifest_id": "manifest-005f712676512918a40b",
+        "manifest_sha256": "005f712676512918a40b3f55426fa809ccaa1b4bdb5fa459ec2fae7cf66d9dc2",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "602280b1090fd5b20b4cfc9681eb7aa904f13cfab5a08c493e48865b288ff62a",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "b1db37fd620af7e45b7af59af0fb5005a1765144ee8c6d204587928fbe3f09fd"
+      },
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading được thông báo trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "602280b1090fd5b20b4cfc9681eb7aa904f13cfab5a08c493e48865b288ff62a",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "DOM sống render khối loading: phần tử khớp [aria-busy='true'] là .ui-state.ui-state--loading với role = 'status', aria-live = 'polite', aria-busy = 'true' — đọc từ DOM của app đang chạy, không phải từ mã nguồn.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "Spinner ẩn với công nghệ hỗ trợ: span.ui-state__spinner bên trong khối có aria-hidden = 'true'; không phần tử nào khác trong khối mang aria-busy hay aria-live khác.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Bằng chứng: ảnh chụp khung loading + outerHTML đầy đủ + tiêu đề khối ('Đang tải kết nối MCP' hoặc 'Đang đọc nhật ký cấu hình…'), kèm khung nhìn 390×760 và theme Sáng.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.state.1",
+            "m020",
+            "ac20",
+            "uat",
+            "390x760",
+            "light"
+          ],
+          "name": "AC-20 / 390×760 / Sáng — khối loading StateView trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Dev server Vite của apps/desktop-ui (main checkout) phục vụ http://localhost:1420; orchestrator 127.0.0.1:8765 chạy với QA_ORCH_TOKEN. Khung nhìn 390×760 bằng emulate. Trình duyệt Chromium của host. Theme Sáng. Khối loading chỉ tồn tại trong lúc fetch đang chờ, nên phải bắt bằng một evaluate duy nhất có MutationObserver — không đọc bằng một lần gọi riêng sau khi click.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-20; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-20"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 với khung nhìn 390×760 (emulate); mở popup bằng button.settings-btn; chọn 'Sáng' trong select#settings-theme; xác nhận <html data-theme='light'>.",
+              "no": 1
+            },
+            {
+              "action": "When chạy một evaluate duy nhất: gắn MutationObserver trên document.body (childList + subtree + attributes), click button.settings-nav__btn thứ tư ('MCP') — vùng MCP gọi GET /mcp/servers —, đợi tối đa 400 ms phần tử đầu tiên khớp [aria-busy='true'], rồi trả về outerHTML của nó, giá trị role / aria-live / aria-busy, và aria-hidden của span.ui-state__spinner bên trong, kèm text của .ui-state__title.",
+              "no": 2
+            },
+            {
+              "action": "Then đối chiếu khối vừa bắt được với hợp đồng AC-20 và chụp ảnh màn hình ngay khi khối còn trong DOM (observation id làm screenshot_ref).",
+              "no": 3
+            },
+            {
+              "action": "And nếu mục MCP không bắt được khối trong 400 ms, lặp lại bước 2 với mục 'Nhật ký' (GET /settings/audit) và ghi rõ khối nào đã bắt được.",
+              "no": 4
+            }
+          ],
+          "tc_id": "M020-AC20-390L",
+          "technique": "pairwise",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

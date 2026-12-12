@@ -8,6 +8,29 @@ import {
   type ThemeChoice,
 } from "../../shell/theme";
 import {
+  deleteProvider as removeProviderRecord,
+  listProviders,
+  saveProvider as persistProvider,
+  type ProviderRecord,
+} from "../../api/models";
+
+/**
+ * A stable, URL-safe id from the display name: the record id is the PUT path key,
+ * so it is slugged once and reused on a re-save of the same name.
+ */
+function providerId(name: string): string {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+  return slug.length > 0 ? `p-${slug}` : `p-${Date.now().toString(36)}`;
+}
+import {
   draftForPreset,
   emptyDraft,
   PROVIDER_PRESETS,
@@ -84,8 +107,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const reasoningOverride = useReasoningOverride();
   const [theme, setTheme] = useState<ThemeChoice>(() => readTheme(window.localStorage));
   const [draft, setDraft] = useState<ProviderDraft>(() => emptyDraft());
-  const [saved, setSaved] = useState<ProviderDraft[]>([]);
+  const [saved, setSaved] = useState<Array<ProviderDraft & { id: string }>>([]);
   const [saveNote, setSaveNote] = useState("");
+  const [saving, setSaving] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const validation = validateProvider(draft);
 
@@ -107,37 +131,79 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus();
+
+    // Only controls a person can actually reach: a hidden tab panel or a
+    // disabled button must never become a Tab stop, or the cycle lands on
+    // nothing and the next press escapes to the page behind the modal.
+    const reachable = (): HTMLElement[] => {
+      const node = dialogRef.current;
+      if (!node) return [];
+      return Array.from(
+        node.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]),' +
+            ' select:not([disabled]), textarea:not([disabled]),' +
+            ' [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+    };
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         onClose();
         return;
       }
-      if (event.key !== "Tab" || !dialogRef.current) {
+      if (event.key !== "Tab") {
         return;
       }
-      const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      );
-      if (focusable.length === 0) {
+      const node = dialogRef.current;
+      if (!node) {
         return;
       }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
+      const items = reachable();
+      if (items.length === 0) {
+        event.preventDefault();
+        node.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
       if (!first || !last) {
+        event.preventDefault();
+        node.focus();
         return;
       }
-      if (event.shiftKey && document.activeElement === first) {
+      const active = document.activeElement as HTMLElement | null;
+      if (active === null || !node.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+      if (event.shiftKey && active === first) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && active === last) {
         event.preventDefault();
         first.focus();
       }
     };
+
+    // AC-17: the modal owns focus for as long as it is open. A stray focus that
+    // lands behind the overlay (a click on the page, a widget closing) is pulled
+    // back to the dialog instead of leaving the cycle one element short.
+    const onFocusIn = (event: FocusEvent) => {
+      const node = dialogRef.current;
+      const target = event.target as Node | null;
+      if (node && target && !node.contains(target)) {
+        node.focus();
+      }
+    };
+
     document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("focusin", onFocusIn);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("focusin", onFocusIn);
       previous?.focus();
     };
   }, [onClose]);
@@ -156,15 +222,89 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     void persistThemeChoice(choice);
   };
 
-  const saveProvider = () => {
-    if (!validation.ok) {
+  // F-057: the list is the store's, not this session's. A read that fails leaves
+  // the form usable and says why instead of pretending the list is empty.
+  useEffect(() => {
+    let cancelled = false;
+    void listProviders()
+      .then((body) => {
+        if (cancelled) return;
+        setSaved(
+          body.items.map((item) => ({
+            id: item.id,
+            presetId: item.kind as ProviderPresetId,
+            name: item.name,
+            baseUrl: item.base_url,
+            model: item.model,
+            apiKey: item.secret_ref,
+          })),
+        );
+      })
+      .catch((cause: unknown) => {
+        if (!cancelled) {
+          setSaveNote(cause instanceof Error ? cause.message : "Không đọc được nhà cung cấp.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const saveProvider = async () => {
+    if (!validation.ok || saving) {
       return;
     }
-    setSaved((current) => [...current, draft]);
-    setSaveNote(
-      `Đã thêm "${draft.name}" vào phiên này. Ghi vào store sẽ bật khi M-016 hoàn tất.`,
-    );
-    setDraft(emptyDraft());
+    const draftToSave = draft;
+    const record: ProviderRecord = {
+      id: providerId(draftToSave.name),
+      kind: draftToSave.presetId,
+      name: draftToSave.name.trim(),
+      base_url: draftToSave.baseUrl.trim(),
+      model: draftToSave.model.trim(),
+      secret_ref: draftToSave.apiKey.trim(),
+      timeout: 60,
+      retry: 0,
+      enabled: true,
+    };
+    setSaving(true);
+    setSaveNote("Đang lưu…");
+    try {
+      const current = await listProviders();
+      const result = await persistProvider(record, current.revision);
+      setSaved((items) => [
+        ...items.filter((item) => item.name !== result.provider.name),
+        {
+          id: result.provider.id,
+          presetId: record.kind as ProviderPresetId,
+          name: result.provider.name,
+          baseUrl: record.base_url,
+          model: record.model,
+          apiKey: result.provider.secret_ref,
+        },
+      ]);
+      setSaveNote(`Đã lưu "${result.provider.name}" vào cấu hình.`);
+      setDraft(emptyDraft());
+    } catch (cause) {
+      setSaveNote(
+        cause instanceof Error ? cause.message : "Không lưu được nhà cung cấp.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // A removal is a store write too: the row leaves the list only after the
+  // service answered, so "Gỡ" cannot look successful while the record stays.
+  const removeSaved = async (id: string, name: string) => {
+    setSaveNote(`Đang gỡ "${name}"…`);
+    try {
+      const current = await listProviders();
+      await removeProviderRecord(id, current.revision);
+      setSaved((items) => items.filter((item) => item.id !== id));
+      setSaveNote(`Đã gỡ "${name}" khỏi cấu hình.`);
+    } catch (cause) {
+      setSaveNote(cause instanceof Error ? cause.message : "Không gỡ được nhà cung cấp.");
+    }
   };
 
   return (
@@ -190,7 +330,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             Cấu hình
           </h2>
           <p className="settings-dialog__preview">
-            Sinh từ /settings/schema — mỗi lần lưu ghi vào store và vào nhật ký cấu hình.
+            Thay đổi được lưu và áp dụng ngay cho phiên làm việc hiện tại.
           </p>
           <IconButton aria-label="Đóng cấu hình" ghost onClick={onClose}>
             ×
@@ -263,7 +403,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
                 {saved.length > 0 && (
                   <ul className="settings-provider-list" aria-label="Đã thêm">
-                    {saved.map((item, index) => (
+                    {saved.map((item) => (
                       <li key={`${item.name}|${item.model}|${item.baseUrl}`}>
                         <strong>{item.name}</strong>
                         <span>{item.model}</span>
@@ -274,11 +414,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                           type="button"
                           variant="ghost"
                           size="sm"
-                          onClick={() =>
-                            setSaved((current) =>
-                              current.filter((_, i) => i !== index),
-                            )
-                          }
+                          onClick={() => void removeSaved(item.id, item.name)}
                           aria-label={`Gỡ ${item.name}`}
                         >
                           Gỡ
@@ -291,7 +427,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 {saved.length === 0 && (
                   <StateView
                     state="empty"
-                    title="Chưa thêm nhà cung cấp nào trong phiên này"
+                    title="Chưa có nhà cung cấp nào được lưu"
                     description="Chọn preset bên dưới rồi thêm. Khoá API chỉ được lưu dạng tham chiếu, không phải giá trị thô."
                   />
                 )}
@@ -370,20 +506,36 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   />
                 </Field>
 
+                <Field
+                  label="Tham chiếu khóa"
+                  htmlFor="provider-secret-ref"
+                  error={validation.errors.apiKey}
+                  hint="env://TEN_BIEN hoặc keyring://dich-vu/tai-khoan — không dán khóa trực tiếp."
+                >
+                  <TextInput
+                    id="provider-secret-ref"
+                    mono
+                    value={draft.apiKey}
+                    onChange={(event) =>
+                      setDraft({ ...draft, apiKey: event.target.value })
+                    }
+                  />
+                </Field>
+
                 <div className="settings-actions">
                   <Button
                     type="button"
                     variant="primary"
-                    disabled={!validation.ok}
-                    onClick={saveProvider}
+                    disabled={!validation.ok || saving}
+                    onClick={() => void saveProvider()}
                   >
-                    Thêm nhà cung cấp
+                    {saving ? "Đang lưu…" : "Thêm nhà cung cấp"}
                   </Button>
                   <Button
                     type="button"
                     variant="secondary"
                     disabled
-                    title="Cần backend M-016 để gọi thử endpoint"
+                    title="Lưu nhà cung cấp trước, rồi kiểm tra kết nối của bản đã lưu."
                   >
                     Kiểm tra kết nối
                   </Button>

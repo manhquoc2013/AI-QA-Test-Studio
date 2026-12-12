@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-ffda2b6e-3036-4cd6-8200-34bc76212804",
+  "claim_id": "N2JhNmI4ZDUtZDZkYi00NGFmLTg0ZmItMDM4Yjg0YWQwNTcw",
+  "payload_hash": "1f88114fecb191bfe73a891fb85d03821e05b9627abd7f08f5fb80a6ef290823",
+  "run_at": "2026-12-12T04:15:26.102Z",
+  "agent": "test-runner",
+  "session_id": "ses_d978cc73effexmXqNCG7bDxNY6",
+  "manifest_id": "manifest-c379682d578ff56b3ec5",
+  "manifest_sha256": "c379682d578ff56b3ec5260ef7de436576367920f6242067c4d2e3f5fca3998b",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-17b5a9b64f35",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1",
+    "created_at": "2026-12-12T04:04:09.277Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1421/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "M020-AC20-390D",
+      "name": "AC-20 / 390×760 / Tối — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+      "status": "error",
+      "steps": [
+        {
+          "no": 1,
+          "status": "pass"
+        },
+        {
+          "no": 2,
+          "status": "pass"
+        },
+        {
+          "no": 3,
+          "status": "pass"
+        },
+        {
+          "no": 4,
+          "status": "pass"
+        }
+      ],
+      "error": "Hai tiêu chí về thuộc tính ARIA của khối loading ('role=status, aria-live=polite, aria-busy=true' và 'spinner .ui-state__spinner aria-hidden=true') không xác nhận chính thức được, vì đợt kiểm thử có kiểm soát không có kênh nào đọc được giá trị thuộc tính trên trang đã chạy: phiên này không được chạy đoạn mã của trang, bộ kiểm tra trên trang chỉ so được nội dung chữ, giá trị ô nhập, trạng thái hiển thị và đường dẫn (không so được thuộc tính ARIA), còn bộ chấm ảnh chỉ nhận ảnh chụp kèm cây trợ năng mà cây này không chứa aria-live/aria-busy/aria-hidden (bộ chấm trả lời 'không xác định' hai lần cho cùng hai tiêu chí). Đã đọc trực tiếp cây trang và thấy đầy đủ: <div class=\"ui-state ui-state--loading\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\"><span class=\"ui-state__spinner\" aria-hidden=\"true\"></span><p class=\"ui-state__title\">Đang tải kết nối MCP</p></div>, khối thứ hai giống hệt với title 'Đang tải MCP…'; cả hai là role 'status' trong cây trợ năng, đang hiển thị trong hộp thoại 'Cấu hình' ở khung nhìn 390×760 theme Tối. Tiêu chí thứ ba (ảnh chụp khối loading ở 390×760, theme Tối) đã được chấm ĐẠT. Không có dấu hiệu lỗi ứng dụng: mọi điều quan sát được đều khớp với mong đợi của ca, kể cả việc khối loading vẫn còn do các request tới cổng 8799 chưa có phản hồi.",
+      "screenshot_ref": "be2ffeb9-39de-49d3-8b2d-4555d85cd94f",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/7c0c62016785be4a1c4fc68fe3aae76c7e76e7e98b6d41b24be56506bf0d79e5.jpg",
+      "lineage": {
+        "attempt_id": "tat_167c742e-5876-4582-9f22-4db975a5eb2b",
+        "campaign_attempt_id": "attempt-7ddf57ce-3dd5-4f63-83a9-45ee13f7f965",
+        "shard_id": "shard-d87ec25e314515bc",
+        "manifest_id": "manifest-c379682d578ff56b3ec5",
+        "manifest_sha256": "c379682d578ff56b3ec5260ef7de436576367920f6242067c4d2e3f5fca3998b",
+        "build_identity_id": "external-17b5a9b64f35",
+        "build_content_sha256": "17b5a9b64f354fe1563c8d69e47b845b098982aaa553c5baf9c756b05460aca1",
+        "definition_sha256": "11fdf529c1099f4100dcf870c27fd47ce8a0fde3c8faba7d048da8e847256f64",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "00d15b523999d275f018574f28b4dfb423a53391a02e965811f4a886b0f1c5b7",
+        "evidence_sha256": "4d5c9d2530ac5dd4af126d8786f556594f5f104f5c9a681b2dd65e181ac1853b"
+      },
+      "definition_snapshot": {
+        "group": "F-073 — States & a11y: loading trong DOM (AC-20) và đi bộ bàn phím (AC-23)",
+        "test_case": {
+          "assertion_sha256": "11fdf529c1099f4100dcf870c27fd47ce8a0fde3c8faba7d048da8e847256f64",
+          "authored_session": "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e",
+          "expected": [
+            {
+              "checkpoint_no": 3,
+              "expected": "Khối loading trong DOM có role='status', aria-live='polite', aria-busy='true'.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Spinner .ui-state__spinner có aria-hidden='true'.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Ảnh chụp khối loading + markup/aria, khung nhìn 390×760, theme Tối.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-073",
+          "labels": [
+            "ci:F-073.state.1",
+            "m020",
+            "ac20",
+            "uat",
+            "390x760",
+            "dark"
+          ],
+          "name": "AC-20 / 390×760 / Tối — khối loading trong DOM có role=status, aria-live=polite, aria-busy=true, spinner aria-hidden",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "http://localhost:1421 (VITE_QA_ORCH_PORT=8799, cổng treo); khung nhìn 390×760 bằng emulate; theme Tối; popup mở bằng Ctrl+K → Enter 'Mở Cấu hình'.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/feature-brief.md AC-20; docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json owed_at_release AC-20"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1421 với khung nhìn 390×760; mở popup bằng Ctrl+K → Enter 'Mở Cấu hình'; chọn 'Tối' trong select#settings-theme.",
+              "no": 1
+            },
+            {
+              "action": "When chọn mục 'MCP' (nút nav thứ tư) — API đang treo nên khối loading ở lại.",
+              "no": 2
+            },
+            {
+              "action": "Then đọc trong cây trang khối loading: role, aria-live, aria-busy của phần tử có aria-busy='true'; aria-hidden của .ui-state__spinner; title của khối.",
+              "no": 3
+            },
+            {
+              "action": "And chụp ảnh màn hình khối loading đó.",
+              "no": 4
+            }
+          ],
+          "tc_id": "M020-AC20-390D",
+          "technique": "pairwise",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a7b127343bae39cf21f3858258aaaf2f1aa5bb6b9145ac0771311211ea577c3e"
+          ]
+        }
+      }
+    }
+  ]
+}

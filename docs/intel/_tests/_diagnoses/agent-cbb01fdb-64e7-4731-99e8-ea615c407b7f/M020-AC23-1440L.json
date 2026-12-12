@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-cbb01fdb-64e7-4731-99e8-ea615c407b7f",
+  "tc_id": "M020-AC23-1440L",
+  "branch": "test",
+  "note": "Ca bị ghi FAIL do người chạy thêm kiểm tra ngoài ca: so giá trị trong của ô chọn chủ đề với chữ 'Sáng', trong khi giá trị nội bộ là 'light' và nhãn hiển thị vẫn là 'Sáng'. Bốn mong đợi của ca đều đã khớp: nền Sáng, thứ tự Tab 9 điều khiển, Escape trả focus về nút rail 'Cấu hình' ở ba mục, 18 lần Tab/Shift+Tab không rơi ra ngoài, viền focus xanh rõ. Cần người dùng xác nhận kiểm tra phụ đó là đặt sai; chạy lại chỉ mô phỏng kích thước 1440×900 (không kèm chế độ màu) để ghi nhận.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/99b70bc89966faff81d615638553f074283db28f234f8b8ca8f0950f7f6267df/image",
+  "session_id": "ses_d978578d2ffeZRXHjav410eMIP",
+  "updated_at": "2026-12-12T04:27:26.766Z"
+}

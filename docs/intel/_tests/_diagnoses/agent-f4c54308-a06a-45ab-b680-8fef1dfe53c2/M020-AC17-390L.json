@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-f4c54308-a06a-45ab-b680-8fef1dfe53c2",
+  "tc_id": "M020-AC17-390L",
+  "branch": "product",
+  "note": "Popup Cấu hình không giữ bàn phím: ở mục Kỹ năng, 4 lần Tab đầu còn trong hộp thoại, lần thứ 5 focus rời trang về body; lượt chạy lặp lại đúng đường dẫn này lần hai, hiện tượng y hệt (lượt 03:17 cùng khung nhìn cũng vậy). Nguyên nhân: 'Lưu thay đổi' và 'Hoàn tác' đang bị vô hiệu hoá nhưng vẫn được tính là phần tử cuối của vòng focus nên bước quay vòng không bao giờ chạy. Cần lọc phần tử đang bật khi tính vòng và trả focus về nút mở còn tồn tại; chạy lại chuỗi 8 lần Tab và Esc ở cả Sáng và Tối.",
+  "evidence_ref": "d855316866ec61c3dbf85f8eb836340cf0bf257b8701f7a154d1ac46d09da01f",
+  "session_id": "ses_d977aa080ffe0VaGcIEaSJ30Dw",
+  "updated_at": "2026-12-12T04:35:23.940Z"
+}

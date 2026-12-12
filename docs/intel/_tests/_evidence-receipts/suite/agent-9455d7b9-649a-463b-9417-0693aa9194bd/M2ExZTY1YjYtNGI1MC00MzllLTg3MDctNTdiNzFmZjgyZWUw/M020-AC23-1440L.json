@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "tc_id": "M020-AC23-1440L",
+  "run_id": "agent-9455d7b9-649a-463b-9417-0693aa9194bd",
+  "claim_id": "M2ExZTY1YjYtNGI1MC00MzllLTg3MDctNTdiNzFmZjgyZWUw",
+  "owner_session_id": "ses_d97c7d332ffe2UGlf4y1n4je7O",
+  "owner_agent": "test-runner",
+  "case_definition_sha256": "3409b2f4d72f7128d08cd34996bacfe83a3aad2a0efd7f0bbe3e0befdcdb22b2",
+  "evidence_sha256": "78f4264e0b4e3097655d9120e6ae3266b6177fb2ec053e5a839a2dbd3b51ae81",
+  "evidence_path": "docs\\intel\\_tests\\_evidence\\M020-AC23-1440L\\2026-12-12T03-13-57-354Z-agent-9455d7b9-649a-463b-9417-0693aa9194bd.json",
+  "issued_at": "2026-12-12T03:13:57.354Z",
+  "oracle_checks": [],
+  "oracle_failures": []
+}

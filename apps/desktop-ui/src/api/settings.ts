@@ -1,4 +1,5 @@
 import { runtimeConfig, type RuntimeConfig } from "../runtime";
+import { statusMessage, unreachableMessage } from "./http";
 
 /**
  * F-072 configuration client: the one write/read path over the settings store.
@@ -222,7 +223,7 @@ async function readBody(response: Response): Promise<unknown> {
 async function fail(response: Response, path: string, detail: unknown): Promise<never> {
   if (response.status === 409) throw new SettingsConflictError(path, detail);
   if (response.status === 422) throw new SettingsValidationError(path, detail);
-  throw new SettingsApiError(path, response.status, `${path} → HTTP ${response.status}`, detail);
+  throw new SettingsApiError(path, response.status, statusMessage(path, response.status), detail);
 }
 
 /** One JSON call. Every settings route goes through here, so TM-3 holds once. */
@@ -233,11 +234,18 @@ export async function requestJson<T>(
 ): Promise<{ body: T; etag: string }> {
   const hasBody = typeof init.body === "string";
   const extra = (init.headers ?? {}) as Record<string, string>;
-  const response = await fetch(`http://127.0.0.1:${config.port}${path}`, {
-    ...init,
-    headers: { ...baseHeaders(config, hasBody), ...extra },
-    redirect: "error",
-  });
+  let response: Response;
+  try {
+    response = await fetch(`http://127.0.0.1:${config.port}${path}`, {
+      ...init,
+      headers: { ...baseHeaders(config, hasBody), ...extra },
+      redirect: "error",
+    });
+  } catch {
+    // A stopped service and a refused CORS preflight both surface here; the
+    // browser's own text ("Failed to fetch") names neither.
+    throw new Error(unreachableMessage(config.port));
+  }
   const body = await readBody(response);
   if (!response.ok) {
     await fail(response, path, body);

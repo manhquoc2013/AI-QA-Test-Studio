@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-f4c54308-a06a-45ab-b680-8fef1dfe53c2",
+  "tc_id": "M020-AC17-390D",
+  "branch": "product",
+  "note": "Popup Cấu hình không giữ được bàn phím: trong mục Kỹ năng, 4 lần Tab đầu còn trong hộp thoại, lần thứ 5 văng ra ngoài vì hai nút 'Lưu thay đổi' và 'Hoàn tác' đang bị vô hiệu hoá nhưng vẫn được tính là phần tử cuối của vòng focus, nên bước quay vòng không bao giờ chạy. Ở 390px nút mở popup không còn tồn tại sau khi đóng nên Esc xong focus về body. Cần sửa vòng focus để chỉ tính phần tử đang bật và luôn trả focus về một nút mở còn tồn tại; chạy lại cùng chuỗi 8 lần Tab và Esc.",
+  "evidence_ref": "53b0d7952c0c43341f3939b2682f52cf058b748bc5f7a7f80b14cd716af4ad7d",
+  "session_id": "ses_d977aa080ffe0VaGcIEaSJ30Dw",
+  "updated_at": "2026-12-12T04:32:54.756Z"
+}
