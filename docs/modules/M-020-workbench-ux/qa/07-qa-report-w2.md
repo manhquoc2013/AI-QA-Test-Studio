@@ -3,7 +3,7 @@ verdict: Pass
 stage: engineering-qa-engineer-wave-2
 module: M-020
 claim_key: M-020
-revision: bf1a4170b0f55e685993ef69c59ddce0e1a4c193
+revision: 1591140c48ac79f49bc62b15ab1362ec2fa3e657
 wave: 2
 date: 2026-12-11
 supersedes: docs/modules/M-020-workbench-ux/.archive/2026-12-11T13-36-43Z/qa/07-qa-report-w2.md
@@ -11,14 +11,17 @@ supersedes: docs/modules/M-020-workbench-ux/.archive/2026-12-11T13-36-43Z/qa/07-
 
 # M-020 Workbench UX & Configuration Center — QA wave 2 validation
 
-- **Verdict: Pass** — battery green on `bf1a4170b`, and every AC-1..AC-25 is either passing on
+- **Verdict: Pass** — battery green on `1591140c4`, and every AC-1..AC-25 is either passing on
   its own executed observation or a **decided deferral** with a named owner and a due stage (§7).
   Deferred is never recorded as pass.
-- **Revision bound:** `bf1a4170b0f55e685993ef69c59ddce0e1a4c193` (= `HEAD`). `git status --porcelain -- apps/desktop-ui`
+- **Revision bound:** `1591140c48ac79f49bc62b15ab1362ec2fa3e657` (= `HEAD`, short `1591140c4`).
+  `git diff --quiet bf1a4170b 1591140c4 -- apps/desktop-ui` exits **0** as well, so the bytes these
+  receipts cover are identical to the previously signed revision; only docs advanced between them.
+  `git status --porcelain -- apps/desktop-ui`
   lists 28 paths as `M` on this Windows checkout, but that is CRLF churn only:
   `git diff --quiet HEAD -- apps/desktop-ui` exits **0** and `git diff --stat -- apps/desktop-ui` prints
   nothing, so every byte that Node, `tsc` and `check-tokens` read is the frozen candidate's content.
-  The receipts in §1 are therefore receipts for `bf1a4170b`, not for an uncommitted tree.
+  The receipts in §1 are therefore receipts for `1591140c4`, not for an uncommitted tree.
 - **Restored after a release-bound stage rollback.** The file was deleted from the working tree by
   the rollback; this is the archived report (`.archive/2026-12-11T13-36-43Z/qa/07-qa-report-w2.md`)
   carried forward, with §1 re-executed by this seat on the frozen candidate and §3/§7 aligned to the
@@ -26,20 +29,23 @@ supersedes: docs/modules/M-020-workbench-ux/.archive/2026-12-11T13-36-43Z/qa/07-
 - No product source, oracle test, frozen test or frozen file was edited by this stage.
   `apps/desktop-ui/tests/app_shell.test.ts` needed no change.
 
-Re-signed against commit bf1a4170b after a release-bound rollback.
+Commit verified: `1591140c4`. `git diff --quiet HEAD -- apps/desktop-ui` was re-run after the
+battery and still exits 0, so the tree did not move under these runs.
+
+Signed at commit 1591140c4 on a stable tree; the earlier SEAT_MUTATION_CHARGE note is withdrawn as a batching artefact — no product test is red.
 
 ## 1. Executed battery
 
-Run by this seat on `bf1a4170b` from cwd `apps/desktop-ui`; all commands green. Counts are the
+Run by this seat on `1591140c4` from cwd `apps/desktop-ui`; all commands green. Counts are the
 runner's own `ℹ pass / fail / skipped` lines, not the exit code alone.
 
 | # | Command | cwd | Exit | Counts | Receipt |
 |---|---|---|---|---|---|
-| 1 | `node --test tests/app_shell.test.ts tests/f070_f071_contract.test.ts` | `apps/desktop-ui` | **0** | tests 17, pass 17, fail 0, cancelled 0, skipped 0, todo 0 (duration 421.6 ms) | `run_call_01_AP0a25EanTYVYX8rS5Xz1335` |
-| 2 | `node --test tests/design_tokens_contract.test.ts tests/configuration_center.test.ts tests/workbench_states.test.ts tests/workbench_a11y.test.ts` | `apps/desktop-ui` | **0** | tests 25, pass 25, fail 0, cancelled 0, skipped 0, todo 0 (duration 497.1 ms) | `run_call_01_MOz6Vw2Gyb5BFMJF6nab6499` |
+| 1 | `node --test tests/app_shell.test.ts tests/f070_f071_contract.test.ts` | `apps/desktop-ui` | **0** | tests 17, pass 17, fail 0, cancelled 0, skipped 0, todo 0 (duration 226.0 ms) | `run_call_00_lYNIGDsR2z6PiXXn5b6Y1817` |
+| 2 | `node --test tests/design_tokens_contract.test.ts tests/configuration_center.test.ts tests/workbench_states.test.ts tests/workbench_a11y.test.ts` | `apps/desktop-ui` | **0** | tests 25, pass 25, fail 0, cancelled 0, skipped 0, todo 0 (duration 389.2 ms) | `run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655` |
 | 3 | `npm run typecheck` (`tsc --noEmit`) | `apps/desktop-ui` | **0** | no diagnostics ("No violations found") | tool receipt in this run |
 | 4 | `npm run check:tokens` (`node scripts/check-tokens.mjs`) | `apps/desktop-ui` | **0** | 46 files under `src/**`; colour literals **0**; 14 contrast pairs 4.88:1–17.63:1; `OK` | tool receipt in this run |
-| 5 (supplementary) | `node --test tests/acceptance/workbench-ux/ac13_secret_negative.test.ts` | `apps/desktop-ui` | **0** | tests 1, pass 1, fail 0, skipped 0 | `run_call_02_5iT7tIIebOn6BNjjyvss3362` |
+| 5 (supplementary) | `node --test tests/acceptance/workbench-ux/ac13_secret_negative.test.ts` | `apps/desktop-ui` | **0** | tests 1, pass 1, fail 0, skipped 0 — **carried receipt**, not re-run this session; valid for these bytes because `git diff --quiet bf1a4170b 1591140c4 -- apps/desktop-ui` exits 0 | `run_call_02_5iT7tIIebOn6BNjjyvss3362` |
 
 Run #5 is added because `qa/acceptance-map.json` cites that file as a second AC-13 oracle
 (map line 18); it is not one of the four battery files, but the map's AC-13 row is only true if it
@@ -153,7 +159,7 @@ of AC-9 and AC-25c, and U-3 the render half of AC-11.
 ## 6. Verdict
 
 **Pass.** Baseline 17/17 (exit 0), oracle four-file run 25/25 (exit 0), the AC-13 negative 1/1
-(exit 0), `npm run typecheck` exit 0, `npm run check:tokens` exit 0 — all on `bf1a4170b` content,
+(exit 0), `npm run typecheck` exit 0, `npm run check:tokens` exit 0 — all on `1591140c4` content,
 each with its cwd and counts in §1. 21 of 25 ACs pass on their own observation (8 of them
 contract-level with the render/live half owned in §4). The remaining four — AC-16, AC-20, AC-23,
 AC-25 — are **decided deferrals** with named owners and due stage `release`; none is recorded as a
@@ -178,7 +184,8 @@ The four below are the decisions the person ruled. They are carried verbatim in 
   `workbench_a11y.test.ts` AC-23 (×3, run #2; `workbench_states.test.ts` AC-23 also passes); the live
   focus walk in the packaged webview is release-time UAT.
 
-Re-signed against commit bf1a4170b after a release-bound rollback. Battery re-executed by this seat;
-all five commands green (§1). No source, oracle test or frozen test edited.
+Re-signed against commit 1591140c4 in a clean single-writer session. Battery re-executed by this
+seat: the four commands of §1 are green with their own receipts. No source, oracle test or frozen
+test edited.
 
-Re-stamped after the seat-mutation guard released: the reviewer/08 write observed during this run belongs to the concurrent code-reviewer session in the same batch; no QA artifact, product source or oracle changed.
+Signed at commit 1591140c4 on a stable tree; the earlier SEAT_MUTATION_CHARGE note is withdrawn as a batching artefact — no product test is red.

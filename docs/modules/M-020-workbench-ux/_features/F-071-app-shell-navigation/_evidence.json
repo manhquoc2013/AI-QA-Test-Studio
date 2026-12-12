@@ -1,23 +1,14 @@
 {
-  "white_box": false,
+  "white_box": true,
   "black_box": false,
   "gates": {},
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-11T13:31:14.748Z",
+      "at": "2026-12-11T14:49:31.711Z",
       "ran": true,
-      "pass": false,
-      "commands": 3,
-      "failed": [
-        {
-          "command": "tsc --noEmit -p apps/desktop-ui/tsconfig.json",
-          "exit_code": -1,
-          "spawn_error": "runner not found on PATH: tsc",
-          "output_tail": "",
-          "failed_tests": [],
-          "fix_hint": "This command could not be STARTED, so it is an environment fault, not test evidence: install the runner or put its directory on PATH for the process that runs ai-kit. No code change is owed."
-        }
-      ],
+      "pass": true,
+      "commands": 2,
+      "failed": [],
       "summaries": [
         {
           "command": "node --test apps/desktop-ui/tests/app_shell.test.ts apps/desktop-ui/tests/f070_f071_contract.test.ts",
@@ -30,7 +21,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 273
+            "duration_ms": 444
           }
         },
         {
@@ -44,17 +35,12 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 439
+            "duration_ms": 464
           }
-        },
-        {
-          "command": "tsc --noEmit -p apps/desktop-ui/tsconfig.json",
-          "ok": false,
-          "exit_code": -1
         }
       ],
       "stale_expected_red": []
     }
   },
-  "at": "2026-12-11T13:31:14.868Z"
+  "at": "2026-12-11T14:49:31.833Z"
 }

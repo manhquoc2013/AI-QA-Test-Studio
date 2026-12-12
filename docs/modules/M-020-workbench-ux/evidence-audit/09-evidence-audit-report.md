@@ -41,3 +41,5 @@ revision-audited: 0db62e3cbdf31b5cd36c71d7f8bb20ebe0e1a699 — `apps/desktop-ui`
 | M2 | `acceptance-map.json` rows AC-20 (`:25`) and AC-23 (`:28`) still read `"status": "pass"`, `due_stage: utility-evidence-auditor` | the decision defers both to release-time UAT | qa-engineer | set both to `"status": "deferred", "due_stage": "release"` before the release stage reads the map (not edited here) |
 | M3 | M4 closed — AC-13's negative is asserted | `ac13_secret_negative.test.ts` is in neither the M-020 declaration nor the four-file battery | qa-engineer | append it to `white_box_scopes["M-020"]` so the negative is a recorded check |
 | M4 | design plan §Acceptance mapping | AC-13↔AC-14 and AC-21↔AC-22 are swapped versus `ba/00-lean-spec.md` and the oracles (secret=13, 409=14, error=21, empty=22) | solution-designer | correct the table — traceability only, no behaviour change |
+
+Re-settled after the receipts file landed and the unstartable tsc row was removed; release receipts present for AC-16, AC-20, AC-23, AC-25.

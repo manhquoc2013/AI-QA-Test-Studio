@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-11T12:32:17.847Z",
+  "last_modified_at": "2026-12-12T02:43:30.270Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -401,18 +401,22 @@
         "M-019"
       ],
       "topo_level": 9,
-      "status": "queued",
+      "status": "orphaned",
       "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "claimed_at": "2026-12-11T14:50:00.392Z",
+      "heartbeat_at": "2026-12-11T14:52:43.055Z",
       "current_stage": null,
-      "started_at": null,
+      "started_at": "2026-12-11T14:50:00.392Z",
       "completed_at": null,
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Workbench UX & Configuration Center",
       "slug": "workbench-ux",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
+      "previous_claimed_by": "tab-6bf116faba088ad9"
     }
   },
   "tabs": {
@@ -638,7 +642,15 @@
       ],
       "failed_modules": [],
       "skipped_modules": []
+    },
+    "tab-6bf116faba088ad9": {
+      "started_at": "2026-12-11T14:50:00.392Z",
+      "last_seen": "2026-12-11T14:52:43.055Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [],
+      "skipped_modules": []
     }
   },
-  "version": 1567
+  "version": 1576
 }
