@@ -204,6 +204,8 @@ class AgentRuntime:
             store = self.selection_trail.traces
         self._trail_store = store
         self.selection_traces: list[Any] = store
+        #: Every model-requested MCP call, with its policy decision and outcome.
+        self.tool_calls: list[dict[str, Any]] = []
 
     # -- M-017: the decision, its ceiling and its trail ---------------------
 
@@ -419,6 +421,119 @@ class AgentRuntime:
         self.selection_trail.append(trace, store=self._trail_store)
         return outcome
 
+    def _required_servers(self, selected: Any, pins: Any) -> tuple[str, ...]:
+        """The MCP servers the selected skills declare they need, de-duplicated."""
+        if not selected:
+            return ()
+        source = self._selection_source(pins)
+        if source is None:
+            return ()
+        from app.extensions.skills.registry import SkillRegistry
+
+        registry = SkillRegistry(source)
+        wanted: list[str] = []
+        for entry in selected:
+            manifest = registry.get(str(getattr(entry, "skill_id", "")))
+            if manifest is None:
+                continue
+            requires = getattr(manifest, "requires", None)
+            values = (
+                requires.get("mcp")
+                if isinstance(requires, dict)
+                else getattr(requires, "mcp", None)
+            )
+            for item in values or ():
+                if str(item) not in wanted:
+                    wanted.append(str(item))
+        return tuple(wanted)
+
+    def _complete_with_tools(
+        self,
+        call_kwargs: dict[str, Any],
+        tool_defs: Any,
+        step_key: str,
+        registry: Any,
+        rules: Any,
+        role: str | None,
+        max_rounds: int,
+    ) -> str:
+        """One assistant turn plus the tool rounds it asks for (bounded, policy-gated).
+
+        Only the definitions handed in are offered. Each requested call runs
+        through ``app.mcp.tool_calling.execute`` (policy, then gateway) and its
+        JSON result is fed back as a ``tool`` message, so the model sees what
+        actually happened — including a refusal. The last round offers no tools,
+        which forces an answer instead of another request.
+        """
+        from app.llm.adapter import LLMReply
+        from app.mcp.tool_calling import execute as run_tool
+
+        chat = getattr(self._llm, "chat", None)
+        if not callable(chat):
+            raise LLMError("the configured client cannot call tools")
+        reply_with = cast("Any", chat)
+        messages: list[dict[str, Any]] = [
+            {"role": "system", "content": call_kwargs["system"]},
+            {"role": "user", "content": call_kwargs["user"]},
+        ]
+        extra = {
+            key: value
+            for key, value in call_kwargs.items()
+            if key not in {"system", "user"}
+        }
+        for round_no in range(1, max(int(max_rounds), 0) + 1):
+            reply: LLMReply = reply_with(messages=messages, tools=tool_defs, **extra)
+            if not reply.tool_calls:
+                return reply.content
+            messages.append(self._assistant_turn(reply))
+            for call in reply.tool_calls:
+                outcome = run_tool(
+                    registry,
+                    call.name,
+                    call.arguments,
+                    rules=rules,
+                    role=role,
+                    run_id=step_key,
+                )
+                self.tool_calls.append(
+                    {
+                        "step_key": step_key,
+                        "round": round_no,
+                        "tool": call.name,
+                        "arguments": call.arguments,
+                        "ok": bool(outcome.get("ok")),
+                        "reason": outcome.get("reason"),
+                    }
+                )
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": call.id,
+                        "content": json.dumps(outcome, ensure_ascii=False),
+                    }
+                )
+        final: LLMReply = reply_with(messages=messages, tools=None, **extra)
+        return final.content
+
+    @staticmethod
+    def _assistant_turn(reply: Any) -> dict[str, Any]:
+        """The assistant message that carries the calls back to the provider."""
+        return {
+            "role": "assistant",
+            "content": reply.content or None,
+            "tool_calls": [
+                {
+                    "id": call.id,
+                    "type": "function",
+                    "function": {
+                        "name": call.name,
+                        "arguments": json.dumps(call.arguments),
+                    },
+                }
+                for call in reply.tool_calls
+            ],
+        }
+
     def run_step(
         self,
         step_key: str,
@@ -431,6 +546,11 @@ class AgentRuntime:
         context: Any = None,
         mcp_states: Any = None,
         skill_pins: Any = None,
+        mcp_servers: Any = (),
+        mcp_registry: Any = None,
+        mcp_rules: Any = (),
+        mcp_role: str | None = None,
+        max_tool_rounds: int = 4,
     ) -> SchemaT:
         """Execute one agent step through the pre-call gate and the post-call hook.
 
@@ -443,6 +563,13 @@ class AgentRuntime:
         instead of the tree winner; omitted, the map resolved from ``skills.pins``
         at this runtime's layer applies, so AC-9 holds without every caller wiring
         it. ``{}`` is the explicit "pin nothing" that keeps pre-M-019 behaviour.
+
+        ``mcp_servers`` opts the step into model-driven tool calling: only those
+        servers' live tools are described to the model (omitted, the servers come
+        from the selected skills' ``requires.mcp``). Every requested call is
+        re-checked by ``mcp_rules`` and run through the MCP gateway, and the loop
+        stops after ``max_tool_rounds`` rounds. No registry, or no allowed tool,
+        means the step is a plain completion again.
         """
         replayed = self._replay.get(step_key)
         if replayed is not None:
@@ -459,6 +586,16 @@ class AgentRuntime:
         )
         if selection is not None and selection.prompt:
             masked_system = self._augment(masked_system, selection.prompt)
+        servers = tuple(str(item) for item in (mcp_servers or ()))
+        if not servers and selection is not None:
+            servers = self._required_servers(selection.selected, pins)
+        tool_defs: tuple[dict[str, Any], ...] = ()
+        if servers and mcp_registry is not None:
+            from app.mcp.tool_calling import tool_definitions
+
+            tool_defs = tool_definitions(
+                mcp_registry, servers, rules=tuple(mcp_rules or ()), role=mcp_role
+            )
         # M-017: the override is read once per step, so all attempts agree (F-062-AC-2).
         override = self.reasoning_override()
         kill = kill_switch_enabled()
@@ -557,7 +694,18 @@ class AgentRuntime:
             if effort_sent is not None:
                 call_kwargs["reasoning_effort"] = effort_sent
             try:
-                raw = self._llm.complete(**call_kwargs)
+                if tool_defs:
+                    raw = self._complete_with_tools(
+                        call_kwargs,
+                        tool_defs,
+                        step_key,
+                        mcp_registry,
+                        tuple(mcp_rules or ()),
+                        mcp_role,
+                        max_tool_rounds,
+                    )
+                else:
+                    raw = self._llm.complete(**call_kwargs)
             except LLMError as exc:
                 # DD-3: mask at collection, not only on the way out to the LLM
                 errors.append(mask(f"llm transport error: {exc}"))

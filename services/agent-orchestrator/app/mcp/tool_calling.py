@@ -1,0 +1,137 @@
+"""Model-requested MCP calls: what a step may offer, and how a call runs (F-065).
+
+Two rules shape this module.
+
+* **Per-step scope.** ``tool_definitions`` only looks at the connections the step
+  named, so an idle server contributes no schema tokens. Nothing is cached
+  globally: the list is built from the live clients of that step.
+* **The policy is still the gate.** A definition is offered only when ``decide``
+  allows it, and ``execute`` re-checks with ``evaluate`` (which also consumes the
+  ``max_calls`` budget) before the call reaches ``gateway.call``. A model can ask
+  for anything; a denied call already explains itself.
+
+Tool names are flattened for the wire as ``<connection>__<tool>`` because the
+OpenAI function-name alphabet is ``[A-Za-z0-9_-]``.
+"""
+from __future__ import annotations
+
+from typing import Any, Iterable, Mapping, Sequence
+
+from app.mcp import gateway
+from app.mcp.globs import is_valid_tool_name
+from app.mcp.policy import DECISION_ALLOW
+from app.mcp.policy import decide, evaluate
+
+#: Separator between the connection id and the tool name on the wire.
+SEPARATOR = "__"
+
+
+def qualified_name(connection: str, tool: str) -> str:
+    return f"{connection}{SEPARATOR}{tool}"
+
+
+def split_name(name: str) -> tuple[str, str]:
+    """Undo :func:`qualified_name`; the connection ids never contain ``__``."""
+    connection, _, tool = str(name).partition(SEPARATOR)
+    return connection, tool
+
+
+def _listed_tools(client: Any) -> tuple[Mapping[str, Any], ...]:
+    try:
+        listed = client.request("tools/list", {})
+    except Exception:  # a client that died mid-step offers nothing
+        return ()
+    tools = listed.get("tools") if isinstance(listed, Mapping) else None
+    return tuple(item for item in (tools or ()) if isinstance(item, Mapping))
+
+
+def tool_definitions(
+    registry: Any,
+    connections: Iterable[str],
+    *,
+    rules: Sequence[Mapping[str, Any]] = (),
+    role: str | None = None,
+) -> tuple[dict[str, Any], ...]:
+    """OpenAI function definitions for the live, policy-allowed tools of ``connections``.
+
+    Only the servers named here are asked for ``tools/list``; a server that is not
+    running, or whose tools the policy keeps out, contributes nothing.
+    """
+    definitions: list[dict[str, Any]] = []
+    for connection in connections:
+        connection = str(connection)
+        client = registry.live_client(connection)
+        if client is None:
+            continue
+        for tool in _listed_tools(client):
+            name = tool.get("name")
+            if not is_valid_tool_name(name):
+                continue
+            tool_name = str(name)
+            if (
+                decide(rules, connection=connection, tool=tool_name, role=role)["decision"]
+                != DECISION_ALLOW
+            ):
+                continue
+            schema = tool.get("inputSchema")
+            definitions.append(
+                {
+                    "type": "function",
+                    "function": {
+                        "name": qualified_name(connection, tool_name),
+                        "description": str(tool.get("description") or "")[:512],
+                        "parameters": schema
+                        if isinstance(schema, Mapping)
+                        else {"type": "object", "properties": {}},
+                    },
+                }
+            )
+    return tuple(definitions)
+
+
+def execute(
+    registry: Any,
+    name: str,
+    arguments: Mapping[str, Any] | None = None,
+    *,
+    rules: Sequence[Mapping[str, Any]] = (),
+    role: str | None = None,
+    run_id: str | None = None,
+    ledger: Any = None,
+) -> dict[str, Any]:
+    """Run one model-requested call; the result is JSON-ready and never raw child text.
+
+    ``evaluate`` is used rather than ``decide``: a step that has spent its
+    ``max_calls`` budget must be told, and the ledger is the only place that knows.
+    """
+    connection, tool = split_name(name)
+    if not connection or not is_valid_tool_name(tool):
+        return {"ok": False, "reason": "unknown_tool"}
+    outcome = evaluate(
+        rules,
+        connection=connection,
+        tool=tool,
+        role=role,
+        run_id=run_id,
+        ledger=ledger,
+        consume=True,
+    )
+    if outcome["decision"] != DECISION_ALLOW:
+        return {"ok": False, "reason": outcome["reason"]}
+    client = registry.live_client(connection)
+    if client is None:
+        return {"ok": False, "reason": "not_running"}
+    try:
+        result = gateway.call(client, tool, dict(arguments or {}))
+    except gateway.UpstreamFailed:
+        return {"ok": False, "reason": "upstream_failed"}
+    return {"ok": True, "result": result}
+
+
+__all__ = [
+    "SEPARATOR",
+    "execute",
+    "qualified_name",
+    "split_name",
+    "tool_definitions",
+]

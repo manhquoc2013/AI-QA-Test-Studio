@@ -340,6 +340,11 @@ class McpRegistry:
         with self._lock:
             return list(self._records.values())
 
+    def live_client(self, ident: str) -> Any:
+        """The JSON-RPC client of a running server, or ``None`` (tool calling needs it)."""
+        with self._lock:
+            return self._clients.get(ident)
+
     def server(self, ident: str) -> Optional[ServerRecord]:
         with self._lock:
             return self._records.get(ident)
