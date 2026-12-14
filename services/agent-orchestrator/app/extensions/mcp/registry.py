@@ -601,6 +601,8 @@ class McpRegistry:
         target: Optional[str],
         decision: str,
         level: Optional[str] = None,
+        *,
+        detail: Any = None,
     ) -> None:
         """Append exactly one row; a failure propagates to the caller.
 
@@ -620,6 +622,7 @@ class McpRegistry:
                 plugin_id,
                 target,
                 decision,
+                detail=detail,
             )
         except Exception as exc:  # recorded for the operator, then refused
             self.audit_errors.append(f"{type(exc).__name__}: {exc}")

@@ -50,11 +50,36 @@ class RunReport:
 class Orchestrator:
     """Executes a step plan through the repository's single-writer queue."""
 
-    def __init__(self, repository: Any, runtime: Any = None, events: Any = None) -> None:
+    def __init__(
+        self,
+        repository: Any,
+        runtime: Any = None,
+        events: Any = None,
+        mcp_registry: Any = None,
+        settings: Any = None,
+    ) -> None:
         self._repository = repository
         self._runtime = runtime
         self._events = events
+        self._mcp_registry = mcp_registry
+        self._settings = settings
         self._plans: dict[str, tuple[DagStep, ...]] = {}
+
+    @property
+    def mcp_registry(self) -> Any:
+        return self._mcp_registry
+
+    @property
+    def settings(self) -> Any:
+        return self._settings
+
+    def mcp_binding(self) -> dict[str, Any]:
+        """The registry/settings pair a composition root splats into its agents.
+
+        One run-scoped binding, so no agent can be built without it by accident;
+        ``None``/``None`` is the explicit default-deny pair.
+        """
+        return {"mcp_registry": self._mcp_registry, "settings": self._settings}
 
     # -- plan helpers ------------------------------------------------------
     @staticmethod

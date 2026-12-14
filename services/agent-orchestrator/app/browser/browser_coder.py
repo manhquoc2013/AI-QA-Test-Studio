@@ -134,6 +134,10 @@ class BindingRepository(Protocol):
     ) -> Any: ...
 
 
+#: The MCP server a bind step may call: driving the page it is binding.
+MCP_BROWSER_SERVERS: tuple[str, ...] = ("MCP-PLAYWRIGHT",)
+
+
 class BrowserCoderAgent:
     """Maps one TestCase onto a live a11y snapshot and generates its POM + test."""
 
@@ -142,10 +146,31 @@ class BrowserCoderAgent:
         runtime: AgentRuntime,
         binding: BrowserBinding,
         repository: BindingRepository,
+        mcp_registry=None,
+        settings=None,
     ) -> None:
         self._runtime = runtime
         self._binding = binding
         self._repository = repository
+        self._mcp_registry = mcp_registry
+        self._settings = settings
+
+    def _mcp_rules(self) -> tuple:
+        """The global MCP policy rules, re-read per step; ``()`` means deny-all."""
+        if self._settings is None:
+            return ()
+        from app.mcp.connection_keys import read_policy
+        from app.mcp.policy import rules_of
+
+        try:
+            value = read_policy(self._settings, scope="global", scope_id="")
+        except Exception:
+            return ()
+        rules = value[0] if isinstance(value, tuple) else value
+        try:
+            return tuple(rules_of(rules))
+        except Exception:
+            return ()
 
     # -- public ------------------------------------------------------------
 
@@ -196,6 +221,10 @@ class BrowserCoderAgent:
                 # F-069: the step asks for its builtin skill explicitly; the registry
                 # still decides (budget, pins, MCP health), so a refusal is a trace.
                 skills=("S-HEADROOM",),
+                mcp_servers=MCP_BROWSER_SERVERS if self._mcp_registry is not None else (),
+                mcp_registry=self._mcp_registry,
+                mcp_rules=self._mcp_rules(),
+                mcp_role="browser_coder",
             )
         except StepFailed as exc:
             return BindingPlan(missing=[f"llm step failed: {exc}"])
