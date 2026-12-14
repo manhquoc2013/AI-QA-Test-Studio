@@ -173,6 +173,19 @@ class SkillRegistry:
     def __iter__(self):
         return iter(self._skills.values())
 
+    # -- F-069: the declared set answers a step that named nothing ------------
+
+    def auto_select(self, text: str, *, limit: int = 2) -> tuple[str, ...]:
+        """Ids of the declared skills whose own description fits ``text``.
+
+        A proposal only: ``select`` still applies ``when``, ``requires.mcp`` and
+        the token budget afterwards, so an automatic pick is refused with a
+        reason exactly like a named one (F-069 AC-5) and the trail stays honest.
+        """
+        from app.skills.auto import match_skills
+
+        return match_skills(self._skills.values(), text, limit=limit)
+
     def prepare(
         self,
         skill_ids: Iterable[str] = (),

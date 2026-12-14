@@ -359,8 +359,11 @@ SKILL_SETTING_KEYS: tuple[SettingKey, ...] = (
     SettingKey(
         key="skills.selection",
         type="object",
-        default={"enabled": True, "default_token_budget": 10_000},
-        description="Bật/tắt việc chọn kỹ năng và ngân sách mặc định còn lại cho mỗi bước.",
+        default={"enabled": True, "auto": True, "default_token_budget": 10_000},
+        description=(
+            "Bật/tắt việc chọn kỹ năng, tự chọn theo yêu cầu khi bước không nêu tên "
+            "kỹ năng nào (`auto`), và ngân sách mặc định còn lại cho mỗi bước."
+        ),
     ),
 )
 

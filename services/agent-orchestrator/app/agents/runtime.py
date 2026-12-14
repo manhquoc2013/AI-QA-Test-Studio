@@ -218,6 +218,30 @@ class AgentRuntime:
             self._settings, project_id=project_id, workspace_id=workspace_id
         )
 
+    #: Setting whose ``auto`` flag lets an unnamed step be handed a declared skill.
+    AUTO_SKILLS_KEY = "skills.selection"
+
+    def _auto_skills_enabled(self) -> bool:
+        """Whether a step that named no skill still gets the declared match.
+
+        ``skills.selection.auto`` (default true) is read from the global layer; a
+        store that does not declare the key, or a fault, keeps the default, so an
+        empty settings catalog cannot silently turn the feature off.
+        """
+        settings = self._settings
+        if settings is None:
+            return True
+        try:
+            resolved = settings.resolve(key=self.AUTO_SKILLS_KEY, scope="global", scope_id="")
+        except Exception:
+            return True
+        if not getattr(resolved, "is_set", False):
+            return True
+        value = resolved.value
+        if isinstance(value, dict):
+            return bool(value.get("auto", True))
+        return True
+
     def governing_pins(self) -> dict[str, Any]:
         """The merged ``skills.pins`` a load at this runtime's scope obeys (R-A).
 
@@ -356,13 +380,19 @@ class AgentRuntime:
         behaviour is exactly the pre-M-019 step.
         """
         skill_ids = tuple(str(item) for item in (skills or ()))
-        if not skill_ids and context is None:
-            return None
         from app.extensions.skills.registry import SkillRegistry
         from app.skills.selection import RunContext, trace_for
 
         source = self._selection_source(pins)
         registry = SkillRegistry(source if source is not None else ())
+        if not skill_ids and self._auto_skills_enabled():
+            # The request named no skill: the declared set proposes the ones its own
+            # descriptions talk about, and the gate below still decides each — an
+            # automatic pick that fails ``when``/requires/budget is refused with a
+            # reason, never force-appended.
+            skill_ids = registry.auto_select(user)
+        if not skill_ids and context is None:
+            return None
         select_kwargs = {
             "context": context if context is not None else RunContext(),
             "mcp_states": mcp_states or {},

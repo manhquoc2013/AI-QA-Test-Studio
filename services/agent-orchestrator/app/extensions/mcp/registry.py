@@ -29,8 +29,11 @@ FAILED = "failed"
 STOPPED = "stopped"
 DECLARED = "declared"
 
-#: ADR-012 §Decision — at most two servers, both spawned before either is probed.
-MAX_CONCURRENT_SERVERS = 2
+#: ADR-012 §Decision amended 2026-12-14: the two-server bound is gone. Every
+#: opted-in server is spawned, so a declared default is never unreachable; the
+#: product handles load by starting them all and probing each on its own thread
+#: instead of refusing the third one. The restart cap below still bounds a crash
+#: loop, and an unaudited start still stops the whole set.
 #: Two consecutive misses are "unhealthy" (NFR-2: detected inside 2 cycles).
 MISS_LIMIT = 2
 
@@ -279,38 +282,23 @@ class McpRegistry:
             self.rejected.append({"id": ident, "decision": "unknown_server"})
 
         opted_in = [spec for spec in normalised if spec.id in wanted]
-        overflow = opted_in[MAX_CONCURRENT_SERVERS:]
-        capacity_note = (
-            f"đã đủ {MAX_CONCURRENT_SERVERS} server đang chạy; tắt một server khác trước"
-        )
-        for spec in overflow:
-            self.rejected.append(
-                {"id": spec.id, "decision": "over_capacity", "message": capacity_note}
-            )
-        live = opted_in[:MAX_CONCURRENT_SERVERS]
 
         with self._lock:
             for spec in normalised:
                 record = ServerRecord(id=spec.id)
                 self._records.setdefault(spec.id, record)
-                if spec.id in wanted and spec not in live:
-                    # Not "not_started": the server asked to run and was refused by
-                    # the concurrency bound (ADR-012), so the list says which bound.
-                    self.loaded[spec.id] = {
-                        "started": False,
-                        "reason": "over_capacity",
-                        "message": capacity_note,
-                    }
                 if spec.id not in wanted:
                     self.loaded[spec.id] = {"started": False, "reason": "opt_in_required"}
 
-        for spec in live:  # spawn all first: the lifetimes must overlap (AC-F050-1)
+        # Spawn every opted-in server first: the lifetimes must overlap (AC-F050-1),
+        # and since the bound is gone nothing is queued behind another server.
+        for spec in opted_in:
             try:
                 self._spawn(spec)
             except Exception:  # an unaudited start is refused, never half-served
                 self.stop()
                 raise
-        for spec in live:
+        for spec in opted_in:
             thread = threading.Thread(
                 target=self._monitor, args=(spec,), name=f"mcp-{spec.id}", daemon=True
             )

@@ -55,7 +55,11 @@ export interface McpConnectionsList {
   revision: number;
   etag: string;
   rejected: McpConnectionRejection[];
-  /** How many servers may run at once (ADR-012); absent on older services. */
+  /**
+   * Legacy: the concurrent bound ADR-012 used to publish. The service stopped
+   * sending it when that bound was removed (2026-12-14); kept optional so an
+   * older service still renders its note instead of a broken shape.
+   */
   capacity?: number;
 }
 
