@@ -14,7 +14,10 @@ export interface ProviderRecord {
   kind: string;
   name: string;
   base_url: string;
+  /** The default model; always the first entry of `models`. */
   model: string;
+  /** Every model this endpoint serves, default first (service: `models`). */
+  models: string[];
   secret_ref: string;
   timeout: number;
   retry: number;
@@ -112,6 +115,34 @@ export async function testProvider(
   const { body } = await requestJson<ProviderProbeResult>(
     `/models/providers/${encodeURIComponent(id)}/test${query}`,
     { method: "POST" },
+    config,
+  );
+  return body;
+}
+
+/** What the provider itself answers on `GET {base_url}/models`. */
+export interface ProviderModelList {
+  ok: boolean;
+  /** Probe code (`AUTH`, `HTTP_4XX`, `TIMEOUT`, `TLS`, `DNS`, `TRANSPORT`) or null. */
+  code: string | null;
+  http_status: number | null;
+  latency_ms: number;
+  models: string[];
+  message: string;
+}
+
+/**
+ * `GET /models/providers/{id}/models` — the catalogue the person picks from
+ * instead of typing model ids. It reads the *saved* record, so the key has to be
+ * in the keyring already; a refused catalogue comes back as a probe code.
+ */
+export async function fetchProviderModels(
+  id: string,
+  config: RuntimeConfig = runtimeConfig(),
+): Promise<ProviderModelList> {
+  const { body } = await requestJson<ProviderModelList>(
+    `/models/providers/${encodeURIComponent(id)}/models`,
+    {},
     config,
   );
   return body;

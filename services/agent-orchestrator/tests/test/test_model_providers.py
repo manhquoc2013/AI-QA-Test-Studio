@@ -232,8 +232,10 @@ def test_only_allowlisted_headers_are_stored_and_authorization_is_refused(tmp_pa
     )
     assert literal.status_code == 422, literal.text
     assert RAW_SECRET not in literal.text
+    # `models` joined the closed shape when one provider learned to carry several
+    # model ids; `model` stays as the default (first) spelling.
     assert stored_value(conn)[0].keys() == {"id", "kind", "name", "base_url", "model",
-                                            "secret_ref", "timeout", "retry",
+                                            "models", "secret_ref", "timeout", "retry",
                                             "headers", "enabled"}
 
 
@@ -507,3 +509,34 @@ def test_a_generic_settings_put_refuses_a_provider_the_route_would_refuse(
     assert accepted.status_code == 200, accepted.text
     stored = stored_value(conn)
     assert [item["id"] for item in stored] == ["p-good"], stored
+
+
+# -- editing an existing record (the form cannot echo a credential back) ------
+
+
+def test_editing_without_a_credential_keeps_the_stored_ref(tmp_path: Any) -> None:
+    _, conn, client = make_app(tmp_path)
+    created = put(client, "p1", provider(secret_ref="keyring://ai-qa-test-studio/p1"))
+    assert created.status_code == 200, created.text
+
+    # A reopened form only knows the ref's scheme, so it sends the field empty.
+    edited = put(
+        client,
+        "p1",
+        provider(name="Kilo", secret_ref="", model="kilo-auto/free"),
+    )
+    assert edited.status_code == 200, edited.text
+
+    row = stored_value(conn)[0]
+    assert row["name"] == "Kilo"
+    assert row["secret_ref"] == "keyring://ai-qa-test-studio/p1", "the stored ref is kept"
+    assert row["models"] == ["kilo-auto/free"], "and the model list follows the edit"
+
+
+def test_a_new_provider_without_a_credential_is_still_refused(tmp_path: Any) -> None:
+    _, conn, client = make_app(tmp_path)
+
+    refused = put(client, "p2", provider(secret_ref=""))
+
+    assert refused.status_code == 422, refused.text
+    assert stored_value(conn) is None
