@@ -35,9 +35,31 @@ PROVIDER_KINDS: tuple[str, ...] = (
     "google",
     "azure",
     "openrouter",
+    "kilo",
     "ollama",
     "custom",
 )
+
+#: Gateways the UI can offer by name: one OpenAI-compatible endpoint, one env ref.
+#: ``kilo`` is the Kilo AI Gateway (drop-in ``/chat/completions``); the key is
+#: never stored here — the record points at an ``env://`` name the launcher sets.
+PROVIDER_PRESETS: dict[str, dict[str, str]] = {
+    "kilo": {
+        "name": "Kilo AI Gateway",
+        "base_url": "https://ai-gateway.kilo.ai/api/v1",
+        "secret_ref": "env://QA_KILO_API_KEY",
+        "model": "anthropic/claude-sonnet-4.5",
+    },
+}
+
+
+def preset_for(kind: str) -> dict[str, str]:
+    """The prefilled record fields for a preset kind, ``{}`` for a plain kind."""
+    return dict(PROVIDER_PRESETS.get(kind, {}))
+
+
+#: Kinds the UI may prefill instead of asking for a base URL by hand.
+PRESET_KINDS: tuple[str, ...] = tuple(PROVIDER_PRESETS)
 #: F-057-AC-4: a *declared* set, not an ``x-*`` prefix — ``x-evil`` is refused.
 HEADER_ALLOWLIST: frozenset[str] = frozenset(
     {"x-tenant", "x-organization", "x-project", "x-region", "x-api-version"}
