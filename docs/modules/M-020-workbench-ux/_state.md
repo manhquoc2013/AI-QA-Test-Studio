@@ -2,7 +2,7 @@
 feature-id: M-020
 feature-name: Workbench UX & Configuration Center
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on:
   - M-007
   - M-015
@@ -12,8 +12,8 @@ depends-on:
   - M-019
 blocked-by: []
 created: 2026-12-10T05:48:21Z
-last-updated: 2026-12-14T01:39:29Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-14T01:54:14Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:21Z
   engineering-ui-ux-designer: 2026-12-11T12:41:06Z
@@ -24,15 +24,14 @@ stage-starts:
   engineering-code-reviewer: 2026-12-14T01:22:48Z
   utility-security-auditor-review: 2026-12-14T01:31:17Z
   engineering-qa-engineer-wave-2: 2026-12-14T01:31:17Z
+  utility-evidence-auditor: 2026-12-14T01:43:25Z
 output-mode: lean
 repo-type: mono
 repo-path: .
 project: ""
 docs-path: docs/modules/M-020-workbench-ux
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
-  - utility-evidence-auditor
+stages-queue: []
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -68,44 +67,80 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-11T13:14:42Z
     handoff-checkpoint: msg_2653d6f4900176A1P7LI429hol
-  engineering-code-reviewer:
+  engineering-qa-engineer-wave-2:
     verdict: Pass
-    artifact: docs/modules/M-020-workbench-ux/reviewer/08-review-report.md
+    artifact: docs/modules/M-020-workbench-ux/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-14T01:31:16Z
+    completed-at: 2026-12-14T01:43:25Z
     validation-receipt:
       candidate:
-        revision: a0cbd8d0b64d34a90f869ab1b0551a1c6e16766c
-        tree: fe5b8cc2293bb896682ad5bc8c5de4e8811b54c5bd89010705e26c80add78bc3
+        revision: dbb75a547ff5f20a48af78f0f90e1165d81464f0
+        tree: edc5dc9c39e530c562bef64f4cdcf7d1742b0db6476b3690e815309bcf4d9183
         locks: 5a1e944c26cf0b2f001f716374155e5d318e0d1caede9be030d8255f5ef572c7
         gates: d2558cf195313a2f0e61b078872a8e64d31c68350e36a1f5e69d74ca404b7abd
         inputs: da393ed434bc092ddb7621aafcc86ee424d8eee020b95b0c247cb0765f009814
         lane: M-020
-      stage: engineering-code-reviewer
-      session: ses_b169d4a71a9961e1ee39f18f9759ebe1a6b2b958e529f56bf0069125999e24ca
-      seat: code-reviewer
-      artifact: docs/modules/M-020-workbench-ux/reviewer/08-review-report.md
+      stage: engineering-qa-engineer-wave-2
+      session: ses_3787ba4fdf6295952850e9744c8ade831d4979eadaab3d06ddaaae5c7f81702e
+      seat: qa-engineer
+      artifact: docs/modules/M-020-workbench-ux/qa/07-qa-report-w2.md
   utility-security-auditor-review:
     verdict: Pass
     artifact: docs/modules/M-020-workbench-ux/security/06-security-review.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-14T01:39:27Z
+    completed-at: 2026-12-14T01:47:27Z
     validation-receipt:
       candidate:
-        revision: 78241e62f6eafa858c0fdcf4528b7b131898fccb
-        tree: 27652ab5fadc3b6da62e9647ad09adad121747a77667341eaf97bd7142fb8b6e
+        revision: dbb75a547ff5f20a48af78f0f90e1165d81464f0
+        tree: edc5dc9c39e530c562bef64f4cdcf7d1742b0db6476b3690e815309bcf4d9183
         locks: 5a1e944c26cf0b2f001f716374155e5d318e0d1caede9be030d8255f5ef572c7
         gates: d2558cf195313a2f0e61b078872a8e64d31c68350e36a1f5e69d74ca404b7abd
         inputs: da393ed434bc092ddb7621aafcc86ee424d8eee020b95b0c247cb0765f009814
         lane: M-020
       stage: utility-security-auditor-review
-      session: ses_42bc0c609ffd72b7046612d8baa79f135a6636c2a59a7a3dd78ddc5c7945f544
+      session: ses_32312b4ef57353449822adbc09f329a4506e4d63de1d7fff8069d7d045a297dc
       seat: security-auditor
       artifact: docs/modules/M-020-workbench-ux/security/06-security-review.md
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-020-workbench-ux/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-14T01:47:30Z
+    validation-receipt:
+      candidate:
+        revision: dbb75a547ff5f20a48af78f0f90e1165d81464f0
+        tree: edc5dc9c39e530c562bef64f4cdcf7d1742b0db6476b3690e815309bcf4d9183
+        locks: 5a1e944c26cf0b2f001f716374155e5d318e0d1caede9be030d8255f5ef572c7
+        gates: d2558cf195313a2f0e61b078872a8e64d31c68350e36a1f5e69d74ca404b7abd
+        inputs: da393ed434bc092ddb7621aafcc86ee424d8eee020b95b0c247cb0765f009814
+        lane: M-020
+      stage: engineering-code-reviewer
+      session: ses_796d58db844349e53f86910a6e53f223629f01d08a8fa1ab148cdec66cca6bb9
+      seat: code-reviewer
+      artifact: docs/modules/M-020-workbench-ux/reviewer/08-review-report.md
+  utility-evidence-auditor:
+    verdict: Pass
+    artifact: docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-14T01:54:09Z
+    validation-receipt:
+      candidate:
+        revision: dbb75a547ff5f20a48af78f0f90e1165d81464f0
+        tree: edc5dc9c39e530c562bef64f4cdcf7d1742b0db6476b3690e815309bcf4d9183
+        locks: 5a1e944c26cf0b2f001f716374155e5d318e0d1caede9be030d8255f5ef572c7
+        gates: d2558cf195313a2f0e61b078872a8e64d31c68350e36a1f5e69d74ca404b7abd
+        inputs: da393ed434bc092ddb7621aafcc86ee424d8eee020b95b0c247cb0765f009814
+        lane: M-020
+      stage: utility-evidence-auditor
+      session: ses_2628a991cd44ad01623961b4e632bd80e5108605c92a32f9b902066f13e6f42c
+      seat: evidence-auditor
+      artifact: docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 105051112
+  tokens-total: 111575557
   cycle-time-start: 2026-12-10T05:48:21Z
   tokens-by-stage:
     engineering-business-analyst: 1639086
@@ -113,10 +148,10 @@ kpi:
     engineering-solution-designer: 1945702
     utility-security-auditor-design: 1385582
     engineering-frontend-developer-wave-1: 13487106
-    utility-security-auditor-review: 1361782
-    engineering-code-reviewer: 1748210
-    engineering-qa-engineer-wave-2: 10106639
-    utility-evidence-auditor: 1482422
+    utility-security-auditor-review: 663988
+    engineering-code-reviewer: 2044449
+    engineering-qa-engineer-wave-2: 2581551
+    utility-evidence-auditor: 1234457
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -128,11 +163,11 @@ kpi:
     engineering-solution-designer: 0.0473
     utility-security-auditor-design: 0.0452
     engineering-frontend-developer-wave-1: 0.1608
-    utility-security-auditor-review: 0.0517
-    engineering-code-reviewer: 0.0398
-    engineering-qa-engineer-wave-2: 0.1225
-    utility-evidence-auditor: 0.0448
-  cost-usd: 1.9689000000000003
+    utility-security-auditor-review: 0.0265
+    engineering-code-reviewer: 0.0466
+    engineering-qa-engineer-wave-2: 0.0584
+    utility-evidence-auditor: 0.0311
+  cost-usd: 2.1315000000000004
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -150,9 +185,9 @@ kpi:
     utility-security-auditor-design: 1
     engineering-frontend-developer-wave-1: 2
     utility-security-auditor-review: 3
-    engineering-code-reviewer: 4
-    engineering-qa-engineer-wave-2: 3
-    utility-evidence-auditor: 1
+    engineering-code-reviewer: 3
+    engineering-qa-engineer-wave-2: 1
+    utility-evidence-auditor: 2
   first-code-at: 2026-12-11T12:48:58.894Z
   first-code-seat: qa-engineer
   first-code-path: apps/desktop-ui/tests/design_tokens_contract.test.ts
@@ -162,8 +197,8 @@ escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-2: 1
-  utility-security-auditor-review: 1
-  engineering-code-reviewer: 2
+  utility-security-auditor-review: 2
+  engineering-code-reviewer: 3
   utility-evidence-auditor: 1
 locked-fields: []
 version: 8
@@ -188,17 +223,64 @@ owner-hold-at: 2026-12-14T01:02:33Z
 owner-hold-by: tab-11df8be1b4c08512
 requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-14T01:22:48.354Z
-  utility-security-auditor-review: 2026-12-14T01:22:48.354Z
-  engineering-code-reviewer: 2026-12-14T01:22:48.354Z
+  utility-security-auditor-review: 2026-12-14T01:43:28.237Z
+  engineering-code-reviewer: 2026-12-14T01:43:28.237Z
   utility-evidence-auditor: 2026-12-14T01:22:48.354Z
 reopened-at: 2026-12-14T01:22:48Z
 reopened-reason: Validators engineering-qa-engineer-wave-2, engineering-code-reviewer and utility-security-auditor-review certified revision 8466d553; apps/desktop-ui drifted afterwards (13 files, 772+/7-), so their receipts cannot certify the current candidate d21ecafd. Re-running the three validators plus the evidence audit to re-certify the 2026-12-14 reopen candidate.
-contract-closure: "ticket closure for M-020: 0 accepted / 3 cancelled / 1 failed of 13 work item(s), plus 9 certified by this release record"
+contract-closure: "ticket closure for M-020: 9 accepted / 8 cancelled / 1 failed of 22 work item(s), plus 4 certified by this release record"
 owner-hold-approval-ref: owner-approval-2026-12-14
 owner-hold-approved-at: 2026-12-14T01:02:35Z
 review-rounds:
   engineering-code-reviewer: 2
   utility-security-auditor-review: 1
+reopen-resolution:
+  reopened-at: 2026-12-14T01:22:48Z
+  closed-at: 2026-12-14T01:54:09Z
+  re-recorded:
+    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
+    - "utility-security-auditor-review: Pass (dispatched)"
+    - "engineering-code-reviewer: Pass (dispatched)"
+    - "utility-evidence-auditor: Pass (dispatched)"
+release-revision: dbb75a547ff5f20a48af78f0f90e1165d81464f0
+release-close-records:
+  docs/intel/knowledge/lesson/m-020-rework.md:
+    sha256: bf858379494c7a15235f5ad074e207a755101c8ca2dc97a44beeecc0d0750233
+    shared: false
+  docs/intel/knowledge/retro/recurring-themes.md:
+    sha256: 5b6e9fb038691eca4623bdefdf6ac24f803c7d39bc062ca34ab66ffde8c8b3c6
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-020--578e51.md:
+    sha256: 3bf8cf460bb8099d1b1ca081af53c28e6af80730bf01b03b0f7512061c325d6d
+    shared: false
+  docs/intel/knowledge/decision/uat-app-startup--66c6ad.md:
+    sha256: 67f44bca1d9b1b89c1a32921a56d7d17fad74480b967751e0bd71b383ad83897
+    shared: false
+  docs/intel/knowledge/gotcha/http-tool-put-body-headers-rejected--82934f.md:
+    sha256: 8266d267017b7f0a5e800f611d43c0586de857e066b9ed2484457cb7836c18f9
+    shared: false
+  docs/intel/knowledge/pattern/settings-write-via-ui-editor--fc52a4.md:
+    sha256: 44ad11340a0ed57cab3a2885588a51ed99a27894c627255075e54ac216d26ef6
+    shared: false
+  docs/modules/M-020-workbench-ux/release/10-release-note.md:
+    sha256: 91209ed02a60a28768a4279b4e33606f7cf0b2474ea2e19b953897bd65911b84
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: node --test apps/desktop-ui/tests/app_shell.test.ts apps/desktop-ui/tests/f070_f071_contract.test.ts
+        ok: true
+        exit_code: 0
+      - command: node --test apps/desktop-ui/tests/design_tokens_contract.test.ts apps/desktop-ui/tests/configuration_center.test.ts apps/desktop-ui/tests/workbench_states.test.ts apps/desktop-ui/tests/workbench_a11y.test.ts
+        ok: true
+        exit_code: 0
+      - command: node --test apps/desktop-ui/tests/acceptance/workbench-ux/ac13_secret_negative.test.ts
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Workbench UX & Configuration Center
 
@@ -214,20 +296,20 @@ Workbench dùng được thực sự: bộ design token + primitive, shell rail 
 - engineering-solution-designer: Pass (2026-12-11)
 - utility-security-auditor-design: Pass (2026-12-11)
 - engineering-frontend-developer-wave-1: Pass (2026-12-11)
-- engineering-code-reviewer: Pass (2026-12-14)
+- engineering-qa-engineer-wave-2: Pass (2026-12-14)
 - utility-security-auditor-review: Pass (2026-12-14)
-- engineering-qa-engineer-wave-2: running (started 2026-12-14 01:31Z)
-- utility-evidence-auditor: queued
+- engineering-code-reviewer: Pass (2026-12-14)
+- utility-evidence-auditor: Pass (2026-12-14)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-020-workbench-ux/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
@@ -248,8 +330,8 @@ none
 | Metric | Value |
 |---|---|
 | First-code latency | 114167182 ms (1903 min) |
-| Class target | 45 min (C3) |
-| Verdict | EXCEEDS target |
+| Class target | — (unset) |
+| Verdict | target not configured (no advisory) |
 | First-code at | 2026-12-11T12:48:58.894Z |
 | First-code seat | qa-engineer |
 | First-code path | apps/desktop-ui/tests/design_tokens_contract.test.ts |
