@@ -30,7 +30,7 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter
 
@@ -142,8 +142,8 @@ _SKILL_ROWS: tuple[dict[str, Any], ...] = (
 
 
 @lru_cache(maxsize=1)
-def _accepted_skills() -> dict[str, Any]:
-    """The skill plugins the extension loader accepts from the shipped package.
+def _accepted_skill_ids() -> frozenset[str]:
+    """Skill ids the extension loader accepts from the shipped package.
 
     Read once per process: the package does not change while the service runs.
     A manifest the loader rejects stays in the catalogue with ``active: false``
@@ -152,50 +152,23 @@ def _accepted_skills() -> dict[str, Any]:
     try:
         outcome = load_extensions(PACKAGE_BUILTIN)
     except Exception:  # noqa: BLE001 - the catalogue must never break the API
-        return {}
+        return frozenset()
     if outcome.status != READY:
-        return {}
-    return {
-        item.plugin_id: item for item in outcome.report.loaded if item.kind == "skill"
-    }
+        return frozenset()
+    return frozenset(
+        item.plugin_id for item in outcome.report.loaded if item.kind == "skill"
+    )
 
 
-def _shipped_manifest(manifest_id: str, accepted: dict[str, Any]) -> Optional[Path]:
-    """The file a manifest id ships as, by id rather than by filename.
-
-    The filename is not the id (``S-CYBERSECURITY`` ships as
-    ``anthropic-cybersecurity.json``), so the accepted plugin's own path wins and
-    a scan by id covers a manifest the loader rejected.
-    """
-    plugin = accepted.get(manifest_id)
-    path = getattr(plugin, "path", None)
-    if path:
-        return Path(path)
-    for candidate in sorted(BUILTIN_SKILLS_DIR.glob("*.json")):
-        try:
-            payload = json.loads(candidate.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if payload.get("id") == manifest_id:
-            return candidate
-    return None
+def _manifest_path(manifest_id: str) -> Path:
+    """The file a manifest id ships as (``S-HEADROOM`` → ``headroom.json``)."""
+    return BUILTIN_SKILLS_DIR / f"{manifest_id[2:].lower()}.json"
 
 
-def _source_label(path: Optional[Path]) -> Optional[str]:
-    """The package-relative path a person reads next to the row."""
-    if path is None:
-        return None
-    try:
-        return path.relative_to(BUILTIN_SKILLS_DIR.parents[3]).as_posix()
-    except ValueError:  # pragma: no cover - a path outside the service tree
-        return path.name
-
-
-def _skill_entry(row: dict[str, Any], accepted: dict[str, Any]) -> dict[str, Any]:
-    """One catalogue row: what ships, where it sits, and whether it is loaded."""
-    path = _shipped_manifest(row["manifest_id"], accepted)
+def _skill_entry(row: dict[str, Any], accepted: frozenset[str]) -> dict[str, Any]:
+    path = _manifest_path(row["manifest_id"])
     manifest: dict[str, Any] = {}
-    if path is not None and path.is_file():
+    if path.is_file():
         try:
             manifest = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -208,9 +181,9 @@ def _skill_entry(row: dict[str, Any], accepted: dict[str, Any]) -> dict[str, Any
         "purpose": row["purpose"],
         "requires_mcp": list(requires.get("mcp") or []),
         "scope": "builtin",
-        "builtin": path is not None,
+        "builtin": path.is_file(),
         "active": row["manifest_id"] in accepted,
-        "source": _source_label(path),
+        "source": f"app/extensions/builtin/skills/{path.name}",
         "version": manifest.get("version"),
         "token_budget": manifest.get("token_budget"),
     }
@@ -223,7 +196,7 @@ def _skill_entry(row: dict[str, Any], accepted: dict[str, Any]) -> dict[str, Any
 @lru_cache(maxsize=1)
 def builtin_skills() -> tuple[dict[str, Any], ...]:
     """The skills this build ships, in catalogue order, with their real state."""
-    accepted = _accepted_skills()
+    accepted = _accepted_skill_ids()
     return tuple(_skill_entry(row, accepted) for row in _SKILL_ROWS)
 
 

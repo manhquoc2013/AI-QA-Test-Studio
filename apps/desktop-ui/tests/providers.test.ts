@@ -11,6 +11,7 @@ import {
   PROVIDER_PRESETS,
   splitModels,
   validateProvider,
+  withBaseUrl,
   withDefaultModel,
   withExtraModels,
 } from "../src/components/settings/providers.ts";
@@ -170,4 +171,31 @@ test("the model list is bounded like the service bounds it", () => {
   );
 
   assert.match(validateProvider({ ...draft, apiKey: "env://QA_KILO_API_KEY" }).errors.model, /Tối đa/);
+});
+
+test("a pasted base URL decides the preset, so the catalogue matches the endpoint", () => {
+  const openai = draftForPreset("openai", "");
+
+  const pasted = withBaseUrl(openai, "https://ai-gateway.kilo.ai/api/v1");
+
+  assert.equal(pasted.presetId, "kilo", "the preset follows the endpoint");
+  // A different provider means a different catalogue: the old provider's chosen
+  // models must not travel under the new host.
+  assert.deepEqual(pasted.models, ["kilo-auto/free"]);
+  assert.equal(pasted.model, "kilo-auto/free");
+  // A trailing slash is the same endpoint.
+  assert.equal(withBaseUrl(openai, "https://ai-gateway.kilo.ai/api/v1/").presetId, "kilo");
+  // An unknown host stays whatever preset it was; the record is still valid.
+  assert.equal(withBaseUrl(openai, "https://gw.internal/v1").presetId, "openai");
+});
+
+test("an edit may leave the key empty: the stored credential is kept", () => {
+  const empty = { ...draftForPreset("kilo", ""), apiKey: "" };
+
+  // A new provider needs a key…
+  assert.match(validateProvider(empty).errors.apiKey, /khoá API/i);
+  assert.equal(validateProvider(empty).ok, false);
+
+  // …but an edit of a saved record does not: the service reuses the stored ref.
+  assert.equal(validateProvider(empty, { keyStored: true }).ok, true);
 });

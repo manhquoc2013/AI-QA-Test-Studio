@@ -770,16 +770,110 @@ body {
   flex-shrink: 0;
 }
 
-/* Catalogue chips: a wrapping row of the provider's own model ids. */
-.settings-model-picker {
+/* The catalogue is one inset well: a fixed head, a scrolled list, a manual row.
+   Built for 300 ids — searchable, each row one line, the default pinned right. */
+.settings-model-block {
+  display: grid;
+  gap: var(--theme-space-2);
+  padding: var(--theme-space-3);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-inset);
+}
+
+.settings-model-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--theme-space-1);
+  justify-content: space-between;
+  gap: var(--theme-space-2);
+}
+
+.settings-model-title {
   margin: 0;
+  font-size: var(--theme-text-sm);
+  font-weight: 600;
+  color: var(--theme-fg-1);
+}
+
+.settings-model-error {
+  margin: 0;
+  font-size: var(--theme-text-xs);
+  line-height: var(--theme-line-body);
+  color: var(--theme-danger);
+}
+
+.settings-model-list {
+  max-height: 236px;
+  overflow-y: auto;
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-panel);
+}
+
+.settings-model-row {
+  display: flex;
+  align-items: center;
+  gap: var(--theme-space-2);
+  padding: 0 var(--theme-space-2);
+  border-bottom: 1px solid var(--theme-line-1);
+}
+
+.settings-model-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-model-row[data-included="true"] {
+  background: var(--theme-accent-soft);
+}
+
+.settings-model-row__pick {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
   padding: 0;
   border: 0;
-  min-width: 0;
+  background: transparent;
+  color: var(--theme-fg-1);
+  font-family: var(--theme-font-mono);
+  font-size: var(--theme-text-xs);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.settings-model-row__pick:focus-visible {
+  outline: 2px solid var(--theme-focus);
+  outline-offset: -2px;
+}
+
+.settings-model-row__badge {
+  flex-shrink: 0;
+  padding: 0 var(--theme-space-2);
+  border-radius: var(--theme-radius-pill);
+  background: var(--theme-accent);
+  color: var(--theme-accent-fg);
+  font-size: var(--theme-text-xs);
+  line-height: 20px;
+}
+
+.settings-model-row > .ui-btn {
+  flex-shrink: 0;
+}
+
+.settings-model-manual {
+  display: flex;
+  align-items: center;
+  gap: var(--theme-space-2);
+}
+
+.settings-model-manual > button {
+  flex-shrink: 0;
+}
+
+.settings-model-empty {
+  padding: var(--theme-space-3);
 }
 
 /* A preset caveat sits in its own inset well with a warning rail. */
