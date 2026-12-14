@@ -58,3 +58,35 @@ Additive on disk: flat `<level>/skills/*.json` still loads, package dirs are the
 ## Risks and open decisions
 - R-1 (business-analyst) D-7's audit divergence: BR-3 names `allow|upgrade|uninstall|pin` as event values the shipped CHECK (`services/agent-orchestrator/app/storage/migrations.py:274`) cannot hold while the non-goal forbids a migration — the operation name currently rides `decision`. If the analyst rules the event column must carry them, a v7 widening is their scope call.
 - R-2 (product owner) D-6 reads the charge as one attempt; additive per-skill charges would change the shape and `runtime.py:359` together — a new AC, not a reorder; NFR-3's 500 ms/5 ms are `[derived]`, not measured. R-3 the lane has no frontend dev stage, so WO-M019-05 rides in the single backend dev wave with disjoint files; F-072 mounts `<SkillsPanel/>` (OD-1) and this module does not edit the settings shell.
+
+## Amendments 2026-12-14 (debt closure; the frozen text above is kept as history)
+
+These record where the shipped code and this plan disagreed, so the register item (R-C, R-F, R-G, S-1)
+is closed by a written decision instead of an unstated divergence.
+
+- **A-1 (S-1, checksum stays optional).** D-1 stands: `expected_sha256=None` installs and the computed
+  digest is returned in `<id>/.install.json`. The product surface is closed anyway — the desktop panel
+  sends the digest it showed at consent and refuses to send an install without one
+  (`apps/desktop-ui/src/components/skills/skillsClient.ts`). Making the router require it is a contract
+  change for non-panel callers (MCP tools, scripts, the acceptance oracles that install directly) and
+  therefore a design decision, not a defect: it is recorded here as an accepted Low residual and stays
+  open until a full pipeline runs with the panel as the only install surface.
+- **A-2 (R-F, cap figure).** Shipped: one object key `skills.limits` = `{"max_bytes": 8388608,
+  "max_entries": 2000}` (`app/settings/registry.py:346-352`), not D-2's two keys at 10485760. OD-2
+  marks the figure overturnable, so this supersedes D-2's number: the 8 MiB value is the contract the
+  oracles pin.
+- **A-3 (R-F, route name).** Shipped: `GET /skills/selection` (`app/api/skills_router.py`), not D-7's
+  `/skills/trace`. Every other D-7 route is as written; `/skills/selection` is the contract.
+- **A-4 (R-F, pin shape).** Shipped: flat `skills.pins` = `{"<skill_id>": "<version>"}`
+  (`app/skills/manage.py`), not D-4's `{"<skill_id>": {"version": …}}`. The merge rule is D-4's
+  precedence made explicit (R-C): global ⊕ workspace ⊕ project, narrower layer wins per skill id, one
+  resolver `manage.governing_pins` read by the load, the inventory and the upgrade gate
+  (`test_ac9_two_layer_pin_the_load_and_the_gate_see_one_merged_map`).
+- **A-5 (R-G, audit event set).** Accepted as shipped: `plugin_audit.event` keeps the six-value CHECK
+  and a `/skills` write lands as `loaded` (the only CHECK-legal value that means "a skill mutation
+  happened"), with `decision` = `allow|deny` and the operation and its target carried in `detail`
+  (`operation=install|upgrade|uninstall|pin`, `removed_paths`, …). BR-3's four event values are not
+  carried into the event column and no migration is opened for it — R-1 above is answered this way.
+  Proof: `test_ac17_a_skills_verb_writes_through_the_real_plugin_audit_writer` drives the real
+  `PluginAuditWriter` (not the fake sink) and reads the rows back from `plugin_audit`.
+
