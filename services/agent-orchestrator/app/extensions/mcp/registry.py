@@ -76,17 +76,8 @@ def _missing_command(argv: Sequence[str]) -> Optional[str]:
     return None if shutil.which(first) is not None else first
 
 
-def binaries_dir() -> str:
-    """Where the packaged launchers live (F-048: builtin means shipped here).
-
-    ``QA_BINARIES_DIR`` wins (the desktop shell sets it when it spawns the
-    service); a frozen build reads next to its own executable, which is the
-    resources directory the installer unpacks; a source checkout falls back to
-    ``apps/desktop-ui/src-tauri/binaries``.
-    """
-    configured = os.environ.get("QA_BINARIES_DIR")
-    if configured:
-        return configured
+def _bundled_binaries_dir() -> str:
+    """Where a packaged build ships the launchers: installer resources, else checkout."""
     if getattr(sys, "frozen", False):
         return str(Path(sys.executable).resolve().parent)
     return str(
@@ -94,10 +85,49 @@ def binaries_dir() -> str:
     )
 
 
+def binaries_dirs() -> tuple[str, ...]:
+    """Every root ``@bin/`` may resolve against, most preferred first (F-048).
+
+    ``QA_BINARIES_DIR`` wins outright: it is the operator's answer, and the
+    desktop shell passes it when it spawns the service. Otherwise the on-demand
+    provisioning root comes first — that is where ``Provisioner`` actually wrote
+    uv, Node and the two Python tools — and the bundled directory is the
+    fallback for a packaged build or a checkout that ran ``vendor-mcp.mjs``.
+    """
+    configured = os.environ.get("QA_BINARIES_DIR")
+    if configured:
+        return (configured,)
+    # Imported at call time: app.mcp.provision imports this module as it loads.
+    from app.mcp.provision import runtime_root
+
+    return (str(runtime_root()), _bundled_binaries_dir())
+
+
+def binaries_dir() -> str:
+    """The preferred ``@bin/`` root, for a caller that needs a single path."""
+    return binaries_dirs()[0]
+
+
 def _resolve_binaries(value: str) -> str:
-    """Expand the ``@bin/`` prefix a manifest uses for a packaged launcher."""
+    """Expand ``@bin/`` with the first root that really holds the payload.
+
+    Provisioning runs in another process, so the root cannot be decided when
+    that job finishes: it is decided here, against the disk, per value. The
+    first candidate is used even when nothing exists, so a missing launcher is
+    reported as the path the manifest names rather than a stray token.
+    """
     text = str(value)
-    return text.replace("@bin/", binaries_dir() + os.sep) if "@bin/" in text else text
+    token = "@bin/"
+    if token not in text:
+        return text
+    roots = binaries_dirs()
+    head, _, tail = text.partition(token)
+    relative = tail.replace(token, "")
+    for root in roots:
+        candidate = Path(root) / relative
+        if candidate.exists():
+            return head + str(candidate)
+    return head + str(Path(roots[0]) / relative)
 
 
 @dataclass
