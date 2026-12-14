@@ -294,6 +294,18 @@ def create_app(    *,
         # ``DEFAULT_SETTING_KEYS = ()`` and resolving ``mcp.connections`` would
         # raise, so the boot apply is gated exactly like the ``/healthz`` block.
         if keys_registered(_app):
+            # The person's "tự bật": consent for the four real builtin servers,
+            # written before the boot apply reads the records. Idempotent and
+            # CAS-guarded, and a failure here is a warning — never a failed boot.
+            try:
+                from app.mcp.defaults import grant_default_consent
+
+                grant_default_consent(
+                    _app.state.settings,
+                    _app.state.mcp_connections.loaded(),
+                )
+            except Exception:  # noqa: BLE001 - consent must not block startup
+                pass
             _app.state.mcp_connections.start()
         try:
             yield
