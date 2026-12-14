@@ -16,8 +16,11 @@ export interface ProviderRecord {
   base_url: string;
   /** The default model; always the first entry of `models`. */
   model: string;
-  /** Every model this endpoint serves, default first (service: `models`). */
-  models: string[];
+  /**
+   * Every model this endpoint serves, default first. Absent on a record written
+   * before the field existed — callers fall back to `[model]`.
+   */
+  models?: string[];
   secret_ref: string;
   timeout: number;
   retry: number;

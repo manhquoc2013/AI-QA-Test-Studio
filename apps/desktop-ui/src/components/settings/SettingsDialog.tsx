@@ -50,9 +50,11 @@ import {
   draftForPreset,
   emptyDraft,
   MAX_MODELS,
+  presetOfDraft,
   PROVIDER_PRESETS,
   recordModels,
   validateProvider,
+  withBaseUrl,
   withDefaultModel,
   withModelToggled,
   type ProviderDraft,
@@ -133,10 +135,19 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [saving, setSaving] = useState(false);
   //: The record being edited, or null while the form adds a new one.
   const [editingId, setEditingId] = useState<string | null>(null);
-  //: The ids the provider itself lists; preset suggestions until a fetch lands.
-  const [catalog, setCatalog] = useState<string[]>([]);
-  const [catalogNote, setCatalogNote] = useState("");
+  //: The ids the provider itself listed, tied to the endpoint they came from: a
+  //: catalogue from another host must never be shown under this one.
+  const [fetched, setFetched] = useState<{ baseUrl: string; models: string[] } | null>(
+    null,
+  );
+  const [catalogNote, setCatalogNote] = useState<{
+    baseUrl: string;
+    text: string;
+  } | null>(null);
   const [catalogBusy, setCatalogBusy] = useState(false);
+  //: Filter over the catalogue: 300 ids are unusable without one.
+  const [modelQuery, setModelQuery] = useState("");
+  const [manualModel, setManualModel] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
   const validation = validateProvider(draft);
 
@@ -237,9 +248,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
   const applyPreset = (presetId: ProviderPresetId) => {
     setDraft((current) => draftForPreset(presetId, current.name));
-    const preset = PROVIDER_PRESETS.find((item) => item.id === presetId);
-    setCatalog([...(preset?.models ?? [])]);
-    setCatalogNote("");
+    setFetched(null);
+    setCatalogNote(null);
     setSaveNote("");
   };
 
@@ -320,7 +330,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             name: item.name,
             baseUrl: item.base_url,
             model: item.model,
-            models: item.models.length > 0 ? item.models : [item.model],
+            // A record written before `models` existed carries only `model`; it
+            // must not break the list (that threw and blanked every row).
+            models:
+              Array.isArray(item.models) && item.models.length > 0
+                ? item.models
+                : [item.model],
             // The list only ever shows a ref's scheme, so it is not echoed back
             // into the form: an empty key field on an edit keeps the stored one.
             apiKey: "",
@@ -380,13 +395,26 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           name: result.provider.name,
           baseUrl: record.base_url,
           model: record.model,
-          models: record.models,
+          models: recordModels(draftToSave),
           apiKey: "",
         },
       ]);
       setSaveNote(`Đã lưu "${result.provider.name}" vào cấu hình.`);
-      setDraft(emptyDraft());
-      setEditingId(null);
+      // Stay on the record that was just written: the form keeps showing what is
+      // stored (instead of silently jumping back to the OpenAI preset, which is
+      // what made "which provider am I editing?" impossible to answer).
+      setDraft({
+        presetId: record.kind as ProviderPresetId,
+        name: result.provider.name,
+        baseUrl: record.base_url,
+          model: result.provider.model,
+        models:
+          Array.isArray(result.provider.models) && result.provider.models.length > 0
+            ? result.provider.models
+            : [result.provider.model],
+        apiKey: "",
+      });
+      setEditingId(result.provider.id);
       // The record now exists with its key, so the provider can be asked what it
       // serves: the picker fills itself instead of asking for ids from memory.
       void loadCatalog(result.provider.id, result.provider.name);
@@ -425,9 +453,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       models: item.models.length > 0 ? item.models : [item.model],
       apiKey: "",
     });
-    const preset = PROVIDER_PRESETS.find((entry) => entry.id === item.presetId);
-    setCatalog(Array.from(new Set([...item.models, ...(preset?.models ?? [])])));
-    setCatalogNote("");
+    // This record's own list lives in the draft, so the picker shows exactly its
+    // models; a catalogue fetched for another host is dropped, not reused.
+    setFetched(null);
+    setCatalogNote(null);
     setEditingId(item.id);
     setSaveNote(`Đang sửa "${item.name}".`);
   };
@@ -442,33 +471,69 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   // through the saved record (that is where the key is). A refusal is reported
   // with the probe's own codes and leaves the preset suggestions in place.
   const loadCatalog = async (id: string, name: string) => {
+    // The answer belongs to the endpoint the request went to: record that URL
+    // with the list so a later edit of another provider cannot read it back.
+    const baseUrl = draft.baseUrl.trim().replace(/\/+$/, "");
     setCatalogBusy(true);
-    setCatalogNote("Đang lấy danh sách model từ nhà cung cấp…");
+    setCatalogNote({ baseUrl, text: "Đang lấy danh sách model từ nhà cung cấp…" });
     try {
       const result = await fetchProviderModels(id);
       if (!result.ok || result.models.length === 0) {
-        setCatalogNote(
-          `${PROBE_TEXT[result.code ?? ""] ?? "Không lấy được danh sách model"} — ${name} không trả danh sách; vẫn chọn được từ gợi ý preset.`,
-        );
+        setCatalogNote({
+          baseUrl,
+          text: `${
+            PROBE_TEXT[result.code ?? ""] ?? "Không lấy được danh sách model"
+          } — ${name} không trả danh sách; vẫn chọn được từ gợi ý preset.`,
+        });
         return;
       }
-      setCatalog((current) => Array.from(new Set([...result.models, ...current])));
-      setCatalogNote(
-        `${result.models.length} model lấy từ ${name} · ${result.latency_ms} ms`,
-      );
+      setFetched({ baseUrl, models: result.models });
+      setCatalogNote({
+        baseUrl,
+        text: `${result.models.length} model lấy từ ${name} · ${result.latency_ms} ms`,
+      });
     } catch (cause) {
-      setCatalogNote(
-        cause instanceof Error
-          ? cause.message
-          : "Không lấy được danh sách model của nhà cung cấp.",
-      );
+      setCatalogNote({
+        baseUrl,
+        text:
+          cause instanceof Error
+            ? cause.message
+            : "Không lấy được danh sách model của nhà cung cấp.",
+      });
     } finally {
       setCatalogBusy(false);
     }
   };
 
-  //: Every id the person can pick as an extra model, default excluded.
-  const otherModels = catalog.filter((model) => model !== draft.model.trim());
+  //: Everything the picker shows belongs to *this* draft: a catalogue fetched for
+  //: this exact endpoint, the preset's suggestions for it, and the models already
+  //: on the record. Nothing fetched for another provider can survive here.
+  const baseUrlKey = draft.baseUrl.trim().replace(/\/+$/, "");
+  const fetchedHere =
+    fetched !== null && fetched.baseUrl === baseUrlKey ? fetched.models : [];
+  const catalogModels = Array.from(
+    new Set([...fetchedHere, ...(presetOfDraft(draft)?.models ?? []), ...draft.models]),
+  );
+  const noteForUrl =
+    catalogNote !== null && catalogNote.baseUrl === baseUrlKey ? catalogNote.text : "";
+  //: What the list actually renders, filtered by the search box.
+  const needle = modelQuery.trim().toLowerCase();
+  const visibleModels =
+    needle.length === 0
+      ? catalogModels
+      : catalogModels.filter((model) => model.toLowerCase().includes(needle));
+
+  //: A provider whose endpoint lists nothing still needs a way in: type the id.
+  const addManualModel = () => {
+    const name = manualModel.trim();
+    if (name.length === 0) {
+      return;
+    }
+    setDraft((current) =>
+      current.models.includes(name) ? current : withModelToggled(current, name),
+    );
+    setManualModel("");
+  };
 
   return (
     <div
@@ -678,103 +743,143 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                     />
                   </Field>
                   <Field
-                    label="Model mặc định"
-                    htmlFor="provider-model"
-                    error={validation.errors.model}
-                    hint="Agent dùng model này. Danh sách lấy từ chính nhà cung cấp; gợi ý preset cho tới lần lấy đầu tiên."
+                    label="Base URL"
+                    htmlFor="provider-url"
+                    error={validation.errors.baseUrl}
+                    hint="Dán đúng endpoint; app nhận ra preset từ chính URL này."
                   >
-                    <Select
-                      id="provider-model"
-                      value={draft.model}
+                    <TextInput
+                      id="provider-url"
+                      mono
+                      value={draft.baseUrl}
                       onChange={(event) =>
-                        setDraft((current) =>
-                          withDefaultModel(current, event.target.value),
-                        )
+                        setDraft((current) => withBaseUrl(current, event.target.value))
                       }
-                    >
-                      {(draft.model.length > 0 && !catalog.includes(draft.model)
-                        ? [draft.model, ...catalog]
-                        : catalog
-                      ).map((model) => (
-                        <option key={model} value={model}>
-                          {model}
-                        </option>
-                      ))}
-                      {catalog.length === 0 && draft.model.length === 0 && (
-                        <option value="">— chưa có model nào —</option>
-                      )}
-                    </Select>
+                    />
                   </Field>
                 </div>
 
-                <div className="settings-actions">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    disabled={editingId === null || catalogBusy}
-                    onClick={() => {
-                      if (editingId !== null) {
-                        void loadCatalog(editingId, draft.name);
-                      }
-                    }}
-                  >
-                    {catalogBusy ? "Đang lấy…" : "Lấy danh sách model"}
-                  </Button>
-                  <span className="settings-note" role="status">
+                <section
+                  className="settings-model-block"
+                  aria-labelledby="provider-models-title"
+                >
+                  <div className="settings-model-head">
+                    <h4 className="settings-model-title" id="provider-models-title">
+                      Model của nhà cung cấp
+                    </h4>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={editingId === null || catalogBusy}
+                      onClick={() => {
+                        if (editingId !== null) {
+                          void loadCatalog(editingId, draft.name);
+                        }
+                      }}
+                    >
+                      {catalogBusy ? "Đang lấy…" : "Lấy danh sách"}
+                    </Button>
+                  </div>
+                  <p className="settings-note" role="status">
                     {editingId === null
                       ? "Lưu nhà cung cấp trước; sau đó app hỏi chính endpoint của nó danh sách model."
-                      : catalogNote ||
-                        "Danh sách hiện là gợi ý của preset — bấm để lấy từ nhà cung cấp."}
-                  </span>
-                </div>
-
-                <Field
-                  label="Model khác của nhà cung cấp này"
-                  htmlFor="provider-extra-models"
-                  hint={`Chọn từ danh sách của nhà cung cấp (tối đa ${MAX_MODELS}): cùng endpoint và cùng khoá, không phải thêm nhà cung cấp.`}
-                >
-                  <fieldset
-                    id="provider-extra-models"
-                    className="settings-model-picker"
-                    aria-label="Model khác của nhà cung cấp này"
-                  >
-                    {otherModels.length === 0 && (
-                      <span className="settings-note">
-                        Chưa có model nào khác trong danh sách.
-                      </span>
-                    )}
-                    {otherModels.map((model) => (
-                      <Button
-                        key={model}
-                        type="button"
-                        size="sm"
-                        variant={draft.models.includes(model) ? "primary" : "ghost"}
-                        aria-pressed={draft.models.includes(model)}
-                        onClick={() =>
-                          setDraft((current) => withModelToggled(current, model))
-                        }
-                      >
-                        {model}
-                      </Button>
-                    ))}
-                  </fieldset>
-                </Field>
-
-                <Field
-                  label="Base URL"
-                  htmlFor="provider-url"
-                  error={validation.errors.baseUrl}
-                  hint="Ví dụ https://api.openai.com/v1 — http chỉ dùng cho máy cục bộ."
-                >
+                      : noteForUrl ||
+                        `${catalogModels.length} model trong danh sách — bấm “Lấy danh sách” để làm mới từ nhà cung cấp.`}
+                  </p>
                   <TextInput
-                    id="provider-url"
                     mono
-                    value={draft.baseUrl}
-                    onChange={(event) =>
-                      setDraft({ ...draft, baseUrl: event.target.value })
-                    }
+                    fill
+                    placeholder="Tìm model… (ví dụ kilo-auto)"
+                    aria-label="Tìm model"
+                    value={modelQuery}
+                    onChange={(event) => setModelQuery(event.target.value)}
                   />
-                </Field>
+                  {validation.errors.model.length > 0 && (
+                    <p className="settings-model-error" role="alert">
+                      {validation.errors.model}
+                    </p>
+                  )}
+                  <div
+                    className="settings-model-list"
+                    role="listbox"
+                    aria-multiselectable="true"
+                    aria-label="Model của nhà cung cấp"
+                  >
+                    {visibleModels.length === 0 && (
+                      <p className="settings-note settings-model-empty">
+                        {catalogModels.length === 0
+                          ? "Chưa có danh sách model: chọn preset hoặc bấm “Lấy danh sách”."
+                          : "Không model nào khớp từ khoá."}
+                      </p>
+                    )}
+                    {visibleModels.map((model) => {
+                      const included = draft.models.includes(model);
+                      const isDefault = draft.model === model;
+                      return (
+                        <div
+                          key={model}
+                          className="settings-model-row"
+                          data-included={included ? "true" : "false"}
+                        >
+                          <button
+                            type="button"
+                            className="settings-model-row__pick"
+                            aria-pressed={included}
+                            title={model}
+                            onClick={() =>
+                              setDraft((current) => withModelToggled(current, model))
+                            }
+                          >
+                            {model}
+                          </button>
+                          {isDefault ? (
+                            <span className="settings-model-row__badge">mặc định</span>
+                          ) : (
+                            included && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  setDraft((current) =>
+                                    withDefaultModel(current, model),
+                                  )
+                                }
+                              >
+                                Đặt mặc định
+                              </Button>
+                            )
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="settings-model-manual">
+                    <TextInput
+                      mono
+                      fill
+                      placeholder="Hoặc nhập id model rồi Enter…"
+                      aria-label="Thêm model bằng tay"
+                      value={manualModel}
+                      onChange={(event) => setManualModel(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          addManualModel();
+                        }
+                      }}
+                    />
+                    <Button type="button" variant="ghost" size="sm" onClick={addManualModel}>
+                      Thêm
+                    </Button>
+                  </div>
+                  <p className="settings-note">
+                    Đã chọn {draft.models.length}/{MAX_MODELS} · mặc định:{" "}
+                    <strong>{draft.model || "chưa chọn"}</strong> — agent dùng model
+                    mặc định.
+                  </p>
+                </section>
 
                 <Field
                   label="Khoá API"

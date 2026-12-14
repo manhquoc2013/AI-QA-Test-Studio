@@ -151,6 +151,45 @@ export function recordModels(draft: ProviderDraft): string[] {
 }
 
 /**
+ * A base URL typed or pasted by hand decides the preset.
+ *
+ * The preset is otherwise only a label, so without this the form can say
+ * "OpenAI" while the record points at the Kilo gateway — and the model picker
+ * then offers the wrong catalogue. Matching the URL keeps the two honest.
+ */
+export function withBaseUrl(draft: ProviderDraft, baseUrl: string): ProviderDraft {
+  const trimmed = baseUrl.trim().replace(/\/+$/, "");
+  const match = PROVIDER_PRESETS.find(
+    (preset) => preset.baseUrl.length > 0 && preset.baseUrl === trimmed,
+  );
+  if (match === undefined) {
+    return { ...draft, baseUrl };
+  }
+  if (match.id === draft.presetId) {
+    return { ...draft, baseUrl };
+  }
+  // A different provider means a different model catalogue: switching the
+  // endpoint drops the previous provider's chosen ids instead of carrying them
+  // under the new host.
+  const first = match.models[0] ?? "";
+  return {
+    ...draft,
+    baseUrl,
+    presetId: match.id,
+    model: first,
+    models: first.length > 0 ? [first] : [],
+  };
+}
+
+/** The preset whose endpoint this draft uses, if any (drives hints and notes). */
+export function presetOfDraft(draft: ProviderDraft): ProviderPreset | undefined {
+  const trimmed = draft.baseUrl.trim().replace(/\/+$/, "");
+  return PROVIDER_PRESETS.find(
+    (preset) => preset.baseUrl.length > 0 && preset.baseUrl === trimmed,
+  );
+}
+
+/**
  * Toggle one model the provider itself offers into the record's list.
  *
  * The default is never removed here — it is chosen in its own field — and the
