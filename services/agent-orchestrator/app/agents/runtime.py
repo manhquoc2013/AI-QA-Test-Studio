@@ -219,26 +219,24 @@ class AgentRuntime:
         )
 
     def governing_pins(self) -> dict[str, Any]:
-        """``skills.pins`` at this runtime's layer (M-019 D-4 / AC-9).
+        """The merged ``skills.pins`` a load at this runtime's scope obeys (R-A).
 
-        Read per step like the override, so a pin written between steps changes
-        the next load without a restart. The scope ladder resolves project over
-        workspace over global, which is the same map the inventory and the upgrade
-        gate enforce — a skill cannot be pinned in one and unpinned in the other.
-        ``{}`` when nothing is pinned; a storage fault still raises.
+        Read per step like the override, so a pin written between steps changes the
+        next load without a restart. The merge is ``manage.governing_pins`` — global,
+        then this runtime's workspace, then its project, the narrower layer winning
+        per skill id — i.e. exactly the map the inventory and the upgrade gate read,
+        so a workspace pin stays visible at load while a project pin exists and a
+        skill cannot be pinned in one ladder and unpinned in the other. ``{}`` when
+        nothing is pinned; a storage fault still raises.
         """
         if self._settings is None:
             return {}
-        from app.skills.manage import read_pins
+        from app.skills.manage import governing_pins
 
         project_id, workspace_id = self._project_id, self._workspace_id
         if project_id is None and workspace_id is None:
             project_id, workspace_id = active_scope_ids(_scope_connection(self._settings))
-        if project_id:
-            return read_pins(self._settings, scope="project", scope_id=str(project_id))
-        if workspace_id:
-            return read_pins(self._settings, scope="workspace", scope_id=str(workspace_id))
-        return read_pins(self._settings)
+        return governing_pins(self._settings, project_id=project_id, workspace_id=workspace_id)
 
     def preview(
         self,
@@ -308,6 +306,15 @@ class AgentRuntime:
         formula, so the gate and the runtime cannot disagree about a charge)."""
         return estimate_tokens(system, user) + (max_tokens or 0)
 
+    @staticmethod
+    def _augment(system: str, prompt: str) -> str:
+        """The system text the model receives: the selection prompt appended (R-B).
+
+        One rule for the selection gate and for the per-attempt charge, so the two
+        cannot count a different prompt length for the same call.
+        """
+        return system if not prompt else system + "\n\n" + mask(prompt)
+
     def _selection_source(self, pins: Any = None) -> Any:
         """The resolved extensions the step selects from (active, else last load).
 
@@ -356,14 +363,27 @@ class AgentRuntime:
 
         source = self._selection_source(pins)
         registry = SkillRegistry(source if source is not None else ())
+        select_kwargs = {
+            "context": context if context is not None else RunContext(),
+            "mcp_states": mcp_states or {},
+            "remaining_budget": self.remaining_budget,
+        }
         charge = self.attempt_charge(system, user, max_tokens)
-        outcome = registry.select(
-            skill_ids,
-            context=context if context is not None else RunContext(),
-            mcp_states=mcp_states or {},
-            charge=charge,
-            remaining_budget=self.remaining_budget,
-        )
+        outcome = registry.select(skill_ids, charge=charge, **select_kwargs)
+        if outcome.prompt:
+            # R-B: the appended prompt is part of what the model receives, so the gate
+            # re-decides on the augmented cost: a skill whose prompt pushes the attempt
+            # over its own budget or over the remaining one is refused here, with a
+            # reason, instead of being admitted and then charged more than the gate saw.
+            charge = self.attempt_charge(self._augment(system, outcome.prompt), user, max_tokens)
+            outcome = registry.select(skill_ids, charge=charge, **select_kwargs)
+            if outcome.prompt:
+                # A narrower selection appends a shorter prompt; charge that one, so
+                # the trace and ``run_step`` (same ``_augment``, same augmented text)
+                # account for the same attempt.
+                charge = self.attempt_charge(
+                    self._augment(system, outcome.prompt), user, max_tokens
+                )
         trace = trace_for(outcome, step_key=step_key, charge=charge)
         # One append to this runtime's bounded store — ``selection_traces`` is it.
         self.selection_trail.append(trace, store=self._trail_store)
@@ -408,7 +428,7 @@ class AgentRuntime:
             step_key, skills, context, mcp_states, masked_system, masked_user, max_tokens, pins
         )
         if selection is not None and selection.prompt:
-            masked_system = masked_system + "\n\n" + mask(selection.prompt)
+            masked_system = self._augment(masked_system, selection.prompt)
         # M-017: the override is read once per step, so all attempts agree (F-062-AC-2).
         override = self.reasoning_override()
         kill = kill_switch_enabled()

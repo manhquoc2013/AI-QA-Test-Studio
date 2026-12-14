@@ -189,6 +189,13 @@ def _install_level(root: Path, level: str, package: Path, skill_id: str) -> Path
     return base
 
 
+def _workspace_key(project: Any) -> str:
+    """The ``scope_id`` the settings store files a workspace layer under."""
+    from app.settings.resolve import normalize_workspace_id
+
+    return normalize_workspace_id(project)
+
+
 def _install_through_seam(root: Path, project_root: Path, package: Path) -> Any:
     install = _module("app.skills.install")
     return _call(
@@ -262,6 +269,10 @@ class _Audit:
     def append_once(self, *args: Any, **kwargs: Any) -> bool:
         self.append(*args, **kwargs)
         return True
+
+    @property
+    def deny(self) -> list[dict[str, Any]]:
+        return [row for row in self.rows if row.get("decision") == "deny"]
 
 
 # -- AC-6: effective source and shadowed sources ----------------------------
@@ -1774,3 +1785,881 @@ def test_ac9_pin_governs_the_load_path_and_the_step_prompt(tmp_path: Path) -> No
         )
     finally:
         hooks.deactivate()
+
+
+# -- N-1: the import verifies the digest the user consented to ---------------
+
+
+def test_ac1_import_refuses_a_source_swapped_after_consent(tmp_path: Path) -> None:
+    """AC-1 / N-1 — the install is bound to the digest the consent block showed.
+
+    N-1: the panel used to POST ``source`` alone, and the loader reads a missing
+    ``expected_sha256`` as "nothing to verify" — so a package edited between
+    review and import installed anyway. The HTTP install carries the reviewed
+    digest, so a source swapped after consent is ``checksum_mismatch`` and no
+    tree is written.
+    """
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "import-digest.db")
+    sink = _Audit()
+    app.state.extensions = SimpleNamespace(audit=sink)
+    package = _write_package(tmp_path / "pkg", skill_id="SK-9", version="1.0.0")
+    try:
+        with TestClient(app) as client:
+            consented = client.post(
+                "/skills/install",
+                json={
+                    "source": str(package),
+                    "scope": "project",
+                    "project_root": str(project),
+                    "dry_run": True,
+                },
+                headers=_headers(),
+            )
+            assert consented.status_code == 200, consented.text
+            digest = consented.json().get("sha256")
+            assert digest, (
+                "AC-1 N-1: the consent body must publish the reviewed digest, got "
+                f"{consented.json()!r}"
+            )
+            sink.rows.clear()
+
+            # Same path, different bytes: the reviewed digest no longer matches.
+            (package / "assets" / "notes.md").write_text(
+                "swapped after consent", encoding="utf-8"
+            )
+            refused = client.post(
+                "/skills/install",
+                json={
+                    "source": str(package),
+                    "scope": "project",
+                    "project_root": str(project),
+                    "expected_sha256": digest,
+                },
+                headers=_headers(),
+            )
+            assert refused.status_code == 422, (
+                f"N-1: a swapped source must be refused, got {refused.status_code} {refused.text}"
+            )
+            assert refused.json().get("code") == "checksum_mismatch", (
+                f"N-1: expected checksum_mismatch, got {refused.text}"
+            )
+            assert refused.json().get("offending_entry"), (
+                "N-1: the refusal names the entry whose digest was verified"
+            )
+
+        installed = [str(path) for path in (tmp_path / "extensions").rglob("SK-9")]
+        assert installed == [], f"N-1: a refused import must install nothing, got {installed}"
+        assert not list(project.rglob("SKILL.json")), (
+            "N-1: a refused import must leave the registered project tree untouched"
+        )
+        assert len(sink.deny) == 1, (
+            f"N-1: one refused import is one deny row, got "
+            f"{[_as_dict(row) for row in sink.rows]}"
+        )
+        row = _as_dict(sink.deny[0])
+        assert (row.get("detail") or {}).get("reason_code") == "checksum_mismatch", row
+    finally:
+        conn.close()
+
+
+# -- N-2: a route-level refusal writes exactly one deny row ------------------
+
+
+def test_ac17_router_refusal_writes_one_deny_row(tmp_path: Path) -> None:
+    """AC-17 / N-2 — a refusal the *route* decides writes exactly one deny row.
+
+    N-2: ``_skill_id``/``_scope``/``_project_root`` raised the same
+    ``PackageRefused`` the use cases raise, so a route-level refusal could be
+    counted twice or not at all. It now goes through ``_RouterRefused`` and leaves
+    one ``router_refusal`` row on the writes' sink; a successful request leaves none.
+    """
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "refusals.db")
+    sink = _Audit()
+    app.state.extensions = SimpleNamespace(audit=sink)
+    try:
+        with TestClient(app) as client:
+            sink.rows.clear()
+            foreign = client.get(
+                "/skills",
+                params={"project_root": str(tmp_path / "not-registered")},
+                headers=_headers(),
+            )
+            assert foreign.status_code == 403, foreign.text
+            assert foreign.json().get("code") == "project_root_unregistered", foreign.text
+            assert len(sink.rows) == 1, (
+                "N-2: one refused request must leave exactly one row, got "
+                f"{[_as_dict(row) for row in sink.rows]}"
+            )
+            row = _as_dict(sink.rows[0])
+            detail = row.get("detail") or {}
+            assert row.get("event") == "deny", row
+            assert row.get("decision") == "deny", row
+            assert detail.get("reason_code") == "project_root_unregistered", row
+            assert detail.get("operation") == "router_refusal", row
+
+            ok = client.get(
+                "/skills", params={"project_root": str(project)}, headers=_headers()
+            )
+            assert ok.status_code == 200, ok.text
+            assert len(sink.rows) == 1, (
+                "N-2: a successful request writes no refusal row, got "
+                f"{[_as_dict(entry) for entry in sink.rows]}"
+            )
+    finally:
+        conn.close()
+
+
+# -- N-6: a workspace write with no project_root obeys the session workspace's pins
+
+
+def test_ac9_workspace_pin_governs_a_workspace_apply_without_project_root(
+    tmp_path: Path,
+) -> None:
+    """AC-9 / N-6 — a workspace-scoped apply that names no project is pinned.
+
+    N-6: with no ``project_root`` the gate resolved ``global`` only, so a pin
+    stored at the workspace layer vanished on a workspace write. The layer is now
+    the session's workspace (``active_scope_ids``) — the same identity a step's
+    load resolves — so the pin refuses the apply before any swap.
+    """
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "workspace-pin.db")
+    root = app.state.extensions_root
+    installed = _write_package(tmp_path / "installed", skill_id="SK-9", version="1.0.0")
+    _install_level(root, "workspace", installed, "SK-9")
+    _install_level(root, "project", installed, "SK-9")
+    upgrade = _write_package(tmp_path / "v2", skill_id="SK-9", version="1.1.0")
+    # Store the pin at the project's workspace layer — the scope_id the router
+    # resolves for a request that names only ``scope: workspace``.
+    _call(
+        _manage().pin_skill,
+        "SK-9",
+        "1.0.0",
+        settings=app.state.settings,
+        scope="workspace",
+        scope_id=str(project),
+    )
+    try:
+        with TestClient(app) as client:
+            # The body names only the workspace scope: no project_root to resolve
+            # from, so the session workspace (project P-1's path) must supply it.
+            refused = client.post(
+                "/skills/SK-9/upgrade/apply",
+                json={"source": str(upgrade), "scope": "workspace"},
+                headers=_headers(),
+            )
+            assert refused.status_code == 422, (
+                f"N-6: the workspace pin must refuse, got {refused.status_code} {refused.text}"
+            )
+            assert refused.json().get("code") == "pinned", (
+                f"N-6: expected pinned, got {refused.text}"
+            )
+
+            # Control: same request at the pinned version, so the pin does not fire
+            # and the route reaches the digest gate instead — the 422 above is the
+            # pin, not an unrelated early refusal.
+            control = client.post(
+                "/skills/SK-9/upgrade/apply",
+                json={"source": str(installed), "scope": "workspace"},
+                headers=_headers(),
+            )
+            assert control.status_code == 422, control.text
+            assert control.json().get("code") != "pinned", (
+                f"N-6 control: the pin must not fire at its own version, got {control.json()!r}"
+            )
+
+        workspace_copy = root / "workspace" / "skills" / "SK-9" / "SKILL.json"
+        version = json.loads(workspace_copy.read_text(encoding="utf-8")).get("version")
+        assert version == "1.0.0", f"N-6: a refused apply leaves the copy at 1.0.0, got {version!r}"
+    finally:
+        conn.close()
+
+
+# -- R-A: one merged pin map for the load path and the upgrade gate ----------
+
+
+def test_ac9_two_layer_pin_the_load_and_the_gate_see_one_merged_map(
+    tmp_path: Path,
+) -> None:
+    """AC-9 / R-A — the step's load and the upgrade gate share one merged pin map.
+
+    R-A: ``AgentRuntime.governing_pins`` returned a single layer whole while the
+    router merged three, so a workspace pin disappeared at load as soon as a
+    project pin existed. Pin SK-10 at the workspace layer and SK-9 at the project
+    layer: the runtime's map must carry both and equal the router's, the load must
+    obey the workspace pin, and the gate must refuse the same upgrade.
+    """
+    from app.agents.runtime import AgentRuntime
+    from app.api import skills_router
+    from app.llm.adapter import ScriptedLLM
+
+    conn, app, project = _http_app(tmp_path, "two-layer-pin.db")
+    root = app.state.extensions_root
+    workspace_copy = _write_package(
+        tmp_path / "ws", skill_id="SK-10", version="1.0.0", prompt="BODY-WS"
+    )
+    project_copy = _write_package(
+        tmp_path / "pr", skill_id="SK-10", version="2.0.0", prompt="BODY-PR"
+    )
+    _install_level(root, "workspace", workspace_copy, "SK-10")
+    _install_level(root, "project", project_copy, "SK-10")
+    _install_level(
+        root, "project", _write_package(tmp_path / "sk9", skill_id="SK-9", version="2.0.0"), "SK-9"
+    )
+    upgrade = _write_package(tmp_path / "new", skill_id="SK-10", version="3.0.0")
+    try:
+        # One pin per layer: the workspace holds SK-10, the project holds SK-9.
+        _call(
+            _manage().pin_skill,
+            "SK-10",
+            "1.0.0",
+            settings=app.state.settings,
+            scope="workspace",
+            scope_id=str(project),
+        )
+        # The second pin is a real ``pin_skill`` at the narrower layer, written
+        # against the project layer's own revision: the project row does not exist
+        # yet, so that revision is 0 even though ``resolve`` answers with the
+        # workspace row's value and revision.
+        _call(
+            _manage().pin_skill,
+            "SK-9",
+            "2.0.0",
+            settings=app.state.settings,
+            scope="project",
+            scope_id="P-1",
+        )
+        # Each layer holds only its own entry: the narrower write starts from the
+        # layer's own map, never from the wider one it resolved through.
+        workspace_layer = app.state.settings.resolve(
+            key="skills.pins", scope="workspace", scope_id=_workspace_key(project)
+        )
+        project_layer = app.state.settings.resolve(
+            key="skills.pins", scope="project", scope_id="P-1"
+        )
+        assert getattr(workspace_layer, "value", None) == {"SK-10": "1.0.0"}, (
+            f"R-A: the workspace layer must hold only its own pin, got {workspace_layer!r}"
+        )
+        assert getattr(project_layer, "value", None) == {"SK-9": "2.0.0"}, (
+            f"R-A: the project layer must hold only its own pin, got {project_layer!r}"
+        )
+
+        settings = app.state.settings
+        expected = {"SK-9": "2.0.0", "SK-10": "1.0.0"}
+        runtime_map = AgentRuntime(
+            ScriptedLLM(["{}"]),
+            settings=settings,
+            project_id="P-1",
+            workspace_id=str(project),
+        ).governing_pins()
+        assert runtime_map == expected, (
+            f"R-A: the load path must carry both layers, got {runtime_map!r}"
+        )
+
+        request_stub = SimpleNamespace(app=SimpleNamespace(state=app.state))
+        gate_map = skills_router._governing_pins(
+            settings,
+            request_stub,  # type: ignore[arg-type] - only ``app.state`` is read
+            {"scope": "project", "project_root": str(project)},
+        )
+        assert gate_map == runtime_map, (
+            "R-A: the upgrade gate and the load must read one map, got "
+            f"gate={gate_map!r} load={runtime_map!r}"
+        )
+
+        # The load consumer: the workspace pin selects the 1.0.0 copy even though
+        # the project 2.0.0 copy wins the unpinned tree.
+        loader = _module("app.extensions.loader")
+        loaded = [
+            item
+            for item in _loaded(
+                _call(loader.load_extensions, root, project_root=project, pins=runtime_map)
+            )
+            if item.id == "SK-10"
+        ]
+        assert [
+            (getattr(item, "level", ""), str(getattr(item.manifest, "version", "")))
+            for item in loaded
+        ] == [("workspace", "1.0.0")], (
+            f"R-A: the merged map must load the pinned workspace copy, got {loaded!r}"
+        )
+
+        # The gate consumer: the same map must refuse the upgrade it pins.
+        result, error = _outcome(
+            _manage().preview_upgrade,
+            upgrade,
+            scope="workspace",
+            root=root,
+            project_root=project,
+            pins=gate_map,
+        )
+        assert error is not None, f"R-A: the gate must refuse the pinned upgrade, got {result!r}"
+        assert _reason(error) == "pinned", f"R-A: expected pinned, got {_reason(error)!r}"
+    finally:
+        conn.close()
+
+
+# -- R-B: tokens_charged counts the augmented prompt ------------------------
+
+
+def test_ac17_selection_charges_the_prompt_it_actually_sends(tmp_path: Path) -> None:
+    """AC-17 / R-B — ``tokens_charged`` is the cost of the augmented prompt.
+
+    R-B: the gate decided on the bare system text while the attempt sent
+    system+skill body, so a skill's own ``token_budget`` never saw its own prompt.
+    The trace must equal the cost of what the model received, and a body that
+    pushes the attempt over the skill budget must be refused ``budget_exceeded``.
+    """
+    from pydantic import BaseModel
+
+    from app.agents.runtime import AgentRuntime
+    from app.extensions import hooks
+    from app.llm.adapter import ScriptedLLM
+    from app.skills.selection import RunContext
+
+    class _Out(BaseModel):
+        ok: bool
+
+    loader = _module("app.extensions.loader")
+    root = tmp_path / "extensions"
+    project = tmp_path / "project"
+    body = "BODY-RB " + "x" * 400
+    _install_level(
+        root,
+        "project",
+        _write_package(
+            tmp_path / "pkg", skill_id="SK-7", version="1.0.0", prompt=body, token_budget=10_000
+        ),
+        "SK-7",
+    )
+    _install_level(
+        root,
+        "project",
+        _write_package(
+            tmp_path / "tight",
+            skill_id="SK-8",
+            version="1.0.0",
+            prompt="T" * 600,
+            token_budget=50,
+        ),
+        "SK-8",
+    )
+    try:
+        hooks.activate(loader.load_extensions(root, project_root=project))
+
+        sent_llm = ScriptedLLM(['{"ok": true}'])
+        runtime = AgentRuntime(sent_llm, token_budget=10_000)
+        runtime.run_step(
+            "plan.step",
+            system="sys",
+            user="user",
+            schema=_Out,
+            skills=("SK-7",),
+            context=RunContext(),
+        )
+        trace = runtime.selection_traces[-1]
+        call = sent_llm.calls[0]
+        sent_system = str(call.get("system", ""))
+        assert body in sent_system, (
+            "R-B control: the selected skill body must reach the model, got "
+            f"{sent_system!r}"
+        )
+        assert trace.tokens_charged == runtime.attempt_charge(
+            sent_system, str(call.get("user", "")), call.get("max_tokens")
+        ), (
+            "R-B: tokens_charged must be the cost of the text actually sent, got "
+            f"{trace.tokens_charged} for {sent_system!r}"
+        )
+        assert trace.tokens_charged > runtime.attempt_charge("sys", "user"), (
+            "R-B: the augmented prompt must cost more than the bare system text"
+        )
+
+        tight_llm = ScriptedLLM(['{"ok": true}'])
+        tight = AgentRuntime(tight_llm, token_budget=10_000)
+        tight.run_step(
+            "plan.step",
+            system="sys",
+            user="user",
+            schema=_Out,
+            skills=("SK-8",),
+            context=RunContext(),
+        )
+        tight_trace = tight.selection_traces[-1]
+        assert tight_trace.selected == (), (
+            "R-B: a body over the skill budget must not be admitted, got "
+            f"{tight_trace.selected!r}"
+        )
+        assert [item.reason_code for item in tight_trace.rejected] == ["budget_exceeded"], (
+            "R-B: the refusal reason must be budget_exceeded, got "
+            f"{[item.reason_code for item in tight_trace.rejected]}"
+        )
+        assert tight_trace.tokens_charged == 0, (
+            f"R-B: nothing selected charges nothing, got {tight_trace.tokens_charged}"
+        )
+    finally:
+        hooks.deactivate()
+
+
+# -- R-E: a removal that fails mid-way still leaves one audit row -----------
+
+
+def test_ac10_partial_removal_failure_writes_one_audit_row(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """AC-10 / R-E — a half-finished removal is audited once and typed ``io_error``.
+
+    R-E: ``shutil.rmtree`` can raise after the first tree is already gone, leaving
+    a partially removed install with no row. The failure must write exactly one
+    deny row (``io_error`` + the paths that really went) and must not report the
+    tree it could not remove.
+    """
+    import shutil
+
+    manage = _manage()
+    root = tmp_path / "extensions"
+    project = tmp_path / "project"
+    package = _write_package(tmp_path / "pkg", skill_id="SK-9", version="1.0.0")
+    installed = _install_through_seam(root, project, package)
+    assert _report_of(installed).status == "installed", (
+        f"R-E: the setup install must land, got {_report_of(installed)!r}"
+    )
+
+    audit = _Audit()
+    attempted: list[Path] = []
+    real_rmtree = shutil.rmtree
+
+    def flaky_rmtree(target: Any, *args: Any, **kwargs: Any) -> Any:
+        attempted.append(Path(target))
+        if len(attempted) == 1:
+            return real_rmtree(target, *args, **kwargs)
+        raise OSError("simulated mid-removal failure")
+
+    monkeypatch.setattr(shutil, "rmtree", flaky_rmtree)
+
+    result, error = _outcome(
+        manage.uninstall_skill,
+        "SK-9",
+        scope="project",
+        root=root,
+        project_root=project,
+        audit=audit,
+    )
+    assert error is not None, f"R-E: a failed removal must raise, got {result!r}"
+    assert _reason(error) == "io_error", f"R-E: expected io_error, got {_reason(error)!r}"
+    assert len(attempted) == 2, (
+        f"R-E: every declared tree is attempted, got {len(attempted)}: {attempted}"
+    )
+    assert len(audit.deny) == 1, (
+        f"R-E: exactly one deny row, got {[_as_dict(row) for row in audit.rows]}"
+    )
+    row = _as_dict(audit.deny[0])
+    detail = row.get("detail") or {}
+    assert detail.get("reason_code") == "io_error", row
+    assert detail.get("removed_paths") == [str(attempted[0])], (
+        "R-E: the row names what was removed, not the tree that survived, got "
+        f"{detail.get('removed_paths')!r}"
+    )
+    assert detail.get("failed_path") == str(attempted[1]), (
+        "R-E: the row must name the tree whose removal raised, got "
+        f"{detail.get('failed_path')!r} for {attempted[1]!s}"
+    )
+    assert detail.get("partial") is True, (
+        "R-E: the failed tree may be gone only in part, so the row must say "
+        f"partial: true, got {detail.get('partial')!r}"
+    )
+    assert not attempted[0].exists(), "R-E: the first tree really was removed"
+    assert attempted[1].exists(), (
+        "R-E: the tree whose removal failed is still there, so no report may claim it"
+    )
+
+
+# -- wave-4: M-019 debt closure — pin layer revisions, S-2..S-4, audit sink --
+
+
+def test_ac9_two_pin_layers_each_hold_their_own_entry_then_unpin_both(
+    tmp_path: Path,
+) -> None:
+    """AC-9 — a workspace pin, then a project pin, both written through the router.
+
+    The narrower write goes against its own layer's revision, so the project layer
+    ends up holding only the entry it was given — never the wider map — and each
+    unpin succeeds against the layer it was written to.
+    """
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "pin-layers.db")
+    root = app.state.extensions_root
+    try:
+        _install_level(
+            root,
+            "workspace",
+            _write_package(tmp_path / "ws10", skill_id="SK-10", version="1.0.0"),
+            "SK-10",
+        )
+        _install_level(
+            root,
+            "project",
+            _write_package(tmp_path / "pr10", skill_id="SK-10", version="2.0.0"),
+            "SK-10",
+        )
+        _install_level(
+            root,
+            "workspace",
+            _write_package(tmp_path / "ws9", skill_id="SK-9", version="1.0.0"),
+            "SK-9",
+        )
+        _install_level(
+            root,
+            "project",
+            _write_package(tmp_path / "pr9", skill_id="SK-9", version="2.0.0"),
+            "SK-9",
+        )
+        with TestClient(app) as client:
+            wider = client.put(
+                "/skills/SK-10/pin",
+                json={"version": "1.0.0", "scope": "workspace", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert wider.status_code == 200, wider.text
+
+            narrower = client.put(
+                "/skills/SK-9/pin",
+                json={"version": "1.0.0", "scope": "project", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert narrower.status_code == 200, (
+                "AC-9: a project pin after a workspace pin must write against the "
+                f"project layer's own revision, got {narrower.status_code} {narrower.text}"
+            )
+
+            workspace_layer = app.state.settings.resolve(
+                key="skills.pins", scope="workspace", scope_id=_workspace_key(project)
+            )
+            project_layer = app.state.settings.resolve(
+                key="skills.pins", scope="project", scope_id="P-1"
+            )
+            assert getattr(workspace_layer, "value", None) == {"SK-10": "1.0.0"}, (
+                f"AC-9: the workspace layer holds only its own pin, got {workspace_layer!r}"
+            )
+            assert getattr(project_layer, "value", None) == {"SK-9": "1.0.0"}, (
+                "AC-9: the narrower layer holds only its own entry — never the wider "
+                f"map — got {project_layer!r}"
+            )
+
+            listed = client.get(
+                "/skills", params={"project_root": str(project)}, headers=_headers()
+            )
+            assert listed.status_code == 200, listed.text
+            rows = {row.get("skill_id"): row for row in listed.json().get("skills", [])}
+            for skill_id in ("SK-10", "SK-9"):
+                row = rows.get(skill_id) or {}
+                assert row.get("pinned") is True, (
+                    f"AC-9: both layers must be readable, {skill_id} reads pinned, got {row!r}"
+                )
+                assert str(row.get("version")) == "1.0.0", (
+                    f"AC-9: {skill_id} must load the 1.0.0 copy its pin selected, got {row!r}"
+                )
+
+            released_wide = client.delete(
+                "/skills/SK-10/pin",
+                params={"scope": "workspace", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert released_wide.status_code == 200, (
+                f"AC-9: the workspace-layer unpin must succeed, got {released_wide.text}"
+            )
+            released_narrow = client.delete(
+                "/skills/SK-9/pin",
+                params={"scope": "project", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert released_narrow.status_code == 200, (
+                f"AC-9: the project-layer unpin must succeed, got {released_narrow.text}"
+            )
+
+            assert getattr(
+                app.state.settings.resolve(
+                    key="skills.pins", scope="workspace", scope_id=_workspace_key(project)
+                ),
+                "value",
+                None,
+            ) in (None, {}), "AC-9: the workspace pin is gone after its unpin"
+            assert getattr(
+                app.state.settings.resolve(
+                    key="skills.pins", scope="project", scope_id="P-1"
+                ),
+                "value",
+                None,
+            ) in (None, {}), "AC-9: the project pin is gone after its unpin"
+    finally:
+        conn.close()
+
+
+def test_ac9_project_pin_governs_preview_and_apply_without_a_project_root(
+    tmp_path: Path,
+) -> None:
+    """AC-9 / S-2 — ``scope: project`` and no ``project_root`` is the session project.
+
+    A project-layer pin must refuse the upgrade gate on that request shape too: the
+    map is the one the session's project governs (project + its workspace), not the
+    global map a root-less lookup would degrade to.
+    """
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "s2-gate.db")
+    root = app.state.extensions_root
+    try:
+        v1 = _write_package(tmp_path / "v1", skill_id="SK-9", version="1.0.0")
+        v2 = _write_package(
+            tmp_path / "v2", skill_id="SK-9", version="2.0.0", files={"assets/notes.md": "v2"}
+        )
+        _install_level(root, "project", v1, "SK-9")
+        with TestClient(app) as client:
+            pinned = client.put(
+                "/skills/SK-9/pin",
+                json={"version": "1.0.0", "scope": "project", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert pinned.status_code == 200, pinned.text
+
+            previewed = client.post(
+                "/skills/SK-9/upgrade/preview",
+                json={"source": str(v2), "scope": "project"},
+                headers=_headers(),
+            )
+            assert previewed.status_code == 422, (
+                "S-2: a project pin must refuse the preview on a request that names no "
+                f"project_root, got {previewed.status_code} {previewed.text}"
+            )
+            assert previewed.json().get("code") == "pinned", previewed.text
+
+            applied = client.post(
+                "/skills/SK-9/upgrade/apply",
+                json={"source": str(v2), "scope": "project"},
+                headers=_headers(),
+            )
+            assert applied.status_code == 422, (
+                "S-2: a project pin must refuse the apply on a request that names no "
+                f"project_root, got {applied.status_code} {applied.text}"
+            )
+            assert applied.json().get("code") == "pinned", applied.text
+
+            manifest = (root / "project" / "skills" / "SK-9" / "SKILL.json").read_text(
+                encoding="utf-8"
+            )
+            assert "1.0.0" in manifest, "S-2: a refused apply moves no copy"
+
+            released = client.delete(
+                "/skills/SK-9/pin",
+                params={"scope": "project", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert released.status_code == 200, released.text
+            control = client.post(
+                "/skills/SK-9/upgrade/preview",
+                json={"source": str(v2), "scope": "project"},
+                headers=_headers(),
+            )
+            assert control.status_code == 200, (
+                "S-2 control: with the pin gone the same root-less request previews, so "
+                f"the 422 above is the pin; got {control.status_code} {control.text}"
+            )
+    finally:
+        conn.close()
+
+
+def test_ac9_empty_pin_version_is_one_typed_refusal_and_one_deny_row(
+    tmp_path: Path,
+) -> None:
+    """AC-9 / S-3 — the refused pin is still one deny row on the trail (CWE-778)."""
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "s3-version.db")
+    sink = _Audit()
+    app.state.extensions = SimpleNamespace(audit=sink)
+    try:
+        with TestClient(app) as client:
+            refused = client.put(
+                "/skills/SK-9/pin",
+                json={"version": "", "scope": "project", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert refused.status_code == 422, refused.text
+            assert refused.json().get("code") == "invalid_version", refused.text
+
+        deny = [_as_dict(row) for row in sink.deny]
+        assert len(deny) == 1, (
+            f"S-3: an empty version is exactly one deny row, got {len(deny)}: {deny!r}"
+        )
+        detail = deny[0].get("detail") or {}
+        assert detail.get("reason_code") == "invalid_version", deny[0]
+        assert detail.get("operation") == "router_refusal", deny[0]
+        stored = app.state.settings.resolve(
+            key="skills.pins", scope="project", scope_id="P-1"
+        )
+        assert getattr(stored, "value", None) in (None, {}), (
+            f"S-3: a refused pin must store no pin, got {stored!r}"
+        )
+    finally:
+        conn.close()
+
+
+def test_ac9_workspace_pin_is_pinned_in_the_inventory_the_gate_refuses(
+    tmp_path: Path,
+) -> None:
+    """AC-9 / S-4 — the workspace inventory reads the layer its own gate refuses on.
+
+    After a workspace-layer pin, ``GET /skills`` scoped to the workspace must report
+    ``pinned: true`` for exactly the row a workspace-scope upgrade is refused
+    ``pinned`` — the inventory may not answer from a layer the gate never reads, and
+    so cannot advertise ``pinned: false`` for a copy the next apply refuses.
+    """
+    from fastapi.testclient import TestClient
+
+    conn, app, project = _http_app(tmp_path, "s4-inventory.db")
+    root = app.state.extensions_root
+    try:
+        _install_level(
+            root,
+            "workspace",
+            _write_package(tmp_path / "ws9", skill_id="SK-9", version="1.0.0"),
+            "SK-9",
+        )
+        _install_level(
+            root,
+            "project",
+            _write_package(
+                tmp_path / "pr9", skill_id="SK-9", version="2.0.0", files={"assets/n.md": "pr"}
+            ),
+            "SK-9",
+        )
+        upgrade = _write_package(tmp_path / "v3", skill_id="SK-9", version="3.0.0")
+        with TestClient(app) as client:
+            pinned = client.put(
+                "/skills/SK-9/pin",
+                json={"version": "1.0.0", "scope": "workspace", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert pinned.status_code == 200, pinned.text
+
+            listed = client.get("/skills", params={"scope": "workspace"}, headers=_headers())
+            assert listed.status_code == 200, listed.text
+            rows = {row.get("skill_id"): row for row in listed.json().get("skills", [])}
+            row = rows.get("SK-9") or {}
+            assert row.get("pinned") is True, (
+                "S-4: the inventory must read the workspace pin the workspace gate "
+                f"refuses on, got {row!r}"
+            )
+            assert str(row.get("effective_level")) == "workspace", row
+
+            refused = client.post(
+                "/skills/SK-9/upgrade/preview",
+                json={"source": str(upgrade), "scope": "workspace"},
+                headers=_headers(),
+            )
+            assert refused.status_code == 422, (
+                f"S-4: the same request must be refused pinned, got {refused.status_code} "
+                f"{refused.text}"
+            )
+            assert refused.json().get("code") == "pinned", refused.text
+
+            released = client.delete(
+                "/skills/SK-9/pin",
+                params={"scope": "workspace", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert released.status_code == 200, released.text
+            control = client.get("/skills", params={"scope": "workspace"}, headers=_headers())
+            control_row = {
+                item.get("skill_id"): item for item in control.json().get("skills", [])
+            }.get("SK-9") or {}
+            assert control_row.get("pinned") is False, (
+                f"S-4 control: with the pin gone the row reads unpinned, got {control_row!r}"
+            )
+    finally:
+        conn.close()
+
+
+def test_ac17_a_failing_audit_sink_never_breaks_a_decided_refusal_but_fails_a_write_closed(
+    tmp_path: Path,
+) -> None:
+    """AC-17 — auditing a deny is best-effort; the trail is part of a write.
+
+    A request the router already refused keeps its typed 4xx when the audit store
+    raises (the row is not what refuses it), while a write still fails closed: its
+    own ``audit_row`` raises and the caller never reads a success.
+    """
+    from fastapi.testclient import TestClient
+
+    class _RaisingAudit:
+        def append(self, *args: Any, **kwargs: Any) -> None:
+            raise RuntimeError("audit store is down")
+
+        def append_once(self, *args: Any, **kwargs: Any) -> bool:
+            raise RuntimeError("audit store is down")
+
+    conn, app, project = _http_app(tmp_path, "audit-sink.db")
+    root = app.state.extensions_root
+    app.state.extensions = SimpleNamespace(audit=_RaisingAudit())
+    try:
+        package = _write_package(tmp_path / "pkg", skill_id="SK-9", version="1.0.0")
+        other = _write_package(tmp_path / "pkg8", skill_id="SK-8", version="1.0.0")
+        with TestClient(app, raise_server_exceptions=False) as client:
+            served = client.get(
+                "/skills", params={"project_root": str(tmp_path / "nowhere")}, headers=_headers()
+            )
+            assert served.status_code == 403, (
+                "audit: a decided refusal must survive a failing sink, got "
+                f"{served.status_code} {served.text}"
+            )
+            assert served.json().get("code") == "project_root_unregistered", served.text
+
+            empty = client.put(
+                "/skills/SK-9/pin",
+                json={"version": "", "scope": "project", "project_id": "P-1"},
+                headers=_headers(),
+            )
+            assert empty.status_code == 422, (
+                "audit: the invalid_version 422 must survive a failing sink, got "
+                f"{empty.status_code} {empty.text}"
+            )
+            assert empty.json().get("code") == "invalid_version", empty.text
+
+            mismatched = client.post(
+                "/skills/install",
+                json={
+                    "source": str(package),
+                    "scope": "project",
+                    "project_root": str(project),
+                    "expected_sha256": "0" * 64,
+                },
+                headers=_headers(),
+            )
+            assert mismatched.status_code >= 500, (
+                "audit: a refused install must let the failing audit_row raise (fail "
+                f"closed), got {mismatched.status_code} {mismatched.text}"
+            )
+            assert not (root / "project" / "skills" / "SK-9").exists(), (
+                "audit: the refused install leaves no copy behind"
+            )
+
+            written = client.post(
+                "/skills/install",
+                json={
+                    "source": str(other),
+                    "scope": "project",
+                    "project_root": str(project),
+                },
+                headers=_headers(),
+            )
+            assert written.status_code >= 500, (
+                "audit: a write request must never report success while its audit row "
+                f"cannot be written, got {written.status_code} {written.text}"
+            )
+    finally:
+        conn.close()

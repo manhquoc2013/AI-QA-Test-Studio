@@ -1,6 +1,9 @@
 # Operator hold — M-019 white-box scope missing from `docs/intel/_gates.json`
 
-Status: **open, owner = operator** (recorded by the M-019 lane at 2026-12-11).
+Status: **resolved 2026-12-14** — `docs/intel/_gates.json` now declares
+`white_box_scopes["M-019"]`, so the white-box gate runs the module's own acceptance files
+instead of the global list. The text below is kept as the record of the hold.
+(Recorded by the M-019 lane at 2026-12-11.)
 
 `docs/intel/_gates.json` carries `white_box_scopes` per module; M-019 has no entry
 (`white_box_scopes.M-019` absent, see the JSON at `docs/intel/_gates.json:47-65`).
