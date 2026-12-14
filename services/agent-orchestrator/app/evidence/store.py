@@ -112,7 +112,15 @@ class EvidenceStore:
         ]
         target = self.root.joinpath(*parts)
         # Defence in depth: the resolved path must stay under the root.
-        target.resolve().relative_to(self.root)
+        resolved = os.path.normcase(os.path.realpath(str(target.resolve())))
+        root = os.path.normcase(os.path.realpath(str(self.root)))
+        for prefix in ("\\\\?\\", "//?/"):
+            if resolved.startswith(prefix):
+                resolved = resolved[len(prefix):]
+            if root.startswith(prefix):
+                root = root[len(prefix):]
+        if not (resolved == root or resolved.startswith(root + os.sep)):
+            raise EvidenceError(f"evidence path escapes the root: {target}")
         target.mkdir(parents=True, exist_ok=True)
         return target
 
