@@ -11,6 +11,7 @@ import {
   deleteProvider as removeProviderRecord,
   listProviders,
   saveProvider as persistProvider,
+  storeProviderApiKey,
   type ProviderRecord,
 } from "../../api/models";
 
@@ -256,20 +257,31 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       return;
     }
     const draftToSave = draft;
-    const record: ProviderRecord = {
-      id: providerId(draftToSave.name),
-      kind: draftToSave.presetId,
-      name: draftToSave.name.trim(),
-      base_url: draftToSave.baseUrl.trim(),
-      model: draftToSave.model.trim(),
-      secret_ref: draftToSave.apiKey.trim(),
-      timeout: 60,
-      retry: 0,
-      enabled: true,
-    };
+    const recordId = providerId(draftToSave.name);
     setSaving(true);
     setSaveNote("Đang lưu…");
     try {
+      // A raw key typed here never reaches the settings database: it goes to the
+      // OS keyring and the record keeps only the keyring:// reference that comes
+      // back. A value that already is a reference (env://, keyring://) is saved
+      // as typed, so the environment path still works.
+      const entered = draftToSave.apiKey.trim();
+      let secretRef = entered;
+      if (entered && !/^[a-z]+:\/\//i.test(entered)) {
+        setSaveNote("Đang lưu khoá vào kho bảo mật…");
+        secretRef = await storeProviderApiKey(recordId, entered);
+      }
+      const record: ProviderRecord = {
+        id: recordId,
+        kind: draftToSave.presetId,
+        name: draftToSave.name.trim(),
+        base_url: draftToSave.baseUrl.trim(),
+        model: draftToSave.model.trim(),
+        secret_ref: secretRef,
+        timeout: 60,
+        retry: 0,
+        enabled: true,
+      };
       const current = await listProviders();
       const result = await persistProvider(record, current.revision);
       setSaved((items) => [
