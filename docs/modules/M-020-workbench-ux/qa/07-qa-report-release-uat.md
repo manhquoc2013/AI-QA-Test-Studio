@@ -276,7 +276,7 @@ Root causes, for the record: (a) the probe sent `initialize` with empty `params`
 
 **Evidence-audit items M1–M4 (updated 2026-12-12).** M1 closed — `docs/intel/_gates.json:75` now declares `node --test …/ac13_secret_negative.test.ts`. M2 closed — the five entries in `evidence-audit/acceptance-receipts.json` read `"status": "closed"`. M3 closed the way the audit allowed — the `net_32bc6a2d` id is dropped from this report's AC-16 row, since no artifact for it exists in the tree.
 
-**M4 — decided 2026-12-12: the 2026-12-11 `owner-hold-reason` is kept as historical text, and this paragraph is its superseding record.** The recorded reason names two gaps that no longer exist (the ac13 gate declaration and the closed receipts above), so it is factually stale, but no sanctioned op can rewrite it on a released lane:
+**M4 — superseded 2026-12-14: the owner chose `op=reopen`, and the stale reason was replaced for real.** The three refusals below are kept verbatim because they explain why a direct write was impossible, and they are what led to the reopen path. The sequence actually executed: `op=reopen` cleared release-revision `8466d553` and rewound the pipeline to `utility-evidence-auditor`; `op=owner_hold` wrote an accurate reason naming the two closed gaps; `op=owner_resume` approved it with `owner-approval-2026-12-14`. M-020 is therefore in a fresh release cycle — its next release-revision will differ from `8466d553`.
 
 | Route attempted | Refusal, verbatim |
 |---|---|
@@ -284,5 +284,5 @@ Root causes, for the record: (a) the probe sent `initialize` with empty `params`
 | `ai-kit-state-recover op=owner_resume --approval-ref owner-approval-2026-12-12` (software-project-manager) | `SDLC_E_CLAIM_REQUIRED`: “Module M-020 is done/released — op=owner_resume refuses to author stage state on a completed module.” |
 | `sdlc_claim M-020` (the recovery that refusal names) | `MCP_E_INVALID_INPUT`: “Module M-020 is not claimable (status: done).” |
 
-Both refusals name one exit: `ai-kit-state-recover op=reopen`, which clears the release and rewinds the stage pipeline. That was **not** taken: reopening a released, verified module to reword a historical note would invalidate release-revision `8466d553` and force every stage gate to re-run. `_state.md` therefore keeps `owner-hold: approved` (the hold's final state) plus the 2026-12-11 text as history; `git status` confirms the file was not modified, and the projection still reads `released`/`verified` at version 6. Any future reader should treat this section as the authoritative account of why the text stays.
+Both refusals name one exit: `ai-kit-state-recover op=reopen`, which clears the release and rewinds the stage pipeline. That exit was taken on 2026-12-14 at the owner's direction. The stale text no longer stands as the live reason: `_state.md` carries the 2026-12-14 text instead, and this section records both the refusals that forced the reopen and the reopen itself.
 

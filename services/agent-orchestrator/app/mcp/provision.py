@@ -7,14 +7,19 @@ middle: one job, started from the MCP tab, that downloads the four pieces into
 the app's own data directory and reports each step's state and byte count.
 
 The job runs in a thread and is polled — the same shape as the rest of the app's
-long work. Nothing here is a security boundary: the URLs are pinned constants,
-the writes stay under ``runtime_root()`` and no manifest value is interpolated
-into a command line.
+long work. What makes a download trustworthy is not the URL alone but the
+digest: every archive is checked against a pinned SHA-256 before it is
+extracted, package names carry exact versions, and a "already present" shortcut
+only holds while a stamp on disk matches both. Child processes get an
+allowlisted environment, never the app's own (which may carry a credentialed
+index URL), and a failure message is scrubbed before it reaches the panel.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -26,16 +31,45 @@ import zipfile
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-#: Pinned downloads. A version bump is a deliberate change, never "latest".
+#: Pinned downloads. A version bump is a deliberate change, never "latest"; the
+#: digest moves with it, published by upstream (uv's ``.sha256`` asset, Node's
+#: ``SHASUMS256.txt``) for exactly these files.
 UV_VERSION = "0.13.14"
 UV_URL = (
     "https://github.com/astral-sh/uv/releases/download/"
     f"{UV_VERSION}/uv-x86_64-pc-windows-msvc.zip"
 )
+UV_SHA256 = "6590eab7ee7abf178b34ac8213e3b9ecff61c79c04a4f84cc381481cd0269113"
 NODE_VERSION = "22.14.0"
 NODE_URL = f"https://nodejs.org/dist/v{NODE_VERSION}/node-v{NODE_VERSION}-win-x64.zip"
-PY_TOOLS = ("markitdown-mcp", "browser-use")
-NODE_PACKAGES = ("@upstash/context7-mcp", "@playwright/mcp")
+NODE_SHA256 = "55b639295920b219bb2acbcfa00f90393a2789095b7323f79475c9f34795f217"
+
+#: Exact versions. An unpinned name resolves to whatever upstream publishes that
+#: day, which turns a reinstall into a silent dependency swap; these match the
+#: versions whose MCP handshake was verified against this client.
+PY_TOOLS = ("markitdown-mcp==0.0.1a9", "browser-use==1.0.12")
+NODE_PACKAGES = ("@upstash/context7-mcp@4.9.9", "@playwright/mcp@0.0.87")
+
+#: What a child process may inherit. The app's own environment can hold an index
+#: URL with credentials; a downloader never needs it, so it never sees it.
+CHILD_ENV_ALLOW = (
+    "PATH",
+    "SystemRoot",
+    "SYSTEMROOT",
+    "SystemDrive",
+    "COMSPEC",
+    "PATHEXT",
+    "TEMP",
+    "TMP",
+    "USERPROFILE",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "HOME",
+    "NUMBER_OF_PROCESSORS",
+    "PROCESSOR_ARCHITECTURE",
+)
 
 #: (id, label) — the wire shape the panel renders, in the order it runs.
 STEPS: tuple[tuple[str, str], ...] = (
@@ -59,12 +93,69 @@ class ProvisionError(RuntimeError):
     """One step failed; the message is the person-facing reason."""
 
 
-def _download(url: str, target: Path, progress: Callable[[int, int], None]) -> None:
+_CREDENTIALS_IN_URL = re.compile(r"(://)[^/@\s]+@")
+
+
+def _safe(text: str) -> str:
+    """One panel-safe line: no newlines, no credentials carried inside a URL."""
+    collapsed = " ".join(str(text).split())
+    return _CREDENTIALS_IN_URL.sub(r"\1[REDACTED]@", collapsed)[:300]
+
+
+def _child_env(extra: dict[str, str]) -> dict[str, str]:
+    """The environment a downloader may see: allowlist plus what this step adds."""
+    env = {name: os.environ[name] for name in CHILD_ENV_ALLOW if name in os.environ}
+    env.update(extra)
+    return env
+
+
+def _package_name(spec: str) -> str:
+    """The name a spec installs under: ``pkg==1.0`` → ``pkg``, ``@s/n@1.0`` → ``@s/n``."""
+    if "==" in spec:
+        return spec.split("==", 1)[0]
+    # A scoped npm package starts with '@', so only the LAST '@' introduces a version.
+    at = spec.rfind("@")
+    return spec[:at] if at > 0 else spec
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _stamp_path(root: Path, ident: str) -> Path:
+    return root / "provisioned" / f"{ident}.json"
+
+
+def _stamp_matches(root: Path, ident: str, payload: dict[str, Any]) -> bool:
+    """True only when this machine's artifact came from exactly these pins."""
+    try:
+        return json.loads(_stamp_path(root, ident).read_text(encoding="utf-8")) == payload
+    except (OSError, ValueError):
+        return False
+
+
+def _write_stamp(root: Path, ident: str, payload: dict[str, Any]) -> None:
+    path = _stamp_path(root, ident)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
+
+
+def _download(
+    url: str,
+    target: Path,
+    progress: Callable[[int, int], None],
+    *,
+    expected_sha256: str,
+) -> None:
     """Fetch ``url`` to ``target``, reporting (done, total) as it goes."""
     attempts = 3
     for attempt in range(1, attempts + 1):
         try:
-            _download_once(url, target, progress)
+            _download_once(url, target, progress, expected_sha256)
             return
         except Exception:
             if attempt == attempts:
@@ -74,7 +165,12 @@ def _download(url: str, target: Path, progress: Callable[[int, int], None]) -> N
             time.sleep(2 * attempt)
 
 
-def _download_once(url: str, target: Path, progress: Callable[[int, int], None]) -> None:
+def _download_once(
+    url: str,
+    target: Path,
+    progress: Callable[[int, int], None],
+    expected_sha256: str,
+) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(target.suffix + ".part")
     with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 - pinned https
@@ -88,6 +184,15 @@ def _download_once(url: str, target: Path, progress: Callable[[int, int], None])
                 handle.write(chunk)
                 done += len(chunk)
                 progress(done, total)
+    # Verify the finished bytes before the rename: a mismatched download never
+    # becomes the artifact we later extract and execute.
+    actual = _sha256(partial)
+    if actual.lower() != expected_sha256.lower():
+        partial.unlink(missing_ok=True)
+        raise ProvisionError(
+            "tệp tải về không khớp mã băm SHA-256 "
+            f"(mong {expected_sha256[:12]}…, nhận {actual[:12]}…) — đã xoá"
+        )
     partial.replace(target)
 
 
@@ -172,7 +277,7 @@ class Provisioner:
                 handlers[ident](root, step)
             except Exception as exc:  # one failed step stops the job; the rest stay pending
                 step["state"] = "failed"
-                step["detail"] = f"{type(exc).__name__}: {exc}"[:400]
+                step["detail"] = _safe(f"{type(exc).__name__}: {exc}")
                 job["state"] = "failed"
                 return
             step["state"] = "done"
@@ -187,79 +292,95 @@ class Provisioner:
 
     def _uv(self, root: Path, step: dict[str, Any]) -> None:
         uv_exe = root / "uv" / "uv.exe"
-        if uv_exe.exists():
+        stamp = {"version": UV_VERSION, "sha256": UV_SHA256}
+        if uv_exe.exists() and _stamp_matches(root, "uv", stamp):
             step["detail"] = f"đã có sẵn {uv_exe}"
             step["done"] = step["total"] = uv_exe.stat().st_size
             return
         archive = root / "downloads" / f"uv-{UV_VERSION}.zip"
-        _download(UV_URL, archive, self._progress(step))
+        _download(UV_URL, archive, self._progress(step), expected_sha256=UV_SHA256)
         _unzip(archive, root / "uv")
         archive.unlink(missing_ok=True)
         if not uv_exe.exists():
             raise ProvisionError("gói uv không chứa uv.exe")
+        _write_stamp(root, "uv", stamp)
 
     def _python_tools(self, root: Path, step: dict[str, Any]) -> None:
         uv_exe = root / "uv" / "uv.exe"
         if not uv_exe.exists():
             raise ProvisionError("thiếu uv — bước trước chưa xong")
         installed = root / "uv-tools"
-        missing = [name for name in PY_TOOLS if not (installed / name).is_dir()]
-        if not missing:
+        missing = [spec for spec in PY_TOOLS if not (installed / _package_name(spec)).is_dir()]
+        stamp = {"python": list(PY_TOOLS), "uv": UV_VERSION}
+        if not missing and _stamp_matches(root, "python-tools", stamp):
             step["detail"] = "đã có sẵn cả hai gói"
             return
-        env = {
-            **os.environ,
+        env = _child_env({
             "UV_CACHE_DIR": str(root / "uv-cache"),
             "UV_TOOL_DIR": str(root / "uv-tools"),
             "UV_TOOL_BIN_DIR": str(root / "uv-bin"),
             "UV_LINK_MODE": "copy",
-        }
+        })
         for package in missing:
-            step["detail"] = f"đang cài {package}"
+            step["detail"] = f"đang cài {_package_name(package)}"
             result = self._run_with_retry(
                 [str(uv_exe), "tool", "install", package],
                 env=env,
             )
             if result.returncode != 0:
-                raise ProvisionError(f"uv không cài được {package}: {result.stderr[-300:]}")
+                raise ProvisionError(
+                    _safe(f"uv không cài được {_package_name(package)}: {result.stderr}")
+                )
+        _write_stamp(root, "python-tools", stamp)
 
     def _node(self, root: Path, step: dict[str, Any]) -> None:
         node_dir = root / "node"
         node_exe = node_dir / "node.exe"
-        if not node_exe.exists():
+        node_stamp = {"version": NODE_VERSION, "sha256": NODE_SHA256}
+        if not (node_exe.exists() and _stamp_matches(root, "node", node_stamp)):
             archive = root / "downloads" / f"node-v{NODE_VERSION}-win-x64.zip"
-            _download(NODE_URL, archive, self._progress(step))
+            _download(NODE_URL, archive, self._progress(step), expected_sha256=NODE_SHA256)
             _unzip(archive, node_dir, flatten=f"node-v{NODE_VERSION}-win-x64")
             archive.unlink(missing_ok=True)
+            _write_stamp(root, "node", node_stamp)
         if not node_exe.exists():
             raise ProvisionError("gói Node.js không chứa node.exe")
         npm = node_dir / "node_modules" / "npm" / "bin" / "npm-cli.js"
-        if (node_dir / "node_modules" / "@playwright" / "mcp").is_dir():
+        packages_stamp = {"packages": list(NODE_PACKAGES), "node": NODE_VERSION}
+        if (node_dir / "node_modules" / "@playwright" / "mcp").is_dir() and _stamp_matches(
+            root, "node-packages", packages_stamp
+        ):
             step["detail"] = "đã có sẵn hai server Node"
             return
         step["detail"] = "đang cài hai server Node"
         result = self._run_with_retry(
             [str(node_exe), str(npm), "install", "--prefix", str(node_dir),
              "--omit=dev", "--no-audit", "--no-fund", *NODE_PACKAGES],
+            env=_child_env({}),
         )
         if result.returncode != 0:
-            raise ProvisionError(f"npm thất bại: {result.stderr[-300:]}")
+            raise ProvisionError(_safe(f"npm thất bại: {result.stderr}"))
+        _write_stamp(root, "node-packages", packages_stamp)
 
     def _chromium(self, root: Path, step: dict[str, Any]) -> None:
         node_exe = root / "node" / "node.exe"
         cli = root / "node" / "node_modules" / "playwright" / "cli.js"
         if not node_exe.exists() or not cli.exists():
             raise ProvisionError("thiếu Playwright — bước Node chưa xong")
-        if any((root / "pw-browsers").glob("chromium-*")):
+        chromium_stamp = {"packages": list(NODE_PACKAGES), "node": NODE_VERSION}
+        if any((root / "pw-browsers").glob("chromium-*")) and _stamp_matches(
+            root, "chromium", chromium_stamp
+        ):
             step["detail"] = "Chromium đã có sẵn"
             return
         step["detail"] = "đang tải Chromium"
         result = self._run_with_retry(
             [str(node_exe), str(cli), "install", "chromium"],
-            env={**os.environ, "PLAYWRIGHT_BROWSERS_PATH": str(root / "pw-browsers")},
+            env=_child_env({"PLAYWRIGHT_BROWSERS_PATH": str(root / "pw-browsers")}),
         )
         if result.returncode != 0:
-            raise ProvisionError(f"Playwright không tải được Chromium: {result.stderr[-300:]}")
+            raise ProvisionError(_safe(f"Playwright không tải được Chromium: {result.stderr}"))
+        _write_stamp(root, "chromium", chromium_stamp)
 
     @staticmethod
     def _run_with_retry(command: list[str], *, env: Optional[dict[str, str]] = None,

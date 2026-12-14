@@ -210,6 +210,9 @@ export function createHttpMcpConnectionsClient(): McpConnectionsClient {
     try {
       response = await fetch(`${origin}${path}`, {
         ...init,
+        // A redirect means the request left the local service: refuse it rather
+        // than replay the bearer token at wherever it points.
+        redirect: "error",
         headers: {
           ...auth,
           ...(init.body ? { "Content-Type": "application/json" } : {}),
