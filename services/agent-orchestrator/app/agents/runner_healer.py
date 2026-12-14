@@ -98,6 +98,7 @@ class RunnerHealer:
         workspace_root: str | Path | None = None,
         max_attempts: int = 2,
         heal_provider: HealProvider | None = None,
+        max_parallel: int = 1,
     ) -> None:
         self.repo = repo
         self.evidence = evidence
@@ -105,23 +106,141 @@ class RunnerHealer:
         self.workspace_root = Path(workspace_root) if workspace_root else None
         self.max_attempts = max(0, int(max_attempts))
         self.heal_provider = heal_provider
+        #: Cases that may run at once. Sequential by default: four parallel
+        #: workspaces made one case in fifty die inside the runner child (it
+        #: records no exit code), so the pool is opt-in until that contention is
+        #: fixed at the child. A caller that knows its suite is isolated passes
+        #: ``max_parallel=N``; ``_parallelism`` clamps it to the case count and 16.
+        self.max_parallel = max(1, min(int(max_parallel), 16))
+        #: Set when the campaign report could not be written; never raised.
+        self.report_error: str | None = None
 
     # -- campaign -------------------------------------------------------------
-    def run_campaign(self, campaign_id: str) -> dict[str, dict[str, Any]]:
+    def run_campaign(
+        self, campaign_id: str, *, max_parallel: int | None = None
+    ) -> dict[str, dict[str, Any]]:
+        """Run every case of one campaign, parallel over cases (ADR-013).
+
+        Cases are independent, so they run on a bounded pool — but the MCP child
+        serves one request at a time, so **each worker opens its own client** and
+        no client is ever shared across threads. The merged dict is keyed by case
+        id and built in sorted order, so a parallel run returns exactly what a
+        sequential run returned. One failing case never stops its siblings.
+        """
+        from concurrent.futures import ThreadPoolExecutor
+
         campaign = self.repo.get_campaign(None, campaign_id)
         self._assert_runner_contained(campaign["project_id"])
-        case_ids = self.repo.list_campaign_case_ids(campaign_id)
-        client = McpRunnerClient(self.runner_binary, workspace_root=self.workspace_root)
+        case_ids = sorted(self.repo.list_campaign_case_ids(campaign_id))
+        workers = self._parallelism(max_parallel, len(case_ids))
+        started_at = _utcnow()
         results: dict[str, dict[str, Any]] = {}
-        try:
-            for case_id in sorted(case_ids):
-                results[case_id] = self._run_case(client, campaign, case_id)
-        finally:
-            client.close()
+        if workers <= 1 or len(case_ids) <= 1:
+            client = McpRunnerClient(self.runner_binary, workspace_root=self.workspace_root)
+            try:
+                for case_id in case_ids:
+                    results[case_id] = self._guarded_case(client, campaign, case_id)
+            finally:
+                client.close()
+        else:
+            def work(case_id: str) -> tuple[str, dict[str, Any]]:
+                client = McpRunnerClient(self.runner_binary, workspace_root=self.workspace_root)
+                try:
+                    return case_id, self._guarded_case(client, campaign, case_id)
+                finally:
+                    client.close()
+
+            with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="case") as pool:
+                for case_id, result in pool.map(work, case_ids):
+                    results[case_id] = result
+        finished_at = _utcnow()
         self.repo.update_campaign_status(
-            campaign_id, "completed", project_id=campaign["project_id"], ended_at=_utcnow()
+            campaign_id, "completed", project_id=campaign["project_id"], ended_at=finished_at
         )
+        self._write_campaign_report(campaign, results, started_at, finished_at)
         return results
+
+    def _parallelism(self, requested: int | None, cases: int) -> int:
+        """How many cases may run at once: the ask, clamped, never more than cases."""
+        wanted = self.max_parallel if requested is None else int(requested)
+        return max(1, min(int(wanted), 16, max(cases, 1)))
+
+    def _guarded_case(
+        self, client: McpRunnerClient, campaign: dict[str, Any], case_id: str
+    ) -> dict[str, Any]:
+        """One case; a failure is reported for that case instead of killing the pool.
+
+        BR-12 says every case of a campaign leaves exactly one row, so a case that
+        dies before it produces a run is recorded as UNKNOWN with its error text
+        rather than vanishing from the campaign.
+        """
+        try:
+            return self._run_case(client, campaign, case_id)
+        except Exception as exc:  # noqa: BLE001 - a case failure is data, not a crash
+            error = f"{type(exc).__name__}: {exc}"[:300]
+            run_id = f"RUN-{uuid.uuid4().hex[:16]}"
+            recorded = self.repo.record_case_result(
+                project_id=campaign["project_id"],
+                campaign_id=campaign["campaign_id"],
+                case_id=case_id,
+                run_id=run_id,
+                verdict=UNKNOWN,
+                exit_code=None,
+                duration_ms=0,
+                summary_text=f"case failed before producing a run: {error}",
+                evidence_dir=None,
+                check_results_json=None,
+                case_status=FAIL,
+            )
+            return {
+                "attempts": 0,
+                "status": FAIL,
+                "run_id": recorded["run_id"],
+                "duration_ms": 0,
+                "error": error,
+            }
+
+    def _write_campaign_report(
+        self,
+        campaign: dict[str, Any],
+        results: dict[str, dict[str, Any]],
+        started_at: str,
+        finished_at: str,
+    ) -> None:
+        """Write the campaign page; a report failure never fails a finished run."""
+        from app.evidence.campaign_report import write as write_report
+
+        cases = [
+            {
+                "case_id": case_id,
+                "run_id": row.get("run_id"),
+                "status": row.get("status"),
+                "duration_ms": row.get("duration_ms", 0),
+                "evidence_dir": row.get("evidence_dir"),
+            }
+            for case_id, row in sorted(results.items())
+        ]
+        counts = {
+            "total": len(cases),
+            "passed": sum(1 for row in cases if row["status"] in {PASS, "HEALED"}),
+            "failed": sum(1 for row in cases if row["status"] == FAIL),
+            "unknown": sum(1 for row in cases if row["status"] == UNKNOWN),
+            "skipped": 0,
+        }
+        try:
+            write_report(
+                self.evidence.root,
+                project_id=str(campaign["project_id"]),
+                campaign_id=str(campaign["campaign_id"]),
+                summary={
+                    "started_at": started_at,
+                    "finished_at": finished_at,
+                    "counts": counts,
+                    "cases": cases,
+                },
+            )
+        except Exception as exc:  # noqa: BLE001 - the report is a deliverable, not a gate
+            self.report_error = f"{type(exc).__name__}: {exc}"[:300]
 
     # -- one case -------------------------------------------------------------
     def _run_case(self, client: McpRunnerClient, campaign: dict[str, Any], case_id: str) -> dict[str, Any]:
@@ -169,6 +288,13 @@ class RunnerHealer:
                 summary = f"evidence incomplete: missing {bundle['missing']} | {summary}"
                 verdict = UNKNOWN
 
+        try:
+            # F-045: a production run leaves the case page beside its evidence. The
+            # bundle was already judged above, so a render fault changes no verdict.
+            self.evidence.render_report(project_id, run.run_id, case_id)
+        except Exception:  # noqa: BLE001 - the page is a deliverable, not a gate
+            pass
+
         def record(case_status: str) -> dict[str, Any]:
             return self.repo.record_case_result(
                 project_id=project_id,
@@ -195,7 +321,13 @@ class RunnerHealer:
                 status = "patch_refused"
                 recorded = record(status)
 
-        return {"attempts": attempts, "status": status, "run_id": recorded["run_id"]}
+        return {
+            "attempts": attempts,
+            "status": status,
+            "run_id": recorded["run_id"],
+            "duration_ms": run.duration_ms,
+            "evidence_dir": str(evidence_dir),
+        }
 
     # -- helpers --------------------------------------------------------------
     def _assert_runner_contained(self, project_id: str) -> None:
