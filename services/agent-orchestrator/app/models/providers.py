@@ -48,7 +48,10 @@ PROVIDER_PRESETS: dict[str, dict[str, str]] = {
         "name": "Kilo AI Gateway",
         "base_url": "https://ai-gateway.kilo.ai/api/v1",
         "secret_ref": "env://QA_KILO_API_KEY",
-        "model": "anthropic/claude-sonnet-4.5",
+        # The gateway's free router ("Auto Free", isFree: true, no credits): a
+        # first connection costs nothing. Swap to a paid id for real workloads —
+        # the free tier may log prompts upstream.
+        "model": "kilo-auto/free",
     },
 }
 

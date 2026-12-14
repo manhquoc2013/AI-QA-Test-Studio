@@ -82,7 +82,7 @@ def test_the_adapter_calls_the_kilo_gateway_with_bearer_auth() -> None:
     assert request.get_method() == "POST"
     assert request.get_header("Authorization") == "Bearer test-key"
     body = json.loads(request.data.decode("utf-8"))
-    assert body["model"] == "anthropic/claude-sonnet-4.5"
+    assert body["model"] == "kilo-auto/free"
 
 
 def test_a_rejected_key_is_an_llm_error_that_echoes_nothing() -> None:

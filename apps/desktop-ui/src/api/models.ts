@@ -58,7 +58,6 @@ export async function saveProvider(
   return body;
 }
 
-/** Remove one record. The revision makes the read-then-delete a single CAS. */
 /** Store an API key in the OS keyring; the record keeps only the returned ref. */
 export async function storeProviderApiKey(
   id: string,
@@ -73,6 +72,7 @@ export async function storeProviderApiKey(
   return body.secret_ref;
 }
 
+/** Remove one record. The revision makes the read-then-delete a single CAS. */
 export async function deleteProvider(
   id: string,
   ifRevision: number,
@@ -81,6 +81,37 @@ export async function deleteProvider(
   const { body } = await requestJson<{ deleted: string; revision: number }>(
     `/models/providers/${encodeURIComponent(id)}`,
     { method: "DELETE", body: JSON.stringify({ if_revision: ifRevision }) },
+    config,
+  );
+  return body;
+}
+
+/** One bounded connection test: five probe codes, 5 s, never echoes the key. */
+export interface ProviderProbeResult {
+  ok: boolean;
+  /** `AUTH`, `HTTP_4XX`, `TIMEOUT`, `TLS`, `DNS`, `TRANSPORT`, or null when ok. */
+  code: string | null;
+  http_status: number | null;
+  latency_ms: number;
+  checked_at: string;
+  message: string;
+  cached: boolean;
+}
+
+/**
+ * `POST /models/providers/{id}/test` — the app's own probe over the *stored*
+ * record, so it reports what the service can actually reach, keyring key and
+ * all. `refresh` spends one more provider request instead of a cached answer.
+ */
+export async function testProvider(
+  id: string,
+  refresh = true,
+  config: RuntimeConfig = runtimeConfig(),
+): Promise<ProviderProbeResult> {
+  const query = refresh ? "?refresh=true" : "";
+  const { body } = await requestJson<ProviderProbeResult>(
+    `/models/providers/${encodeURIComponent(id)}/test${query}`,
+    { method: "POST" },
     config,
   );
   return body;

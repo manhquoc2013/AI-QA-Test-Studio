@@ -12,6 +12,7 @@ export type ProviderPresetId =
   | "google"
   | "azure"
   | "openrouter"
+  | "kilo"
   | "ollama"
   | "custom";
 
@@ -24,6 +25,8 @@ export interface ProviderPreset {
   readonly models: readonly string[];
   /** A local runtime (Ollama) needs no API key. */
   readonly requiresKey: boolean;
+  /** A caveat the form shows under the select; free tiers carry one. */
+  readonly note?: string;
 }
 
 export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
@@ -63,6 +66,22 @@ export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
     requiresKey: true,
   },
   {
+    // The Kilo AI Gateway is a drop-in /chat/completions endpoint; models are
+    // namespaced strings ("<vendor>/<model>") on the same key. The default is
+    // the gateway's own free router (`kilo-auto/free`, isFree: true in its
+    // /models answer), so a first connection costs no credits.
+    id: "kilo",
+    label: "Kilo AI Gateway",
+    baseUrl: "https://ai-gateway.kilo.ai/api/v1",
+    models: [
+      "kilo-auto/free",
+      "meta/muse-ember-1.1:free",
+      "anthropic/claude-sonnet-4.5",
+    ],
+    requiresKey: true,
+    note: "Model miễn phí: “Auto Free” xoay qua các model free, không cần credit. Nhà cung cấp upstream có thể ghi lại prompt để cải thiện dịch vụ — đừng gửi dữ liệu nhạy cảm; đổi sang model trả phí khi chạy thật.",
+  },
+  {
     id: "ollama",
     label: "Ollama (máy cục bộ)",
     baseUrl: "http://127.0.0.1:11434/v1",
@@ -92,6 +111,18 @@ export interface ProviderValidation {
   errors: Record<"name" | "baseUrl" | "model" | "apiKey", string>;
 }
 
+/**
+ * True when the field holds a reference the service resolves, not a raw key.
+ *
+ * The two are saved differently: a reference is stored as typed, a raw key goes
+ * to `PUT /models/providers/{id}/secret` first and only the `keyring://` answer
+ * reaches the record. Only these two schemes are references — anything else in
+ * the field is treated as a literal key.
+ */
+export function isSecretReference(value: string): boolean {
+  return /^(env|keyring):\/\/\S+$/.test(value.trim());
+}
+
 export function presetFor(id: ProviderPresetId): ProviderPreset {
   const found = PROVIDER_PRESETS.find((preset) => preset.id === id);
   if (!found) {
@@ -104,15 +135,22 @@ export function emptyDraft(): ProviderDraft {
   return draftForPreset("openai", "");
 }
 
-/** Prefill a draft for a preset; an existing name is kept when one is passed. */
+/**
+ * Prefill a draft for a preset. A name the person typed is kept; a name that is
+ * only another preset's label is replaced, so switching from OpenAI to the Kilo
+ * gateway never saves a Kilo endpoint under the name "OpenAI".
+ */
 export function draftForPreset(
   id: ProviderPresetId,
   currentName: string,
 ): ProviderDraft {
   const preset = presetFor(id);
+  const typed = currentName.trim();
+  const keepName =
+    typed.length > 0 && !PROVIDER_PRESETS.some((other) => other.label === typed);
   return {
     presetId: id,
-    name: currentName.trim().length > 0 ? currentName : preset.label,
+    name: keepName ? typed : preset.label,
     baseUrl: preset.baseUrl,
     model: preset.models[0] ?? "",
     apiKey: "",
@@ -174,14 +212,18 @@ export function validateProvider(draft: ProviderDraft): ProviderValidation {
     }
   }
 
-  // A credential is never a literal in this product (AC-13): the form collects a
-  // reference and the service resolves it when it calls the provider.
+  // A credential never reaches the settings database (AC-13). Two entry paths are
+  // allowed: a reference the service resolves (env://, keyring://), or a raw key
+  // which the save handler hands to PUT /models/providers/{id}/secret — that
+  // endpoint writes it to the OS credential store and the record keeps only the
+  // keyring:// reference that comes back.
   const ref = draft.apiKey.trim();
   if (preset.requiresKey && ref.length === 0) {
-    errors.apiKey = "Nhập tham chiếu khóa: env://TEN_BIEN hoặc keyring://…";
-  } else if (ref.length > 0 && !/^(env|keyring):\/\/\S+$/.test(ref)) {
-    errors.apiKey =
-      "Chỉ nhận tham chiếu env://TEN_BIEN hoặc keyring://…, không dán khóa trực tiếp.";
+    errors.apiKey = "Dán khoá API (sẽ lưu vào kho bảo mật) hoặc nhập env://TEN_BIEN.";
+  } else if (ref.includes("://") && !isSecretReference(ref)) {
+    errors.apiKey = "Tham chiếu chỉ nhận env:// hoặc keyring://; khoá thô thì dán thẳng.";
+  } else if (ref.length > 0 && !isSecretReference(ref) && ref.length < 8) {
+    errors.apiKey = "Khoá quá ngắn — dán đủ khoá API, hoặc dùng env://TEN_BIEN.";
   }
   if (!local && draft.presetId === "ollama") {
     errors.baseUrl = "Ollama chỉ chạy trên máy cục bộ.";

@@ -12,8 +12,22 @@ import {
   listProviders,
   saveProvider as persistProvider,
   storeProviderApiKey,
+  testProvider as probeProviderRecord,
   type ProviderRecord,
 } from "../../api/models";
+
+/**
+ * The five probe codes in the person's language; the server's own English
+ * sentence stays available in the title attribute for support.
+ */
+const PROBE_TEXT: Record<string, string> = {
+  AUTH: "Khoá bị từ chối",
+  HTTP_4XX: "Endpoint trả lỗi 4xx",
+  TIMEOUT: "Quá 5 giây không có phản hồi",
+  TLS: "Bắt tay TLS thất bại",
+  DNS: "Không phân giải được tên miền",
+  TRANSPORT: "Lỗi truyền tải tới endpoint",
+};
 
 /**
  * A stable, URL-safe id from the display name: the record id is the PUT path key,
@@ -214,6 +228,60 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     setDraft((current) => draftForPreset(presetId, current.name));
     setSaveNote("");
   };
+
+  // F-058: the probe answer belongs to one saved record, so it is keyed by id —
+  // a row keeps its own result and a re-save clears it. `testing` holds the row
+  // being probed so its button reports progress instead of letting a second
+  // press start a parallel request.
+  const [probes, setProbes] = useState<
+    Record<string, { ok: boolean; text: string; detail?: string }>
+  >({});
+  const [testing, setTesting] = useState<string | null>(null);
+  const [revealKey, setRevealKey] = useState(false);
+
+  // The probe reads the *stored* record, so it runs from the saved row, once the
+  // key the person typed has reached the keyring. `refresh` spends one provider
+  // request rather than reporting a cached answer from an earlier key.
+  const runProbe = async (id: string, name: string) => {
+    if (testing !== null) {
+      return;
+    }
+    setTesting(id);
+    setProbes((current) => ({ ...current, [id]: { ok: true, text: "Đang kiểm tra…" } }));
+    try {
+      const result = await probeProviderRecord(id, true);
+      setProbes((current) => ({
+        ...current,
+        [id]: {
+          ok: result.ok,
+          text: result.ok
+            ? `Kết nối OK · ${result.latency_ms} ms`
+            : `${PROBE_TEXT[result.code ?? ""] ?? result.code ?? "Lỗi không rõ"}${
+                result.http_status ? ` (HTTP ${result.http_status})` : ""
+              }`,
+          detail: result.message,
+        },
+      }));
+    } catch (cause) {
+      setProbes((current) => ({
+        ...current,
+        [id]: {
+          ok: false,
+          text:
+            cause instanceof Error
+              ? `${name}: ${cause.message}`
+              : `Không kiểm tra được kết nối của "${name}".`,
+        },
+      }));
+    } finally {
+      setTesting(null);
+    }
+  };
+
+  // A preset may carry a caveat (the free Kilo router does): shown where the
+  // choice is made, not buried in a hint under a different field.
+  const presetNote =
+    PROVIDER_PRESETS.find((preset) => preset.id === draft.presetId)?.note ?? "";
 
   const changeTheme = (choice: ThemeChoice) => {
     setTheme(choice);
@@ -416,24 +484,54 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
                 {saved.length > 0 && (
                   <ul className="settings-provider-list" aria-label="Đã thêm">
-                    {saved.map((item) => (
-                      <li key={`${item.name}|${item.model}|${item.baseUrl}`}>
+                    {saved.map((item) => {
+                      const probe = probes[item.id];
+                      return (
+                        <li key={`${item.name}|${item.model}|${item.baseUrl}`}>
                         <strong>{item.name}</strong>
-                        <span>{item.model}</span>
+                        <span
+                          className="settings-provider-list__model"
+                          title={item.model}
+                        >
+                          {item.model}
+                        </span>
                         <span className="settings-provider-list__url">
                           {item.baseUrl}
                         </span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => void removeSaved(item.id, item.name)}
-                          aria-label={`Gỡ ${item.name}`}
-                        >
-                          Gỡ
-                        </Button>
-                      </li>
-                    ))}
+                        <div className="settings-provider-list__actions">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={testing !== null}
+                            onClick={() => void runProbe(item.id, item.name)}
+                            aria-label={`Kiểm tra kết nối ${item.name}`}
+                          >
+                            {testing === item.id ? "Đang thử…" : "Kiểm tra"}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => void removeSaved(item.id, item.name)}
+                            aria-label={`Gỡ ${item.name}`}
+                          >
+                            Gỡ
+                          </Button>
+                        </div>
+                        {probe !== undefined && (
+                          <span
+                            className="settings-provider-list__probe"
+                            data-ok={probe.ok ? "true" : "false"}
+                            role="status"
+                            title={probe.detail}
+                          >
+                            {probe.text}
+                          </span>
+                        )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
 
@@ -441,7 +539,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   <StateView
                     state="empty"
                     title="Chưa có nhà cung cấp nào được lưu"
-                    description="Chọn preset bên dưới rồi thêm. Khoá API chỉ được lưu dạng tham chiếu, không phải giá trị thô."
+                    description="Chọn preset bên dưới rồi thêm. Khoá API bạn dán được lưu trong kho bảo mật của hệ điều hành; bản ghi chỉ giữ tham chiếu keyring://."
                   />
                 )}
 
@@ -464,6 +562,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                     ))}
                   </Select>
                 </Field>
+
+                {presetNote.length > 0 && (
+                  <p className="settings-preset-note" role="note">
+                    {presetNote}
+                  </p>
+                )}
 
                 <div className="settings-grid">
                   <Field
@@ -520,19 +624,36 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 </Field>
 
                 <Field
-                  label="Tham chiếu khóa"
-                  htmlFor="provider-secret-ref"
-                  error={validation.errors.apiKey}
-                  hint="env://TEN_BIEN hoặc keyring://dich-vu/tai-khoan — không dán khóa trực tiếp."
+                  label="Khoá API"
+                  htmlFor="provider-api-key"
+                  error={
+                    draft.apiKey.trim().length > 0 ? validation.errors.apiKey : ""
+                  }
+                  hint="Dán thẳng khoá API: nó vào kho bảo mật của hệ điều hành (DPAPI/Keychain), không vào tệp cấu hình. Hoặc nhập env://TEN_BIEN nếu khoá đã có trong biến môi trường."
                 >
-                  <TextInput
-                    id="provider-secret-ref"
-                    mono
-                    value={draft.apiKey}
-                    onChange={(event) =>
-                      setDraft({ ...draft, apiKey: event.target.value })
-                    }
-                  />
+                  <div className="settings-secret-row">
+                    <TextInput
+                      id="provider-api-key"
+                      mono
+                      fill
+                      autoComplete="off"
+                      spellCheck={false}
+                      type={revealKey ? "text" : "password"}
+                      value={draft.apiKey}
+                      onChange={(event) =>
+                        setDraft({ ...draft, apiKey: event.target.value })
+                      }
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => setRevealKey((current) => !current)}
+                      aria-pressed={revealKey}
+                      aria-label={revealKey ? "Ẩn khoá API" : "Hiện khoá API"}
+                    >
+                      {revealKey ? "Ẩn" : "Hiện"}
+                    </Button>
+                  </div>
                 </Field>
 
                 <div className="settings-actions">
@@ -544,14 +665,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   >
                     {saving ? "Đang lưu…" : "Thêm nhà cung cấp"}
                   </Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    disabled
-                    title="Lưu nhà cung cấp trước, rồi kiểm tra kết nối của bản đã lưu."
-                  >
-                    Kiểm tra kết nối
-                  </Button>
+                  <span className="settings-note">
+                    Mỗi nhà cung cấp đã lưu có nút “Kiểm tra”: một lần gọi thật
+                    tới endpoint, tối đa 5 giây.
+                  </span>
                   {saveNote && (
                     <span className="settings-note" role="status">
                       {saveNote}

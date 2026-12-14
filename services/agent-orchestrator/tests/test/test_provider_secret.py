@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from typing import Any
+from typing import Any, cast
 
 from app.data.secrets import KeyringSecretStore
 
@@ -78,7 +78,11 @@ def _call(payload: dict[str, Any], monkeypatch: Any) -> Any:
 
     monkeypatch.setattr(router, "read_body", _read)
     monkeypatch.setattr(secret_module, "default_store", lambda: store)
-    response = asyncio.run(router.put_provider_secret("kilo", _Request(payload)))
+    # The handler only awaits ``request.json()``; the fake stands in for
+    # starlette's Request, which is why the cast is explicit rather than implicit.
+    response = asyncio.run(
+        router.put_provider_secret("kilo", cast("Any", _Request(payload)))
+    )
     return response, store, backend
 
 
