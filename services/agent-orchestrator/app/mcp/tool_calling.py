@@ -106,6 +106,7 @@ def execute(
     """
     connection, tool = split_name(name)
     if not connection or not is_valid_tool_name(tool):
+        record_call(registry, connection=connection, tool=tool, ok=False, reason="unknown_tool")
         return {"ok": False, "reason": "unknown_tool"}
     outcome = evaluate(
         rules,
@@ -117,21 +118,88 @@ def execute(
         consume=True,
     )
     if outcome["decision"] != DECISION_ALLOW:
+        record_call(
+            registry,
+            connection=connection,
+            tool=tool,
+            ok=False,
+            reason=outcome["reason"],
+            run_id=run_id,
+        )
         return {"ok": False, "reason": outcome["reason"]}
     client = registry.live_client(connection)
     if client is None:
+        record_call(
+            registry,
+            connection=connection,
+            tool=tool,
+            ok=False,
+            reason="not_running",
+            run_id=run_id,
+        )
         return {"ok": False, "reason": "not_running"}
     try:
         result = gateway.call(client, tool, dict(arguments or {}))
     except gateway.UpstreamFailed:
+        record_call(
+            registry,
+            connection=connection,
+            tool=tool,
+            ok=False,
+            reason="upstream_failed",
+            run_id=run_id,
+        )
         return {"ok": False, "reason": "upstream_failed"}
+    record_call(registry, connection=connection, tool=tool, ok=True, run_id=run_id)
     return {"ok": True, "result": result}
+
+
+def record_call(
+    registry: Any,
+    *,
+    connection: str,
+    tool: str,
+    ok: bool,
+    reason: str | None = None,
+    step_key: str | None = None,
+    run_id: str | None = None,
+) -> None:
+    """One audit row per model-initiated call, refusals included.
+
+    The seam is the registry's own ``_audit_row``: no second writer and no new
+    event — ``loaded`` + ``allow`` for a call that ran, ``deny`` + the closed
+    reason for one that did not. Arguments are never recorded; they are the part
+    that carries secrets. A writer failure is swallowed so the step still gets
+    its answer (the registry keeps the failure in ``audit_errors``).
+    """
+    row = getattr(registry, "_audit_row", None)
+    if not callable(row):
+        return
+    detail: dict[str, Any] = {"ok": ok}
+    if reason:
+        detail["reason"] = reason
+    if run_id:
+        detail["run_id"] = run_id
+    if step_key:
+        detail["step_key"] = step_key
+    try:
+        row(
+            "loaded" if ok else "deny",
+            connection,
+            qualified_name(connection, tool),
+            "allow" if ok else (reason or "deny"),
+            None,
+            detail=detail,
+        )
+    except Exception:  # a log that cannot be written must not fail the call
+        return
 
 
 __all__ = [
     "SEPARATOR",
     "execute",
     "qualified_name",
+    "record_call",
     "split_name",
     "tool_definitions",
 ]

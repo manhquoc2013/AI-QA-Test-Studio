@@ -325,8 +325,13 @@ class OpenAICompatibleClient:
         if not isinstance(message, dict):
             raise LLMError("unexpected chat completion response shape")
         content = message.get("content")
+        calls = _parse_tool_calls(message.get("tool_calls"))
         if content is None:
             content = ""
         if not isinstance(content, str):
             raise LLMError("chat completion content is not a string")
-        return LLMReply(content=content, tool_calls=_parse_tool_calls(message.get("tool_calls")))
+        if not content and not calls:
+            # AC-14: a 200 with neither text nor a tool call is malformed, not an
+            # empty answer — returning "" here would silently succeed an empty step.
+            raise LLMError("chat completion has neither content nor tool calls")
+        return LLMReply(content=content, tool_calls=calls)

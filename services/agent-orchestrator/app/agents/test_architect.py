@@ -48,6 +48,10 @@ def _iter_cases(artifact: SopArtifact) -> Iterable[TestCase]:
             yield from scenario.test_cases
 
 
+#: The MCP server a document step may call: reading a page/document as text.
+MCP_DOCUMENT_SERVERS: tuple[str, ...] = ("MCP-MARKITDOWN",)
+
+
 class TestArchitect:
     """Builds SOP artifacts through AgentRuntime, persists them via Repository."""
 
@@ -56,6 +60,8 @@ class TestArchitect:
         runtime: AgentRuntime,
         repository: Repository,
         batch_target: int = DEFAULT_BATCH_TARGET,
+        mcp_registry=None,
+        settings=None,
     ) -> None:
         if not BATCH_MIN <= batch_target <= BATCH_MAX:
             raise ValueError(
@@ -64,6 +70,25 @@ class TestArchitect:
         self._runtime = runtime
         self._repository = repository
         self._batch_target = batch_target
+        self._mcp_registry = mcp_registry
+        self._settings = settings
+
+    def _mcp_rules(self) -> tuple:
+        """The global MCP policy rules, re-read per step; ``()`` means deny-all."""
+        if self._settings is None:
+            return ()
+        from app.mcp.connection_keys import read_policy
+        from app.mcp.policy import rules_of
+
+        try:
+            value = read_policy(self._settings, scope="global", scope_id="")
+        except Exception:  # an unreadable policy is deny-all, never allow-all
+            return ()
+        rules = value[0] if isinstance(value, tuple) else value
+        try:
+            return tuple(rules_of(rules))
+        except Exception:
+            return ()
 
     def generate_from_chat(self, project_id: str, text: str) -> SopArtifact:
         """CHAT_QUICK_CASE: one Story→Scenario→TestCase tree for a chat prompt."""
@@ -147,6 +172,10 @@ class TestArchitect:
                 user=user,
                 schema=SopArtifact,
                 skills=("S-EVIDENCE-FIRST",),
+                mcp_servers=MCP_DOCUMENT_SERVERS if self._mcp_registry is not None else (),
+                mcp_registry=self._mcp_registry,
+                mcp_rules=self._mcp_rules(),
+                mcp_role="test_architect",
             )
             artifact.project_id = project_id
             kept = self._keep_new_cases(artifact, generated)

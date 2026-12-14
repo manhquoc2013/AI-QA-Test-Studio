@@ -481,11 +481,18 @@ class AgentRuntime:
             for key, value in call_kwargs.items()
             if key not in {"system", "user"}
         }
+        #: The prompt text each round *adds*; round 1 adds nothing because the first
+        #: attempt was already charged by run_step before the call.
+        pending: list[str] = []
         for round_no in range(1, max(int(max_rounds), 0) + 1):
+            if round_no > 1:
+                self._charge_tool_round(pending)
             reply: LLMReply = reply_with(messages=messages, tools=tool_defs, **extra)
             if not reply.tool_calls:
                 return reply.content
-            messages.append(self._assistant_turn(reply))
+            assistant = self._assistant_turn(reply)
+            messages.append(assistant)
+            pending.append(json.dumps(assistant, ensure_ascii=False))
             for call in reply.tool_calls:
                 outcome = run_tool(
                     registry,
@@ -505,15 +512,29 @@ class AgentRuntime:
                         "reason": outcome.get("reason"),
                     }
                 )
-                messages.append(
-                    {
-                        "role": "tool",
-                        "tool_call_id": call.id,
-                        "content": json.dumps(outcome, ensure_ascii=False),
-                    }
-                )
+                tool_message = {
+                    "role": "tool",
+                    "tool_call_id": call.id,
+                    "content": json.dumps(outcome, ensure_ascii=False),
+                }
+                messages.append(tool_message)
+                pending.append(json.dumps(tool_message, ensure_ascii=False))
+        self._charge_tool_round(pending)
         final: LLMReply = reply_with(messages=messages, tools=None, **extra)
         return final.content
+
+    def _charge_tool_round(self, pending: list[str]) -> None:
+        """Charge the prompt a tool round adds, once, to this step's token total.
+
+        Priced on prompt text only (not the answer ceiling): round 1 was charged
+        before the call, so charging the delta keeps ``StepRecord.tokens`` honest
+        without double-counting the attempt. A caller's budget refusal still
+        happens at attempt 1 — the extra rounds are accounted, not gated.
+        """
+        if not pending:
+            return
+        self._tokens_used += self.attempt_charge("\n".join(pending), "", 0)
+        pending.clear()
 
     @staticmethod
     def _assistant_turn(reply: Any) -> dict[str, Any]:
