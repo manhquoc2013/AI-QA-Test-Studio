@@ -560,7 +560,15 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </div>
             )}
 
-            {tab === "skills" && <SkillsPanel />}
+            {tab === "skills" && (
+              <div className="settings-stack">
+                {/* The M-019 install surface, then the section its `skills.`
+                    prefix owns (sections.ts:52): dropping the second mount
+                    renders skills.limits/pins/selection in no section at all. */}
+                <SkillsPanel />
+                <ConfigurationCenter section="skills" />
+              </div>
+            )}
 
             {tab === "advanced" && <ConfigurationCenter section="advanced" />}
 

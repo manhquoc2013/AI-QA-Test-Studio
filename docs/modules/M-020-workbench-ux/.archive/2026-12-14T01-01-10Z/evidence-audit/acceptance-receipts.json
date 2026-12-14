@@ -1,0 +1,102 @@
+[
+  {
+    "ac_id": "AC-16",
+    "stage": "release",
+    "acting_agent": "evidence-auditor",
+    "evidence": {
+      "claim": "AC-16 theme preference moves to the settings store and localStorage leaves the theme module.",
+      "report_ref": "docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md (deferral table, AC-16)",
+      "owner": "M-015 / backend",
+      "defer_reason": "ui.theme is not registered in M-015's settings catalog (OD-1). While the key is absent the store-write clause has no observable effect, so the criterion stays open and is never recorded as a pass.",
+      "observed_seam": "apps/desktop-ui/src/components/settings/themeStore.ts:62-93 persistThemeChoice fetches the schema, returns \"local\" while ui.theme is undeclared (line 65), otherwise PUTs ui.theme with if_revision plus one 409 retry on the winner's revision; apps/desktop-ui/src/api/settings.ts:276-291 putSetting issues PUT /settings/{key} with if_revision. Registering the key activates the store path with no source edit. Verified by source read at 18aa6860f.",
+      "oracle": "apps/desktop-ui/tests/configuration_center.test.ts:101 - asserts theme.ts no longer matches /localStorage/ and that ui.theme is named; source-contract only, it cannot observe the store write.",
+      "oracle_level": "source-contract",
+      "run_receipt": "qa/07-qa-report-w2.md section 4 run 2: exit 0, tests 25, pass 25, fail 0, skipped 0 (run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655), bound to 1591140c4; git diff --stat 1591140c4 18aa6860f -- apps/desktop-ui is empty, so the bytes stand.",
+      "status": "closed",
+      "closed_at": "2026-12-12",
+      "closed_by": "qa-engineer (measured), root session (recorded)",
+      "closure_evidence": "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "owed_at_release": "Met on 2026-12-12 (HEAD b89104e0d): the Giao diện combobox set to Sáng issued PUT /settings/ui.theme 200 in 23 ms; a fresh GET /settings returned ui.theme=\"light\" (revision 24); switching back issued PUT 200 and GET returned \"dark\" (revision 25); document data-theme followed both ways."
+    }
+  },
+  {
+    "ac_id": "AC-17",
+    "stage": "release",
+    "acting_agent": "evidence-auditor",
+    "evidence": {
+      "claim": "AC-17 the configuration center stays a modal and its sections are focusable controls.",
+      "report_ref": "docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md (deferral table)",
+      "owner": "qa-engineer",
+      "defer_reason": "The modal/role/focusable-control contract is proven at source level only; the live focus walk inside the modal was never driven because no seat in this lane has a browser. The criterion was previously recorded as pass with a named gap, which the release gate correctly read as evidence still owed, so it is now recorded as deferred and never as a pass.",
+      "executable_oracle": "apps/desktop-ui/tests/configuration_center.test.ts (AC-17), complemented by apps/desktop-ui/tests/workbench_a11y.test.ts",
+      "oracle": "configuration_center.test.ts asserts the modal role and that the five section controls are focusable elements from the source text; workbench_a11y.test.ts covers Esc/Tab and the token-driven focus ring at source level. Neither drives a browser.",
+      "oracle_level": "source-contract",
+      "run_receipt": "qa/07-qa-report-w2.md section 4 run 2: exit 0, tests 25, pass 25, fail 0, skipped 0 (run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655), bound to 1591140c4.",
+      "status": "closed",
+      "closed_at": "2026-12-12",
+      "closed_by": "qa-engineer (measured), root session (recorded)",
+      "closure_evidence": "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "owed_at_release": "Met on 2026-12-12 (HEAD b89104e0d): 8/8 Tab presses stayed inside [role=dialog] at 1280x720 and at 390x760, the dialog kept role=dialog and stayed an overlay, and Esc closed it."
+    }
+  },
+  {
+    "ac_id": "AC-20",
+    "stage": "release",
+    "acting_agent": "evidence-auditor",
+    "evidence": {
+      "claim": "AC-20 loading is announced as a polite status with aria-busy and a hidden spinner.",
+      "report_ref": "docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md (deferral table, AC-20)",
+      "owner": "qa-engineer",
+      "defer_reason": "The rendered-DOM announce/busy/spinner assertion is owed as release-time UAT; no seat in this lane has a browser, so only the source contract is proven.",
+      "executable_oracle": "apps/desktop-ui/tests/workbench_states.test.ts (AC-20), complemented by apps/desktop-ui/tests/workbench_a11y.test.ts:22",
+      "oracle": "workbench_states.test.ts:42 asserts role=status, aria-live, \"polite\", aria-busy and an aria-hidden spinner against the StateView.tsx source text; workbench_a11y.test.ts:22 repeats the check at source level. Neither mounts or renders the component.",
+      "oracle_level": "source-contract",
+      "run_receipt": "qa/07-qa-report-w2.md section 4 run 2: exit 0, tests 25, pass 25, fail 0, skipped 0 (run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655), bound to 1591140c4; app bytes unchanged to 18aa6860f.",
+      "status": "closed",
+      "closed_at": "2026-12-12",
+      "closed_by": "qa-engineer (measured), root session (recorded)",
+      "closure_evidence": "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "owed_at_release": "Met on 2026-12-12 at 390x760: the rendered loading block exposed role=status, aria-live=polite, aria-busy=true and a spinner with aria-hidden=\"true\"."
+    }
+  },
+  {
+    "ac_id": "AC-23",
+    "stage": "release",
+    "acting_agent": "evidence-auditor",
+    "evidence": {
+      "claim": "AC-23 Esc closes and restores focus through the Dialog primitive; the ring is token-driven in both themes.",
+      "report_ref": "docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md (deferral table, AC-23)",
+      "owner": "qa-engineer",
+      "defer_reason": "The live focus walk at 390x760 and 1440x900 in both themes is owed as release-time UAT; the Esc/Tab contract is green only at source level.",
+      "executable_oracle": "apps/desktop-ui/tests/workbench_a11y.test.ts (AC-23)",
+      "oracle": "workbench_a11y.test.ts:44 Esc closes and focus returns to the opener; :54 Tab cycles inside the popup; :63 modal dialog with a stable name; :71 keyboard-reachable trigger - all read .tsx source. workbench_states.test.ts:91 asserts /Escape/, /previouslyFocused|returnFocus|activeElement/ and the :focus-visible outline in tokens.css. No browser is driven.",
+      "oracle_level": "source-contract",
+      "run_receipt": "qa/07-qa-report-w2.md section 4 run 2: exit 0, tests 25, pass 25, fail 0, skipped 0 (run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655), bound to 1591140c4; app bytes unchanged to 18aa6860f.",
+      "status": "closed",
+      "closed_at": "2026-12-12",
+      "closed_by": "qa-engineer (measured), root session (recorded)",
+      "closure_evidence": "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "owed_at_release": "Met on 2026-12-12: Esc returned document.activeElement to the rail Cấu hình opener (not body, not another rail button) at 1280x720, 390x760 and 390x760 light; the ring computed as 2px solid #7aa2ff dark / #2563eb light with outline-offset 2px."
+    }
+  },
+  {
+    "ac_id": "AC-25",
+    "stage": "release",
+    "acting_agent": "evidence-auditor",
+    "evidence": {
+      "claim": "AC-25 the four UX measures hold on the measured scenarios.",
+      "report_ref": "docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md (deferral table, AC-25)",
+      "owner": "qa-engineer + person",
+      "defer_reason": "The pre-P6 \"before\" baseline is absent from this checkout, so only the after column is measurable (OD-4); the design plan records the Before column as \"OD-4 gap\". The criterion stays open and is never recorded as a pass.",
+      "executable_oracle": "apps/desktop-ui/tests/workbench_states.test.ts:102",
+      "oracle": "workbench_states.test.ts:102 measures (a) one-action open at :105, (b) zero hand-written state blocks at :112 and (c) a one-column grid at :117 from the CSS media query, all at source level; measure (d) is only assert.ok(APP_ROOT.length > 0) at :121, a non-discriminating stand-in, so even the after column is not fully oracle-backed.",
+      "oracle_level": "source-contract; measure (d) non-discriminating",
+      "run_receipt": "qa/07-qa-report-w2.md section 4 run 2: exit 0, tests 25, pass 25, fail 0, skipped 0 (run_call_00_Rrva5vYdZZ0mN0Gz3AUZ9655), bound to 1591140c4; app bytes unchanged to 18aa6860f.",
+      "status": "closed",
+      "closed_at": "2026-12-12",
+      "closed_by": "qa-engineer (measured), root session (recorded)",
+      "closure_evidence": "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "owed_at_release": "Met on 2026-12-12 with the baseline blobs the feature brief names (c3b46c56e/4fba74078): (a) 1 -> 1, (b) 2 -> 0, (c) 2 crushed topbar controls -> 0 with 0 scrollbars on both sides, (d) 0 -> 0 with the same scripts/check-tokens.mjs instrument on both trees. The (d) oracle now spawns that script instead of a non-discriminating constant."
+    }
+  }
+]
