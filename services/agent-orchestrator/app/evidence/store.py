@@ -15,13 +15,27 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import threading
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 _SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+#: One lock per evidence directory. ``_append_manifest`` is a read-modify-write,
+#: so two parallel case writers in the same bundle would drop entries; the guard
+#: below only protects the registry of locks, never the manifest itself.
+_MANIFEST_LOCKS: dict[str, threading.Lock] = {}
+_LOCKS_GUARD = threading.Lock()
+
+
+def _manifest_lock(directory: Path) -> threading.Lock:
+    key = str(directory.resolve())
+    with _LOCKS_GUARD:
+        return _MANIFEST_LOCKS.setdefault(key, threading.Lock())
 
 
 class EvidenceError(ValueError):
@@ -230,14 +244,27 @@ class EvidenceStore:
         return target
 
     def _append_manifest(self, directory: Path, record: EvidenceRecord) -> None:
+        """Append one entry, serialised per bundle and written atomically.
+
+        Campaign workers append to their own case dirs in parallel; an unlocked
+        read-modify-write loses entries, and a half-written file makes
+        ``verify_bundle`` demote a complete run to UNKNOWN. The temp file sits
+        beside the manifest and is replaced in one step, so a reader never sees a
+        partial array (and it is removed before the hash pass looks at the dir).
+        """
         manifest = directory / "manifest.json"
-        entries: list[dict[str, Any]] = []
-        if manifest.exists():
-            entries = json.loads(manifest.read_text(encoding="utf-8"))
         entry = record.as_dict()
         entry["created_at"] = datetime.now(timezone.utc).isoformat()
-        entries.append(entry)
-        manifest.write_text(json.dumps(entries, indent=2, ensure_ascii=False), encoding="utf-8")
+        with _manifest_lock(directory):
+            entries: list[dict[str, Any]] = []
+            if manifest.exists():
+                entries = json.loads(manifest.read_text(encoding="utf-8"))
+            entries.append(entry)
+            temporary = manifest.with_suffix(".json.part")
+            temporary.write_text(
+                json.dumps(entries, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+            os.replace(temporary, manifest)
 
 
 def verify_bundle_dir(
