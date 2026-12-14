@@ -1,0 +1,52 @@
+{
+  "route_id": "LANE-1797210045846-96b8",
+  "intent": {
+    "artifact": "sdlc_state",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1797210045859,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Reopen M-020, xoá owner-hold-reason lỗi thời bằng owner_hold+owner_resume, rồi chạy lại stage và phát hành lại",
+  "reason": "Chủ sở hữu đã quyết: reopen M-020 để xoá owner-hold cũ, rồi chạy lại các stage và release lại; đây là thao tác trạng thái pipeline do software-project-manager thực hiện.",
+  "signals": [
+    "owner chose 'Reopen rồi release lại' in chat 2026-12-14",
+    "op=owner_resume refused on released lane: SDLC_E_CLAIM_REQUIRED",
+    "sdlc_claim refused: not claimable (status: done)",
+    "fix_hint: orchestrator re-enters a completed module via ai-kit-state-recover op=reopen",
+    "release-revision 8466d553 will be cleared by reopen; user accepts a new release-revision",
+    "stale reason names two gaps now closed: _gates.json:75 and receipts closed"
+  ],
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "deliverable",
+    "targets": [
+      "docs/modules/M-020-workbench-ux/_state.md",
+      "docs/modules/M-020-workbench-ux/qa/07-qa-report-release-uat.md",
+      "docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json"
+    ],
+    "estimated_lines": 30,
+    "tier": "S2"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}

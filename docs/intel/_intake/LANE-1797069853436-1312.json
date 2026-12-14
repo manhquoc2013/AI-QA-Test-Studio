@@ -1,0 +1,48 @@
+{
+  "route_id": "LANE-1797069853436-1312",
+  "intent": {
+    "artifact": "sdlc_state",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1797069853441,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Xoá owner-hold lỗi thời của module M-020 bằng đường recover đúng chuẩn (owner_resume)",
+  "reason": "Đây là thao tác trạng thái SDLC trên docs/modules/M-020-workbench-ux/_state.md, do software-project-manager sở hữu qua ai-kit-state-recover; trường owner-hold-reason là trường bảo vệ nên field/patch bị từ chối.",
+  "signals": [
+    "ai-kit sdlc state update --op field --path owner-hold-reason → MCP_E_INVALID_INPUT: protected owner-hold-reason field",
+    "fix_hint: software-project-manager runs ai-kit-state-recover op=owner_hold / op=owner_resume with approval_ref",
+    "M-020 owner-hold: approved, released: true (release-revision 8466d553)",
+    "reason text from 2026-12-11 names two gaps that are now closed"
+  ],
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "edit",
+    "targets": [
+      "docs/modules/M-020-workbench-ux/_state.md"
+    ],
+    "estimated_lines": 3,
+    "tier": "S0"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}
