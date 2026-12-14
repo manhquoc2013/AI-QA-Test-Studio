@@ -53,6 +53,24 @@ class KeyringSecretStore:
         service, _, name = str(key).partition("/")
         return self._backend().get_password(service, name or service)
 
+    def put(self, key: str, value: str) -> None:
+        """Write the value to the OS credential store (DPAPI/Keychain/libsecret).
+
+        The value never lands in the settings database: the record keeps only
+        ``keyring://<service>/<name>``. Encryption at rest is the backend's job —
+        on Windows that is DPAPI, bound to the user account.
+        """
+        service, _, name = str(key).partition("/")
+        self._backend().set_password(service, name or service, str(value))
+
+    def revoke(self, key: str) -> None:
+        """Remove a stored value; a missing entry is not an error."""
+        service, _, name = str(key).partition("/")
+        try:
+            self._backend().delete_password(service, name or service)
+        except Exception:  # the backend raises when nothing is stored
+            return
+
 
 def default_store() -> Any:
     """The keyring-backed store used when the caller injects none."""

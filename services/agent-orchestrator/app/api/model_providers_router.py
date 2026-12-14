@@ -233,6 +233,33 @@ async def put_provider(provider_id: str, request: Request) -> JSONResponse:
     )
 
 
+@router.put("/providers/{provider_id}/secret")
+async def put_provider_secret(provider_id: str, request: Request) -> JSONResponse:
+    """Store an API key in the OS credential store and hand back its reference.
+
+    The value is never echoed, never audited and never written to settings: the
+    provider record only gains ``keyring://ai-qa-test-studio/<provider_id>``,
+    which :func:`app.security.secrets.resolve_secret` opens in-process. At rest
+    the value is encrypted by the platform (DPAPI on Windows, Keychain on macOS,
+    libsecret on Linux), so a copied settings database carries no credential.
+    """
+    body = await read_body(request)
+    api_key = body.get("api_key")
+    if not isinstance(api_key, str) or not api_key.strip():
+        return JSONResponse(status_code=400, content={"code": "api_key_required"})
+    service = "ai-qa-test-studio"
+    from app.data.secrets import default_store
+
+    try:
+        default_store().put(f"{service}/{provider_id}", api_key.strip())
+    except Exception:  # no keyring backend: refuse rather than store plaintext
+        return JSONResponse(status_code=503, content={"code": "secret_store_unavailable"})
+    return JSONResponse(
+        status_code=200,
+        content={"secret_ref": f"keyring://{service}/{provider_id}"},
+    )
+
+
 @router.delete("/providers/{provider_id}")
 async def delete_provider(provider_id: str, request: Request) -> JSONResponse:
     """Remove one record; the last removal drops the row and leaves one audit entry."""

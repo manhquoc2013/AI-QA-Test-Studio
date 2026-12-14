@@ -59,6 +59,20 @@ export async function saveProvider(
 }
 
 /** Remove one record. The revision makes the read-then-delete a single CAS. */
+/** Store an API key in the OS keyring; the record keeps only the returned ref. */
+export async function storeProviderApiKey(
+  id: string,
+  apiKey: string,
+  config: RuntimeConfig = runtimeConfig(),
+): Promise<string> {
+  const { body } = await requestJson<{ secret_ref: string }>(
+    `/models/providers/${encodeURIComponent(id)}/secret`,
+    { method: "PUT", body: JSON.stringify({ api_key: apiKey }) },
+    config,
+  );
+  return body.secret_ref;
+}
+
 export async function deleteProvider(
   id: string,
   ifRevision: number,
