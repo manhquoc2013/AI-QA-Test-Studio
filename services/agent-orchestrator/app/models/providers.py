@@ -73,6 +73,7 @@ RECORD_FIELDS: tuple[str, ...] = (
     "name",
     "base_url",
     "model",
+    "models",
     "secret_ref",
     "timeout",
     "retry",
@@ -86,6 +87,10 @@ TIMEOUT_RANGE = (1, 120)
 RETRY_RANGE = (0, 3)
 MAX_HEADERS = 10
 MAX_TEXT = 2048
+#: One endpoint and one key can serve many model ids; the record keeps them all
+#: and names the default first, so every reader that wants "the model" still
+#: gets one string.
+MAX_MODELS = 20
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 _SAFE_LABEL_RE = re.compile(r"^[A-Za-z0-9_.-]{1,40}$")
 _LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
@@ -332,6 +337,41 @@ def _text(raw: Any, field: str, provider_id: str) -> str:
     return raw.strip()
 
 
+def _models(raw_models: Any, raw_default: Any, provider_id: str) -> list[str]:
+    """The record's model list, default first, deduped; at least one model.
+
+    Backward compatible: a body that sends only ``model`` gets ``[model]``. A
+    body that sends both puts the named default first, so ``model`` and
+    ``models[0]`` never disagree.
+    """
+    default = ""
+    if raw_default not in (None, ""):
+        default = _text(raw_default, "model", provider_id)
+    ordered: list[str] = [default] if default else []
+    if raw_models is not None:
+        if not isinstance(raw_models, list) or not 1 <= len(raw_models) <= MAX_MODELS:
+            raise refuse(
+                "invalid_type",
+                f"models must be a list of 1..{MAX_MODELS} model names",
+                field="models",
+                provider_id=provider_id,
+                expected="list",
+            )
+        for item in raw_models:
+            name = _text(item, "models", provider_id)
+            if name not in ordered:
+                ordered.append(name)
+    if not ordered:
+        raise refuse(
+            "invalid_type",
+            "a provider needs at least one model",
+            field="model",
+            provider_id=provider_id,
+            expected="string",
+        )
+    return ordered
+
+
 def _bounded_int(raw: Any, field: str, bounds: tuple[int, int], provider_id: str) -> int:
     low, high = bounds
     if isinstance(raw, bool) or not isinstance(raw, int) or not low <= raw <= high:
@@ -383,13 +423,16 @@ def validate_provider(provider_id: Any, payload: Any) -> dict[str, Any]:
         "kind": kind,
         "name": _text(payload.get("name"), "name", pid),
         "base_url": validate_base_url(payload.get("base_url"), pid),
-        "model": _text(payload.get("model"), "model", pid),
+        "model": "",  # replaced below by the first entry of the model list
+        "models": _models(payload.get("models"), payload.get("model"), pid),
         "secret_ref": validate_secret_ref(payload.get("secret_ref"), pid),
         "timeout": _bounded_int(payload.get("timeout", 60), "timeout", TIMEOUT_RANGE, pid),
         "retry": _bounded_int(payload.get("retry", 0), "retry", RETRY_RANGE, pid),
         "headers": validate_headers(payload.get("headers", {}), pid),
         "enabled": payload.get("enabled", True),
     }
+    # One spelling of the default: the first model the record carries.
+    record["model"] = record["models"][0]
     if not isinstance(record["enabled"], bool):
         raise refuse(
             "invalid_type",

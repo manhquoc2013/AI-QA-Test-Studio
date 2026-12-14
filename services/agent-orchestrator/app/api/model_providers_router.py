@@ -202,11 +202,12 @@ async def put_provider(provider_id: str, request: Request) -> JSONResponse:
     body = await read_body(request)
     ctx = resolve_scope(request, body)
     if_revision = require_if_revision(request, body)
+    items, _ = current_layer(request, ctx)
+    body = _keep_secret_on_edit(body, items, provider_id)
     try:
         record = validate_provider(provider_id, body)
     except SettingValueError as exc:
         raise failure(exc) from None
-    items, _ = current_layer(request, ctx)
     index = find_index(items, record["id"])
     if index >= 0:
         items[index] = record
@@ -231,6 +232,30 @@ async def put_provider(provider_id: str, request: Request) -> JSONResponse:
         },
         headers={"ETag": result.etag},
     )
+
+
+def _keep_secret_on_edit(
+    body: dict[str, Any], items: list[Any], provider_id: str
+) -> dict[str, Any]:
+    """An update that omits the credential keeps the one already stored.
+
+    The list never echoes a ref value — ``mask_provider`` reduces it to its
+    scheme — so a form that reopens a saved provider has nothing valid to send
+    back. An absent or empty ``secret_ref`` for an existing id therefore means
+    "unchanged": the stored ref is reused as-is. A new provider still needs one,
+    and the client never supplies a value here — it only decides to keep it.
+    """
+    if body.get("secret_ref") not in (None, ""):
+        return body
+    index = find_index(items, provider_id)
+    if index < 0:
+        return body
+    existing = items[index].get("secret_ref")
+    if isinstance(existing, str) and existing:
+        merged = dict(body)
+        merged["secret_ref"] = existing
+        return merged
+    return body
 
 
 @router.put("/providers/{provider_id}/secret")

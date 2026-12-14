@@ -6,9 +6,13 @@ import {
   draftForPreset,
   emptyDraft,
   isSecretReference,
+  recordModels,
   presetFor,
   PROVIDER_PRESETS,
+  splitModels,
   validateProvider,
+  withDefaultModel,
+  withExtraModels,
 } from "../src/components/settings/providers.ts";
 
 test("every preset prefills a draft and hosted ones need a key", () => {
@@ -127,4 +131,43 @@ test("switching preset replaces a name that was only another preset's label", ()
   assert.equal(draftForPreset("kilo", "OpenAI").name, "Kilo AI Gateway");
   // A name the person typed survives the switch.
   assert.equal(draftForPreset("kilo", "Gateway nội bộ").name, "Gateway nội bộ");
+});
+
+test("one provider carries several models, the default always first", () => {
+  const base = draftForPreset("kilo", "");
+  assert.deepEqual(base.models, ["kilo-auto/free"]);
+
+  const withExtras = withExtraModels(
+    base,
+    "anthropic/claude-sonnet-4.5, meta/muse-ember-1.1:free , kilo-auto/free",
+  );
+  assert.deepEqual(withExtras.models, [
+    "kilo-auto/free",
+    "anthropic/claude-sonnet-4.5",
+    "meta/muse-ember-1.1:free",
+  ]);
+  assert.equal(validateProvider({ ...withExtras, apiKey: "env://QA_KILO_API_KEY" }).ok, true);
+
+  // Changing the default moves it to the front instead of adding a second copy.
+  const moved = withDefaultModel(withExtras, "anthropic/claude-sonnet-4.5");
+  assert.deepEqual(moved.models, [
+    "anthropic/claude-sonnet-4.5",
+    "kilo-auto/free",
+    "meta/muse-ember-1.1:free",
+  ]);
+  assert.equal(recordModels(moved)[0], "anthropic/claude-sonnet-4.5");
+});
+
+test("model names are split on commas, semicolons and newlines", () => {
+  assert.deepEqual(splitModels("a, b;c\nd ,  a "), ["a", "b", "c", "d"]);
+  assert.deepEqual(splitModels("   "), []);
+});
+
+test("the model list is bounded like the service bounds it", () => {
+  const draft = withExtraModels(
+    draftForPreset("kilo", ""),
+    Array.from({ length: 25 }, (_, index) => `m-${index}`).join(", "),
+  );
+
+  assert.match(validateProvider({ ...draft, apiKey: "env://QA_KILO_API_KEY" }).errors.model, /Tối đa/);
 });

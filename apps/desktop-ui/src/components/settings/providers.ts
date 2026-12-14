@@ -101,7 +101,10 @@ export interface ProviderDraft {
   presetId: ProviderPresetId;
   name: string;
   baseUrl: string;
+  /** The default model: always ``models[0]`` when it is not empty. */
   model: string;
+  /** Every model this endpoint serves, default first. */
+  models: string[];
   apiKey: string;
 }
 
@@ -109,6 +112,63 @@ export interface ProviderValidation {
   ok: boolean;
   /** Field name -> Vietnamese error message. */
   errors: Record<"name" | "baseUrl" | "model" | "apiKey", string>;
+}
+
+/** The service refuses more than this per record (`providers.MAX_MODELS`). */
+export const MAX_MODELS = 20;
+
+/** A text field of model names (comma, semicolon or newline) -> a clean list. */
+export function splitModels(text: string): string[] {
+  const out: string[] = [];
+  for (const part of text.split(/[,;\n]/)) {
+    const name = part.trim();
+    if (name.length > 0 && !out.includes(name)) {
+      out.push(name);
+    }
+  }
+  return out;
+}
+
+/** Change the default model; ``models[0]`` follows it, no duplicates. */
+export function withDefaultModel(draft: ProviderDraft, model: string): ProviderDraft {
+  const name = model.trim();
+  // Everything except the new default, the old default included: changing which
+  // model is default must never drop a model the provider serves.
+  const rest = draft.models.filter((item) => item !== name);
+  return { ...draft, model, models: name.length > 0 ? [name, ...rest] : rest };
+}
+
+/** Extra models come from one text field; the default keeps the first slot. */
+export function withExtraModels(draft: ProviderDraft, text: string): ProviderDraft {
+  const name = draft.model.trim();
+  const extras = splitModels(text).filter((item) => item !== name);
+  return { ...draft, models: name.length > 0 ? [name, ...extras] : extras };
+}
+
+/** The list the record carries: default first, bounded. */
+export function recordModels(draft: ProviderDraft): string[] {
+  return draft.models.slice(0, MAX_MODELS);
+}
+
+/**
+ * Toggle one model the provider itself offers into the record's list.
+ *
+ * The default is never removed here — it is chosen in its own field — and the
+ * list stays bounded, so a catalogue with hundreds of ids cannot overflow the
+ * record by clicking down it.
+ */
+export function withModelToggled(draft: ProviderDraft, name: string): ProviderDraft {
+  const model = name.trim();
+  if (model.length === 0 || model === draft.model.trim()) {
+    return draft;
+  }
+  if (draft.models.includes(model)) {
+    return { ...draft, models: draft.models.filter((item) => item !== model) };
+  }
+  if (draft.models.length >= MAX_MODELS) {
+    return draft;
+  }
+  return { ...draft, models: [...draft.models, model] };
 }
 
 /**
@@ -148,11 +208,13 @@ export function draftForPreset(
   const typed = currentName.trim();
   const keepName =
     typed.length > 0 && !PROVIDER_PRESETS.some((other) => other.label === typed);
+  const first = preset.models[0] ?? "";
   return {
     presetId: id,
     name: keepName ? typed : preset.label,
     baseUrl: preset.baseUrl,
-    model: preset.models[0] ?? "",
+    model: first,
+    models: first.length > 0 ? [first] : [],
     apiKey: "",
   };
 }
@@ -185,6 +247,8 @@ export function validateProvider(draft: ProviderDraft): ProviderValidation {
   }
   if (draft.model.trim().length === 0) {
     errors.model = "Nhập tên model sẽ dùng cho các agent.";
+  } else if (draft.models.length > MAX_MODELS) {
+    errors.model = `Tối đa ${MAX_MODELS} model cho một nhà cung cấp.`;
   }
 
   const rawUrl = draft.baseUrl.trim();

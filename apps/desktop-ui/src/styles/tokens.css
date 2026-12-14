@@ -770,6 +770,18 @@ body {
   flex-shrink: 0;
 }
 
+/* Catalogue chips: a wrapping row of the provider's own model ids. */
+.settings-model-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--theme-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
 /* A preset caveat sits in its own inset well with a warning rail. */
 .settings-preset-note {
   margin: 0;
