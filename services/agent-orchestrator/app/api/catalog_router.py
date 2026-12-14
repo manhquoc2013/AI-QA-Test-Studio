@@ -7,9 +7,15 @@ action, and the extension loader still spawns nothing until an operator opts in
 
 Two rules shaped this file:
 
-* **D-10** — no code from ``knowledges/`` is copied into the product. Each skill
-  entry names the reference-library path and the scope to install it at; the
-  package itself stays a reference until someone installs it into a workspace.
+* **Built-in, not offered for install** — every skill the product uses ships as
+  a manifest inside the package (``extensions/builtin/skills/*.json``) and is
+  loaded by the extension loader at startup. The catalogue reads those
+  manifests, so a row says what is actually on disk and whether the loader
+  accepted it (``builtin`` / ``active``) instead of advertising an install line
+  for something the agent cannot reach.
+* **D-10** — no code from ``knowledges/`` is copied into the product. A manifest
+  is this project's own prompt text; ``reference_path`` stays as provenance and
+  nothing from the reference library is vendored or imported.
 * **Verified commands only** — every command below is the one its upstream
   publishes: Context7 and Playwright MCP from their own install lines, MarkItDown
   from the ``markitdown-mcp`` console script, Browser-use from its MCP registry
@@ -21,11 +27,21 @@ everywhere.
 """
 from __future__ import annotations
 
+import json
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter
 
+from app.extensions.loader import PACKAGE_BUILTIN, READY, load_extensions
+
 router = APIRouter(prefix="/catalog", tags=["catalog"])
+
+#: Where the skills shipped with this build live. A manifest here loads at
+#: level ``builtin`` on every start, so it needs no install and cannot be
+#: uninstalled — which is exactly what the workbench should show.
+BUILTIN_SKILLS_DIR = PACKAGE_BUILTIN / "skills"
 
 #: MCP servers whose transport this build can spawn (stdio). A hosted HTTP MCP
 #: (Archify's render API, Context7's HTTP endpoint) is listed as a skill or a note
@@ -74,68 +90,125 @@ DEFAULT_MCP_SERVERS: tuple[dict[str, Any], ...] = (
     },
 )
 
-#: System skills offered with the product. `install` is the command a person
-#: runs, or `reference_path` is where the pack already sits in the reference
-#: library; either way nothing is copied into the repo by this declaration.
-DEFAULT_SKILLS: tuple[dict[str, Any], ...] = (
+#: The catalogue slug, the shipped manifest id, and the purpose a person reads.
+#: The manifest owns name/version/budget/``requires``; this table owns the slug
+#: earlier releases already used, so a rename in the package never breaks the
+#: row a person is looking at. Provenance (``reference_path``/``install``/notes)
+#: stays visible, but it no longer stands in for "where the skill comes from".
+_SKILL_ROWS: tuple[dict[str, Any], ...] = (
+    {
+        "id": "evidence-first",
+        "manifest_id": "S-EVIDENCE-FIRST",
+        "purpose": "Thu bằng chứng cho từng khẳng định trước khi báo pass; không có bằng chứng thì báo FAILED.",
+    },
     {
         "id": "headroom",
-        "name": "Headroom",
+        "manifest_id": "S-HEADROOM",
         "purpose": "Giữ ngữ cảnh trong ngân sách token: cắt tỉa theo mức ưu tiên thay vì cắt thô.",
         "reference_path": "knowledges/skills/headroom",
-        "requires_mcp": [],
-        "scope": "project",
     },
     {
         "id": "anthropic-cybersecurity-skills",
-        "name": "Anthropic cybersecurity skills",
+        "manifest_id": "S-CYBERSECURITY",
         "purpose": "Rà bảo mật theo checklist: auth, secret, injection, đường thoát dữ liệu.",
         "reference_path": "knowledges/skills/anthropic-cybersecurity-skills",
-        "requires_mcp": [],
-        "scope": "project",
     },
     {
         "id": "ai-memory",
-        "name": "AI memory",
+        "manifest_id": "S-AI-MEMORY",
         "purpose": "Ghi nhớ quyết định và bẫy giữa các phiên thay vì hỏi lại người dùng.",
         "reference_path": "knowledges/skills/ai-memory",
-        "requires_mcp": [],
-        "scope": "project",
     },
     {
         "id": "scientific-agent-skills",
-        "name": "Scientific agent skills",
+        "manifest_id": "S-SCIENTIFIC",
         "purpose": "Kỷ luật bằng chứng cho nghiên cứu: nguồn, phép đo, và giới hạn của kết luận.",
         "reference_path": "knowledges/skills/scientific-agent-skills",
-        "requires_mcp": [],
-        "scope": "project",
     },
     {
         "id": "automa",
-        "name": "Automa",
+        "manifest_id": "S-AUTOMA",
         "purpose": "Kịch bản tự động hoá giao diện dạng khối, ghép được với Playwright MCP.",
         "reference_path": "knowledges/skills/automa",
-        "requires_mcp": ["playwright"],
-        "scope": "project",
     },
     {
         "id": "archify",
-        "name": "Archify",
+        "manifest_id": "S-ARCHIFY",
         "purpose": "Sinh sơ đồ kiến trúc/luồng/chuỗi tương tác từ mô tả hoặc bằng chứng trong repo.",
         "install": "npx -y skills@latest add https://github.com/tt-a1i/archify --skill archify",
-        "requires_mcp": [],
-        "scope": "project",
         "notes": "Bản MCP của Archify là streamable-http (https://www.archifyai.com/api/mcp) nên không khai báo ở mục MCP.",
     },
 )
 
 
+@lru_cache(maxsize=1)
+def _accepted_skill_ids() -> frozenset[str]:
+    """Skill ids the extension loader accepts from the shipped package.
+
+    Read once per process: the package does not change while the service runs.
+    A manifest the loader rejects stays in the catalogue with ``active: false``
+    — a person sees the skill is shipped but not usable — rather than vanishing.
+    """
+    try:
+        outcome = load_extensions(PACKAGE_BUILTIN)
+    except Exception:  # noqa: BLE001 - the catalogue must never break the API
+        return frozenset()
+    if outcome.status != READY:
+        return frozenset()
+    return frozenset(
+        item.plugin_id for item in outcome.report.loaded if item.kind == "skill"
+    )
+
+
+def _manifest_path(manifest_id: str) -> Path:
+    """The file a manifest id ships as (``S-HEADROOM`` → ``headroom.json``)."""
+    return BUILTIN_SKILLS_DIR / f"{manifest_id[2:].lower()}.json"
+
+
+def _skill_entry(row: dict[str, Any], accepted: frozenset[str]) -> dict[str, Any]:
+    path = _manifest_path(row["manifest_id"])
+    manifest: dict[str, Any] = {}
+    if path.is_file():
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            manifest = {}
+    requires = manifest.get("requires") or {}
+    entry: dict[str, Any] = {
+        "id": row["id"],
+        "manifest_id": row["manifest_id"],
+        "name": manifest.get("name") or row["id"],
+        "purpose": row["purpose"],
+        "requires_mcp": list(requires.get("mcp") or []),
+        "scope": "builtin",
+        "builtin": path.is_file(),
+        "active": row["manifest_id"] in accepted,
+        "source": f"app/extensions/builtin/skills/{path.name}",
+        "version": manifest.get("version"),
+        "token_budget": manifest.get("token_budget"),
+    }
+    for extra in ("reference_path", "install", "notes"):
+        if row.get(extra):
+            entry[extra] = row[extra]
+    return entry
+
+
+@lru_cache(maxsize=1)
+def builtin_skills() -> tuple[dict[str, Any], ...]:
+    """The skills this build ships, in catalogue order, with their real state."""
+    accepted = _accepted_skill_ids()
+    return tuple(_skill_entry(row, accepted) for row in _SKILL_ROWS)
+
+
 @router.get("/defaults")
 def defaults() -> dict[str, Any]:
-    """What the workbench may offer, with every entry still opt-in."""
+    """What this build ships, plus the MCP servers a person may still opt into."""
     return {
         "mcp": [dict(entry) for entry in DEFAULT_MCP_SERVERS],
-        "skills": [dict(entry) for entry in DEFAULT_SKILLS],
+        "skills": [dict(entry) for entry in builtin_skills()],
         "started": [],
-        "note": "Danh mục chỉ để khai báo: chưa server nào được spawn, chưa skill nào được cài.",
+        "note": (
+            "Kỹ năng đóng gói sẵn trong bản cài và nạp khi dịch vụ khởi động — "
+            "không cần cài thêm. MCP server vẫn chỉ để khai báo: chưa server nào được spawn."
+        ),
     }
