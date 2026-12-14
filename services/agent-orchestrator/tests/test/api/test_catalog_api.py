@@ -1,7 +1,11 @@
-"""GET /catalog/defaults — the MCP servers and skills the product declares.
+"""GET /catalog/defaults — the MCP servers and the skills the product ships.
 
 The catalogue is data, not a spawn: reading it must not start a server or install
 a skill (F-048 AC-2). It sits behind the same bearer gate as ``/projects``.
+
+The QA skills are built in: each row names the manifest that ships inside the
+package (``app/extensions/builtin/skills``) and whether the extension loader
+accepted it, so "available" and "usable" cannot drift apart again.
 
 Commands are pinned here because a wrong one is worse than none: each is the
 install line its upstream publishes (Context7, Playwright MCP, MarkItDown's
@@ -9,6 +13,7 @@ install line its upstream publishes (Context7, Playwright MCP, MarkItDown's
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -17,6 +22,7 @@ from app.api.server import create_app
 from app.storage.db import open_connection
 
 AUTH = {"Authorization": "Bearer s3cret"}
+SERVICE_ROOT = Path(__file__).resolve().parents[3]
 
 #: stdio servers this build can actually open, with the exact argv upstream ships.
 EXPECTED_MCP = {
@@ -27,6 +33,7 @@ EXPECTED_MCP = {
 }
 
 EXPECTED_SKILLS = {
+    "evidence-first",
     "headroom",
     "anthropic-cybersecurity-skills",
     "ai-memory",
@@ -77,7 +84,7 @@ def test_catalog_declares_the_four_servers_with_their_upstream_argv(tmp_path):
         conn.close()
 
 
-def test_catalog_declares_the_system_skills_and_keeps_http_mcp_out(tmp_path):
+def test_catalog_lists_every_skill_built_into_the_app(tmp_path):
     conn, app = _app(tmp_path, "catalog-skills.db")
     try:
         with TestClient(app) as client:
@@ -86,14 +93,25 @@ def test_catalog_declares_the_system_skills_and_keeps_http_mcp_out(tmp_path):
         assert set(skills) == EXPECTED_SKILLS
         for key, entry in skills.items():
             assert entry["purpose"], f"{key} has no stated purpose"
-            assert entry.get("reference_path") or entry.get("install"), (
-                f"{key} names neither a reference path nor an install line"
-            )
+            # Built in: the row points at a manifest that ships with the service,
+            # and it says whether the loader took it — no install step between the
+            # catalogue and a usable skill.
+            assert entry["builtin"] is True, f"{key} does not ship in the package"
+            assert entry["active"] is True, f"{key} ships but the loader refused it"
+            manifest_path = SERVICE_ROOT / entry["source"]
+            assert manifest_path.is_file(), f"{key} names a missing manifest"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            assert manifest["id"] == entry["manifest_id"], f"{key} manifest id drifted"
+            assert manifest["kind"] == "skill", f"{key} is not a skill manifest"
+            requires = (manifest.get("requires") or {}).get("mcp") or []
+            assert entry["requires_mcp"] == requires, f"{key} requirement drifted"
         # Archify's MCP is streamable-http, which this loader cannot open, so it is
         # offered as a skill instead of a broken stdio entry.
         assert "archify" not in {entry["id"] for entry in body["mcp"]}
         assert "skills@latest add" in skills["archify"]["install"]
-        assert skills["automa"]["requires_mcp"] == ["playwright"]
+        # Automa's gate reads the plugin id, not the catalogue slug.
+        assert skills["automa"]["requires_mcp"] == ["MCP-PLAYWRIGHT"]
+        assert "đóng gói sẵn" in body["note"]
     finally:
         conn.close()
 
