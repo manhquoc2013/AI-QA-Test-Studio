@@ -17,6 +17,20 @@ type Load =
   | { kind: "error"; message: string }
   | { kind: "ready"; skills: CatalogSkill[]; note?: string };
 
+/** The manifest's own name, which is what a person looks for in the package. */
+function sourceFile(source?: string): string {
+  if (!source) return "đi kèm bản cài";
+  const cut = source.lastIndexOf("/");
+  return cut >= 0 ? source.slice(cut + 1) : source;
+}
+
+/** The directory it ships in, dimmed under the file name. */
+function sourceDir(source?: string): string {
+  if (!source) return "";
+  const cut = source.lastIndexOf("/");
+  return cut >= 0 ? source.slice(0, cut + 1) : "";
+}
+
 export function SkillsPanel() {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -93,14 +107,26 @@ export function SkillsPanel() {
         )}
 
         {load.kind === "ready" && load.skills.length > 0 && (
-          <Card bodyPadding="flush">
+          <Card bodyPadding="flush" className="ui-table__scroll">
             <Table caption="Kỹ năng đi kèm sản phẩm">
+              {/* The name column keeps room for a two-line Vietnamese title and
+                  the status column keeps its two badges on one row; without the
+                  widths the table gives every column an equal share and the
+                  titles crush into one-word stacks. */}
+              <colgroup>
+                <col style={{ width: "27%" }} />
+                <col />
+                <col style={{ width: "19%" }} />
+                <col style={{ width: "23%" }} />
+              </colgroup>
               <thead>
                 <tr>
                   <th scope="col">Kỹ năng</th>
                   <th scope="col">Dùng để làm gì</th>
                   <th scope="col">Trạng thái</th>
-                  <th scope="col">Nguồn</th>
+                  <th scope="col" className="ui-skills__source">
+                    Nguồn
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -108,8 +134,8 @@ export function SkillsPanel() {
                   <tr key={skill.id}>
                     <td>
                       <strong>{skill.name}</strong>
-                      <div className="settings-hint">
-                        <span className="settings-mono">{skill.manifest_id ?? skill.id}</span>
+                      <div className="ui-text-sm ui-text-3">
+                        <span className="ui-mono">{skill.manifest_id ?? skill.id}</span>
                         {skill.version ? ` · v${skill.version}` : ""}
                       </div>
                     </td>
@@ -131,17 +157,27 @@ export function SkillsPanel() {
                           </Badge>
                         )}
                       </div>
-                      <div className="settings-hint">
+                      <div className="ui-text-sm ui-text-3">
                         {skill.requires_mcp && skill.requires_mcp.length > 0
                           ? `Cần MCP: ${skill.requires_mcp.join(", ")}`
                           : "Không cần MCP"}
                       </div>
                     </td>
-                    <td>
-                      <code className="settings-mono">{skill.source ?? "đi kèm bản cài"}</code>
+                    <td className="ui-skills__source">
+                      {/* File first, directory under it: a 30-character manifest
+                          path in one line breaks mid-word in this column. */}
+                      <code className="ui-mono ui-text-sm" title={skill.source}>
+                        {sourceFile(skill.source)}
+                      </code>
+                      <div className="ui-text-sm ui-text-3" style={{ overflowWrap: "anywhere" }}>
+                        {sourceDir(skill.source)}
+                      </div>
                       {skill.install ? (
-                        <div className="settings-hint">
-                          Bản đầy đủ của upstream: <span className="settings-mono">{skill.install}</span>
+                        <div className="ui-text-sm ui-text-3">
+                          Bản đầy đủ của upstream:{" "}
+                          <span className="ui-mono" style={{ overflowWrap: "anywhere" }}>
+                            {skill.install}
+                          </span>
                         </div>
                       ) : null}
                     </td>
@@ -153,7 +189,7 @@ export function SkillsPanel() {
         )}
 
         {load.kind === "ready" && (
-          <p className="settings-hint">
+          <p className="ui-text-sm ui-text-3">
             {load.note ??
               "Kỹ năng đóng gói sẵn trong bản cài và nạp khi dịch vụ khởi động — không cần cài thêm."}
           </p>
