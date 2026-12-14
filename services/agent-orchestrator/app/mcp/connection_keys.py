@@ -114,6 +114,30 @@ def read_connections(settings: Any, *, scope: str, scope_id: str) -> tuple[list[
     return [item for item in value if isinstance(item, dict)], int(rv.revision or 0)
 
 
+def write_connections(
+    settings: Any,
+    records: Iterable[dict[str, Any]],
+    *,
+    if_revision: int,
+    scope: str,
+    scope_id: str,
+) -> int:
+    """Write the record list at one layer, CAS-guarded by the revision just read.
+
+    The single writer for ``mcp.connections``: the connection endpoint and the
+    startup default consent both go through here, so there is one audited path
+    and a stale revision still loses the race (``StaleRevision`` propagates).
+    """
+    result = settings.put(
+        key=CONNECTIONS_KEY,
+        scope=scope,
+        scope_id=scope_id,
+        value=[dict(item) for item in records],
+        if_revision=if_revision,
+    )
+    return int(getattr(result, "revision", 0) or 0)
+
+
 def read_policy(settings: Any, *, scope: str, scope_id: str) -> tuple[dict, int]:
     rv = settings.resolve(key=POLICY_KEY, scope=scope, scope_id=scope_id)
     value = rv.value if isinstance(rv.value, dict) else {}

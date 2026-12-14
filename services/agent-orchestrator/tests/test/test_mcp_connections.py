@@ -356,7 +356,10 @@ def test_restarts_match_audit_rows(client: TestClient, tmp_path: Path, monkeypat
     connection = getattr(client.app, "state").connection
     app = create_app(connection=connection, settings_keys=MCP_SETTING_KEYS)
     with TestClient(app) as fresh:
-        assert _put(fresh, {"enabled": True, "if_revision": 0}).status_code == 200
+        # Startup now records consent for the builtin servers, so the first write
+        # starts from the revision the list actually carries, not from 0.
+        revision = fresh.get(ROUTE).json()["revision"]
+        assert _put(fresh, {"enabled": True, "if_revision": revision}).status_code == 200
         assert _wait(lambda: _item(fresh)["state"] == "failed", timeout=25.0), _item(fresh)
         restarts = _item(fresh)["restarts"]
     rows = connection.execute(
@@ -437,7 +440,9 @@ def test_ten_probe_cycles_keep_restarts_zero(client: TestClient) -> None:
     are asserted independently, on the row and in the store.
     """
     connection = getattr(client.app, "state").connection
-    assert _put(client, {"enabled": True, "if_revision": 0}).status_code == 200
+    # Boot consent for the builtin servers moves the revision off 0.
+    revision = client.get(ROUTE).json()["revision"]
+    assert _put(client, {"enabled": True, "if_revision": revision}).status_code == 200
     assert _wait(lambda: _item(client)["state"] == "running", timeout=20.0), _item(client)
     audit_before = connection.execute("select count(*) from plugin_audit").fetchone()[0]
     restarts_before = connection.execute(
