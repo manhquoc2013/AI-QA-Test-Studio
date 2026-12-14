@@ -127,12 +127,36 @@ export function reviewSkill(
   return send("POST", SKILLS_ROUTES.install, { source, dry_run: true, ...scopeBody(options) }, config);
 }
 
+/**
+ * The real write. `expectedSha256` is the digest `reviewSkill` showed at consent
+ * (SEC-4), and it travels as `expected_sha256` so the router can refuse a
+ * package swapped between review and install with `checksum_mismatch` (N-1).
+ *
+ * With no digest there is nothing to bind the install to, and the router would
+ * read a missing field as "do not verify the staged copy" — so this refuses
+ * locally instead of sending an unverified write.
+ */
 export function installSkill(
   source: string,
+  expectedSha256: string,
   options: SkillScopeOptions = {},
   config?: RuntimeConfig,
 ): Promise<Record<string, unknown> | SkillRefusal> {
-  return send("POST", SKILLS_ROUTES.install, { source, ...scopeBody(options) }, config);
+  const digest = (expectedSha256 ?? "").trim();
+  if (!digest) {
+    return Promise.resolve({
+      code: "consent_required",
+      reason_code: "consent_required",
+      detail: "Review the package first; the install is bound to the reviewed digest",
+      offending_entry: source,
+    });
+  }
+  return send(
+    "POST",
+    SKILLS_ROUTES.install,
+    { source, expected_sha256: digest, ...scopeBody(options) },
+    config,
+  );
 }
 
 export function previewUpgrade(

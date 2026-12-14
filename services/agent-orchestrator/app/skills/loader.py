@@ -164,6 +164,16 @@ def _same_or_under(path: Path, floor: Path) -> bool:
     return candidate == base or candidate.startswith(base + os.sep)
 
 
+def _is_linked(path: Path) -> bool:
+    """True when ``path`` itself is a link — symlink or win32 junction (N-3).
+
+    ``Path.is_symlink()`` is false for a junction, which is the realistic escape on
+    this platform, so the reparse-aware test is the one every stage path uses.
+    """
+    info = _lstat(path)
+    return info is not None and _stat_is_link(info)
+
+
 def refuse_linked_components(path: os.PathLike[str] | str, floor: os.PathLike[str] | str) -> None:
     """Refuse when any component below ``floor`` is a link (SEC-2).
 
@@ -196,7 +206,9 @@ def _stage_dir(source: Path, staging: Path, writer: _Writer) -> None:
     for directory, dirnames, filenames in os.walk(source, followlinks=False):
         for name in list(dirnames):
             candidate = Path(directory) / name
-            if candidate.is_symlink():
+            # N-3: ``os.walk(followlinks=False)`` still descends a junction, so the
+            # refusal has to be the reparse-aware test, not ``is_symlink``.
+            if _is_linked(candidate):
                 raise PackageRefused(
                     "symlink_escape",
                     "package directory contains a symlinked directory",
@@ -206,7 +218,7 @@ def _stage_dir(source: Path, staging: Path, writer: _Writer) -> None:
             candidate = Path(directory) / name
             if name in IGNORED_NAMES:
                 continue
-            if candidate.is_symlink():
+            if _is_linked(candidate):
                 raise PackageRefused(
                     "symlink_escape",
                     "package directory contains a symlink",
@@ -268,11 +280,15 @@ def stage_package(
     staging_path = Path(staging)
     if not source_path.exists():
         raise PackageRefused("io_error", f"source {source_path} does not exist")
+    if _is_linked(source_path):
+        # N-3: a junction is not ``is_symlink()`` on win32, and reading a package
+        # through one would ingest a tree that lives outside the named source.
+        raise PackageRefused(
+            "symlink_escape", "package source is a symlink or junction", str(source_path)
+        )
     staging_path.mkdir(parents=True, exist_ok=True)
     writer = _Writer(staging_path, max_bytes, max_entries)
     if source_path.is_dir():
-        if source_path.is_symlink():
-            raise PackageRefused("symlink_escape", "package source is a symlink", str(source_path))
         _stage_dir(source_path, staging_path, writer)
     elif source_path.is_file():
         _stage_zip(source_path, staging_path, writer)

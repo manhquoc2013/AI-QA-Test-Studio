@@ -11,14 +11,14 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from app.settings.resolve import normalize_workspace_id
 from app.skills import manage
-from app.skills.install import InstallLimits, install_package
+from app.skills.install import InstallLimits, audit_row, install_package
 from app.skills.loader import PackageRefused
 from app.extensions.manifest import _ID_RE
 
@@ -47,10 +47,58 @@ def _audit_sink(request: Request) -> Any:
     return getattr(extensions, "audit", None)
 
 
+class _RouterRefused(PackageRefused):
+    """A refusal this router decides before any use case runs (N-2).
+
+    ``PackageRefused`` is both the router's wire error and the use case's, so only
+    this subclass proves no read or write happened yet: the route then writes the
+    one deny row without double-counting the row ``app.skills.manage`` writes for
+    a refusal it decides itself.
+    """
+
+
+#: ``plugin_audit.level`` admits only these three (or NULL). A refused scope is
+#: none of them, so such a row carries ``None`` rather than a value the writer's
+#: closed-set check would reject after the refusal was already decided.
+_AUDIT_LEVELS = ("builtin", "workspace", "project")
+
+
+def _record_refusal(request: Request, refused: PackageRefused, *, scope: Any = None) -> None:
+    """Exactly one deny row for one refused request, best-effort (N-2 / CWE-778).
+
+    The row is not what refuses the request: the typed 4xx is already decided, so a
+    failing audit store must not turn it into a 500 and rob the panel of the reason
+    code. A write that is *not* already refused keeps failing closed — those paths
+    call ``audit_row`` directly and let it raise.
+    """
+    level = str(scope) if scope is not None and str(scope) in _AUDIT_LEVELS else None
+    # A path_escape refusal is about the skill id itself; any other router-level
+    # refusal has no skill to name yet, so the route stands in as the target.
+    skill_id = refused.offending_entry if refused.reason_code == "path_escape" else None
+    try:
+        audit_row(
+            _audit_sink(request),
+            "deny",
+            # ``plugin_audit.level`` is nullable; ``audit_row``'s annotation predates a
+            # refusal decided before any level resolved, so the NULL is cast past it.
+            cast(str, level),
+            skill_id,
+            refused.offending_entry or str(request.url.path),
+            "deny",
+            reason_code=refused.reason_code,
+            detail=refused.detail,
+            operation="router_refusal",
+        )
+    except Exception:
+        # The refusal stands without its row: auditing a deny cannot be the thing
+        # that decides whether the deny is reported to the caller.
+        return
+
+
 def _skill_id(value: str) -> str:
     """F-1: a path param is a manifest id; ``..``/``/`` never reach a filesystem call."""
     if not _ID_RE.match(str(value)) or ".." in str(value) or "/" in str(value) or "\\" in str(value):
-        raise PackageRefused("path_escape", f"{value!r} is not a skill id", str(value))
+        raise _RouterRefused("path_escape", f"{value!r} is not a skill id", str(value))
     return str(value)
 
 
@@ -88,7 +136,7 @@ def _refusal(
 def _scope(value: Any) -> str:
     scope = str(value or "project")
     if scope not in SCOPES:
-        raise PackageRefused("builtin_read_only", f"scope {scope!r} is not writable", scope)
+        raise _RouterRefused("builtin_read_only", f"scope {scope!r} is not writable", scope)
     return scope
 
 
@@ -119,7 +167,7 @@ def _project_root(request: Request, value: Any) -> Any:
         return None
     candidate = str(Path(str(value)).resolve())
     if candidate not in _registered_roots(request):
-        raise PackageRefused("project_root_unregistered", f"{value} is not a registered project")
+        raise _RouterRefused("project_root_unregistered", f"{value} is not a registered project")
     return candidate
 
 
@@ -190,7 +238,7 @@ def _pin_scope(request: Request, params: Any, *, write: bool = False) -> tuple[s
         if not (project_id or root) and not write:
             # Read-only inventory with no project named: the global layer's pins.
             return "global", ""
-        raise PackageRefused(
+        raise _RouterRefused(
             "project_root_unregistered",
             f"{project_id or root or layer} names no registered project",
         )
@@ -206,7 +254,7 @@ def _pin_scope(request: Request, params: Any, *, write: bool = False) -> tuple[s
             "",
         )
         if not workspace:
-            raise PackageRefused(
+            raise _RouterRefused(
                 "project_root_unregistered", f"project {chosen} names no workspace"
             )
         return "workspace", workspace
@@ -221,25 +269,65 @@ def _governing_pins(settings: Any, request: Request, params: Any) -> dict[str, A
     a pin must not be bypassed by previewing or applying at the other layer. The
     map is keyed by ``skill_id``, so the most specific layer read last wins.
 
-    A request that names no registered project can only carry global pins; a layer
-    keyed by a project that has no workspace path contributes nothing.
+    The merge itself is ``app.skills.manage.governing_pins`` — the same one a step
+    loads through — so the inventory, the write gate and the runtime cannot drift
+    into two ladders (R-A). A workspace-scoped write that names no project still
+    means one workspace, the session's, and that workspace's pins govern it (N-6);
+    a project-scoped write that names no project means the session's project the
+    same way, so the project layer's pins govern it too. Global only stays the
+    fallback for a request neither layer resolves for.
     """
-    merged: dict[str, Any] = dict(_pins(settings, "global", ""))
     named = dict(params or {})
+    requested = str(named.get("scope") or "project")
     named["scope"] = "project"
+    if requested == "project" and not (named.get("project_id") or named.get("project_root")):
+        # ``_pin_scope`` reads a nameless project scope as read-only and falls back
+        # to global alone; the session's project is the identity the runtime already
+        # loads under, so its pins must gate an upgrade of that project's copy.
+        session_project = _session_project_id(request)
+        if session_project:
+            named["project_id"] = session_project
     layer, project_id = _pin_scope(request, named)
     if layer != "project":
-        return merged
+        workspace_id = _session_workspace(request) if requested == "workspace" else ""
+        return manage.governing_pins(settings, workspace_id=workspace_id)
     try:
         workspace_scope, workspace_id = _pin_scope(
             request, {"scope": "workspace", "project_id": project_id}
         )
     except PackageRefused:
         workspace_scope, workspace_id = "", ""
-    if workspace_scope == "workspace":
-        merged.update(_pins(settings, workspace_scope, workspace_id))
-    merged.update(_pins(settings, "project", project_id))
-    return merged
+    return manage.governing_pins(
+        settings,
+        project_id=project_id,
+        workspace_id=workspace_id if workspace_scope == "workspace" else "",
+    )
+
+
+def _session_project_id(request: Request) -> str:
+    """The project id this desktop session is looking at (N-6), from the same identity.
+
+    ``active_scope_ids`` is the identity the runtime already resolves its pin layer
+    from, so a project-scoped write that omits ``project_root``/``project_id`` is
+    still governed by the pins that project's copy loads under.
+    """
+    from app.agents.reasoning_settings import active_scope_ids
+
+    project_id, _ = active_scope_ids(getattr(request.app.state, "connection", None))
+    return str(project_id) if project_id else ""
+
+
+def _session_workspace(request: Request) -> str:
+    """The workspace path this desktop session is looking at (N-6), normalised.
+
+    ``active_scope_ids`` is the identity the runtime already resolves its pin layer
+    from, so a workspace-scoped write that omits ``project_root`` is still governed
+    by the pins a step in that workspace loads.
+    """
+    from app.agents.reasoning_settings import active_scope_ids
+
+    _, workspace_id = active_scope_ids(getattr(request.app.state, "connection", None))
+    return normalize_workspace_id(workspace_id) if workspace_id else ""
 
 
 def _wire(value: Any) -> Any:
@@ -253,10 +341,18 @@ async def list_skills(request: Request, project_root: str | None = None) -> Any:
     settings = _settings(request)
     try:
         root = _project_root(request, project_root)
+    except _RouterRefused as refused:
+        _record_refusal(request, refused)
+        return _refuse(refused.reason_code, status=403, detail=refused.detail)
     except PackageRefused as refused:
         return _refuse(refused.reason_code, status=403, detail=refused.detail)
     try:
-        pins = _pins(settings, *_pin_scope(request, request.query_params))
+        # S-4: the same merged map the upgrade gate reads, not one layer, so the
+        # inventory cannot report ``pinned: false`` for a copy the next apply refuses.
+        pins = _governing_pins(settings, request, request.query_params)
+    except _RouterRefused as refused:
+        _record_refusal(request, refused)
+        return _chip(refused)
     except PackageRefused as refused:
         return _chip(refused)
     model = manage.list_skills(_default_root(request), project_root=root, pins=pins)
@@ -280,6 +376,9 @@ async def install(request: Request) -> Any:
             audit=_audit_sink(request),
             dry_run=bool(body.get("dry_run")),
         )
+    except _RouterRefused as refused:
+        _record_refusal(request, refused, scope=body.get("scope"))
+        return _chip(refused)
     except PackageRefused as refused:
         return _chip(refused)
     if report.status not in ("installed", "ready", "already_installed"):
@@ -313,6 +412,9 @@ async def preview(request: Request, skill_id: str) -> Any:
             limits=_limits(settings),
             audit=_audit_sink(request),
         )
+    except _RouterRefused as refused:
+        _record_refusal(request, refused, scope=body.get("scope"))
+        return _chip(refused)
     except PackageRefused as refused:
         return _chip(refused)
     return _wire(diff)
@@ -335,6 +437,9 @@ async def apply(request: Request, skill_id: str) -> Any:
             limits=_limits(settings),
             audit=_audit_sink(request),
         )
+    except _RouterRefused as refused:
+        _record_refusal(request, refused, scope=body.get("scope"))
+        return _chip(refused)
     except PackageRefused as refused:
         return _chip(refused)
     return _wire(report)
@@ -351,6 +456,9 @@ async def uninstall(request: Request, skill_id: str, scope: str = "project") -> 
             project_root=_project_root(request, request.query_params.get("project_root")),
             audit=_audit_sink(request),
         )
+    except _RouterRefused as refused:
+        _record_refusal(request, refused, scope=scope)
+        return _chip(refused)
     except PackageRefused as refused:
         return _chip(refused)
     return _wire(report)
@@ -362,6 +470,13 @@ async def pin(request: Request, skill_id: str) -> Any:
     body = await _body(request)
     version = str(body.get("version") or "")
     if not version:
+        # CWE-778: the 422 the panel shows is still a deny the trail must hold, so it
+        # goes through the one helper every other router refusal writes its row with.
+        _record_refusal(
+            request,
+            _RouterRefused("invalid_version", "version is required"),
+            scope=body.get("scope"),
+        )
         return _refuse("invalid_version", field="version")
     try:
         _skill_id(skill_id)
@@ -375,6 +490,9 @@ async def pin(request: Request, skill_id: str) -> Any:
             scope_id=pin_scope_id,
             audit=_audit_sink(request),
         )
+    except _RouterRefused as refused:
+        _record_refusal(request, refused, scope=body.get("scope"))
+        return _chip(refused)
     except PackageRefused as refused:
         return _chip(refused)
     return {"skill_id": skill_id, "version": version}
@@ -394,6 +512,9 @@ async def unpin(request: Request, skill_id: str, scope: str = "project") -> Any:
             scope_id=pin_scope_id,
             audit=_audit_sink(request),
         )
+    except _RouterRefused as refused:
+        _record_refusal(request, refused, scope=scope)
+        return _chip(refused)
     except PackageRefused as refused:
         return _chip(refused)
     return {"skill_id": skill_id, "pinned": False}

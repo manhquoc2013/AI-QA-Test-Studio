@@ -85,6 +85,10 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
 
   const options = { scope, projectRoot };
   const reviewed = consent !== null && consent.status === "ready" && reviewedSource === source;
+  // The digest rendered in the consent block is the one Import sends (N-1): with
+  // no digest there is nothing to verify the staged copy against, so Import stays
+  // shut even when the reviewed package is on screen.
+  const consentDigest = (consent?.sha256 ?? "").trim();
 
   return (
     <section className="settings-stack">
@@ -145,9 +149,15 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
             Review
           </Button>
           <Button
-            disabled={busy || !reviewed}
-            title={reviewed ? "Install the reviewed package" : "Review the package first"}
-            onClick={() => void run(() => installSkill(source, options, runtimeConfig()))}
+            disabled={busy || !reviewed || consentDigest.length === 0}
+            title={
+              reviewed && consentDigest.length > 0
+                ? "Install the reviewed package"
+                : "Review the package first"
+            }
+            onClick={() =>
+              void run(() => installSkill(source, consentDigest, options, runtimeConfig()))
+            }
           >
             Import
           </Button>

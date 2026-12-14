@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1797219514805,
+  "triage_id": "TRI-1797218890697-63f9",
+  "task_id": "ses_939c278cf5e7b34fbc9ff0bd8d2dc1f6bbc1222f00bebb70d0ea90ecec92048f",
+  "seat": "security-auditor",
+  "verdict": "Pass",
+  "attribution": "brief",
+  "measured": {
+    "loc_changed": 298,
+    "files_touched": 6
+  }
+}

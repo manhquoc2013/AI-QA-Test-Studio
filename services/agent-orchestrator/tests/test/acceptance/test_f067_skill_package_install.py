@@ -25,8 +25,10 @@ from __future__ import annotations
 import hashlib
 import importlib
 import json
+import os
 import stat
 import struct
+import subprocess
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -821,3 +823,83 @@ def test_ac1_consent_excerpt_samples_head_and_tail(tmp_path: Path) -> None:
     assert "HEAD-MARKER" in excerpt, "AC-1: the excerpt keeps the head"
     assert "TAIL-MARKER" in excerpt, "AC-1 SEC-4: the excerpt also samples the tail"
     assert len(excerpt) < len(prompt), "AC-1: the excerpt is a sample, not the whole prompt"
+
+
+# -- AC-3 / N-3: a reparse point inside the source tree ----------------------
+
+
+def _try_dir_link(link: Path, target: Path) -> str | None:
+    """Make a directory link and name its kind, or ``None`` where the host allows neither.
+
+    Windows without SeCreateSymbolicLinkPrivilege cannot make a symlink, but an
+    unprivileged user can still make a junction (``mklink /J``). N-3 is about the
+    reparse point itself, so the oracle runs on either kind and skips only where
+    the platform can build neither.
+    """
+    link.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.symlink(target, link, target_is_directory=True)
+        return "symlink"
+    except (OSError, NotImplementedError):
+        pass
+    created = subprocess.run(
+        ["cmd", "/c", "mklink", "/J", str(link), str(target)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if created.returncode != 0:
+        return None
+    return "junction"
+
+
+def test_ac3_dir_source_refuses_a_junction_inside_the_tree(tmp_path: Path) -> None:
+    """AC-3 / N-3 — a link *inside* the source tree is refused, never walked.
+
+    N-3: ``os.walk`` descended a Windows junction as if it were a plain
+    directory, so a package could smuggle an outside tree into its own install.
+    Staging must see the reparse point and refuse with ``symlink_escape`` before
+    one byte of the linked tree is copied.
+    """
+    root = tmp_path / "extensions"
+    project = tmp_path / "project"
+    outside = tmp_path / "outside"
+    (outside / "assets").mkdir(parents=True)
+    (outside / "SKILL.json").write_text("{}", encoding="utf-8")
+    (outside / "assets" / "secret.md").write_text("outside the package", encoding="utf-8")
+
+    package = _write_package(tmp_path / "pkg", skill_id="SK-1", version="1.0.0")
+    kind = _try_dir_link(package / "linked", outside)
+    if kind is None:
+        pytest.skip("platform can build neither a symlink nor a junction")
+
+    audit = _Audit()
+    report = _install(package, scope="project", root=root, project_root=project, audit=audit)
+
+    status = _field(report, "status")
+    reason = _field(report, "reason_code")
+    assert status in ("refused", "rolled_back"), (
+        f"AC-3 N-3 ({kind}): a linked entry must refuse the package, got {status!r}"
+    )
+    assert reason == "symlink_escape", (
+        f"AC-3 N-3 ({kind}): expected symlink_escape, got {reason!r}"
+    )
+    assert "linked" in str(_field(report, "offending_entry")), (
+        f"AC-3 N-3 ({kind}): the refusal names the linked entry, got "
+        f"{_field(report, 'offending_entry')!r}"
+    )
+    assert "SK-1" not in _loaded_skills(_load(root, project)), (
+        f"AC-3 N-3 ({kind}): a refused package installs nothing"
+    )
+    # ``rglob`` follows the junction, so scan only the declared target trees for
+    # content that came from outside the package.
+    copied = [
+        str(path)
+        for tree in (root, project)
+        for path in tree.rglob("secret.md")
+    ]
+    assert copied == [], f"AC-3 N-3 ({kind}): the linked tree was copied to {copied}"
+    assert len(audit.deny) == 1, (
+        f"AC-3 N-3 ({kind}): exactly one deny audit row, got "
+        f"{[_row_text(row) for row in audit.rows]}"
+    )
