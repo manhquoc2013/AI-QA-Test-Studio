@@ -272,7 +272,14 @@ function isLocalHost(hostname: string): boolean {
  * path smuggled into the base URL, requires https off-box, and requires a key
  * for hosted presets.
  */
-export function validateProvider(draft: ProviderDraft): ProviderValidation {
+export function validateProvider(
+  draft: ProviderDraft,
+  /**
+   * An edit reopens a saved record whose credential the list never echoes back,
+   * so an empty key field means "keep the stored one" — not "missing".
+   */
+  options: { keyStored?: boolean } = {},
+): ProviderValidation {
   const errors: ProviderValidation["errors"] = {
     name: "",
     baseUrl: "",
@@ -321,7 +328,7 @@ export function validateProvider(draft: ProviderDraft): ProviderValidation {
   // endpoint writes it to the OS credential store and the record keeps only the
   // keyring:// reference that comes back.
   const ref = draft.apiKey.trim();
-  if (preset.requiresKey && ref.length === 0) {
+  if (preset.requiresKey && ref.length === 0 && options.keyStored !== true) {
     errors.apiKey = "Dán khoá API (sẽ lưu vào kho bảo mật) hoặc nhập env://TEN_BIEN.";
   } else if (ref.includes("://") && !isSecretReference(ref)) {
     errors.apiKey = "Tham chiếu chỉ nhận env:// hoặc keyring://; khoá thô thì dán thẳng.";

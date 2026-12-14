@@ -149,7 +149,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [modelQuery, setModelQuery] = useState("");
   const [manualModel, setManualModel] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
-  const validation = validateProvider(draft);
+  // While editing, an empty key field keeps the stored credential (the service
+  // reuses the ref), so it must not block the save.
+  const validation = validateProvider(draft, { keyStored: editingId !== null });
 
   // AC-16: when the settings schema declares `ui.theme`, the store value wins
   // over the boot-time local mirror once the popup opens.
