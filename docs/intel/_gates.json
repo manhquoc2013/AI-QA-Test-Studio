@@ -73,6 +73,12 @@
       "node --test apps/desktop-ui/tests/app_shell.test.ts apps/desktop-ui/tests/f070_f071_contract.test.ts",
       "node --test apps/desktop-ui/tests/design_tokens_contract.test.ts apps/desktop-ui/tests/configuration_center.test.ts apps/desktop-ui/tests/workbench_states.test.ts apps/desktop-ui/tests/workbench_a11y.test.ts",
       "node --test apps/desktop-ui/tests/acceptance/workbench-ux/ac13_secret_negative.test.ts"
+    ],
+    "M-005": [
+      "cargo check --workspace --all-targets",
+      "cargo test -p qa-runner-mcp --test tools_contract",
+      "cargo test -p qa-runner-mcp --test tools_list",
+      "cargo test -p qa-runner-mcp --test checks_http_response"
     ]
   },
   "retired": [
