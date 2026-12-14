@@ -13,6 +13,7 @@ import json
 import socket
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
 from typing import Any, Protocol, Sequence
 
 DEFAULT_TIMEOUT_SECONDS = 60.0
@@ -40,6 +41,59 @@ class LLMTransportError(LLMError):
     def __init__(self, reason: Any) -> None:
         self.reason = reason
         super().__init__(f"chat completions request failed: {reason}")
+
+
+@dataclass(frozen=True)
+class ToolCall:
+    """One function the model asked for; ``arguments`` is already parsed JSON."""
+
+    id: str
+    name: str
+    arguments: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class LLMReply:
+    """One assistant turn: text, and any tool calls the model requested."""
+
+    content: str = ""
+    tool_calls: tuple[ToolCall, ...] = ()
+
+
+def _parse_tool_calls(raw: Any) -> tuple[ToolCall, ...]:
+    """Normalise ``message.tool_calls``; a malformed call fails the turn.
+
+    Arguments arrive as a JSON *string* in the OpenAI shape and as an object in
+    some compatible servers, so both are accepted. A call with no usable name or
+    unparsable arguments is an ``LLMError`` (the runtime retries the step) rather
+    than a silently dropped call.
+    """
+    if not isinstance(raw, list):
+        return ()
+    calls: list[ToolCall] = []
+    for index, item in enumerate(raw):
+        function = item.get("function") if isinstance(item, dict) else None
+        if not isinstance(function, dict):
+            continue
+        name = function.get("name")
+        if not isinstance(name, str) or not name:
+            raise LLMError("tool call has no name")
+        arguments = function.get("arguments")
+        if isinstance(arguments, str):
+            try:
+                arguments = json.loads(arguments or "{}")
+            except json.JSONDecodeError as exc:
+                raise LLMError("tool call arguments are not JSON") from exc
+        if not isinstance(arguments, dict):
+            arguments = {}
+        calls.append(
+            ToolCall(
+                id=str(item.get("id") or f"call_{index}"),
+                name=name,
+                arguments=arguments,
+            )
+        )
+    return tuple(calls)
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -88,9 +142,43 @@ class ScriptedLLM:
     fails loudly instead of looping or returning garbage.
     """
 
-    def __init__(self, responses: Sequence[str]) -> None:
+    def __init__(self, responses: Sequence[str | LLMReply]) -> None:
         self._responses = list(responses)
         self.calls: list[dict[str, Any]] = []
+        #: The tool-aware record (messages + offered tools); ``calls`` keeps its
+        #: long-standing four-key shape so older contracts still pin it.
+        self.chat_calls: list[dict[str, Any]] = []
+
+    def chat(
+        self,
+        *,
+        messages: Sequence[Any],
+        tools: Sequence[Any] | None = None,
+        model: str | None = None,
+        max_tokens: int | None = None,
+        reasoning_effort: str | None = None,
+    ) -> LLMReply:
+        """Pop the next scripted turn; a bare string is a plain text turn."""
+        if not self._responses:
+            raise LLMError("ScriptedLLM: no scripted response left")
+        rows = [dict(row) for row in messages]
+        system = rows[0].get("content", "") if rows else ""
+        user = rows[-1].get("content", "") if rows else ""
+        self.calls.append(
+            {"system": system, "user": user, "model": model, "max_tokens": max_tokens}
+        )
+        self.chat_calls.append(
+            {
+                "system": system,
+                "user": user,
+                "model": model,
+                "max_tokens": max_tokens,
+                "messages": rows,
+                "tools": list(tools or ()),
+            }
+        )
+        item = self._responses.pop(0)
+        return item if isinstance(item, LLMReply) else LLMReply(content=str(item))
 
     def complete(
         self,
@@ -100,12 +188,15 @@ class ScriptedLLM:
         model: str | None = None,
         max_tokens: int | None = None,
     ) -> str:
-        if not self._responses:
-            raise LLMError("ScriptedLLM: no scripted response left")
-        self.calls.append(
-            {"system": system, "user": user, "model": model, "max_tokens": max_tokens}
+        reply = self.chat(
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            model=model,
+            max_tokens=max_tokens,
         )
-        return self._responses.pop(0)
+        return reply.content
 
 
 class OpenAICompatibleClient:
@@ -153,21 +244,47 @@ class OpenAICompatibleClient:
         max_tokens: int | None = None,
         reasoning_effort: str | None = None,
     ) -> str:
+        """Text-only completion: the surface every pre-tool caller already uses."""
+        return self.chat(
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            model=model,
+            max_tokens=max_tokens,
+            reasoning_effort=reasoning_effort,
+        ).content
+
+    def chat(
+        self,
+        *,
+        messages: Sequence[Any],
+        tools: Sequence[Any] | None = None,
+        model: str | None = None,
+        max_tokens: int | None = None,
+        reasoning_effort: str | None = None,
+    ) -> LLMReply:
+        """One chat completion, optionally offering tool definitions.
+
+        ``tools`` is the OpenAI function-definition list; only the caller's
+        per-step set is ever passed. A response carrying ``tool_calls`` comes back
+        as ``LLMReply`` so the caller can dispatch them and ask again.
+        """
         resolved_model = model or self._model
         if resolved_model is None:
             raise LLMError("no model configured (Q-03: model comes from config)")
         payload: dict[str, Any] = {
             "model": resolved_model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
+            "messages": [dict(row) for row in messages],
             "temperature": 0.0,
         }
         if max_tokens is not None:
             payload["max_tokens"] = max_tokens
         if reasoning_effort is not None:
             payload["reasoning_effort"] = reasoning_effort
+        if tools:
+            payload["tools"] = [dict(item) for item in tools]
+            payload["tool_choice"] = "auto"
         request = urllib.request.Request(
             self._url,
             data=json.dumps(payload).encode("utf-8"),
@@ -202,9 +319,14 @@ class OpenAICompatibleClient:
             raise LLMTransportError(exc) from exc
         try:
             data = json.loads(body)
-            content = data["choices"][0]["message"]["content"]
+            message = data["choices"][0]["message"]
         except (json.JSONDecodeError, KeyError, IndexError, TypeError) as exc:
             raise LLMError("unexpected chat completion response shape") from exc
+        if not isinstance(message, dict):
+            raise LLMError("unexpected chat completion response shape")
+        content = message.get("content")
+        if content is None:
+            content = ""
         if not isinstance(content, str):
             raise LLMError("chat completion content is not a string")
-        return content
+        return LLMReply(content=content, tool_calls=_parse_tool_calls(message.get("tool_calls")))

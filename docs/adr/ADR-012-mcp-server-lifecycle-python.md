@@ -1,6 +1,6 @@
 # ADR-012 — Vòng đời MCP server trong Python: 2 server song song, probe, trần restart, không orphan
 
-**Status:** Accepted · **Module:** M-014 · **Covers:** AC-F050-1..5, `docs/MODULE_PLAN.md` §3 dòng 79
+**Status:** Accepted · **Amended 2026-12-14** (trần hai server bị bỏ — xem §Amendment) · **Module:** M-014 · **Covers:** AC-F050-1..5, `docs/MODULE_PLAN.md` §3 dòng 79
 
 ## Context
 
@@ -71,3 +71,26 @@ nhất phải đổi.
 
 Erlang/OTP restart-intensity (trần restart + backoff lũy thừa); kill toàn cây tiến trình theo
 §7.2 "Treo tiến trình con / Process mồ côi".
+
+## Amendment — 2026-12-14: bỏ trần hai server đồng thời
+
+**Quyết định:** `MAX_CONCURRENT_SERVERS` bị xoá. Mọi server đã được người vận hành bật đều được
+spawn, không có hàng đợi và không có mã từ chối `over_capacity`; `GET /mcp/connections` không còn
+trường `capacity`.
+
+**Vì sao đổi:** sản phẩm khai báo bốn server mặc định (Context7, Playwright MCP, MarkItDown,
+Browser-use). Với trần hai, hai trong bốn mặc định không bao giờ chạy được cùng lúc — người dùng
+phải tắt một cái đang chạy để bật cái khác, và câu "khai báo mặc định" trở thành lời hứa không
+giữ được. Một mặc định không bật được tệ hơn mức tải mà nó né.
+
+**Xử lý thay cho trần:** spawn toàn bộ trước rồi mới probe (lifetime phải chồng nhau —
+AC-F050-1 vẫn giữ); mỗi server một thread monitor riêng nên một probe chậm không chặn server
+khác (AC-F050-2); lỗi khởi động chưa audit vẫn dừng cả tập (BR-6); trần restart + backoff lũy
+thừa vẫn là thứ chặn vòng lặp crash. Không có giới hạn số tiến trình con — chi phí RAM/token là
+thứ người vận hành nhìn thấy trong danh sách (mỗi dòng có `state`, `tools_count`, `last_error`)
+chứ không bị sản phẩm chặn ngầm.
+
+**Hệ quả:** F-064-AC-5 và oracle `test_over_capacity_*` đổi nghĩa — nay chúng khẳng định server
+thứ ba *chạy được* và wire không còn `capacity`. Test: `test_ext_mcp_registry.py::
+test_every_opted_in_server_starts_when_the_bound_is_gone` và `test_mcp_connections.py::
+test_three_enabled_connections_all_run`.

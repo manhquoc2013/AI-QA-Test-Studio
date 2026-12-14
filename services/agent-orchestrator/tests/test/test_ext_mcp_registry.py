@@ -457,20 +457,32 @@ def test_missing_launcher_is_named_not_spawned(tmp_path, monkeypatch):
         registry.stop()
 
 
-def test_over_capacity_names_the_bound_and_the_fix(tmp_path, monkeypatch):
-    """F-064-AC-5: the third opted-in server is idle *by the bound*, and says so."""
+def test_every_opted_in_server_starts_when_the_bound_is_gone(tmp_path, monkeypatch):
+    """ADR-012 amended 2026-12-14: no queue — the third opted-in server runs too.
+
+    The two-server bound used to leave ``s3`` idle with ``over_capacity``; a
+    declared default that cannot run is worse than the load, so every opted-in
+    spec is spawned and probed on its own thread. What still bounds a crash loop
+    is the manifest's restart cap, not a concurrency constant.
+    """
     payloads = [_server(ident, tools=("ping",)) for ident in ("s1", "s2", "s3")]
     outcome, _ledger = _load(tmp_path, payloads, monkeypatch)
     registry, module = _registry()
+    assert not hasattr(module, "MAX_CONCURRENT_SERVERS"), "the bound must not survive"
     try:
         registry.start(_specs(outcome), enabled=frozenset({"s1", "s2", "s3"}))
-        rejected = [row for row in registry.rejected if row["decision"] == "over_capacity"]
-        assert [row["id"] for row in rejected] == ["s3"], registry.rejected
-        assert rejected[0]["message"], rejected[0]
-        assert str(module.MAX_CONCURRENT_SERVERS) in rejected[0]["message"]
-        loaded = registry.loaded["s3"]
-        assert loaded["reason"] == "over_capacity"
-        assert str(module.MAX_CONCURRENT_SERVERS) in loaded["message"]
+        assert [row for row in registry.rejected if row["decision"] == "over_capacity"] == []
+        assert [ident for ident, row in registry.loaded.items() if row["started"]] == [
+            "s1",
+            "s2",
+            "s3",
+        ], registry.loaded
+        assert _wait(
+            lambda: all(
+                registry.server(i).state == module.HEALTHY for i in ("s1", "s2", "s3")
+            )
+        ), [registry.server(i).state for i in ("s1", "s2", "s3")]
+        assert registry.list_tools() == ["s1:ping", "s2:ping", "s3:ping"], registry.list_tools()
     finally:
         registry.stop()
 

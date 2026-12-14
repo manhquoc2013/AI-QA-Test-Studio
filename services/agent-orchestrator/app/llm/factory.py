@@ -11,12 +11,19 @@ it.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from app.agents.complexity import declared_efforts
 from app.agents.runtime import AgentRuntime
 from app.data.secrets import default_store
-from app.llm.adapter import LLMClient, LLMHTTPError, LLMTimeoutError, OpenAICompatibleClient
+from app.llm.adapter import (
+    LLMClient,
+    LLMError,
+    LLMHTTPError,
+    LLMReply,
+    LLMTimeoutError,
+    OpenAICompatibleClient,
+)
 from app.llm.binding_resolver import (
     ModelNotConfigured,
     ResolvedBinding,
@@ -83,6 +90,36 @@ class FallbackClient:
                 )
             raise
 
+    def chat(
+        self,
+        *,
+        messages: Any,
+        tools: Any = None,
+        model: str | None = None,
+        max_tokens: int | None = None,
+        reasoning_effort: str | None = None,
+    ) -> LLMReply:
+        """The tool-aware turn, with the same one-step fallback as ``complete``.
+
+        A tool round is retried wholesale on the fallback client: the messages
+        already carry the earlier tool results, so the second provider sees the
+        same conversation instead of restarting it.
+        """
+        attempt = {
+            "messages": messages,
+            "tools": tools,
+            "max_tokens": max_tokens,
+            "reasoning_effort": reasoning_effort,
+        }
+        try:
+            return _chat(self._primary, **attempt)
+        except LLMTimeoutError:
+            return _chat(self._fallback, **attempt)
+        except LLMHTTPError as exc:
+            if exc.status_code >= 500:
+                return _chat(self._fallback, **attempt)
+            raise
+
 
 def _complete(
     client: LLMClient,
@@ -97,6 +134,28 @@ def _complete(
             system=system, user=user, max_tokens=max_tokens, reasoning_effort=reasoning_effort
         )
     return client.complete(system=system, user=user, max_tokens=max_tokens)
+
+
+def _chat(
+    client: LLMClient,
+    *,
+    messages: Any,
+    tools: Any,
+    max_tokens: int | None,
+    reasoning_effort: str | None,
+) -> LLMReply:
+    """One tool-aware turn; a client without ``chat`` fails loudly, never silently."""
+    method = getattr(client, "chat", None)
+    if not callable(method):
+        raise LLMError("the configured client cannot call tools")
+    kwargs: dict[str, Any] = {
+        "messages": messages,
+        "tools": tools,
+        "max_tokens": max_tokens,
+    }
+    if reasoning_effort is not None and getattr(client, "supports_reasoning_effort", False):
+        kwargs["reasoning_effort"] = reasoning_effort
+    return cast("LLMReply", method(**kwargs))
 
 
 class LLMFactory:

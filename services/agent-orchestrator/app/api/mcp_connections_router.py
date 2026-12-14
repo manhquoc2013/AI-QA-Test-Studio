@@ -20,7 +20,6 @@ from app.api.model_providers_router import (
     resolve_scope,
 )
 from app.extensions.manifest import ManifestInvalid, parse_manifest
-from app.extensions.mcp_registry import MAX_CONCURRENT_SERVERS
 from app.mcp.provision import Provisioner
 from app.mcp.connection_keys import (
     CONNECTIONS_KEY,
@@ -160,8 +159,9 @@ def list_connections(request: Request, scope: str = "global", scope_id: str = ""
         _item(runtime, record, loaded.get(record["id"]), revision, reasons.get(record["id"]))
         for record in valid
     ]
-    # A row held back by the concurrency bound has a closed reason code, so the
-    # explanation travels on the row: the refusal names the bound and the action.
+    # A refused row carries a closed reason code, so the explanation travels on
+    # the row; since ADR-012's bound was removed the only refusals left are an
+    # unknown id, a duplicate, or a server the operator never opted into.
     notes = {row["id"]: row.get("message") for row in rejected if row.get("message")}
     for item in items:
         if not item.get("message") and item["id"] in notes:
@@ -174,9 +174,6 @@ def list_connections(request: Request, scope: str = "global", scope_id: str = ""
             "revision": revision,
             "etag": etag,
             "rejected": rejected,
-            # The concurrency bound is a product rule (ADR-012), not a fault: the
-            # list states it so "not started" never reads as a broken server.
-            "capacity": MAX_CONCURRENT_SERVERS,
         },
         headers={"ETag": etag},
     )

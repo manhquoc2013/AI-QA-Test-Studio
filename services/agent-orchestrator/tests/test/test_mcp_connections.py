@@ -365,7 +365,13 @@ def test_restarts_match_audit_rows(client: TestClient, tmp_path: Path, monkeypat
     assert restarts == rows, (restarts, rows)
 
 
-def test_over_capacity_third_connection_is_refused(tmp_path: Path, monkeypatch: Any) -> None:
+def test_three_enabled_connections_all_run(tmp_path: Path, monkeypatch: Any) -> None:
+    """ADR-012 amended 2026-12-14: enabling a third server starts it.
+
+    The old contract refused the overflow id with ``over_capacity`` and published
+    ``capacity: 2``. Both are gone: the invariant now is the running set itself,
+    and the wire carries no bound a person could mistake for a product limit.
+    """
     root, ledger = tmp_path / "ext", tmp_path / "spawns.txt"
     for ident in ("MCP-A", "MCP-B", "MCP-C"):
         _manifest(root, ident)
@@ -373,63 +379,27 @@ def test_over_capacity_third_connection_is_refused(tmp_path: Path, monkeypatch: 
     connection = open_connection(tmp_path / "mcp-cap.db")
     app = create_app(connection=connection, settings_keys=MCP_SETTING_KEYS)
     with TestClient(app) as client:
-        listed = client.get(ROUTE).json()
-        known = {item["id"] for item in listed.get("items") or []}
+        known = {item["id"] for item in _items(client)}
         # The loader merges the builtin level (MCP-LOCAL-FIXTURE) into the report,
         # so the three project manifests must be a subset, not the whole set.
-        assert {"MCP-A", "MCP-B", "MCP-C"} <= known, (known, listed)
-        for ident in ("MCP-A", "MCP-B", "MCP-C"):
-            assert _enable(client, ident).status_code == 200
-        # The cap is on *concurrent* children (ADR-012: at most two servers),
-        # not on cumulative spawns, so the invariant is the running set.
-        assert _wait(
-            lambda: sum(1 for item in _items(client) if item.get("state") == "running") >= 2
-        ), _items(client)
-        time.sleep(1.0)
-        running = [item["id"] for item in _items(client) if item.get("state") == "running"]
-        assert len(running) == 2, f"cap is 2 concurrent custom children, saw {running}"
-        assert len(_spawns(ledger)) >= 2, _spawns(ledger)
-        # The brief (feature-brief.md:84) names `over_capacity` for 3 enabled ids;
-        # the surface may be a rejected decision or the record's own reason, so
-        # the oracle accepts either and prints whichever body it saw.
-        third = client.get(ROUTE).json()
-        assert "over_capacity" in json.dumps(third), third
-
-
-def test_over_capacity_refusal_names_the_third_id(tmp_path: Path, monkeypatch: Any) -> None:
-    """F-064-AC-5: the third enabled id is refused *by id*, not by a body substring.
-
-    ``GET /mcp/connections`` returns ``rejected`` as one row per id (router list
-    contract, ``mcp_connections_router.py:157``), and the registry appends
-    ``{"id": ..., "decision": "over_capacity"}`` for the overflow spec
-    (``registry.py:174-176``). The oracle pins that row, so a decision reported
-    against the wrong id fails here, and the third connection stays ``declared``:
-    no process exists for it.
-    """
-    root, ledger = tmp_path / "ext", tmp_path / "spawns.txt"
-    for ident in ("MCP-A", "MCP-B", "MCP-C"):
-        _manifest(root, ident)
-    _env(monkeypatch, root, ledger)
-    connection = open_connection(tmp_path / "mcp-cap-id.db")
-    app = create_app(connection=connection, settings_keys=MCP_SETTING_KEYS)
-    with TestClient(app) as client:
+        assert {"MCP-A", "MCP-B", "MCP-C"} <= known, known
         for ident in ("MCP-A", "MCP-B", "MCP-C"):
             assert _enable(client, ident).status_code == 200
         assert _wait(
-            lambda: sum(1 for item in _items(client) if item.get("state") == "running") == 2
+            lambda: all(
+                _item(client, ident).get("state") == "running"
+                for ident in ("MCP-A", "MCP-B", "MCP-C")
+            )
         ), _items(client)
         listed = client.get(ROUTE).json()
-        over = [row for row in listed.get("rejected") or [] if row.get("decision") == "over_capacity"]
-        assert [row.get("id") for row in over] == ["MCP-C"], listed
-        third = _item(client, "MCP-C")
-        assert third["state"] == "declared", third
-        assert third.get("reason") == "not_started", third
-        # The closed reason code cannot explain itself, so the list carries the
-        # bound and the action: a person must see *why* the third is idle.
-        assert listed.get("capacity") == 2, listed
-        assert over and over[0].get("message"), listed
-        assert third.get("message"), third
-    assert len(_spawns(ledger)) >= 2, _spawns(ledger)
+        assert "capacity" not in listed, listed
+        over = [
+            row
+            for row in listed.get("rejected") or []
+            if row.get("decision") == "over_capacity"
+        ]
+        assert over == [], listed
+    assert len(_spawns(ledger)) >= 3, _spawns(ledger)
 
 
 def test_duplicate_id_is_refused_at_the_registry(tmp_path: Path, monkeypatch: Any) -> None:
