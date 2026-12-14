@@ -8,6 +8,21 @@ the release (all three stages recorded Pass on source `62f9ef0c7` / release `a5a
 they are listed here so the next lane and the operator can see them without re-reading four
 reports.
 
+## Status 2026-12-14 — closed
+
+`N-1`, `N-2`, `N-3`, `N-6`, `R-A`, `R-B` and `R-E` are closed. Each is pinned by an oracle
+that fails if its fix is reverted:
+
+| Finding | Oracle | Where |
+|---|---|---|
+| N-1 | `test_ac1_import_refuses_a_source_swapped_after_consent`, plus the panel binding the install to the consent digest in `apps/desktop-ui/src/components/skills/skillsClient.ts` | `test_f068:1793` |
+| N-2 | `test_ac17_router_refusal_writes_one_deny_row` | `test_f068:1870` |
+| N-3 | `test_ac3_dir_source_refuses_a_junction_inside_the_tree` | `test_f067:856` |
+| N-6 | `test_ac9_workspace_pin_governs_a_workspace_apply_without_project_root` | `test_f068:1919` |
+| R-A | `test_ac9_two_layer_pin_the_load_and_the_gate_see_one_merged_map` | `test_f068:1986` |
+| R-B | `test_ac17_selection_charges_the_prompt_it_actually_sends` | `test_f068:2110` |
+| R-E | `test_ac10_partial_removal_failure_writes_one_audit_row` | `test_f068:2211` |
+
 ## Fixed during the lane (evidence kept, no debt)
 
 - SEC-1 cap enforced after staging + unbounded directory read — fixed (streamed cap+1, chunked dir reads), oracle `test_ac3_zip_lies_about_file_size_and_is_refused_at_cap`.
@@ -37,9 +52,37 @@ reports.
 | R-I | MF-4's UI half is a source-text contract, not a rendering assertion; no rendered-UI receipt exists | Coverage | qa-engineer / M-020 | rendered capture once the panel is mounted |
 | R-J | win32 has no symlink privilege (junction branch only), a connection-injected app does not boot the extension loader, the production `rolled_back` path is only reachable via a forced report, and there is no full HTTP `dry_run:true` case | Coverage | qa-engineer | run on a POSIX CI plus a boot-level app fixture |
 
-## Operator action outstanding
+## Residuals after closure (2026-12-14)
 
-`docs/intel/_gates.json` has no `white_box_scopes["M-019"]`, so the release's white-box gate
-ran the global list (all exit 0) and not the module's acceptance files; no M-019 command can
-be re-run through `ai-kit-gate --command`. The exact JSON entry is in
+- **S-1 (Low, accepted by design).** The install route still treats `expected_sha256` as
+  optional (D-1 makes the checksum optional by contract), so only the panel is digest-bound;
+  a direct `POST /skills/install` can still install an unverified staged copy. Making it
+  mandatory needs a design amendment, not a code fix.
+- **S-2 / S-3 / S-4 (Low, closed).** Project-scope pin without `project_root`
+  (`test_ac9_project_pin_governs_preview_and_apply_without_a_project_root`, `test_f068:2403`);
+  unaudited empty pin version (`test_ac9_empty_pin_version_is_one_typed_refusal_and_one_deny_row`,
+  `test_f068:2476`); inventory reading one pin layer
+  (`test_ac9_workspace_pin_is_pinned_in_the_inventory_the_gate_refuses`, `test_f068:2512`);
+  and a failing audit sink no longer turns a decided refusal into a 500 while writes stay
+  fail-closed (`test_f068:2588`).
+- **Pin-layer revision (found by verification, closed).** `pin_skill` / `unpin_skill` took
+  `if_revision` from the settings ladder, so a second pin at a narrower layer was refused
+  `StaleRevision: current is 0`; both now write against the target layer's own row and a
+  narrower layer is never seeded with a wider map
+  (`test_ac9_two_pin_layers_each_hold_their_own_entry_then_unpin_both`, `test_f068:2284`).
+  This narrows R-C: the two-layer pin is now oracled end to end.
+- `R-C`, `R-D`, `R-F`, `R-G`, `R-H`, `R-I`, `R-J` stand as recorded above.
+
+## Verification (2026-12-14)
+
+| Command | Where | Result |
+|---|---|---|
+| `python -m pytest tests/test/acceptance/test_f067_skill_package_install.py tests/test/acceptance/test_f068_skill_scope_version.py -q` | `services/agent-orchestrator` | 56 passed (12 new oracles) |
+| `python -m ruff check app tests` | `services/agent-orchestrator` | All checks passed |
+| `python scripts/check_layers.py` | repo root | OK — 132 files, imports clean |
+
+## Operator action (resolved 2026-12-14)
+
+`docs/intel/_gates.json` now declares `white_box_scopes["M-019"]`, so the module's acceptance
+files are what the white-box gate runs. The entry and its history:
 `docs/modules/M-019-skill-packages/issues/OPERATOR-hold-gates-white-box-scope.md`.

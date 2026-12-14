@@ -44,6 +44,22 @@ SELECTION_REASONS = (
 )
 
 
+@pytest.fixture(autouse=True)
+def _no_leftover_active_extensions() -> Any:
+    """Keep the process-wide active extension set from leaking between files.
+
+    ``AgentRuntime`` reads ``app.extensions.hooks.active()`` before the last load,
+    so a pytest run that executed an app-booting file first (f067/f068) would hand
+    these cases another root's skills and turn a real ``when_not_matched`` into
+    ``unknown_skill``. Each case here loads its own root, so start from nothing.
+    """
+    from app.extensions import hooks
+
+    hooks.deactivate()
+    yield
+    hooks.deactivate()
+
+
 class _Out(BaseModel):
     ok: bool
 

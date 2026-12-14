@@ -168,6 +168,24 @@ def read_pins(settings: Any, *, scope: str = "global", scope_id: str = "") -> di
     return dict(value) if isinstance(value, dict) else {}
 
 
+def governing_pins(
+    settings: Any, *, project_id: Any = None, workspace_id: Any = None
+) -> dict[str, Any]:
+    """Every pin layer that governs one scope, narrowest read last (D-4 / AC-9 / R-A).
+
+    Global, then the workspace, then the project, keyed by ``skill_id``: the one
+    merge the router's inventory and write gate and a step's load all read, so a
+    workspace pin stays visible at load while a project pin exists. ``{}`` when
+    nothing is pinned; a storage fault still raises (:func:`read_pins`).
+    """
+    merged = dict(read_pins(settings))
+    if workspace_id:
+        merged.update(read_pins(settings, scope="workspace", scope_id=str(workspace_id)))
+    if project_id:
+        merged.update(read_pins(settings, scope="project", scope_id=str(project_id)))
+    return merged
+
+
 def _package_root(path: str) -> Path:
     candidate = Path(path)
     return candidate.parent if candidate.name == "SKILL.json" else candidate
@@ -573,6 +591,7 @@ def uninstall_skill(
             raise PackageRefused("io_error", f"{skill_id} is not installed at {scope}", skill_id)
         directories = package_targets(scope, root, project_root)
         removed: list[Path] = []
+        failure: Optional[PackageRefused] = None
         for target in existing:
             # Never delete through a link, and never delete outside the declared
             # level directory: both are checked before the first rmdir (D-9).
@@ -580,7 +599,28 @@ def uninstall_skill(
                 raise PackageRefused(
                     "path_escape", f"{target} is outside the {scope} skills dirs", skill_id
                 )
-            shutil.rmtree(target)
+            try:
+                shutil.rmtree(target)
+            except OSError as exc:
+                # R-E: a removal that fails mid-way has already deleted files, so the
+                # failed operation must leave a trace and name what went with it;
+                # ``removed`` holds only trees whose removal returned, ``failed_path``
+                # the tree whose removal raised, and ``partial`` says that tree may be
+                # gone only in part (``rmtree`` deletes as it walks) — the one row then
+                # tells "nothing removed" from "half of this tree removed".
+                failure = PackageRefused(
+                    "io_error", f"removal of {target} failed: {exc}", str(target)
+                )
+                audit_row(
+                    audit, "deny", scope, skill_id, str(target), "deny",
+                    operation="uninstall",
+                    reason_code=failure.reason_code,
+                    detail=failure.detail,
+                    removed_paths=[str(path) for path in removed],
+                    failed_path=str(target),
+                    partial=True,
+                )
+                break
             removed.append(target)
     except PackageRefused as refused:
         audit_row(
@@ -588,6 +628,10 @@ def uninstall_skill(
             reason_code=refused.reason_code, detail=refused.detail,
         )
         raise
+    if failure is not None:
+        # Raised after the handler above, never inside it: the failed removal already
+        # wrote its one row (with ``removed_paths``), and a second row would double it.
+        raise failure
 
     # AC-10: one uninstall operation is exactly one audit row, however many
     # declared level directories the operation removed (a project-scope install
@@ -609,6 +653,26 @@ def uninstall_skill(
     )
 
 
+def _own_pins(settings: Any, *, scope: str, scope_id: Any = "") -> tuple[dict[str, Any], int]:
+    """``skills.pins`` as ``scope`` itself stores it, plus that layer's own revision.
+
+    ``resolve`` walks the ladder, so at a narrower layer with no row of its own it
+    answers with a wider layer's value *and* revision; handing that revision to a
+    write is what refused the second pin (a project pin after a workspace pin is
+    revision 0 at the project layer, never the workspace row's 1 — F-068 AC-9). The
+    resolved value counts as the own row only when ``source`` names this layer;
+    otherwise the layer is empty: revision 0 and a map that starts from ``{}``,
+    never seeded with a wider layer's pins. A double that reports no ``source`` at
+    all has no ladder to report and answers for the layer it was asked about.
+    """
+    current = settings.resolve(key=PINS_KEY, scope=scope, scope_id=scope_id)
+    source = getattr(current, "source", None)
+    own = source is None or (isinstance(source, dict) and source.get("scope") == scope)
+    value = getattr(current, "value", None) if own else None
+    revision = int(getattr(current, "revision", 0) or 0) if own else 0
+    return (dict(value) if isinstance(value, dict) else {}), revision
+
+
 def pin_skill(
     skill_id: str,
     version: str,
@@ -619,17 +683,16 @@ def pin_skill(
     audit: Any = None,
 ) -> Any:
     """Pin one skill id to one version in ``skills.pins`` (F-068 AC-9)."""
-    current = settings.resolve(key="skills.pins", scope=scope, scope_id=scope_id)
-    pins = dict(getattr(current, "value", None) or {})
+    pins, revision = _own_pins(settings, scope=scope, scope_id=scope_id)
     # Flat ``{"<skill_id>": "<version>"}``: the pinned version is the value, so a
     # reader needs no nested key (F-068 AC-9 oracle pins the flat shape).
     pins[str(skill_id)] = str(version)
     result = settings.put(
-        key="skills.pins",
+        key=PINS_KEY,
         value=pins,
         scope=scope,
         scope_id=scope_id,
-        if_revision=int(getattr(current, "revision", 0) or 0),
+        if_revision=revision,
     )
     audit_row(audit, "pin", scope, skill_id, f"{skill_id}@{version}", "allow",
               operation="pin", version=version)
@@ -645,22 +708,21 @@ def unpin_skill(
     audit: Any = None,
 ) -> Any:
     """Drop one pin; ``skills.pins`` is rewritten without the id (F-068 AC-9)."""
-    current = settings.resolve(key="skills.pins", scope=scope, scope_id=scope_id)
-    pins = dict(getattr(current, "value", None) or {})
+    pins, revision = _own_pins(settings, scope=scope, scope_id=scope_id)
     pins.pop(str(skill_id), None)
     if not pins:
         result = settings.delete(
-            key="skills.pins", scope=scope, scope_id=scope_id,
-            if_revision=int(getattr(current, "revision", 0) or 0),
+            key=PINS_KEY, scope=scope, scope_id=scope_id,
+            if_revision=revision,
         )
         audit_row(audit, "unpin", scope, skill_id, skill_id, "allow", operation="unpin")
         return result
     result = settings.put(
-        key="skills.pins",
+        key=PINS_KEY,
         value=pins,
         scope=scope,
         scope_id=scope_id,
-        if_revision=int(getattr(current, "revision", 0) or 0),
+        if_revision=revision,
     )
     audit_row(audit, "unpin", scope, skill_id, skill_id, "allow", operation="unpin")
     return result
@@ -678,6 +740,7 @@ __all__ = [
     "UninstallReport",
     "UpgradeDiff",
     "apply_upgrade",
+    "governing_pins",
     "list_skills",
     "pin_skill",
     "preview_upgrade",
