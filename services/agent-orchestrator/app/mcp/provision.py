@@ -94,12 +94,28 @@ class ProvisionError(RuntimeError):
 
 
 _CREDENTIALS_IN_URL = re.compile(r"(://)[^/@\s]+@")
+#: A secret is just as readable when it travels in a query string, an
+#: Authorization header or a JSON body as when it sits in a URL's userinfo, and a
+#: 401 page echoes all three back. Each shape gets the same redaction.
+_SECRET_IN_QUERY = re.compile(
+    r"(?i)([?&](?:token|access_token|id_token|api_key|apikey|key|sig|signature"
+    r"|password|secret)=)[^&\s\"']+"
+)
+_AUTH_SCHEME = re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}")
+_SECRET_FIELD = re.compile(
+    r"(?i)(\"?(?:token|access_token|id_token|api_key|apikey|secret|password|authorization)\"?"
+    r"\s*[:=]\s*\"?)[^\"\s,}]{6,}"
+)
 
 
 def _safe(text: str) -> str:
-    """One panel-safe line: no newlines, no credentials carried inside a URL."""
+    """One panel-safe line: no newlines, no credential in any shape it arrives."""
     collapsed = " ".join(str(text).split())
-    return _CREDENTIALS_IN_URL.sub(r"\1[REDACTED]@", collapsed)[:300]
+    redacted = _CREDENTIALS_IN_URL.sub(r"\1[REDACTED]@", collapsed)
+    redacted = _SECRET_IN_QUERY.sub(r"\1[REDACTED]", redacted)
+    redacted = _AUTH_SCHEME.sub(r"\1 [REDACTED]", redacted)
+    redacted = _SECRET_FIELD.sub(r"\1[REDACTED]", redacted)
+    return redacted[:300]
 
 
 def _child_env(extra: dict[str, str]) -> dict[str, str]:
@@ -142,6 +158,64 @@ def _write_stamp(root: Path, ident: str, payload: dict[str, Any]) -> None:
     path = _stamp_path(root, ident)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
+
+
+def _tree_size(root: Path) -> int:
+    return sum(child.stat().st_size for child in root.rglob("*") if child.is_file())
+
+
+def _installed_tool(installed: Path, spec: str) -> Optional[dict[str, Any]]:
+    """What uv actually left on disk for one pinned spec, or ``None`` if nothing.
+
+    The stamp records this measured identity instead of the requested spec, so a
+    directory from a different version — or left behind by an install that exited
+    before writing the package — cannot satisfy the "already present" shortcut.
+    """
+    root = installed / _package_name(spec)
+    if not root.is_dir():
+        return None
+    # The tool's own dist-info, not the first one alphabetically: a tool venv also
+    # carries its dependencies' metadata, and annotated_types must not stand in
+    # for markitdown_mcp as the measured identity.
+    wanted = _package_name(spec).split("/")[-1].replace("-", "_").lower()
+    dist = sorted(
+        (
+            child
+            for child in root.glob("Lib/site-packages/*.dist-info")
+            if child.name.lower().startswith(wanted)
+        ),
+        key=lambda child: child.name,
+    )
+    return {"dir": root.name, "dist": dist[0].name if dist else "", "size": _tree_size(root)}
+
+
+def _node_versions(node_dir: Path) -> dict[str, str]:
+    """The versions npm resolved on disk, keyed by package name; "" when absent."""
+    versions: dict[str, str] = {}
+    for spec in NODE_PACKAGES:
+        name = _package_name(spec)
+        try:
+            body = json.loads(
+                (node_dir / "node_modules" / name / "package.json").read_text(encoding="utf-8")
+            )
+        except (OSError, ValueError):
+            versions[name] = ""
+            continue
+        versions[name] = str(body.get("version") or "")
+    return versions
+
+
+def _chromium_artifact(root: Path) -> Optional[dict[str, Any]]:
+    """Identity of the Chromium build actually on disk: revision-named dir + exe size."""
+    for candidate in sorted((root / "pw-browsers").glob("chromium-*")):
+        # Playwright has shipped this as chrome-win and, since 1.49, chrome-win64.
+        for exe in sorted(candidate.glob("*/chrome.exe")):
+            return {
+                "browser": candidate.name,
+                "exe": exe.parent.name,
+                "exe_size": exe.stat().st_size,
+            }
+    return None
 
 
 def _download(
@@ -310,9 +384,9 @@ class Provisioner:
         if not uv_exe.exists():
             raise ProvisionError("thiếu uv — bước trước chưa xong")
         installed = root / "uv-tools"
-        missing = [spec for spec in PY_TOOLS if not (installed / _package_name(spec)).is_dir()]
-        stamp = {"python": list(PY_TOOLS), "uv": UV_VERSION}
-        if not missing and _stamp_matches(root, "python-tools", stamp):
+        present = {spec: _installed_tool(installed, spec) for spec in PY_TOOLS}
+        stamp = {"uv": UV_VERSION, "measured": present}
+        if all(present.values()) and _stamp_matches(root, "python-tools", stamp):
             step["detail"] = "đã có sẵn cả hai gói"
             return
         env = _child_env({
@@ -321,7 +395,10 @@ class Provisioner:
             "UV_TOOL_BIN_DIR": str(root / "uv-bin"),
             "UV_LINK_MODE": "copy",
         })
-        for package in missing:
+        for package in PY_TOOLS:
+            measured = present[package]
+            if measured is not None and measured["dist"]:
+                continue
             step["detail"] = f"đang cài {_package_name(package)}"
             result = self._run_with_retry(
                 [str(uv_exe), "tool", "install", package],
@@ -331,7 +408,18 @@ class Provisioner:
                 raise ProvisionError(
                     _safe(f"uv không cài được {_package_name(package)}: {result.stderr}")
                 )
-        _write_stamp(root, "python-tools", stamp)
+        # A stamp is a claim about the disk, so it is written from what the install
+        # measured — never from what was requested. uv exiting 0 while the tool
+        # directory stays empty is exactly the case a stamp must not hide.
+        resolved = {spec: _installed_tool(installed, spec) for spec in PY_TOOLS}
+        absent = [
+            _package_name(spec)
+            for spec, value in resolved.items()
+            if not value or not value["dist"]
+        ]
+        if absent:
+            raise ProvisionError(_safe("uv báo xong nhưng thiếu gói: " + ", ".join(absent)))
+        _write_stamp(root, "python-tools", {"uv": UV_VERSION, "measured": resolved})
 
     def _node(self, root: Path, step: dict[str, Any]) -> None:
         node_dir = root / "node"
@@ -345,13 +433,26 @@ class Provisioner:
             _write_stamp(root, "node", node_stamp)
         if not node_exe.exists():
             raise ProvisionError("gói Node.js không chứa node.exe")
-        npm = node_dir / "node_modules" / "npm" / "bin" / "npm-cli.js"
-        packages_stamp = {"packages": list(NODE_PACKAGES), "node": NODE_VERSION}
-        if (node_dir / "node_modules" / "@playwright" / "mcp").is_dir() and _stamp_matches(
-            root, "node-packages", packages_stamp
+        packages_stamp = {"node": NODE_VERSION, "resolved": _node_versions(node_dir)}
+        if (
+            (node_dir / "node_modules" / "@playwright" / "mcp").is_dir()
+            and all(packages_stamp["resolved"].values())
+            and _stamp_matches(root, "node-packages", packages_stamp)
         ):
             step["detail"] = "đã có sẵn hai server Node"
             return
+        npm = node_dir / "node_modules" / "npm" / "bin" / "npm-cli.js"
+        if not npm.exists():
+            # ``npm install --prefix <dir>`` rewrites node_modules from that
+            # directory's package.json, so the first package install deletes the
+            # npm the Node archive shipped in. A re-provision therefore has no npm
+            # to run; restore it from the pinned archive instead of failing.
+            archive = root / "downloads" / f"node-v{NODE_VERSION}-win-x64.zip"
+            _download(NODE_URL, archive, self._progress(step), expected_sha256=NODE_SHA256)
+            _unzip(archive, node_dir, flatten=f"node-v{NODE_VERSION}-win-x64")
+            archive.unlink(missing_ok=True)
+        if not npm.exists():
+            raise ProvisionError("gói Node.js không chứa npm")
         step["detail"] = "đang cài hai server Node"
         result = self._run_with_retry(
             [str(node_exe), str(npm), "install", "--prefix", str(node_dir),
@@ -360,17 +461,22 @@ class Provisioner:
         )
         if result.returncode != 0:
             raise ProvisionError(_safe(f"npm thất bại: {result.stderr}"))
-        _write_stamp(root, "node-packages", packages_stamp)
+        # Bind the stamp to the versions npm resolved, not to the requested specs:
+        # a reinstall that silently swapped a dependency then fails the next check.
+        resolved = _node_versions(node_dir)
+        absent = [name for name, version in resolved.items() if not version]
+        if absent:
+            raise ProvisionError(_safe("npm báo xong nhưng thiếu server: " + ", ".join(absent)))
+        _write_stamp(root, "node-packages", {"node": NODE_VERSION, "resolved": resolved})
 
     def _chromium(self, root: Path, step: dict[str, Any]) -> None:
         node_exe = root / "node" / "node.exe"
         cli = root / "node" / "node_modules" / "playwright" / "cli.js"
         if not node_exe.exists() or not cli.exists():
             raise ProvisionError("thiếu Playwright — bước Node chưa xong")
-        chromium_stamp = {"packages": list(NODE_PACKAGES), "node": NODE_VERSION}
-        if any((root / "pw-browsers").glob("chromium-*")) and _stamp_matches(
-            root, "chromium", chromium_stamp
-        ):
+        artifact = _chromium_artifact(root)
+        chromium_stamp = {"node": NODE_VERSION, "artifact": artifact}
+        if artifact is not None and _stamp_matches(root, "chromium", chromium_stamp):
             step["detail"] = "Chromium đã có sẵn"
             return
         step["detail"] = "đang tải Chromium"
@@ -380,7 +486,10 @@ class Provisioner:
         )
         if result.returncode != 0:
             raise ProvisionError(_safe(f"Playwright không tải được Chromium: {result.stderr}"))
-        _write_stamp(root, "chromium", chromium_stamp)
+        installed_artifact = _chromium_artifact(root)
+        if installed_artifact is None:
+            raise ProvisionError("Playwright báo xong nhưng không có chrome.exe")
+        _write_stamp(root, "chromium", {"node": NODE_VERSION, "artifact": installed_artifact})
 
     @staticmethod
     def _run_with_retry(command: list[str], *, env: Optional[dict[str, str]] = None,

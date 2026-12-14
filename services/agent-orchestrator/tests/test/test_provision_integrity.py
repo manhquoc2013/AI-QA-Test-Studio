@@ -13,9 +13,11 @@ the user. These tests pin the four behaviours the refactor introduced:
 from __future__ import annotations
 
 import hashlib
+import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Iterator
 
 import pytest
@@ -103,3 +105,94 @@ def test_a_shortcut_holds_only_while_the_stamp_matches(tmp_path: Path) -> None:
     # A different version (or digest) means the artifact on disk is not the one
     # these pins describe, so the step must run again rather than trust it.
     assert provision._stamp_matches(tmp_path, "uv", {"version": "0.0.1"}) is False
+
+
+def test_a_failure_message_cannot_carry_a_bare_token() -> None:
+    cases = {
+        "GET https://api.example.com/v1/x?token=s3cr3tvalue123&page=2 failed": "s3cr3tvalue123",
+        "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig": "eyJhbGciOiJIUzI1NiJ9",
+        '{"error":"unauthorized","access_token":"abc123def456ghi"}': "abc123def456ghi",
+    }
+    for raw, secret in cases.items():
+        cleaned = provision._safe(raw)
+        assert secret not in cleaned, cleaned
+        assert "[REDACTED]" in cleaned, cleaned
+
+
+def _fake_tool(root: Path, spec: str, version: str = "0.0.1") -> None:
+    base = root / "uv-tools" / provision._package_name(spec) / "Lib" / "site-packages"
+    base.mkdir(parents=True)
+    name = provision._package_name(spec).split("/")[-1].replace("-", "_")
+    (base / f"{name}-{version}.dist-info").mkdir()
+    (base / f"{name}.py").write_text("x", encoding="utf-8")
+
+
+def test_python_tools_stamp_records_what_the_install_left_on_disk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "uv").mkdir()
+    (tmp_path / "uv" / "uv.exe").write_bytes(b"stub")
+    monkeypatch.setattr(
+        provision.Provisioner,
+        "_run_with_retry",
+        staticmethod(lambda *args, **kwargs: SimpleNamespace(returncode=0, stderr="")),
+    )
+    step: dict[str, object] = {"detail": None, "done": 0, "total": 0}
+    # uv exits 0 but installs nothing: a stamp now would be a claim about an
+    # artifact that does not exist, so the step must fail instead.
+    with pytest.raises(provision.ProvisionError, match="thiếu gói"):
+        provision.Provisioner()._python_tools(tmp_path, step)
+    assert not (tmp_path / "provisioned" / "python-tools.json").exists()
+
+    for spec in provision.PY_TOOLS:
+        _fake_tool(tmp_path, spec)
+    provision.Provisioner()._python_tools(tmp_path, step)
+    assert (tmp_path / "provisioned" / "python-tools.json").exists()
+    # Second run: the stamp matches the measured identity, so nothing is installed.
+    provision.Provisioner()._python_tools(tmp_path, step)
+    assert step["detail"] == "đã có sẵn cả hai gói"
+
+
+def test_node_stamp_binds_the_versions_npm_resolved(tmp_path: Path) -> None:
+    versions = {"@upstash/context7-mcp@4.9.9": "4.9.9", "@playwright/mcp@0.0.87": "0.0.87"}
+    for spec, version in versions.items():
+        package = tmp_path / "node" / "node_modules" / provision._package_name(spec)
+        package.mkdir(parents=True)
+        (package / "package.json").write_text(json.dumps({"version": version}), encoding="utf-8")
+    resolved = provision._node_versions(tmp_path / "node")
+    assert resolved == {"@upstash/context7-mcp": "4.9.9", "@playwright/mcp": "0.0.87"}
+    provision._write_stamp(
+        tmp_path, "node-packages", {"node": provision.NODE_VERSION, "resolved": resolved}
+    )
+    package = tmp_path / "node" / "node_modules" / "@playwright" / "mcp" / "package.json"
+    package.write_text(json.dumps({"version": "0.0.99"}), encoding="utf-8")
+    # A reinstall that resolved a different version is not the stamped artifact.
+    assert (
+        provision._stamp_matches(
+            tmp_path,
+            "node-packages",
+            {"node": provision.NODE_VERSION, "resolved": provision._node_versions(tmp_path / "node")},
+        )
+        is False
+    )
+
+
+def test_chromium_stamp_binds_the_browser_on_disk(tmp_path: Path) -> None:
+    assert provision._chromium_artifact(tmp_path) is None
+    # Playwright >= 1.49 extracts into chrome-win64, older builds into chrome-win.
+    exe = tmp_path / "pw-browsers" / "chromium-1200" / "chrome-win64" / "chrome.exe"
+    exe.parent.mkdir(parents=True)
+    exe.write_bytes(b"MZ" * 1024)
+    artifact = provision._chromium_artifact(tmp_path)
+    assert artifact == {"browser": "chromium-1200", "exe": "chrome-win64", "exe_size": 2048}
+    provision._write_stamp(
+        tmp_path, "chromium", {"node": provision.NODE_VERSION, "artifact": artifact}
+    )
+    matches = lambda: provision._stamp_matches(  # noqa: E731 - one-line probe
+        tmp_path,
+        "chromium",
+        {"node": provision.NODE_VERSION, "artifact": provision._chromium_artifact(tmp_path)},
+    )
+    assert matches() is True
+    exe.write_bytes(b"MZ" * 2048)  # a different build replaces the bytes
+    assert matches() is False
