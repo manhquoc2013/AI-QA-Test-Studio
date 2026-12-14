@@ -45,6 +45,8 @@ class Endpoint:
         self.status = status
         self.hang = hang
         self.hits = 0
+        #: The last request body that landed here, so a test can pin its shape.
+        self.last_body: dict[str, Any] | None = None
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -54,7 +56,11 @@ class Endpoint:
                 # in the receive buffer turns into a RST on Windows.
                 length = int(self.headers.get("Content-Length") or 0)
                 if length:
-                    self.rfile.read(length)
+                    raw = self.rfile.read(length)
+                    try:
+                        outer.last_body = json.loads(raw)
+                    except ValueError:
+                        outer.last_body = None
                 if outer.hang:
                     time.sleep(outer.hang)
                 body = json.dumps(
@@ -379,6 +385,28 @@ def test_a_second_test_within_a_minute_is_cached_and_refresh_bypasses_it(
     third = run_test_route(client, "p1").json()
     assert third["cached"] is False
     assert server.hits == 3
+
+
+def test_the_probe_budget_leaves_room_for_a_reasoning_backend(
+    tmp_path: Any, endpoint: Any
+) -> None:
+    """The probe turn must not be the reason a healthy endpoint looks broken.
+
+    A reasoning backend spends its first ~100 completion tokens thinking: with a
+    tiny budget the gateway answers 200 with ``finish_reason=length`` and
+    ``content: null``, which the adapter correctly calls malformed — so a live
+    provider came back as TRANSPORT. Any provider, not just one vendor, may route
+    to such a model, so the budget is a plain ``max_tokens`` with headroom.
+    """
+    _, _, client = make_app(tmp_path)
+    server = endpoint(200)
+    assert save(client, "p1", server.url).status_code == 200
+
+    result = run_test_route(client, "p1").json()
+    assert result["ok"] is True, result
+    assert server.last_body is not None
+    assert server.last_body["max_tokens"] >= 128
+    assert server.last_body["messages"], "a probe is a real turn, not a listing"
 
 
 # -- TM-3: a redirect never replays the credential ---------------------------

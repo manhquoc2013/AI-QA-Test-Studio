@@ -33,6 +33,13 @@ from app.security.secrets import UnresolvableSecretRefError, parse_secret_ref, r
 PROBE_DEADLINE_SECONDS = 4.5
 CACHE_TTL_SECONDS = 60.0
 
+#: Token budget for the probe turn. A reasoning backend spends its first ~100
+#: completion tokens thinking: at 8 the gateway (kilo-auto/free among them)
+#: returns ``finish_reason=length`` with ``content: null`` — a healthy endpoint
+#: reported as a failure, and at temperature 0 the request stalls to the wall
+#: clock. 256 leaves room for the thought plus a one-word answer.
+PROBE_MAX_TOKENS = 256
+
 #: The closed taxonomy a caller may branch on.
 AUTH = "AUTH"
 HTTP_4XX = "HTTP_4xx"
@@ -168,7 +175,7 @@ def probe_provider(
 
     def _call() -> None:
         try:
-            client.complete(system="ping", user="reply with pong", max_tokens=8)
+            client.complete(system="ping", user="reply with pong", max_tokens=PROBE_MAX_TOKENS)
         except BaseException as exc:  # noqa: BLE001 - classified below, never re-raised
             box["error"] = exc
         else:
