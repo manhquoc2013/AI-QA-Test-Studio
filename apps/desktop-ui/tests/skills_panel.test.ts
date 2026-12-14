@@ -42,9 +42,14 @@ test("the panel reads the catalog and finishes every state it can reach", () => 
   assert.match(panel, /kind: "error"/, "an error state exists");
   assert.match(panel, /load\.skills\.length === 0/, "an empty state exists");
   assert.match(panel, /Thử lại/, "the error state offers a retry");
-  // Declaring is not installing: the panel must say so rather than imply the
-  // skills are already usable.
-  assert.match(panel, /chưa kỹ năng nào được cài/i, "the note is honest about install state");
+  // Built in and loaded: the panel must show both, not an install line standing
+  // in for a skill the agent cannot reach.
+  assert.match(panel, /skill\.builtin/, "the panel reads the built-in flag");
+  assert.match(panel, /skill\.active/, "the panel reads the loaded flag");
+  assert.match(panel, /Đóng gói/, "a built-in badge is rendered");
+  assert.match(panel, /Đang bật/, "a loaded badge is rendered");
+  assert.match(panel, /Chưa nạp/, "a shipped-but-rejected skill is visible");
+  assert.match(panel, /đóng gói sẵn trong bản cài/i, "the note states what ships");
 });
 
 test("the catalog call carries the bearer through the shared client", () => {

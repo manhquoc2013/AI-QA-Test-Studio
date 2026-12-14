@@ -583,6 +583,23 @@
   white-space: nowrap;
 }
 
+/* A table narrower than its columns scrolls inside its own card instead of
+   clipping the last column or widening the dialog (settings › Kỹ năng at 390px). */
+.ui-table__scroll {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+/* Below the settings shell's two-column breakpoint the provenance column is the
+   first thing to go: the name, purpose and state are what a person acts on. */
+@media (max-width: 720px) {
+  .ui-skills__source {
+    display: none;
+  }
+}
+
 /* ── StateView ──────────────────────────────────────────────────────────── */
 
 .ui-state {
