@@ -5,6 +5,8 @@ import { test } from "node:test";
 import {
   draftForPreset,
   emptyDraft,
+  isSecretReference,
+  presetFor,
   PROVIDER_PRESETS,
   validateProvider,
 } from "../src/components/settings/providers.ts";
@@ -69,16 +71,60 @@ test("credentials or query strings in the URL are refused", () => {
   assert.match(validateProvider(withQuery).errors.baseUrl, /query/);
 });
 
-test("a hosted provider needs a credential REFERENCE, never a literal key", () => {
+test("a hosted provider takes a pasted key or a reference, and only two schemes", () => {
   const missing = { ...draftForPreset("openai", ""), apiKey: "" };
-  assert.match(validateProvider(missing).errors.apiKey, /tham chiếu/);
-  // A pasted key is refused before it can reach a request body (AC-13).
+  assert.match(validateProvider(missing).errors.apiKey, /khoá API/i);
+
+  // A pasted literal is accepted *by this form* because the save handler sends
+  // it to PUT /models/providers/{id}/secret first: the keyring holds the value
+  // and the record keeps the reference that comes back. AC-13 still holds —
+  // no literal ever reaches `models.providers`.
   const literal = { ...draftForPreset("openai", ""), apiKey: "sk-live-123" };
-  assert.match(validateProvider(literal).errors.apiKey, /không dán khóa/);
+  assert.equal(validateProvider(literal).errors.apiKey, "");
+  assert.equal(isSecretReference("sk-live-123"), false);
+
   const envRef = { ...draftForPreset("openai", ""), apiKey: "env://OPENAI_API_KEY" };
   assert.equal(validateProvider(envRef).errors.apiKey, "");
+  assert.equal(isSecretReference("env://OPENAI_API_KEY"), true);
+
   const keyring = { ...draftForPreset("openai", ""), apiKey: "keyring://qa/openai" };
   assert.equal(validateProvider(keyring).errors.apiKey, "");
+  assert.equal(isSecretReference("keyring://qa/openai"), true);
+
+  // A foreign scheme is neither a key nor something this service resolves.
+  const web = {
+    ...draftForPreset("openai", ""),
+    apiKey: "https://gw.example.com/key",
+  };
+  assert.match(validateProvider(web).errors.apiKey, /env:\/\/ hoặc keyring:\/\//);
+
+  const short = { ...draftForPreset("openai", ""), apiKey: "sk-1" };
+  assert.match(validateProvider(short).errors.apiKey, /quá ngắn/);
+
   const ollama = { ...draftForPreset("ollama", ""), apiKey: "" };
   assert.equal(validateProvider(ollama).ok, true);
+});
+
+test("Kilo is offered with its gateway URL and documented default model", () => {
+  const draft = draftForPreset("kilo", "");
+
+  assert.equal(draft.baseUrl, "https://ai-gateway.kilo.ai/api/v1");
+  // The default is the gateway's free router; the paid ids stay selectable.
+  assert.equal(draft.model, "kilo-auto/free");
+  assert.equal(presetFor("kilo").models.includes("anthropic/claude-sonnet-4.5"), true);
+  assert.match(presetFor("kilo").note ?? "", /miễn phí/);
+  // A record saved by the service with kind "kilo" must not throw when the
+  // saved list is rendered — the preset has to exist on this side too.
+  assert.equal(presetFor("kilo").label, "Kilo AI Gateway");
+  assert.equal(
+    validateProvider({ ...draft, apiKey: "env://QA_KILO_API_KEY" }).ok,
+    true,
+  );
+});
+
+test("switching preset replaces a name that was only another preset's label", () => {
+  // OpenAI -> Kilo must not save the Kilo endpoint as "OpenAI".
+  assert.equal(draftForPreset("kilo", "OpenAI").name, "Kilo AI Gateway");
+  // A name the person typed survives the switch.
+  assert.equal(draftForPreset("kilo", "Gateway nội bộ").name, "Gateway nội bộ");
 });

@@ -731,6 +731,58 @@ body {
   font-family: var(--theme-font-mono);
 }
 
+.settings-provider-list__model {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-provider-list__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--theme-space-1);
+  justify-self: end;
+}
+
+.settings-provider-list__probe {
+  grid-column: 1 / -1;
+  font-size: var(--theme-text-xs);
+  line-height: var(--theme-line-body);
+  color: var(--theme-fg-2);
+}
+
+.settings-provider-list__probe[data-ok="true"] {
+  color: var(--theme-success);
+}
+
+.settings-provider-list__probe[data-ok="false"] {
+  color: var(--theme-danger);
+}
+
+/* The secret field and its reveal toggle keep one row, one height, one border. */
+.settings-secret-row {
+  display: flex;
+  align-items: center;
+  gap: var(--theme-space-2);
+}
+
+.settings-secret-row > button {
+  flex-shrink: 0;
+}
+
+/* A preset caveat sits in its own inset well with a warning rail. */
+.settings-preset-note {
+  margin: 0;
+  padding: var(--theme-space-2) var(--theme-space-3);
+  border: 1px solid var(--theme-line-1);
+  border-left: 2px solid var(--theme-warning);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-inset);
+  color: var(--theme-fg-2);
+  font-size: var(--theme-text-xs);
+  line-height: var(--theme-line-body);
+}
+
 /* ── F-071 additions: project switcher, command palette, inline note ── */
 
 .app-topbar__project--control {
