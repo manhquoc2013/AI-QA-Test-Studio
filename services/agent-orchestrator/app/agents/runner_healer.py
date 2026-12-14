@@ -98,7 +98,7 @@ class RunnerHealer:
         workspace_root: str | Path | None = None,
         max_attempts: int = 2,
         heal_provider: HealProvider | None = None,
-        max_parallel: int = 1,
+        max_parallel: int = 4,
     ) -> None:
         self.repo = repo
         self.evidence = evidence
@@ -106,11 +106,10 @@ class RunnerHealer:
         self.workspace_root = Path(workspace_root) if workspace_root else None
         self.max_attempts = max(0, int(max_attempts))
         self.heal_provider = heal_provider
-        #: Cases that may run at once. Sequential by default: four parallel
-        #: workspaces made one case in fifty die inside the runner child (it
-        #: records no exit code), so the pool is opt-in until that contention is
-        #: fixed at the child. A caller that knows its suite is isolated passes
-        #: ``max_parallel=N``; ``_parallelism`` clamps it to the case count and 16.
+        #: Cases that may run at once. Four is the default because cases are
+        #: independent and each worker owns its own MCP child; ``_parallelism``
+        #: clamps it to the case count and 16. A caller may lower it (``1`` is the
+        #: old sequential behaviour) or raise it for a suite it knows is isolated.
         self.max_parallel = max(1, min(int(max_parallel), 16))
         #: Set when the campaign report could not be written; never raised.
         self.report_error: str | None = None
@@ -174,10 +173,18 @@ class RunnerHealer:
         dies before it produces a run is recorded as UNKNOWN with its error text
         rather than vanishing from the campaign.
         """
-        try:
-            return self._run_case(client, campaign, case_id)
-        except Exception as exc:  # noqa: BLE001 - a case failure is data, not a crash
-            error = f"{type(exc).__name__}: {exc}"[:300]
+        error = ""
+        for attempt in (1, 2):
+            try:
+                return self._run_case(client, campaign, case_id)
+            except Exception as exc:  # noqa: BLE001 - a case failure is data, not a crash
+                error = f"{type(exc).__name__}: {exc}"[:300]
+                # A child that lost the spawn race (or died under load) is retried
+                # once on the same client, which re-spawns lazily; only a second
+                # failure is reported as the case's outcome.
+                if attempt == 1:
+                    continue
+        if error:
             run_id = f"RUN-{uuid.uuid4().hex[:16]}"
             recorded = self.repo.record_case_result(
                 project_id=campaign["project_id"],
@@ -199,6 +206,7 @@ class RunnerHealer:
                 "duration_ms": 0,
                 "error": error,
             }
+        raise AssertionError("unreachable: a case either returned or recorded an error")
 
     def _write_campaign_report(
         self,
