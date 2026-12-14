@@ -12,8 +12,8 @@ depends-on:
   - M-019
 blocked-by: []
 created: 2026-12-10T05:48:21Z
-last-updated: 2026-12-14T01:33:17Z
-current-stage: utility-security-auditor-review
+last-updated: 2026-12-14T01:39:29Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:21Z
   engineering-ui-ux-designer: 2026-12-11T12:41:06Z
@@ -31,7 +31,6 @@ project: ""
 docs-path: docs/modules/M-020-workbench-ux
 intel-path: docs/intel
 stages-queue:
-  - utility-security-auditor-review
   - engineering-qa-engineer-wave-2
   - utility-evidence-auditor
 completed-stages:
@@ -88,33 +87,15 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-020-workbench-ux/reviewer/08-review-report.md
   utility-security-auditor-review:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-020-workbench-ux/security/06-security-review.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: SEC_NO_INTEGRITY_CHECK_PROVISIONED_BINARIES
-        description: 'S-1: downloaded uv/Node archives and unpinned npm/PyPI installs are extracted and executed with no hash or signature verification, on both the installer path (`provision-hooks.nsh:30`) and the runtime path (`POST /mcp/provision`). Next action: pin `UV_SHA256`/`NODE_SHA256` and verify the `.part` before rename, pin exact package versions (or a lockfile with `--require-hashes`/`--ignore-scripts`), and re-verify the "already present" short-circuits; correct the docstring at `provision.py:10-12`.'
-        request_ref: cung cấp cơ chế tải uv, các gói Python/Node bên thứ ba và trình duyệt Playwright ngay trong lúc chạy installer (không yêu cầu chạy hoàn toàn offline), kèm cơ chế tải lại khi tải lỗi
-        check: grep -nE "hashlib|sha256" services/agent-orchestrator/app/mcp/provision.py
-        task_id: ses_42bc0c609ffd72b7046612d8baa79f135a6636c2a59a7a3dd78ddc5c7945f544
-    completed-at: 2026-12-14T01:33:16Z
-    rework-receipt:
-      checkpoint: msg_2722ec16c001FIZhXMToS0lDu3
-      targets:
-        - engineering-frontend-developer-wave-1
-      invalidated: []
-      round: 1
-      upstream:
-        - engineering-frontend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-14T01:39:27Z
     validation-receipt:
       candidate:
-        revision: a0cbd8d0b64d34a90f869ab1b0551a1c6e16766c
-        tree: fe5b8cc2293bb896682ad5bc8c5de4e8811b54c5bd89010705e26c80add78bc3
+        revision: 78241e62f6eafa858c0fdcf4528b7b131898fccb
+        tree: 27652ab5fadc3b6da62e9647ad09adad121747a77667341eaf97bd7142fb8b6e
         locks: 5a1e944c26cf0b2f001f716374155e5d318e0d1caede9be030d8255f5ef572c7
         gates: d2558cf195313a2f0e61b078872a8e64d31c68350e36a1f5e69d74ca404b7abd
         inputs: da393ed434bc092ddb7621aafcc86ee424d8eee020b95b0c247cb0765f009814
@@ -124,7 +105,7 @@ completed-stages:
       seat: security-auditor
       artifact: docs/modules/M-020-workbench-ux/security/06-security-review.md
 kpi:
-  tokens-total: 103689330
+  tokens-total: 105051112
   cycle-time-start: 2026-12-10T05:48:21Z
   tokens-by-stage:
     engineering-business-analyst: 1639086
@@ -132,7 +113,7 @@ kpi:
     engineering-solution-designer: 1945702
     utility-security-auditor-design: 1385582
     engineering-frontend-developer-wave-1: 13487106
-    utility-security-auditor-review: 905658
+    utility-security-auditor-review: 1361782
     engineering-code-reviewer: 1748210
     engineering-qa-engineer-wave-2: 10106639
     utility-evidence-auditor: 1482422
@@ -147,11 +128,11 @@ kpi:
     engineering-solution-designer: 0.0473
     utility-security-auditor-design: 0.0452
     engineering-frontend-developer-wave-1: 0.1608
-    utility-security-auditor-review: 0.0348
+    utility-security-auditor-review: 0.0517
     engineering-code-reviewer: 0.0398
     engineering-qa-engineer-wave-2: 0.1225
     utility-evidence-auditor: 0.0448
-  cost-usd: 1.9172000000000002
+  cost-usd: 1.9689000000000003
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -234,7 +215,7 @@ Workbench dùng được thực sự: bộ design token + primitive, shell rail 
 - utility-security-auditor-design: Pass (2026-12-11)
 - engineering-frontend-developer-wave-1: Pass (2026-12-11)
 - engineering-code-reviewer: Pass (2026-12-14)
-- utility-security-auditor-review: Changes-requested (2026-12-14)
+- utility-security-auditor-review: Pass (2026-12-14)
 - engineering-qa-engineer-wave-2: running (started 2026-12-14 01:31Z)
 - utility-evidence-auditor: queued
 
@@ -242,11 +223,11 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-security-auditor-review** — Ready to start. Input: `docs/modules/M-020-workbench-ux/module-brief.md`.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-020-workbench-ux/module-brief.md`.
 
 ## Next Action
 
-Next stage `utility-security-auditor-review` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 

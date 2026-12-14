@@ -1,8 +1,9 @@
 // F-069 skills catalog in Settings — source-contract oracle.
 //
 // The tab used to render only `skills.*` schema fields, so a person saw three
-// JSON boxes and no skill. These assertions pin the replacement: a real list,
-// the three states of its read, and the absence of the raw editor on that tab.
+// JSON boxes and no skill. These assertions pin the replacement: the install
+// list and the schema-driven section mounted together in the tab, and the three
+// states of the list's read.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -13,14 +14,24 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(HERE, "../src");
 const read = (path: string): string => readFileSync(resolve(SRC, path), "utf8");
 
-test("the Ky nang tab renders the skills list, not the schema editor", () => {
+test("the Ky nang tab renders the skills list and its schema section", () => {
   const dialog = read("components/settings/SettingsDialog.tsx");
   assert.match(dialog, /import \{ SkillsPanel \}/, "the panel is imported");
-  assert.match(dialog, /tab === "skills" && <SkillsPanel \/>/, "the tab mounts it");
-  assert.doesNotMatch(
-    dialog,
-    /tab === "skills" && <ConfigurationCenter/,
-    "the raw schema renderer is gone from this tab",
+  // F-072 AC-11/AC-12: the tab owns BOTH mounts — the M-019 install surface and
+  // the schema-driven `skills.` section (design/00-design-plan.md:49). Pinning the
+  // single `<…/>` right after `&&` is what enshrined the drifted mount and let
+  // the `skills.limits/pins/selection` section fall out of the tree
+  // (reviewer/08-review-report.md:22), so both are asserted inside the tab block.
+  const start = dialog.indexOf('{tab === "skills" &&');
+  assert.notEqual(start, -1, "the skills tab is mounted");
+  const end = dialog.indexOf('{tab === "advanced"', start);
+  assert.notEqual(end, -1, "the skills tab block closes before the next tab");
+  const tabBody = dialog.slice(start, end);
+  assert.match(tabBody, /<SkillsPanel \/>/, "the skills list is mounted in the tab");
+  assert.match(
+    tabBody,
+    /<ConfigurationCenter section="skills" \/>/,
+    "the schema-driven skills section is mounted in the same tab",
   );
 });
 
