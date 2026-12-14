@@ -4,7 +4,7 @@
   "gates": {},
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-14T03:57:48.908Z",
+      "at": "2026-12-14T04:12:00.534Z",
       "ran": true,
       "pass": true,
       "commands": 3,
@@ -17,11 +17,11 @@
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 65,
+            "pass": 66,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 5192
+            "duration_ms": 5204
           }
         },
         {
@@ -35,7 +35,7 @@
             "fail": 0,
             "skip": 1,
             "todo": 0,
-            "duration_ms": 1860
+            "duration_ms": 1626
           }
         },
         {
@@ -49,12 +49,12 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 264
+            "duration_ms": 293
           }
         }
       ],
       "stale_expected_red": []
     }
   },
-  "at": "2026-12-14T03:57:49.041Z"
+  "at": "2026-12-14T04:12:00.640Z"
 }

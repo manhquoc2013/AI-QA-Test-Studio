@@ -2663,3 +2663,60 @@ def test_ac17_a_failing_audit_sink_never_breaks_a_decided_refusal_but_fails_a_wr
             )
     finally:
         conn.close()
+
+
+# -- R-D: the six-value writer, not a permissive fake sink -------------------
+
+
+def test_ac17_a_skills_verb_writes_through_the_real_plugin_audit_writer(
+    tmp_path: Path,
+) -> None:
+    """R-D — the cadence oracle counted rows against a permissive fake sink.
+
+    ``plugin_audit.event`` admits exactly six values, so a `/skills` write cannot
+    carry its own operation name there; the shipped writer lands the row as
+    ``loaded`` with the operation in ``decision``. This oracle drives the real
+    ``PluginAuditWriter`` over a migrated database, which the fake sink never did.
+    """
+    from fastapi.testclient import TestClient
+
+    from app.extensions.audit import PluginAuditWriter
+    from app.repository.repository import Repository
+
+    conn, app, project = _http_app(tmp_path, "real-writer.db")
+    try:
+        app.state.extensions = SimpleNamespace(
+            audit=PluginAuditWriter(Repository(conn).write_tx)
+        )
+        package = _write_package(tmp_path / "pkg", skill_id="SK-9", version="1.0.0")
+        with TestClient(app) as client:
+            installed = client.post(
+                "/skills/install",
+                json={"source": str(package), "scope": "project", "project_root": str(project)},
+                headers=_headers(),
+            )
+            assert installed.status_code == 200, installed.text
+            pinned = client.put(
+                "/skills/SK-9/pin",
+                json={"version": "1.0.0", "scope": "project", "project_root": str(project)},
+                headers=_headers(),
+            )
+            assert pinned.status_code == 200, pinned.text
+        rows = conn.execute(
+            "select event, decision, kind, plugin_id from plugin_audit order by seq"
+        ).fetchall()
+        assert len(rows) == 2, (
+            f"R-D: install and pin are two audited writes, got {len(rows)} rows"
+        )
+        assert {row[0] for row in rows} == {"loaded"}, (
+            "R-D: a /skills write must land as a CHECK-legal 'loaded' event, got "
+            f"{[row[0] for row in rows]}"
+        )
+        assert {row[1] for row in rows} == {"allow"} and all(
+            row[2] == "skill" and row[3] == "SK-9" for row in rows
+        ), (
+            "R-D: the real writer keeps kind/id and the allow decision, got "
+            f"{[tuple(row) for row in rows]}"
+        )
+    finally:
+        conn.close()

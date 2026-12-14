@@ -71,7 +71,28 @@ that fails if its fix is reverted:
   narrower layer is never seeded with a wider map
   (`test_ac9_two_pin_layers_each_hold_their_own_entry_then_unpin_both`, `test_f068:2284`).
   This narrows R-C: the two-layer pin is now oracled end to end.
-- `R-C`, `R-D`, `R-F`, `R-G`, `R-H`, `R-I`, `R-J` stand as recorded above.
+- `R-H` stands closed by M-020 F-072 (the settings shell mounts the skills panel).
+
+## Debt sweep 2026-12-14 (design + coverage)
+
+- **S-1 — documented, still open by contract.** Recorded as amendment **A-1** in
+  `design/00-design-plan.md`: D-1 keeps the checksum optional for non-panel callers; the panel always
+  sends it. Making it mandatory is a design change for MCP tools/scripts, not a defect.
+- **R-C — closed.** Amendment **A-4** states the precedence rule (global ⊕ workspace ⊕ project,
+  narrower wins per id, one resolver) and `test_ac9_two_layer_pin_the_load_and_the_gate_see_one_merged_map`
+  pins it.
+- **R-D — closed.** `test_ac17_a_skills_verb_writes_through_the_real_plugin_audit_writer` drives the
+  real `PluginAuditWriter` over a migrated database: install and pin land as two `loaded` rows with
+  `decision=allow`, `kind=skill`, `plugin_id=SK-9`.
+- **R-F — closed by amendment.** **A-2** (cap is one `skills.limits` object at 8 MiB / 2000 entries),
+  **A-3** (route is `GET /skills/selection`), **A-4** (flat `skills.pins` map).
+- **R-G — closed by amendment A-5.** The six-value CHECK stands; the operation rides `detail`.
+- **R-I — still open.** No rendered-UI receipt: the panel's UI half is asserted as a source-text
+  contract; a rendered capture needs a running desktop shell and an operator session.
+- **R-J — partially closed.** The POSIX half is now proven for the extension-tree controls (see
+  `docs/modules/M-014-extension-platform/issues/RISK-open-residuals.md`, S-2/T-01/T-03 closed on a
+  Linux runner 2026-12-14). A connection-injected app not booting the extension loader and a
+  boot-level HTTP `dry_run` fixture remain without a host that can run them.
 
 ## Verification (2026-12-14)
 
