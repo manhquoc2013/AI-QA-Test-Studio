@@ -13,6 +13,7 @@ export type ProviderPresetId =
   | "azure"
   | "openrouter"
   | "kilo"
+  | "freellmapi"
   | "ollama"
   | "custom";
 
@@ -80,6 +81,18 @@ export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
     ],
     requiresKey: true,
     note: "Model miễn phí: “Auto Free” xoay qua các model free, không cần credit. Nhà cung cấp upstream có thể ghi lại prompt để cải thiện dịch vụ — đừng gửi dữ liệu nhạy cảm; đổi sang model trả phí khi chạy thật.",
+  },
+  {
+    // FreeLLMAPI is a self-hosted OpenAI-compatible router in front of many
+    // free-tier providers, reachable at http://127.0.0.1:3001/v1 (or
+    // http://127.0.0.1:31415/v1 for its desktop tray app) with one unified
+    // `freellmapi-…` key. Model "auto" lets the router pick and fail over.
+    id: "freellmapi",
+    label: "FreeLLMAPI (router cục bộ)",
+    baseUrl: "http://127.0.0.1:3001/v1",
+    models: ["auto", "auto:fast", "auto:smart"],
+    requiresKey: true,
+    note: "Router tự host: một khoá freellmapi-… dùng chung cho các nhà cung cấp miễn phí; model “auto” tự chọn và tự chuyển khi nhà cung cấp upstream trả 429/5xx. Bản desktop (khay hệ thống) lắng nghe ở cổng 31415 — sửa base URL nếu dùng bản đó. Chỉ để thử nghiệm cá nhân; nhà cung cấp upstream có thể ghi lại prompt.",
   },
   {
     id: "ollama",

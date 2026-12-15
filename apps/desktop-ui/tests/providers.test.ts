@@ -127,6 +127,19 @@ test("Kilo is offered with its gateway URL and documented default model", () => 
   );
 });
 
+test("FreeLLMAPI is offered as a local router preset with model auto", () => {
+  const draft = draftForPreset("freellmapi", "");
+
+  assert.equal(draft.baseUrl, "http://127.0.0.1:3001/v1");
+  assert.equal(draft.model, "auto");
+  assert.equal(presetFor("freellmapi").requiresKey, true);
+  assert.match(presetFor("freellmapi").note ?? "", /429/);
+  assert.equal(
+    validateProvider({ ...draft, apiKey: "env://QA_FREELLMAPI_API_KEY" }).ok,
+    true,
+  );
+});
+
 test("switching preset replaces a name that was only another preset's label", () => {
   // OpenAI -> Kilo must not save the Kilo endpoint as "OpenAI".
   assert.equal(draftForPreset("kilo", "OpenAI").name, "Kilo AI Gateway");

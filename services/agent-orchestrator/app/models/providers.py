@@ -36,6 +36,7 @@ PROVIDER_KINDS: tuple[str, ...] = (
     "azure",
     "openrouter",
     "kilo",
+    "freellmapi",
     "ollama",
     "custom",
 )
@@ -52,6 +53,17 @@ PROVIDER_PRESETS: dict[str, dict[str, str]] = {
         # first connection costs nothing. Swap to a paid id for real workloads —
         # the free tier may log prompts upstream.
         "model": "kilo-auto/free",
+    },
+    # FreeLLMAPI (github.com/tashfeenahmed/freellmapi) is a local, self-hosted
+    # OpenAI-compatible router in front of many free-tier providers: one unified
+    # `freellmapi-…` bearer key, base URL `<host>:3001/v1` (the desktop tray app
+    # listens on 127.0.0.1:31415 instead), model "auto" lets the router pick and
+    # fail over on 429/5xx. Personal experimentation only, per its README.
+    "freellmapi": {
+        "name": "FreeLLMAPI (router cục bộ)",
+        "base_url": "http://127.0.0.1:3001/v1",
+        "secret_ref": "env://QA_FREELLMAPI_API_KEY",
+        "model": "auto",
     },
 }
 
