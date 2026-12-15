@@ -360,3 +360,31 @@ def test_m13_upstream_failure_refunds_budget(client: TestClient, monkeypatch: An
     )
     assert capped.status_code == 403, capped.text
     assert capped.json()["reason"] == "max_calls"
+
+
+def test_f1_missing_live_client_refunds_budget(
+    client: TestClient, monkeypatch: Any
+) -> None:
+    _allow_policy(client, max_calls=1)
+    client.app.state.mcp_connections.clients = lambda: {}
+    for _ in range(2):
+        missing = client.post(
+            "/mcp/tools/call",
+            json={"connection": "MCP-X", "tool": "lint", "arguments": {}},
+        )
+        assert missing.status_code == 404, missing.text
+        assert missing.json()["detail"]["code"] == "unknown_tool"
+
+    client.app.state.mcp_connections.clients = lambda: {"MCP-X": object()}
+    monkeypatch.setattr(gateway, "call", lambda *a, **k: {"content": []})
+    ok = client.post(
+        "/mcp/tools/call",
+        json={"connection": "MCP-X", "tool": "lint", "arguments": {}},
+    )
+    assert ok.status_code == 200, ok.text
+    capped = client.post(
+        "/mcp/tools/call",
+        json={"connection": "MCP-X", "tool": "lint", "arguments": {}},
+    )
+    assert capped.status_code == 403, capped.text
+    assert capped.json()["reason"] == "max_calls"
