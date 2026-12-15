@@ -223,7 +223,7 @@ _KEY_PLACEHOLDER = {
 _BENIGN_TOKEN_KEYS = frozenset(_BENIGN_TOKEN_NAMES)
 
 
-def _placeholder_for_key(key: Any) -> str | None:
+def _placeholder_for_key(key: object) -> str | None:
     normalized = str(key).strip().lower()
     placeholder = _KEY_PLACEHOLDER.get(normalized)
     if placeholder is not None:
