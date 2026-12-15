@@ -91,9 +91,22 @@ def test_the_endpoint_stores_the_key_and_returns_only_a_reference(monkeypatch: A
 
     assert response.status_code == 200
     body = json.loads(response.body)
-    assert body == {"secret_ref": "keyring://ai-qa-test-studio/kilo"}
+    assert body == {
+        "secret_ref": "keyring://ai-qa-test-studio/kilo",
+        # The only form the key is ever shown in again: first 3 … last 3.
+        "secret_hint": "sk-…ple",
+    }
     assert "sk-live-example" not in response.body.decode("utf-8")
     assert store.get("ai-qa-test-studio/kilo") == "sk-live-example"
+
+
+def test_a_short_key_is_reduced_to_a_placeholder_in_its_hint(monkeypatch: Any) -> None:
+    response, _store, _backend = _call({"api_key": "sk-123456"}, monkeypatch)
+
+    assert response.status_code == 200
+    hint = json.loads(response.body)["secret_hint"]
+    assert hint == "•••"
+    assert "123456" not in hint
 
 
 def test_an_empty_key_is_refused_before_anything_is_stored(monkeypatch: Any) -> None:

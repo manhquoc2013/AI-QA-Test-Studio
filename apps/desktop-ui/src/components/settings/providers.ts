@@ -268,6 +268,23 @@ export function presetFor(id: ProviderPresetId): ProviderPreset {
   return found;
 }
 
+/**
+ * The masked preview of a key being typed or already saved: first 3 … last 3
+ * characters for a key long enough that those six reveal nothing useful; a
+ * short value is reduced to a bare placeholder. The middle is never part of the
+ * string, so the preview cannot be turned back into the key.
+ */
+export function maskKeyPreview(value: string): string {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    return "";
+  }
+  if (trimmed.length < 10) {
+    return "•••";
+  }
+  return `${trimmed.slice(0, 3)}…${trimmed.slice(-3)}`;
+}
+
 export function emptyDraft(): ProviderDraft {
   return draftForPreset("openai", "");
 }

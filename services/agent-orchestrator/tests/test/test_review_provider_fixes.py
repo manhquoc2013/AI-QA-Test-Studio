@@ -231,7 +231,10 @@ def test_h09_put_secret_allows_a_new_provider_before_its_record_exists(
         json={"api_key": PASSWORD, "if_revision": 0},
     )
     assert created.status_code == 200, created.text
-    assert created.json() == {"secret_ref": "keyring://ai-qa-test-studio/p-new"}
+    assert created.json() == {
+        "secret_ref": "keyring://ai-qa-test-studio/p-new",
+        "secret_hint": "qa-…lue",
+    }
     assert PASSWORD not in created.text
     assert secret_store.get("ai-qa-test-studio/p-new") == PASSWORD
     assert stored_providers(conn) is None, "storing a key writes no settings row"
@@ -260,7 +263,10 @@ def test_h09_put_secret_carries_if_revision_cas_for_an_existing_record(
         json={"api_key": PASSWORD, "if_revision": revision},
     )
     assert fresh.status_code == 200, fresh.text
-    assert fresh.json() == {"secret_ref": "keyring://ai-qa-test-studio/p1"}
+    assert fresh.json() == {
+        "secret_ref": "keyring://ai-qa-test-studio/p1",
+        "secret_hint": "qa-…lue",
+    }
     assert secret_store.get("ai-qa-test-studio/p1") == PASSWORD
     assert stored_providers(conn)[0]["id"] == "p1", "secret route writes no record"
 

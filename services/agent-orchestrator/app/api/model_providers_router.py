@@ -22,6 +22,7 @@ from app.models.providers import (
     PROVIDERS_KEY,
     find_index,
     is_masked_secret_ref,
+    mask_key_preview,
     mask_provider,
     validate_provider,
     validate_provider_id,
@@ -264,6 +265,8 @@ def _listed_provider(item: dict[str, Any]) -> dict[str, Any]:
         row["secret_ready"] = bool(open_provider_secret(item))
     except Exception:  # noqa: BLE001 - an unopenable ref is simply "not ready"
         row["secret_ready"] = False
+    if not row.get("secret_hint") and isinstance(item.get("secret_ref"), str) and item.get("secret_ref"):
+        row["secret_hint"] = _secret_hint_for(item.get("secret_ref"))
     return row
 
 
@@ -276,7 +279,9 @@ async def put_provider(provider_id: str, request: Request) -> JSONResponse:
     items, _ = current_layer(request, ctx)
     body = _keep_secret_on_edit(body, items, provider_id)
     try:
-        record = validate_provider(provider_id, body)
+        record = validate_provider(
+            provider_id, body, secret_hint=_secret_hint_for(body.get("secret_ref"))
+        )
     except SettingValueError as exc:
         raise failure(exc) from None
     index = find_index(items, record["id"])
@@ -303,6 +308,26 @@ async def put_provider(provider_id: str, request: Request) -> JSONResponse:
         },
         headers={"ETag": result.etag},
     )
+
+
+def _secret_hint_for(secret_ref: Any) -> str | None:
+    """The masked preview of a keyring-backed ref: first 3 … last 3 characters.
+
+    Derived here, at write time, from the value the keyring actually holds; a
+    ``null`` for env refs, an unreadable entry or a missing backend. The full
+    value never leaves this function — only the already-masked preview is put on
+    the record, and ``secret_hint`` is not a writable field.
+    """
+    if not isinstance(secret_ref, str) or not secret_ref.startswith("keyring://"):
+        return None
+    try:
+        from app.data.secrets import default_store
+        from app.security.secrets import parse_secret_ref, resolve_secret
+
+        value = resolve_secret(parse_secret_ref(secret_ref), default_store())
+    except Exception:  # noqa: BLE001 - an unreadable key just means no preview
+        return None
+    return mask_key_preview(value) if isinstance(value, str) else None
 
 
 def _keep_secret_on_edit(
@@ -374,7 +399,10 @@ async def put_provider_secret(provider_id: str, request: Request) -> JSONRespons
         return JSONResponse(status_code=503, content={"code": "secret_store_unavailable"})
     return JSONResponse(
         status_code=200,
-        content={"secret_ref": _keyring_ref(pid)},
+        content={
+            "secret_ref": _keyring_ref(pid),
+            "secret_hint": mask_key_preview(api_key.strip()),
+        },
     )
 
 

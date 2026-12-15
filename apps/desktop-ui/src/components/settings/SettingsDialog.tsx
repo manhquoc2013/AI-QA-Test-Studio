@@ -37,6 +37,7 @@ const PROBE_TEXT: Record<string, string> = {
 import {
   draftForPreset,
   emptyDraft,
+  maskKeyPreview,
   MAX_MODELS,
   plainSecretRef,
   presetOfDraft,
@@ -127,6 +128,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   type SavedProvider = ProviderDraft & {
     id: string;
     secretRef: string;
+    /** Masked preview of the stored key (first 3 … last 3); null for env refs. */
+    secretHint?: string | null;
     timeout: number;
     retry: number;
     enabled: boolean;
@@ -162,6 +165,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   // While editing, an empty key field keeps the stored credential (the service
   // reuses the ref), so it must not block the save.
   const validation = validateProvider(draft, { keyStored: editingId !== null });
+  // The masked preview (first 3 … last 3) of the key already saved for the
+  // record being edited; null for an env ref, an old record or a new provider.
+  const savedHint = editingId
+    ? (saved.find((item) => item.id === editingId)?.secretHint ?? null)
+    : null;
 
   // AC-16: when the settings schema declares `ui.theme`, the store value wins
   // over the boot-time local mirror once the popup opens.
@@ -355,6 +363,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             // GET masks secret_ref as an object; only a plain string is a ref,
             // and an unchanged key is never sent back.
             secretRef: plainSecretRef(item.secret_ref),
+            secretHint: item.secret_hint ?? null,
             headers:
               item.headers && typeof item.headers === "object" && !Array.isArray(item.headers)
                 ? { ...item.headers }
@@ -419,22 +428,27 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       };
       let result: ProviderSaveResult;
       let storedRef = "";
+      let storedHint: string | null = savedPrior?.secretHint ?? null;
       if (exists && entered) {
         // H-09: existing provider + new key -> PUT the provider first (empty
         // secret_ref keeps the old ref), then PUT the secret with if_revision
         // of that write. A failed provider save never rotates the old key.
         const updated = await persistProvider(record, current.revision);
         setSaveNote("Đang lưu khoá vào kho bảo mật…");
-        storedRef = await storeProviderApiKey(recordId, entered, updated.revision);
+        const stored = await storeProviderApiKey(recordId, entered, updated.revision);
+        storedRef = stored.secret_ref;
+        storedHint = stored.secret_hint ?? storedHint;
         result = {
           ...updated,
-          provider: { ...updated.provider, secret_ref: storedRef },
+          provider: { ...updated.provider, secret_ref: storedRef, secret_hint: storedHint },
         };
       } else if (!exists && entered) {
         // New provider + key -> PUT the secret first so the provider carries
         // its ref; if the provider write fails, DELETE the secret to roll back.
         setSaveNote("Đang lưu khoá vào kho bảo mật…");
-        storedRef = await storeProviderApiKey(recordId, entered);
+        const stored = await storeProviderApiKey(recordId, entered);
+        storedRef = stored.secret_ref;
+        storedHint = stored.secret_hint ?? storedHint;
         try {
           result = await persistProvider(
             { ...record, secret_ref: storedRef },
@@ -468,6 +482,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           models: recordModels(draftToSave),
           apiKey: "",
           secretRef: storedRef || plainSecretRef(result.provider.secret_ref),
+          secretHint: result.provider.secret_hint ?? storedHint,
           headers: savedHeaders,
           timeout: result.provider.timeout ?? record.timeout,
           retry: result.provider.retry ?? record.retry,
@@ -727,6 +742,16 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                         <span className="settings-provider-list__url">
                           {item.baseUrl}
                         </span>
+                        <span
+                          className="settings-provider-list__key"
+                          title="Khoá đã lưu — chỉ hiện 3 ký tự đầu và 3 ký tự cuối, không xem lại được"
+                        >
+                          {item.secretHint
+                            ? `khoá ${item.secretHint}`
+                            : item.ready === false
+                              ? "khoá chưa dùng được"
+                              : "khoá env"}
+                        </span>
                         <div className="settings-provider-list__actions">
                           <Button
                             type="button"
@@ -968,9 +993,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                     draft.apiKey.trim().length > 0 ? validation.errors.apiKey : ""
                   }
                   hint={
-                    editingId
-                      ? "Đang sửa: để trống giữ nguyên khoá đã lưu trong kho bảo mật; dán khoá mới để thay. Khoá đã lưu không xem lại được."
-                      : "Dán thẳng khoá API: nó vào kho bảo mật của hệ điều hành (DPAPI/Keychain), không vào tệp cấu hình và không xem lại được sau khi lưu."
+                    draft.apiKey.trim().length > 0
+                      ? "Khoá được mã hoá vào kho bảo mật của hệ điều hành (DPAPI/Keychain) ngay khi lưu, không vào tệp cấu hình. Ô nhập chỉ hiện 3 ký tự đầu … 3 ký tự cuối và không có nút xem lại."
+                      : editingId
+                        ? `${savedHint ? `Khoá đã lưu: ${savedHint} — không xem lại được. ` : ""}Để trống giữ nguyên khoá đã lưu; dán khoá mới để thay.`
+                        : "Dán thẳng khoá API: nó vào kho bảo mật của hệ điều hành (DPAPI/Keychain), không vào tệp cấu hình. Ô nhập chỉ hiện 3 ký tự đầu … 3 ký tự cuối và không có nút xem lại."
                   }
                 >
                   <div className="settings-secret-row">
@@ -980,13 +1007,26 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                       fill
                       autoComplete="off"
                       spellCheck={false}
+                      /* Write-only: masked at the keystroke, no reveal control. */
                       type="password"
+                      aria-describedby="provider-api-key-masked"
                       placeholder={editingId ? "để trống = giữ khoá đã lưu" : ""}
                       value={draft.apiKey}
                       onChange={(event) =>
                         setDraft({ ...draft, apiKey: event.target.value })
                       }
                     />
+                    <span
+                      id="provider-api-key-masked"
+                      className="settings-secret-preview"
+                      aria-live="polite"
+                      title="Chỉ hiển thị 3 ký tự đầu và 3 ký tự cuối; khoá đầy đủ không xem lại được."
+                    >
+                      {maskKeyPreview(draft.apiKey) ||
+                        (editingId
+                          ? (savedHint ?? "chưa có khoá hiển thị")
+                          : "chưa nhập khoá")}
+                    </span>
                   </div>
                 </Field>
 

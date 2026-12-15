@@ -31,6 +31,11 @@ export interface ProviderRecord {
    */
   models?: string[];
   secret_ref: ProviderSecretRef;
+  /**
+   * Masked preview of a keyring-stored key: first 3 … last 3 characters, or
+   * `null` for an env ref / unreadable entry. Server-derived; never writable.
+   */
+  secret_hint?: string | null;
   /** Allow-listed request headers; GET masks secret header refs. */
   headers?: ProviderHeaders;
   /** List-only: whether the ref currently opens to a value (never the value). */
@@ -77,23 +82,29 @@ export async function saveProvider(
   return body;
 }
 
+export interface ProviderSecretResult {
+  secret_ref: string;
+  /** First 3 … last 3 characters of the stored key; the only form it is shown in. */
+  secret_hint?: string | null;
+}
+
 /** Store an API key in the OS keyring; the record keeps only the returned ref. */
 export async function storeProviderApiKey(
   id: string,
   apiKey: string,
   ifRevision?: number,
   config: RuntimeConfig = runtimeConfig(),
-): Promise<string> {
+): Promise<ProviderSecretResult> {
   const payload: Record<string, unknown> = { api_key: apiKey };
   if (typeof ifRevision === "number") {
     payload.if_revision = ifRevision;
   }
-  const { body } = await requestJson<{ secret_ref: string }>(
+  const { body } = await requestJson<ProviderSecretResult>(
     `/models/providers/${encodeURIComponent(id)}/secret`,
     { method: "PUT", body: JSON.stringify(payload) },
     config,
   );
-  return body.secret_ref;
+  return body;
 }
 
 /** Roll back a stored secret when a new record's write fails. */
