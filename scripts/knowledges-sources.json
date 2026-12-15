@@ -136,6 +136,11 @@
       "name": "scientific-agent-skills",
       "path": "skills/scientific-agent-skills",
       "repo": "https://github.com/k-dense-ai/scientific-agent-skills"
+    },
+    {
+      "name": "freellmapi",
+      "path": "skills/freellmapi",
+      "repo": "https://github.com/tashfeenahmed/freellmapi"
     }
   ]
 }
