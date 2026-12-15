@@ -5,9 +5,11 @@ a settings write changes the next client without a restart (F-060-AC-4), and it
 opens the secret only here — never in :meth:`status` (TM-4: an anonymous
 ``/healthz`` must not reach the keyring).
 
-Fallback policy is exactly one step, on a 5xx or a timeout only (F-059-AC-4); an
-auth failure or any other 4xx propagates, because a second provider will not fix
-it.
+Fallback policy is exactly one step, on a 5xx, a timeout, or a quota/rate-limit
+refusal (HTTP 429, and 402 "payment required / out of credits") — the statuses a
+second provider or a free router can satisfy (F-059-AC-4, extended for quota
+exhaustion). An auth failure (401/403) or any other 4xx still propagates, because
+a second provider will not fix it.
 """
 from __future__ import annotations
 
@@ -33,8 +35,19 @@ from app.models.bindings import missing_roles, read_bindings, read_providers
 from app.security.secrets import UnresolvableSecretRefError, parse_secret_ref, resolve_secret
 
 
+#: HTTP statuses that mean "this provider is out of room right now, try the
+#: other one": 429 Too Many Requests (rate limit / daily or monthly quota) and
+#: 402 Payment Required (credits exhausted, e.g. OpenRouter / DeepSeek).
+QUOTA_STATUS_CODES: frozenset[int] = frozenset({402, 429})
+
+
+def _fallback_eligible(status_code: int) -> bool:
+    """Whether an HTTP refusal should move the call to the fallback provider."""
+    return status_code >= 500 or status_code in QUOTA_STATUS_CODES
+
+
 class FallbackClient:
-    """Primary client, with one fallback on 5xx/timeout (and only those)."""
+    """Primary client, with one fallback on 5xx/timeout/quota exhaustion."""
 
     def __init__(self, primary: LLMClient, fallback: LLMClient) -> None:
         self._primary = primary
@@ -80,7 +93,7 @@ class FallbackClient:
                 reasoning_effort=reasoning_effort,
             )
         except LLMHTTPError as exc:
-            if exc.status_code >= 500:
+            if _fallback_eligible(exc.status_code):
                 return _complete(
                     self._fallback,
                     system=system,
@@ -116,7 +129,7 @@ class FallbackClient:
         except LLMTimeoutError:
             return _chat(self._fallback, **attempt)
         except LLMHTTPError as exc:
-            if exc.status_code >= 500:
+            if _fallback_eligible(exc.status_code):
                 return _chat(self._fallback, **attempt)
             raise
 
