@@ -118,7 +118,7 @@ export const DOMAIN_OWNED_KEYS: Readonly<Record<string, DomainOwner>> = {
   },
   "models.bindings": {
     owner: "M-016",
-    route: "màn gán vai trò → model của M-016",
+    route: "mục “Phân vai model” (cùng hộp Cấu hình)",
   },
 };
 

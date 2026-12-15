@@ -15,6 +15,7 @@ import {
   bindingsPayload,
   draftsFromMap,
   emptyBindingDraft,
+  modelOptions,
   modelsOf,
   summaryOf,
   unboundRoles,
@@ -132,12 +133,19 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
           const primaryModels = modelsOf(
             providers.find((item) => item.id === draft.providerId) ?? {},
           );
+          const primaryModelOptions = bound
+            ? modelOptions(primaryModels, draft.model)
+            : [];
           const fallbackChoices = providers.filter(
             (item) => item.id !== draft.providerId,
           );
           const fallbackModels = modelsOf(
             providers.find((item) => item.id === draft.fallbackProviderId) ?? {},
           );
+          const fallbackModelOptions =
+            bound && draft.fallbackProviderId !== ""
+              ? modelOptions(fallbackModels, draft.fallbackModel)
+              : [];
           const primaryId = `role-${role.id}-provider`;
           const modelId = `role-${role.id}-model`;
           const tokensId = `role-${role.id}-max-tokens`;
@@ -199,14 +207,12 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
                     }
                   >
                     {!bound && <option value="">—</option>}
-                    {bound && primaryModels.length === 0 && (
-                      <option value={draft.model}>
-                        {draft.model || "— chưa có model —"}
-                      </option>
+                    {bound && primaryModelOptions.length === 0 && (
+                      <option value="">— chưa có model —</option>
                     )}
-                    {primaryModels.map((model) => (
+                    {primaryModelOptions.map((model) => (
                       <option key={model} value={model}>
-                        {model}
+                        {primaryModels.includes(model) ? model : `${model} (đang dùng)`}
                       </option>
                     ))}
                   </Select>
@@ -215,7 +221,7 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
                 <Field
                   label="max_tokens"
                   htmlFor={tokensId}
-                  hint="Để trống = mặc định của app."
+                  hint="Để trống = theo mặc định của nhà cung cấp."
                   error={roleErrors.maxTokens}
                 >
                   <TextInput
@@ -234,7 +240,7 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
 
               <div className="settings-role-grid settings-role-grid--fallback">
                 <Field
-                  label="Fallback khi lỗi — nhà cung cấp"
+                  label="Fallback khi 5xx/timeout — nhà cung cấp"
                   htmlFor={fallbackId}
                   error={roleErrors.fallbackModel}
                 >
@@ -271,14 +277,14 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
                       })
                     }
                   >
-                    {(draft.fallbackProviderId === "" || fallbackModels.length === 0) && (
+                    {(draft.fallbackProviderId === "" || fallbackModelOptions.length === 0) && (
                       <option value={draft.fallbackModel}>
                         {draft.fallbackModel || "—"}
                       </option>
                     )}
-                    {fallbackModels.map((model) => (
+                    {fallbackModelOptions.map((model) => (
                       <option key={model} value={model}>
-                        {model}
+                        {fallbackModels.includes(model) ? model : `${model} (đang dùng)`}
                       </option>
                     ))}
                   </Select>
