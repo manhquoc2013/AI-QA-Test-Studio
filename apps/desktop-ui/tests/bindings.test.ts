@@ -7,6 +7,7 @@ import {
   bindingsPayload,
   draftsFromMap,
   emptyBindingDraft,
+  modelOptions,
   modelsOf,
   summaryOf,
   unboundRoles,
@@ -185,6 +186,18 @@ test("a legacy provider without models falls back to its single model", () => {
   assert.deepEqual(modelsOf({ model: "gpt-4o" }), ["gpt-4o"]);
   assert.deepEqual(modelsOf({ model: "gpt-4o", models: ["a", "b", "a"] }), ["a", "b"]);
   assert.deepEqual(modelsOf({}), []);
+});
+
+test("a saved model the provider no longer lists stays visible as the selection", () => {
+  // Provider was edited after the binding was written: the select must still
+  // show the saved id (marked "đang dùng") instead of silently displaying the
+  // provider's first option while another value is stored.
+  const options = modelOptions(["kilo-auto/free"], "kilo-auto/efficient");
+  assert.deepEqual(options, ["kilo-auto/free", "kilo-auto/efficient"]);
+  // Already listed or empty: nothing is appended.
+  assert.deepEqual(modelOptions(["a", "b"], "b"), ["a", "b"]);
+  assert.deepEqual(modelOptions(["a"], "  "), ["a"]);
+  assert.deepEqual(modelOptions([], "kilo-auto/free"), ["kilo-auto/free"]);
 });
 
 test("the role summary names the provider and model, or says unbound", () => {
