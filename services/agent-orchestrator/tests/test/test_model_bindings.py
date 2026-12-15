@@ -496,3 +496,40 @@ def test_a_stale_binding_write_is_409_with_one_audit_row_per_accepted_write(tmp_
     assert listed["bindings"]["analyzer"]["max_tokens"] == 2048
     assert listed["revision"] == second.json()["revision"]
     assert listed["etag"]
+
+
+def test_get_bindings_travels_with_the_service_role_vocabulary(tmp_path: Any) -> None:
+    _, _, client = make_app(tmp_path)
+    body = client.get("/models/bindings").json()
+    assert body["roles"] == [
+        "test_architect",
+        "analyzer",
+        "optimizer",
+        "runner_healer",
+        "orchestrator",
+    ]
+
+
+def test_health_readiness_flags_a_binding_whose_provider_is_disabled(tmp_path: Any) -> None:
+    """A bound role whose provider was switched off is not "ready".
+
+    The old status only asked whether the map entry was null, so a binding to a
+    disabled or deleted provider reported ready while resolve_binding would raise.
+    """
+    from app.llm.factory import LLMFactory
+
+    app, _conn, client = make_app(tmp_path)
+    seed_providers(client, {"p1": "https://api.example.com/v1"})
+    roles = ("test_architect", "analyzer", "optimizer", "runner_healer", "orchestrator")
+    put = put_bindings(client, {role: binding("p1") for role in roles})
+    assert put.status_code == 200, put.text
+    assert LLMFactory(app.state.settings).status()["status"] == "ready"
+
+    # Switch the provider off: the map is untouched but no role resolves now.
+    disabled = put_provider(client, "p1", provider(enabled=False))
+    assert disabled.status_code == 200, disabled.text
+    status = LLMFactory(app.state.settings).status()
+    assert status["status"] == "degraded"
+    assert sorted(status["missing_roles"]) == sorted(roles)
+    health = client.get("/healthz").json()["models"]
+    assert health["status"] == "degraded"

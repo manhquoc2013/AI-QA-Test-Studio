@@ -65,6 +65,16 @@ export interface ProviderChoice {
   id: string;
   name: string;
   models: ReadonlyArray<string>;
+  /** False when its credential ref does not currently open to a value. */
+  secretReady?: boolean;
+}
+
+/** Used only until the service answers with its own `roles` list. */
+export const DEFAULT_ROLE_IDS: ReadonlyArray<string> = ROLE_INFOS.map((role) => role.id);
+
+/** The label/hint for a role id; an unknown id is shown under its own name. */
+export function roleInfo(id: string): RoleInfo {
+  return ROLE_INFOS.find((role) => role.id === id) ?? { id, label: id, hint: "" };
 }
 
 export function emptyBindingDraft(): BindingDraft {
@@ -80,11 +90,12 @@ export function emptyBindingDraft(): BindingDraft {
 /** The service's map -> editable drafts; a missing role becomes an unbound draft. */
 export function draftsFromMap(
   map: Record<string, RoleBinding | null | undefined> | null | undefined,
+  roleIds: ReadonlyArray<string> = DEFAULT_ROLE_IDS,
 ): BindingDrafts {
   const drafts: BindingDrafts = {};
-  for (const role of ROLE_INFOS) {
-    const saved = map?.[role.id] ?? null;
-    drafts[role.id] =
+  for (const roleId of roleIds) {
+    const saved = map?.[roleId] ?? null;
+    drafts[roleId] =
       saved === null
         ? emptyBindingDraft()
         : {
@@ -192,14 +203,18 @@ export interface BindingErrors {
 export function validateBindingDraft(
   draft: BindingDraft,
   providers: ReadonlyArray<ProviderChoice>,
+  options: { providersLoading?: boolean } = {},
 ): BindingErrors {
   const errors: BindingErrors = {};
   if (draft.providerId === "") return errors;
 
-  if (!providers.some((item) => item.id === draft.providerId)) {
-    errors.model = "Nhà cung cấp đã chọn không còn trong danh sách.";
-  } else if (draft.model.trim() === "") {
+  // While the provider list is still in flight the drafts name records we have
+  // not seen yet; flagging them would flash a false "provider is gone" error.
+  const loading = options.providersLoading === true;
+  if (draft.model.trim() === "") {
     errors.model = "Chọn hoặc nhập model cho vai trò này.";
+  } else if (!loading && !providers.some((item) => item.id === draft.providerId)) {
+    errors.model = "Nhà cung cấp đã chọn không còn trong danh sách.";
   }
 
   const budget = draft.maxTokens.trim();
@@ -217,7 +232,10 @@ export function validateBindingDraft(
   if (draft.fallbackProviderId !== "") {
     if (draft.fallbackProviderId === draft.providerId) {
       errors.fallbackModel = "Fallback phải dùng nhà cung cấp khác với chính.";
-    } else if (!providers.some((item) => item.id === draft.fallbackProviderId)) {
+    } else if (
+      !loading &&
+      !providers.some((item) => item.id === draft.fallbackProviderId)
+    ) {
       errors.fallbackModel = "Nhà cung cấp fallback không còn trong danh sách.";
     } else if (draft.fallbackModel.trim() === "") {
       errors.fallbackModel = "Chọn model cho fallback.";
@@ -229,23 +247,27 @@ export function validateBindingDraft(
 export function validateBindingDrafts(
   drafts: BindingDrafts,
   providers: ReadonlyArray<ProviderChoice>,
+  roleIds: ReadonlyArray<string> = DEFAULT_ROLE_IDS,
+  options: { providersLoading?: boolean } = {},
 ): Record<string, BindingErrors> {
   const out: Record<string, BindingErrors> = {};
-  for (const role of ROLE_INFOS) {
+  for (const roleId of roleIds) {
     const errors = validateBindingDraft(
-      drafts[role.id] ?? emptyBindingDraft(),
+      drafts[roleId] ?? emptyBindingDraft(),
       providers,
+      options,
     );
-    if (Object.keys(errors).length > 0) out[role.id] = errors;
+    if (Object.keys(errors).length > 0) out[roleId] = errors;
   }
   return out;
 }
 
 /** Roles that still have no provider assigned — the app's readiness gap. */
-export function unboundRoles(drafts: BindingDrafts): string[] {
-  return ROLE_INFOS.filter((role) => (drafts[role.id]?.providerId ?? "") === "").map(
-    (role) => role.id,
-  );
+export function unboundRoles(
+  drafts: BindingDrafts,
+  roleIds: ReadonlyArray<string> = DEFAULT_ROLE_IDS,
+): string[] {
+  return roleIds.filter((roleId) => (drafts[roleId]?.providerId ?? "") === "");
 }
 
 /**
@@ -254,16 +276,17 @@ export function unboundRoles(drafts: BindingDrafts): string[] {
  */
 export function bindingsPayload(
   drafts: BindingDrafts,
+  roleIds: ReadonlyArray<string> = DEFAULT_ROLE_IDS,
 ): Record<string, RoleBinding | null> {
   const payload: Record<string, RoleBinding | null> = {};
-  for (const role of ROLE_INFOS) {
-    const draft = drafts[role.id] ?? emptyBindingDraft();
+  for (const roleId of roleIds) {
+    const draft = drafts[roleId] ?? emptyBindingDraft();
     if (draft.providerId === "") {
-      payload[role.id] = null;
+      payload[roleId] = null;
       continue;
     }
     const budget = draft.maxTokens.trim();
-    payload[role.id] = {
+    payload[roleId] = {
       provider_id: draft.providerId,
       model: draft.model.trim(),
       max_tokens: budget === "" ? null : Number(budget),

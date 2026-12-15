@@ -186,7 +186,7 @@ async def list_providers(request: Request) -> JSONResponse:
     return JSONResponse(
         status_code=200,
         content={
-            "items": [mask_provider(item) for item in items],
+            "items": [_listed_provider(item) for item in items],
             "revision": revision,
             "etag": etag,
             "scope": ctx.scope,
@@ -194,6 +194,23 @@ async def list_providers(request: Request) -> JSONResponse:
         },
         headers={"ETag": etag},
     )
+
+
+def _listed_provider(item: dict[str, Any]) -> dict[str, Any]:
+    """A record as the list shows it: ref masked, plus whether its key opens.
+
+    ``secret_ready`` only answers the yes/no — the value is dropped at once and
+    never put on the wire — so a form can tell a provider whose key is present
+    from one whose ``env://`` name is unset, without ever seeing either key.
+    """
+    row = mask_provider(item)
+    try:
+        from app.models.provider_probe import open_provider_secret
+
+        row["secret_ready"] = bool(open_provider_secret(item))
+    except Exception:  # noqa: BLE001 - an unopenable ref is simply "not ready"
+        row["secret_ready"] = False
+    return row
 
 
 @router.put("/providers/{provider_id}")

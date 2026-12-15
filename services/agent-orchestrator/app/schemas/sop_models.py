@@ -23,6 +23,9 @@ class AutomationRef(BaseModel):
 
 
 class TestStep(BaseModel):
+    # Domain name starts with "Test": keep pytest from probing it as a test class.
+    __test__ = False
+
     step_no: int
     action: str
     input_data: Any = ""
@@ -30,6 +33,9 @@ class TestStep(BaseModel):
 
 
 class TestCase(BaseModel):
+    # Domain name starts with "Test": keep pytest from probing it as a test class.
+    __test__ = False
+
     case_id: str
     title: str
     objective: str

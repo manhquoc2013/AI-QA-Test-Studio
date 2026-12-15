@@ -24,6 +24,7 @@ knowledges/                 thư viện tham khảo (KHÔNG import, KHÔNG copy 
 
 | Tầng | Lệnh | Trạng thái trong sandbox này |
 |---|---|---|
+| **Toàn bộ test (gate)** | `powershell -NoProfile -File scripts/test-all.ps1` | chạy được: gộp pytest (toàn bộ `tests/`) + ruff + `check_layers.py` + `cargo test --workspace` + `node --test` (UI) + `tsc --noEmit`, in bảng PASS/FAIL từng tầng, exit 1 nếu có tầng đỏ. Cờ: `-SkipPython`, `-SkipRust`, `-SkipUi`, `-WithBuild` (thêm `npm run build`) |
 | Python service | `python -m pytest services/agent-orchestrator/tests/test/test_storage.py -q` | chạy được (Python 3.12.3; sandbox win32 này không có `python3` — gọi thẳng `python`). Test thật nằm ở `services/agent-orchestrator/tests/test/` và `services/agent-orchestrator/tests/test/acceptance/`; `test_skeleton.py` chưa từng có trong git |
 | Python lint | `python -m ruff check services/agent-orchestrator/app services/agent-orchestrator/tests` | chạy được: ruff 0.17.6 đã cài (`pip install -e "services/agent-orchestrator[dev]"` **không** kéo ruff — phải cài riêng) và ruleset đã pin trong `services/agent-orchestrator/pyproject.toml` (`[tool.ruff.lint] select = ["E4","E7","E9","F"]`); chạy trong thư mục service: `python -m ruff check app tests` → All checks passed |
 | Invariant check | `python scripts/check_layers.py` | chạy được (exit 0 = sạch, exit 1 = vi phạm) |
