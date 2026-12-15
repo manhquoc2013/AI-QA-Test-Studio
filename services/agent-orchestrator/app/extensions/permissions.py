@@ -35,7 +35,7 @@ DEFAULT_PORTS = frozenset({443})
 
 _OPEN_FLAGS = {
     "read": os.O_RDONLY,
-    "write": os.O_WRONLY | os.O_CREAT,
+    "write": os.O_WRONLY | os.O_CREAT | getattr(os, "O_TRUNC", 0),
 }
 
 
@@ -247,12 +247,7 @@ class PermissionGuard:
         try:
             fd = os.open(resolved, flags, 0o600)
         except OSError as exc:
-            raise PermissionDenied(
-                self._plugin_id if plugin_id is None else plugin_id,
-                self._kind,
-                rel,
-                f"open_failed:{exc.errno}",
-            ) from exc
+            self._deny(plugin_id, mode, rel, f"open_failed:{exc.errno}")
         # A swap between the resolve above and this open would surface as a
         # different file identity; refuse rather than write through it.
         after = os.fstat(fd)

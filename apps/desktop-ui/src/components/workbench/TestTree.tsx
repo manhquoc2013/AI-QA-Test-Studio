@@ -12,6 +12,10 @@ export interface WorkbenchTestTreeProps {
   loading: boolean;
   error: string | null;
   onRetry: () => void;
+  /** Case currently open in the workspace; marks the active row. */
+  selectedCaseId?: string | null;
+  /** Opens the clicked/keyboard-activated row in the workspace (H-14). */
+  onSelectCase?: (row: TestCaseRow) => void;
 }
 
 const RUN_STATUS_LABEL: Record<RunStatus, string> = {
@@ -54,7 +58,15 @@ function asBindingStatus(value: string): BindingStatus {
  * states as the artifact tree. `App` owns the fetch; this pane owns only how a
  * loaded / empty / failed answer looks, so it can never render blank.
  */
-export function TestTree({ projectId, rows, loading, error, onRetry }: WorkbenchTestTreeProps) {
+export function TestTree({
+  projectId,
+  rows,
+  loading,
+  error,
+  onRetry,
+  selectedCaseId = null,
+  onSelectCase,
+}: WorkbenchTestTreeProps) {
   const [filter, setFilter] = useState("");
 
   const visible = useMemo(() => {
@@ -123,31 +135,54 @@ export function TestTree({ projectId, rows, loading, error, onRetry }: Workbench
           <ul className="ui-list">
             {visible.map((row) => {
               const status = asRunStatus(row.last_run_status);
+              const selected = selectedCaseId === row.id;
               return (
-                <li key={row.id} className="ui-list__item ui-list__item--stack">
-                  <div className="ui-row">
-                    <span className="ui-row__main" title={row.title}>
-                      {row.title}
-                    </span>
-                    {status ? (
-                      <Badge size="sm" tone={RUN_STATUS_TONE[status]}>
-                        {RUN_STATUS_LABEL[status]}
+                <li key={row.id}>
+                  <button
+                    type="button"
+                    className="ui-list__item ui-list__item--stack"
+                    aria-current={selected ? "true" : undefined}
+                    data-selected={selected ? "true" : undefined}
+                    onClick={() => onSelectCase?.(row)}
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter" && event.key !== " ") return;
+                      event.preventDefault();
+                      onSelectCase?.(row);
+                    }}
+                    style={{
+                      width: "100%",
+                      border: 0,
+                      background: selected ? "var(--theme-accent-soft)" : "transparent",
+                      color: "inherit",
+                      font: "inherit",
+                      textAlign: "left",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <div className="ui-row">
+                      <span className="ui-row__main" title={row.title}>
+                        {row.title}
+                      </span>
+                      {status ? (
+                        <Badge size="sm" tone={RUN_STATUS_TONE[status]}>
+                          {RUN_STATUS_LABEL[status]}
+                        </Badge>
+                      ) : null}
+                    </div>
+                    <div className="ui-row">
+                      <span className="ui-row__meta ui-mono" title={row.code}>
+                        {row.code}
+                      </span>
+                      <span className="ui-row__meta">{row.test_type}</span>
+                      <span className="ui-row__meta">{row.priority}</span>
+                      <Badge
+                        size="sm"
+                        tone={asBindingStatus(row.binding_status) === "BOUND" ? "success" : "warning"}
+                      >
+                        {asBindingStatus(row.binding_status)}
                       </Badge>
-                    ) : null}
-                  </div>
-                  <div className="ui-row">
-                    <span className="ui-row__meta ui-mono" title={row.code}>
-                      {row.code}
-                    </span>
-                    <span className="ui-row__meta">{row.test_type}</span>
-                    <span className="ui-row__meta">{row.priority}</span>
-                    <Badge
-                      size="sm"
-                      tone={asBindingStatus(row.binding_status) === "BOUND" ? "success" : "warning"}
-                    >
-                      {asBindingStatus(row.binding_status)}
-                    </Badge>
-                  </div>
+                    </div>
+                  </button>
                 </li>
               );
             })}

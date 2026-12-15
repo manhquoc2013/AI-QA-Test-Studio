@@ -253,13 +253,25 @@ class SiteModelStore:
 
     # -- read --------------------------------------------------------------
 
-    def load(self, site_hash: str, *, schema_version: int | None = None) -> dict[str, Any]:
-        row = self._conn.execute(
+    def load(
+        self,
+        site_hash: str,
+        *,
+        schema_version: int | None = None,
+        project_id: str | None = None,
+    ) -> dict[str, Any]:
+        sql = (
             "SELECT id, project_id, entry_url, schema_version, site_hash, created_at"
             " FROM site_models WHERE site_hash = ?"
-            " ORDER BY created_at DESC, rowid DESC LIMIT 1",
-            (str(site_hash),),
-        ).fetchone()
+        )
+        params: list[Any] = [str(site_hash)]
+        if project_id is not None:
+            # Scope the lookup so two projects sharing one site_hash can never
+            # return each other's model.
+            sql += " AND project_id = ?"
+            params.append(str(project_id))
+        sql += " ORDER BY created_at DESC, rowid DESC LIMIT 1"
+        row = self._conn.execute(sql, tuple(params)).fetchone()
         if row is None:
             raise KeyError(f"site model {site_hash!r} is not stored")
         stored_version = _parse_schema_version(row[3])
@@ -295,7 +307,7 @@ class SiteModelStore:
             " ORDER BY created_at DESC, rowid DESC LIMIT 1",
             (str(project_id),),
         ).fetchone()
-        return self.load(row[0]) if row is not None else None
+        return self.load(row[0], project_id=project_id) if row is not None else None
 
     def _page_urls(self, site_model_id: str) -> dict[str, str]:
         rows = self._conn.execute(

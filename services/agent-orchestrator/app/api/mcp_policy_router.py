@@ -11,13 +11,14 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from app.api.model_providers_router import failure, read_body, require_if_revision, resolve_scope
 from app.mcp import gateway
 from app.mcp.connection_keys import POLICY_KEY, McpRefusal, read_policy
 from app.mcp.globs import is_valid_rule_id, is_valid_tool_name, split_target
 from app.mcp.policy import evaluate, rules_of, validate_policy, visible_tools
-from app.mcp.tool_calling import record_call
+from app.mcp.tool_calling import record_call, release_budget
 from app.settings.store import StaleRevision
 
 router = APIRouter(prefix="/mcp", tags=["mcp"])
@@ -252,8 +253,18 @@ async def call_tool(request: Request) -> JSONResponse:
         )
         raise HTTPException(status_code=404, detail={"code": "unknown_tool", "connection": connection})
     try:
-        result = gateway.call(client, str(tool), body.get("arguments"))
+        # H-08: gateway.call blocks up to 30s; keep the event loop free.
+        result = await run_in_threadpool(
+            gateway.call, client, str(tool), body.get("arguments")
+        )
     except gateway.UpstreamFailed as exc:
+        release_budget(
+            request.app.state.mcp_ledger,
+            rules,
+            outcome,
+            connection=str(connection),
+            run_id=run_id,
+        )
         record_call(
             registry,
             connection=str(connection),
@@ -263,6 +274,15 @@ async def call_tool(request: Request) -> JSONResponse:
             run_id=run_id,
         )
         return JSONResponse(status_code=502, content=exc.as_dict())
+    except Exception:
+        release_budget(
+            request.app.state.mcp_ledger,
+            rules,
+            outcome,
+            connection=str(connection),
+            run_id=run_id,
+        )
+        raise
     record_call(
         registry,
         connection=str(connection),

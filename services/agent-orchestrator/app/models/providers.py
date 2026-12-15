@@ -483,6 +483,26 @@ def mask_provider(record: dict[str, Any]) -> dict[str, Any]:
     return masked
 
 
+_MASKED_REF_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://\*\*\*$")
+
+
+def is_masked_secret_ref(value: Any) -> bool:
+    """True for the scheme-only object GET/list publishes for a stored ref.
+
+    ``{"$secret": "env://***", "is_set": True}`` carries the scheme and nothing
+    else, so a reopened form has no usable ref to send back. The edit path
+    treats it as "unchanged" for an existing record; a new record still refuses
+    it (H-02). Anything else — including a literal hidden under ``$secret`` —
+    is not a mask.
+    """
+    if not isinstance(value, dict) or not set(value) <= {"$secret", "is_set"}:
+        return False
+    secret = value.get("$secret")
+    if not isinstance(secret, str) or not _MASKED_REF_RE.match(secret):
+        return False
+    return value.get("is_set", True) is True
+
+
 def find_index(items: list[Any], provider_id: str) -> int:
     for index, item in enumerate(items):
         if isinstance(item, dict) and item.get("id") == provider_id:

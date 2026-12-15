@@ -702,13 +702,16 @@ def apply_pins(source: Any, pins: Any) -> Optional[LoadOutcome]:
     outcome = LoadOutcome(report, status)
     if not pin_map:
         return source if isinstance(source, LoadOutcome) else outcome
-    if status != READY or not report.loaded:
+    if status != READY:
         return outcome
 
     loaded: list[LoadedPlugin] = []
     rejected = list(report.rejected)
+    seen_pins: set[str] = set()
     for item in report.loaded:
         pin = pin_map.get(item.id) if item.kind == "skill" else None
+        if pin is not None:
+            seen_pins.add(item.id)
         version = str(getattr(item.manifest, "version", "") or "")
         if pin is None or pin == version:
             loaded.append(item)
@@ -763,6 +766,28 @@ def apply_pins(source: Any, pins: Any) -> Optional[LoadOutcome]:
                 rel_path=chosen.rel_path if chosen is not None else item.rel_path,
                 reason_code="pin_unavailable",
                 detail=detail,
+            )
+        )
+    for skill_id in sorted(pin_map):
+        if skill_id in seen_pins:
+            continue
+        existing = next(
+            (
+                item
+                for item in report.rejected
+                if item.kind == "skill" and item.plugin_id == skill_id
+            ),
+            None,
+        )
+        rejected.append(
+            RejectedPlugin(
+                plugin_id=skill_id,
+                kind="skill",
+                level=existing.level if existing is not None else "project",
+                path=existing.path if existing is not None else "",
+                rel_path=existing.rel_path if existing is not None else "",
+                reason_code="pin_unavailable",
+                detail=f"no loaded skill matches pinned id {skill_id}",
             )
         )
     pinned_report = report.model_copy(

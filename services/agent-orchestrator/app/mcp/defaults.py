@@ -8,6 +8,15 @@ written and every server stays ``opt_in_required``.
 Only the four real, installed servers are granted. ``MCP-LOCAL-FIXTURE`` is a
 test double that lives in the builtin tree; spawning it in a real app would run
 code that exists to fail on purpose, so it is excluded by name, not by chance.
+
+H-11 semantics (explicit product decision): the switch is a standing consent for
+the default builtins, not a first-run seed. While the flag is on, every launch
+re-enables a default server whose stored record says ``enabled: false`` —
+including one durably disabled by the restart cap (``McpConnectionsRuntime
+._on_restart_cap``) — and refreshes its ``manifest_sha256`` from the current
+load report. A non-default (custom) row is never touched, so a custom server
+the person disabled (or the restart cap disabled) stays disabled. Turning the
+flag off is the way to stop this default consent; nothing is written then.
 """
 from __future__ import annotations
 
@@ -95,6 +104,11 @@ def grant_default_consent(
     One CAS write for the whole set (read the revision first), and nothing at all
     when the flag is off or every id is already enabled — so a second launch is a
     no-op and never churns the revision.
+
+    A default builtin whose stored row exists with ``enabled: false`` is granted
+    again with ``enabled: true`` and a refreshed ``manifest_sha256`` (H-11: the
+    restart-cap durable disable included). Non-default rows are preserved as-is,
+    including their ``enabled: false``.
     """
     if not _flag_on(settings, scope, scope_id):
         return []

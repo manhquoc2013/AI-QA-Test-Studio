@@ -15,7 +15,8 @@ tenant-scoped, so two
 projects must never derive the same key from the same document or chat text (D2).
 
 - chat     : ``chat:{project_id}:{sha256(text)}``
-- document : ``document:{project_id}:{sha256(title + "\x00" + text)}``, or
+- document : ``document:{project_id}:{sha256(frame(title) + frame(text))}``
+             (length-prefixed parts: no boundary can be forged), or
              ``document:{project_id}:{doc_id}`` when the caller supplies the
              persisted document id (DD-2: same doc id in two tenants, two keys)
 """
@@ -65,8 +66,15 @@ def _project_id(project_id: str) -> str:
 
 
 def _identity_digest(*parts: str) -> str:
-    """The only digest computed here: identities are hashed, keys are delegated."""
-    return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
+    """The only digest computed here: identities are hashed, keys are delegated.
+
+    Each part is length-prefixed (bytes, deterministic) so a NUL or any other
+    character in one part cannot forge the boundary with the next (CWE-20).
+    """
+    framed = "".join(
+        f"{len(part.encode('utf-8'))}:{part}" for part in parts
+    )
+    return hashlib.sha256(framed.encode("utf-8")).hexdigest()
 
 
 def chat_identity(project_id: str, text: str) -> str:

@@ -1226,7 +1226,13 @@ class Repository:
 
     @property
     def connection(self) -> sqlite3.Connection:
-        """The connection reads run on (writes still go through ``write_tx``)."""
+        """The connection reads run on (writes still go through ``write_tx``).
+
+        H-07: reads share the writer's connection, but ``_LockedConnection``
+        holds its transaction-level lock until commit/rollback, so a request
+        thread's SELECT cannot run inside an in-flight write transaction or see
+        its uncommitted rows. The single-writer queue is unchanged.
+        """
         return self._conn
 
     def write_tx(self, fn: Callable[[sqlite3.Connection], Any]) -> Any:

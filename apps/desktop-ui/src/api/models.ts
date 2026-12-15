@@ -9,6 +9,15 @@
 import { runtimeConfig, type RuntimeConfig } from "../runtime";
 import { requestJson } from "./settings";
 
+/** The masked form GET returns for a secret/header ref: never writable. */
+export interface MaskedSecretRef {
+  $secret?: string;
+  is_set?: boolean;
+}
+
+export type ProviderSecretRef = string | MaskedSecretRef | null;
+export type ProviderHeaders = Record<string, unknown>;
+
 export interface ProviderRecord {
   id: string;
   kind: string;
@@ -21,7 +30,9 @@ export interface ProviderRecord {
    * before the field existed — callers fall back to `[model]`.
    */
   models?: string[];
-  secret_ref: string;
+  secret_ref: ProviderSecretRef;
+  /** Allow-listed request headers; GET masks secret header refs. */
+  headers?: ProviderHeaders;
   /** List-only: whether the ref currently opens to a value (never the value). */
   secret_ready?: boolean;
   timeout: number;
@@ -70,14 +81,40 @@ export async function saveProvider(
 export async function storeProviderApiKey(
   id: string,
   apiKey: string,
+  ifRevision?: number,
   config: RuntimeConfig = runtimeConfig(),
 ): Promise<string> {
+  const payload: Record<string, unknown> = { api_key: apiKey };
+  if (typeof ifRevision === "number") {
+    payload.if_revision = ifRevision;
+  }
   const { body } = await requestJson<{ secret_ref: string }>(
     `/models/providers/${encodeURIComponent(id)}/secret`,
-    { method: "PUT", body: JSON.stringify({ api_key: apiKey }) },
+    { method: "PUT", body: JSON.stringify(payload) },
     config,
   );
   return body.secret_ref;
+}
+
+/** Roll back a stored secret when a new record's write fails. */
+export async function deleteProviderSecret(
+  id: string,
+  ifRevision?: number,
+  config: RuntimeConfig = runtimeConfig(),
+): Promise<void> {
+  const payload: Record<string, unknown> = {};
+  if (typeof ifRevision === "number") {
+    payload.if_revision = ifRevision;
+  }
+  const init: RequestInit =
+    Object.keys(payload).length > 0
+      ? { method: "DELETE", body: JSON.stringify(payload) }
+      : { method: "DELETE" };
+  await requestJson<unknown>(
+    `/models/providers/${encodeURIComponent(id)}/secret`,
+    init,
+    config,
+  );
 }
 
 /** Remove one record. The revision makes the read-then-delete a single CAS. */

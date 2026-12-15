@@ -139,8 +139,15 @@ class DatasetService:
                     )
 
             dataset = provider.provision(contract, seed_key=seed_key, environment=environment)
-            # BR-3: the natural key comes from the contract, never from the backend.
-            dataset = _replace_dataset(dataset, dataset_key)
+            # BR-3: the natural key + identity fields come from the contract,
+            # never from the backend (providers return them empty).
+            dataset = _replace_dataset(
+                dataset,
+                dataset_key,
+                provider=provider_name,
+                dataset_kind=dataset_kind,
+                seed_key=seed_key,
+            )
             _scan_rows(dataset.rows)
             payload = json.dumps(
                 {
@@ -169,64 +176,67 @@ class DatasetService:
                     _now(),
                 ),
             )
-            return _replace_dataset(dataset, dataset_key)
+            return dataset
 
         return self._repository.write_tx(op)
 
     def teardown(self, dataset: Any) -> TeardownReceipt:
         dataset_key = str(getattr(dataset, "dataset_key", "") or "")
-        conn = self._repository.connection
-        row = conn.execute(
-            "SELECT provider, status FROM datasets WHERE dataset_key=?", (dataset_key,)
-        ).fetchone()
-        if row is None:
-            return TeardownReceipt(
-                dataset_key=dataset_key,
-                cleaned=False,
-                checked=["datasets"],
-                status="not_found",
-                reason=f"dataset {dataset_key!r} does not exist",
-            )
-        if row is not None and row[1] == "TORN_DOWN":
-            return TeardownReceipt(
-                dataset_key=dataset_key, cleaned=True, checked=["datasets"], status="already_cleaned"
-            )
-        provider_name = row[0] if row is not None else str(getattr(dataset, "provider", "generated"))
-        provider = self._provider(provider_name)
-        try:
-            provider.teardown(dataset)
-        except Exception as exc:  # a dirty dataset must never read as cleaned
-            reason = mask(str(exc)) or type(exc).__name__
-            receipt_json = _receipt_json(False, "failed", reason)
 
-            def mark_leaked(txn: Any) -> None:
+        def op(txn: Any) -> TeardownReceipt:
+            # Check, provider cleanup and status update run in ONE write
+            # transaction: a concurrent teardown waits for this claim and then
+            # observes TORN_DOWN instead of cleaning the backend twice.
+            row = txn.execute(
+                "SELECT provider, status FROM datasets WHERE dataset_key=?", (dataset_key,)
+            ).fetchone()
+            if row is None:
+                return TeardownReceipt(
+                    dataset_key=dataset_key,
+                    cleaned=False,
+                    checked=["datasets"],
+                    status="not_found",
+                    reason=f"dataset {dataset_key!r} does not exist",
+                )
+            if row[1] == "TORN_DOWN":
+                return TeardownReceipt(
+                    dataset_key=dataset_key,
+                    cleaned=True,
+                    checked=["datasets"],
+                    status="already_cleaned",
+                )
+            provider = self._provider(row[0])
+            try:
+                provider.teardown(dataset)
+            except Exception as exc:  # a dirty dataset must never read as cleaned
+                reason = mask(str(exc)) or type(exc).__name__
+                receipt_json = _receipt_json(False, "failed", reason)
                 txn.execute(
                     "UPDATE datasets SET status='LEAKED', leak_reason=?, teardown_receipt=?"
                     " WHERE dataset_key=?",
                     (reason, receipt_json, dataset_key),
                 )
-
-            self._repository.write_tx(mark_leaked)
-            return TeardownReceipt(
-                dataset_key=dataset_key,
-                cleaned=False,
-                checked=["datasets"],
-                status="failed",
-                reason=reason,
-            )
-
-        def mark_clean(txn: Any) -> None:
+                return TeardownReceipt(
+                    dataset_key=dataset_key,
+                    cleaned=False,
+                    checked=["datasets"],
+                    status="failed",
+                    reason=reason,
+                )
             txn.execute(
                 "UPDATE datasets SET status='TORN_DOWN', torn_down_at=?, leak_reason=NULL,"
                 " teardown_receipt=?"
                 " WHERE dataset_key=?",
                 (_now(), _receipt_json(True, "cleaned"), dataset_key),
             )
+            return TeardownReceipt(
+                dataset_key=dataset_key,
+                cleaned=True,
+                checked=["datasets", "provider"],
+                status="cleaned",
+            )
 
-        self._repository.write_tx(mark_clean)
-        return TeardownReceipt(
-            dataset_key=dataset_key, cleaned=True, checked=["datasets", "provider"], status="cleaned"
-        )
+        return self._repository.write_tx(op)
 
 
 def _receipt_json(cleaned: bool, status: str, reason: str | None = None) -> str:
@@ -236,13 +246,20 @@ def _receipt_json(cleaned: bool, status: str, reason: str | None = None) -> str:
     )
 
 
-def _replace_dataset(dataset: Dataset, dataset_key: str) -> Dataset:
+def _replace_dataset(
+    dataset: Dataset,
+    dataset_key: str,
+    *,
+    provider: str = "",
+    dataset_kind: str = "",
+    seed_key: str = "",
+) -> Dataset:
     return Dataset(
         dataset_key=dataset_key,
         rows=list(dataset.rows),
         secret_refs=list(dataset.secret_refs),
         reused=dataset.reused,
-        provider=dataset.provider or getattr(dataset, "provider", ""),
-        dataset_kind=dataset.dataset_kind,
-        seed_key=dataset.seed_key,
+        provider=provider or dataset.provider,
+        dataset_kind=dataset_kind or dataset.dataset_kind,
+        seed_key=seed_key or dataset.seed_key,
     )

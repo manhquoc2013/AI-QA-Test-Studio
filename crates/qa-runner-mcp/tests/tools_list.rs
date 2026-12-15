@@ -253,13 +253,19 @@ fn tools_list_returns_runner_tools_in_schema_order() {
         .iter()
         .find(|tool| as_str(get(tool, "name")) == "snapshot")
         .expect("snapshot entry");
-    let required = get(get(snapshot, "input_schema"), "required")
+    // H-01: the canonical MCP wire key is `inputSchema`; the schema-internal
+    // `input_schema` key must not appear on tools/list responses.
+    let required = get(get(snapshot, "inputSchema"), "required")
         .as_array()
-        .expect("snapshot.input_schema.required");
+        .expect("snapshot.inputSchema.required");
     assert_eq!(
         required.iter().map(as_str).collect::<Vec<_>>(),
         vec!["url"],
         "snapshot requires url (include_iframes stays optional)"
+    );
+    assert!(
+        snapshot.get("input_schema").is_none(),
+        "tools/list must not emit legacy input_schema: {snapshot:?}"
     );
     assert!(
         as_str(get(snapshot, "description"))

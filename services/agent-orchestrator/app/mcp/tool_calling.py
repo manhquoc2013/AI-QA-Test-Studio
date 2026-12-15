@@ -100,6 +100,10 @@ def tool_definitions(
             ):
                 continue
             schema = tool.get("inputSchema")
+            if not isinstance(schema, Mapping):
+                alias = tool.get("input_schema")
+                if isinstance(alias, Mapping):
+                    schema = alias
             definitions.append(
                 {
                     "type": "function",
@@ -188,7 +192,7 @@ def execute(
     try:
         result = gateway.call(client, tool, dict(arguments or {}))
     except gateway.UpstreamFailed:
-        _release_budget(
+        release_budget(
             ledger, rules, outcome, connection=connection, run_id=run_id
         )
         record_call(
@@ -204,7 +208,7 @@ def execute(
     return {"ok": True, "result": result}
 
 
-def _release_budget(
+def release_budget(
     ledger: Any,
     rules: Sequence[Mapping[str, Any]],
     outcome: Mapping[str, Any],
@@ -223,6 +227,10 @@ def _release_budget(
         return
     key = run_id if run_id is not None else f"connection:{connection}"
     refund(key, str(outcome["rule_id"]))
+
+
+#: Kept for callers that reached the pre-H-08 private name.
+_release_budget = release_budget
 
 
 def record_call(
@@ -271,6 +279,7 @@ __all__ = [
     "execute",
     "qualified_name",
     "record_call",
+    "release_budget",
     "split_name",
     "tool_definitions",
 ]

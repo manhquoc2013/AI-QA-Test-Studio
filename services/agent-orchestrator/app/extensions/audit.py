@@ -141,8 +141,10 @@ class PluginAuditWriter:
         """Idempotent variant for load-time events: a re-run writes no duplicate.
 
         The key is ``(event, level, kind, plugin_id, plugin_version,
-        manifest_sha256, project_id)`` — the same manifest at the same level with
-        the same bytes is the same fact. Events outside ``DEDUPED_EVENTS`` (a
+        manifest_sha256, project_id, target)`` — the same manifest at the same
+        level with the same bytes is the same fact. The full identity is matched
+        in SQL, so an interleaved rejection for another target cannot make the
+        first one look new again (M-18). Events outside ``DEDUPED_EVENTS`` (a
         denial, a restart) always append: those are per-action facts, not state.
         """
         if event not in DEDUPED_EVENTS:
@@ -241,22 +243,23 @@ class PluginAuditWriter:
 
         def _op(conn: Any) -> Optional[int]:
             if dedupe:
-                last = conn.execute(
-                    "SELECT plugin_id, plugin_version, level, kind, manifest_sha256,"
-                    " project_id, target FROM plugin_audit"
+                existing = conn.execute(
+                    "SELECT 1 FROM plugin_audit"
                     " WHERE event = ? AND plugin_id IS ? AND level IS ? AND kind IS ?"
-                    " ORDER BY seq DESC LIMIT 1",
-                    (event, plugin_id, level, kind),
+                    " AND plugin_version IS ? AND manifest_sha256 IS ?"
+                    " AND project_id IS ? AND target IS ? LIMIT 1",
+                    (
+                        event,
+                        plugin_id,
+                        level,
+                        kind,
+                        plugin_version,
+                        manifest_sha256,
+                        project_id,
+                        target,
+                    ),
                 ).fetchone()
-                if last is not None and tuple(last) == (
-                    plugin_id,
-                    plugin_version,
-                    level,
-                    kind,
-                    manifest_sha256,
-                    project_id,
-                    target,
-                ):
+                if existing is not None:
                     return None
             cursor = conn.execute(statement, row)
             return int(cursor.lastrowid or 0)

@@ -156,6 +156,20 @@ class RuleManifest(PluginEnvelope):
     paths: list[str] = Field(default_factory=lambda: ["**/*"])
     selectors: list[str] | None = None
 
+    @model_validator(mode="before")
+    @classmethod
+    def _paths_from_selectors(cls, data: Any) -> Any:
+        """Honor ``selectors`` when ``paths`` was not explicitly supplied.
+
+        ``paths: []`` is kept verbatim so an explicit empty selector list matches
+        nothing instead of falling through to the default ``**/*`` (H-03).
+        """
+        if isinstance(data, dict) and "paths" not in data:
+            selectors = data.get("selectors")
+            if selectors is not None:
+                return {**data, "paths": selectors}
+        return data
+
     @model_validator(mode="after")
     def _rule_kind(self) -> "RuleManifest":
         return _single_kind(self, "rule")
