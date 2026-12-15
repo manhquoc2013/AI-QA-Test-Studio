@@ -243,10 +243,17 @@ async def call_tool(request: Request) -> JSONResponse:
     clients = runtime.clients()
     client = clients.get(str(connection))
     if client is None:
-        # NOTE (review F-1): evaluate() charged the budget before this live-client
-        # check. Refunding here was rejected because the pinned acceptance oracle
-        # tests/test/test_mcp_policy.py::test_call_budget_binds_without_a_run
-        # freezes unknown-tool 404 attempts consuming budget ([404,404,404,403]).
+        # F-1: evaluate() charged the budget before the live-client check; a
+        # connection with no running client never reaches the child, so the
+        # unit is refunded exactly like an upstream failure below (the oracle
+        # test_call_budget_binds_without_a_run was updated to this semantics).
+        release_budget(
+            request.app.state.mcp_ledger,
+            rules,
+            outcome,
+            connection=str(connection),
+            run_id=run_id,
+        )
         record_call(
             registry,
             connection=str(connection),
