@@ -20,7 +20,13 @@ import pytest
 
 from app.llm.adapter import LLMHTTPError, LLMReply, OpenAICompatibleClient
 from app.llm.factory import FallbackClient
-from app.models.providers import PRESET_KINDS, PROVIDER_KINDS, preset_for
+from app.models.providers import (
+    PRESET_KINDS,
+    PROVIDER_KINDS,
+    preset_for,
+    validate_provider,
+)
+from app.settings.registry import SettingValueError
 
 
 class _Opener:
@@ -82,10 +88,40 @@ def test_freellmapi_is_an_offered_kind_with_a_local_preset() -> None:
     preset = preset_for("freellmapi")
 
     assert preset["base_url"] == "http://127.0.0.1:3001/v1"
-    assert preset["secret_ref"] == "env://QA_FREELLMAPI_API_KEY"
     assert preset["model"] == "auto"
-    # The key is a reference, never a value.
+    # The person enters the API key directly; the preset carries no reference
+    # (no env:// default, no literal).
+    assert "secret_ref" not in preset
+    assert "env://" not in json.dumps(preset)
     assert "freellmapi-" not in json.dumps(preset)
+
+
+def _freellmapi_payload(**overrides: Any) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "kind": "freellmapi",
+        "name": "FreeLLMAPI (router cục bộ)",
+        "base_url": "http://127.0.0.1:3001/v1",
+        "model": "auto",
+        "models": ["auto"],
+        "secret_ref": "keyring://ai-qa-test-studio/freellmapi",
+        "timeout": 60,
+        "retry": 0,
+        "enabled": True,
+    }
+    payload.update(overrides)
+    return payload
+
+
+def test_freellmapi_takes_a_keyring_key_and_refuses_an_env_reference() -> None:
+    record = validate_provider("freellmapi", _freellmapi_payload())
+    assert record["secret_ref"] == "keyring://ai-qa-test-studio/freellmapi"
+
+    with pytest.raises(SettingValueError) as caught:
+        validate_provider(
+            "freellmapi",
+            _freellmapi_payload(secret_ref="env://QA_FREELLMAPI_API_KEY"),
+        )
+    assert caught.value.code == "invalid_secret_ref"
 
 
 def test_the_adapter_calls_the_freellmapi_router_with_auto_model() -> None:
