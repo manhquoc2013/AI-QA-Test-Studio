@@ -61,6 +61,7 @@ import {
   type ProviderPresetId,
 } from "./providers";
 import { McpConnections } from "./McpConnections";
+import { RoleBindings } from "./RoleBindings";
 import { runtimeConfig } from "../../runtime";
 import { ReasoningStatus, loadReasoningOverride, type ReasoningOverride } from "./ReasoningStatus";
 import { IconButton, StateView } from "../../ui";
@@ -105,6 +106,7 @@ function useReasoningOverride(): ReasoningOverride | null {
 type SettingsTab =
   | "general"
   | "providers"
+  | "bindings"
   | "reasoning"
   | "tools"
   | "skills"
@@ -116,6 +118,7 @@ type SettingsTab =
 const SETTINGS_TABS: ReadonlyArray<{ id: SettingsTab; label: string }> = [
   { id: "general", label: "Giao diện" },
   { id: "providers", label: "Nhà cung cấp model" },
+  { id: "bindings", label: "Phân vai model" },
   { id: "reasoning", label: "Suy luận" },
   { id: "tools", label: "MCP" },
   { id: "skills", label: "Kỹ năng" },
@@ -952,6 +955,16 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
                 <ConfigurationCenter section="providers" />
               </div>
+            )}
+
+            {tab === "bindings" && (
+              <RoleBindings
+                providers={saved.map((item) => ({
+                  id: item.id,
+                  name: item.name,
+                  models: recordModels(item),
+                }))}
+              />
             )}
 
             {tab === "reasoning" && <ConfigurationCenter section="reasoning" />}

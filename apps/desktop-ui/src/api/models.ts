@@ -150,3 +150,46 @@ export async function fetchProviderModels(
   );
   return body;
 }
+
+/** One role's model assignment (F-059). `fallback` carries no token budget. */
+export interface RoleBinding {
+  provider_id: string;
+  model: string;
+  max_tokens: number | null;
+  fallback: { provider_id: string; model: string } | null;
+}
+
+/** The whole map, every role present in the service's pinned order. */
+export interface BindingMap {
+  bindings: Record<string, RoleBinding | null>;
+  revision: number;
+  etag: string;
+  missing_roles: string[];
+  scope?: string;
+  scope_id?: string;
+}
+
+/** `GET /models/bindings` — which provider/model each of the five roles calls. */
+export async function fetchBindings(
+  config: RuntimeConfig = runtimeConfig(),
+): Promise<BindingMap> {
+  const { body } = await requestJson<BindingMap>("/models/bindings", {}, config);
+  return body;
+}
+
+/**
+ * `PUT /models/bindings` — one whole map, guarded by the revision the read
+ * returned. A role whose entry is `null` is unbound; a 409 means "read again".
+ */
+export async function saveBindings(
+  bindings: Record<string, RoleBinding | null>,
+  ifRevision: number,
+  config: RuntimeConfig = runtimeConfig(),
+): Promise<BindingMap> {
+  const { body } = await requestJson<BindingMap>(
+    "/models/bindings",
+    { method: "PUT", body: JSON.stringify({ bindings, if_revision: ifRevision }) },
+    config,
+  );
+  return body;
+}

@@ -889,6 +889,108 @@ body {
   line-height: var(--theme-line-body);
 }
 
+/* F-059 role → model assignments: one card per agent role, fields follow the
+   provider it is bound to. The grid auto-fits so a narrow dialog stacks fields
+   instead of crushing labels. */
+.settings-role-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--theme-space-2);
+}
+
+.settings-role-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--theme-space-1);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.settings-role-title {
+  margin: 0;
+  font-size: var(--theme-text-md);
+  font-weight: 600;
+}
+
+.settings-role-header > .ui-badge {
+  flex-shrink: 0;
+}
+
+.settings-role-list {
+  display: grid;
+  gap: var(--theme-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-role-row {
+  display: grid;
+  gap: var(--theme-space-2);
+  padding: var(--theme-space-3);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-panel);
+}
+
+.settings-role-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--theme-space-1) var(--theme-space-2);
+  min-width: 0;
+}
+
+.settings-role-name {
+  font-size: var(--theme-text-sm);
+  font-weight: 600;
+  color: var(--theme-fg-1);
+  line-height: var(--theme-line-body);
+}
+
+.settings-role-id {
+  padding: 0 var(--theme-space-1);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-inset);
+  color: var(--theme-fg-2);
+  font-family: var(--theme-font-mono);
+  font-size: var(--theme-text-xs);
+  line-height: 18px;
+}
+
+.settings-role-state {
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--theme-fg-2);
+  font-size: var(--theme-text-xs);
+}
+
+.settings-role-state--bound {
+  color: var(--theme-success);
+}
+
+.settings-role-hint {
+  margin: 0;
+  line-height: var(--theme-line-body);
+}
+
+.settings-role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--theme-space-2);
+  align-items: start;
+}
+
+.settings-role-grid--fallback {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
 /* ── F-071 additions: project switcher, command palette, inline note ── */
 
 .app-topbar__project--control {
