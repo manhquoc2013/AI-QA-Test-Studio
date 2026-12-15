@@ -278,6 +278,7 @@ def _fetch(port: Any, url: str, depth: int, cfg: CrawlConfig) -> PageInventoryRo
                     "title": title_text or "",
                     "status": status,
                     "links": sorted(link["canonical_url"] for link in links),
+                    "content": _page_content(data),
                 }
             ).encode("utf-8")
         ).hexdigest()
@@ -296,6 +297,19 @@ def _fetch(port: Any, url: str, depth: int, cfg: CrawlConfig) -> PageInventoryRo
         l1_overview=_overview(links),
         truncated_reason=None,
     )
+
+
+def _page_content(data: Mapping[str, Any]) -> str:
+    """The page's observable body text, so two pages with distinct content
+    never collide on title/status/links alone."""
+    for key in ("content", "text", "body", "html"):
+        value = data.get(key)
+        if value is None:
+            continue
+        if isinstance(value, str):
+            return value
+        return _canonical_json(value)
+    return ""
 
 
 def _normalize_links(raw_links: Any, *, base: str) -> list[dict[str, Any]]:

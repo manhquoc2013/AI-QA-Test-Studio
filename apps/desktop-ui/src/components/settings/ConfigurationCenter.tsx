@@ -48,6 +48,10 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
   // never overwrite validity/errors for a newer draft.
   const validationSeqRef = useRef<Record<string, number>>({});
   const validationAbortRef = useRef<Record<string, AbortController>>({});
+  // Latest drafts for async save reconciliation (a field edited while its PUT
+  // is in flight must keep its new draft instead of being cleared).
+  const draftsRef = useRef(drafts);
+  draftsRef.current = drafts;
 
   const cancelPending = useCallback((key?: string) => {
     const keys = key !== undefined ? [key] : Object.keys(validationSeqRef.current);
@@ -199,30 +203,82 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
     if (!dirty || invalid) return;
     setSaving(true);
     setConflict("");
+    const pending = changedKeys.map((key) => ({ key, value: drafts[key] }));
+    let savedCount = 0;
     try {
-      for (const key of changedKeys) {
-        const value = drafts[key];
+      for (const { key, value } of pending) {
         if (value === undefined) continue;
-        await putSetting({
+        const result = await putSetting({
           key,
           value,
           scope: SCOPE,
           scopeId: "",
           ifRevision: records[key]?.revision ?? 0,
         });
+        savedCount += 1;
+        // Reconcile each key as soon as it lands: its revision advances and (if
+        // untouched since the request) its draft clears. A later key's failure
+        // therefore leaves this key clean, and a retry only re-sends keys that
+        // are still dirty — never an already-saved key with a stale revision.
+        setRecords((current) => {
+          const prior = current[key];
+          const revision = result.record.revision;
+          if (revision === null) return current;
+          return {
+            ...current,
+            [key]: {
+              ...(prior ?? {
+                key,
+                value,
+                source: null,
+                revision,
+                etag: result.etag,
+                type: "",
+                secret: false,
+                restart: false,
+                isSet: true,
+              }),
+              value,
+              revision,
+              etag: result.etag || prior?.etag || "",
+              isSet: true,
+            },
+          };
+        });
+        if (draftsRef.current[key] === value) {
+          setDrafts((current) => {
+            if (current[key] !== value) return current;
+            const next = { ...current };
+            delete next[key];
+            return next;
+          });
+          setValidity((current) => {
+            const next = { ...current };
+            delete next[key];
+            return next;
+          });
+          setErrors((current) => {
+            const next = { ...current };
+            delete next[key];
+            return next;
+          });
+        }
       }
-      setNote(changedKeys.length === 1 ? "Đã lưu thay đổi." : `Đã lưu ${changedKeys.length} thay đổi.`);
+      setNote(savedCount === 1 ? "Đã lưu thay đổi." : `Đã lưu ${savedCount} thay đổi.`);
       await load();
     } catch (error) {
       if (error instanceof SettingsConflictError) {
         // 409 stale_revision: the row moved after this form loaded it.
         setConflict(
-          `Cấu hình vừa được thay đổi ở nơi khác. Bản đang sửa không được ghi đè.`,
+          `Cấu hình vừa được thay đổi ở nơi khác. Bản đang sửa không được ghi đè.${
+            savedCount > 0 ? ` Đã lưu ${savedCount} mục trước đó; chỉ còn mục này cần tải lại.` : ""
+          }`,
         );
       } else if (error instanceof SettingsValidationError) {
         setErrors((current) => ({ ...current, ...error.fieldErrors }));
       } else {
-        setNote(error instanceof Error ? error.message : String(error));
+        const message = error instanceof Error ? error.message : String(error);
+        setNote(savedCount > 0 ? `Đã lưu ${savedCount} mục, nhưng còn lỗi: ${message}` : message);
       }
     } finally {
       setSaving(false);

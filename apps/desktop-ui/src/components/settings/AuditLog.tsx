@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Card, StateView, Table } from "../../ui";
 import { fetchAudit, type AuditEntry } from "../../api/settings";
 
@@ -22,18 +22,56 @@ export function AuditLog() {
   const [nextBefore, setNextBefore] = useState<number | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
+  const [moreError, setMoreError] = useState("");
+  const [loadingMore, setLoadingMore] = useState(false);
+  // One request at a time: a double-click on Tải thêm must not fetch/append the
+  // same cursor twice. Cursors that already answered are remembered too.
+  const inFlightRef = useRef(false);
+  const loadedCursorsRef = useRef<Set<number>>(new Set());
 
   const load = useCallback(async (before: number | null) => {
-    if (before === null) setState("loading");
-    setError("");
+    if (inFlightRef.current) return;
+    if (before !== null && loadedCursorsRef.current.has(before)) return;
+    inFlightRef.current = true;
+    if (before === null) {
+      loadedCursorsRef.current.clear();
+      setState("loading");
+      setError("");
+    } else {
+      setLoadingMore(true);
+      setMoreError("");
+    }
     try {
       const page = await fetchAudit("/settings/audit", { before, limit: PAGE_SIZE });
-      setEntries((current) => (before === null ? page.items : [...current, ...page.items]));
-      setNextBefore(page.nextBefore);
+      if (before !== null) loadedCursorsRef.current.add(before);
+      setEntries((current) => {
+        if (before === null) return page.items;
+        const seen = new Set(current.map((entry) => entry.id));
+        return [...current, ...page.items.filter((entry) => !seen.has(entry.id))];
+      });
+      setNextBefore(() => {
+        const next = page.nextBefore;
+        if (next === null) return null;
+        // A cursor that made no progress (or already answered) stops paging.
+        if (before !== null && (next === before || loadedCursorsRef.current.has(next))) {
+          return null;
+        }
+        return next;
+      });
       setState("ready");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
-      setState("error");
+      const message = cause instanceof Error ? cause.message : String(cause);
+      if (before === null) {
+        setError(message);
+        setState("error");
+      } else {
+        // Load-more failure keeps the rows already shown; the error is inline
+        // and the Tải thêm control stays available for a retry.
+        setMoreError(message);
+      }
+    } finally {
+      inFlightRef.current = false;
+      if (before !== null) setLoadingMore(false);
     }
   }, []);
 
@@ -104,11 +142,17 @@ export function AuditLog() {
               type="button"
               variant="secondary"
               size="sm"
+              disabled={loadingMore}
               onClick={() => void load(nextBefore)}
             >
-              Tải thêm
+              {loadingMore ? "Đang tải…" : "Tải thêm"}
             </Button>
           </div>
+        ) : null}
+        {moreError ? (
+          <p className="settings-note" role="alert">
+            {moreError}
+          </p>
         ) : null}
       </div>
     </section>

@@ -450,6 +450,64 @@ class FakeBrowserBinding:
         return list(self._evidence)
 
 
+#: M-28: the only a11y node keys allowed to cross the evidence boundary. Raw
+#: HTML and arbitrary element attributes never persist (ADR-003); ``test_id``
+#: and ``placeholder`` are the bounded locator hints BrowserCoderAgent reads.
+A11Y_NODE_KEYS: tuple[str, ...] = (
+    "ref",
+    "role",
+    "name",
+    "value",
+    "depth",
+    "parent_ref",
+    "test_id",
+    "placeholder",
+)
+
+
+def sanitize_a11y_node(node: Any) -> dict[str, Any] | None:
+    """Keep only whitelisted scalar a11y keys from one node (M-28)."""
+    if not isinstance(node, dict):
+        return None
+    entry: dict[str, Any] = {}
+    for key in A11Y_NODE_KEYS:
+        if key not in node:
+            continue
+        value = node[key]
+        if isinstance(value, (dict, list, tuple, set, bytes)):
+            continue
+        if key == "depth":
+            try:
+                entry[key] = int(value)
+            except (TypeError, ValueError):
+                continue
+        elif key == "parent_ref":
+            entry[key] = None if value is None else str(value)
+        else:
+            entry[key] = "" if value is None else str(value)
+    return entry
+
+
+def reduced_a11y_tree(raw: Any, *, max_nodes: int = DEFAULT_MAX_NODES) -> dict[str, Any]:
+    """Whitelist-reduce an a11y tree to ``{nodes, truncated}`` for persistence."""
+    if isinstance(raw, dict) and isinstance(raw.get("nodes"), list):
+        nodes = raw["nodes"]
+        truncated = bool(raw.get("truncated"))
+    else:
+        flat = flatten_snapshot(raw, max_nodes=max_nodes)
+        nodes = flat.get("nodes") if isinstance(flat, dict) else []
+        truncated = bool(flat.get("truncated")) if isinstance(flat, dict) else False
+    cleaned = [
+        entry
+        for entry in (sanitize_a11y_node(node) for node in (nodes or []))
+        if entry is not None
+    ]
+    if len(cleaned) > max_nodes:
+        cleaned = cleaned[:max_nodes]
+        truncated = True
+    return {"nodes": cleaned, "truncated": truncated}
+
+
 def record_run_evidence(
     store: EvidenceStore,
     *,
@@ -466,9 +524,9 @@ def record_run_evidence(
 
     The runner log is masked before it is written (NFR-2): stdout/stderr of a
     failed login flow is exactly where a credential shows up. ``a11y_raw`` may be
-    a raw a11y tree (it is flattened here) or an already-reduced
-    ``{"nodes": [...]}`` snapshot (written as-is). Missing inputs are skipped, so
-    a run without a screenshot still records the log.
+    a raw a11y tree (flattened here) or an already-reduced ``{"nodes": [...]}``
+    snapshot; both pass the reduced-key whitelist before write (M-28). Missing
+    inputs are skipped, so a run without a screenshot still records the log.
     """
     ids = {"project_id": project_id, "run_id": run_id, "case_id": case_id}
     recorded: list[str] = []
@@ -492,11 +550,7 @@ def record_run_evidence(
     recorded.append(record.relative_path)
 
     if a11y_raw is not None:
-        tree = (
-            a11y_raw
-            if isinstance(a11y_raw, dict) and "nodes" in a11y_raw
-            else flatten_snapshot(a11y_raw, max_nodes=max_nodes)
-        )
+        tree = reduced_a11y_tree(a11y_raw, max_nodes=max_nodes)
         record = store.record_text(
             kind="a11y_snapshot",
             filename="a11y_snapshot.json",

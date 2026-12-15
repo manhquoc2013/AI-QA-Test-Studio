@@ -21,6 +21,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import threading
@@ -270,9 +271,36 @@ def _download_once(
     partial.replace(target)
 
 
+def _checked_member_target(destination: Path, name: str) -> Path:
+    """Reject absolute, drive-qualified or ``..`` zip members before any write."""
+    normalized = name.replace("\\", "/")
+    if (
+        not normalized
+        or normalized.startswith("/")
+        or re.match(r"^[A-Za-z]:", normalized)
+        or any(part == ".." for part in normalized.split("/"))
+    ):
+        raise ProvisionError(f"tệp nén chứa đường dẫn không hợp lệ: {name!r}")
+    base = destination.resolve()
+    target = (base / normalized).resolve()
+    if not target.is_relative_to(base):
+        raise ProvisionError(f"tệp nén vượt ra ngoài thư mục đích: {name!r}")
+    return target
+
+
 def _unzip(archive: Path, destination: Path, flatten: Optional[str] = None) -> None:
-    """Extract a zip; with ``flatten`` drop that single top-level folder."""
+    """Extract a zip; with ``flatten`` drop that single top-level folder.
+
+    Every member is validated before extraction: no absolute path, no ``..``
+    component and no symlink may escape ``destination`` (M-08).
+    """
     with zipfile.ZipFile(archive) as bundle:
+        members = bundle.infolist()
+        for info in members:
+            mode = (info.external_attr >> 16) & 0o170000
+            if mode == stat.S_IFLNK:
+                raise ProvisionError(f"tệp nén chứa liên kết không được phép: {info.filename!r}")
+            _checked_member_target(destination, info.filename)
         bundle.extractall(destination)
     if flatten:
         inner = destination / flatten

@@ -16,6 +16,8 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Any, Protocol, Sequence
 
+from app.security.secret_masker import mask_value
+
 DEFAULT_TIMEOUT_SECONDS = 60.0
 
 
@@ -68,13 +70,17 @@ def _parse_tool_calls(raw: Any) -> tuple[ToolCall, ...]:
     unparsable arguments is an ``LLMError`` (the runtime retries the step) rather
     than a silently dropped call.
     """
-    if not isinstance(raw, list):
+    if raw is None:
         return ()
+    if not isinstance(raw, list):
+        raise LLMError("tool calls payload is not a list")
     calls: list[ToolCall] = []
     for index, item in enumerate(raw):
-        function = item.get("function") if isinstance(item, dict) else None
+        if not isinstance(item, dict):
+            raise LLMError("tool call entry is not an object")
+        function = item.get("function")
         if not isinstance(function, dict):
-            continue
+            raise LLMError("tool call has no function object")
         name = function.get("name")
         if not isinstance(name, str) or not name:
             raise LLMError("tool call has no name")
@@ -85,7 +91,7 @@ def _parse_tool_calls(raw: Any) -> tuple[ToolCall, ...]:
             except json.JSONDecodeError as exc:
                 raise LLMError("tool call arguments are not JSON") from exc
         if not isinstance(arguments, dict):
-            arguments = {}
+            raise LLMError("tool call arguments are not an object")
         calls.append(
             ToolCall(
                 id=str(item.get("id") or f"call_{index}"),
@@ -275,7 +281,7 @@ class OpenAICompatibleClient:
             raise LLMError("no model configured (Q-03: model comes from config)")
         payload: dict[str, Any] = {
             "model": resolved_model,
-            "messages": [dict(row) for row in messages],
+            "messages": mask_value([dict(row) for row in messages]),
             "temperature": 0.0,
         }
         if max_tokens is not None:
@@ -283,7 +289,7 @@ class OpenAICompatibleClient:
         if reasoning_effort is not None:
             payload["reasoning_effort"] = reasoning_effort
         if tools:
-            payload["tools"] = [dict(item) for item in tools]
+            payload["tools"] = mask_value([dict(item) for item in tools])
             payload["tool_choice"] = "auto"
         request = urllib.request.Request(
             self._url,

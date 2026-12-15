@@ -143,17 +143,24 @@ export function useWebSocket(
         // Handshake order (app/api/server.py): Origin -> accept -> token. The
         // shipped transport sends the token as the first frame; the server only
         // answers events after it accepts the token. Stay "connecting" until
-        // the socket survives the auth window or delivers its first message.
+        // the token frame was actually sent and the socket survives the auth
+        // window, or the server delivers its first message. A missing token
+        // never settles to "open": the server has not authenticated the socket.
+        let tokenSent = false;
         if (token) {
           try {
             socket.send(JSON.stringify({ token }));
+            tokenSent = true;
           } catch {
             // A send racing a close must not break the reconnect loop.
+            tokenSent = false;
           }
         }
         if (settleTimerRef.current !== null) {
           clearTimeout(settleTimerRef.current);
+          settleTimerRef.current = null;
         }
+        if (!tokenSent) return;
         settleTimerRef.current = setTimeout(() => {
           settleTimerRef.current = null;
           markOpen(socket);

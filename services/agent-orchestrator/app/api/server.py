@@ -34,6 +34,7 @@ and :func:`run` is the only place a host/port is chosen (``127.0.0.1``).
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import os
 import re
@@ -326,7 +327,7 @@ def create_app(    *,
         CORSMiddleware,
         allow_origins=sorted(configured_origins() | DEV_LOOPBACK_ORIGINS),
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type"],
+        allow_headers=["Authorization", "Content-Type", "If-Match"],
         max_age=600,
     )
     app.state.events = events if events is not None else EventBus()
@@ -476,8 +477,9 @@ def create_app(    *,
             asyncio.ensure_future(_close_quietly(websocket, OVERFLOW_CLOSE_CODE))
 
         subscription.on_overflow = _on_overflow
-        pump = asyncio.create_task(_pump_events(websocket, subscription))
-        watcher = asyncio.create_task(_watch_disconnect(websocket))
+        send_lock = asyncio.Lock()
+        pump = asyncio.create_task(_pump_events(websocket, subscription, send_lock))
+        watcher = asyncio.create_task(_watch_disconnect(websocket, send_lock))
         try:
             _, pending = await asyncio.wait(
                 {pump, watcher}, return_when=asyncio.FIRST_COMPLETED
@@ -510,22 +512,67 @@ async def _authorized(websocket: WebSocket) -> bool:
     return _token_matches(supplied, expected)
 
 
-async def _pump_events(websocket: WebSocket, subscription: Any) -> None:
+async def _send_json(
+    websocket: WebSocket, envelope: dict[str, Any], send_lock: Optional[asyncio.Lock]
+) -> None:
+    if send_lock is None:
+        await websocket.send_json(envelope)
+    else:
+        async with send_lock:
+            await websocket.send_json(envelope)
+
+
+async def _pump_events(
+    websocket: WebSocket, subscription: Any, send_lock: Optional[asyncio.Lock] = None
+) -> None:
     """Forward every published envelope to this client until the socket dies."""
     try:
         while True:
             envelope = await subscription.queue.get()
-            await websocket.send_json(envelope)
+            await _send_json(websocket, envelope, send_lock)
             subscription.release()
     except (WebSocketDisconnect, RuntimeError):
         return
 
 
-async def _watch_disconnect(websocket: WebSocket) -> None:
-    """Drain client frames so a disconnect is noticed while no event flows."""
+async def _watch_disconnect(
+    websocket: WebSocket, send_lock: Optional[asyncio.Lock] = None
+) -> None:
+    """Watch client frames and fail loudly on unsupported inbound frames (H-06).
+
+    The socket is a server-to-client event channel. Previously inbound frames
+    were discarded silently; now any frame after the handshake is answered on
+    the same socket with a ``session.error`` envelope carrying
+    ``code: unsupported_event``, and the socket stays open for further events.
+    """
     try:
         while True:
-            await websocket.receive()
+            message = await websocket.receive()
+            if message.get("type") == "websocket.disconnect":
+                return
+            if message.get("type") != "websocket.receive":
+                continue
+            event_name: Any = None
+            text = message.get("text")
+            if isinstance(text, str):
+                try:
+                    frame = json.loads(text)
+                except ValueError:
+                    frame = None
+                if isinstance(frame, dict):
+                    event_name = frame.get("event")
+            if isinstance(event_name, str) and event_name:
+                detail = (
+                    f"unsupported inbound event {event_name!r}: this WebSocket "
+                    "is server-to-client only"
+                )
+            else:
+                detail = "unsupported inbound frame: this WebSocket is server-to-client only"
+            envelope = EventBus.envelope(
+                "session.error",
+                {"code": "unsupported_event", "message": detail},
+            )
+            await _send_json(websocket, envelope, send_lock)
     except (WebSocketDisconnect, RuntimeError):
         return
 

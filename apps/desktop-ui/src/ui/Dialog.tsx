@@ -32,6 +32,11 @@ export function Dialog({
   closeLabel = "Đóng",
 }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // H-06 focus loss: callers pass inline onClose closures, so re-running the
+  // focus/effect setup on every parent render restored focus to the opener
+  // mid-typing. Keep the latest handler in a ref and key the effect on `open`.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const titleId = useId();
 
   useEffect(() => {
@@ -63,7 +68,7 @@ export function Dialog({
       }
       if (event.key !== "Escape") return;
       event.preventDefault();
-      onClose();
+      onCloseRef.current();
     };
 
     document.addEventListener("keydown", onKeyDown);
@@ -71,7 +76,7 @@ export function Dialog({
       document.removeEventListener("keydown", onKeyDown);
       previous?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

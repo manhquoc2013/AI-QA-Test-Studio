@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Badge, Field, Select, Switch, TextInput } from "../../ui";
 import type { SettingsRecord, SettingsSchemaItem } from "../../api/settings";
 
@@ -265,6 +265,20 @@ interface JsonFieldProps {
 function JsonField({ item, fieldId, hint, error, current, onChange, onFieldError }: JsonFieldProps) {
   const [text, setText] = useState(() => JSON.stringify(current ?? null, null, 2));
   const [invalid, setInvalid] = useState("");
+  // The last parsed value this box emitted. When `current` echoes it back we
+  // leave the typed text alone; any other change (Undo, conflict reload) syncs
+  // the text to the new value instead of leaving the old JSON on screen.
+  const echoRef = useRef<{ value: unknown } | null>(null);
+
+  useEffect(() => {
+    if (echoRef.current && Object.is(echoRef.current.value, current)) {
+      echoRef.current = null;
+      return;
+    }
+    echoRef.current = null;
+    setText(JSON.stringify(current ?? null, null, 2));
+    setInvalid("");
+  }, [current]);
 
   if (containsSecret(current)) {
     return (
@@ -299,6 +313,7 @@ function JsonField({ item, fieldId, hint, error, current, onChange, onFieldError
           try {
             const parsed: unknown = JSON.parse(next);
             setInvalid("");
+            echoRef.current = { value: parsed };
             onChange(item.key, parsed);
           } catch {
             const message = "JSON không hợp lệ.";

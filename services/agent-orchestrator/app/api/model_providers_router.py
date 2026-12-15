@@ -21,6 +21,7 @@ from fastapi.responses import JSONResponse
 from app.models.providers import (
     PROVIDERS_KEY,
     find_index,
+    is_masked_secret_ref,
     mask_provider,
     validate_provider,
     validate_provider_id,
@@ -89,23 +90,7 @@ async def read_body(request: Request, *, optional: bool = False) -> dict[str, An
     return body
 
 
-def require_if_revision(request: Request, body: dict[str, Any]) -> int:
-    """One precondition per write: body ``if_revision``, ``If-Match``, or query."""
-    if "if_revision" in body:
-        raw: Any = body["if_revision"]
-    elif request.headers.get("if-match"):
-        raw = request.headers["if-match"].strip().strip('"')
-    elif "if_revision" in request.query_params:
-        raw = request.query_params["if_revision"]
-    else:
-        raise HTTPException(
-            status_code=422,
-            detail={
-                "code": "invalid_type",
-                "field": "if_revision",
-                "expected": "If-Match header or if_revision (one is required)",
-            },
-        )
+def _parse_if_revision(raw: Any) -> int:
     if isinstance(raw, bool):
         raise HTTPException(
             status_code=422,
@@ -124,6 +109,43 @@ def require_if_revision(request: Request, body: dict[str, Any]) -> int:
             detail={"code": "invalid_type", "field": "if_revision", "expected": "int >= 0"},
         )
     return value
+
+
+def require_if_revision(request: Request, body: dict[str, Any]) -> int:
+    """One precondition per write: body ``if_revision``, ``If-Match``, or query."""
+    if "if_revision" in body:
+        raw: Any = body["if_revision"]
+    elif request.headers.get("if-match"):
+        raw = request.headers["if-match"].strip().strip('"')
+    elif "if_revision" in request.query_params:
+        raw = request.query_params["if_revision"]
+    else:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "invalid_type",
+                "field": "if_revision",
+                "expected": "If-Match header or if_revision (one is required)",
+            },
+        )
+    return _parse_if_revision(raw)
+
+
+def optional_if_revision(request: Request, body: dict[str, Any]) -> int | None:
+    """The write precondition when one was sent, else ``None`` (H-09)."""
+    raw: Any
+    if body.get("if_revision") is not None:
+        raw = body["if_revision"]
+    else:
+        headers = getattr(request, "headers", None)
+        query = getattr(request, "query_params", None)
+        if headers is not None and headers.get("if-match"):
+            raw = headers["if-match"].strip().strip('"')
+        elif query is not None and "if_revision" in query:
+            raw = query["if_revision"]
+        else:
+            return None
+    return _parse_if_revision(raw)
 
 
 def resolve_scope(request: Request, body: dict[str, Any]) -> ScopeContext:
@@ -262,7 +284,8 @@ def _keep_secret_on_edit(
     "unchanged": the stored ref is reused as-is. A new provider still needs one,
     and the client never supplies a value here — it only decides to keep it.
     """
-    if body.get("secret_ref") not in (None, ""):
+    raw_ref = body.get("secret_ref")
+    if raw_ref not in (None, "") and not is_masked_secret_ref(raw_ref):
         return body
     index = find_index(items, provider_id)
     if index < 0:
@@ -275,6 +298,13 @@ def _keep_secret_on_edit(
     return body
 
 
+KEYRING_SERVICE = "ai-qa-test-studio"
+
+
+def _keyring_ref(provider_id: str) -> str:
+    return f"keyring://{KEYRING_SERVICE}/{provider_id}"
+
+
 @router.put("/providers/{provider_id}/secret")
 async def put_provider_secret(provider_id: str, request: Request) -> JSONResponse:
     """Store an API key in the OS credential store and hand back its reference.
@@ -284,22 +314,52 @@ async def put_provider_secret(provider_id: str, request: Request) -> JSONRespons
     which :func:`app.security.secrets.resolve_secret` opens in-process. At rest
     the value is encrypted by the platform (DPAPI on Windows, Keychain on macOS,
     libsecret on Linux), so a copied settings database carries no credential.
+
+    The id is the same slug the record route accepts (H-09). ``if_revision`` is
+    optional: when sent it is the layer revision CAS the key write against, so a
+    stale form is refused with 409 before the keyring is touched; a provider
+    with no record yet may still store its key first, which is the create flow.
     """
+    try:
+        pid = validate_provider_id(provider_id)
+    except SettingValueError as exc:
+        raise failure(exc) from None
     body = await read_body(request)
     api_key = body.get("api_key")
     if not isinstance(api_key, str) or not api_key.strip():
         return JSONResponse(status_code=400, content={"code": "api_key_required"})
-    service = "ai-qa-test-studio"
+    if_revision = optional_if_revision(request, body)
+    if if_revision is not None:
+        ctx = resolve_scope(request, body)
+        current = layer_revision(request, ctx, PROVIDERS_KEY)
+        if if_revision != current:
+            raise failure(StaleRevision(current))
     from app.data.secrets import default_store
 
     try:
-        default_store().put(f"{service}/{provider_id}", api_key.strip())
+        default_store().put(f"{KEYRING_SERVICE}/{pid}", api_key.strip())
     except Exception:  # no keyring backend: refuse rather than store plaintext
         return JSONResponse(status_code=503, content={"code": "secret_store_unavailable"})
     return JSONResponse(
         status_code=200,
-        content={"secret_ref": f"keyring://{service}/{provider_id}"},
+        content={"secret_ref": _keyring_ref(pid)},
     )
+
+
+@router.delete("/providers/{provider_id}/secret")
+async def delete_provider_secret(provider_id: str, request: Request) -> JSONResponse:
+    """Remove a keyring entry (UI rollback when the following record save fails)."""
+    try:
+        pid = validate_provider_id(provider_id)
+    except SettingValueError as exc:
+        raise failure(exc) from None
+    from app.data.secrets import default_store
+
+    try:
+        default_store().revoke(f"{KEYRING_SERVICE}/{pid}")
+    except Exception:  # no keyring backend: nothing could have been stored there
+        return JSONResponse(status_code=503, content={"code": "secret_store_unavailable"})
+    return JSONResponse(status_code=200, content={"deleted": pid, "secret_ref": None})
 
 
 @router.delete("/providers/{provider_id}")

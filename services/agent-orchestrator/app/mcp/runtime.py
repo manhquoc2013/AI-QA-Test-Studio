@@ -6,6 +6,7 @@ reported as ``manifest_changed`` — the operator must opt in again.
 """
 from __future__ import annotations
 
+import logging
 import threading
 import uuid
 from typing import Any, Iterable, Optional
@@ -13,6 +14,8 @@ from typing import Any, Iterable, Optional
 from app.extensions.mcp import McpRegistry
 from app.mcp.globs import STAR, split_target
 from app.models.bindings import ROLES
+
+logger = logging.getLogger(__name__)
 
 REASON_OPT_IN = "opt_in_required"
 REASON_MANIFEST_CHANGED = "manifest_changed"
@@ -284,10 +287,16 @@ class McpConnectionsRuntime:
                 pass
 
     def _on_restart_cap(self, connection_id: str) -> None:
-        """Durable disable: one CAS write of ``enabled=false`` after the cap (F-066-AC-2)."""
-        try:
-            from app.mcp.connection_keys import CONNECTIONS_KEY, find
+        """Durable disable: one CAS write of ``enabled=false`` after the cap (F-066-AC-2).
 
+        Only ``StaleRevision`` is a lost-CAS race and retried; any other store
+        failure is surfaced in ``last_error`` and logged, never mistaken for a
+        retryable race (M-07). A successful write clears the prior error.
+        """
+        from app.mcp.connection_keys import CONNECTIONS_KEY, find
+        from app.settings.store import StaleRevision
+
+        try:
             records, revision = read_self(self.store)
             index = find(records, connection_id)
             if index < 0:
@@ -303,8 +312,9 @@ class McpConnectionsRuntime:
                         value=updated,
                         if_revision=revision,
                     )
+                    self.last_error.pop(connection_id, None)
                     return
-                except Exception as exc:  # a concurrent writer won the revision
+                except StaleRevision as exc:
                     if attempt == 2:
                         raise
                     self.last_error[connection_id] = type(exc).__name__
@@ -314,8 +324,21 @@ class McpConnectionsRuntime:
                         return
                     updated = [dict(item) for item in records]
                     updated[index]["enabled"] = False
+                except Exception as exc:  # noqa: BLE001 - surfaced, not retried
+                    self.last_error[connection_id] = type(exc).__name__
+                    logger.warning(
+                        "restart-cap durable disable failed for %s: %s",
+                        connection_id,
+                        type(exc).__name__,
+                    )
+                    return
         except Exception as exc:  # a crash-time write may lose the durable flag
             self.last_error[connection_id] = type(exc).__name__
+            logger.warning(
+                "restart-cap durable disable could not be written for %s: %s",
+                connection_id,
+                type(exc).__name__,
+            )
 
     # -- views --------------------------------------------------------------
 

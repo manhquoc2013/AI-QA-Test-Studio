@@ -534,7 +534,8 @@ fn tools_list_returns_exactly_four_schema_matching_tools() {
         vec!["list_files", "read_file", "preview_diff", "apply_patch"]
     );
 
-    // Names, descriptions and input_schema match the embedded schema exactly.
+    // Names, descriptions and the canonical wire `inputSchema` match the
+    // embedded schema's `input_schema` exactly (H-01).
     let schema = json::parse(SCHEMA).unwrap();
     let schema_tools = schema.get("tools").and_then(JsonValue::as_array).unwrap();
     for t in tools {
@@ -549,9 +550,13 @@ fn tools_list_returns_exactly_four_schema_matching_tools() {
             "{name} description must match schema"
         );
         assert_eq!(
-            t.get("input_schema"),
+            t.get("inputSchema"),
             sentry.get("input_schema"),
-            "{name} input_schema"
+            "{name} must expose canonical inputSchema"
+        );
+        assert!(
+            t.get("input_schema").is_none(),
+            "{name} must not emit legacy input_schema on the MCP wire"
         );
     }
     s.shutdown();
@@ -730,5 +735,211 @@ fn unix_symlink_outside_root_is_refused() {
     ));
     assert_eq!(get(get(&r, "result"), "is_error"), &JsonValue::Bool(true));
     assert_eq!(tool_code(&r), "PATH_OUTSIDE_ROOT");
+    s.shutdown();
+}
+
+const FILE_CAP: usize = 1024 * 1024;
+
+#[test]
+fn read_preview_apply_refuse_file_over_size_cap_with_explicit_error() {
+    let root = fixture("size_cap");
+    let path = "big.txt";
+    let bytes = vec![b'a'; FILE_CAP + 1];
+    std::fs::write(root.path().join(path), &bytes).unwrap();
+    let sha = sha256_hex(&bytes);
+    let mut s = Server::start(root.path());
+
+    let r = s.request(&rpc(
+        "tools/call",
+        1,
+        Some(call_params(
+            "read_file",
+            vec![("path", strv(path))],
+        )),
+    ));
+    assert_eq!(
+        get(get(&r, "result"), "is_error"),
+        &JsonValue::Bool(true),
+        "oversize read_file must error: {r:?}"
+    );
+    assert_eq!(tool_code(&r), "FILE_TOO_LARGE");
+
+    let r = s.request(&rpc(
+        "tools/call",
+        2,
+        Some(call_params(
+            "preview_diff",
+            vec![("path", strv(path)), ("new_content", strv("small\n"))],
+        )),
+    ));
+    assert_eq!(get(get(&r, "result"), "is_error"), &JsonValue::Bool(true));
+    assert_eq!(tool_code(&r), "FILE_TOO_LARGE");
+
+    let r = s.request(&rpc(
+        "tools/call",
+        3,
+        Some(call_params(
+            "apply_patch",
+            vec![
+                ("path", strv(path)),
+                ("patch", strv("@@ -1,1 +1,1 @@\n-a\n+b\n")),
+                ("expected_sha256", strv(&sha)),
+            ],
+        )),
+    ));
+    assert_eq!(get(get(&r, "result"), "is_error"), &JsonValue::Bool(true));
+    assert_eq!(tool_code(&r), "FILE_TOO_LARGE");
+    assert_eq!(
+        std::fs::metadata(root.path().join(path)).unwrap().len(),
+        bytes.len() as u64,
+        "oversize file must be left unchanged"
+    );
+    s.shutdown();
+}
+
+#[test]
+fn preview_diff_refuses_response_over_size_cap_with_explicit_error() {
+    let root = fixture("resp_cap");
+    let path = "lines.txt";
+    let old_content = "a\n".repeat(500_000);
+    // One long unescaped line keeps the request frame under MAX_FRAME_BYTES
+    // while the diff response (removed lines + added line) exceeds 2 MiB.
+    let new_content = "b".repeat(700_000);
+    std::fs::write(root.path().join(path), &old_content).unwrap();
+    let mut s = Server::start(root.path());
+
+    let r = s.request(&rpc(
+        "tools/call",
+        1,
+        Some(call_params(
+            "preview_diff",
+            vec![("path", strv(path)), ("new_content", strv(&new_content))],
+        )),
+    ));
+    assert_eq!(
+        get(get(&r, "result"), "is_error"),
+        &JsonValue::Bool(true),
+        "oversize diff response must error: {r:?}"
+    );
+    assert_eq!(tool_code(&r), "RESPONSE_TOO_LARGE");
+    s.shutdown();
+}
+
+#[test]
+fn apply_patch_removes_line_starting_with_double_dash_after_context() {
+    let root = fixture("dash_removed");
+    let path = "dash.txt";
+    let original = "line1\n-- removed\nline3\n";
+    std::fs::write(root.path().join(path), original).unwrap();
+    let sha = sha256_hex(original.as_bytes());
+    let mut s = Server::start(root.path());
+
+    // The removed line's content starts with "-- ", so its unified-diff
+    // rendering is "--- removed": a valid hunk body line after context.
+    let patch = "@@ -1,3 +1,2 @@\n line1\n--- removed\n line3\n";
+    let r = s.request(&rpc(
+        "tools/call",
+        1,
+        Some(call_params(
+            "apply_patch",
+            vec![
+                ("path", strv(path)),
+                ("patch", strv(patch)),
+                ("expected_sha256", strv(&sha)),
+            ],
+        )),
+    ));
+    assert_eq!(
+        get(get(&r, "result"), "is_error"),
+        &JsonValue::Bool(false),
+        "valid hunk with a '--- ' removed line must apply: {r:?}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.path().join(path)).unwrap(),
+        "line1\nline3\n"
+    );
+    s.shutdown();
+}
+
+#[test]
+fn preview_diff_double_dash_removed_line_roundtrips_into_apply_patch() {
+    let root = fixture("dash_roundtrip");
+    let path = "dash.txt";
+    let original = "line1\n-- old\nline3\n";
+    std::fs::write(root.path().join(path), original).unwrap();
+    let sha = sha256_hex(original.as_bytes());
+    let mut s = Server::start(root.path());
+
+    let r = s.request(&rpc(
+        "tools/call",
+        1,
+        Some(call_params(
+            "preview_diff",
+            vec![
+                ("path", strv(path)),
+                ("new_content", strv("line1\n-- new\nline3\n")),
+            ],
+        )),
+    ));
+    assert_eq!(get(get(&r, "result"), "is_error"), &JsonValue::Bool(false));
+    let diff = get(get(get(&r, "result"), "content"), "diff")
+        .as_str()
+        .expect("preview_diff content.diff")
+        .to_owned();
+    assert!(
+        diff.contains("\n--- old\n"),
+        "preview_diff must render the removed '-- old' line as '--- old': {diff}"
+    );
+
+    let r = s.request(&rpc(
+        "tools/call",
+        2,
+        Some(call_params(
+            "apply_patch",
+            vec![
+                ("path", strv(path)),
+                ("patch", strv(&diff)),
+                ("expected_sha256", strv(&sha)),
+            ],
+        )),
+    ));
+    assert_eq!(
+        get(get(&r, "result"), "is_error"),
+        &JsonValue::Bool(false),
+        "preview_diff output must re-apply cleanly: {r:?}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.path().join(path)).unwrap(),
+        "line1\n-- new\nline3\n"
+    );
+    s.shutdown();
+}
+
+#[test]
+fn multi_file_patch_is_still_refused() {
+    let root = fixture("multi_file");
+    let path = "top.txt";
+    let original = std::fs::read_to_string(root.path().join(path)).unwrap();
+    let sha = sha256_hex(original.as_bytes());
+    let patch = "--- a/top.txt\n+++ b/top.txt\n@@ -1,1 +1,1 @@\n-line1\n+LINE1\n--- a/other.txt\n+++ b/other.txt\n@@ -1,1 +1,1 @@\n-line2\n+LINE2\n";
+    let mut s = Server::start(root.path());
+    let r = s.request(&rpc(
+        "tools/call",
+        1,
+        Some(call_params(
+            "apply_patch",
+            vec![
+                ("path", strv(path)),
+                ("patch", strv(patch)),
+                ("expected_sha256", strv(&sha)),
+            ],
+        )),
+    ));
+    assert_eq!(get(get(&r, "result"), "is_error"), &JsonValue::Bool(true));
+    assert_eq!(tool_code(&r), "MALFORMED_PATCH");
+    assert_eq!(
+        std::fs::read_to_string(root.path().join(path)).unwrap(),
+        original
+    );
     s.shutdown();
 }

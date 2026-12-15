@@ -23,6 +23,12 @@ from urllib.parse import urlsplit
 
 KEPT_RESOURCE_TYPES = frozenset({"xhr", "fetch"})
 
+#: OpenAPI path-item methods; anything else (``x-*`` extensions, ``parameters``,
+#: ``servers``, ``summary``) is not an operation.
+HTTP_METHODS = frozenset(
+    {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
+)
+
 #: Static asset extensions, used when a HAR entry carries no ``_resourceType``.
 _EXTENSION_TYPES = {
     ".css": "stylesheet",
@@ -240,7 +246,7 @@ def _openapi_templates(openapi: Mapping[str, Any] | None) -> list[str]:
     paths = openapi.get("paths")
     if not isinstance(paths, Mapping):
         return []
-    return [str(path) for path in paths]
+    return [str(path) for path in paths if str(path).startswith("/")]
 
 
 def _openapi_index(openapi: Mapping[str, Any] | None) -> dict[tuple[str, str], Mapping[str, Any]]:
@@ -254,8 +260,11 @@ def _openapi_index(openapi: Mapping[str, Any] | None) -> dict[tuple[str, str], M
         if not isinstance(operations, Mapping):
             continue
         for method, spec in operations.items():
+            method_key = str(method).lower()
+            if method_key not in HTTP_METHODS:
+                continue
             if isinstance(spec, Mapping):
-                index[(str(method).upper(), str(path))] = spec
+                index[(method_key.upper(), str(path))] = spec
     return index
 
 

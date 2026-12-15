@@ -119,6 +119,8 @@ export interface ProviderDraft {
   /** Every model this endpoint serves, default first. */
   models: string[];
   apiKey: string;
+  /** Existing record headers, preserved across an edit instead of reset to {}. */
+  headers: Record<string, unknown>;
 }
 
 export interface ProviderValidation {
@@ -129,6 +131,41 @@ export interface ProviderValidation {
 
 /** The service refuses more than this per record (`providers.MAX_MODELS`). */
 export const MAX_MODELS = 20;
+
+/** The service's provider-id grammar: `p-<slug>`, at most 40 characters total. */
+export const MAX_PROVIDER_ID = 40;
+export const PROVIDER_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+export function isValidProviderId(id: string): boolean {
+  return id.length <= MAX_PROVIDER_ID && PROVIDER_ID_PATTERN.test(id);
+}
+
+/**
+ * A stable, URL-safe id from the display name: the record id is the PUT path key,
+ * so it is slugged once and reused on a re-save of the same name. The slug is
+ * capped so the `p-` prefix still fits inside the service's 40-char id.
+ */
+export function providerId(name: string): string {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, MAX_PROVIDER_ID - 2)
+    .replace(/-+$/g, "");
+  return slug.length > 0 ? `p-${slug}` : `p-${Date.now().toString(36)}`;
+}
+
+/**
+ * GET masks `secret_ref` to `{$secret, is_set}`; only a plain string is a ref.
+ * Anything else means "unchanged" and must never be echoed back as a value.
+ */
+export function plainSecretRef(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
 
 /** A text field of model names (comma, semicolon or newline) -> a clean list. */
 export function splitModels(text: string): string[] {
@@ -256,6 +293,7 @@ export function draftForPreset(
     model: first,
     models: first.length > 0 ? [first] : [],
     apiKey: "",
+    headers: {},
   };
 }
 
@@ -296,6 +334,8 @@ export function validateProvider(
 
   if (draft.name.trim().length === 0) {
     errors.name = "Nhập tên hiển thị cho nhà cung cấp.";
+  } else if (!isValidProviderId(providerId(draft.name))) {
+    errors.name = `Mã nhà cung cấp vượt quá ${MAX_PROVIDER_ID} ký tự.`;
   }
   if (draft.model.trim().length === 0) {
     errors.model = "Nhập tên model sẽ dùng cho các agent.";

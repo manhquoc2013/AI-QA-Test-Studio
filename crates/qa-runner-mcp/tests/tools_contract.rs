@@ -363,10 +363,16 @@ fn tools_list_names_and_descriptions_match_schema() {
             Some(entry.1.as_str()),
             "description of {name} must match schema"
         );
+        // H-01: canonical MCP wire field is `inputSchema`; the internal
+        // `input_schema` key from ipc.schema.json must not leak to the wire.
         assert_eq!(
-            t.get("input_schema"),
+            t.get("inputSchema"),
             Some(&entry.2),
-            "input_schema of {name} must match schema"
+            "inputSchema of {name} must match schema"
+        );
+        assert!(
+            t.get("input_schema").is_none(),
+            "tools/list must not emit legacy input_schema for {name}: {t:?}"
         );
     }
     names.sort();
@@ -1021,6 +1027,269 @@ fn run_tests_resolves_relative_cwd_against_workspace_root() {
         get(get(&response, "result"), "is_error"),
         &JsonValue::Bool(false),
         "relative cwd inside QA_WORKSPACE_ROOT must be accepted: {response:?}"
+    );
+    s.shutdown();
+}
+
+#[test]
+fn run_tests_echoes_generated_run_id_and_collect_evidence_accepts_it() {
+    let root = TempRoot::new("run_id_echo");
+    let ev = root.path().join("evidence");
+    let mut s = Server::start(&ev, root.path());
+    let (command, args) = ok_command();
+    // Caller omits run_id: the server generates one and must echo it.
+    let params = call_params(
+        "run_tests",
+        vec![
+            ("command", strv(&command)),
+            ("args", JsonValue::Array(args)),
+            ("timeout_sec", JsonValue::Number(JsonNumber::Int(10))),
+        ],
+    );
+    let response = s.request(&rpc("tools/call", 1, Some(params)));
+    let result = get(&response, "result");
+    assert_eq!(
+        get(result, "is_error"),
+        &JsonValue::Bool(false),
+        "run_tests must succeed: {response:?}"
+    );
+    let content = get(result, "content");
+    let run_id = get(content, "run_id")
+        .as_str()
+        .unwrap_or_else(|| panic!("run_tests result must echo run_id: {content:?}"))
+        .to_owned();
+    assert!(!run_id.is_empty(), "echoed run_id must not be empty");
+
+    // The echoed id addresses the written evidence in the same session.
+    let collect = s.request(&rpc(
+        "tools/call",
+        2,
+        Some(call_params("collect_evidence", vec![("run_id", strv(&run_id))])),
+    ));
+    let collect_result = get(&collect, "result");
+    assert_eq!(
+        get(collect_result, "is_error"),
+        &JsonValue::Bool(false),
+        "collect_evidence must accept the echoed run_id: {collect:?}"
+    );
+    let collected = get(collect_result, "content");
+    assert_eq!(collected.get("run_id").and_then(JsonValue::as_str), Some(run_id.as_str()));
+    assert!(
+        !get(collected, "artifact_paths")
+            .as_array()
+            .expect("artifact_paths")
+            .is_empty(),
+        "evidence artifacts must exist for the echoed run_id: {collected:?}"
+    );
+
+    // Explicit run_id is echoed verbatim too.
+    let (command, args) = ok_command();
+    let explicit = s.request(&rpc(
+        "tools/call",
+        3,
+        Some(call_params(
+            "run_tests",
+            vec![
+                ("command", strv(&command)),
+                ("args", JsonValue::Array(args)),
+                ("timeout_sec", JsonValue::Number(JsonNumber::Int(10))),
+                ("run_id", strv("explicitrun")),
+            ],
+        )),
+    ));
+    assert_eq!(
+        get(get(get(&explicit, "result"), "content"), "run_id").as_str(),
+        Some("explicitrun")
+    );
+    s.shutdown();
+}
+
+#[test]
+fn jsonrpc_notification_without_id_gets_no_response() {
+    let root = TempRoot::new("notification");
+    let ev = root.path().join("evidence");
+    let mut s = Server::start(&ev, root.path());
+    // JSON-RPC 2.0 notification: no `id` member. Server MUST NOT reply.
+    s.stdin
+        .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n")
+        .unwrap();
+    s.stdin.flush().unwrap();
+    // The next response must belong to id 2, not a -32600 for the notification.
+    let response = s.request(&rpc("initialize", 2, None));
+    assert_eq!(
+        get(&response, "id"),
+        &JsonValue::Number(JsonNumber::Int(2)),
+        "notification must not produce a -32600 response: {response:?}"
+    );
+    assert!(get(&response, "result").get("serverInfo").is_some());
+    s.shutdown();
+}
+
+#[test]
+fn json_pointer_array_index_accepts_only_canonical_rfc6901_tokens() {
+    let body = "{\"items\":[\"a\",\"b\",\"c\"]}";
+    // A non-canonical token must not resolve, so the check FAILs even though
+    // the token would parse with usize::from_str (leading zero / plus sign).
+    for bad in ["/items/01", "/items/+1", "/items/-1", "/items/-", "/items/ 1"] {
+        let (port, _) = serve_raw(http_response(body));
+        let response = run_tests_with_checks(vec![http_check_spec(
+            0,
+            &format!("http://127.0.0.1:{port}/health"),
+            200,
+            vec![json_pointer(bad, JsonValue::String("b".to_owned()))],
+        )]);
+        let content = get(get(&response, "result"), "content");
+        let first = &content.get("check_results").unwrap().as_array().unwrap()[0];
+        assert_eq!(
+            check_status(first),
+            "FAIL",
+            "non-canonical array index {bad:?} must not resolve: {first:?}"
+        );
+    }
+    // Canonical index resolves.
+    let (port, _) = serve_raw(http_response(body));
+    let response = run_tests_with_checks(vec![http_check_spec(
+        0,
+        &format!("http://127.0.0.1:{port}/health"),
+        200,
+        vec![json_pointer("/items/1", JsonValue::String("b".to_owned()))],
+    )]);
+    let content = get(get(&response, "result"), "content");
+    let first = &content.get("check_results").unwrap().as_array().unwrap()[0];
+    assert_eq!(
+        check_status(first),
+        "PASS",
+        "canonical array index /items/1 must resolve: {first:?}"
+    );
+}
+
+#[test]
+fn json_semantic_eq_keeps_exact_integer_precision_above_2_53() {
+    // Body has a float that is exactly 9007199254740992.0; the expected
+    // integer 9007199254740993 rounds to the same f64, but must NOT be equal.
+    let (port, _) = serve_raw(http_response("{\"n\":9007199254740992.0}"));
+    let response = run_tests_with_checks(vec![http_check_spec(
+        0,
+        &format!("http://127.0.0.1:{port}/health"),
+        200,
+        vec![json_pointer(
+            "/n",
+            JsonValue::Number(JsonNumber::Int(9_007_199_254_740_993)),
+        )],
+    )]);
+    let content = get(get(&response, "result"), "content");
+    let first = &content.get("check_results").unwrap().as_array().unwrap()[0];
+    assert_eq!(
+        check_status(first),
+        "FAIL",
+        "9007199254740992.0 must not equal 9007199254740993: {first:?}"
+    );
+
+    // The exact same value as both int and float still matches.
+    let (port, _) = serve_raw(http_response("{\"n\":9007199254740992.0}"));
+    let response = run_tests_with_checks(vec![http_check_spec(
+        0,
+        &format!("http://127.0.0.1:{port}/health"),
+        200,
+        vec![json_pointer(
+            "/n",
+            JsonValue::Number(JsonNumber::Int(9_007_199_254_740_992)),
+        )],
+    )]);
+    let content = get(get(&response, "result"), "content");
+    let first = &content.get("check_results").unwrap().as_array().unwrap()[0];
+    assert_eq!(check_status(first), "PASS");
+
+    // Large integer-vs-integer comparison stays exact (no f64 rounding).
+    let (port, _) = serve_raw(http_response("{\"n\":9007199254740993}"));
+    let response = run_tests_with_checks(vec![http_check_spec(
+        0,
+        &format!("http://127.0.0.1:{port}/health"),
+        200,
+        vec![json_pointer(
+            "/n",
+            JsonValue::Number(JsonNumber::Int(9_007_199_254_740_993)),
+        )],
+    )]);
+    let content = get(get(&response, "result"), "content");
+    let first = &content.get("check_results").unwrap().as_array().unwrap()[0];
+    assert_eq!(check_status(first), "PASS");
+}
+
+#[test]
+fn reusing_a_run_id_is_refused_and_preserves_earlier_evidence() {
+    let root = TempRoot::new("run_id_reuse");
+    let ev = root.path().join("evidence");
+    let mut s = Server::start(&ev, root.path());
+    let (command, args) = ok_command();
+    let params = call_params(
+        "run_tests",
+        vec![
+            ("command", strv(&command)),
+            ("args", JsonValue::Array(args)),
+            ("timeout_sec", JsonValue::Number(JsonNumber::Int(10))),
+            ("run_id", strv("reusedrun")),
+        ],
+    );
+    let first = s.request(&rpc("tools/call", 1, Some(params.clone())));
+    let first_result = get(&first, "result");
+    assert_eq!(
+        get(first_result, "is_error"),
+        &JsonValue::Bool(false),
+        "first run must succeed: {first:?}"
+    );
+    let evidence_dir = PathBuf::from(
+        get(get(first_result, "content"), "evidence_dir")
+            .as_str()
+            .expect("evidence_dir"),
+    );
+    let stdout_path = evidence_dir.join("stdout.log");
+    let original = std::fs::read(&stdout_path).expect("first stdout.log");
+    assert!(!original.is_empty(), "first run must write stdout evidence");
+
+    // Same server session: duplicate run_id refused before any write.
+    let second = s.request(&rpc("tools/call", 2, Some(params.clone())));
+    let second_result = get(&second, "result");
+    assert_eq!(
+        get(second_result, "is_error"),
+        &JsonValue::Bool(true),
+        "reused run_id must be refused with a tool error: {second:?}"
+    );
+    let message = get(get(second_result, "content"), "error")
+        .as_str()
+        .unwrap_or("");
+    assert!(
+        message.contains("run_id already used"),
+        "refusal must name the reused run_id: {message:?}"
+    );
+    assert_eq!(
+        std::fs::read(&stdout_path).expect("stdout.log must still exist"),
+        original,
+        "reusing a run_id must not overwrite earlier evidence"
+    );
+    s.shutdown();
+
+    // Fresh server, same evidence root: the on-disk create_new guard refuses
+    // too, so a duplicate is not silently overwritten across restarts.
+    let mut s = Server::start(&ev, root.path());
+    let third = s.request(&rpc("tools/call", 1, Some(params)));
+    let third_result = get(&third, "result");
+    assert_eq!(
+        get(third_result, "is_error"),
+        &JsonValue::Bool(true),
+        "existing evidence dir must refuse a reused run_id across restarts: {third:?}"
+    );
+    let third_message = get(get(third_result, "content"), "error")
+        .as_str()
+        .unwrap_or("");
+    assert!(
+        third_message.contains("already exists") && third_message.contains("run_id"),
+        "on-disk refusal must name the existing evidence: {third_message:?}"
+    );
+    assert_eq!(
+        std::fs::read(&stdout_path).expect("stdout.log must still exist"),
+        original,
+        "earlier evidence must survive a duplicate across restarts"
     );
     s.shutdown();
 }

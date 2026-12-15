@@ -105,21 +105,100 @@ def _statuses(op: Mapping[str, Any]) -> list[int]:
     return values or [200]
 
 
-def _schema_asserts(schema: Any, target: str) -> list[str]:
+def _resolve_ref(root: Any, ref: str) -> Any:
+    """Resolve a local JSON pointer such as ``#/$defs/User`` against ``root``."""
+    if not isinstance(ref, str) or not ref.startswith("#"):
+        return None
+    pointer = ref[1:]
+    if pointer == "":
+        return root
+    if pointer.startswith("/"):
+        pointer = pointer[1:]
+    node = root
+    for raw_token in pointer.split("/"):
+        token = raw_token.replace("~1", "/").replace("~0", "~")
+        if isinstance(node, Mapping) and token in node:
+            node = node[token]
+        elif isinstance(node, list) and token.isdigit() and int(token) < len(node):
+            node = node[int(token)]
+        else:
+            return None
+    return node
+
+
+def _follow_ref(schema: Any, root: Any, depth: int = 0) -> Any:
+    """Follow a local ``$ref`` chain; stops on a cycle or the depth bound."""
+    current = schema
+    seen: set[str] = set()
+    while isinstance(current, Mapping) and isinstance(current.get("$ref"), str):
+        ref = current["$ref"].strip()
+        if not ref or ref in seen or depth >= 16:
+            return current
+        target = _resolve_ref(root, ref)
+        if target is None:
+            return current
+        seen.add(ref)
+        current = target
+        depth += 1
+    return current
+
+
+def _schema_asserts(
+    schema: Any, target: str, *, root: Any = None, _depth: int = 0
+) -> list[str]:
+    if root is None:
+        root = schema
+    if _depth > 16:
+        return []
+    if isinstance(schema, bool):
+        # JSON Schema boolean schema: True accepts anything, False rejects all.
+        return [] if schema else [f"assert False, {target!r} + ' is forbidden by schema'"]
+    if isinstance(schema, str):
+        python_type = _PY_TYPE.get(_clean(schema))
+        return [f"assert isinstance({target}, {python_type})"] if python_type else []
     if not isinstance(schema, Mapping):
         return []
+    ref = schema.get("$ref")
+    if isinstance(ref, str) and ref.strip():
+        ref_text = ref.strip()
+        resolved = _resolve_ref(root, ref_text)
+        if resolved is None:
+            return [f"assert {target} is not None  # unresolved $ref {ref_text!r}"]
+        return _schema_asserts(resolved, target, root=root, _depth=_depth + 1)
     lines: list[str] = []
     kind = _clean(schema.get("type"))
     if kind == "object":
         lines.append(f"assert isinstance({target}, dict)")
-        for key in schema.get("required") or ():
-            lines.append(f"assert {_clean(key)!r} in {target}")
-        for key, sub in (schema.get("properties") or {}).items():
-            python_type = _PY_TYPE.get(_clean((sub or {}).get("type")))
-            if not python_type:
-                continue
-            lines.append(f"if {_clean(key)!r} in {target}:")
-            lines.append(f"    assert isinstance({target}[{_clean(key)!r}], {python_type})")
+        required = schema.get("required")
+        if isinstance(required, str):
+            required = [required]
+        elif not isinstance(required, (list, tuple, set)):
+            required = []
+        for key in required:
+            key_text = _clean(key)
+            if key_text:
+                lines.append(f"assert {key_text!r} in {target}")
+        properties = schema.get("properties")
+        if isinstance(properties, Mapping):
+            for key, sub in properties.items():
+                key_text = _clean(key)
+                if not key_text:
+                    continue
+                resolved_sub = _follow_ref(sub, root, _depth + 1)
+                if isinstance(resolved_sub, bool):
+                    if resolved_sub is False:
+                        lines.append(f"assert {key_text!r} not in {target}")
+                    continue
+                if isinstance(resolved_sub, str):
+                    python_type = _PY_TYPE.get(_clean(resolved_sub))
+                elif isinstance(resolved_sub, Mapping):
+                    python_type = _PY_TYPE.get(_clean(resolved_sub.get("type")))
+                else:
+                    python_type = None
+                if not python_type:
+                    continue
+                lines.append(f"if {key_text!r} in {target}:")
+                lines.append(f"    assert isinstance({target}[{key_text!r}], {python_type})")
     elif kind in _PY_TYPE:
         lines.append(f"assert isinstance({target}, {_PY_TYPE[kind]})")
     return lines
@@ -152,8 +231,9 @@ def render_api_test_file(op: Mapping[str, Any], *, base_url_env: str = BASE_URL_
         f"    assert response.status_code in {status_tuple}",
         "    payload = response.json()",
     ]
-    if isinstance(schema, Mapping):
-        lines += ["    " + line for line in _schema_asserts(schema, "payload")]
+    schema_lines = _schema_asserts(schema, "payload")
+    if schema_lines:
+        lines += ["    " + line for line in schema_lines]
     else:
         lines.append("    # no response schema on the SiteModel: the status assert is the whole oracle")
     source = "\n".join(lines) + "\n"

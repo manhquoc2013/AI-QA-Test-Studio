@@ -168,6 +168,55 @@ pub fn parse_request(text: &str) -> Result<McpRequest, McpError> {
     McpRequest::parse(&json::parse(text)?)
 }
 
+fn parse_jsonrpc_version(entries: &[(String, JsonValue)]) -> Result<String, McpError> {
+    match field(entries, "jsonrpc") {
+        Some(JsonValue::String(s)) if s == JSONRPC_VERSION => Ok(s.clone()),
+        _ => Err(McpError::BadJsonrpc),
+    }
+}
+
+fn parse_method_and_params(
+    entries: &[(String, JsonValue)],
+) -> Result<(String, Option<JsonValue>), McpError> {
+    let method = match field(entries, "method") {
+        Some(JsonValue::String(s)) if !s.is_empty() => s.clone(),
+        _ => return Err(McpError::BadMethod),
+    };
+    let params = match field(entries, "params") {
+        None => None,
+        Some(v @ JsonValue::Object(_)) | Some(v @ JsonValue::Array(_)) => Some(v.clone()),
+        Some(_) => return Err(McpError::BadParams),
+    };
+    Ok((method, params))
+}
+
+/// Parse a JSON-RPC 2.0 notification (a Request object with no `id` member,
+/// §4.1). The server MUST NOT reply to a notification, so callers use this
+/// before emitting an invalid-request response for a missing id.
+///
+/// * `Ok(Some(request))` — no `id` member and a valid `jsonrpc`/`method`/
+///   `params` shape; `request.id` is [`RequestId::Null`] (there is no id).
+/// * `Ok(None)` — an `id` member is present, so this is not a notification;
+///   parse it with [`McpRequest::parse`] instead.
+/// * `Err(_)` — no `id` member but the object is otherwise malformed.
+pub fn parse_notification(value: &JsonValue) -> Result<Option<McpRequest>, McpError> {
+    let entries = match value {
+        JsonValue::Object(entries) => entries,
+        _ => return Err(McpError::NotAnObject),
+    };
+    if field(entries, "id").is_some() {
+        return Ok(None);
+    }
+    let jsonrpc = parse_jsonrpc_version(entries)?;
+    let (method, params) = parse_method_and_params(entries)?;
+    Ok(Some(McpRequest {
+        jsonrpc,
+        id: RequestId::Null,
+        method,
+        params,
+    }))
+}
+
 impl McpRequest {
     /// Parse a JSON-RPC 2.0 request object. Returns `Err` for jsonrpc ≠ "2.0",
     /// a missing id or method, or malformed params — never a panic (AC-6).
@@ -176,23 +225,12 @@ impl McpRequest {
             JsonValue::Object(entries) => entries,
             _ => return Err(McpError::NotAnObject),
         };
-        let jsonrpc = match field(entries, "jsonrpc") {
-            Some(JsonValue::String(s)) if s == JSONRPC_VERSION => s.clone(),
-            _ => return Err(McpError::BadJsonrpc),
-        };
+        let jsonrpc = parse_jsonrpc_version(entries)?;
         let id = match field(entries, "id") {
             Some(v) => id_from_value(v)?,
             None => return Err(McpError::BadId),
         };
-        let method = match field(entries, "method") {
-            Some(JsonValue::String(s)) if !s.is_empty() => s.clone(),
-            _ => return Err(McpError::BadMethod),
-        };
-        let params = match field(entries, "params") {
-            None => None,
-            Some(v @ JsonValue::Object(_)) | Some(v @ JsonValue::Array(_)) => Some(v.clone()),
-            Some(_) => return Err(McpError::BadParams),
-        };
+        let (method, params) = parse_method_and_params(entries)?;
         Ok(McpRequest {
             jsonrpc,
             id,
@@ -331,6 +369,34 @@ mod tests {
                 "must be rejected: {bad}"
             );
         }
+    }
+
+    #[test]
+    fn notification_without_id_parses_and_is_not_a_bad_id_request() {
+        let value =
+            json::parse(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).unwrap();
+        // Legacy request parsing still reports a missing id as BadId (AC-6).
+        assert_eq!(McpRequest::parse(&value), Err(McpError::BadId));
+        let notification = parse_notification(&value)
+            .expect("valid notification shape")
+            .expect("missing id is a notification");
+        assert_eq!(notification.jsonrpc, "2.0");
+        assert_eq!(notification.method, "notifications/initialized");
+        assert_eq!(notification.id, RequestId::Null);
+        assert_eq!(notification.params, None);
+
+        // An object carrying an id is never a notification.
+        let with_id = json::parse(r#"{"jsonrpc":"2.0","id":1,"method":"m"}"#).unwrap();
+        assert_eq!(parse_notification(&with_id), Ok(None));
+        // Non-objects and malformed no-id objects are errors, not panics.
+        assert_eq!(
+            parse_notification(&json::parse("[]").unwrap()),
+            Err(McpError::NotAnObject)
+        );
+        assert_eq!(
+            parse_notification(&json::parse(r#"{"jsonrpc":"2.0"}"#).unwrap()),
+            Err(McpError::BadMethod)
+        );
     }
 
     #[test]

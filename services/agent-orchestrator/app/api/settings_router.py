@@ -10,6 +10,7 @@ of seven is readable in one place and the mount order is explicit.
 """
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -23,6 +24,11 @@ from app.settings.store import MAX_AUDIT_LIMIT, MissingRow, SettingsStore, Stale
 router = APIRouter(prefix="/settings", tags=["settings"])
 
 _MISSING = object()
+
+#: Bounded JSON request body for settings writes/validation (M-37). Larger
+#: bodies are refused with 413 before parsing, whether or not Content-Length
+#: was supplied (streamed bodies are counted as they arrive).
+MAX_SETTINGS_BODY_BYTES = 256 * 1024
 
 
 def _validate_records(
@@ -348,7 +354,16 @@ async def put_setting(key: str, request: Request) -> Response:
         )
     except (SettingValueError, ScopeError, UnknownSettingKey, StaleRevision, MissingRow) as exc:
         raise _failure(exc) from None
-    return JSONResponse(status_code=200, content=result.as_dict(), headers={"ETag": result.etag})
+    body = result.as_dict()
+    # M-15: the UI's SettingsRecord expects the resolved record shape in
+    # addition to the write-result fields kept above (key/scope/scope_id/
+    # revision/etag). Resolve after the commit so secret values stay masked.
+    resolved = _store(request).resolve(
+        key=result.key, scope=result.scope, scope_id=result.scope_id
+    ).as_dict()
+    for field in ("value", "source", "type", "secret", "restart", "is_set"):
+        body[field] = resolved[field]
+    return JSONResponse(status_code=200, content=body, headers={"ETag": result.etag})
 
 
 async def delete_setting(
@@ -394,8 +409,26 @@ def _store(request: Request) -> SettingsStore:
 
 
 async def _body(request: Request) -> dict[str, Any]:
+    """Read a bounded JSON object body; oversized bodies raise 413 (M-37)."""
+    declared = request.headers.get("content-length")
+    if declared is not None:
+        try:
+            declared_size = int(declared)
+        except ValueError:
+            declared_size = -1
+        if declared_size > MAX_SETTINGS_BODY_BYTES:
+            raise _payload_too_large()
+    chunks: list[bytes] = []
+    total = 0
     try:
-        payload = await request.json()
+        async for chunk in request.stream():
+            total += len(chunk)
+            if total > MAX_SETTINGS_BODY_BYTES:
+                raise _payload_too_large()
+            chunks.append(chunk)
+        payload = json.loads(b"".join(chunks).decode("utf-8")) if chunks else None
+    except HTTPException:
+        raise
     except Exception:
         raise HTTPException(
             status_code=422,
@@ -407,6 +440,17 @@ async def _body(request: Request) -> dict[str, Any]:
             detail={"code": "invalid_body", "field": "body", "expected": "json object"},
         )
     return payload
+
+
+def _payload_too_large() -> HTTPException:
+    return HTTPException(
+        status_code=413,
+        detail={
+            "code": "payload_too_large",
+            "field": "body",
+            "max_bytes": MAX_SETTINGS_BODY_BYTES,
+        },
+    )
 
 
 def _parse_if_match(raw: str) -> int | None:

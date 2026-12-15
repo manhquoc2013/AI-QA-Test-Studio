@@ -108,6 +108,15 @@ _CANDIDATE_KEYS = (
 )
 
 
+class _ResultPersisted(Exception):
+    """A failure *after* the case row was persisted: never retried."""
+
+    def __init__(self, recorded: dict[str, Any], cause: Exception) -> None:
+        super().__init__(str(cause))
+        self.recorded = recorded
+        self.cause = cause
+
+
 class RunnerHealer:
     def __init__(
         self,
@@ -200,11 +209,25 @@ class RunnerHealer:
         rather than vanishing from the campaign.
         """
         error = ""
+        attempts = 0
         for attempt in (1, 2):
+            attempts = attempt
             try:
                 return self._run_case(client, campaign, case_id)
+            except _ResultPersisted as persisted:
+                # The case row is already committed (BR-12: exactly one row);
+                # retrying would run the real case twice and write a second row.
+                safe = mask(f"{type(persisted.cause).__name__}: {persisted.cause}")[:300]
+                row = persisted.recorded
+                return {
+                    "attempts": attempts,
+                    "status": str(row.get("case_status") or row.get("status") or FAIL),
+                    "run_id": row["run_id"],
+                    "duration_ms": row.get("duration_ms", 0) or 0,
+                    "error": safe,
+                }
             except Exception as exc:  # noqa: BLE001 - a case failure is data, not a crash
-                error = f"{type(exc).__name__}: {exc}"[:300]
+                error = mask(f"{type(exc).__name__}: {exc}")[:300]
                 # A child that lost the spawn race (or died under load) is retried
                 # once on the same client, which re-spawns lazily; only a second
                 # failure is reported as the case's outcome.
@@ -226,7 +249,7 @@ class RunnerHealer:
                 case_status=FAIL,
             )
             return {
-                "attempts": 0,
+                "attempts": attempts,
                 "status": FAIL,
                 "run_id": recorded["run_id"],
                 "duration_ms": 0,
@@ -366,23 +389,25 @@ class RunnerHealer:
             )
 
         recorded = record(status)
-        if proposal is not None and float(proposal["confidence"]) >= PERSIST_DIFF_THRESHOLD:
-            if not self._persist_patch(recorded["run_id"], project_id, case_id, proposal):
-                # F-4: a proposal that adds code/imports is refused and the
-                # refusal is recorded on the case result; no patch row exists.
+        try:
+            if proposal is not None and float(proposal["confidence"]) >= PERSIST_DIFF_THRESHOLD:
+                if not self._persist_patch(recorded["run_id"], project_id, case_id, proposal):
+                    # F-4: a proposal that adds code/imports is refused and the
+                    # refusal is recorded on the case result; no patch row exists.
+                    status = "patch_refused"
+                    recorded = record(status)
+            elif proposal is None and candidate_refused:
                 status = "patch_refused"
                 recorded = record(status)
-        elif proposal is None and candidate_refused:
-            status = "patch_refused"
-            recorded = record(status)
-
-        return {
-            "attempts": attempts,
-            "status": status,
-            "run_id": recorded["run_id"],
-            "duration_ms": run.duration_ms,
-            "evidence_dir": str(evidence_dir),
-        }
+            return {
+                "attempts": attempts,
+                "status": status,
+                "run_id": recorded["run_id"],
+                "duration_ms": run.duration_ms,
+                "evidence_dir": str(evidence_dir),
+            }
+        except Exception as exc:
+            raise _ResultPersisted(recorded, exc) from exc
 
     # -- helpers --------------------------------------------------------------
     @staticmethod
