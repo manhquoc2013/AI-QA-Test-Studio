@@ -257,7 +257,22 @@ impl Supervisor {
             return Ok(StopOutcome::AlreadyExited);
         };
         let mut handle = lock_child(&slot);
-        kill_and_reap(&mut handle)
+        let result = kill_and_reap(&mut handle);
+        drop(handle);
+        // R-5: a failed kill/reap must not drop the last tracking handle while
+        // the child may still be alive — put the slot back so stop()/stop_all()
+        // /Drop can tree-kill it later.
+        if result.is_err() {
+            self.restore_failed_slot(id, slot);
+        }
+        result
+    }
+
+    /// Puts a slot back in the registry after a failed `kill_and_reap` (R-5).
+    fn restore_failed_slot(&self, id: u32, slot: ChildSlot) {
+        if let Ok(mut guard) = self.lock_state() {
+            guard.children.entry(id).or_insert(slot);
+        }
     }
 
     /// Kills every tracked child's tree and drains the registry (BR-2/BR-3).
@@ -267,14 +282,18 @@ impl Supervisor {
     /// no-op that neither errors nor panics. Individual kill failures are
     /// aggregated into the first error, but the drain always completes.
     pub fn stop_all(&self) -> io::Result<()> {
-        let drained: Vec<ChildSlot> = {
+        let drained: Vec<(u32, ChildSlot)> = {
             let mut guard = self.lock_state()?;
-            guard.children.drain().map(|(_, h)| h).collect()
+            guard.children.drain().collect()
         };
         let mut first_err: Option<io::Error> = None;
-        for slot in drained {
+        for (id, slot) in drained {
             let mut handle = lock_child(&slot);
-            if let Err(err) = kill_and_reap(&mut handle) {
+            let result = kill_and_reap(&mut handle);
+            drop(handle);
+            if let Err(err) = result {
+                // R-5: keep a slot whose kill/reap failed tracked and killable.
+                self.restore_failed_slot(id, slot);
                 if first_err.is_none() {
                     first_err = Some(err);
                 }
@@ -694,5 +713,35 @@ mod tests {
         let mut state = TrackedState::Running;
         assert_eq!(apply_try_wait(&mut state, Ok(None)), Health::Running);
         assert!(matches!(state, TrackedState::Running));
+    }
+
+    #[test]
+    fn failed_stop_keeps_slot_tracked_and_killable() {
+        let sup = Supervisor::new();
+        let (program, args): (String, Vec<String>) = if cfg!(windows) {
+            (
+                "ping".to_owned(),
+                vec!["-n".into(), "30".into(), "127.0.0.1".into()],
+            )
+        } else {
+            ("sleep".to_owned(), vec!["30".into()])
+        };
+        let id = sup
+            .spawn((program, args), Timeout::new(Duration::from_secs(20)).unwrap())
+            .expect("spawn long-lived child");
+        // Simulate the failure path: stop() removed the slot, then
+        // kill_and_reap returned Err and the slot was restored.
+        let slot = sup
+            .lock_state()
+            .unwrap()
+            .children
+            .remove(&id)
+            .expect("child tracked");
+        sup.restore_failed_slot(id, slot);
+        assert!(sup.lock_state().unwrap().children.contains_key(&id));
+        assert_eq!(sup.healthcheck(id), Health::Running);
+        let outcome = sup.stop(id).expect("restored slot is still killable");
+        assert_eq!(outcome, StopOutcome::Killed);
+        assert!(!sup.lock_state().unwrap().children.contains_key(&id));
     }
 }

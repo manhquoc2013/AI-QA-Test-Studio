@@ -1081,6 +1081,13 @@ fn write_atomic(
         return Err(changed());
     }
 
+    // Residual R-1 (reviewed, accepted): the re-check above narrows the TOCTOU
+    // window but cannot close it with std-only APIs under `forbid(unsafe_code)`
+    // — an atomic compare-and-swap needs an OS file lock (LockFileEx/flock) or
+    // openat/dir-fd relative ops. Exploiting the remaining gap needs a
+    // concurrent local writer that already has direct write authority inside
+    // the workspace. Intermediate directory components are resolved and
+    // canonicalised by `resolve`; the final component is opened no-follow.
     std::fs::rename(&temp_path, &target.full)
         .map_err(|error| io_error("replace", &target.rel, &error))?;
     guard.disarm();
