@@ -1,11 +1,13 @@
 // Unit tests for the provider catalog + draft validation (F-057/F-058).
 // Run: node --test apps/desktop-ui/tests/providers.test.ts
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   draftForPreset,
   emptyDraft,
-  isSecretReference,
   recordModels,
   presetFor,
   PROVIDER_PRESETS,
@@ -21,7 +23,7 @@ test("every preset prefills a draft and hosted ones need a key", () => {
     const draft = draftForPreset(preset.id, "");
     const filled = {
       ...draft,
-      apiKey: preset.requiresKey ? "env://QA_TEST_KEY" : "",
+      apiKey: preset.requiresKey ? "sk-test-key-123" : "",
     };
     const result = validateProvider(filled);
     if (preset.id === "custom") {
@@ -76,7 +78,7 @@ test("credentials or query strings in the URL are refused", () => {
   assert.match(validateProvider(withQuery).errors.baseUrl, /query/);
 });
 
-test("a hosted provider takes a pasted key or a reference, and only two schemes", () => {
+test("a hosted provider takes only a pasted key: env:// and keyring:// are refused", () => {
   const missing = { ...draftForPreset("openai", ""), apiKey: "" };
   assert.match(validateProvider(missing).errors.apiKey, /khoá API/i);
 
@@ -86,22 +88,21 @@ test("a hosted provider takes a pasted key or a reference, and only two schemes"
   // no literal ever reaches `models.providers`.
   const literal = { ...draftForPreset("openai", ""), apiKey: "sk-live-123" };
   assert.equal(validateProvider(literal).errors.apiKey, "");
-  assert.equal(isSecretReference("sk-live-123"), false);
 
   const envRef = { ...draftForPreset("openai", ""), apiKey: "env://OPENAI_API_KEY" };
-  assert.equal(validateProvider(envRef).errors.apiKey, "");
-  assert.equal(isSecretReference("env://OPENAI_API_KEY"), true);
+  assert.equal(validateProvider(envRef).ok, false);
+  assert.match(validateProvider(envRef).errors.apiKey, /không dùng tham chiếu/);
 
   const keyring = { ...draftForPreset("openai", ""), apiKey: "keyring://qa/openai" };
-  assert.equal(validateProvider(keyring).errors.apiKey, "");
-  assert.equal(isSecretReference("keyring://qa/openai"), true);
+  assert.equal(validateProvider(keyring).ok, false);
+  assert.match(validateProvider(keyring).errors.apiKey, /không dùng tham chiếu/);
 
   // A foreign scheme is neither a key nor something this service resolves.
   const web = {
     ...draftForPreset("openai", ""),
     apiKey: "https://gw.example.com/key",
   };
-  assert.match(validateProvider(web).errors.apiKey, /env:\/\/ hoặc keyring:\/\//);
+  assert.match(validateProvider(web).errors.apiKey, /nhập thẳng|không dùng tham chiếu/i);
 
   const short = { ...draftForPreset("openai", ""), apiKey: "sk-1" };
   assert.match(validateProvider(short).errors.apiKey, /quá ngắn/);
@@ -122,7 +123,7 @@ test("Kilo is offered with its gateway URL and documented default model", () => 
   // saved list is rendered — the preset has to exist on this side too.
   assert.equal(presetFor("kilo").label, "Kilo AI Gateway");
   assert.equal(
-    validateProvider({ ...draft, apiKey: "env://QA_KILO_API_KEY" }).ok,
+    validateProvider({ ...draft, apiKey: "sk-kilo-123456" }).ok,
     true,
   );
 });
@@ -135,9 +136,31 @@ test("FreeLLMAPI is offered as a local router preset with model auto", () => {
   assert.equal(presetFor("freellmapi").requiresKey, true);
   assert.match(presetFor("freellmapi").note ?? "", /429/);
   assert.equal(
-    validateProvider({ ...draft, apiKey: "env://QA_FREELLMAPI_API_KEY" }).ok,
+    validateProvider({ ...draft, apiKey: "freellmapi-123456" }).ok,
     true,
   );
+  // The FreeLLMAPI key is pasted directly; an env:// reference is refused.
+  assert.equal(
+    validateProvider({ ...draft, apiKey: "env://QA_FREELLMAPI_API_KEY" }).ok,
+    false,
+  );
+});
+
+test("the provider form never reveals a key and has no reveal control", () => {
+  const dialog = readFileSync(
+    resolve(
+      dirname(fileURLToPath(import.meta.url)),
+      "../src/components/settings/SettingsDialog.tsx",
+    ),
+    "utf8",
+  );
+
+  assert.doesNotMatch(dialog, /revealKey/);
+  assert.doesNotMatch(dialog, /Hiện khoá API|Ẩn khoá API|Xem khoá/);
+  assert.match(dialog, /type="password"/);
+  // No env:// instruction or pass-through in the provider key field.
+  assert.doesNotMatch(dialog, /env:\/\/TEN_BIEN/);
+  assert.doesNotMatch(dialog, /\^\[a-z\]\+:\\\/\\\//);
 });
 
 test("switching preset replaces a name that was only another preset's label", () => {
@@ -160,7 +183,7 @@ test("one provider carries several models, the default always first", () => {
     "anthropic/claude-sonnet-4.5",
     "meta/muse-ember-1.1:free",
   ]);
-  assert.equal(validateProvider({ ...withExtras, apiKey: "env://QA_KILO_API_KEY" }).ok, true);
+  assert.equal(validateProvider({ ...withExtras, apiKey: "sk-kilo-123456" }).ok, true);
 
   // Changing the default moves it to the front instead of adding a second copy.
   const moved = withDefaultModel(withExtras, "anthropic/claude-sonnet-4.5");
@@ -183,7 +206,7 @@ test("the model list is bounded like the service bounds it", () => {
     Array.from({ length: 25 }, (_, index) => `m-${index}`).join(", "),
   );
 
-  assert.match(validateProvider({ ...draft, apiKey: "env://QA_KILO_API_KEY" }).errors.model, /Tối đa/);
+  assert.match(validateProvider({ ...draft, apiKey: "sk-kilo-123456" }).errors.model, /Tối đa/);
 });
 
 test("a pasted base URL decides the preset, so the catalogue matches the endpoint", () => {

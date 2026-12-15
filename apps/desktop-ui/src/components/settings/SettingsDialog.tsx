@@ -266,7 +266,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     Record<string, { ok: boolean; text: string; detail?: string }>
   >({});
   const [testing, setTesting] = useState<string | null>(null);
-  const [revealKey, setRevealKey] = useState(false);
 
   // The probe reads the *stored* record, so it runs from the saved row, once the
   // key the person typed has reached the keyring. `refresh` spends one provider
@@ -368,13 +367,15 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     setSaving(true);
     setSaveNote("Đang lưu…");
     try {
-      // A raw key typed here never reaches the settings database: it goes to the
+      // The key typed here never reaches the settings database: it goes to the
       // OS keyring and the record keeps only the keyring:// reference that comes
-      // back. A value that already is a reference (env://, keyring://) is saved
-      // as typed, so the environment path still works.
+      // back. A reference string is not accepted (the form refuses env:// and
+      // keyring:// input), so only a value the keyring actually stored is saved.
+      // On an edit an empty field keeps the stored credential: the service
+      // reuses the existing ref when `secret_ref` is empty.
       const entered = draftToSave.apiKey.trim();
-      let secretRef = entered;
-      if (entered && !/^[a-z]+:\/\//i.test(entered)) {
+      let secretRef = "";
+      if (entered) {
         setSaveNote("Đang lưu khoá vào kho bảo mật…");
         secretRef = await storeProviderApiKey(recordId, entered);
       }
@@ -894,8 +895,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   }
                   hint={
                     editingId
-                      ? "Đang sửa: để trống giữ nguyên khoá đã lưu trong kho bảo mật; dán khoá mới để thay."
-                      : "Dán thẳng khoá API: nó vào kho bảo mật của hệ điều hành (DPAPI/Keychain), không vào tệp cấu hình. Hoặc nhập env://TEN_BIEN nếu khoá đã có trong biến môi trường."
+                      ? "Đang sửa: để trống giữ nguyên khoá đã lưu trong kho bảo mật; dán khoá mới để thay. Khoá đã lưu không xem lại được."
+                      : "Dán thẳng khoá API: nó vào kho bảo mật của hệ điều hành (DPAPI/Keychain), không vào tệp cấu hình và không xem lại được sau khi lưu."
                   }
                 >
                   <div className="settings-secret-row">
@@ -905,22 +906,13 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                       fill
                       autoComplete="off"
                       spellCheck={false}
-                      type={revealKey ? "text" : "password"}
+                      type="password"
                       placeholder={editingId ? "để trống = giữ khoá đã lưu" : ""}
                       value={draft.apiKey}
                       onChange={(event) =>
                         setDraft({ ...draft, apiKey: event.target.value })
                       }
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => setRevealKey((current) => !current)}
-                      aria-pressed={revealKey}
-                      aria-label={revealKey ? "Ẩn khoá API" : "Hiện khoá API"}
-                    >
-                      {revealKey ? "Ẩn" : "Hiện"}
-                    </Button>
                   </div>
                 </Field>
 

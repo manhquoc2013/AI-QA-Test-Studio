@@ -92,7 +92,7 @@ export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
     baseUrl: "http://127.0.0.1:3001/v1",
     models: ["auto", "auto:fast", "auto:smart"],
     requiresKey: true,
-    note: "Router tự host: một khoá freellmapi-… dùng chung cho các nhà cung cấp miễn phí; model “auto” tự chọn và tự chuyển khi nhà cung cấp upstream trả 429/5xx. Bản desktop (khay hệ thống) lắng nghe ở cổng 31415 — sửa base URL nếu dùng bản đó. Chỉ để thử nghiệm cá nhân; nhà cung cấp upstream có thể ghi lại prompt.",
+    note: "Router tự host: một khoá freellmapi-… dùng chung cho các nhà cung cấp miễn phí; model “auto” tự chọn và tự chuyển khi nhà cung cấp upstream trả 429/5xx. Dán thẳng khoá API khi thêm nhà cung cấp — khoá vào kho bảo mật của hệ điều hành và không xem lại được. Bản desktop (khay hệ thống) lắng nghe ở cổng 31415 — sửa base URL nếu dùng bản đó. Chỉ để thử nghiệm cá nhân; nhà cung cấp upstream có thể ghi lại prompt.",
   },
   {
     id: "ollama",
@@ -223,18 +223,6 @@ export function withModelToggled(draft: ProviderDraft, name: string): ProviderDr
   return { ...draft, models: [...draft.models, model] };
 }
 
-/**
- * True when the field holds a reference the service resolves, not a raw key.
- *
- * The two are saved differently: a reference is stored as typed, a raw key goes
- * to `PUT /models/providers/{id}/secret` first and only the `keyring://` answer
- * reaches the record. Only these two schemes are references — anything else in
- * the field is treated as a literal key.
- */
-export function isSecretReference(value: string): boolean {
-  return /^(env|keyring):\/\/\S+$/.test(value.trim());
-}
-
 export function presetFor(id: ProviderPresetId): ProviderPreset {
   const found = PROVIDER_PRESETS.find((preset) => preset.id === id);
   if (!found) {
@@ -335,18 +323,19 @@ export function validateProvider(
     }
   }
 
-  // A credential never reaches the settings database (AC-13). Two entry paths are
-  // allowed: a reference the service resolves (env://, keyring://), or a raw key
-  // which the save handler hands to PUT /models/providers/{id}/secret — that
-  // endpoint writes it to the OS credential store and the record keeps only the
-  // keyring:// reference that comes back.
+  // A credential never reaches the settings database (AC-13), and the form only
+  // takes the key itself: the person pastes the API key, the save handler hands
+  // it to PUT /models/providers/{id}/secret, the OS credential store keeps the
+  // value and the record keeps only the keyring:// reference that comes back.
+  // Reference strings (env://, keyring://) are refused as typed input.
   const ref = draft.apiKey.trim();
   if (preset.requiresKey && ref.length === 0 && options.keyStored !== true) {
-    errors.apiKey = "Dán khoá API (sẽ lưu vào kho bảo mật) hoặc nhập env://TEN_BIEN.";
-  } else if (ref.includes("://") && !isSecretReference(ref)) {
-    errors.apiKey = "Tham chiếu chỉ nhận env:// hoặc keyring://; khoá thô thì dán thẳng.";
-  } else if (ref.length > 0 && !isSecretReference(ref) && ref.length < 8) {
-    errors.apiKey = "Khoá quá ngắn — dán đủ khoá API, hoặc dùng env://TEN_BIEN.";
+    errors.apiKey = "Dán thẳng khoá API (sẽ lưu vào kho bảo mật của hệ điều hành).";
+  } else if (ref.includes("://")) {
+    errors.apiKey =
+      "Nhập thẳng khoá API — không dùng tham chiếu env:// hay keyring://. Khoá được lưu trong kho bảo mật và không xem lại được.";
+  } else if (ref.length > 0 && ref.length < 8) {
+    errors.apiKey = "Khoá quá ngắn — dán đủ khoá API.";
   }
   if (!local && draft.presetId === "ollama") {
     errors.baseUrl = "Ollama chỉ chạy trên máy cục bộ.";

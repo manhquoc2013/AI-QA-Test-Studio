@@ -41,7 +41,7 @@ PROVIDER_KINDS: tuple[str, ...] = (
     "custom",
 )
 
-#: Gateways the UI can offer by name: one OpenAI-compatible endpoint, one env ref.
+#: Gateways the UI can offer by name: one OpenAI-compatible endpoint.
 #: ``kilo`` is the Kilo AI Gateway (drop-in ``/chat/completions``); the key is
 #: never stored here — the record points at an ``env://`` name the launcher sets.
 PROVIDER_PRESETS: dict[str, dict[str, str]] = {
@@ -59,10 +59,12 @@ PROVIDER_PRESETS: dict[str, dict[str, str]] = {
     # `freellmapi-…` bearer key, base URL `<host>:3001/v1` (the desktop tray app
     # listens on 127.0.0.1:31415 instead), model "auto" lets the router pick and
     # fail over on 429/5xx. Personal experimentation only, per its README.
+    # No secret_ref here: the person pastes the API key directly in the provider
+    # form, it goes to the OS keyring, and the record keeps the keyring:// ref
+    # the secret route hands back — never an env:// reference.
     "freellmapi": {
         "name": "FreeLLMAPI (router cục bộ)",
         "base_url": "http://127.0.0.1:3001/v1",
-        "secret_ref": "env://QA_FREELLMAPI_API_KEY",
         "model": "auto",
     },
 }
@@ -430,6 +432,16 @@ def validate_provider(provider_id: Any, payload: Any) -> dict[str, Any]:
             expected="enum",
             allowed=list(PROVIDER_KINDS),
         )
+    secret_ref = validate_secret_ref(payload.get("secret_ref"), pid)
+    if kind == "freellmapi" and secret_ref.startswith("env://"):
+        raise refuse(
+            "invalid_secret_ref",
+            "the FreeLLMAPI API key is entered directly and kept in the OS "
+            "keyring; env:// references are not accepted for this provider",
+            field="secret_ref",
+            provider_id=pid,
+            expected="keyring://<service>/<key>",
+        )
     record: dict[str, Any] = {
         "id": pid,
         "kind": kind,
@@ -437,7 +449,7 @@ def validate_provider(provider_id: Any, payload: Any) -> dict[str, Any]:
         "base_url": validate_base_url(payload.get("base_url"), pid),
         "model": "",  # replaced below by the first entry of the model list
         "models": _models(payload.get("models"), payload.get("model"), pid),
-        "secret_ref": validate_secret_ref(payload.get("secret_ref"), pid),
+        "secret_ref": secret_ref,
         "timeout": _bounded_int(payload.get("timeout", 60), "timeout", TIMEOUT_RANGE, pid),
         "retry": _bounded_int(payload.get("retry", 0), "retry", RETRY_RANGE, pid),
         "headers": validate_headers(payload.get("headers", {}), pid),
