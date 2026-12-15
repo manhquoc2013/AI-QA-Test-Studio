@@ -253,7 +253,7 @@ class LLMFactory:
         the single request. The cache is the app's, so a route and an in-process
         caller see the same 60 s window.
         """
-        from app.models.provider_probe import ProbeCache, probe_provider
+        from app.models.provider_probe import ProbeCache, probe_provider, provider_cache_key
 
         providers, revision = read_providers(
             self._settings, scope=self._scope, scope_id=self._scope_id
@@ -263,7 +263,13 @@ class LLMFactory:
             raise KeyError(provider_id)
         if self._probe_cache is None:
             self._probe_cache = ProbeCache(self.probe_ttl)
-        key = (provider_id, revision, str(provider.get("model", "")))
+        key = provider_cache_key(
+            scope=self._scope,
+            scope_id=self._scope_id,
+            provider_id=provider_id,
+            revision=revision,
+            provider=provider,
+        )
         if not refresh:
             cached = self._probe_cache.get(key)
             if cached is not None:

@@ -133,7 +133,9 @@ def _finding_for(location: str, text: str) -> LeakFinding | None:
     placeholder = _PLACEHOLDER_RE.search(masked)
     rule = placeholder.group(0).strip("[]") if placeholder else "masked_value"
     offset = next((i for i, (a, b) in enumerate(zip(text, masked)) if a != b), 0)
-    preview = mask(text[max(offset - 12, 0) : offset + 24])
+    # Slice the already-masked text: re-masking a narrow raw slice can start
+    # inside a JSON key (`password": "x"}`) and echo the raw value back.
+    preview = masked[max(offset - 12, 0) : offset + 24]
     return LeakFinding(location=location, rule=rule, preview=preview)
 
 
@@ -236,7 +238,7 @@ def _scan_file(candidate: Path) -> LeakFinding | None:
                             if placeholder
                             else "masked_value"
                         ),
-                        preview=mask(text[max(offset - 12, 0) : offset + 24]),
+                        preview=masked[max(offset - 12, 0) : offset + 24],
                     )
             if not chunk:
                 return None

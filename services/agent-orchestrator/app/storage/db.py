@@ -258,6 +258,14 @@ def ensure_campaign_schema(conn: sqlite3.Connection, *, commit: bool = True) -> 
     Safe to run on every ``CampaignService.design`` and on a legacy v2 database:
     ``CREATE ... IF NOT EXISTS`` and a ``PRAGMA table_info`` guard mean a second
     call changes nothing and no existing row is reinterpreted (AC-35).
+
+    Transaction contract: with ``commit=True`` this function begins and commits
+    (or rolls back on error) ONLY the transaction it started itself. If the
+    connection already has a caller-owned transaction open, the DDL joins that
+    transaction and this function neither commits nor rolls back it; the caller
+    keeps sole control (commit or rollback) of its transaction. With
+    ``commit=False`` no transaction is started and no commit/rollback is issued,
+    so the caller owns transaction boundaries entirely.
     """
     started = False
     try:
@@ -268,9 +276,8 @@ def ensure_campaign_schema(conn: sqlite3.Connection, *, commit: bool = True) -> 
             conn.execute(statement)
         ensure_campaign_columns(conn)
     except Exception:
-        if commit:
-            if started or conn.in_transaction:
-                conn.rollback()
+        if started and conn.in_transaction:
+            conn.rollback()
         raise
-    if commit:
+    if started:
         conn.commit()

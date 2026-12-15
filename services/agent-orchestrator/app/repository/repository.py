@@ -183,28 +183,28 @@ class Repository:
         n_stories = n_scenarios = n_cases = 0
         try:
             for story in artifact.stories:
-                conn.execute(
+                cursor = conn.execute(
                     "INSERT OR IGNORE INTO test_stories (id, project_id, code, title,"
                     " description, source_doc_id, created_at)"
                     " VALUES (?, ?, ?, ?, ?, ?, ?)",
                     (story.story_id, artifact.project_id, story.story_id, story.title,
                      story.description, story.source_doc_id, now),
                 )
-                n_stories += 1
+                n_stories += cursor.rowcount
                 for scenario in story.scenarios:
-                    conn.execute(
+                    cursor = conn.execute(
                         "INSERT OR IGNORE INTO test_scenarios (id, story_id, code, title,"
                         " description, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                         (scenario.scenario_id, story.story_id, scenario.scenario_id,
                          scenario.title, scenario.description, now),
                     )
-                    n_scenarios += 1
+                    n_scenarios += cursor.rowcount
                     for case in scenario.test_cases:
                         # §11 GĐ1: everything arrives UNBOUND — the DB projection
                         # overrides whatever the payload said (AC-13).
                         payload = case.model_dump(mode="json")
                         payload["binding_status"] = "UNBOUND"
-                        conn.execute(
+                        cursor = conn.execute(
                             "INSERT INTO test_cases (id, scenario_id, code, title,"
                             " objective, test_type, priority, binding_status,"
                             " review_flag, payload_json, script_path, updated_at)"
@@ -215,7 +215,7 @@ class Repository:
                              json.dumps(payload, ensure_ascii=False),
                              case.script_path, now),
                         )
-                        n_cases += 1
+                        n_cases += cursor.rowcount
         except Exception:
             conn.rollback()  # one transaction per batch: nothing partial (AC-3)
             raise
@@ -318,16 +318,15 @@ class Repository:
         match = quote_match_query(query)
         if not match:
             return []
-        try:
-            rows = self._conn.execute(
-                "SELECT chunk_id, content, section_path, bm25(document_chunks_fts) AS rank"
-                " FROM document_chunks_fts"
-                " WHERE document_chunks_fts MATCH ? AND project_id = ?"
-                " ORDER BY rank LIMIT ?",
-                (match, project_id, limit),
-            ).fetchall()
-        except sqlite3.OperationalError:
-            return []
+        # quote_match_query quotes every token, so caller text cannot produce a
+        # malformed MATCH; let real index/schema faults surface instead of [].
+        rows = self._conn.execute(
+            "SELECT chunk_id, content, section_path, bm25(document_chunks_fts) AS rank"
+            " FROM document_chunks_fts"
+            " WHERE document_chunks_fts MATCH ? AND project_id = ?"
+            " ORDER BY rank LIMIT ?",
+            (match, project_id, limit),
+        ).fetchall()
         return [
             {"chunk_id": r[0], "content": r[1], "section_path": r[2], "rank": r[3]}
             for r in rows
@@ -1070,9 +1069,10 @@ class Repository:
 
     # ------------------------------------------------------------------
     # M-008/F-028 — task_steps (migrated v1 by storage/migrations.py).
-    # The upsert never regresses a row: a DONE step keeps its state and
-    # attempt when a resumed run re-seeds the plan, which is the durable half
-    # of the runtime idempotency contract (step keys + step_already_done).
+    # The upsert never regresses a row: a DONE or CANCELLED step keeps its
+    # state and attempt when a resumed run re-seeds the plan, which is the
+    # durable half of the runtime idempotency contract (step keys +
+    # step_already_done).
     # ------------------------------------------------------------------
     def upsert_task_step(
         self,
@@ -1143,12 +1143,12 @@ class Repository:
                 " attempt, checkpoint, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
                 " ON CONFLICT(run_id, step_index) DO UPDATE SET"
                 "  step_name = excluded.step_name,"
-                "  state = CASE WHEN task_steps.state = 'DONE'"
+                "  state = CASE WHEN task_steps.state IN ('DONE', 'CANCELLED')"
                 "    THEN task_steps.state ELSE excluded.state END,"
-                "  attempt = CASE WHEN task_steps.state = 'DONE'"
+                "  attempt = CASE WHEN task_steps.state IN ('DONE', 'CANCELLED')"
                 "    THEN task_steps.attempt ELSE excluded.attempt END,"
                 "  checkpoint = COALESCE(excluded.checkpoint, task_steps.checkpoint),"
-                "  updated_at = CASE WHEN task_steps.state = 'DONE'"
+                "  updated_at = CASE WHEN task_steps.state IN ('DONE', 'CANCELLED')"
                 "    THEN task_steps.updated_at ELSE excluded.updated_at END",
                 (run_id, step_index, step_name, state, attempt, checkpoint, _utcnow()),
             )
