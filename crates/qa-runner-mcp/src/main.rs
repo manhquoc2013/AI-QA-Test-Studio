@@ -1722,6 +1722,19 @@ const O_NOFOLLOW: i32 = 0x0100;
 /// `O_NOFOLLOW` (Unix) are set in the same open; the handle's own metadata is
 /// then checked so a non-regular or reparse handle is rejected.
 fn create_capture_file(path: &Path) -> Result<fs::File, String> {
+    // R-2: the parent was canonicalised by build_evidence_dir; re-canonicalise it
+    // immediately before the open so a component swapped for a link/junction in
+    // the gap is refused instead of followed.
+    if let Some(parent) = path.parent() {
+        let canonical_parent = fs::canonicalize(parent)
+            .map_err(|e| format!("canonicalize capture dir {}: {e}", parent.display()))?;
+        if !path_is_within(&canonical_parent, parent) || !path_is_within(parent, &canonical_parent) {
+            return Err(format!(
+                "capture directory resolves elsewhere: {}",
+                parent.display()
+            ));
+        }
+    }
     let mut options = fs::OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(windows)]
@@ -1893,12 +1906,48 @@ fn generate_run_id() -> String {
     format!("run_{}_{}", now.as_secs(), now.subsec_nanos())
 }
 
+/// Open a regular file for reading without following a symlink/reparse point
+/// (R-3: a capture file swapped for a link after the child exits must not leak
+/// another file's bytes into the evidence tail).
+fn open_regular_no_follow(path: &Path) -> Option<fs::File> {
+    let mut options = fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        options.custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    #[cfg(all(
+        unix,
+        any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "netbsd",
+            target_os = "openbsd",
+            target_os = "dragonfly"
+        )
+    ))]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(O_NOFOLLOW);
+    }
+    let file = options.open(path).ok()?;
+    let md = file.metadata().ok()?;
+    if md.file_type().is_symlink() || metadata_is_reparse_point(&md) || !md.is_file() {
+        return None;
+    }
+    Some(file)
+}
+
 /// Read the LAST 64 KiB of a capture file (TM-3 bounded tails). Lossy
 /// conversion keeps a mid-codepoint cut diagnosable without ever panicking.
 fn read_tail(path: &Path) -> String {
-    let mut file = match fs::File::open(path) {
-        Ok(f) => f,
-        Err(_) => return String::new(),
+    let mut file = match open_regular_no_follow(path) {
+        Some(f) => f,
+        None => return String::new(),
     };
     let len = file.metadata().map(|m| m.len()).unwrap_or(0);
     if len > MAX_TAIL_BYTES {
@@ -2106,5 +2155,43 @@ fn emit(out: &mut impl Write, resp: &McpResponse) {
         .and_then(|_| out.flush())
     {
         log_event("emit", "stdout", &format!("write_failed_{error}"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn read_tail_reads_a_regular_file_and_refuses_a_directory() {
+        let dir = std::env::temp_dir().join(format!(
+            "qa_runner_read_tail_{}_{}",
+            std::process::id(),
+            generate_run_id()
+        ));
+        fs::create_dir_all(&dir).expect("temp dir");
+        let file = dir.join("stdout.log");
+        fs::write(&file, "hello tail").expect("write capture");
+        assert_eq!(read_tail(&file), "hello tail");
+        // A directory (or any non-regular target) yields an empty tail, never a read error panic.
+        assert_eq!(read_tail(&dir), "");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn read_tail_refuses_a_symlink_target() {
+        let dir = std::env::temp_dir().join(format!(
+            "qa_runner_read_tail_link_{}_{}",
+            std::process::id(),
+            generate_run_id()
+        ));
+        fs::create_dir_all(&dir).expect("temp dir");
+        let secret = dir.join("secret.txt");
+        fs::write(&secret, "TOP SECRET").expect("write secret");
+        let link = dir.join("stdout.log");
+        std::os::unix::fs::symlink(&secret, &link).expect("symlink");
+        assert_eq!(read_tail(&link), "", "a symlinked capture must not be followed");
+        let _ = fs::remove_dir_all(&dir);
     }
 }

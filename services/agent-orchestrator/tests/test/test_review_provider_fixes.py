@@ -76,6 +76,39 @@ def create_provider(client: TestClient, provider_id: str, body: dict[str, Any]) 
     return client.put(f"/models/providers/{provider_id}", json=payload)
 
 
+def test_f3_oversized_provider_body_is_rejected_with_413(tmp_path: Any) -> None:
+    _conn, client = make_app(tmp_path)
+    try:
+        huge = b'{"pad":"' + b"x" * (300 * 1024) + b'"}'
+        response = client.put(
+            "/models/providers/p1",
+            content=huge,
+            headers={"content-type": "application/json"},
+        )
+        assert response.status_code == 413, response.text
+        assert code_of(response) == "payload_too_large"
+    finally:
+        client.close()
+
+
+def test_f3_streamed_body_without_content_length_is_capped() -> None:
+    import asyncio
+
+    from fastapi import HTTPException
+
+    from app.api.model_providers_router import MAX_BODY_BYTES, read_body
+
+    class _Request:
+        headers: dict[str, str] = {}
+
+        async def stream(self):
+            yield b"x" * (MAX_BODY_BYTES + 1)
+
+    with pytest.raises(HTTPException) as caught:
+        asyncio.run(read_body(_Request()))
+    assert caught.value.status_code == 413
+
+
 @pytest.fixture
 def secret_store(monkeypatch: pytest.MonkeyPatch) -> InMemorySecretStore:
     from app.data import secrets as secret_module

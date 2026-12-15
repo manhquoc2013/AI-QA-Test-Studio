@@ -133,15 +133,28 @@ def _iter_artifacts(artifacts: Any) -> list[tuple[str, Any]]:
     return sorted(items, key=lambda item: item[0])
 
 
-def _read_text(source: Any) -> Optional[str]:
-    """Bounded read; an unreadable artifact is reported as ``None``, not a crash."""
+class _ArtifactRefused(Exception):
+    """One artifact could not be scanned completely (F-2: fail closed)."""
+
+
+def _read_text(source: Any) -> str:
+    """Bounded read; an unreadable or oversize artifact is refused, never skipped."""
     try:
         if isinstance(source, (bytes, bytearray)):
-            return bytes(source[:MAX_FILE_BYTES]).decode("utf-8", "replace")
+            if len(source) > MAX_FILE_BYTES:
+                raise _ArtifactRefused(
+                    f"artifact exceeds {MAX_FILE_BYTES} bytes; refusing an incomplete scan"
+                )
+            return bytes(source).decode("utf-8", "replace")
         with Path(source).open("rb") as handle:
-            return handle.read(MAX_FILE_BYTES).decode("utf-8", "replace")
-    except OSError:
-        return None
+            data = handle.read(MAX_FILE_BYTES + 1)
+    except OSError as exc:
+        raise _ArtifactRefused(f"unreadable_artifact: {exc.strerror or exc}") from exc
+    if len(data) > MAX_FILE_BYTES:
+        raise _ArtifactRefused(
+            f"artifact exceeds {MAX_FILE_BYTES} bytes; refusing an incomplete scan"
+        )
+    return data.decode("utf-8", "replace")
 
 
 def _findings_for(rule: _Rule, rel_path: str, text: str) -> list[Finding]:
@@ -227,9 +240,21 @@ class RuleEngine:
         truncated = False
         first_dropped: Optional[Finding] = None
         for rel_path, source in _iter_artifacts(artifacts):
-            text = _read_text(source)
-            if text is None:
-                continue
+            try:
+                text = _read_text(source)
+            except _ArtifactRefused as exc:
+                # F-2: an artifact the gate cannot scan completely is a block,
+                # never a silent skip (an incomplete scan must not look clean).
+                findings.append(
+                    Finding(
+                        rule_id="artifact-scan",
+                        severity=BLOCK,
+                        path=rel_path,
+                        line=0,
+                        message=str(exc),
+                    )
+                )
+                return tuple(findings), truncated, first_dropped
             for rule in rules:
                 is_block = rule.manifest.severity == BLOCK
                 if len(findings) >= MAX_FINDINGS and not is_block:

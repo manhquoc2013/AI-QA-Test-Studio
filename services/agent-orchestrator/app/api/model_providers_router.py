@@ -75,8 +75,40 @@ def failure(exc: Exception) -> HTTPException:
     raise exc
 
 
+#: F-3: bounded JSON request body shared by the provider, MCP policy,
+#: connection and binding routers. Oversized bodies are refused with 413 before
+#: parsing, whether or not Content-Length was supplied (streams are counted).
+MAX_BODY_BYTES = 256 * 1024
+
+
+def _body_too_large() -> HTTPException:
+    return HTTPException(
+        status_code=413,
+        detail={
+            "code": "payload_too_large",
+            "field": "body",
+            "max_bytes": MAX_BODY_BYTES,
+        },
+    )
+
+
 async def read_body(request: Request, *, optional: bool = False) -> dict[str, Any]:
-    raw = await request.body()
+    declared = request.headers.get("content-length")
+    if declared is not None:
+        try:
+            declared_size = int(declared)
+        except ValueError:
+            declared_size = -1
+        if declared_size > MAX_BODY_BYTES:
+            raise _body_too_large()
+    chunks: list[bytes] = []
+    total = 0
+    async for chunk in request.stream():
+        total += len(chunk)
+        if total > MAX_BODY_BYTES:
+            raise _body_too_large()
+        chunks.append(chunk)
+    raw = b"".join(chunks)
     if not raw.strip():
         if optional:
             return {}

@@ -203,7 +203,12 @@ fn response_is_complete(response: &[u8]) -> bool {
         return false;
     };
     match content_length(headers) {
-        Some(len) => response.len() >= end + 4 + len,
+        // R-4: a hostile/looping Content-Length must not overflow `end + 4 + len`.
+        Some(len) => end
+            .checked_add(4)
+            .and_then(|body_start| body_start.checked_add(len))
+            .map(|total| response.len() >= total)
+            .unwrap_or(false),
         None => false,
     }
 }
@@ -907,5 +912,15 @@ mod tests {
             sleep(Duration::from_millis(10));
         }
         kill_tree(&mut child);
+    }
+
+    #[test]
+    fn response_is_complete_rejects_content_length_overflow_without_panicking() {
+        let huge = b"HTTP/1.1 200 OK\r\nContent-Length: 18446744073709551615\r\n\r\n";
+        assert!(!response_is_complete(huge));
+        let complete = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}";
+        assert!(response_is_complete(complete));
+        let partial = b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\n\r\n{}";
+        assert!(!response_is_complete(partial));
     }
 }

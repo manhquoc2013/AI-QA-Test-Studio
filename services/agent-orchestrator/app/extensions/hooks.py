@@ -35,6 +35,7 @@ import json
 import os
 import re
 import stat
+import tempfile
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -59,6 +60,9 @@ EXTENSIONS_DIRNAME = "extensions"
 #: Bound the gate's input: an artifact tree larger than this is refused fail-closed
 #: rather than silently scanned partially (H-12; the engine caps findings at 1000).
 MAX_GATE_FILES = 5_000
+#: Bound the number of directories walked as well (F-4: a deep/wide empty tree
+#: must not turn the gate scan into an unbounded walk).
+MAX_GATE_DIRS = 1_000
 #: Reason code carried by a load-time pin refusal, shared with the loader (M-17).
 PIN_UNAVAILABLE = "pin_unavailable"
 #: Activation address override for the tree (ADR-013); unset means ``<app-data>/extensions``.
@@ -599,6 +603,7 @@ def _artifacts(root: Path) -> dict[str, Path]:
     root_real = os.path.realpath(str(root))
     collected: dict[str, Path] = {}
     pending: list[Path] = [root]
+    directories = 1
     while pending:
         current = pending.pop()
         try:
@@ -628,6 +633,11 @@ def _artifacts(root: Path) -> dict[str, Path]:
                 if os.path.isfile(entry.path):
                     collected[relative] = path
             elif stat.S_ISDIR(info.st_mode):
+                directories += 1
+                if directories > MAX_GATE_DIRS:
+                    raise ArtifactScanError(
+                        relative, f"more than {MAX_GATE_DIRS} artifact directories"
+                    )
                 pending.append(path)
                 continue
             elif stat.S_ISREG(info.st_mode):
@@ -642,8 +652,21 @@ def _artifacts(root: Path) -> dict[str, Path]:
 
 
 def _write_blocked(root: Path, blocked: RuleBlocked, digest: str) -> Path:
-    """Write ``extensions/blocked.json``: findings + the report digest (R11)."""
+    """Write ``extensions/blocked.json``: findings + the report digest (R11).
+
+    F-4: a linked ``extensions`` directory is refused (never write through a
+    junction/symlink outside the artifact parent) and the record is written via
+    a fresh temp file + ``os.replace`` so a pre-existing link at
+    ``blocked.json`` is replaced as a directory entry, never followed.
+    """
     directory = root.parent / EXTENSIONS_DIRNAME
+    if directory.exists() or directory.is_symlink():
+        try:
+            info = os.lstat(directory)
+        except OSError:
+            info = None
+        if info is not None and _is_link(info):
+            raise ArtifactScanError(str(directory), "blocked_record_dir_is_link")
     directory.mkdir(parents=True, exist_ok=True)
     payload = {
         "reason": "rule_blocked",
@@ -651,9 +674,19 @@ def _write_blocked(root: Path, blocked: RuleBlocked, digest: str) -> Path:
         "findings": [finding.as_dict() for finding in blocked.findings],
         "written_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
     }
+    data = json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True).encode("utf-8")
     destination = directory / BLOCKED_FILENAME
-    destination.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True),
-        encoding="utf-8",
+    fd, temp_name = tempfile.mkstemp(
+        dir=str(directory), prefix=f".{BLOCKED_FILENAME}.", suffix=".tmp"
     )
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        os.replace(temp_name, destination)
+    except BaseException:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
     return destination
