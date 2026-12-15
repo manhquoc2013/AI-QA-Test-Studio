@@ -1,0 +1,146 @@
+{
+  "request_id": "ses_d88680c50ffexwmglHmU0yNoU5/msg_277f662b8001BDLv12LCSonir0/call_00_7HPm4Wky7kaXK0X0w6UM0904",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 3,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797308967824-e0aa",
+  "created_at": 1797308968193,
+  "request_summary": "Fix residual storage/campaign review suggestions: keep CANCELLED on task-step upsert, correct save_artifact counts, narrow search_chunks error swallowing, ensure_campaign_schema commit only own tx, normalize evidence_root_dir comparison",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "services/agent-orchestrator/app/campaigns/service.py",
+      "services/agent-orchestrator/app/repository/repository.py",
+      "services/agent-orchestrator/app/storage/db.py"
+    ],
+    "impact_files": [
+      "services/agent-orchestrator/app/campaigns/service.py",
+      "services/agent-orchestrator/app/repository/repository.py",
+      "services/agent-orchestrator/app/storage/db.py"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 330,
+      "areas": 3,
+      "judged_pairs": 1,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0.429
+    },
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "services/agent-orchestrator/app/campaigns",
+        "files": [
+          "services/agent-orchestrator/app/campaigns/service.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/repository",
+        "files": [
+          "services/agent-orchestrator/app/repository/repository.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/storage",
+        "files": [
+          "services/agent-orchestrator/app/storage/db.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: brownfield-extend of a released module — A32 reconcile-add path; never re-scaffold (3 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change risk 0.429 (0/1 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "Repository._upsert_task_step_tx, Repository._save_tree, Repository.search_chunks, ensure_campaign_schema, CampaignService._evidence_dir_bound",
+  "blast_radius": 3,
+  "done_oracle": "Upsert never revives CANCELLED steps; SaveSummary counts only inserted rows; search_chunks does not hide non-syntax DB errors (quoted MATCH still safe); ensure_campaign_schema(commit=True) does not commit/rollback a caller-owned transaction; project evidence_root_dir with ~ or mixed case/trailing slash compares correctly; all scoped pytest files stay green",
+  "verification_commands": [
+    {
+      "command": "python -m pytest tests/test/test_storage.py tests/test/test_migration_ladder_projects.py tests/test/test_f052_campaign_lifecycle.py tests/test/test_f053_verdict_rules.py tests/test/test_f047_evidence_v2.py tests/test/test_campaign_report.py tests/test/test_generator_case_schema.py tests/test/test_orchestrator_resume.py -q",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 600000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 56,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: services/agent-orchestrator/app/campaigns/service.py, services/agent-orchestrator/app/repository/repository.py, services/agent-orchestrator/app/storage/db.py",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "declared_write_scope": [
+    "services/agent-orchestrator/app/campaigns/service.py",
+    "services/agent-orchestrator/app/repository/repository.py",
+    "services/agent-orchestrator/app/storage/db.py"
+  ],
+  "seam_claims": [
+    {
+      "file": "services/agent-orchestrator/app/repository/repository.py",
+      "line": 1146,
+      "quote": "\"  state = CASE WHEN task_steps.state = 'DONE'\"",
+      "source_hash": "56a6df35ed23bc5117ed19019c6af5fd321af73323b67a4db99f159dbf372248",
+      "quote_hash": "56949712dbf15149b313aa8cbd80d3934288c1306e6d078e4c88915638d4ec02"
+    },
+    {
+      "file": "services/agent-orchestrator/app/campaigns/service.py",
+      "line": 348,
+      "quote": "        if row is not None and row[0]:",
+      "source_hash": "4cd0ad64fc57140581669c3d5f68d70d5d74a8ae4d3d975f1e62430447c1ab61",
+      "quote_hash": "ddf68d83937450d8949065951e3335c1869211634bae8df8def17c778e1c6e69"
+    },
+    {
+      "file": "services/agent-orchestrator/app/storage/db.py",
+      "line": 264,
+      "quote": "        if commit and not conn.in_transaction:",
+      "source_hash": "84650f395c06ce35da99be9a8795f327a825b0a935ad3fc5c209cdfac9fd92d2",
+      "quote_hash": "5d62cbe37346afeaba5a2ee69dcaa26a822aa4f40061a6de93febd998d73d5ce"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "4ab82961407f4a9e8b9ba63af0d5223b05d73d3b",
+    "dirty": false,
+    "captured_at": 1797308968350
+  },
+  "owner_candidates": [
+    {
+      "module_id": "M-002",
+      "slug": "core-storage",
+      "overlap": 1,
+      "total": 3
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 5760000,
+    "turns": 332,
+    "turns_used": 0
+  },
+  "risk_facts_source": "unassessed",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}
