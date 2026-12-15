@@ -124,11 +124,12 @@ class CampaignService:
         # when one is set; with neither configured the historical tail-only
         # check applies (the F-052 oracle writes bundles under tmp_path).
         if evidence_root is None:
-            evidence_root = (
-                os.environ.get("AI_QA_EVIDENCE_ROOT")
-                or os.environ.get("QA_EVIDENCE_ROOT")
-                or None
-            )
+            # A present-but-blank env root is stored as-is and fails closed in
+            # `_evidence_dir_bound` instead of silently disabling the binding.
+            for env_name in ("AI_QA_EVIDENCE_ROOT", "QA_EVIDENCE_ROOT"):
+                if env_name in os.environ:
+                    evidence_root = os.environ[env_name]
+                    break
         self._evidence_root = evidence_root
         self._schema_ready = False
 
@@ -388,8 +389,11 @@ class CampaignService:
             if configured:
                 roots.append(configured)
         injected = evidence_root if evidence_root is not None else self._evidence_root
-        if injected is not None and str(injected).strip():
-            roots.append(str(injected).strip())
+        if injected is not None:
+            injected_text = str(injected).strip()
+            if not injected_text:
+                return False
+            roots.append(injected_text)
         for raw_root in roots:
             root_key = _normalized_path_key(raw_root)
             if root_key is None or not _path_is_within(resolved, root_key):

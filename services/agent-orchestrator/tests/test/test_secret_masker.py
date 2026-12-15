@@ -229,6 +229,30 @@ def test_authorization_digest_masked_whole_header():
     assert mask(out) == out
 
 
+def test_authorization_other_schemes_masked_whole_header():
+    for sample, secret in (
+        ("Authorization: NTLM TlRMTVNTUAAB", "TlRMTVNTUAAB"),
+        ("Authorization: Negotiate TlRMTVNTUAAB", "TlRMTVNTUAAB"),
+        (
+            "Authorization: AWS4-HMAC-SHA256 Credential=AKIAEXAMPLE,"
+            " SignedHeaders=host, Signature=deadbeef",
+            "AKIAEXAMPLE",
+        ),
+    ):
+        out = mask(sample)
+        assert secret not in out, f"{sample!r} leaked: {out!r}"
+        assert out == "Authorization: " + API_KEY
+        assert mask(out) == out
+
+
+def test_placeholder_prefix_with_trailing_secret_is_masked():
+    sample = "password=" + PASSWORD + "hunter2"
+    out = mask(sample)
+    assert "hunter2" not in out
+    assert out == PASSWORD
+    assert mask("password=" + PASSWORD) == "password=" + PASSWORD
+
+
 def test_json_escaped_quote_value_masked_whole():
     sample = '{"password": "hu\\"nter2"}'
     out = mask(sample)

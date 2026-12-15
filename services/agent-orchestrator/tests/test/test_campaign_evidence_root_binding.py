@@ -58,6 +58,18 @@ def test_qa_evidence_root_env_is_also_honoured(tmp_path, monkeypatch):
     )
 
 
+def test_blank_env_evidence_root_fails_closed(tmp_path, monkeypatch):
+    bundle = tmp_path / "anywhere" / "P-1" / "RUN-1" / "TC-1"
+    bundle.mkdir(parents=True)
+    monkeypatch.setenv("AI_QA_EVIDENCE_ROOT", "   ")
+    monkeypatch.delenv("QA_EVIDENCE_ROOT", raising=False)
+    service = _service()
+    assert (
+        service._evidence_dir_bound(_conn(), "P-1", "TC-1", "RUN-1", str(bundle))
+        is False
+    )
+
+
 def test_explicit_evidence_root_wins_over_env(tmp_path, monkeypatch):
     explicit = tmp_path / "explicit"
     env_root = tmp_path / "envroot"

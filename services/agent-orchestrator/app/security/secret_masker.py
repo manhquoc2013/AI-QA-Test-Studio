@@ -109,7 +109,9 @@ _KV_KEY_RE = re.compile(
     r"|(?<![A-Za-z0-9_.-])(?P<lead>[._-]*)(?P<key>[A-Za-z0-9][A-Za-z0-9_.-]*)\s*[:=]\s*)",
     re.IGNORECASE,
 )
-_KV_BARE_VALUE_RE = re.compile(r"[^\s,;\"'&)}\]]+")
+_KV_BARE_VALUE_RE = re.compile(r"[^\s,;\"'&)}]+")
+_PLACEHOLDER_TOKEN_RE = re.compile(r"\[REDACTED_[A-Z_]+\]")
+_PLACEHOLDER_FOLLOW = set(" \t\r\n,;&\"')}]")
 _KV_SINGLE_QUOTED_RE = re.compile(r"'[^']*'")
 _KV_JSON_STRING_RE = re.compile(_JSON_STR)
 
@@ -132,9 +134,14 @@ def _mask_key_values(text: str) -> str:
             pos = match.end()
             continue
         value_start = match.end()
-        if text.startswith("[REDACTED_", value_start):
-            # A prior rule already masked this value (e.g. Bearer/Basic header):
-            # keep the key text and let the placeholder pass through untouched.
+        already_masked = _PLACEHOLDER_TOKEN_RE.match(text, value_start)
+        if already_masked is not None and (
+            already_masked.end() == size
+            or text[already_masked.end()] in _PLACEHOLDER_FOLLOW
+        ):
+            # A prior rule already masked this value (e.g. an Authorization
+            # header): keep the key text and let the placeholder pass through
+            # untouched. Trailing text after the token is still masked.
             out.append(text[pos : match.end()])
             pos = match.end()
             continue
@@ -173,9 +180,11 @@ _COOKIE_HEADER_RE = re.compile(r"\b(?:set-cookie|cookie)\s*:\s*[^\r\n]*", re.IGN
 _API_KEY_HEADER_RE = re.compile(
     r"\b(?:x-api-key|x-auth-token)\s*:\s*\S+", re.IGNORECASE
 )
+# Any Authorization scheme (Bearer, Basic, Token, Digest, NTLM, Negotiate,
+# AWS4-HMAC-SHA256, …) is masked through the end of the line; the scheme list
+# is deliberately not an allowlist.
 _AUTH_HEADER_RE = re.compile(
-    r"(?P<prefix>(?:Proxy-)?Authorization\s*:\s*)"
-    r"(?:Bearer|Basic|Token|Digest)\s+[^\r\n]+",
+    r"(?P<prefix>(?:Proxy-)?Authorization\s*:\s*)[^\r\n]+",
     re.IGNORECASE,
 )
 
