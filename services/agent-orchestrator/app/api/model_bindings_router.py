@@ -47,6 +47,9 @@ def _view(bindings: dict[str, Any], revision: int) -> dict[str, Any]:
     """Every role, in the pinned order, ``null`` when unbound."""
     return {
         "bindings": {role: bindings.get(role) for role in ROLES},
+        # The pinned role vocabulary travels with the map, so a client renders
+        # whatever roles the service defines instead of keeping its own copy.
+        "roles": list(ROLES),
         "revision": revision,
         "etag": f'"{revision}"',
         "missing_roles": missing_roles(bindings),

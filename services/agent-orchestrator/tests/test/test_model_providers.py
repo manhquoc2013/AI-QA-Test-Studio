@@ -540,3 +540,20 @@ def test_a_new_provider_without_a_credential_is_still_refused(tmp_path: Any) -> 
 
     assert refused.status_code == 422, refused.text
     assert stored_value(conn) is None
+
+
+def test_provider_list_reports_whether_each_key_opens(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``secret_ready`` is the yes/no only: the value never reaches the wire."""
+    _, _, client = make_app(tmp_path)
+    assert put(client, "p1", provider()).status_code == 200
+
+    monkeypatch.setenv("QA_STUDIO_MODEL", RAW_SECRET)
+    ready = client.get("/models/providers").json()["items"][0]
+    assert ready["secret_ready"] is True
+    assert RAW_SECRET not in str(ready)
+
+    monkeypatch.delenv("QA_STUDIO_MODEL", raising=False)
+    unready = client.get("/models/providers").json()["items"][0]
+    assert unready["secret_ready"] is False

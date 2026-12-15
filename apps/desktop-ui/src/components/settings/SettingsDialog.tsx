@@ -141,8 +141,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     timeout: number;
     retry: number;
     enabled: boolean;
+    ready?: boolean;
   };
   const [saved, setSaved] = useState<SavedProvider[]>([]);
+  // A provider list that failed to load must not look like "no providers":
+  // consumers that depend on it (role bindings) wait for the first answer.
+  const [providersLoaded, setProvidersLoaded] = useState(false);
   const [saveNote, setSaveNote] = useState("");
   const [saving, setSaving] = useState(false);
   //: The record being edited, or null while the form adds a new one.
@@ -358,12 +362,17 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             timeout: item.timeout ?? 60,
             retry: item.retry ?? 0,
             enabled: item.enabled ?? true,
+            // Whether the ref opens to a value; tells the fallback picker which
+            // providers can actually be called.
+            ready: item.secret_ready !== false,
           })),
         );
+        setProvidersLoaded(true);
       })
       .catch((cause: unknown) => {
         if (!cancelled) {
           setSaveNote(cause instanceof Error ? cause.message : "Không đọc được nhà cung cấp.");
+          setProvidersLoaded(true);
         }
       });
     return () => {
@@ -426,6 +435,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           timeout: result.provider.timeout ?? record.timeout,
           retry: result.provider.retry ?? record.retry,
           enabled: result.provider.enabled ?? record.enabled,
+          // A key just stored in the keyring opens; an edit without a new key
+          // keeps whatever readiness the list reported before.
+          ready: entered ? true : (savedPrior?.ready ?? true),
         },
       ]);
       setSaveNote(`Đã lưu "${result.provider.name}" vào cấu hình.`);
@@ -978,7 +990,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   id: item.id,
                   name: item.name,
                   models: recordModels(item),
+                  secretReady: item.ready !== false,
                 }))}
+                providersLoading={!providersLoaded}
               />
             )}
 

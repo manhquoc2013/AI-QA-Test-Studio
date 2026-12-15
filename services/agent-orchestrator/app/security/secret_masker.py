@@ -225,6 +225,11 @@ _BENIGN_TOKEN_KEYS = frozenset(_BENIGN_TOKEN_NAMES)
 
 def _placeholder_for_key(key: object) -> str | None:
     normalized = str(key).strip().lower()
+    # ``{"$secret": "env://…"}`` is the record's reference wrapper, not a
+    # credential key: its value is a ref (validated elsewhere), so masking the
+    # pair here would make the pre-write gate refuse every valid reference.
+    if normalized == "$secret":
+        return None
     placeholder = _KEY_PLACEHOLDER.get(normalized)
     if placeholder is not None:
         return placeholder

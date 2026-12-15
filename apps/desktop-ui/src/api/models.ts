@@ -22,6 +22,8 @@ export interface ProviderRecord {
    */
   models?: string[];
   secret_ref: string;
+  /** List-only: whether the ref currently opens to a value (never the value). */
+  secret_ready?: boolean;
   timeout: number;
   retry: number;
   enabled: boolean;
@@ -162,6 +164,8 @@ export interface RoleBinding {
 /** The whole map, every role present in the service's pinned order. */
 export interface BindingMap {
   bindings: Record<string, RoleBinding | null>;
+  /** The service's pinned role vocabulary, in order (additive; older servers omit it). */
+  roles?: string[];
   revision: number;
   etag: string;
   missing_roles: string[];

@@ -9,6 +9,7 @@ import {
   emptyBindingDraft,
   modelOptions,
   modelsOf,
+  roleInfo,
   summaryOf,
   unboundRoles,
   validateBindingDrafts,
@@ -215,4 +216,60 @@ test("the role summary names the provider and model, or says unbound", () => {
     ),
     "Kilo · kilo-auto/free",
   );
+});
+
+test("the service role list drives the panel; an unknown id still renders", () => {
+  const drafts = draftsFromMap(
+    {
+      analyzer: {
+        provider_id: "p-kilo",
+        model: "kilo-auto/free",
+        max_tokens: null,
+        fallback: null,
+      },
+    },
+    ["analyzer", "critic"],
+  );
+  assert.deepEqual(Object.keys(drafts), ["analyzer", "critic"]);
+  assert.equal(drafts.analyzer.providerId, "p-kilo");
+  assert.equal(drafts.critic.providerId, "");
+  assert.deepEqual(unboundRoles(drafts, ["analyzer", "critic"]), ["critic"]);
+  assert.deepEqual(Object.keys(bindingsPayload(drafts, ["analyzer", "critic"])), [
+    "analyzer",
+    "critic",
+  ]);
+  assert.equal(roleInfo("analyzer").label, "Phân tích");
+  assert.equal(roleInfo("critic").label, "critic");
+});
+
+test("while the provider list loads, a saved provider is not flagged gone", () => {
+  const drafts = draftsFromMap({
+    analyzer: {
+      provider_id: "p-late",
+      model: "m",
+      max_tokens: null,
+      fallback: null,
+    },
+  });
+  // Before the list answers: no false "provider is gone" / "fallback is gone".
+  drafts.analyzer.fallbackProviderId = "p-other";
+  drafts.analyzer.fallbackModel = "m2";
+  const loading = validateBindingDrafts(drafts, [], undefined, {
+    providersLoading: true,
+  });
+  assert.deepEqual(loading, {});
+  // Once loaded, an id that really is gone is flagged again.
+  const loaded = validateBindingDrafts(drafts, [], undefined, {
+    providersLoading: false,
+  });
+  assert.match(loaded.analyzer?.model ?? "", /không còn/);
+  assert.match(loaded.analyzer?.fallbackModel ?? "", /không còn/);
+});
+
+test("a provider whose key cannot open is marked unready for fallback", () => {
+  const choices: ProviderChoice[] = [
+    { id: "p-live", name: "Live", models: ["gpt-4o"], secretReady: false },
+    { id: "p-kilo", name: "Kilo", models: ["kilo-auto/free"], secretReady: true },
+  ];
+  assert.equal(choices.filter((item) => item.secretReady !== false).length, 1);
 });

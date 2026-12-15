@@ -31,7 +31,7 @@ from app.llm.binding_resolver import (
     ResolvedBinding,
     resolve_binding,
 )
-from app.models.bindings import missing_roles, read_bindings, read_providers
+from app.models.bindings import ROLES, read_bindings, read_providers
 from app.security.secrets import UnresolvableSecretRefError, parse_secret_ref, resolve_secret
 
 
@@ -283,7 +283,25 @@ class LLMFactory:
     def status(self) -> dict[str, Any]:
         bindings, _ = read_bindings(self._settings, scope=self._scope, scope_id=self._scope_id)
         providers, _ = read_providers(self._settings, scope=self._scope, scope_id=self._scope_id)
-        missing = missing_roles(bindings)
+        # A role is only usable when its binding names a provider that still
+        # exists and is enabled and a non-empty model: a binding pointing at a
+        # deleted or switched-off provider is as missing as a null one (the
+        # resolver raises ModelNotConfigured for it), so readiness must say so.
+        by_id = {
+            item.get("id"): item for item in providers if isinstance(item, dict)
+        }
+
+        def _usable(role: str) -> bool:
+            entry = bindings.get(role)
+            if not isinstance(entry, dict):
+                return False
+            provider = by_id.get(entry.get("provider_id"))
+            if not isinstance(provider, dict) or provider.get("enabled") is not True:
+                return False
+            model = entry.get("model")
+            return isinstance(model, str) and bool(model.strip())
+
+        missing = [role for role in ROLES if not _usable(role)]
         if not providers:
             return {
                 "status": "unconfigured",
@@ -300,7 +318,7 @@ class LLMFactory:
                 "missing_roles": missing,
                 "providers": len(providers),
                 "message": (
-                    f"{len(missing)} of 5 roles have no provider and model bound: "
+                    f"{len(missing)} of 5 roles have no usable provider and model bound: "
                     + ", ".join(missing)
                 ),
             }

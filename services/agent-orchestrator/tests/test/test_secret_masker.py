@@ -455,3 +455,16 @@ def test_separator_variants_and_compound_keys_masked():
         assert mask(out) == out
         emitted = set(re.findall(r"\[REDACTED_[A-Z_]+\]", out))
         assert emitted and emitted <= {API_KEY, JWT, PASSWORD, CONN_STR, PRIVATE_KEY}
+
+
+def test_a_secret_ref_wrapper_dict_is_not_a_credential_key() -> None:
+    """``{"$secret": "env://…"}`` is the record's reference wrapper.
+
+    Masking the pair made the settings pre-write gate refuse every valid ref
+    (``test_tm2_a_bare_credential_shaped_header_value_is_422_with_zero_rows``).
+    """
+    wrapper = {"headers": {"x-tenant": {"$secret": "env://QA_STUDIO_MODEL"}}}
+    assert mask_value(wrapper) == wrapper
+    # A literal hidden under the same wrapper is still a literal to the masker.
+    literal = {"$secret": "sk-" + "live" + "1234567890abcdef"}
+    assert mask_value(literal) != literal

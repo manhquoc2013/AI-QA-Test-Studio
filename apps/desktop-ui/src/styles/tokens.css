@@ -770,6 +770,14 @@ body {
   flex-shrink: 0;
 }
 
+.settings-role-warn {
+  margin: 0;
+  padding-left: var(--theme-space-2);
+  border-left: 2px solid var(--theme-warning);
+  color: var(--theme-warning);
+  line-height: var(--theme-line-body);
+}
+
 /* The catalogue is one inset well: a fixed head, a scrolled list, a manual row.
    Built for 300 ids — searchable, each row one line, the default pinned right. */
 .settings-model-block {

@@ -17,6 +17,7 @@ import {
   emptyBindingDraft,
   modelOptions,
   modelsOf,
+  roleInfo,
   summaryOf,
   unboundRoles,
   validateBindingDrafts,
@@ -30,6 +31,8 @@ import {
 export interface RoleBindingsProps {
   /** Saved providers, with the models each one offers. */
   providers: ReadonlyArray<ProviderChoice>;
+  /** True until the provider list has answered; draft providers are trusted meanwhile. */
+  providersLoading?: boolean;
 }
 
 function messageOf(cause: unknown, fallback: string): string {
@@ -37,8 +40,14 @@ function messageOf(cause: unknown, fallback: string): string {
   return fallback;
 }
 
-export function RoleBindings({ providers }: RoleBindingsProps) {
-  const [drafts, setDrafts] = useState<BindingDrafts>(() => draftsFromMap(null));
+export function RoleBindings({ providers, providersLoading = false }: RoleBindingsProps) {
+  const [roleIds, setRoleIds] = useState<string[]>(() =>
+    ROLE_INFOS.map((role) => role.id),
+  );
+  const roleInfos = useMemo(() => roleIds.map(roleInfo), [roleIds]);
+  const [drafts, setDrafts] = useState<BindingDrafts>(() =>
+    draftsFromMap(null, ROLE_INFOS.map((role) => role.id)),
+  );
   const [revision, setRevision] = useState<number | null>(null);
   const [loadNote, setLoadNote] = useState("Đang đọc phân vai model…");
   const [saveNote, setSaveNote] = useState("");
@@ -49,12 +58,19 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
     setLoadNote("Đang đọc phân vai model…");
     try {
       const body = await fetchBindings();
-      setDrafts(draftsFromMap(body.bindings));
+      // The role vocabulary comes with the map (older servers omit it, in which
+      // case the local default order stands in).
+      const ids =
+        Array.isArray(body.roles) && body.roles.length > 0
+          ? body.roles
+          : ROLE_INFOS.map((role) => role.id);
+      setRoleIds(ids);
+      setDrafts(draftsFromMap(body.bindings, ids));
       setRevision(body.revision);
       setLoaded(true);
       setLoadNote(
         body.missing_roles.length === 0
-          ? "Cả 5 vai trò đã được gán model."
+          ? `Cả ${ids.length} vai trò đã được gán model.`
           : `Còn ${body.missing_roles.length} vai trò chưa gán model.`,
       );
     } catch (cause) {
@@ -68,11 +84,11 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
   }, [load]);
 
   const errors = useMemo(
-    () => validateBindingDrafts(drafts, providers),
-    [drafts, providers],
+    () => validateBindingDrafts(drafts, providers, roleIds, { providersLoading }),
+    [drafts, providers, roleIds, providersLoading],
   );
   const invalid = Object.keys(errors).length > 0;
-  const unbound = unboundRoles(drafts);
+  const unbound = unboundRoles(drafts, roleIds);
 
   const setRole = (roleId: string, next: BindingDraft) => {
     setDrafts((current) => ({ ...current, [roleId]: next }));
@@ -84,12 +100,15 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
     setSaving(true);
     setSaveNote("Đang lưu phân vai model…");
     try {
-      const body = await saveBindings(bindingsPayload(drafts), revision);
-      setDrafts(draftsFromMap(body.bindings));
+      const body = await saveBindings(bindingsPayload(drafts, roleIds), revision);
+      const ids =
+        Array.isArray(body.roles) && body.roles.length > 0 ? body.roles : roleIds;
+      setRoleIds(ids);
+      setDrafts(draftsFromMap(body.bindings, ids));
       setRevision(body.revision);
       setSaveNote(
         body.missing_roles.length === 0
-          ? "Đã lưu phân vai — cả 5 vai trò đều có provider và model."
+          ? `Đã lưu phân vai — cả ${ids.length} vai trò đều có provider và model.`
           : `Đã lưu — còn ${body.missing_roles.length} vai trò chưa gán.`,
       );
     } catch (cause) {
@@ -110,7 +129,7 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
           </p>
         </div>
         <Badge tone={unbound.length === 0 ? "success" : "warning"}>
-          {`${ROLE_INFOS.length - unbound.length}/${ROLE_INFOS.length} đã gán`}
+          {`${roleIds.length - unbound.length}/${roleIds.length} đã gán`}
         </Badge>
       </div>
 
@@ -118,7 +137,7 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
         {loadNote}
       </p>
 
-      {providers.length === 0 && (
+      {providers.length === 0 && !providersLoading && (
         <p className="settings-model-empty">
           Chưa có nhà cung cấp nào. Thêm nhà cung cấp ở mục “Nhà cung cấp model”
           trước, rồi quay lại đây gán vai trò.
@@ -126,7 +145,7 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
       )}
 
       <ul className="settings-role-list" aria-label="Phân vai model theo vai trò">
-        {ROLE_INFOS.map((role) => {
+        {roleInfos.map((role) => {
           const draft = drafts[role.id] ?? emptyBindingDraft();
           const roleErrors = errors[role.id] ?? {};
           const bound = draft.providerId !== "";
@@ -136,8 +155,15 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
           const primaryModelOptions = bound
             ? modelOptions(primaryModels, draft.model)
             : [];
+          const primaryProvider = providers.find((item) => item.id === draft.providerId);
+          const primaryUnready = bound && primaryProvider?.secretReady === false;
+          // A fallback whose key cannot be opened would fail at the worst
+          // moment, so such providers are not offered — unless one is already
+          // saved on this role, which stays visible so it can be unset.
           const fallbackChoices = providers.filter(
-            (item) => item.id !== draft.providerId,
+            (item) =>
+              item.id !== draft.providerId &&
+              (item.secretReady !== false || item.id === draft.fallbackProviderId),
           );
           const fallbackModels = modelsOf(
             providers.find((item) => item.id === draft.fallbackProviderId) ?? {},
@@ -190,7 +216,9 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
                     <option value="">— chưa gán —</option>
                     {providers.map((provider) => (
                       <option key={provider.id} value={provider.id}>
-                        {provider.name}
+                        {provider.secretReady === false
+                          ? `${provider.name} (chưa có khoá dùng được)`
+                          : provider.name}
                       </option>
                     ))}
                   </Select>
@@ -237,6 +265,14 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
                   />
                 </Field>
               </div>
+
+              {primaryUnready && (
+                <p className="settings-note settings-role-warn" role="note">
+                  Nhà cung cấp này chưa có khoá dùng được (biến môi trường chưa đặt
+                  hoặc kho bảo mật chưa có khoá) — “Kiểm tra” sẽ báo lỗi cho tới khi
+                  nhập khoá trong mục “Nhà cung cấp model”.
+                </p>
+              )}
 
               <div className="settings-role-grid settings-role-grid--fallback">
                 <Field
@@ -299,7 +335,9 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
         <Button
           type="button"
           variant="primary"
-          disabled={revision === null || invalid || saving || !loaded}
+          disabled={
+            revision === null || invalid || saving || !loaded || providersLoading
+          }
           onClick={() => void save()}
         >
           {saving ? "Đang lưu…" : "Lưu phân vai"}
@@ -309,9 +347,11 @@ export function RoleBindings({ providers }: RoleBindingsProps) {
         </Button>
         <span className="settings-note" role="status">
           {saveNote ||
-            (unbound.length === 0
-              ? "Cả 5 vai trò đã có model."
-              : `Còn ${unbound.length} vai trò chưa gán.`)}
+            (providersLoading
+              ? "Đang tải danh sách nhà cung cấp…"
+              : unbound.length === 0
+                ? `Cả ${roleIds.length} vai trò đã có model.`
+                : `Còn ${unbound.length} vai trò chưa gán.`)}
         </span>
       </div>
     </div>

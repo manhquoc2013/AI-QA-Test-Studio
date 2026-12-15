@@ -55,6 +55,9 @@ MCP_DOCUMENT_SERVERS: tuple[str, ...] = ("MCP-MARKITDOWN",)
 class TestArchitect:
     """Builds SOP artifacts through AgentRuntime, persists them via Repository."""
 
+    # Domain name starts with "Test": keep pytest from probing it as a test class.
+    __test__ = False
+
     def __init__(
         self,
         runtime: AgentRuntime,
