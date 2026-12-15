@@ -33,7 +33,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from app.browser.a11y_snapshot import DEFAULT_MAX_NODES, OPAQUE_SCOPE_ROLES
-from app.browser.playwright_binding import McpRunnerClient, McpToolError
+from app.browser.playwright_binding import McpRunnerClient, McpToolError, McpTransportError
 
 DEFAULT_TIMEOUT_MS = 5000
 DEFAULT_MAX_RETRIES = 2
@@ -115,16 +115,6 @@ class McpProviderClient(McpRunnerClient):
         """Drop the dead child so the next request spawns a fresh one."""
         self.close()
 
-    def kill(self) -> None:
-        """Kill the child without taking the framing lock (deadline overrun)."""
-        proc, self._proc = self._proc, None
-        if proc is None:
-            return
-        try:
-            proc.kill()
-        except OSError:  # pragma: no cover - already dead
-            pass
-
 
 class PlaywrightMcpBinding:
     """The Browser port for the explorer (F-030).
@@ -179,25 +169,29 @@ class PlaywrightMcpBinding:
         return box.get("value")
 
     def _invoke(self, tool: str, arguments: dict[str, Any]) -> tuple[Any, int]:
-        attempts = self._max_retries + 1
-        respawned = False
-        for attempt in range(1, attempts + 1):
+        timeouts_left = self._max_retries + 1
+        respawns_left = 1
+        attempts_made = 0
+        while True:
+            attempts_made += 1
             try:
-                return self._run_once(tool, arguments), attempt
+                return self._run_once(tool, arguments), attempts_made
             except (TimeoutError, _AttemptTimeout):
-                continue
-            except (ConnectionError, OSError) as exc:
-                if not respawned:
-                    respawned = True
-                    self._restart()
-                    continue
-                raise McpUnavailable(
-                    f"{tool}: browser provider is unavailable ({exc})"
-                ) from exc
-        raise McpCallTimeout(
-            f"{tool} exceeded {self._timeout_ms} ms on {attempts} attempt(s)",
-            attempts=attempts,
-        )
+                timeouts_left -= 1
+                if timeouts_left <= 0:
+                    raise McpCallTimeout(
+                        f"{tool} exceeded {self._timeout_ms} ms on {attempts_made} attempt(s)",
+                        attempts=attempts_made,
+                    ) from None
+            except Exception as exc:  # noqa: BLE001 - classified just below
+                if not _is_transport_error(exc):
+                    raise
+                if respawns_left <= 0:
+                    raise McpUnavailable(
+                        f"{tool}: browser provider is unavailable ({exc})"
+                    ) from exc
+                respawns_left -= 1
+                self._restart()
 
     def _abort(self) -> None:
         kill = getattr(self._runner, "kill", None)
@@ -281,22 +275,59 @@ class PlaywrightMcpBinding:
         raw, _ = self._invoke(
             "browser_evaluate", {"function": _FORM_ATTRIBUTES_SCRIPT, "arguments": {"refs": wanted}}
         )
-        values = _evaluate_mapping(raw, "values")
+        values = _form_attribute_values(raw)
+        if not values:
+            # Some providers do not forward an `arguments` object to the
+            # evaluated program; fall back to evaluating one ref at a time
+            # through the provider's own ref parameter.
+            for ref in wanted:
+                entry = self._form_attributes_for_ref(ref)
+                if entry is not None:
+                    values[ref] = entry
         out: dict[str, dict[str, Any]] = {}
         for ref in wanted:
             entry = values.get(ref)
-            if not isinstance(entry, Mapping):
+            if entry is None:
                 continue
-            options = entry.get("options")
-            out[ref] = {
-                "type": entry.get("type"),
-                "required": _as_bool(entry.get("required")),
-                "pattern": entry.get("pattern"),
-                "maxlength": _as_int(entry.get("maxlength")),
-                "options": list(options) if isinstance(options, list) else None,
-                "hidden": _as_bool(entry.get("hidden")),
-            }
+            if not isinstance(entry, Mapping):
+                raise McpToolError(
+                    f"browser_evaluate returned a non-object for form ref {ref!r}"
+                )
+            out[ref] = _form_attribute_entry(entry)
         return out
+
+    def _form_attributes_for_ref(self, ref: str) -> dict[str, Any] | None:
+        raw, _ = self._invoke(
+            "browser_evaluate",
+            {
+                "function": _FORM_ATTRIBUTE_SCRIPT,
+                "ref": ref,
+                "element": ref,
+            },
+        )
+        if raw is None or (isinstance(raw, str) and raw.strip() in {"", "null"}):
+            return None
+        data = _as_mapping(raw, "browser_evaluate")
+        if "result" in data:
+            result = data["result"]
+            if result is None:
+                return None
+            data = _as_mapping(result, "browser_evaluate")
+        values = data.get("values")
+        if isinstance(values, Mapping):
+            entry = values.get(ref)
+            if entry is None:
+                return None
+            if not isinstance(entry, Mapping):
+                raise McpToolError(
+                    f"browser_evaluate returned a non-object for form ref {ref!r}"
+                )
+            return dict(entry)
+        if any(key in data for key in _FORM_ATTRIBUTE_KEYS):
+            return dict(data)
+        raise McpToolError(
+            f"browser_evaluate returned an unrecognised form attribute payload for {ref!r}"
+        )
 
     def close(self) -> None:
         close = getattr(self._runner, "close", None)
@@ -326,25 +357,73 @@ _LINKS_SCRIPT = """(refs) => Array.from(document.querySelectorAll('a[href]')).ma
   (a, i) => ({ref: '[e' + (i + 1) + ']', name: (a.textContent || '').trim(), href: a.href})
 )"""
 
-_FORM_ATTRIBUTES_SCRIPT = """() => {
+_FORM_ATTRIBUTES_SCRIPT = """(refs) => {
+  const wanted = Array.isArray(refs) ? refs :
+    (refs && Array.isArray(refs.refs) ? refs.refs : []);
   const values = {};
-  for (const node of document.querySelectorAll('input,select,textarea')) {
-    const ref = node.getAttribute('data-ref');
-    if (!ref) continue;
-    values[ref] = {
-      type: node.getAttribute('type'),
-      required: node.required,
-      pattern: node.getAttribute('pattern'),
-      maxlength: node.getAttribute('maxlength') === null ? null : Number(node.getAttribute('maxlength')),
-      options: node.tagName === 'SELECT' ? Array.from(node.options || []).map(o => o.value) : null,
-      hidden: node.type === 'hidden' || node.offsetParent === null
-    };
+  const describe = (node) => ({
+    type: node.getAttribute('type'),
+    required: !!node.required,
+    pattern: node.getAttribute('pattern'),
+    maxlength: node.getAttribute('maxlength') === null ? null : Number(node.getAttribute('maxlength')),
+    options: node.tagName === 'SELECT' ? Array.from(node.options || []).map(o => o.value) : null,
+    hidden: node.type === 'hidden' || node.offsetParent === null
+  });
+  for (const ref of wanted) {
+    const target = String(ref);
+    const bare = target.replace(/^\\[|\\]$/g, '');
+    let node = null;
+    for (const attr of ['aria-ref', 'data-ref', 'ref']) {
+      for (const el of document.querySelectorAll('[' + attr + ']')) {
+        const value = el.getAttribute(attr);
+        if (value === target || value === bare) { node = el; break; }
+      }
+      if (node) break;
+    }
+    if (!node) continue;
+    if (node.tagName !== 'INPUT' && node.tagName !== 'SELECT' && node.tagName !== 'TEXTAREA') {
+      node = node.querySelector('input,select,textarea') || node;
+    }
+    values[ref] = describe(node);
   }
   return {values};
 }"""
 
+_FORM_ATTRIBUTE_SCRIPT = """(element) => {
+  const node = element && element.nodeType === 1 ? element : null;
+  if (!node) return null;
+  return {
+    type: node.getAttribute('type'),
+    required: !!node.required,
+    pattern: node.getAttribute('pattern'),
+    maxlength: node.getAttribute('maxlength') === null ? null : Number(node.getAttribute('maxlength')),
+    options: node.tagName === 'SELECT' ? Array.from(node.options || []).map(o => o.value) : null,
+    hidden: node.type === 'hidden' || node.offsetParent === null
+  };
+}"""
+
+_FORM_ATTRIBUTE_KEYS = ("type", "required", "pattern", "maxlength", "options", "hidden")
+
 
 # -- payload helpers -------------------------------------------------------
+
+
+_DEAD_CHILD_MARKERS = (
+    "closed its stdout",
+    "is not running",
+    "broken pipe",
+    "cannot spawn qa-runner-mcp",
+)
+
+
+def _is_transport_error(exc: BaseException) -> bool:
+    """True when ``exc`` means the provider child is gone (safe to respawn)."""
+    if isinstance(exc, (ConnectionError, OSError, McpTransportError)):
+        return True
+    if isinstance(exc, McpToolError):
+        message = str(exc).lower()
+        return any(marker in message for marker in _DEAD_CHILD_MARKERS)
+    return False
 
 
 def _as_mapping(raw: Any, tool: str) -> dict[str, Any]:
@@ -386,6 +465,28 @@ def _evaluate_mapping(raw: Any, key: str) -> dict[str, Any]:
     raise McpToolError(f"browser_evaluate returned no {key!r} object")
 
 
+def _form_attribute_values(raw: Any) -> dict[str, Any]:
+    data = _as_mapping(raw, "browser_evaluate")
+    if "result" in data:
+        data = _as_mapping(data["result"], "browser_evaluate")
+    values = data.get("values")
+    if not isinstance(values, Mapping):
+        raise McpToolError("browser_evaluate returned no 'values' object for form attributes")
+    return dict(values)
+
+
+def _form_attribute_entry(entry: Mapping[str, Any]) -> dict[str, Any]:
+    options = entry.get("options")
+    return {
+        "type": entry.get("type"),
+        "required": _as_bool(entry.get("required")),
+        "pattern": entry.get("pattern"),
+        "maxlength": _as_int(entry.get("maxlength")),
+        "options": list(options) if isinstance(options, list) else None,
+        "hidden": _as_bool(entry.get("hidden")),
+    }
+
+
 def reduce_snapshot(raw: Any, *, include_iframes: bool = False) -> dict[str, Any]:
     """Project a provider snapshot to the 5-key node shape, capped and masked."""
     if isinstance(raw, Mapping) and isinstance(raw.get("nodes"), list):
@@ -399,6 +500,10 @@ def reduce_snapshot(raw: Any, *, include_iframes: bool = False) -> dict[str, Any
 
     if not isinstance(raw, Mapping):
         raise McpToolError(f"snapshot returned {type(raw).__name__}, expected an object")
+    if isinstance(raw.get("text"), str) and not any(
+        key in raw for key in ("role", "type", "children", "nodes")
+    ):
+        return _parse_aria_text(raw["text"], include_iframes=include_iframes)
 
     nodes: list[dict[str, Any]] = []
     truncated = False
@@ -431,34 +536,62 @@ def _node_dict(node: Mapping[str, Any], index: int, *, depth: int | None = None)
 
 
 _TEXT_LINE = re.compile(
-    r'^(?P<indent>\s*)(?:[-*]\s*)?(?P<role>[A-Za-z][\w-]*)'
-    r'(?:\s+"(?P<name>[^"]*)")?(?:\s*:\s*(?P<value>.*))?$'
+    r"^(?P<indent>[ \t]*)(?:[-*]\s*)?(?P<role>[A-Za-z][\w-]*)"
+    r'(?:\s+"(?P<name>(?:\\.|[^"\\])*)")?'
+    r"(?P<attrs>(?:\s*\[[^\]]*\])*)"
+    r"(?:\s*:\s*(?P<value>.*))?$"
 )
+
+_ARIA_ESCAPE = re.compile(r"\\(.)")
+_ARIA_SIMPLE_ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
+
+
+def _unescape_aria_name(text: str) -> str:
+    if "\\" not in text:
+        return text
+    return _ARIA_ESCAPE.sub(
+        lambda match: _ARIA_SIMPLE_ESCAPES.get(match.group(1), match.group(1)), text
+    )
 
 
 def _parse_aria_text(text: str, *, include_iframes: bool) -> dict[str, Any]:
     """Tolerant parser for an aria snapshot text block (``- role "name": value``)."""
     nodes: list[dict[str, Any]] = []
     truncated = False
+    indent_stack: list[int] = []
+    opaque_indent: int | None = None
     for line in text.splitlines():
         if not line.strip():
             continue
+        stripped = line.lstrip(" \t")
+        width = len(line[: len(line) - len(stripped)].expandtabs(2))
+        if opaque_indent is not None:
+            if width > opaque_indent:
+                continue
+            opaque_indent = None
         match = _TEXT_LINE.match(line)
         if match is None:
             continue
+        while indent_stack and width <= indent_stack[-1]:
+            indent_stack.pop()
+        depth = len(indent_stack)
+        indent_stack.append(width)
         role = match.group("role")
         if role.lower() in OPAQUE_SCOPE_ROLES and not include_iframes:
+            opaque_indent = width
+            indent_stack.pop()
             continue
         if len(nodes) >= DEFAULT_MAX_NODES:
             truncated = True
             break
+        name = match.group("name")
         nodes.append(
             {
                 "ref": f"[e{len(nodes) + 1}]",
                 "role": role,
-                "name": match.group("name") or "",
+                "name": _unescape_aria_name(name) if name else "",
                 "value": (match.group("value") or "").strip(),
-                "depth": len(match.group("indent")) // 2,
+                "depth": depth,
             }
         )
     if not nodes:

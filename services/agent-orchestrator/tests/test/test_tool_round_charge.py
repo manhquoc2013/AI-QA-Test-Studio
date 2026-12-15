@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
 from pydantic import BaseModel
 
-from app.agents.runtime import AgentRuntime
+from app.agents.runtime import AgentRuntime, StepFailed
 from app.llm.adapter import LLMReply, ScriptedLLM, ToolCall
 from app.mcp.tool_calling import qualified_name
 
@@ -68,3 +69,22 @@ def test_the_extra_round_is_charged_and_attempt_one_is_not_double_charged(
     assert record.attempts == 1
     # The tool result that was fed back is part of what was charged.
     assert with_tools.tool_calls[0]["ok"] is True
+
+
+def test_tool_round_budget_is_enforced_and_fails_the_step() -> None:
+    call = ToolCall(id="c1", name=qualified_name("MCP-X", "ping"), arguments={})
+    runtime = AgentRuntime(
+        ScriptedLLM([LLMReply(tool_calls=(call,)), '{"ok": true}']), token_budget=3
+    )
+    with pytest.raises(StepFailed) as failed:
+        runtime.run_step(
+            "budget-step",
+            system="sys",
+            user="ping it",
+            schema=_Out,
+            mcp_servers=("MCP-X",),
+            mcp_registry=_Registry(),
+            mcp_rules=(ALLOW,),
+        )
+    assert failed.value.reason == "budget_exceeded"
+    assert runtime.records[-1].status == "FAILED"

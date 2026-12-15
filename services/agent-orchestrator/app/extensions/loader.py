@@ -28,7 +28,7 @@ from typing import Any, Iterable, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .manifest import ManifestInvalid, PluginEnvelope, parse_manifest
+from .manifest import MAX_MANIFEST_BYTES, ManifestInvalid, PluginEnvelope, parse_manifest
 
 #: Rank order: a higher level shadows a lower one (ADR-009).
 LEVELS: tuple[str, ...] = ("builtin", "workspace", "project")
@@ -87,13 +87,15 @@ def _linked_directory(level: str, directory: Path, rel_path: str) -> Optional[Re
     )
 
 
-def _payload_id(path: str) -> Optional[str]:
-    """The plugin id a rejected file *was* (best effort, never a second parse gate)."""
+def _payload_id(raw: Optional[bytes]) -> Optional[str]:
+    """The plugin id a rejected file *was* (best effort, never a second parse gate).
+
+    Takes the bytes already read for validation: re-reading the path here would
+    load an oversized file a second time.
+    """
     import json
 
-    try:
-        raw = Path(path).read_bytes()
-    except OSError:
+    if raw is None:
         return None
     try:
         data = json.loads(raw.decode("utf-8", "replace"))
@@ -106,6 +108,27 @@ def _payload_id(path: str) -> Optional[str]:
     if not isinstance(ident, str) and isinstance(payload, dict):
         ident = payload.get("id")
     return ident if isinstance(ident, str) and ident else None
+
+
+def _read_manifest_bytes(path: Path) -> bytes:
+    """Read one manifest with the size ceiling applied before a full read.
+
+    A file over ``MAX_MANIFEST_BYTES`` is refused from ``lstat`` alone; any other
+    file is read at most ``MAX_MANIFEST_BYTES + 1`` bytes so ``parse_manifest``
+    sees one byte past the ceiling and never parses a truncated manifest as valid.
+    """
+    info = _lstat(path)
+    if info is not None and _is_link(info):
+        raise ManifestInvalid(
+            "symlink_manifest", "manifest is a symlink; only regular files load"
+        )
+    if info is not None and stat.S_ISREG(info.st_mode) and info.st_size > MAX_MANIFEST_BYTES:
+        raise ManifestInvalid(
+            "file_too_large",
+            f"manifest is {info.st_size} bytes; the ceiling is {MAX_MANIFEST_BYTES}",
+        )
+    with path.open("rb") as handle:
+        return handle.read(MAX_MANIFEST_BYTES + 1)
 
 
 class ExtensionsWarning(UserWarning):
@@ -319,14 +342,41 @@ def _scan(
                     # ``SKILL.json``. Only that file is the manifest; a directory
                     # without one is not a candidate (and not a rejection, so the
                     # F-049 scan contract is unchanged for plain directories).
-                    if group != "skills" or is_link:
+                    if group != "skills":
+                        continue
+                    # A package directory can itself be a link (on Windows a
+                    # junction is not ``entry.is_symlink()``): never descend into it.
+                    package_dir_info = _lstat(Path(entry.path))
+                    if package_dir_info is not None and _is_link(package_dir_info):
+                        rejected.append(
+                            RejectedPlugin(
+                                level=level,
+                                path=str(entry.path),
+                                rel_path=rel_path,
+                                reason_code="symlink_manifest",
+                                detail=(
+                                    f"linked_directory: {name} is a symlink or reparse point;"
+                                    " its contents are never scanned"
+                                ),
+                            )
+                        )
                         continue
                     package = Path(entry.path) / "SKILL.json"
-                    try:
-                        package_info = _lstat(package)
-                    except OSError:  # pragma: no cover - vanished mid-scan
+                    package_info = _lstat(package)
+                    if package_info is None:
                         continue
-                    if package_info is None or not stat.S_ISREG(package_info.st_mode):
+                    if _is_link(package_info):
+                        rejected.append(
+                            RejectedPlugin(
+                                level=level,
+                                path=str(package),
+                                rel_path=rel_path,
+                                reason_code="symlink_manifest",
+                                detail="manifest is a symlink; only regular files load",
+                            )
+                        )
+                        continue
+                    if not stat.S_ISREG(package_info.st_mode):
                         continue
                     if len(candidates) >= MAX_MANIFESTS:
                         over_capacity = True
@@ -436,8 +486,10 @@ def load_extensions(
 
     parsed: list[_Parsed] = []
     for candidate in candidates:
+        raw: Optional[bytes] = None
         try:
-            raw = Path(candidate.path).read_bytes()
+            raw = _read_manifest_bytes(Path(candidate.path))
+            manifest = parse_manifest(raw)
         except OSError as exc:  # pragma: no cover - raced away between scan and read
             rejected.append(
                 RejectedPlugin(
@@ -449,8 +501,6 @@ def load_extensions(
                 )
             )
             continue
-        try:
-            manifest = parse_manifest(raw)
         except ManifestInvalid as error:
             rejected.append(
                 RejectedPlugin(
@@ -460,7 +510,7 @@ def load_extensions(
                     reason_code=error.reason_code,
                     detail=error.detail,
                     field=getattr(error, "field", None),
-                    plugin_id=_payload_id(candidate.path),
+                    plugin_id=_payload_id(raw),
                 )
             )
             continue
@@ -725,7 +775,7 @@ def _pinned_copy(copy: ShadowedCopy) -> tuple[Optional[LoadedPlugin], str]:
     """Re-read one pinned copy; bytes that no longer match the scan load nothing (TOCTOU)."""
     path = Path(copy.path)
     try:
-        raw = path.read_bytes()
+        raw = _read_manifest_bytes(path)
         manifest = parse_manifest(raw, suffix=path.suffix or ".json")
     except (OSError, ManifestInvalid) as exc:
         return None, f"unreadable or invalid ({exc})"

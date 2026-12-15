@@ -433,6 +433,40 @@ fn snapshot_fixture_outside_its_root_is_refused() {
     server.shutdown();
 }
 
+#[test]
+fn multibyte_utf8_request_is_preserved_and_not_mangled_by_framing() {
+    let root = TempRoot::new("utf8_frame");
+    let fixture = root.path().join("a11y.json");
+    std::fs::write(&fixture, "{\"nodes\":[],\"meta\":{}}").unwrap();
+    let mut server = Server::start(
+        root.path(),
+        &[
+            ("QA_SNAPSHOT_BACKEND", Path::new("fixture")),
+            ("QA_SNAPSHOT_ROOT", root.path()),
+            ("QA_SNAPSHOT_FIXTURE", fixture.as_path()),
+        ],
+    );
+    initialize(&mut server);
+    let url = "https://example.test/đường-dẫn?q=tiếng-việt";
+    let response = server.request(&rpc(
+        "tools/call",
+        2,
+        Some(call_params(
+            "snapshot",
+            vec![("url", JsonValue::String(url.to_owned()))],
+        )),
+    ));
+    let result = get(&response, "result");
+    assert!(!as_bool(get(result, "is_error")));
+    let meta = get(get(result, "content"), "meta");
+    assert_eq!(
+        as_str(get(meta, "url")),
+        url,
+        "read_frame must decode UTF-8 bytes without Latin-1 corruption"
+    );
+    server.shutdown();
+}
+
 /// A file symlink. On Windows this needs SeCreateSymbolicLinkPrivilege
 /// (Developer Mode or an elevated shell); the test below treats a creation
 /// failure as a hard error so the case can never silently vanish.

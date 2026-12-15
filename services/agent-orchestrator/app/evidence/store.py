@@ -136,6 +136,8 @@ class EvidenceStore:
     ) -> EvidenceRecord:
         directory = self.case_dir(project_id, run_id, case_id)
         safe_name = _segment(filename, "filename")
+        if safe_name.lower() == "manifest.json":
+            raise EvidenceError("manifest.json is reserved for the evidence manifest")
         destination = directory / safe_name
         # M-012 / F-044 (design S1): a bundle never carries a credential literal.
         # Text payloads are gated before the write; binary blobs are left as-is.

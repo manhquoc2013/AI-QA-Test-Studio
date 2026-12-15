@@ -45,7 +45,8 @@ from app.agents.reasoning_settings import (
     read_override,
 )
 from app.llm.adapter import LLMClient, LLMError
-from app.security.secret_masker import mask
+from app.mcp.policy import Ledger as McpLedger
+from app.security.secret_masker import mask, mask_value
 
 SchemaT = TypeVar("SchemaT", bound=BaseModel)
 
@@ -206,6 +207,8 @@ class AgentRuntime:
         self.selection_traces: list[Any] = store
         #: Every model-requested MCP call, with its policy decision and outcome.
         self.tool_calls: list[dict[str, Any]] = []
+        #: Per-step MCP call budget (``max_calls``), keyed by ``run_id=step_key``.
+        self.mcp_ledger = McpLedger()
 
     # -- M-017: the decision, its ceiling and its trail ---------------------
 
@@ -456,6 +459,7 @@ class AgentRuntime:
         rules: Any,
         role: str | None,
         max_rounds: int,
+        attempts: int = 1,
     ) -> str:
         """One assistant turn plus the tool rounds it asks for (bounded, policy-gated).
 
@@ -486,8 +490,15 @@ class AgentRuntime:
         pending: list[str] = []
         for round_no in range(1, max(int(max_rounds), 0) + 1):
             if round_no > 1:
-                self._charge_tool_round(pending)
-            reply: LLMReply = reply_with(messages=messages, tools=tool_defs, **extra)
+                self._charge_tool_round(pending, step_key=step_key, attempts=attempts)
+            # Zero-leak outbound (ADR-006): every message and tool definition is
+            # masked again at the provider boundary, including the assistant
+            # turn's tool arguments and the tool result fed back to the model.
+            reply: LLMReply = reply_with(
+                messages=mask_value(messages),
+                tools=mask_value(tool_defs),
+                **extra,
+            )
             if not reply.tool_calls:
                 return reply.content
             assistant = self._assistant_turn(reply)
@@ -501,13 +512,14 @@ class AgentRuntime:
                     rules=rules,
                     role=role,
                     run_id=step_key,
+                    ledger=self.mcp_ledger,
                 )
                 self.tool_calls.append(
                     {
                         "step_key": step_key,
                         "round": round_no,
                         "tool": call.name,
-                        "arguments": call.arguments,
+                        "arguments": mask_value(call.arguments),
                         "ok": bool(outcome.get("ok")),
                         "reason": outcome.get("reason"),
                     }
@@ -515,25 +527,33 @@ class AgentRuntime:
                 tool_message = {
                     "role": "tool",
                     "tool_call_id": call.id,
-                    "content": json.dumps(outcome, ensure_ascii=False),
+                    "content": json.dumps(mask_value(outcome), ensure_ascii=False),
                 }
                 messages.append(tool_message)
                 pending.append(json.dumps(tool_message, ensure_ascii=False))
-        self._charge_tool_round(pending)
-        final: LLMReply = reply_with(messages=messages, tools=None, **extra)
+        self._charge_tool_round(pending, step_key=step_key, attempts=attempts)
+        final: LLMReply = reply_with(
+            messages=mask_value(messages), tools=None, **extra
+        )
         return final.content
 
-    def _charge_tool_round(self, pending: list[str]) -> None:
+    def _charge_tool_round(
+        self, pending: list[str], *, step_key: str, attempts: int
+    ) -> None:
         """Charge the prompt a tool round adds, once, to this step's token total.
 
         Priced on prompt text only (not the answer ceiling): round 1 was charged
         before the call, so charging the delta keeps ``StepRecord.tokens`` honest
-        without double-counting the attempt. A caller's budget refusal still
-        happens at attempt 1 — the extra rounds are accounted, not gated.
+        without double-counting the attempt. The budget is enforced in every
+        tool round too, not only at attempt 1: an extra round that would exceed
+        the budget fails the step with ``budget_exceeded``.
         """
         if not pending:
             return
-        self._tokens_used += self.attempt_charge("\n".join(pending), "", 0)
+        charge = self.attempt_charge("\n".join(pending), "", 0)
+        if self._budget is not None and self._tokens_used + charge > self._budget:
+            raise StepFailed(step_key, "budget_exceeded", attempts)
+        self._tokens_used += charge
         pending.clear()
 
     @staticmethod
@@ -548,7 +568,7 @@ class AgentRuntime:
                     "type": "function",
                     "function": {
                         "name": call.name,
-                        "arguments": json.dumps(call.arguments),
+                        "arguments": json.dumps(mask_value(call.arguments)),
                     },
                 }
                 for call in reply.tool_calls
@@ -724,9 +744,15 @@ class AgentRuntime:
                         tuple(mcp_rules or ()),
                         mcp_role,
                         max_tool_rounds,
+                        attempt_no,
                     )
                 else:
                     raw = self._llm.complete(**call_kwargs)
+            except StepFailed:
+                self.records.append(
+                    StepRecord(step_key, "FAILED", attempts, self._tokens_used)
+                )
+                raise
             except LLMError as exc:
                 # DD-3: mask at collection, not only on the way out to the LLM
                 errors.append(mask(f"llm transport error: {exc}"))

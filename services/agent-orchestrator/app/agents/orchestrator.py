@@ -115,6 +115,17 @@ class Orchestrator:
         row = self._repository.get_task_step(run_id, step_index)
         return bool(row) and row["state"] == DONE
 
+    def _run_cancelled(self, run_id: str) -> bool:
+        row = self._repository.get_execution_run(run_id)
+        return isinstance(row, Mapping) and row.get("status") == CANCELLED
+
+    def _step_cancelled(self, run_id: str, step_index: int) -> bool:
+        """A concurrent cancel wins: either the run or the step row says so."""
+        if self._run_cancelled(run_id):
+            return True
+        row = self._repository.get_task_step(run_id, step_index)
+        return bool(row) and row["state"] == CANCELLED
+
     # -- public API --------------------------------------------------------
     def run(
         self,
@@ -167,12 +178,26 @@ class Orchestrator:
         executed: list[int] = []
         skipped: list[int] = []
         for index, step in enumerate(plan):
+            if self._run_cancelled(run_id):
+                return RunReport(
+                    run_id=run_id,
+                    status=CANCELLED,
+                    executed=tuple(executed),
+                    skipped=tuple(skipped),
+                )
             if self._step_already_done(run_id, index):
                 skipped.append(index)
                 continue
             current = self._repository.get_task_step(run_id, index)
             if current and current["state"] == CANCELLED:
-                break
+                # A cancelled step ends the pass as CANCELLED; it is never
+                # finalized as DONE and no session.completed is emitted.
+                return RunReport(
+                    run_id=run_id,
+                    status=CANCELLED,
+                    executed=tuple(executed),
+                    skipped=tuple(skipped),
+                )
             attempt = int(current["attempt"] or 0) + 1 if current else 1
             key = self.step_key(run_id, index)
             if current:
@@ -200,6 +225,13 @@ class Orchestrator:
             try:
                 result = step.action(key)
             except Exception as exc:  # a crashed step is durable, not fatal to the process
+                if self._step_cancelled(run_id, index):
+                    return RunReport(
+                        run_id=run_id,
+                        status=CANCELLED,
+                        executed=tuple(executed),
+                        skipped=tuple(skipped),
+                    )
                 message = f"{type(exc).__name__}: {exc}"
                 self._repository.set_task_step_state(
                     run_id, index, state=FAILED, checkpoint={"error": message}
@@ -222,6 +254,15 @@ class Orchestrator:
                     failed_step=index,
                     error=message,
                 )
+            if self._step_cancelled(run_id, index):
+                # The step finished after a cancel wrote CANCELLED: leave the
+                # durable state CANCELLED and do not emit session.completed.
+                return RunReport(
+                    run_id=run_id,
+                    status=CANCELLED,
+                    executed=tuple(executed),
+                    skipped=tuple(skipped),
+                )
             self._repository.set_task_step_state(
                 run_id, index, state=DONE, checkpoint={"result": result}
             )
@@ -236,6 +277,13 @@ class Orchestrator:
                     "done": len(executed),
                     "total": len(plan),
                 },
+            )
+        if self._run_cancelled(run_id):
+            return RunReport(
+                run_id=run_id,
+                status=CANCELLED,
+                executed=tuple(executed),
+                skipped=tuple(skipped),
             )
         self._repository.update_execution_run(run_id, status=DONE)
         self._emit(

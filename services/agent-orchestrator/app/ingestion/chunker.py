@@ -6,7 +6,9 @@ import hashlib
 import re
 from dataclasses import dataclass
 
-_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
+_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+_FENCE_OPEN_RE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})")
+_FENCE_CLOSE_RE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$")
 
 
 @dataclass(frozen=True)
@@ -35,20 +37,45 @@ def chunk_markdown(text: str) -> list[Chunk]:
     """
     if not text:
         return []
-    matches = list(_HEADING_RE.finditer(text))
-    if not matches:
+    headings: list[tuple[int, str, str]] = []
+    fence_char = ""
+    fence_len = 0
+    offset = 0
+    for raw_line in text.splitlines(keepends=True):
+        line = raw_line.rstrip("\r\n")
+        if fence_char:
+            closing = _FENCE_CLOSE_RE.match(line)
+            if (
+                closing
+                and closing.group(1)[0] == fence_char
+                and len(closing.group(1)) >= fence_len
+            ):
+                fence_char = ""
+                fence_len = 0
+        else:
+            opening = _FENCE_OPEN_RE.match(line)
+            if opening:
+                marker = opening.group(1)
+                fence_char = marker[0]
+                fence_len = len(marker)
+            else:
+                heading = _HEADING_RE.match(line)
+                if heading:
+                    headings.append((offset, heading.group(1), heading.group(2)))
+        offset += len(raw_line)
+    if not headings:
         content = text.strip()
         return [Chunk("", content, estimate_tokens(content))] if content else []
     chunks: list[Chunk] = []
     cursor = 0
-    for i, match in enumerate(matches):
-        if match.start() > cursor:
-            preamble = text[cursor:match.start()].strip()
+    for i, (start, hashes, title) in enumerate(headings):
+        if start > cursor:
+            preamble = text[cursor:start].strip()
             if preamble:
                 chunks.append(Chunk("", preamble, estimate_tokens(preamble)))
-        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
-        content = text[match.start():end].strip()
-        section_path = f"{match.group(1)} {match.group(2)}"
+        end = headings[i + 1][0] if i + 1 < len(headings) else len(text)
+        content = text[start:end].strip()
+        section_path = f"{hashes} {title}"
         chunks.append(Chunk(section_path, content, estimate_tokens(content)))
         cursor = end
     return chunks

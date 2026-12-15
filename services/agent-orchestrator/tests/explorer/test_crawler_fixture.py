@@ -77,7 +77,7 @@ def test_f031_ac4_one_row_per_canonical_url():
 
     assert canonicalize("http://Example.TEST:80/a/./b/../c?z=1&a=2#frag") == "http://example.test/a/c?a=2&z=1"
     assert canonicalize("http://example.test") == "http://example.test/"
-    assert canonicalize("https://example.test/Path/") == "https://example.test/Path/"
+    assert canonicalize("https://example.test/Path/") == "https://example.test/Path"
 
 
 def test_f031_ac5_off_origin_links_are_skipped_and_runs_are_deterministic():

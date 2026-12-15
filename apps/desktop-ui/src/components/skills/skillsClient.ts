@@ -87,12 +87,28 @@ async function send<T>(
   const headers: Record<string, string> = { Accept: "application/json" };
   if (resolved.token) headers.Authorization = `Bearer ${resolved.token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  const response = await fetch(`http://127.0.0.1:${resolved.port}${path}`, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const payload = await response.json().catch(() => ({}));
+  let response: Response;
+  try {
+    response = await fetch(`http://127.0.0.1:${resolved.port}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      // TM-3: a bearer call never follows a redirect to another host.
+      redirect: "error",
+    });
+  } catch (cause) {
+    return {
+      code: "transport_error",
+      reason_code: "transport_error",
+      detail: cause instanceof Error ? cause.message : String(cause),
+    };
+  }
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = {};
+  }
   if (!response.ok) {
     const detail = (payload ?? {}) as Record<string, unknown>;
     return {

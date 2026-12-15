@@ -26,14 +26,40 @@ from app.mcp.policy import decide, evaluate
 SEPARATOR = "__"
 
 
+def _encode_connection(connection: str) -> str:
+    """Escape ``_`` so the connection segment never contains the separator ``__``."""
+    return connection.replace("_", "_u")
+
+
+def _decode_connection(encoded: str) -> str:
+    """Invert :func:`_encode_connection`; every ``_`` in the encoding is ``_u``."""
+    out: list[str] = []
+    index = 0
+    while index < len(encoded):
+        char = encoded[index]
+        if char == "_" and index + 1 < len(encoded) and encoded[index + 1] == "u":
+            out.append("_")
+            index += 2
+            continue
+        out.append(char)
+        index += 1
+    return "".join(out)
+
+
 def qualified_name(connection: str, tool: str) -> str:
-    return f"{connection}{SEPARATOR}{tool}"
+    return f"{_encode_connection(connection)}{SEPARATOR}{tool}"
 
 
 def split_name(name: str) -> tuple[str, str]:
-    """Undo :func:`qualified_name`; the connection ids never contain ``__``."""
-    connection, _, tool = str(name).partition(SEPARATOR)
-    return connection, tool
+    """Undo :func:`qualified_name` unambiguously.
+
+    The connection segment is escaped so it never contains ``__``; the tool
+    segment may contain ``__`` and is taken verbatim after the first separator.
+    """
+    connection, sep, tool = str(name).partition(SEPARATOR)
+    if not sep:
+        return connection, tool
+    return _decode_connection(connection), tool
 
 
 def _listed_tools(client: Any) -> tuple[Mapping[str, Any], ...]:
@@ -108,6 +134,8 @@ def execute(
     if not connection or not is_valid_tool_name(tool):
         record_call(registry, connection=connection, tool=tool, ok=False, reason="unknown_tool")
         return {"ok": False, "reason": "unknown_tool"}
+    # Policy membership first (deny/when/no_policy never depend on the budget),
+    # then the live-client gate, and only then charge ``max_calls``.
     outcome = evaluate(
         rules,
         connection=connection,
@@ -115,7 +143,7 @@ def execute(
         role=role,
         run_id=run_id,
         ledger=ledger,
-        consume=True,
+        consume=False,
     )
     if outcome["decision"] != DECISION_ALLOW:
         record_call(
@@ -138,9 +166,31 @@ def execute(
             run_id=run_id,
         )
         return {"ok": False, "reason": "not_running"}
+    outcome = evaluate(
+        rules,
+        connection=connection,
+        tool=tool,
+        role=role,
+        run_id=run_id,
+        ledger=ledger,
+        consume=True,
+    )
+    if outcome["decision"] != DECISION_ALLOW:
+        record_call(
+            registry,
+            connection=connection,
+            tool=tool,
+            ok=False,
+            reason=outcome["reason"],
+            run_id=run_id,
+        )
+        return {"ok": False, "reason": outcome["reason"]}
     try:
         result = gateway.call(client, tool, dict(arguments or {}))
     except gateway.UpstreamFailed:
+        _release_budget(
+            ledger, rules, outcome, connection=connection, run_id=run_id
+        )
         record_call(
             registry,
             connection=connection,
@@ -152,6 +202,27 @@ def execute(
         return {"ok": False, "reason": "upstream_failed"}
     record_call(registry, connection=connection, tool=tool, ok=True, run_id=run_id)
     return {"ok": True, "result": result}
+
+
+def _release_budget(
+    ledger: Any,
+    rules: Sequence[Mapping[str, Any]],
+    outcome: Mapping[str, Any],
+    *,
+    connection: str,
+    run_id: str | None,
+) -> None:
+    """Refund the budget unit charged for an upstream failure (never reached child)."""
+    if ledger is None:
+        return
+    rule = next((r for r in rules if r.get("id") == outcome.get("rule_id")), None)
+    if rule is None or rule.get("max_calls") is None:
+        return
+    refund = getattr(ledger, "refund", None)
+    if not callable(refund):
+        return
+    key = run_id if run_id is not None else f"connection:{connection}"
+    refund(key, str(outcome["rule_id"]))
 
 
 def record_call(

@@ -237,6 +237,107 @@ fn cmd_args(batch: &Path) -> JsonValue {
     JsonValue::Array(vec![strv("/c"), strv(&batch.display().to_string())])
 }
 
+fn ok_command() -> (String, Vec<JsonValue>) {
+    if cfg!(windows) {
+        ("cmd".to_owned(), vec![strv("/C"), strv("echo ok")])
+    } else {
+        ("sh".to_owned(), vec![strv("-c"), strv("echo ok")])
+    }
+}
+
+fn serve_raw(response: Vec<u8>) -> (u16, std::sync::Arc<std::sync::Mutex<String>>) {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind loopback");
+    let port = listener.local_addr().unwrap().port();
+    let captured = std::sync::Arc::new(std::sync::Mutex::new(String::new()));
+    let sink = std::sync::Arc::clone(&captured);
+    std::thread::spawn(move || {
+        if let Ok((mut stream, _)) = listener.accept() {
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+            let mut request = Vec::new();
+            let mut chunk = [0u8; 4096];
+            loop {
+                match std::io::Read::read(&mut stream, &mut chunk) {
+                    Ok(0) | Err(_) => break,
+                    Ok(n) => {
+                        request.extend_from_slice(&chunk[..n]);
+                        if request.windows(4).any(|window| window == b"\r\n\r\n") {
+                            break;
+                        }
+                    }
+                }
+            }
+            *sink.lock().unwrap() = String::from_utf8_lossy(&request).into_owned();
+            let _ = stream.write_all(&response);
+            let _ = stream.flush();
+        }
+    });
+    (port, captured)
+}
+
+fn http_response(body: &str) -> Vec<u8> {
+    format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+        body.len(),
+        body
+    )
+    .into_bytes()
+}
+
+fn json_pointer(pointer: &str, equals: JsonValue) -> JsonValue {
+    JsonValue::Object(vec![
+        ("pointer".to_owned(), JsonValue::String(pointer.to_owned())),
+        ("equals".to_owned(), equals),
+    ])
+}
+
+fn http_check_spec(
+    index: i64,
+    url: &str,
+    expected_status: i64,
+    pointers: Vec<JsonValue>,
+) -> JsonValue {
+    let mut fields = vec![
+        ("index".to_owned(), JsonValue::Number(JsonNumber::Int(index))),
+        ("kind".to_owned(), JsonValue::String("http_response".to_owned())),
+        ("url".to_owned(), JsonValue::String(url.to_owned())),
+        ("method".to_owned(), JsonValue::String("GET".to_owned())),
+        (
+            "expected_status".to_owned(),
+            JsonValue::Number(JsonNumber::Int(expected_status)),
+        ),
+    ];
+    if !pointers.is_empty() {
+        fields.push(("json_pointers".to_owned(), JsonValue::Array(pointers)));
+    }
+    JsonValue::Object(fields)
+}
+
+fn run_tests_with_checks(checks: Vec<JsonValue>) -> JsonValue {
+    let root = TempRoot::new("checks");
+    let ev = root.path().join("evidence");
+    let mut s = Server::start(&ev, root.path());
+    let (command, args) = ok_command();
+    let params = call_params(
+        "run_tests",
+        vec![
+            ("command", strv(&command)),
+            ("args", JsonValue::Array(args)),
+            ("timeout_sec", JsonValue::Number(JsonNumber::Int(30))),
+            ("checks", JsonValue::Array(checks)),
+        ],
+    );
+    let resp = s.request(&rpc("tools/call", 1, Some(params)));
+    s.shutdown();
+    resp
+}
+
+fn check_status(result: &JsonValue) -> &str {
+    result
+        .get("status")
+        .and_then(JsonValue::as_str)
+        .unwrap_or_else(|| panic!("check result has no status: {result:?}"))
+}
+
 #[test]
 fn tools_list_names_and_descriptions_match_schema() {
     let root = TempRoot::new("ac7");
@@ -662,5 +763,264 @@ fn run_tests_unspawnable_command_reports_failure_and_stays_alive() {
     // Server stays alive.
     let r2 = s.request(&rpc("initialize", 2, None));
     assert!(get(&r2, "result").get("serverInfo").is_some());
+    s.shutdown();
+}
+
+#[test]
+fn http_checks_reject_multibyte_and_crlf_urls_without_panicking() {
+    let response = run_tests_with_checks(vec![
+        http_check_spec(0, "http://é.test/health", 200, vec![]),
+        http_check_spec(1, "http://127.0.0.1:9/ok\r\nX-Injected: 1", 200, vec![]),
+        http_check_spec(2, "http://127.0.0.1:9/ok\n", 200, vec![]),
+    ]);
+    let content = get(get(&response, "result"), "content");
+    let results = get(content, "check_results")
+        .as_array()
+        .expect("check_results array");
+    assert_eq!(results.len(), 3);
+    for result in results {
+        assert_eq!(
+            check_status(result),
+            "UNSUPPORTED",
+            "unsafe/multibyte url must be refused, not panic: {result:?}"
+        );
+    }
+}
+
+#[test]
+fn http_check_supports_chunked_strips_fragment_and_requires_leading_slash_pointer() {
+    let chunked = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n5\r\n{\"ok\"\r\n6\r\n:true}\r\n0\r\n\r\n".to_vec();
+    let (port, captured) = serve_raw(chunked);
+    let url = format!("http://127.0.0.1:{port}/health?token=secret#section");
+    let response = run_tests_with_checks(vec![http_check_spec(
+        0,
+        &url,
+        200,
+        vec![json_pointer("/ok", JsonValue::Bool(true))],
+    )]);
+    let content = get(get(&response, "result"), "content");
+    assert_eq!(check_status(&content.get("check_results").unwrap().as_array().unwrap()[0]), "PASS");
+    let request = captured.lock().unwrap().clone();
+    assert!(
+        request.starts_with("GET /health?token=secret HTTP/1.1\r\n"),
+        "fragment must be stripped from the request line: {request:?}"
+    );
+    assert!(
+        !request.contains("#section"),
+        "fragment must never be sent: {request:?}"
+    );
+
+    let (port, _) = serve_raw(http_response("{\"ok\":true}"));
+    let bad_pointer = run_tests_with_checks(vec![http_check_spec(
+        0,
+        &format!("http://127.0.0.1:{port}/health"),
+        200,
+        vec![json_pointer("ok", JsonValue::Bool(true))],
+    )]);
+    let content = get(get(&bad_pointer, "result"), "content");
+    let first = &content.get("check_results").unwrap().as_array().unwrap()[0];
+    assert_eq!(
+        check_status(first),
+        "FAIL",
+        "a pointer without a leading slash must not match the whole document: {first:?}"
+    );
+}
+
+#[test]
+fn http_check_reports_truncated_and_oversized_bodies_explicitly() {
+    let truncated = b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\n{\"ok\":true".to_vec();
+    let (port, _) = serve_raw(truncated);
+    let response = run_tests_with_checks(vec![http_check_spec(
+        0,
+        &format!("http://127.0.0.1:{port}/health"),
+        200,
+        vec![json_pointer("/ok", JsonValue::Bool(true))],
+    )]);
+    let content = get(get(&response, "result"), "content");
+    let first = &content.get("check_results").unwrap().as_array().unwrap()[0];
+    assert_eq!(check_status(first), "FAIL");
+    let detail = first.get("detail").and_then(JsonValue::as_str).unwrap_or("");
+    assert!(
+        detail.contains("truncated"),
+        "truncated body must name truncation, got {detail:?}"
+    );
+    assert!(
+        !detail.contains("body is not JSON"),
+        "truncation must not be reported as non-JSON: {detail:?}"
+    );
+
+    let oversized = b"HTTP/1.1 200 OK\r\nContent-Length: 2000000\r\nConnection: close\r\n\r\n".to_vec();
+    let (port, _) = serve_raw(oversized);
+    let response = run_tests_with_checks(vec![http_check_spec(
+        0,
+        &format!("http://127.0.0.1:{port}/health"),
+        200,
+        vec![json_pointer("/ok", JsonValue::Bool(true))],
+    )]);
+    let content = get(get(&response, "result"), "content");
+    let first = &content.get("check_results").unwrap().as_array().unwrap()[0];
+    assert_eq!(check_status(first), "FAIL");
+    let detail = first.get("detail").and_then(JsonValue::as_str).unwrap_or("");
+    assert!(
+        detail.contains("cap"),
+        "oversized body must name the cap, got {detail:?}"
+    );
+    assert!(
+        !detail.contains("body is not JSON"),
+        "oversize must not be reported as non-JSON: {detail:?}"
+    );
+}
+
+#[test]
+fn checks_over_the_count_bound_are_invalid_params() {
+    let checks: Vec<JsonValue> = (0..257)
+        .map(|index| http_check_spec(index, "http://127.0.0.1:9/health", 200, vec![]))
+        .collect();
+    let response = run_tests_with_checks(checks);
+    assert_eq!(
+        err_code(&response),
+        -32602,
+        "more than 256 checks is invalid params: {response:?}"
+    );
+}
+
+#[test]
+fn invalid_utf8_frame_is_a_parse_error_and_server_survives() {
+    let root = TempRoot::new("utf8_bad");
+    let ev = root.path().join("evidence");
+    let mut s = Server::start(&ev, root.path());
+    s.stdin
+        .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":\"\xff\"}\n")
+        .unwrap();
+    s.stdin.flush().unwrap();
+    let line = s
+        .rx
+        .recv_timeout(Duration::from_secs(10))
+        .expect("response")
+        .expect("frame");
+    let response = json::parse(&line).expect("response JSON");
+    assert_eq!(
+        err_code(&response),
+        -32700,
+        "invalid UTF-8 must be a parse error: {response:?}"
+    );
+    let alive = s.request(&rpc("initialize", 2, None));
+    assert!(get(&alive, "result").get("serverInfo").is_some());
+    s.shutdown();
+}
+
+#[test]
+fn final_frame_without_trailing_newline_is_processed_on_eof() {
+    let root = TempRoot::new("eof_frame");
+    let ev = root.path().join("evidence");
+    let mut child = Command::new(bin())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .env("AI_QA_EVIDENCE_ROOT", &ev)
+        .env("QA_WORKSPACE_ROOT", root.path())
+        .spawn()
+        .expect("spawn server");
+    let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    stdin
+        .write_all(rpc("initialize", 9, None).as_bytes())
+        .unwrap();
+    stdin.flush().unwrap();
+    drop(stdin);
+    let mut line = String::new();
+    stdout.read_line(&mut line).expect("read response line");
+    let response = json::parse(line.trim_end_matches(['\r', '\n'])).expect("response JSON");
+    assert_eq!(get(&response, "id"), &JsonValue::Number(JsonNumber::Int(9)));
+    assert!(get(&response, "result").get("serverInfo").is_some());
+    let status = child.wait().expect("wait server exit");
+    assert!(status.success(), "server must exit cleanly after EOF: {status}");
+}
+
+#[cfg(windows)]
+fn try_symlink_file(target: &Path, link: &Path) -> bool {
+    match std::os::windows::fs::symlink_file(target, link) {
+        Ok(()) => true,
+        Err(error) if error.raw_os_error() == Some(1314) => false,
+        Err(error) => panic!("symlink failed: {error}"),
+    }
+}
+
+#[cfg(unix)]
+fn try_symlink_file(target: &Path, link: &Path) -> bool {
+    std::os::unix::fs::symlink(target, link).is_ok()
+}
+
+#[test]
+fn evidence_capture_refuses_symlink_or_non_regular_target() {
+    let root = TempRoot::new("ev_symlink");
+    let ev = root.path().join("evidence");
+    let run_dir = ev.join("linkedrun");
+    std::fs::create_dir_all(&run_dir).unwrap();
+    let victim = root.path().join("victim.txt");
+    std::fs::write(&victim, "keep me").unwrap();
+    let link = run_dir.join("stdout.log");
+    if !try_symlink_file(&victim, &link) {
+        // No symlink privilege on this host: a non-regular target still drives
+        // the same refusal branch without weakening the invariant.
+        std::fs::create_dir_all(&link).unwrap();
+    }
+    let mut s = Server::start(&ev, root.path());
+    let (command, args) = ok_command();
+    let params = call_params(
+        "run_tests",
+        vec![
+            ("command", strv(&command)),
+            ("args", JsonValue::Array(args)),
+            ("timeout_sec", JsonValue::Number(JsonNumber::Int(10))),
+            ("run_id", strv("linkedrun")),
+        ],
+    );
+    let response = s.request(&rpc("tools/call", 1, Some(params)));
+    let result = get(&response, "result");
+    assert_eq!(
+        get(result, "is_error"),
+        &JsonValue::Bool(true),
+        "planted capture target must be refused: {response:?}"
+    );
+    let message = get(get(result, "content"), "error")
+        .as_str()
+        .unwrap_or("");
+    assert!(
+        message.contains("create stdout capture"),
+        "refusal must name the capture file: {message:?}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(&victim).unwrap(),
+        "keep me",
+        "the symlink target must not be truncated"
+    );
+    let alive = s.request(&rpc("initialize", 2, None));
+    assert!(get(&alive, "result").get("serverInfo").is_some());
+    s.shutdown();
+}
+
+#[test]
+fn run_tests_resolves_relative_cwd_against_workspace_root() {
+    let root = TempRoot::new("rel_cwd");
+    let ev = root.path().join("evidence");
+    std::fs::create_dir_all(root.path().join("sub")).unwrap();
+    let mut s = Server::start(&ev, root.path());
+    let (command, args) = ok_command();
+    let params = call_params(
+        "run_tests",
+        vec![
+            ("command", strv(&command)),
+            ("args", JsonValue::Array(args)),
+            ("cwd", strv("sub")),
+            ("timeout_sec", JsonValue::Number(JsonNumber::Int(10))),
+        ],
+    );
+    let response = s.request(&rpc("tools/call", 1, Some(params)));
+    assert_eq!(
+        get(get(&response, "result"), "is_error"),
+        &JsonValue::Bool(false),
+        "relative cwd inside QA_WORKSPACE_ROOT must be accepted: {response:?}"
+    );
     s.shutdown();
 }

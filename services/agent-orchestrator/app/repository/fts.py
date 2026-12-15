@@ -11,6 +11,14 @@ import sqlite3
 _ALLOWED = frozenset({"rebuild", "optimize"})
 
 
+def quote_match_query(query: str) -> str:
+    """Turn user text into a safe FTS5 MATCH query (each token quoted)."""
+    tokens = str(query or "").split()
+    if not tokens:
+        return ""
+    return " ".join('"' + token.replace('"', '""') + '"' for token in tokens)
+
+
 def _maintenance(conn: sqlite3.Connection, command: str) -> None:
     if command not in _ALLOWED:  # fixed vocabulary, never user input
         raise ValueError(f"unknown FTS5 maintenance command: {command!r}")

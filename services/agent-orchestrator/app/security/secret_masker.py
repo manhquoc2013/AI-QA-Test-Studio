@@ -1,17 +1,22 @@
 """SecretMasker — zero-leak outbound sanitizer (MASTER_SPECIFICATION.md §7.1 / ADR-006).
 
 Every string sent to an LLM or written to a shared log passes `mask` / `mask_value`
-first. Nine pattern groups map to exactly five named placeholders:
+first. Pattern groups map to exactly five named placeholders:
 
 1. PEM private-key block ............... [REDACTED_PRIVATE_KEY]
 2. JWT, 3-part, eyJ… header ........... [REDACTED_JWT]
 3. Bearer <token> ...................... [REDACTED_API_KEY]
-4. sk-… / ghp_… / AIza… keys .......... [REDACTED_API_KEY]
-5. Server=…;Password=…; ............... [REDACTED_CONN_STR]
-6. postgres:// mysql:// mongodb+srv://  [REDACTED_CONN_STR]
-7. password|passwd|pwd=… .............. [REDACTED_PASSWORD]
-8. secret=… ........................... [REDACTED_PASSWORD]
-9. token|api_key|access_token=… ....... [REDACTED_API_KEY]
+4. Authorization: Basic <credentials> .. [REDACTED_API_KEY]
+5. sk-… / ghp_… / AIza… keys .......... [REDACTED_API_KEY]
+6. Server=…;Password=…; ............... [REDACTED_CONN_STR]
+7. postgres:// mysql:// mongodb+srv://  [REDACTED_CONN_STR]
+8. password|passwd|pwd / *password ... [REDACTED_PASSWORD]
+9. secret / *secret ................... [REDACTED_PASSWORD]
+10. token / api_key / *token .......... [REDACTED_API_KEY]
+
+Rules 8–10 cover `key=value`, colon/header form (`password: x`, `token: x`),
+quoted JSON keys (`{"password": "x"}`) and underscore/hyphen-prefixed keys
+(`client_secret=`, `db_password=`, `refresh_token=`, `csrf_token=`).
 
 `mask` is idempotent: mask(mask(x)) == mask(x) — no pattern matches a placeholder.
 """
@@ -61,12 +66,43 @@ _DB_URI_RE = re.compile(
     r"|amqp|amqps)://[^\s\"'<>]+",
     re.IGNORECASE,
 )
-_KV_VALUE = r"(?:\"[^\"]*\"|'[^']*'|[^\s,;]+)"
-_PWD_KV_RE = re.compile(r"\b(?:password|passwd|pwd)\s*=\s*" + _KV_VALUE, re.IGNORECASE)
-_SECRET_KV_RE = re.compile(r"\bsecret\s*=\s*" + _KV_VALUE, re.IGNORECASE)
-_TOKEN_KV_RE = re.compile(
-    r"\b(?:token|api_key|access_token)\s*=\s*" + _KV_VALUE, re.IGNORECASE
-)
+_JSON_STR = r"\"(?:[^\"\\]|\\.)*\""
+_KV_VALUE = r"(?:" + _JSON_STR + r"|'[^']*'|[^\s,;]+)"
+# Key names may carry underscore/hyphen prefixes (`db_password`, `client_secret`,
+# `refresh_token`, `x-api-key`) but must END in the secret word so benign names
+# such as `max_tokens` or `token_budget` stay untouched.
+_KV_PREFIX = r"(?:[A-Za-z0-9]+[_-])*"
+_PWD_KEY = _KV_PREFIX + r"(?:password|passwd|pwd)"
+_SECRET_KEY = _KV_PREFIX + r"secret"
+_TOKEN_KEY = _KV_PREFIX + r"(?:token|api[_-]?key)"
+
+
+def _kv_rules(key_name: str, placeholder: str) -> tuple[tuple[re.Pattern[str], str], ...]:
+    """Build quoted-JSON-key and plain `key=value`/`key: value` rules for one key kind."""
+    quoted = re.compile(
+        r"(?P<prefix>[\"']" + key_name + r"[\"']\s*[:=]\s*)"
+        r"(?:" + _JSON_STR + r"|'[^']*'|[^\s,;}\]]+)",
+        re.IGNORECASE,
+    )
+    plain = re.compile(
+        r"(?<![A-Za-z0-9])" + key_name + r"\s*[:=]\s*" + _KV_VALUE,
+        re.IGNORECASE,
+    )
+    return (
+        (quoted, r"\g<prefix>" + '"' + placeholder + '"'),
+        (plain, placeholder),
+    )
+
+
+def _quoted_key_rule(key: str, placeholder: str) -> tuple[re.Pattern[str], str]:
+    """Quoted JSON key rule for one exact key name in `_KEY_PLACEHOLDER`."""
+    pattern = re.compile(
+        r"(?P<prefix>[\"']" + re.escape(key) + r"[\"']\s*[:=]\s*)"
+        r"(?:" + _JSON_STR + r"|'[^']*'|[^\s,;}\]]+)",
+        re.IGNORECASE,
+    )
+    return (pattern, r"\g<prefix>" + '"' + placeholder + '"')
+
 
 # Contextual header rules (M-012 AC-22): a session cookie, a Set-Cookie header
 # and an API-key header are credential shapes even when the value looks random.
@@ -74,21 +110,9 @@ _COOKIE_HEADER_RE = re.compile(r"\b(?:set-cookie|cookie)\s*:\s*[^\r\n]*", re.IGN
 _API_KEY_HEADER_RE = re.compile(
     r"\b(?:x-api-key|x-auth-token)\s*:\s*\S+", re.IGNORECASE
 )
-
-# Order matters: broadest contextual patterns first so a connection string or URI
-# is redacted as one unit before its key=value fragments are scanned.
-_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
-    (_PEM_RE, PRIVATE_KEY),
-    (_COOKIE_HEADER_RE, PASSWORD),
-    (_API_KEY_HEADER_RE, API_KEY),
-    (_DB_URI_RE, CONN_STR),
-    (_SERVER_PWD_RE, CONN_STR),
-    (_JWT_RE, JWT),
-    (_BEARER_RE, API_KEY),
-    (_API_KEY_RE, API_KEY),
-    (_PWD_KV_RE, PASSWORD),
-    (_SECRET_KV_RE, PASSWORD),
-    (_TOKEN_KV_RE, API_KEY),
+_AUTH_HEADER_RE = re.compile(
+    r"(?P<prefix>(?:Proxy-)?Authorization\s*:\s*)(?:Bearer|Basic)\s+\S+",
+    re.IGNORECASE,
 )
 
 # Secret-named keys give context in JSON objects: the value is masked whole, so a
@@ -113,9 +137,70 @@ _KEY_PLACEHOLDER = {
     "accesstoken": API_KEY,
     "refresh_token": API_KEY,
     "refreshtoken": API_KEY,
+    "csrf_token": API_KEY,
+    "auth_token": API_KEY,
+    "db_password": PASSWORD,
+    "x-auth-token": API_KEY,
     "authorization": API_KEY,
     "x-api-key": API_KEY,
 }
+
+# Suffix keywords shared with the mask() key-name rules so mask_value and mask
+# agree on underscore/hyphen-prefixed keys (`client_secret`, `csrf_token`, …).
+_KEY_TAIL_PLACEHOLDER = {
+    "password": PASSWORD,
+    "passwd": PASSWORD,
+    "pwd": PASSWORD,
+    "secret": PASSWORD,
+    "token": API_KEY,
+}
+
+
+# Pagination/counter keys that end in `token` are not credentials; keep them so
+# MCP tool results and dataset rows are not corrupted by suffix masking.
+_BENIGN_TOKEN_KEYS = frozenset(
+    {
+        "next_page_token",
+        "page_token",
+        "continuation_token",
+        "max_token",
+        "max_tokens",
+        "token_budget",
+        "total_tokens",
+    }
+)
+
+
+def _placeholder_for_key(key: Any) -> str | None:
+    normalized = str(key).strip().lower()
+    placeholder = _KEY_PLACEHOLDER.get(normalized)
+    if placeholder is not None:
+        return placeholder
+    if normalized in _BENIGN_TOKEN_KEYS:
+        return None
+    if normalized.endswith(("api_key", "api-key", "apikey")):
+        return API_KEY
+    tail = normalized.rsplit("_", 1)[-1].rsplit("-", 1)[-1]
+    return _KEY_TAIL_PLACEHOLDER.get(tail)
+
+
+# Order matters: broadest contextual patterns first so a connection string or URI
+# is redacted as one unit before its key=value fragments are scanned.
+_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (_PEM_RE, PRIVATE_KEY),
+    (_COOKIE_HEADER_RE, PASSWORD),
+    (_API_KEY_HEADER_RE, API_KEY),
+    (_AUTH_HEADER_RE, r"\g<prefix>" + API_KEY),
+    (_DB_URI_RE, CONN_STR),
+    (_SERVER_PWD_RE, CONN_STR),
+    (_JWT_RE, JWT),
+    (_BEARER_RE, API_KEY),
+    (_API_KEY_RE, API_KEY),
+    *(_quoted_key_rule(key, placeholder) for key, placeholder in _KEY_PLACEHOLDER.items()),
+    *_kv_rules(_PWD_KEY, PASSWORD),
+    *_kv_rules(_SECRET_KEY, PASSWORD),
+    *_kv_rules(_TOKEN_KEY, API_KEY),
+)
 
 
 def mask(text: str) -> str:
@@ -138,7 +223,7 @@ def mask_value(obj: Any) -> Any:
     if isinstance(obj, dict):
         result: dict = {}
         for key, value in obj.items():
-            placeholder = _KEY_PLACEHOLDER.get(str(key).strip().lower())
+            placeholder = _placeholder_for_key(key)
             if placeholder is not None:
                 result[key] = placeholder  # secret-named key: mask the value whole
             else:

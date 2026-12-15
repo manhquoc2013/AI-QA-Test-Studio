@@ -69,11 +69,19 @@ def tier_for(confidence: float) -> HealingTier:
     return HealingTier.REJECT
 
 
-def selector_matches(candidate: dict[str, Any], expected_role: str, expected_name: str) -> bool:
-    """Semantic guard: role AND accessible name must agree (case-insensitive)."""
+def selector_matches(
+    candidate: dict[str, Any],
+    expected_role: str | None = None,
+    expected_name: str | None = None,
+) -> bool:
+    """Semantic guard: every expected field (role and/or name) must agree."""
     role = str(candidate.get("role") or "").strip().lower()
     name = str(candidate.get("name") or candidate.get("accessible_name") or "").strip().lower()
-    return role == expected_role.strip().lower() and name == expected_name.strip().lower()
+    if expected_role is not None and role != expected_role.strip().lower():
+        return False
+    if expected_name is not None and name != expected_name.strip().lower():
+        return False
+    return True
 
 
 def unified_diff(old_source: str, new_source: str, file_path: str) -> str:
@@ -110,9 +118,9 @@ def build_patch(
     if tier is HealingTier.REJECT:
         raise HealingRejected(f"confidence {confidence:.2f} < {RUN_LOOP_THRESHOLD}")
 
-    if expected_role is not None and expected_name is not None:
+    if expected_role is not None or expected_name is not None:
         if candidate is None or not selector_matches(candidate, expected_role, expected_name):
-            raise HealingRejected("candidate does not match expected role + accessible name")
+            raise HealingRejected("candidate does not match expected role/accessible name")
 
     if tier is HealingTier.RUN_LOOP_065:
         return None

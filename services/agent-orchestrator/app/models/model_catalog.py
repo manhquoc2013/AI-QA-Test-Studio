@@ -14,7 +14,6 @@ from __future__ import annotations
 import json
 import socket
 import ssl
-import threading
 import time
 import urllib.error
 import urllib.request
@@ -29,11 +28,17 @@ from app.models.provider_probe import (
     TIMEOUT,
     TLS,
     TRANSPORT,
+    _ResponseHolder,
     open_provider_secret,
+    run_bounded,
 )
 
 #: A catalogue is a suggestion list, not a mirror; bound what one answer carries.
 MAX_MODELS = 300
+
+#: Bound on one listing response body (bytes): an oversized or endless listing
+#: is refused as TRANSPORT instead of being read into memory without limit.
+MAX_BODY = 512 * 1024
 
 _MESSAGES = {
     AUTH: "the provider rejected the credential (HTTP 401/403)",
@@ -131,6 +136,21 @@ def parse_models(payload: Any) -> list[str]:
     return names
 
 
+def _read_bounded(response: Any, limit: int) -> tuple[bytes, bool]:
+    """Read at most ``limit`` bytes from ``response``: ``(body, truncated)``."""
+    try:
+        raw = response.read(limit + 1)
+    except TypeError:
+        # A bare fake whose read() takes no size argument (small fixed fixture).
+        raw = response.read()
+    if isinstance(raw, str):
+        raw = raw.encode("utf-8", "replace")
+    data = bytes(raw or b"")
+    if len(data) > limit:
+        return data[:limit], True
+    return data, False
+
+
 def list_provider_models(
     provider: dict[str, Any],
     *,
@@ -153,27 +173,32 @@ def list_provider_models(
         },
         method="GET",
     )
+    holder = _ResponseHolder(opener or urllib.request.build_opener(_NoRedirect))
     box: dict[str, Any] = {}
 
-    def _call() -> None:
+    def _call(box: dict[str, Any]) -> None:
         try:
-            with (opener or urllib.request.build_opener(_NoRedirect)).open(
-                request, timeout=timeout
-            ) as response:
-                box["body"] = response.read()
+            with holder.open(request, timeout=timeout) as response:
+                body, truncated = _read_bounded(response, MAX_BODY)
+            if truncated:
+                box["oversized"] = True
+            else:
+                box["body"] = body
         except BaseException as exc:  # noqa: BLE001 - classified below
             box["error"] = exc
 
-    worker = threading.Thread(target=_call, daemon=True)
-    worker.start()
-    worker.join(timeout)
+    remaining = timeout - (time.monotonic() - started)
+    finished, box = run_bounded(_call, timeout=remaining, abort=holder.abort)
+    holder.release()
     elapsed = time.monotonic() - started
-    if worker.is_alive():
+    if not finished:
         return _result(TIMEOUT, elapsed=elapsed)
     error = box.get("error")
     if error is not None:
         failed = _classify(error)
         return _result(failed.code, http_status=failed.http_status, elapsed=elapsed)
+    if box.get("oversized"):
+        return _result(TRANSPORT, elapsed=elapsed)
     try:
         payload = json.loads(box.get("body") or b"{}")
     except (ValueError, TypeError):

@@ -34,6 +34,7 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Protocol, runtime_checkable
+from urllib.parse import urlsplit
 
 from app.browser.a11y_snapshot import DEFAULT_MAX_NODES, flatten_snapshot
 from app.evidence.store import EvidenceStore
@@ -78,6 +79,26 @@ class McpToolError(RuntimeError):
         self.code = code
         self.tool = tool
         super().__init__(message)
+
+
+class McpTransportError(McpToolError):
+    """The provider child is gone (closed stdout, broken pipe, no process)."""
+
+
+_ALLOWED_HTTP_SCHEMES = frozenset({"http", "https"})
+
+
+def _require_http_url(url: str) -> str:
+    """Validate an http(s) URL before it reaches the provider."""
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError(f"snapshot needs a non-empty url, got {url!r}")
+    candidate = url.strip()
+    parts = urlsplit(candidate)
+    if parts.scheme.lower() not in _ALLOWED_HTTP_SCHEMES or not parts.netloc:
+        raise ValueError(
+            f"refusing {parts.scheme or '<none>'} target {candidate!r}: only http(s) is allowed"
+        )
+    return candidate
 
 
 @dataclass(frozen=True)
@@ -147,6 +168,7 @@ class McpRunnerClient:
         self._timeout_sec = int(timeout_sec)
         self._proc: subprocess.Popen[bytes] | None = None
         self._lock = threading.RLock()
+        self._state_lock = threading.RLock()
         self._next_id = 0
 
     # -- lifecycle ---------------------------------------------------------
@@ -160,27 +182,35 @@ class McpRunnerClient:
         return env
 
     def _ensure_process(self) -> subprocess.Popen[bytes]:
-        if self._proc is not None and self._proc.poll() is None:
-            return self._proc
-        try:
-            self._proc = subprocess.Popen(
-                [self._binary_path],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                env=self._env(),
-            )
-        except OSError as exc:  # missing binary, permission, ...
-            raise McpToolError(f"cannot spawn qa-runner-mcp: {exc}") from exc
+        with self._state_lock:
+            proc = self._proc
+        if proc is not None and proc.poll() is None:
+            return proc
+        with self._state_lock:
+            proc = self._proc
+            if proc is not None and proc.poll() is None:
+                return proc
+            try:
+                proc = subprocess.Popen(
+                    [self._binary_path],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    env=self._env(),
+                )
+            except OSError as exc:  # missing binary, permission, ...
+                raise McpTransportError(f"cannot spawn qa-runner-mcp: {exc}") from exc
+            self._proc = proc
         # MCP handshake: the server answers `initialize` with its identity and
         # needs no `notifications/initialized` (main.rs:205-215).
         self._request("initialize", {})
-        return self._proc
+        return proc
 
     def close(self) -> None:
         """Close stdin and stop the server; a dead process is not an error."""
         with self._lock:
-            proc, self._proc = self._proc, None
+            with self._state_lock:
+                proc, self._proc = self._proc, None
         if proc is None:
             return
         try:
@@ -188,23 +218,45 @@ class McpRunnerClient:
                 proc.stdin.close()
             proc.wait(timeout=5)
         except (OSError, subprocess.TimeoutExpired):  # pragma: no cover - best effort
+            try:
+                proc.kill()
+            except OSError:
+                pass
+
+    def kill(self) -> None:
+        """Kill the child without taking the framing lock (deadline overrun)."""
+        with self._state_lock:
+            proc, self._proc = self._proc, None
+        if proc is None:
+            return
+        try:
             proc.kill()
+        except OSError:  # pragma: no cover - already dead
+            pass
 
     # -- framing -----------------------------------------------------------
 
-    def _send(self, payload: dict[str, Any]) -> None:
+    def _send(self, payload: dict[str, Any]) -> subprocess.Popen[bytes]:
         proc = self._ensure_process()
         assert proc.stdin is not None  # noqa: S101 - Popen always gets PIPE above
-        proc.stdin.write((json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8"))
-        proc.stdin.flush()
+        try:
+            proc.stdin.write((json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8"))
+            proc.stdin.flush()
+        except (BrokenPipeError, OSError) as exc:
+            raise McpTransportError(
+                f"qa-runner-mcp pipe closed while writing: {exc}"
+            ) from exc
+        return proc
 
-    def _read_frame(self) -> dict[str, Any]:
-        proc = self._proc
+    def _read_frame(self, proc: subprocess.Popen[bytes] | None = None) -> dict[str, Any]:
+        if proc is None:
+            with self._state_lock:
+                proc = self._proc
         if proc is None or proc.stdout is None:  # pragma: no cover - defensive
-            raise McpToolError("qa-runner-mcp is not running")
+            raise McpTransportError("qa-runner-mcp is not running")
         line = proc.stdout.readline()
         if not line:
-            raise McpToolError("qa-runner-mcp closed its stdout before answering")
+            raise McpTransportError("qa-runner-mcp closed its stdout before answering")
         text = line.decode("utf-8", "replace").strip()
         try:
             frame = json.loads(text)
@@ -222,11 +274,13 @@ class McpRunnerClient:
         with self._lock:
             self._next_id += 1
             request_id = f"req-{self._next_id}"
-            self._send(
+            proc = self._send(
                 {"jsonrpc": "2.0", "id": request_id, "method": method, "params": params}
             )
             for _ in range(64):  # bounded: skip frames that are not our answer
-                frame = self._read_frame()
+                # Read from the exact child we sent to: a timed-out worker from
+                # an earlier attempt can never steal a respawned child's frame.
+                frame = self._read_frame(proc)
                 if frame.get("id") == request_id:
                     return frame
             raise McpToolError("qa-runner-mcp answered 64 foreign frames in a row")
@@ -260,10 +314,9 @@ class McpRunnerClient:
         when no browser backend is configured. A tool error surfaces as
         ``McpToolError`` — raw HTML never crosses this seam (ADR-003).
         """
-        if not isinstance(url, str) or not url.strip():
-            raise ValueError(f"snapshot needs a non-empty url, got {url!r}")
+        target = _require_http_url(url)
         return self.call(
-            "snapshot", {"url": url, "include_iframes": bool(include_iframes)}
+            "snapshot", {"url": target, "include_iframes": bool(include_iframes)}
         )
 
     def run_tests(

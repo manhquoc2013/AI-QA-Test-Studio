@@ -262,13 +262,28 @@ def _openapi_index(openapi: Mapping[str, Any] | None) -> dict[tuple[str, str], M
 def _template_path(url: str, templates: Iterable[str]) -> str:
     parts = urlsplit(url)
     segments = [segment for segment in parts.path.split("/") if segment]
+    best: list[str] | None = None
+    best_literal = -1
     for template in templates:
         template_segments = [segment for segment in template.split("/") if segment]
-        if len(template_segments) == len(segments) and all(
-            template_segment.startswith("{") or template_segment == segment
-            for template_segment, segment in zip(template_segments, segments)
-        ):
-            return "/" + "/".join(template_segments)
+        if len(template_segments) != len(segments):
+            continue
+        literal = 0
+        matched = True
+        for template_segment, segment in zip(template_segments, segments):
+            if template_segment.startswith("{"):
+                continue
+            if template_segment != segment:
+                matched = False
+                break
+            literal += 1
+        # Prefer the most literal match so /users/me beats /users/{id} even
+        # when the templated path is declared first; declaration order breaks ties.
+        if matched and literal > best_literal:
+            best = template_segments
+            best_literal = literal
+    if best is not None:
+        return "/" + "/".join(best)
     rendered = [("{id}" if _is_identifier(segment) else segment) for segment in segments]
     return "/" + "/".join(rendered)
 

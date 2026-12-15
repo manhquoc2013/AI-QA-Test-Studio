@@ -252,18 +252,25 @@ def ensure_campaign_columns(conn: sqlite3.Connection) -> None:
             conn.execute(f"ALTER TABLE execution_runs ADD COLUMN {name} {declaration}")
 
 
-def ensure_campaign_schema(conn: sqlite3.Connection) -> None:
+def ensure_campaign_schema(conn: sqlite3.Connection, *, commit: bool = True) -> None:
     """Idempotently expand a DB to the campaign schema (project scope free).
 
     Safe to run on every ``CampaignService.design`` and on a legacy v2 database:
     ``CREATE ... IF NOT EXISTS`` and a ``PRAGMA table_info`` guard mean a second
     call changes nothing and no existing row is reinterpreted (AC-35).
     """
+    started = False
     try:
+        if commit and not conn.in_transaction:
+            conn.execute("BEGIN IMMEDIATE")
+            started = True
         for statement in _CAMPAIGN_DDL:
             conn.execute(statement)
         ensure_campaign_columns(conn)
     except Exception:
-        conn.rollback()
+        if commit:
+            if started or conn.in_transaction:
+                conn.rollback()
         raise
-    conn.commit()
+    if commit:
+        conn.commit()

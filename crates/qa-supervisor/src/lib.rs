@@ -7,13 +7,15 @@
 //! - every command carries a **mandatory timeout** ([`Timeout`] is a required
 //!   type — "no timeout" is not representable) and on expiry the whole process
 //!   tree is killed (AC-11, F-024-BR-1);
-//! - [`Supervisor::stop`] kills the **whole process tree**: Windows
-//!   `taskkill /PID <pid> /T /F`, Unix `killpg` against a dedicated process
-//!   group (AC-10, F-024-BR-2, §13 Q-05);
+//! - [`Supervisor::stop`] kills the **whole process tree** of a still-running
+//!   child: Windows `%SystemRoot%\System32\taskkill.exe /PID <pid> /T /F`,
+//!   Unix `killpg` against a dedicated process group (AC-10, F-024-BR-2, §13
+//!   Q-05); already-reaped children are never passed to the tree-kill;
 //! - [`Supervisor::stop_all`] is idempotent — a second call is a safe no-op
 //!   (AC-12);
-//! - the [`Drop`] guard kills every tracked child, so app exit (normal, cancel
-//!   or panic unwind) leaves no orphan (AC-13, F-024-BR-3).
+//! - the [`Drop`] guard kills every tracked child when the last
+//!   [`Supervisor::handle`] clone drops, so app exit (normal, cancel or panic
+//!   unwind) leaves no orphan (AC-13, F-024-BR-3).
 //!
 //! Zero dependencies by design (F-024-BR-4): `std` only; `unsafe` is confined
 //! to the hand-declared FFI externs in the `platform` module.
@@ -112,17 +114,25 @@ struct ChildHandle {
     state: TrackedState,
 }
 
+/// Per-child shared slot: lets [`Supervisor::wait_timeout`] release the
+/// registry mutex while it sleeps/polls and still mutate its own child under a
+/// narrow per-child lock.
+type ChildSlot = Arc<Mutex<ChildHandle>>;
+
 /// The supervisor registry: spawns children, tracks them, enforces the
-/// mandatory timeout, kills whole trees and — on [`Drop`] — kills everything
-/// still tracked so the app cannot leave an orphan (§7.2, AC-13).
+/// mandatory timeout, kills whole trees and — when the last [`Arc`] view drops
+/// — kills everything still tracked so the app cannot leave an orphan (§7.2,
+/// AC-13).
 ///
 /// Cheap to share: [`Supervisor::handle`] clones an [`Arc`]-backed view of the
-/// same registry; the teardown runs when the last view drops.
+/// same registry; the teardown runs when the last view drops (via `Inner`'s
+/// [`Drop`], not per-handle).
 ///
-/// Locking note: the registry mutex is held for the duration of a
-/// [`wait_timeout`] poll and of any tree-kill, so a concurrent
-/// [`Supervisor::stop`] on the SAME child waits for it — deliberate: one
-/// writer per child keeps read-decide-write atomic (mutation card step 3).
+/// Locking note: the registry mutex only guards map reads/inserts/removals and
+/// is never held across a wait or a kill. Each child has its own mutex held
+/// only around a non-blocking `try_wait` or a bounded kill/reap, so
+/// `stop`/`stop_all`/`spawn`/`healthcheck` on other children never wait on a
+/// sleeping timeout poll.
 #[derive(Debug)]
 pub struct Supervisor {
     inner: Arc<Inner>,
@@ -139,7 +149,18 @@ struct State {
     /// The tracked children. Removal is `HashMap::remove`/`drain`, which keeps
     /// every mutation idempotent: once a handle is gone, no later call can
     /// touch it (AC-12, AC-13).
-    children: HashMap<u32, ChildHandle>,
+    children: HashMap<u32, ChildSlot>,
+}
+
+/// Poll interval and reap grace for a killed child. The grace bounds
+/// [`kill_and_reap`] so a kill failure can never block a waiter forever.
+const POLL_INTERVAL: Duration = Duration::from_millis(10);
+const REAP_GRACE: Duration = Duration::from_secs(2);
+
+/// Locks a child slot, recovering a poisoned mutex the same way the registry
+/// does (a poison must not become an orphan/leak path).
+fn lock_child(slot: &Mutex<ChildHandle>) -> MutexGuard<'_, ChildHandle> {
+    slot.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 impl Supervisor {
@@ -164,7 +185,7 @@ impl Supervisor {
     ///
     /// On Unix the child is put into its **own process group**
     /// (`std::os::unix::process::CommandExt::process_group(0)` ⇒ group id ==
-    /// child pid), which is what makes `killpg` in [`platform::kill_tree`]
+    /// child pid), which is what makes `killpg` in [`platform::kill_tree_result`]
     /// effective (the BA's open decision, resolved here). On Windows the
     /// tree-kill is `taskkill /T`, which walks descendants itself and needs
     /// no group isolation.
@@ -183,10 +204,10 @@ impl Supervisor {
         let id = self.inner.next_id.fetch_add(1, Ordering::Relaxed);
         self.lock_state()?.children.insert(
             id,
-            ChildHandle {
+            Arc::new(Mutex::new(ChildHandle {
                 child,
                 state: TrackedState::Running,
-            },
+            })),
         );
         // F-024-BR-1: the timeout is mandatory at the type level; record it on
         // the handle so teardown callers know the child was spawned under
@@ -201,13 +222,14 @@ impl Supervisor {
     /// Once it exits, the status is reaped and cached so the second and later
     /// calls keep answering [`Health::Exited`].
     pub fn healthcheck(&self, id: u32) -> Health {
-        let mut guard = match self.lock_state() {
-            Ok(guard) => guard,
+        let slot = match self.lock_state() {
+            Ok(guard) => match guard.children.get(&id) {
+                Some(slot) => Arc::clone(slot),
+                None => return Health::Unknown,
+            },
             Err(_) => return Health::Unknown,
         };
-        let Some(handle) = guard.children.get_mut(&id) else {
-            return Health::Unknown;
-        };
+        let mut handle = lock_child(&slot);
         match handle.state {
             TrackedState::Exited(_) => Health::Exited,
             TrackedState::Running => match handle.child.try_wait() {
@@ -217,9 +239,11 @@ impl Supervisor {
                 }
                 Ok(None) => Health::Running,
                 // A platform error means the child is no longer observable;
-                // report Exited rather than leaking a phantom Running.
+                // report Exited rather than leaking a phantom Running, but
+                // cache a FAILED status so a later wait_timeout can never
+                // report the error path as a successful exit.
                 Err(_) => {
-                    handle.state = TrackedState::Exited(unix_placeholder_status());
+                    handle.state = TrackedState::Exited(failure_placeholder_status());
                     Health::Exited
                 }
             },
@@ -230,15 +254,15 @@ impl Supervisor {
     /// the registry (AC-10, BR-2). Idempotent per id: a second call reports
     /// [`StopOutcome::AlreadyExited`] and touches nothing.
     pub fn stop(&self, id: u32) -> io::Result<StopOutcome> {
-        let mut guard = self.lock_state()?;
-        let Some(mut handle) = guard.children.remove(&id) else {
+        let slot = {
+            let mut guard = self.lock_state()?;
+            guard.children.remove(&id)
+        };
+        let Some(slot) = slot else {
             return Ok(StopOutcome::AlreadyExited);
         };
-        drop(guard);
-        let outcome = platform::kill_tree(handle.child.id());
-        // Reap the direct child after the tree kill so no zombie is left.
-        let _ = handle.child.wait();
-        Ok(outcome)
+        let mut handle = lock_child(&slot);
+        kill_and_reap(&mut handle)
     }
 
     /// Kills every tracked child's tree and drains the registry (BR-2/BR-3).
@@ -248,18 +272,18 @@ impl Supervisor {
     /// no-op that neither errors nor panics. Individual kill failures are
     /// aggregated into the first error, but the drain always completes.
     pub fn stop_all(&self) -> io::Result<()> {
-        let drained: Vec<ChildHandle> = {
+        let drained: Vec<ChildSlot> = {
             let mut guard = self.lock_state()?;
             guard.children.drain().map(|(_, h)| h).collect()
         };
         let mut first_err: Option<io::Error> = None;
-        for mut handle in drained {
-            if let Err(err) = platform::kill_tree_result(handle.child.id()) {
+        for slot in drained {
+            let mut handle = lock_child(&slot);
+            if let Err(err) = kill_and_reap(&mut handle) {
                 if first_err.is_none() {
                     first_err = Some(err);
                 }
             }
-            let _ = handle.child.wait();
         }
         match first_err {
             Some(err) => Err(err),
@@ -275,47 +299,60 @@ impl Supervisor {
     /// tracked (with its outcome cached) so `healthcheck` keeps answering;
     /// `stop`/`stop_all`/`Drop` still tear its tree down and remove it.
     pub fn wait_timeout(&self, id: u32, timeout: Timeout) -> io::Result<WaitOutcome> {
-        let mut guard = self.lock_state()?;
-        let Some(handle) = guard.children.get_mut(&id) else {
-            return Err(io::Error::new(
-                io::ErrorKind::NotFound,
-                format!("qa-supervisor: no tracked child with id {id}"),
-            ));
-        };
-        if let TrackedState::Exited(status) = handle.state {
-            return Ok(WaitOutcome::Exited(status));
-        }
-        let deadline = Instant::now() + timeout.as_duration();
+        let deadline = Instant::now()
+            .checked_add(timeout.as_duration())
+            .ok_or_else(|| {
+                io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "qa-supervisor: timeout deadline overflows the clock",
+                )
+            })?;
         loop {
-            match handle.child.try_wait() {
-                Ok(Some(status)) => {
-                    handle.state = TrackedState::Exited(status);
-                    return Ok(WaitOutcome::Exited(status));
+            // Look the child up under a brief registry lock, then release it
+            // for the whole sleep/try_wait/kill cycle so concurrent
+            // stop/stop_all/spawn/healthcheck never wait on this poll.
+            let slot = {
+                let guard = self.lock_state()?;
+                match guard.children.get(&id) {
+                    Some(slot) => Arc::clone(slot),
+                    None => {
+                        return Err(io::Error::new(
+                            io::ErrorKind::NotFound,
+                            format!("qa-supervisor: no tracked child with id {id}"),
+                        ));
+                    }
                 }
-                Ok(None) if Instant::now() < deadline => {
-                    thread::sleep(Duration::from_millis(10));
+            };
+            {
+                let mut handle = lock_child(&slot);
+                match handle.state {
+                    TrackedState::Exited(status) => return Ok(WaitOutcome::Exited(status)),
+                    TrackedState::Running => match handle.child.try_wait() {
+                        Ok(Some(status)) => {
+                            handle.state = TrackedState::Exited(status);
+                            return Ok(WaitOutcome::Exited(status));
+                        }
+                        Ok(None) if Instant::now() >= deadline => {
+                            // Timeout: kill the whole tree now (BR-1) with a
+                            // bounded reap so a failed kill cannot hang here.
+                            kill_and_reap(&mut handle)?;
+                            return Ok(WaitOutcome::TimedOut);
+                        }
+                        Ok(None) => {}
+                        Err(err) => return Err(err),
+                    },
                 }
-                Ok(None) => {
-                    // Timeout: kill the whole tree now (BR-1), reap, report.
-                    let pid = handle.child.id();
-                    let _ = platform::kill_tree_result(pid);
-                    let _ = handle.child.wait();
-                    handle.state = TrackedState::Exited(unix_placeholder_status());
-                    return Ok(WaitOutcome::TimedOut);
-                }
-                Err(err) => return Err(err),
             }
+            thread::sleep(POLL_INTERVAL);
         }
     }
 
     /// The OS pid of a tracked child, if still tracked (observability/test
     /// helper — lets callers probe the process tree at OS level).
     pub fn pid(&self, id: u32) -> Option<u32> {
-        self.lock_state()
-            .ok()?
-            .children
-            .get(&id)
-            .map(|h| h.child.id())
+        let slot = self.lock_state().ok()?.children.get(&id).cloned()?;
+        let pid = lock_child(&slot).child.id();
+        Some(pid)
     }
 
     /// Number of tracked children (observability/test helper).
@@ -339,40 +376,111 @@ impl Default for Supervisor {
     }
 }
 
-/// AC-13 / BR-3: no orphan may survive a Drop (normal exit, cancel run or
-/// panic unwind). Every tracked child's tree is killed and reaped here.
+/// Kills `handle`'s tree only when the child has NOT already been reaped, then
+/// reaps the direct child within a bounded grace window.
+///
+/// PID-reuse safety: a child already in [`TrackedState::Exited`] — or one that
+/// exits on the fresh `try_wait` below — is never passed to the platform
+/// taskkill/killpg, so a recycled pid cannot be killed by accident.
+fn kill_and_reap(handle: &mut ChildHandle) -> io::Result<StopOutcome> {
+    if matches!(handle.state, TrackedState::Exited(_)) {
+        return Ok(StopOutcome::AlreadyExited);
+    }
+    match handle.child.try_wait() {
+        Ok(Some(status)) => {
+            handle.state = TrackedState::Exited(status);
+            return Ok(StopOutcome::AlreadyExited);
+        }
+        Ok(None) => {}
+        Err(_) => {}
+    }
+    let pid = handle.child.id();
+    let kill_result = platform::kill_tree_result(pid);
+    if kill_result.is_err() {
+        // Best-effort direct kill so the child cannot outlive a tree-kill
+        // failure; the bounded reap below still keeps this non-blocking.
+        let _ = handle.child.kill();
+    }
+    let reap_deadline = Instant::now().checked_add(REAP_GRACE);
+    loop {
+        match handle.child.try_wait() {
+            Ok(Some(status)) => {
+                handle.state = TrackedState::Exited(status);
+                break;
+            }
+            Ok(None) => {
+                let expired = match reap_deadline {
+                    Some(d) => Instant::now() >= d,
+                    None => true,
+                };
+                if expired {
+                    let _ = handle.child.kill();
+                    let last = handle.child.try_wait();
+                    return match last {
+                        Ok(Some(status)) => {
+                            handle.state = TrackedState::Exited(status);
+                            match kill_result {
+                                Ok(true) => Ok(StopOutcome::Killed),
+                                Ok(false) => Ok(StopOutcome::AlreadyExited),
+                                Err(err) => Err(err),
+                            }
+                        }
+                        Ok(None) => Err(io::Error::new(
+                            io::ErrorKind::TimedOut,
+                            format!("qa-supervisor: child {pid} did not exit after kill"),
+                        )),
+                        Err(err) => Err(err),
+                    };
+                }
+                thread::sleep(POLL_INTERVAL);
+            }
+            Err(err) => return Err(err),
+        }
+    }
+    match kill_result {
+        Ok(true) => Ok(StopOutcome::Killed),
+        Ok(false) => Ok(StopOutcome::AlreadyExited),
+        Err(err) => Err(err),
+    }
+}
+
+/// AC-13 / BR-3: no orphan may survive the last supervisor handle's Drop
+/// (normal exit, cancel run or panic unwind). Lives on [`Inner`] so dropping a
+/// cloned [`Supervisor::handle`] never tears down the shared registry.
 ///
 /// `Child`'s own `Drop` only detaches — it never kills — so without this guard
 /// a dropped supervisor would leak every child.
-impl Drop for Supervisor {
+impl Drop for Inner {
     fn drop(&mut self) {
-        // Best-effort teardown that cannot fail closed: recover a poisoned
-        // lock rather than leak (the registry may still be referenced through
-        // other handles; the drain is idempotent either way).
-        let mut guard = match self.inner.state.lock() {
-            Ok(g) => g,
-            Err(poisoned) => poisoned.into_inner(),
+        let drained: Vec<ChildSlot> = {
+            // Best-effort teardown that cannot fail closed: recover a poisoned
+            // lock rather than leak.
+            let mut guard = match self.state.lock() {
+                Ok(g) => g,
+                Err(poisoned) => poisoned.into_inner(),
+            };
+            guard.children.drain().map(|(_, slot)| slot).collect()
         };
-        for (_id, mut handle) in guard.children.drain() {
-            let _ = platform::kill_tree_result(handle.child.id());
-            let _ = handle.child.wait();
+        for slot in drained {
+            let mut handle = lock_child(&slot);
+            let _ = kill_and_reap(&mut handle);
         }
     }
 }
 
-/// A placeholder status for children killed/reaped by the supervisor itself,
-/// where no OS exit status exists to carry (their death is proven by the
-/// pid-level tree-kill, not by a code). Unix carries status 0; Windows uses
-/// the raw form via `ExitStatusExt`.
+/// A placeholder status for children whose real status could not be obtained
+/// (a `try_wait` platform error). Deliberately a FAILED status so callers
+/// never observe an error path as a successful exit. Unix exit code 1;
+/// Windows raw exit code 1.
 #[cfg(unix)]
-fn unix_placeholder_status() -> ExitStatus {
-    ExitStatus::from_raw(0)
+fn failure_placeholder_status() -> ExitStatus {
+    ExitStatus::from_raw(1 << 8)
 }
 
 #[cfg(windows)]
-fn unix_placeholder_status() -> ExitStatus {
+fn failure_placeholder_status() -> ExitStatus {
     use std::os::windows::process::ExitStatusExt;
-    ExitStatus::from_raw(0)
+    ExitStatus::from_raw(1)
 }
 
 // ---------------------------------------------------------------------------
@@ -399,9 +507,10 @@ fn configure_group(cmd: &mut Command) {
 mod platform {
     use std::ffi::c_void;
     use std::io;
-    use std::process::Command;
+    use std::path::Path;
+    use std::process::{Command, Stdio};
 
-    // Hand-declared Win32 FFI — the crate is std-only (BR-4), so the three
+    // Hand-declared Win32 FFI — the crate is std-only (BR-4), so the probe and
     // fallback calls below go through `extern "system"` signatures instead of
     // the `windows` crate. This is the ONLY unsafe block family in the crate.
 
@@ -410,22 +519,14 @@ mod platform {
         fn OpenProcess(desired_access: u32, inherit_handle: i32, pid: u32) -> *mut c_void;
         fn TerminateProcess(handle: *mut c_void, code: u32) -> i32;
         fn CloseHandle(handle: *mut c_void) -> i32;
+        fn GetExitCodeProcess(handle: *mut c_void, exit_code: *mut u32) -> i32;
+        fn GetLastError() -> u32;
     }
 
     const PROCESS_TERMINATE: u32 = 0x0001;
-
-    pub fn kill_tree(pid: u32) -> super::StopOutcome {
-        match kill_tree_result(pid) {
-            Ok(true) => super::StopOutcome::Killed,
-            Ok(false) => super::StopOutcome::AlreadyExited,
-            // Both taskkill and the TerminateProcess fallback failed: report
-            // the conservative Killed=false path as AlreadyExited only when
-            // the OS says the process is gone; a real failure surfaces via
-            // stop_all. stop() itself maps failure to AlreadyExited because
-            // the direct child was still reaped by the caller.
-            Err(_) => super::StopOutcome::AlreadyExited,
-        }
-    }
+    const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+    const STILL_ACTIVE: u32 = 259;
+    const ERROR_INVALID_PARAMETER: u32 = 87;
 
     /// Kills the whole descendant tree of `pid`.
     ///
@@ -433,10 +534,17 @@ mod platform {
     /// successful no-op — AC-12 idempotence rides on this); `Err` = both
     /// paths failed.
     pub fn kill_tree_result(pid: u32) -> io::Result<bool> {
-        // Contract path (§13 Q-05 / BR-2): taskkill /PID <pid> /T /F kills the
-        // whole descendant tree.
-        let output = Command::new("taskkill")
+        // Contract path (§13 Q-05 / BR-2): absolute %SystemRoot%\System32
+        // taskkill.exe (never a PATH/current-dir-resolved bare name, which a
+        // planted taskkill.exe could hijack). taskkill /PID <pid> /T /F kills
+        // the whole descendant tree.
+        let system_root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_owned());
+        let taskkill = Path::new(&system_root)
+            .join("System32")
+            .join("taskkill.exe");
+        let output = Command::new(taskkill)
             .args(["/PID", &pid.to_string(), "/T", "/F"])
+            .stdin(Stdio::null())
             .output()
             .map_err(|err| {
                 io::Error::new(
@@ -452,14 +560,10 @@ mod platform {
         if output.status.success() {
             return Ok(true);
         }
-        // SIMPLIFICATION: "already gone" detection matches the English substrings
-        // taskkill prints ("not found", "ELSE"); on a non-English Windows the
-        // locale text differs and a dead pid would fall through to the
-        // TerminateProcess fallback instead of the clean no-op. Ceiling:
-        // locale-independent detection. Upgrade path: compare ERROR_LEVEL codes
-        // via the windows crate, or prefer TerminateProcess-first with
-        // GetExitCodeProcess reaping.
-        if text.contains("not found") {
+        // Locale-independent "already gone" detection: probe the pid through
+        // the kernel (OpenProcess + GetExitCodeProcess) instead of matching
+        // taskkill's localized message text.
+        if process_is_gone(pid) {
             return Ok(false);
         }
         // taskkill could not act (e.g. access denied): fall back to terminating
@@ -475,6 +579,26 @@ mod platform {
                 text.trim()
             ))
         })
+    }
+
+    /// True when the OS reports no live process for `pid` (no such process, or
+    /// the process has already terminated). Used instead of parsing taskkill's
+    /// locale-dependent stderr.
+    ///
+    /// SAFETY: OpenProcess handle is closed on every path before returning;
+    /// exit-code out-pointer is valid for the call.
+    fn process_is_gone(pid: u32) -> bool {
+        unsafe {
+            let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if handle.is_null() {
+                // ERROR_INVALID_PARAMETER means no process with this pid.
+                return GetLastError() == ERROR_INVALID_PARAMETER;
+            }
+            let mut code: u32 = 0;
+            let ok = GetExitCodeProcess(handle, &mut code);
+            CloseHandle(handle);
+            ok != 0 && code != STILL_ACTIVE
+        }
     }
 
     /// SAFETY: raw Win32 handle lifecycle — OpenProcess → TerminateProcess →
@@ -511,14 +635,6 @@ mod platform {
     const SIGKILL: i32 = 9;
     // ESRCH on Linux and macOS.
     const ESRCH: i32 = 3;
-
-    pub fn kill_tree(pid: u32) -> super::StopOutcome {
-        match kill_tree_result(pid) {
-            Ok(true) => super::StopOutcome::Killed,
-            Ok(false) => super::StopOutcome::AlreadyExited,
-            Err(_) => super::StopOutcome::AlreadyExited,
-        }
-    }
 
     /// Kills the child's whole process group: SIGTERM first (graceful), a short
     /// grace wait, then SIGKILL (BR-2; AC-11 no-orphan guarantee).

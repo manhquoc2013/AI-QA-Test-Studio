@@ -91,11 +91,15 @@ def safe_segment(text: Any, *, max_len: int = 64) -> str:
     slug = _SEGMENT_CHARS.sub("_", folded).strip("_-")
     if not slug:
         return "s_" + sha256_hex(raw)[:12]
-    if slug != raw.lower():
-        suffix = "_" + sha256_hex(raw)[:8]
-        slug = slug[: max(1, max_len - len(suffix))].rstrip("_-") + suffix
-    elif len(slug) > max_len:
-        slug = slug[:max_len].rstrip("_-") or slug[:max_len]
+    if slug != raw.lower() or len(slug) > max_len:
+        digest = sha256_hex(raw)
+        hash_len = min(8, max(1, max_len - 1))
+        suffix = "_" + digest[:hash_len]
+        room = max_len - len(suffix)
+        if room > 0:
+            slug = slug[:room].rstrip("_-") + suffix
+        else:
+            slug = digest[:hash_len][:max_len] or "s"
     return slug
 
 

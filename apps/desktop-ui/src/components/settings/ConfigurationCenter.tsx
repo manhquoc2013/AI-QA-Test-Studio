@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Field, StateView } from "../../ui";
 import {
   SettingsConflictError,
@@ -6,8 +6,8 @@ import {
   fetchSchema,
   fetchSettings,
   fieldErrorsFrom,
-  postJson,
   putSetting,
+  requestJson,
   type SettingsRecord,
   type SettingsSchemaItem,
   type SettingsValidateResult,
@@ -44,7 +44,23 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState("");
 
+  // Per-key request sequencing + abort: a slow dry run for an older value must
+  // never overwrite validity/errors for a newer draft.
+  const validationSeqRef = useRef<Record<string, number>>({});
+  const validationAbortRef = useRef<Record<string, AbortController>>({});
+
+  const cancelPending = useCallback((key?: string) => {
+    const keys = key !== undefined ? [key] : Object.keys(validationSeqRef.current);
+    for (const entryKey of keys) {
+      validationAbortRef.current[entryKey]?.abort();
+      delete validationAbortRef.current[entryKey];
+      validationSeqRef.current[entryKey] =
+        (validationSeqRef.current[entryKey] ?? 0) + 1;
+    }
+  }, []);
+
   const load = useCallback(async (options: { keepDrafts?: boolean } = {}) => {
+    cancelPending();
     setState("loading");
     setLoadError("");
     try {
@@ -63,11 +79,15 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
       setLoadError(error instanceof Error ? error.message : String(error));
       setState("error");
     }
-  }, []);
+  }, [cancelPending]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    return () => cancelPending();
+  }, [cancelPending]);
 
   const sectionItems = useMemo(
     () => groupBySection(schema).get(section) ?? [],
@@ -88,13 +108,34 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
   const invalid = changedKeys.some((key) => validity[key] !== true);
 
   const dryRun = useCallback(async (key: string, value: unknown) => {
+    validationAbortRef.current[key]?.abort();
+    validationSeqRef.current[key] = (validationSeqRef.current[key] ?? 0) + 1;
+    const seq = validationSeqRef.current[key];
+    const controller = new AbortController();
+    validationAbortRef.current[key] = controller;
+    // A new draft is unvalidated until its own dry run answers: a previous
+    // `true` must not enable Save while this request is still in flight.
+    setValidity((current) => ({ ...current, [key]: false }));
     try {
-      const result = await postJson<SettingsValidateResult>(VALIDATE_PATH, {
-        key,
-        value,
-        scope: SCOPE,
-        scope_id: "",
-      });
+      const { body: result } = await requestJson<SettingsValidateResult>(
+        VALIDATE_PATH,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            key,
+            value,
+            scope: SCOPE,
+            scope_id: "",
+          }),
+          signal: controller.signal,
+        },
+      );
+      if (validationSeqRef.current[key] !== seq || controller.signal.aborted) {
+        return false;
+      }
+      if (validationAbortRef.current[key] === controller) {
+        delete validationAbortRef.current[key];
+      }
       setValidity((current) => ({ ...current, [key]: result.valid }));
       setErrors((current) => {
         const next = { ...current };
@@ -107,6 +148,12 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
       });
       return result.valid;
     } catch (error) {
+      if (validationSeqRef.current[key] !== seq || controller.signal.aborted) {
+        return false;
+      }
+      if (validationAbortRef.current[key] === controller) {
+        delete validationAbortRef.current[key];
+      }
       setValidity((current) => ({ ...current, [key]: false }));
       setErrors((current) => ({
         ...current,
@@ -121,20 +168,31 @@ export function ConfigurationCenter({ section }: { section: SettingsSectionId })
       setNote("");
       setDrafts((current) => ({ ...current, [key]: value }));
       if (value === undefined) {
-        setValidity((current) => ({ ...current, [key]: true }));
+        cancelPending(key);
+        setValidity((current) => {
+          const next = { ...current };
+          delete next[key];
+          return next;
+        });
+        setErrors((current) => {
+          const next = { ...current };
+          delete next[key];
+          return next;
+        });
         return;
       }
       void dryRun(key, value);
     },
-    [dryRun],
+    [cancelPending, dryRun],
   );
 
   const fieldError = useCallback(
     (key: string, message: string) => {
+      cancelPending(key);
       setValidity((current) => ({ ...current, [key]: false }));
       setErrors((current) => ({ ...current, [key]: message }));
     },
-    [],
+    [cancelPending],
   );
 
   const save = useCallback(async () => {

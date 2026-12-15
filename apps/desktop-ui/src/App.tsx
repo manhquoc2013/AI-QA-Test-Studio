@@ -265,6 +265,10 @@ export function App() {
       setSelectedRunId(null);
       setCases(null);
       setCasesError(null);
+      setSelectedCase(null);
+      setPendingDiff(null);
+      setArtifact(null);
+      setStream([]);
     };
     window.addEventListener(PROJECT_CHANGED_EVENT, onProjectChanged);
     return () => window.removeEventListener(PROJECT_CHANGED_EVENT, onProjectChanged);

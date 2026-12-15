@@ -18,9 +18,10 @@
 //!   (case-insensitive on Windows), then act only on the canonical path and
 //!   open it with FILE_FLAG_OPEN_REPARSE_POINT so a link swapped in between the
 //!   check and the open is refused rather than followed (TM-1, BR-3).
-//! - `apply_patch` opens the target ONCE (read+write, no-follow), hashes the
-//!   bytes read from that handle and writes through the same handle, so a
-//!   concurrent swap cannot blend old and new bytes (TM-2, DR-5, BR-2).
+//! - `apply_patch` opens the target ONCE (no-follow) to hash the bytes it
+//!   reads, applies the patch in memory, then writes the result to a fresh
+//!   temp file in the same directory, fsyncs it and renames it over the
+//!   target so a reader never observes a half-written file (TM-2, DR-5, BR-2).
 //! - tool names come from `qa_core_py` constants, descriptions and input
 //!   schemas from `contracts/ipc.schema.json` embedded at build time, so a
 //!   schema/tool drift is a build-time or test-time failure, never a silent one
@@ -35,8 +36,9 @@
 #![forbid(unsafe_code)]
 
 use std::fs::{File, OpenOptions};
-use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom, Write};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use qa_core_py::json::{self, JsonValue};
 use qa_core_py::sha256::sha256_hex;
@@ -52,6 +54,28 @@ const MAX_FRAME_BYTES: usize = 1024 * 1024;
 /// `FILE_FLAG_OPEN_REPARSE_POINT`: open a reparse point itself, never its target.
 #[cfg(windows)]
 const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+
+/// `O_NOFOLLOW` (Linux/Android generic ABI): refuse to follow a symlink at the
+/// final path component.
+#[cfg(all(unix, any(target_os = "linux", target_os = "android")))]
+const O_NOFOLLOW: i32 = 0o400000;
+
+/// `O_NOFOLLOW` on the BSD family (macOS, iOS, FreeBSD, NetBSD, OpenBSD,
+/// DragonFly).
+#[cfg(all(
+    unix,
+    any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd",
+        target_os = "dragonfly"
+    )
+))]
+const O_NOFOLLOW: i32 = 0x0100;
+
+static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 /// The 4 tools this server exposes — a strict subset of the 6 shared tools.
 const WORKSPACE_TOOL_NAMES: [&str; 4] = [
@@ -144,6 +168,11 @@ fn read_frame(reader: &mut impl BufRead, out: &mut Vec<u8>) -> io::Result<FrameR
     }
     if out.last() == Some(&b'\n') {
         out.pop();
+        return Ok(FrameRead::Line);
+    }
+    if read <= MAX_FRAME_BYTES {
+        // EOF reached mid-line without a trailing newline, under the cap:
+        // the final frame is still a complete line.
         return Ok(FrameRead::Line);
     }
     discard_line(reader)?;
@@ -635,13 +664,13 @@ enum OpenFailure {
     NotRegular,
 }
 
-/// Open a canonical path without following a reparse point (TM-1/TM-2).
+/// Open a canonical path without following a symlink/reparse point (TM-1/TM-2).
 ///
 /// On Windows FILE_FLAG_OPEN_REPARSE_POINT makes the handle refer to the link
-/// itself, so a path swapped to a symlink after the confinement check is
-/// refused here instead of being read or written through. On other platforms
-/// the canonicalize + prefix check is the containment control (the Windows tree
-/// kill / no-follow pair is the platform seam this project targets first).
+/// itself; on Unix O_NOFOLLOW refuses a symlink at the final component. Either
+/// way a path swapped after the confinement check is refused here instead of
+/// being read or written through. The post-open metadata check remains as a
+/// defense for platforms where no no-follow flag was set.
 fn open_no_follow(path: &Path, write: bool) -> Result<File, OpenFailure> {
     let mut options = OpenOptions::new();
     options.read(true);
@@ -653,7 +682,39 @@ fn open_no_follow(path: &Path, write: bool) -> Result<File, OpenFailure> {
         use std::os::windows::fs::OpenOptionsExt;
         options.custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
     }
-    let file = options.open(path).map_err(OpenFailure::Io)?;
+    #[cfg(all(
+        unix,
+        any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "netbsd",
+            target_os = "openbsd",
+            target_os = "dragonfly"
+        )
+    ))]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(O_NOFOLLOW);
+    }
+    let file = match options.open(path) {
+        Ok(file) => file,
+        Err(error) => {
+            #[cfg(unix)]
+            {
+                if error.kind() == io::ErrorKind::FilesystemLoop
+                    || std::fs::symlink_metadata(path)
+                        .map(|metadata| metadata.file_type().is_symlink())
+                        .unwrap_or(false)
+                {
+                    return Err(OpenFailure::Symlink);
+                }
+            }
+            return Err(OpenFailure::Io(error));
+        }
+    };
     let file_type = file.metadata().map_err(OpenFailure::Io)?.file_type();
     if file_type.is_symlink() {
         return Err(OpenFailure::Symlink);
@@ -757,10 +818,10 @@ fn tool_apply_patch(
     }
     let target = workspace.resolve(path, PathSpec::File)?;
 
-    // One no-follow open for BOTH the hash and the write (TM-2): no
-    // re-canonicalize and no second open between verification and write.
+    // One no-follow open for the hash and read (TM-2): no re-canonicalize
+    // between verification and patch application.
     let mut file =
-        open_no_follow(&target.full, true).map_err(|failure| open_error(failure, &target.rel))?;
+        open_no_follow(&target.full, false).map_err(|failure| open_error(failure, &target.rel))?;
     let mut current = Vec::new();
     file.read_to_end(&mut current)
         .map_err(|error| io_error("read", &target.rel, &error))?;
@@ -801,17 +862,112 @@ fn tool_apply_patch(
         )
     })?;
 
-    file.seek(SeekFrom::Start(0))
-        .map_err(|error| io_error("seek", &target.rel, &error))?;
-    file.write_all(updated.as_bytes())
-        .map_err(|error| io_error("write", &target.rel, &error))?;
-    file.set_len(updated.len() as u64)
-        .map_err(|error| io_error("truncate", &target.rel, &error))?;
+    drop(file);
+    write_atomic(&target, updated.as_bytes())?;
     log_event("patch_applied", &[("path", &target.rel)]);
     Ok(obj(vec![
         ("path", JsonValue::from(target.rel.as_str())),
         ("applied", JsonValue::Bool(true)),
     ]))
+}
+
+/// Create a temp file next to the target and remove it if anything fails
+/// before the rename succeeds.
+struct TempFileGuard {
+    path: Option<PathBuf>,
+}
+
+impl TempFileGuard {
+    fn new(path: PathBuf) -> TempFileGuard {
+        TempFileGuard { path: Some(path) }
+    }
+
+    fn disarm(&mut self) {
+        self.path = None;
+    }
+}
+
+impl Drop for TempFileGuard {
+    fn drop(&mut self) {
+        if let Some(path) = self.path.take() {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
+/// Atomically replace the target: write a fresh temp file in the same directory,
+/// flush its contents to disk (fsync), then rename it over the target. Readers
+/// see either the old file or the complete new file, never a truncated mix.
+fn write_atomic(target: &Resolved, bytes: &[u8]) -> Result<(), ToolError> {
+    let parent = target.full.parent().ok_or_else(|| {
+        ToolError::new(
+            "IO_ERROR",
+            format!("cannot determine parent directory of {}", target.rel),
+        )
+    })?;
+    let file_name = target
+        .full
+        .file_name()
+        .ok_or_else(|| ToolError::new("IO_ERROR", format!("{} has no file name", target.rel)))?
+        .to_string_lossy()
+        .into_owned();
+
+    let mut temp_path = PathBuf::new();
+    let mut temp_file = None;
+    for _ in 0..16 {
+        let nonce = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+        let candidate = parent.join(format!(".{file_name}.{}.{nonce}.tmp", std::process::id()));
+        match OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
+            Ok(file) => {
+                temp_path = candidate;
+                temp_file = Some(file);
+                break;
+            }
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(io_error("create temp for", &target.rel, &error)),
+        }
+    }
+    let mut temp_file = temp_file.ok_or_else(|| {
+        ToolError::new(
+            "IO_ERROR",
+            format!("cannot create a unique temp file for {}", target.rel),
+        )
+    })?;
+    let mut guard = TempFileGuard::new(temp_path.clone());
+
+    #[cfg(unix)]
+    {
+        let permissions = std::fs::metadata(&target.full)
+            .map_err(|error| io_error("stat", &target.rel, &error))?
+            .permissions();
+        temp_file
+            .set_permissions(permissions)
+            .map_err(|error| io_error("chmod", &target.rel, &error))?;
+    }
+
+    temp_file
+        .write_all(bytes)
+        .map_err(|error| io_error("write", &target.rel, &error))?;
+    temp_file
+        .sync_all()
+        .map_err(|error| io_error("sync", &target.rel, &error))?;
+    drop(temp_file);
+    std::fs::rename(&temp_path, &target.full)
+        .map_err(|error| io_error("replace", &target.rel, &error))?;
+    guard.disarm();
+
+    // Best-effort directory fsync so the rename itself is durable on Unix.
+    #[cfg(unix)]
+    {
+        if let Ok(directory) = File::open(parent) {
+            let _ = directory.sync_all();
+        }
+    }
+    Ok(())
 }
 
 fn read_utf8(target: &Resolved) -> Result<String, ToolError> {
@@ -1060,9 +1216,46 @@ fn parse_hunk_range(text: &str) -> Result<(usize, usize), String> {
 /// Apply parsed hunks to the current text. Every context/removed line must
 /// match the file exactly, so a patch built against different bytes fails
 /// instead of producing a blended file (TM-2).
+/// Decide the line ending an added line in this hunk should use from the old
+/// lines the hunk covers (context and removed), so a patch to a mixed-ending
+/// file preserves each region's style instead of one global guess.
+fn hunk_uses_crlf(old_lines: &[&str], start: usize, hunk: &Hunk) -> bool {
+    let consumed = hunk.consumed_old();
+    let mut crlf = 0usize;
+    let mut lf = 0usize;
+    let mut first = None;
+    for line in old_lines.iter().skip(start).take(consumed) {
+        let is_crlf = line.ends_with('\r');
+        if first.is_none() {
+            first = Some(is_crlf);
+        }
+        if is_crlf {
+            crlf += 1;
+        } else {
+            lf += 1;
+        }
+    }
+    if let Some(first) = first {
+        return if crlf == lf { first } else { crlf > lf };
+    }
+    // Pure insertion: borrow the ending from the nearest surrounding line.
+    if let Some(line) = old_lines[..start.min(old_lines.len())]
+        .iter()
+        .rev()
+        .find(|line| !line.is_empty())
+    {
+        return line.ends_with('\r');
+    }
+    old_lines
+        .iter()
+        .skip(start)
+        .find(|line| !line.is_empty())
+        .map(|line| line.ends_with('\r'))
+        .unwrap_or(false)
+}
+
 fn apply_hunks(old: &str, hunks: &[Hunk]) -> Result<String, String> {
     let old_lines: Vec<&str> = old.split('\n').collect();
-    let crlf = old.contains("\r\n");
     let mut out: Vec<String> = Vec::with_capacity(old_lines.len());
     let mut cursor = 0usize;
 
@@ -1085,6 +1278,7 @@ fn apply_hunks(old: &str, hunks: &[Hunk]) -> Result<String, String> {
             out.push(old_lines[cursor].to_owned());
             cursor += 1;
         }
+        let crlf = hunk_uses_crlf(&old_lines, start, hunk);
         for (tag, text) in &hunk.lines {
             match tag {
                 ' ' => {

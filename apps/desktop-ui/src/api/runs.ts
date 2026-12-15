@@ -114,6 +114,8 @@ async function postJson<T>(
     method: "POST",
     headers,
     body: JSON.stringify(body),
+    // TM-3: a bearer call never follows a redirect to another host.
+    redirect: "error",
   }).then(
     async (response) => {
       if (!response.ok) {

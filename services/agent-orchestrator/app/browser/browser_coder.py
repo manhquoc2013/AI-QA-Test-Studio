@@ -107,6 +107,8 @@ class BoundElement(BaseModel):
     ref: str
     role: str = ""
     name: str = ""
+    test_id: str = ""
+    placeholder: str = ""
     locator_kind: str = ""  # one of LOCATOR_PRIORITY
     locator: str = ""  # the Playwright expression actually emitted
     matched_step_no: int | None = None
@@ -256,18 +258,25 @@ class BrowserCoderAgent:
         page_object = f"pages/{slug}.py"
         test_file = f"tests/test_{slug}.py"
 
-        page_source = generate_page_object(
-            slug, [_codegen_locator(e) for e in elements], url=url
-        )
-        test_source = generate_test_file(
-            case.case_id,
-            case.title,
-            slug,
-            slug,
-            steps=[_step_text(step) for step in case.steps],
-        )
-        compile_check(page_source)
-        compile_check(test_source)
+        try:
+            page_source = generate_page_object(
+                slug, [_codegen_locator(e) for e in elements], url=url
+            )
+            test_source = generate_test_file(
+                case.case_id,
+                case.title,
+                slug,
+                slug,
+                steps=[_step_text(step) for step in case.steps],
+            )
+            compile_check(page_source)
+            compile_check(test_source)
+        except Exception as exc:  # noqa: BLE001 - a bad source must bind UNBOUND
+            return self._keep_unbound(
+                case,
+                [f"generated code failed compile_check: {type(exc).__name__}: {exc}"],
+                url,
+            )
 
         case.binding_status = "BOUND"
         case.script_path = test_file
@@ -354,6 +363,8 @@ def _bind_element(element: PlanElement, node: dict[str, Any]) -> BoundElement:
         ref=element.ref,
         role=str(node.get("role") or "").strip(),
         name=str(node.get("name") or "").strip(),
+        test_id=candidates["test_id"],
+        placeholder=candidates["placeholder"],
         locator_kind=kind,
         locator=_expression(kind, candidates),
         matched_step_no=element.matched_step_no,
@@ -376,22 +387,27 @@ def _expression(kind: str, values: dict[str, str]) -> str:
 
 def _codegen_locator(element: BoundElement) -> dict[str, str]:
     """One locator dict for ``pom_codegen.generate_page_object``."""
-    label = element.name or element.role or element.ref
+    if element.locator_kind == "test_id":
+        label = element.test_id or element.name or element.role or element.ref
+    elif element.locator_kind == "placeholder":
+        label = element.placeholder or element.name or element.role or element.ref
+    else:
+        label = element.name or element.role or element.ref
     attr = identifier(f"{element.locator_kind}_{label}", fallback=identifier(element.ref, fallback="element"))
     locator: dict[str, str] = {"locator_name": attr}
     if element.locator_kind == "role":
-        # pom_codegen interpolates these raw into a "..." literal, so the values
-        # arrive already escaped: a name with a quote must not emit broken code.
-        locator["role"] = _quote(element.role)
-        locator["name"] = _quote(element.name)
+        # pom_codegen owns literal escaping (string_literal/repr); pass raw text
+        # so a quote or backslash is escaped exactly once.
+        locator["role"] = element.role
+        locator["name"] = element.name
     elif element.locator_kind == "label":
-        locator["name"] = _quote(element.name)
+        locator["name"] = element.name
     elif element.locator_kind == "test_id":
-        # pom_codegen interpolates the selector into a "..." literal, so the
-        # attribute quotes arrive escaped or the generated line is a SyntaxError.
-        locator["selector"] = f'[data-testid=\\"{_quote(element.name or attr)}\\"]'
+        value = element.test_id or element.name or attr
+        locator["selector"] = f'[data-testid="{value}"]'
     elif element.locator_kind == "placeholder":
-        locator["selector"] = f'[placeholder=\\"{_quote(element.name or attr)}\\"]'
+        value = element.placeholder or element.name or attr
+        locator["selector"] = f'[placeholder="{value}"]'
     return locator
 
 

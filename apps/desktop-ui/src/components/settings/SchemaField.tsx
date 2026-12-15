@@ -28,7 +28,11 @@ export function isMasked(value: unknown): boolean {
   return raw.endsWith(MASK_SUFFIX) || raw === "***";
 }
 
-const SECRET_KEY_HINT = /secret|token|password|api[_-]?key|credential/i;
+// Match credential-bearing names without tripping over benign counters such as
+// `max_tokens` or `token_budget`: a bare "token" only counts when it is the
+// final segment (`token`, `access_token`, `authToken`).
+const SECRET_KEY_HINT =
+  /secret|password|passwd|credential|api[_-]?key|apikey|private[_-]?key|token$/i;
 
 /**
  * SEC-R2 — a structured value that carries a credential reference never reaches

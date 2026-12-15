@@ -12,6 +12,7 @@ here (BR-13/BR-14).
 from __future__ import annotations
 
 import json
+import math
 import re
 import uuid
 from collections import Counter
@@ -81,11 +82,30 @@ def _diff_is_safe(old_source: str, new_source: str) -> bool:
             return False
         if "__" in stripped:
             return False
+        # Inline statement after a semicolon (``x = 1; import os``) or an
+        # escape-encoded identifier (``\\x5f\\x5f``) is the same attack split up.
+        if ";" in stripped and re.search(
+            r"\b(import|from|exec|eval|open|compile)\b", _CONCAT_STRIP.sub("", stripped)
+        ):
+            return False
+        if re.search(r"\\[xuUN]|\\[0-7]{1,3}", stripped):
+            return False
         if _FORBIDDEN_CALL.search(stripped):
             return False
         if "+" in stripped and _FORBIDDEN_CALL.search(_CONCAT_STRIP.sub("", stripped)):
             return False
     return True
+
+
+#: Keys a heal candidate must carry before it may become a proposal or patch.
+_CANDIDATE_KEYS = (
+    "confidence",
+    "old_selector",
+    "new_selector",
+    "file_path",
+    "old_source",
+    "new_source",
+)
 
 
 class RunnerHealer:
@@ -269,16 +289,23 @@ class RunnerHealer:
         attempts = 1
         status = PASS if run.green else FAIL
         proposal: dict[str, Any] | None = None
+        candidate_refused = False
         if not run.green and payload.get("error_kind") == "locator" and self.heal_provider is not None:
             for attempt_index in range(1, self.max_attempts + 1):
                 attempts += 1
                 candidate = self.heal_provider(case_id, attempt_index + 1)
                 if not candidate:
                     continue
-                confidence = float(candidate.get("confidence", 0.0))
+                validated = self._valid_candidate(candidate)
+                if validated is None:
+                    # A malformed provider candidate is a refused heal, never an
+                    # exception: raising here would re-run the real case.
+                    candidate_refused = True
+                    continue
+                confidence = validated["confidence"]
                 if confidence < RUN_LOOP_THRESHOLD:
                     continue
-                proposal = candidate
+                proposal = validated
                 status = "HEALED"
                 break
 
@@ -328,6 +355,9 @@ class RunnerHealer:
                 # refusal is recorded on the case result; no patch row exists.
                 status = "patch_refused"
                 recorded = record(status)
+        elif proposal is None and candidate_refused:
+            status = "patch_refused"
+            recorded = record(status)
 
         return {
             "attempts": attempts,
@@ -338,6 +368,35 @@ class RunnerHealer:
         }
 
     # -- helpers --------------------------------------------------------------
+    @staticmethod
+    def _valid_candidate(candidate: Any) -> dict[str, Any] | None:
+        """Validate the heal provider's candidate before it becomes a proposal.
+
+        Required keys, a finite numeric confidence in [0, 1] and non-empty
+        selector/file strings; anything else is refused (``None``).
+        """
+        if not isinstance(candidate, dict):
+            return None
+        if any(key not in candidate for key in _CANDIDATE_KEYS):
+            return None
+        confidence = candidate.get("confidence")
+        if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
+            return None
+        try:
+            value = float(confidence)
+        except (OverflowError, ValueError):
+            return None
+        if not math.isfinite(value) or value < 0.0 or value > 1.0:
+            return None
+        for key in ("old_selector", "new_selector", "file_path"):
+            item = candidate.get(key)
+            if not isinstance(item, str) or not item.strip():
+                return None
+        for key in ("old_source", "new_source"):
+            if not isinstance(candidate.get(key), str):
+                return None
+        return {**candidate, "confidence": value}
+
     def _assert_runner_contained(self, project_id: str) -> None:
         """F-6 (design:24): the binary must be an absolute path outside the
         project's declared ``workspace_path`` — otherwise a project the pipeline

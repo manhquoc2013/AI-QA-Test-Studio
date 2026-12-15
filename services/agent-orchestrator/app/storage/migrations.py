@@ -71,16 +71,17 @@ def _column_names(conn: sqlite3.Connection, table: str) -> tuple[str, ...]:
 def _v1_task_steps(conn: sqlite3.Connection) -> None:
     """Create ``task_steps``; repair a partial table stranded by a pre-atomic v0."""
     existing = _column_names(conn, "task_steps")
-    if existing and set(existing) != set(_TASK_STEPS_V1_COLUMNS):
+    required = set(_TASK_STEPS_V1_COLUMNS)
+    if existing and not required.issubset(existing):
         # Reachable only at user_version 0: migrate() dispatches v0 -> v1, so a
         # wrong-shaped table here is the M-009-F027-01 strand, not a shipped
         # shape. Rebuild it — a partial table cannot answer a resume.
         conn.execute("DROP TABLE task_steps")
     conn.execute(_TASK_STEPS_V1)
     columns = _column_names(conn, "task_steps")
-    if set(columns) != set(_TASK_STEPS_V1_COLUMNS):
+    if not required.issubset(columns):
         raise RuntimeError(
-            f"task_steps has columns {columns!r}, expected {_TASK_STEPS_V1_COLUMNS!r}"
+            f"task_steps has columns {columns!r}, missing {sorted(required - set(columns))!r}"
         )
 
 
@@ -300,7 +301,18 @@ def _v4_campaigns(conn: sqlite3.Connection) -> None:
     # fresh one converge on the same shape (AC-35).
     from app.storage import db as _db
 
-    _db.ensure_campaign_schema(conn)
+    started = False
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")
+        started = True
+    try:
+        # commit=False: stay inside migrate()'s step transaction so the DDL and
+        # PRAGMA user_version=4 commit (or roll back) together.
+        _db.ensure_campaign_schema(conn, commit=False)
+    except Exception:
+        if started:
+            conn.rollback()
+        raise
 
 
 def _v5_plugin_audit(conn: sqlite3.Connection) -> None:

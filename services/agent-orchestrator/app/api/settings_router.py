@@ -25,7 +25,14 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 _MISSING = object()
 
 
-def _validate_records(key: str, value: Any) -> None:
+def _validate_records(
+    request: Request,
+    key: str,
+    value: Any,
+    *,
+    scope: str = "global",
+    scope_id: str = "",
+) -> None:
     """SEC-R1/TM-1: the generic write path may not store a record its own route
     would refuse.
 
@@ -37,25 +44,175 @@ def _validate_records(key: str, value: Any) -> None:
     same validator runs here, before the CAS write, so a refused record leaves no
     row and no audit entry.
     """
-    if key != PROVIDERS_KEY or not isinstance(value, list):
+    if key == PROVIDERS_KEY:
+        if not isinstance(value, list):
+            return
+        for index, item in enumerate(value):
+            if not isinstance(item, dict):
+                continue  # the store's list-of-objects check reports the shape
+            record = {name: field for name, field in item.items() if name != "id"}
+            try:
+                validate_provider(item.get("id"), record)
+            except SettingValueError as exc:
+                # The wire carries no free-text message, so the record index rides on
+                # the field name: `value[2].secret_ref` says which record and why.
+                raise SettingValueError(
+                    exc.code,
+                    f"models.providers[{index}]: {exc}",
+                    key=key,
+                    field=f"value[{index}].{exc.field}" if exc.field else f"value[{index}]",
+                    expected=exc.expected,
+                    allowed=exc.allowed,
+                ) from None
         return
-    for index, item in enumerate(value):
-        if not isinstance(item, dict):
-            continue  # the store's list-of-objects check reports the shape
-        record = {name: field for name, field in item.items() if name != "id"}
+
+    if key == "skills.limits":
+        if not isinstance(value, dict):
+            return
+        from app.skills.install import InstallLimits
+
+        allowed = ("max_bytes", "max_entries")
+        unknown = sorted(set(value) - set(allowed))
+        if unknown:
+            raise SettingValueError(
+                "unknown_field",
+                f"skills.limits: unknown field {unknown[0]}",
+                key=key,
+                field=f"value.{unknown[0]}",
+                allowed=list(allowed),
+            )
+        caps = {
+            "max_bytes": InstallLimits.max_bytes,
+            "max_entries": InstallLimits.max_entries,
+        }
+        for name, cap in caps.items():
+            if name not in value:
+                continue
+            raw = value[name]
+            if isinstance(raw, bool) or not isinstance(raw, int) or not 1 <= raw <= cap:
+                raise SettingValueError(
+                    "invalid_type",
+                    f"skills.limits.{name} must be an integer in 1..{cap}",
+                    key=key,
+                    field=f"value.{name}",
+                    expected=f"int 1..{cap}",
+                )
+        return
+
+    if key == "models.bindings":
+        if not isinstance(value, dict):
+            return
+        from app.models.bindings import validate_binding_map
+
         try:
-            validate_provider(item.get("id"), record)
+            rv = _store(request).resolve(
+                key=PROVIDERS_KEY, scope=scope, scope_id=scope_id
+            )
+            providers = rv.value if isinstance(rv.value, list) else []
+        except UnknownSettingKey:
+            providers = []
+        try:
+            validate_binding_map(
+                value, [item for item in providers if isinstance(item, dict)]
+            )
         except SettingValueError as exc:
-            # The wire carries no free-text message, so the record index rides on
-            # the field name: `value[2].secret_ref` says which record and why.
+            field = exc.field
+            if field == "bindings":
+                field = "value"
+            elif field:
+                field = f"value.{field}"
+            else:
+                field = "value"
             raise SettingValueError(
                 exc.code,
-                f"models.providers[{index}]: {exc}",
+                f"models.bindings: {exc}",
                 key=key,
-                field=f"value[{index}].{exc.field}" if exc.field else f"value[{index}]",
+                field=field,
                 expected=exc.expected,
                 allowed=exc.allowed,
             ) from None
+        return
+
+    if key == "mcp.connections":
+        if not isinstance(value, list):
+            return
+        from app.mcp.connection_keys import McpRefusal, validate_record
+
+        seen: set[str] = set()
+        for index, item in enumerate(value):
+            try:
+                record = validate_record(item, label=f"value[{index}]")
+            except McpRefusal as exc:
+                raise SettingValueError(
+                    exc.code,
+                    f"mcp.connections[{index}]: {exc}",
+                    key=key,
+                    field=exc.field or f"value[{index}]",
+                    expected=exc.expected,
+                ) from None
+            if record["id"] in seen:
+                raise SettingValueError(
+                    "duplicate_id",
+                    f"mcp.connections[{index}]: duplicate connection id",
+                    key=key,
+                    field=f"value[{index}].id",
+                    expected="unique connection id",
+                )
+            seen.add(record["id"])
+        return
+
+    if key == "mcp.policy":
+        if not isinstance(value, dict):
+            return
+        from app.mcp.connection_keys import McpRefusal
+        from app.mcp.policy import validate_policy
+
+        try:
+            validate_policy(value)
+        except McpRefusal as exc:
+            raise SettingValueError(
+                exc.code,
+                f"mcp.policy: {exc}",
+                key=key,
+                field=exc.field,
+                expected=exc.expected,
+            ) from None
+        return
+
+    if key == "skills.pins":
+        if not isinstance(value, dict):
+            return
+        from app.extensions.manifest import _ID_RE
+
+        for skill_id, version in value.items():
+            if (
+                not isinstance(skill_id, str)
+                or not _ID_RE.match(skill_id)
+                or ".." in skill_id
+                or "/" in skill_id
+                or "\\" in skill_id
+            ):
+                raise SettingValueError(
+                    "invalid_type",
+                    "skills.pins keys must be skill ids",
+                    key=key,
+                    field="value",
+                    expected="skill id",
+                )
+            label = f"value.{skill_id}"
+            if (
+                not isinstance(version, str)
+                or not version.strip()
+                or len(version) > 64
+            ):
+                raise SettingValueError(
+                    "invalid_type",
+                    f"skills.pins.{skill_id} must be a version string",
+                    key=key,
+                    field=label,
+                    expected="non-empty version string of at most 64 characters",
+                )
+        return
 
 
 def get_schema(request: Request) -> dict[str, Any]:
@@ -140,7 +297,7 @@ async def validate_setting(request: Request) -> dict[str, Any]:
             detail={"code": "invalid_type", "field": "scope", "expected": "string"},
         )
     try:
-        _validate_records(key, body["value"])
+        _validate_records(request, key, body["value"], scope=scope, scope_id=scope_id)
         valid, errors, normalized = _store(request).validate(
             key=key, scope=scope, scope_id=scope_id, value=body["value"]
         )
@@ -181,7 +338,7 @@ async def put_setting(key: str, request: Request) -> Response:
             },
         )
     try:
-        _validate_records(key, body["value"])
+        _validate_records(request, key, body["value"], scope=scope, scope_id=scope_id)
         result = _store(request).put(
             key=key,
             scope=scope,

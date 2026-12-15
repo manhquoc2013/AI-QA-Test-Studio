@@ -22,6 +22,10 @@ _EXC_RE = re.compile(r"step=\d+\s+([A-Za-z_][\w.]*)")
 _SELECTOR_RE = re.compile(
     r"Locator not found:\s*selector=(.+?)(?:\s+after\s+\d+ms)?\s*(?:\n|$)"
 )
+_METADATA_PREFIXES = ("run_id=", "case_id=", "exit_code=", "timed_out=")
+_ERROR_HINT_RE = re.compile(
+    r"(?i)(AssertionError|Error|Exception|Locator not found|Traceback|FAILED|timed out)"
+)
 
 
 class InsufficientEvidence(RuntimeError):
@@ -102,8 +106,20 @@ class Analyzer:
 
     @staticmethod
     def _reason(text: str) -> str:
+        """A human reason: skip runner header/metadata lines and prefer the
+        first error or assertion line over the surrounding log body."""
+        candidates: list[str] = []
         for line in text.splitlines():
             stripped = line.strip()
-            if stripped:
-                return re.sub(r"^step=\d+\s+", "", stripped)
+            if not stripped or stripped.startswith("---"):
+                continue
+            lowered = stripped.lower()
+            if any(lowered.startswith(prefix) for prefix in _METADATA_PREFIXES):
+                continue
+            candidates.append(re.sub(r"^step=\d+\s+", "", stripped))
+        for line in candidates:
+            if _ERROR_HINT_RE.search(line):
+                return line
+        if candidates:
+            return candidates[0]
         return text.strip()

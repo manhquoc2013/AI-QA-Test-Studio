@@ -103,9 +103,10 @@ def canonicalize(url: str, base: str | None = None) -> str:
     scheme = parts.scheme.lower()
     host = (parts.hostname or "").lower()
     port = parts.port
-    netloc = host
+    host_part = f"[{host}]" if ":" in host else host
+    netloc = host_part
     if port and not ((scheme == "http" and port == 80) or (scheme == "https" and port == 443)):
-        netloc = f"{host}:{port}"
+        netloc = f"{host_part}:{port}"
 
     segments: list[str] = []
     for segment in parts.path.split("/"):
@@ -117,8 +118,6 @@ def canonicalize(url: str, base: str | None = None) -> str:
             continue
         segments.append(segment)
     path = "/" + "/".join(segments)
-    if parts.path.endswith("/") and segments:
-        path += "/"
 
     query = urlencode(sorted(parse_qsl(parts.query, keep_blank_values=True)))
     return urlunsplit((scheme, netloc, path, query, ""))
@@ -136,7 +135,25 @@ def crawl(first: Any, entry_url: Any = None, config: CrawlConfig | None = None) 
     port, cfg = _resolve_args(first, entry_url, config)
     started = time.perf_counter()
 
-    entry = canonicalize(cfg.entry_url)
+    try:
+        entry = canonicalize(cfg.entry_url)
+    except ValueError as exc:
+        raw_entry = str(cfg.entry_url or "").strip()
+        elapsed_ms = int((time.perf_counter() - started) * 1000)
+        return CrawlResult(
+            rows=[
+                PageInventoryRow(
+                    url=raw_entry,
+                    canonical_url=raw_entry,
+                    title=None,
+                    depth=0,
+                    state="error",
+                    error=f"{type(exc).__name__}: {exc}",
+                )
+            ],
+            truncated_reason=None,
+            elapsed_ms=elapsed_ms,
+        )
     origin = origin_of(entry)
     max_depth = max(0, int(cfg.max_depth))
     max_pages = max(1, int(cfg.max_pages))

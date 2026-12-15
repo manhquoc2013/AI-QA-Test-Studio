@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,6 +37,7 @@ from app.campaigns.verdict import (
     INDETERMINATE,
     PASS,
     UNKNOWN,
+    VERDICTS,
     aggregate_verdict,
     derive_verdict,
 )
@@ -101,7 +103,10 @@ class CampaignService:
         needed stays read-only; idempotent because ``ensure_campaign_schema`` is.
         """
         if not self._schema_ready:
-            ensure_campaign_schema(self.repo._conn)
+            def _ensure(conn: Any) -> None:
+                ensure_campaign_schema(conn, commit=False)
+
+            self.repo.write_tx(_ensure)
             self._schema_ready = True
 
     # -- design / start -------------------------------------------------------
@@ -243,15 +248,18 @@ class CampaignService:
             timed_out=timed_out,
             policy_blocked=policy_blocked,
         )
+        gate_cb: Any = None
         if verdict == PASS:
             # SCR-2 / NFR-3 / SEC-M13-02: a PASS is written only with a complete
             # bundle for a still-pinned case set. The check is UNCONDITIONAL —
             # omitting ``evidence_dir`` used to record a PASS with no bundle at
             # all, and ``resume`` never re-reads evidence (SCR-2), so that PASS
             # stayed reusable forever.
-            verdict, summary_text = self._gate_pass(
-                campaign, case_id, evidence_dir, run_id, summary_text
-            )
+            def _gate(conn: Any, current: dict[str, Any]) -> tuple[str, Optional[str], Optional[str]]:
+                return self._gate_pass(
+                    conn, current, case_id, evidence_dir, run_id, summary_text
+                )
+            gate_cb = _gate
         checks_json = (
             None
             if check_results is None
@@ -270,16 +278,18 @@ class CampaignService:
             check_results_json=checks_json,
             failure_branch=failure_branch,
             case_status=case_status,
+            gate=gate_cb,
         )
 
     def _gate_pass(
         self,
+        conn: Any,
         campaign: dict[str, Any],
         case_id: str,
         evidence_dir: Optional[str],
         run_id: Optional[str],
         summary_text: Optional[str],
-    ) -> tuple[str, Optional[str]]:
+    ) -> tuple[str, Optional[str], Optional[str]]:
         """``(PASS, summary)`` only for complete evidence of a still-pinned case.
 
         SEC-M13-02: the gate is unconditional. ``resume`` reuses a recorded PASS
@@ -291,7 +301,7 @@ class CampaignService:
         only while the payload still yields the pinned ``case_set_hash``.
         """
         reason: Optional[str] = None
-        if self._current_case_set_hash(campaign["campaign_id"]) != campaign[
+        if self._current_case_set_hash(conn, campaign["id"]) != campaign[
             "case_set_hash"
         ]:
             reason = "pinned case set changed after design: design a new campaign"
@@ -299,34 +309,68 @@ class CampaignService:
             reason = "evidence incomplete: missing ['evidence_dir']"
         elif not run_id:
             reason = "evidence incomplete: missing ['run_id']"
+        elif not self._evidence_dir_bound(
+            conn, campaign["project_id"], case_id, run_id, evidence_dir
+        ):
+            reason = "evidence incomplete: evidence_dir outside project evidence root"
         else:
             bundle = verify_bundle_dir(
-                Path(evidence_dir), required=self._evidence_profile(case_id)
+                Path(evidence_dir), required=self._evidence_profile(conn, case_id)
             )
             if bundle["status"] != "complete":
                 reason = f"evidence incomplete: missing {bundle['missing']}"
         if reason is None:
-            return PASS, summary_text
-        return UNKNOWN, f"{reason} | {summary_text or ''}"
+            return PASS, summary_text, evidence_dir
+        return UNKNOWN, f"{reason} | {summary_text or ''}", evidence_dir
 
-    def _current_case_set_hash(self, campaign_id: str) -> str:
+    def _evidence_dir_bound(
+        self,
+        conn: Any,
+        project_id: str,
+        case_id: str,
+        run_id: str,
+        evidence_dir: str,
+    ) -> bool:
+        try:
+            resolved = Path(evidence_dir).resolve()
+        except OSError:
+            return False
+        tail = resolved.parts[-3:]
+        if len(tail) != 3 or [os.path.normcase(p) for p in tail] != [
+            os.path.normcase(str(project_id)),
+            os.path.normcase(str(run_id)),
+            os.path.normcase(str(case_id)),
+        ]:
+            return False
+        row = conn.execute(
+            "SELECT evidence_root_dir FROM projects WHERE id = ?", (project_id,)
+        ).fetchone()
+        if row is not None and row[0]:
+            root = Path(str(row[0])).resolve()
+            try:
+                resolved.relative_to(root)
+            except ValueError:
+                return False
+        return True
+
+    def _current_case_set_hash(self, conn: Any, campaign_id: str) -> str:
         """``case_set_hash`` the pinned ids would get from their live payloads
         (SEC-M13-07: an edit after ``design`` can weaken the evidence profile)."""
         ids = self.repo.list_campaign_case_ids(campaign_id)
         versions: dict[str, str] = {}
         for case_id in ids:
-            row = self.repo._conn.execute(
+            row = conn.execute(
                 "SELECT payload_json FROM test_cases WHERE id = ?", (case_id,)
             ).fetchone()
             versions[case_id] = _case_version(row[0] if row is not None else None)
         return case_set_hash(ids, versions)
 
     # -- resume ---------------------------------------------------------------
-    def _evidence_profile(self, case_id: str) -> tuple[str, ...]:
+    def _evidence_profile(self, conn: Any, case_id: str) -> tuple[str, ...]:
         """The evidence kinds this case owes (SCR-2): a case with a runnable
         ``command`` payload is a process case and owes its log only; a browser
         case owes the full v2 set."""
-        row = self.repo._conn.execute(
+        row = conn.execute(
             "SELECT payload_json FROM test_cases WHERE id = ?", (case_id,)
         ).fetchone()
         payload: Any = {}
@@ -397,13 +441,17 @@ class CampaignService:
             if verdict is None:
                 counts["missing"] += 1
                 continue
-            present.append(verdict)
+            if verdict not in VERDICTS:
+                verdict = UNKNOWN
             counts[_COUNT_KEYS.get(verdict, "unknown")] += 1
-            # A PASS on a build that is not git-resolved is stale, never reusable.
+            # A PASS on a build that is not git-resolved is stale, never reusable
+            # (AC-34: the stale counter increments while the campaign verdict
+            # still counts the observed PASS — the oracle test_f052 pins this).
             if verdict == PASS and not (
                 campaign["build_identity"] == "git" and campaign["build_sha"]
             ):
                 counts["stale"] += 1
+            present.append(verdict)
 
         return {
             "campaign": campaign,

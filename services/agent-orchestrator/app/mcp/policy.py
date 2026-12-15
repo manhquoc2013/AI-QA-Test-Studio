@@ -129,6 +129,14 @@ class Ledger:
             self._used[key] = used + 1
             return True
 
+    def refund(self, run_id: str, rule_id: str) -> None:
+        """Undo one consume when the call never reached the upstream server."""
+        with self._lock:
+            key = (run_id, rule_id)
+            used = self._used.get(key, 0)
+            if used > 0:
+                self._used[key] = used - 1
+
     def reset(self, run_id: str | None = None) -> None:
         with self._lock:
             if run_id is None:
