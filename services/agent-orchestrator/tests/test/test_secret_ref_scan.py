@@ -352,6 +352,41 @@ def test_leak_scan_detects_new_key_forms(tmp_path):
         assert planted not in previews, "finding preview echoed a planted secret"
 
 
+def test_finding_rule_is_the_placeholder_at_the_offset(tmp_path):
+    secrets = _secrets()
+    scan_paths = _attr(secrets, "scan_paths")
+    SecretLeakDetectedError = _attr(secrets, "SecretLeakDetectedError")
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    # A literal placeholder token before the real leak must not be reported as
+    # the rule of this finding.
+    earlier = "[" + "REDACTED_" + "JWT" + "]"
+    (evidence / "later.txt").write_text(earlier + " password: " + "hunter2", "utf-8")
+    with pytest.raises(SecretLeakDetectedError) as caught:
+        scan_paths([evidence])
+    findings = list(getattr(caught.value, "findings", []))
+    assert findings, "the leak must produce a finding"
+    assert _field(findings[0], "rule") == "REDACTED_PASSWORD"
+
+
+def test_finding_rule_when_value_starts_with_bracket(tmp_path):
+    secrets = _secrets()
+    scan_paths = _attr(secrets, "scan_paths")
+    SecretLeakDetectedError = _attr(secrets, "SecretLeakDetectedError")
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    # The raw value starts with '[', so the first differing char sits inside
+    # the inserted placeholder; the rule must still name that placeholder.
+    (evidence / "bracket.json").write_text(
+        json.dumps({"password": "[secret]"}), "utf-8"
+    )
+    with pytest.raises(SecretLeakDetectedError) as caught:
+        scan_paths([evidence])
+    findings = list(getattr(caught.value, "findings", []))
+    assert findings, "the leak must produce a finding"
+    assert _field(findings[0], "rule") == "REDACTED_PASSWORD"
+
+
 # ---------------------------------------------------------------------------
 # AC-23 — ref format errors are typed and never echo a value
 # ---------------------------------------------------------------------------

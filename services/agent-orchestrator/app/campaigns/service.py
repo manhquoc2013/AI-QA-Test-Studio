@@ -119,6 +119,16 @@ class CampaignService:
         self.repo = repo
         # Optional binding to the real EvidenceStore root; validated in
         # addition to the project's configured evidence_root_dir when set.
+        # Callers that do not inject the store root still bind to the process's
+        # configured evidence root (`AI_QA_EVIDENCE_ROOT` / `QA_EVIDENCE_ROOT`)
+        # when one is set; with neither configured the historical tail-only
+        # check applies (the F-052 oracle writes bundles under tmp_path).
+        if evidence_root is None:
+            evidence_root = (
+                os.environ.get("AI_QA_EVIDENCE_ROOT")
+                or os.environ.get("QA_EVIDENCE_ROOT")
+                or None
+            )
         self._evidence_root = evidence_root
         self._schema_ready = False
 

@@ -218,6 +218,17 @@ def test_authorization_basic_and_proxy_authorization_masked():
         assert mask(out) == out
 
 
+def test_authorization_digest_masked_whole_header():
+    sample = (
+        "Authorization: Digest username=" + '"u", realm="r", response="abc123"'
+    )
+    out = mask(sample)
+    assert "abc123" not in out
+    assert "username" not in out
+    assert out == "Authorization: " + API_KEY
+    assert mask(out) == out
+
+
 def test_json_escaped_quote_value_masked_whole():
     sample = '{"password": "hu\\"nter2"}'
     out = mask(sample)

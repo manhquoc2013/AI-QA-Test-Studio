@@ -174,7 +174,8 @@ _API_KEY_HEADER_RE = re.compile(
     r"\b(?:x-api-key|x-auth-token)\s*:\s*\S+", re.IGNORECASE
 )
 _AUTH_HEADER_RE = re.compile(
-    r"(?P<prefix>(?:Proxy-)?Authorization\s*:\s*)(?:Bearer|Basic|Token)\s+\S+",
+    r"(?P<prefix>(?:Proxy-)?Authorization\s*:\s*)"
+    r"(?:Bearer|Basic|Token|Digest)\s+[^\r\n]+",
     re.IGNORECASE,
 )
 
@@ -208,17 +209,6 @@ _KEY_PLACEHOLDER = {
     "x-api-key": API_KEY,
 }
 
-# Suffix keywords shared with the mask() key-name rules so mask_value and mask
-# agree on underscore/hyphen-prefixed keys (`client_secret`, `csrf_token`, …).
-_KEY_TAIL_PLACEHOLDER = {
-    "password": PASSWORD,
-    "passwd": PASSWORD,
-    "pwd": PASSWORD,
-    "secret": PASSWORD,
-    "token": API_KEY,
-}
-
-
 # Separator-free form of `_BENIGN_TOKEN_NAMES`; `_placeholder_for_key` strips
 # `_`/`-` before the membership test so snake_case and camelCase agree.
 _BENIGN_TOKEN_KEYS = frozenset(_BENIGN_TOKEN_NAMES)
@@ -234,15 +224,13 @@ def _placeholder_for_key(key: Any) -> str | None:
         return None
     if normalized.endswith(("api_key", "api-key", "apikey")):
         return API_KEY
-    compact = normalized.replace("_", "").replace("-", "").replace(".", "")
-    if compact.endswith("privatekey") or compact.endswith("privatekeys"):
+    dirty_compact = compact.replace(".", "")
+    if dirty_compact.endswith(("privatekey", "privatekeys")):
         return PRIVATE_KEY
-    if compact.endswith("key") and "secret" in compact:
+    if dirty_compact.endswith("key") and "secret" in dirty_compact:
         return PASSWORD
+    # Separator-shared suffix keywords: `client_secret`, `csrf_token`, `dbPwd`…
     tail = normalized.rsplit("_", 1)[-1].rsplit("-", 1)[-1]
-    placeholder = _KEY_TAIL_PLACEHOLDER.get(tail)
-    if placeholder is not None:
-        return placeholder
     if tail.endswith(("secret", "password", "passwd", "pwd")):
         return PASSWORD
     if tail.endswith(("token", "apikey")):
@@ -252,7 +240,7 @@ def _placeholder_for_key(key: Any) -> str | None:
 
 # Order matters: broadest contextual patterns first so a connection string or URI
 # is redacted as one unit before its key=value fragments are scanned.
-_RULES: tuple[tuple[re.Pattern[str], Any], ...] = (
+_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (_PEM_RE, PRIVATE_KEY),
     (_COOKIE_HEADER_RE, PASSWORD),
     (_API_KEY_HEADER_RE, API_KEY),
