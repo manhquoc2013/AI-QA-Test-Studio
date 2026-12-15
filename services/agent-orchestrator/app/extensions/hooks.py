@@ -241,9 +241,15 @@ def ensure_loaded(
 
     The first call in a process loads; every later call returns the active set
     without touching the disk or the audit log (``force`` re-scans). ``root`` wins,
-    else ``QA_EXTENSIONS_ROOT``, else ``<app-data>/extensions``; when that tree is
-    absent nothing is loaded and **no database is opened**, so M-011 generation on
-    a machine without extensions stays byte-identical.
+    else ``QA_EXTENSIONS_ROOT``, else ``<app-data>/extensions``.
+
+    M-16: a caller that names an explicit ``root`` which does not exist gets
+    nothing loaded, no created tree, **no database opened** and no sticky
+    ``_BOOTSTRAPPED`` (a missing named root cannot poison a later valid call).
+    The default path (``root is None``) is different: the builtin level ships
+    inside the package and the loader always scans ``PACKAGE_BUILTIN``, so the
+    builtins load on a clean install even before ``<app-data>/extensions``
+    exists — and that default tree is still never created here.
 
     ``audit`` wins, else a ``PluginAuditWriter`` over ``repository`` (the bridge
     owns one), else one over a repository this call opens on ``db_path`` and keeps
@@ -260,11 +266,12 @@ def ensure_loaded(
             return _ACTIVE
         if _ACTIVE is not None and not force:
             return _ACTIVE  # another entry point already armed this process
-        resolved = Path(root).expanduser() if root is not None else extensions_root()
-        if not resolved.is_dir():
-            # ADR-013: an absent tree means no load and no DB open, and the default
-            # tree is never created. _BOOTSTRAPPED stays unset so a missing root
-            # cannot poison a later call that names a valid one (M-16).
+        explicit_root = root is not None
+        resolved = Path(root).expanduser() if explicit_root else extensions_root()
+        if explicit_root and not resolved.is_dir():
+            # ADR-013 + M-16: an explicitly named root that is absent means no
+            # load, no DB open and no created tree. _BOOTSTRAPPED stays unset so
+            # a missing root cannot poison a later call that names a valid one.
             return _ACTIVE
         writer = audit if audit is not None else _audit_writer(repository, db_path)
         loaded = load(
@@ -582,9 +589,10 @@ def _within_root(root_real: str, candidate: str) -> bool:
 def _artifacts(root: Path) -> dict[str, Path]:
     """``{relative_posix_path: path}`` for every artifact under ``root`` (bounded).
 
-    Links (symlink or win32 junction) are never followed outside ``root`` and a
+    Links (symlink or win32 junction) are never followed outside ``root``, a
     tree over ``MAX_GATE_FILES`` is refused fail-closed instead of silently
-    scanning only a prefix (H-12).
+    scanning only a prefix (H-12), and an entry the scan cannot read is refused
+    as well: an incomplete scan must never look like a pass (C-01).
     """
     if not root.is_dir():
         return {}
@@ -596,8 +604,11 @@ def _artifacts(root: Path) -> dict[str, Path]:
         try:
             with os.scandir(str(current)) as iterator:
                 entries = sorted(iterator, key=lambda entry: entry.name)
-        except OSError:
-            continue
+        except OSError as exc:
+            relative = "" if current == root else current.relative_to(root).as_posix()
+            raise ArtifactScanError(
+                relative, f"unreadable_directory: {exc.strerror or exc}"
+            ) from exc
         for entry in entries:
             if current == root and entry.name == EXTENSIONS_DIRNAME:
                 continue
@@ -605,8 +616,10 @@ def _artifacts(root: Path) -> dict[str, Path]:
             relative = path.relative_to(root).as_posix()
             try:
                 info = os.lstat(entry.path)
-            except OSError:
-                continue
+            except OSError as exc:
+                raise ArtifactScanError(
+                    relative, f"unreadable_entry: {exc.strerror or exc}"
+                ) from exc
             if _is_link(info):
                 if not _within_root(root_real, entry.path):
                     raise ArtifactScanError(relative, "link_outside_artifact_root")

@@ -232,13 +232,34 @@ def test_m16_missing_root_does_not_create_tree_or_db_and_is_not_sticky(tmp_path)
     assert loaded.loaded
 
 
-def test_m16_default_tree_absent_opens_no_db_and_creates_no_tree(tmp_path, monkeypatch):
+def test_m16_default_tree_absent_still_loads_packaged_builtins(tmp_path, monkeypatch):
     default_root = tmp_path / "default-extensions"
-    default_db = tmp_path / "default.db"
     monkeypatch.setattr(hooks, "extensions_root", lambda: default_root)
-    assert hooks.ensure_loaded(db_path=default_db) is None
-    assert not default_root.exists()
-    assert not default_db.exists()
+    _conn, writer = _db(tmp_path)
+    loaded = hooks.ensure_loaded(audit=writer)
+    assert loaded is not None, "a clean install must still load packaged builtins"
+    assert loaded.loaded, "the builtin level ships inside the package"
+    assert not default_root.exists(), "the app-data tree is still never created"
+
+
+def test_h12_unreadable_artifact_directory_is_refused(tmp_path, monkeypatch):
+    artifacts = tmp_path / "artifacts"
+    (artifacts / "sub").mkdir(parents=True)
+    (artifacts / "ok.txt").write_text("ok\n", encoding="utf-8")
+    real_scandir = os.scandir
+    blocked = os.path.normcase(os.fspath(artifacts / "sub"))
+
+    def fake_scandir(path):
+        if os.path.normcase(os.fspath(path)) == blocked:
+            raise PermissionError(13, "denied", path)
+        return real_scandir(path)
+
+    monkeypatch.setattr(hooks.os, "scandir", fake_scandir)
+    outcome = _loaded(tmp_path)
+    with pytest.raises(RuleBlocked) as caught:
+        hooks.after_generate(outcome, _Generated(artifacts))
+    assert caught.value.findings[0].rule_id == "artifact-scan"
+    assert "unreadable_directory" in caught.value.findings[0].message
 
 
 # -- M-17: pin refusal with an empty pinned view fails closed -----------------
