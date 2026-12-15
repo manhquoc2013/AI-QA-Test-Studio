@@ -176,3 +176,282 @@ def test_placeholder_inventory_exactly_five():
     )
     found = set(re.findall(r"\[REDACTED_[A-Z_]+\]", sample))
     assert found and found <= expected
+
+
+@pytest.mark.parametrize(
+    ("label", "sample", "leaked", "placeholder"),
+    [
+        ("colon-password", "password: hunter2", "hunter2", PASSWORD),
+        ("colon-token", "token: abc123", "abc123", API_KEY),
+        ("json-quoted-password", '{"password": "hunter2"}', "hunter2", PASSWORD),
+        (
+            "json-quoted-client-secret",
+            '{"client_secret": "abc123"}',
+            "abc123",
+            PASSWORD,
+        ),
+        ("client-secret", "client_secret=abc123", "abc123", PASSWORD),
+        ("db-password", "db_password=abc123", "abc123", PASSWORD),
+        ("refresh-token", "refresh_token=abc123", "abc123", API_KEY),
+        ("csrf-token", "csrf_token=abc123", "abc123", API_KEY),
+        ("x-api-key", "x-api-key=abc123", "abc123", API_KEY),
+        ("csrfToken", "csrfToken=abc123", "abc123", API_KEY),
+        ("userPassword", "userPassword=abc123", "abc123", PASSWORD),
+        ("openaiApiKey", "openaiApiKey=abc123", "abc123", API_KEY),
+        ("json-quoted-csrfToken", '{"csrfToken": "abc123"}', "abc123", API_KEY),
+    ],
+)
+def test_new_key_forms_masked_and_idempotent(label, sample, leaked, placeholder):
+    out = mask(sample)
+    assert leaked not in out, f"{label} leaked through: {out}"
+    assert placeholder in out, f"{label} used the wrong placeholder: {out}"
+    assert mask(out) == out, f"{label} masking is not idempotent: {out}"
+
+
+def test_authorization_basic_and_proxy_authorization_masked():
+    credentials = "dXNlcjpwYXNz"
+    for header in ("Authorization", "Proxy-Authorization"):
+        sample = f"{header}: Basic " + credentials
+        out = mask(sample)
+        assert credentials not in out
+        assert out == f"{header}: {API_KEY}"
+        assert mask(out) == out
+
+
+def test_authorization_digest_masked_whole_header():
+    sample = (
+        "Authorization: Digest username=" + '"u", realm="r", response="abc123"'
+    )
+    out = mask(sample)
+    assert "abc123" not in out
+    assert "username" not in out
+    assert out == "Authorization: " + API_KEY
+    assert mask(out) == out
+
+
+def test_authorization_other_schemes_masked_whole_header():
+    for sample, secret in (
+        ("Authorization: NTLM TlRMTVNTUAAB", "TlRMTVNTUAAB"),
+        ("Authorization: Negotiate TlRMTVNTUAAB", "TlRMTVNTUAAB"),
+        (
+            "Authorization: AWS4-HMAC-SHA256 Credential=AKIAEXAMPLE,"
+            " SignedHeaders=host, Signature=deadbeef",
+            "AKIAEXAMPLE",
+        ),
+    ):
+        out = mask(sample)
+        assert secret not in out, f"{sample!r} leaked: {out!r}"
+        assert out == "Authorization: " + API_KEY
+        assert mask(out) == out
+
+
+def test_placeholder_prefix_with_trailing_secret_is_masked():
+    sample = "password=" + PASSWORD + "hunter2"
+    out = mask(sample)
+    assert "hunter2" not in out
+    assert out == PASSWORD
+    assert mask("password=" + PASSWORD) == "password=" + PASSWORD
+
+
+def test_json_escaped_quote_value_masked_whole():
+    sample = '{"password": "hu\\"nter2"}'
+    out = mask(sample)
+    assert "nter2" not in out
+    assert out == '{"password": "' + PASSWORD + '"}'
+    assert mask(out) == out
+
+
+def test_benign_token_keys_untouched():
+    for text in (
+        "max_tokens=5",
+        "maxTokens=5",
+        "token_budget=5",
+        "nextPageToken=abc",
+        "pageToken=abc",
+    ):
+        assert mask(text) == text, f"benign text was masked: {text!r} -> {mask(text)!r}"
+
+
+def test_idempotent_second_pass_on_new_key_forms():
+    sample = "\n".join(
+        [
+            "password: hunter2",
+            "token: abc123",
+            '{"password": "hunter2", "client_secret": "abc123"}',
+            '{"csrfToken": "abc123"}',
+            "client_secret=abc123 db_password=abc123",
+            "refresh_token=abc123 csrf_token=abc123 x-api-key=abc123",
+            "csrfToken=abc123 userPassword=abc123 openaiApiKey=abc123",
+            "Authorization: Basic " + "dXNlcjpwYXNz",
+            "Proxy-Authorization: Basic " + "dXNlcjpwYXNz",
+            '{"password": "hu\\"nter2"}',
+        ]
+    )
+    once = mask(sample)
+    assert mask(once) == once
+
+
+def test_mask_value_agrees_on_prefixed_and_camel_case_keys():
+    expected = {
+        "password": PASSWORD,
+        "client_secret": PASSWORD,
+        "db_password": PASSWORD,
+        "refresh_token": API_KEY,
+        "csrf_token": API_KEY,
+        "x-api-key": API_KEY,
+        "csrfToken": API_KEY,
+        "userPassword": PASSWORD,
+        "openaiApiKey": API_KEY,
+    }
+    assert mask_value({key: "raw-value-123" for key in expected}) == expected
+
+
+def test_mask_value_leaves_benign_token_keys_untouched():
+    benign = {
+        "max_tokens": "5",
+        "maxTokens": "5",
+        "token_budget": "5",
+        "next_page_token": "abc",
+        "nextPageToken": "abc",
+        "page_token": "abc",
+        "pageToken": "abc",
+        "max_token": "5",
+        "prevPageToken": "abc",
+        "skipToken": "abc",
+        "deltaToken": "abc",
+        "syncToken": "abc",
+    }
+    assert mask_value(benign) == benign
+
+
+def test_digit_leading_camel_case_keys_masked():
+    for sample, leaked, placeholder in (
+        ("2faToken=abc123", "abc123", API_KEY),
+        ("2faSecret=abc123", "abc123", PASSWORD),
+        ("2faPassword=abc123", "abc123", PASSWORD),
+        ('{"2faToken": "abc123"}', "abc123", API_KEY),
+    ):
+        out = mask(sample)
+        assert leaked not in out, f"{sample!r} leaked: {out!r}"
+        assert placeholder in out
+        assert mask(out) == out
+
+
+def test_mask_value_redacts_camel_case_pwd_suffix_keys():
+    raw = {"dbPwd": "hunter2", "userPwd": "123456", "adminPwd": "s3cret"}
+    assert mask_value(raw) == {
+        "dbPwd": PASSWORD,
+        "userPwd": PASSWORD,
+        "adminPwd": PASSWORD,
+    }
+    # mask() and mask_value() agree on the same key shape.
+    assert mask("dbPwd=hunter2") == PASSWORD
+
+
+def test_pagination_benign_keys_untouched_in_text():
+    for text in (
+        "maxToken=5",
+        "max_token=5",
+        "next_page_token=abc",
+        "page_token=abc",
+        "continuation_token=abc",
+        "prevPageToken=abc",
+        "previousPageToken=abc",
+        "currentPageToken=abc",
+        "skipToken=abc",
+        "deltaToken=abc",
+        "syncToken=abc",
+        "nextSyncToken=abc",
+    ):
+        assert mask(text) == text, f"benign text was masked: {text!r} -> {mask(text)!r}"
+
+
+def test_leading_dashes_preserved_while_password_masked():
+    assert mask("--password=hunter2") == "--" + PASSWORD
+    assert mask("cli --token=abc123") == "cli --" + API_KEY
+
+
+def test_benign_key_does_not_swallow_nested_or_following_secret():
+    assert "hunter2" not in mask("next_page_token:\n  password: hunter2")
+    assert PASSWORD in mask("next_page_token:\n  password: hunter2")
+    assert "hunter2" not in mask("max_tokens= password=hunter2")
+    assert PASSWORD in mask("max_tokens= password=hunter2")
+    nested = mask('{"next_page_token": {"csrfToken": "abc123"}}')
+    assert "abc123" not in nested
+    assert API_KEY in nested
+
+
+def test_dotted_keys_agree_between_mask_and_mask_value():
+    assert mask('{"auth.token": "abc123"}') == '{"auth.token": "' + API_KEY + '"}'
+    assert mask("db.password=hunter2") == PASSWORD
+    assert mask_value({"auth.token": "abc123", "db.password": "hunter2"}) == {
+        "auth.token": API_KEY,
+        "db.password": PASSWORD,
+    }
+    assert mask('{"pagination.nextPageToken": "abc"}') == '{"pagination.nextPageToken": "abc"}'
+    assert mask(".password=hunter2") == "." + PASSWORD
+    assert mask("..secret=x") == ".." + PASSWORD
+
+
+def test_benign_key_never_swallows_query_params_or_breaks_json():
+    assert mask("a..page_token=abc&password=x") == (
+        "a..page_token=abc&" + PASSWORD
+    )
+    corrupt = mask('{"page_token": "abc&password=x"}')
+    assert corrupt == '{"page_token": "abc&' + PASSWORD + '"}'
+    assert corrupt.endswith('"}')
+    assert mask('{"page_token": "abc token=xyz"}') == (
+        '{"page_token": "abc ' + API_KEY + '"}'
+    )
+
+
+def test_compound_credential_keys_masked_in_text_and_dict():
+    assert mask("secret_key=abc123") == PASSWORD
+    assert mask("secretKey=abc123") == PASSWORD
+    assert mask("aws_secret_access_key=abc123") == PASSWORD
+    assert mask("private_key=abc123") == PRIVATE_KEY
+    assert mask("session_id=abc123") == PASSWORD
+    assert mask("session=abc123") == PASSWORD
+    assert mask('{"secretKey": "abc123"}') == '{"secretKey": "' + PASSWORD + '"}'
+    assert mask("Authorization: Token abc123") == "Authorization: " + API_KEY
+    assert mask_value(
+        {
+            "secret_key": "abc123",
+            "secretKey": "abc123",
+            "aws_secret_access_key": "abc123",
+            "private_key": "abc123",
+            "session_id": "abc123",
+        }
+    ) == {
+        "secret_key": PASSWORD,
+        "secretKey": PASSWORD,
+        "aws_secret_access_key": PASSWORD,
+        "private_key": PRIVATE_KEY,
+        "session_id": PASSWORD,
+    }
+
+
+def test_separator_variants_and_compound_keys_masked():
+    """Leading/repeated/mixed separators and benign-prefix compound keys stay masked."""
+    cases = (
+        ("_token=abc123", API_KEY),
+        ("_password=hunter2", PASSWORD),
+        ("__secret=x", PASSWORD),
+        ("db__password=hunter2", PASSWORD),
+        ("foo--password=x", PASSWORD),
+        ("foo_-token=x", API_KEY),
+        ('{"_token": "abc123"}', API_KEY),
+        ('{"db__password": "hunter2"}', PASSWORD),
+        ("next_page_token_api_key=abc123", API_KEY),
+        ("token_budget_secret=x", PASSWORD),
+        ("max_tokens_password=x", PASSWORD),
+        ('{"page_token_api_key": "abc123"}', API_KEY),
+        ("error: password=abc123", PASSWORD),
+        ("note: token=abc123", API_KEY),
+    )
+    for sample, placeholder in cases:
+        out = mask(sample)
+        assert placeholder in out, f"{sample!r} not masked: {out!r}"
+        assert mask(out) == out
+        emitted = set(re.findall(r"\[REDACTED_[A-Z_]+\]", out))
+        assert emitted and emitted <= {API_KEY, JWT, PASSWORD, CONN_STR, PRIVATE_KEY}

@@ -89,11 +89,48 @@ def _utcnow() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _normalized_path_key(path: str | os.PathLike[str]) -> Optional[str]:
+    """Absolute, expanded, normcased path key; ``None`` when unresolvable."""
+    try:
+        resolved = Path(str(path)).expanduser().resolve()
+    except (OSError, RuntimeError, ValueError):
+        return None
+    text = os.path.normcase(str(resolved))
+    for prefix in ("\\\\?\\", "//?/"):
+        if text.startswith(prefix):
+            text = text[len(prefix):]
+            break
+    return text
+
+
+def _path_is_within(child: str, root: str) -> bool:
+    if child == root:
+        return True
+    base = root if root.endswith(("\\", "/")) else root + os.sep
+    return child.startswith(base)
+
+
 class CampaignService:
     """Campaign lifecycle over a :class:`Repository`."""
 
-    def __init__(self, repo: Any) -> None:
+    def __init__(
+        self, repo: Any, evidence_root: Optional[str | Path] = None
+    ) -> None:
         self.repo = repo
+        # Optional binding to the real EvidenceStore root; validated in
+        # addition to the project's configured evidence_root_dir when set.
+        # Callers that do not inject the store root still bind to the process's
+        # configured evidence root (`AI_QA_EVIDENCE_ROOT` / `QA_EVIDENCE_ROOT`)
+        # when one is set; with neither configured the historical tail-only
+        # check applies (the F-052 oracle writes bundles under tmp_path).
+        if evidence_root is None:
+            # A present-but-blank env root is stored as-is and fails closed in
+            # `_evidence_dir_bound` instead of silently disabling the binding.
+            for env_name in ("AI_QA_EVIDENCE_ROOT", "QA_EVIDENCE_ROOT"):
+                if env_name in os.environ:
+                    evidence_root = os.environ[env_name]
+                    break
+        self._evidence_root = evidence_root
         self._schema_ready = False
 
     def _ensure_schema(self) -> None:
@@ -330,12 +367,13 @@ class CampaignService:
         case_id: str,
         run_id: str,
         evidence_dir: str,
+        *,
+        evidence_root: Optional[str | Path] = None,
     ) -> bool:
-        try:
-            resolved = Path(evidence_dir).resolve()
-        except OSError:
+        resolved = _normalized_path_key(evidence_dir)
+        if resolved is None:
             return False
-        tail = resolved.parts[-3:]
+        tail = Path(resolved).parts[-3:]
         if len(tail) != 3 or [os.path.normcase(p) for p in tail] != [
             os.path.normcase(str(project_id)),
             os.path.normcase(str(run_id)),
@@ -345,11 +383,20 @@ class CampaignService:
         row = conn.execute(
             "SELECT evidence_root_dir FROM projects WHERE id = ?", (project_id,)
         ).fetchone()
-        if row is not None and row[0]:
-            root = Path(str(row[0])).resolve()
-            try:
-                resolved.relative_to(root)
-            except ValueError:
+        roots: list[str] = []
+        if row is not None and row[0] is not None:
+            configured = str(row[0]).strip()
+            if configured:
+                roots.append(configured)
+        injected = evidence_root if evidence_root is not None else self._evidence_root
+        if injected is not None:
+            injected_text = str(injected).strip()
+            if not injected_text:
+                return False
+            roots.append(injected_text)
+        for raw_root in roots:
+            root_key = _normalized_path_key(raw_root)
+            if root_key is None or not _path_is_within(resolved, root_key):
                 return False
         return True
 

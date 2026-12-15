@@ -27,7 +27,7 @@ from app.browser.self_healing import (
     tier_for,
     unified_diff,
 )
-from app.evidence.store import PROCESS_EVIDENCE_KINDS
+from app.campaigns.service import CampaignService
 from app.campaigns.verdict import (
     FAIL,
     PASS,
@@ -122,6 +122,12 @@ class RunnerHealer:
     ) -> None:
         self.repo = repo
         self.evidence = evidence
+        #: PASS results go through the campaign lifecycle's gated record path
+        #: (bundle re-verification, pinned-case-set re-check, evidence-root
+        #: binding inside the write transaction), never the bare repository call.
+        self._campaigns = CampaignService(
+            repo, evidence_root=getattr(evidence, "root", None)
+        )
         self.runner_binary = runner_binary
         self.workspace_root = Path(workspace_root) if workspace_root else None
         self.max_attempts = max(0, int(max_attempts))
@@ -311,26 +317,37 @@ class RunnerHealer:
 
         verdict = self._verdict(run)
         summary = run.stdout_tail[-500:]
-        if verdict == PASS:
-            # SCR-2 / NFR-3: bundle completeness is judged here, at write time,
-            # against this case's evidence profile — a process case owes its
-            # ``log`` only. A missing or tampered artefact is never PASS
-            # evidence, so the case records UNKNOWN instead.
-            bundle = self.evidence.verify_bundle(
-                project_id, run.run_id, case_id, required=PROCESS_EVIDENCE_KINDS
-            )
-            if bundle["status"] != "complete":
-                summary = f"evidence incomplete: missing {bundle['missing']} | {summary}"
-                verdict = UNKNOWN
 
         try:
-            # F-045: a production run leaves the case page beside its evidence. The
-            # bundle was already judged above, so a render fault changes no verdict.
+            # F-045: a production run leaves the case page beside its evidence. A
+            # render fault changes no verdict; a PASS is still judged at write
+            # time by the campaign gate below.
             self.evidence.render_report(project_id, run.run_id, case_id)
         except Exception:  # noqa: BLE001 - the page is a deliverable, not a gate
             pass
 
         def record(case_status: str) -> dict[str, Any]:
+            if verdict == PASS:
+                # SCR-2 / NFR-3 / SEC-M13-02 / SEC-M13-07: a PASS is written
+                # only through CampaignService's gated path, which re-verifies
+                # the evidence bundle against the live case profile and
+                # re-checks the pinned case set inside the record transaction.
+                # A failed gate records UNKNOWN, never PASS.
+                return self._campaigns.record_case_result(
+                    campaign["campaign_id"],
+                    case_id,
+                    passed=run.passed,
+                    failed=run.failed,
+                    skipped=run.skipped or 0,
+                    exit_code=run.exit_code,
+                    duration_ms=run.duration_ms,
+                    check_results=run.check_results,
+                    timed_out=run.timed_out,
+                    evidence_dir=str(evidence_dir),
+                    run_id=run.run_id,
+                    case_status=case_status,
+                    summary_text=summary,
+                )
             return self.repo.record_case_result(
                 project_id=project_id,
                 campaign_id=campaign["campaign_id"],

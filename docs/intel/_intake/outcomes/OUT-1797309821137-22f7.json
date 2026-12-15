@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "kind": "verdict",
-  "at": 1797307359788,
-  "triage_id": "TRI-1797303896896-4995",
-  "task_id": "ses_0ce75f03878f1db2a05f9921a731871a814f2d6d4723a3754097ec59d7140897",
+  "at": 1797309821137,
+  "triage_id": "TRI-1797308970943-fa21",
+  "task_id": "ses_af5dae7b5cfb7131a5b8946cdc8422433d2873d82b2bbe58d57d37954b284942",
   "seat": "code-reviewer",
   "verdict": "Changes-requested",
   "attribution": "brief",
   "measured": {
-    "loc_changed": 284,
+    "loc_changed": 192,
     "files_touched": 1
   }
 }

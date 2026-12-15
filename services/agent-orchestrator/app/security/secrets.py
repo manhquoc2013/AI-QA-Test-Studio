@@ -126,14 +126,32 @@ def resolve_secret(ref: Any, store: Any = None) -> str:
 # ---------------------------------------------------------------------------
 # leak scan (AC-19..AC-21)
 # ---------------------------------------------------------------------------
+def _rule_for(masked: str, offset: int) -> str:
+    """Placeholder label for the first difference at ``offset``.
+
+    Prefer a placeholder whose span covers ``offset`` (the replacement may
+    start before the first differing char when the raw value begins with the
+    same character), else the first placeholder after it; an earlier literal
+    placeholder in the text is never reported for this finding.
+    """
+    fallback: str | None = None
+    for match in _PLACEHOLDER_RE.finditer(masked):
+        if match.start() <= offset < match.end():
+            return match.group(0).strip("[]")
+        if fallback is None and match.start() >= offset:
+            fallback = match.group(0).strip("[]")
+    return fallback or "masked_value"
+
+
 def _finding_for(location: str, text: str) -> LeakFinding | None:
     masked = mask(text)
     if masked == text:
         return None
-    placeholder = _PLACEHOLDER_RE.search(masked)
-    rule = placeholder.group(0).strip("[]") if placeholder else "masked_value"
     offset = next((i for i, (a, b) in enumerate(zip(text, masked)) if a != b), 0)
-    preview = mask(text[max(offset - 12, 0) : offset + 24])
+    rule = _rule_for(masked, offset)
+    # Slice the already-masked text: re-masking a narrow raw slice can start
+    # inside a JSON key (`password": "x"}`) and echo the raw value back.
+    preview = masked[max(offset - 12, 0) : offset + 24]
     return LeakFinding(location=location, rule=rule, preview=preview)
 
 
@@ -228,15 +246,10 @@ def _scan_file(candidate: Path) -> LeakFinding | None:
                     offset = next(
                         (i for i, (a, b) in enumerate(zip(text, masked)) if a != b), 0
                     )
-                    placeholder = _PLACEHOLDER_RE.search(masked[offset:])
                     return LeakFinding(
                         location=f"{candidate.as_posix()}#{base + offset}",
-                        rule=(
-                            placeholder.group(0).strip("[]")
-                            if placeholder
-                            else "masked_value"
-                        ),
-                        preview=mask(text[max(offset - 12, 0) : offset + 24]),
+                        rule=_rule_for(masked, offset),
+                        preview=masked[max(offset - 12, 0) : offset + 24],
                     )
             if not chunk:
                 return None

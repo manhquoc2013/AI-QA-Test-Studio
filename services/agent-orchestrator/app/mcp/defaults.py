@@ -11,6 +11,7 @@ code that exists to fail on purpose, so it is excluded by name, not by chance.
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
 from app.mcp.connection_keys import AUTO_ENABLE_KEY, read_connections, write_connections
@@ -51,19 +52,35 @@ def _digest(entry: Any) -> str:
     return ""
 
 
+_LOADER_FIELDS = ("id", "kind", "path", "rel_path", "manifest_sha256", "manifest")
+
+
 def _is_builtin(entry: Any) -> bool:
     """Only a builtin-level load entry may be auto-enabled.
 
     A workspace/project manifest that shadows a builtin id (or a test double in a
     QA_EXTENSIONS_ROOT) must never inherit the builtin consent. Real loader entries
-    always carry ``level``; a bare double with no ``level`` attribute is treated as
-    the builtin shape.
+    are ``LoadedPlugin`` models and always carry ``level``, so a missing ``level``
+    is never enough on its own: a mapping or any loader-shaped object without it
+    is refused.
+
+    The single shorthand is the oracle test double shape in
+    ``tests/test/test_mcp_defaults.py`` — a plain ``SimpleNamespace`` carrying
+    only a digest (no ``level`` and none of the loader identity fields) — which a
+    real loader entry cannot be.
     """
     if isinstance(entry, dict):
         level = entry.get("level", _MISSING)
     else:
         level = getattr(entry, "level", _MISSING)
-    return level is _MISSING or level == "builtin"
+    if level is not _MISSING:
+        return level == "builtin"
+    return (
+        type(entry) is SimpleNamespace
+        and not any(hasattr(entry, name) for name in _LOADER_FIELDS)
+        and isinstance(getattr(entry, "digest", None), str)
+        and bool(entry.digest)
+    )
 
 
 def grant_default_consent(

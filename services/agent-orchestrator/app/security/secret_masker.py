@@ -15,8 +15,12 @@ first. Pattern groups map to exactly five named placeholders:
 10. token / api_key / *token .......... [REDACTED_API_KEY]
 
 Rules 8–10 cover `key=value`, colon/header form (`password: x`, `token: x`),
-quoted JSON keys (`{"password": "x"}`) and underscore/hyphen-prefixed keys
-(`client_secret=`, `db_password=`, `refresh_token=`, `csrf_token=`).
+quoted JSON keys (`{"password": "x"}`), underscore/hyphen-prefixed keys
+(`client_secret=`, `db_password=`, `refresh_token=`, `csrf_token=`) and
+camelCase / digit-leading key names (`csrfToken=`, `authToken:`,
+`userPassword=`, `dbPassword=`, `openaiApiKey=`, `2faToken=`,
+`{"accessToken": "x"}`). `mask` and `mask_value` share one key classifier so
+they agree on camelCase `*Pwd` keys and benign pagination/counter token keys.
 
 `mask` is idempotent: mask(mask(x)) == mask(x) — no pattern matches a placeholder.
 """
@@ -69,29 +73,95 @@ _DB_URI_RE = re.compile(
 _JSON_STR = r"\"(?:[^\"\\]|\\.)*\""
 _KV_VALUE = r"(?:" + _JSON_STR + r"|'[^']*'|[^\s,;]+)"
 # Key names may carry underscore/hyphen prefixes (`db_password`, `client_secret`,
-# `refresh_token`, `x-api-key`) but must END in the secret word so benign names
-# such as `max_tokens` or `token_budget` stay untouched.
-_KV_PREFIX = r"(?:[A-Za-z0-9]+[_-])*"
-_PWD_KEY = _KV_PREFIX + r"(?:password|passwd|pwd)"
-_SECRET_KEY = _KV_PREFIX + r"secret"
-_TOKEN_KEY = _KV_PREFIX + r"(?:token|api[_-]?key)"
+# `refresh_token`, `x-api-key`, `_token`, `db__password`) or a camelCase /
+# lower-case word prefix (`csrfToken`, `userPassword`, `openaiApiKey`,
+# `2faToken`) but must END in the secret word before `[:=]`. Pagination/counter
+# keys that end in `token` are not credentials; keep them so MCP tool results
+# and dataset rows are not corrupted by suffix masking. One canonical list
+# feeds `_placeholder_for_key`, which both `mask()` and `mask_value()` consult,
+# so text and structured payloads agree by construction.
+_BENIGN_TOKEN_NAMES: tuple[str, ...] = (
+    "nextpagetoken",
+    "pagetoken",
+    "continuationtoken",
+    "prevpagetoken",
+    "previouspagetoken",
+    "currentpagetoken",
+    "skiptoken",
+    "deltatoken",
+    "synctoken",
+    "nextsynctoken",
+    "maxtokens",
+    "maxtoken",
+    "tokenbudget",
+    "totaltokens",
+)
+
+# Generic `key=value` / `key: value` / `"key": "value"` scanner. A single linear
+# pass matches a whole key token (quoted or plain) plus its separator, asks
+# `_placeholder_for_key` to classify it, and consumes the value only when the key
+# is a secret. A benign key keeps its `key:`/`key=` text and resumes scanning at
+# the value, so a following or nested secret (`next_page_token: password=x`,
+# `pageToken=abc&password=x`) is never swallowed, and quotes/braces are never
+# eaten by a bare-value match.
+_KV_KEY_RE = re.compile(
+    r"(?:(?P<q>[\"'])(?P<qkey>[._-]*[A-Za-z0-9][A-Za-z0-9_.-]*)(?P=q)\s*[:=]\s*"
+    r"|(?<![A-Za-z0-9_.-])(?P<lead>[._-]*)(?P<key>[A-Za-z0-9][A-Za-z0-9_.-]*)\s*[:=]\s*)",
+    re.IGNORECASE,
+)
+_KV_BARE_VALUE_RE = re.compile(r"[^\s,;\"'&)}]+")
+_PLACEHOLDER_TOKEN_RE = re.compile(r"\[REDACTED_[A-Z_]+\]")
+_PLACEHOLDER_FOLLOW = set(" \t\r\n,;&\"')}]")
+_KV_SINGLE_QUOTED_RE = re.compile(r"'[^']*'")
+_KV_JSON_STRING_RE = re.compile(_JSON_STR)
 
 
-def _kv_rules(key_name: str, placeholder: str) -> tuple[tuple[re.Pattern[str], str], ...]:
-    """Build quoted-JSON-key and plain `key=value`/`key: value` rules for one key kind."""
-    quoted = re.compile(
-        r"(?P<prefix>[\"']" + key_name + r"[\"']\s*[:=]\s*)"
-        r"(?:" + _JSON_STR + r"|'[^']*'|[^\s,;}\]]+)",
-        re.IGNORECASE,
-    )
-    plain = re.compile(
-        r"(?<![A-Za-z0-9])" + key_name + r"\s*[:=]\s*" + _KV_VALUE,
-        re.IGNORECASE,
-    )
-    return (
-        (quoted, r"\g<prefix>" + '"' + placeholder + '"'),
-        (plain, placeholder),
-    )
+def _mask_key_values(text: str) -> str:
+    """Mask secret-named key/value pairs with the shared key classifier."""
+    out: list[str] = []
+    pos = 0
+    size = len(text)
+    while pos < size:
+        match = _KV_KEY_RE.search(text, pos)
+        if match is None:
+            break
+        quoted = match.group("q") is not None
+        key = match.group("qkey") if quoted else match.group("key")
+        placeholder = _placeholder_for_key(key)
+        if placeholder is None:
+            # Benign key: keep key + separator, resume at the value.
+            out.append(text[pos : match.end()])
+            pos = match.end()
+            continue
+        value_start = match.end()
+        already_masked = _PLACEHOLDER_TOKEN_RE.match(text, value_start)
+        if already_masked is not None and (
+            already_masked.end() == size
+            or text[already_masked.end()] in _PLACEHOLDER_FOLLOW
+        ):
+            # A prior rule already masked this value (e.g. an Authorization
+            # header): keep the key text and let the placeholder pass through
+            # untouched. Trailing text after the token is still masked.
+            out.append(text[pos : match.end()])
+            pos = match.end()
+            continue
+        value_match = (
+            _KV_JSON_STRING_RE.match(text, value_start)
+            or _KV_SINGLE_QUOTED_RE.match(text, value_start)
+            or _KV_BARE_VALUE_RE.match(text, value_start)
+        )
+        if value_match is None:
+            out.append(text[pos : match.end()])
+            pos = match.end()
+            continue
+        out.append(text[pos : match.start()])
+        if quoted:
+            out.append(match.group(0) + '"' + placeholder + '"')
+        else:
+            out.append((match.group("lead") or "") + placeholder)
+        pos = value_match.end()
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def _quoted_key_rule(key: str, placeholder: str) -> tuple[re.Pattern[str], str]:
@@ -110,8 +180,11 @@ _COOKIE_HEADER_RE = re.compile(r"\b(?:set-cookie|cookie)\s*:\s*[^\r\n]*", re.IGN
 _API_KEY_HEADER_RE = re.compile(
     r"\b(?:x-api-key|x-auth-token)\s*:\s*\S+", re.IGNORECASE
 )
+# Any Authorization scheme (Bearer, Basic, Token, Digest, NTLM, Negotiate,
+# AWS4-HMAC-SHA256, …) is masked through the end of the line; the scheme list
+# is deliberately not an allowlist.
 _AUTH_HEADER_RE = re.compile(
-    r"(?P<prefix>(?:Proxy-)?Authorization\s*:\s*)(?:Bearer|Basic)\s+\S+",
+    r"(?P<prefix>(?:Proxy-)?Authorization\s*:\s*)[^\r\n]+",
     re.IGNORECASE,
 )
 
@@ -145,43 +218,33 @@ _KEY_PLACEHOLDER = {
     "x-api-key": API_KEY,
 }
 
-# Suffix keywords shared with the mask() key-name rules so mask_value and mask
-# agree on underscore/hyphen-prefixed keys (`client_secret`, `csrf_token`, …).
-_KEY_TAIL_PLACEHOLDER = {
-    "password": PASSWORD,
-    "passwd": PASSWORD,
-    "pwd": PASSWORD,
-    "secret": PASSWORD,
-    "token": API_KEY,
-}
+# Separator-free form of `_BENIGN_TOKEN_NAMES`; `_placeholder_for_key` strips
+# `_`/`-` before the membership test so snake_case and camelCase agree.
+_BENIGN_TOKEN_KEYS = frozenset(_BENIGN_TOKEN_NAMES)
 
 
-# Pagination/counter keys that end in `token` are not credentials; keep them so
-# MCP tool results and dataset rows are not corrupted by suffix masking.
-_BENIGN_TOKEN_KEYS = frozenset(
-    {
-        "next_page_token",
-        "page_token",
-        "continuation_token",
-        "max_token",
-        "max_tokens",
-        "token_budget",
-        "total_tokens",
-    }
-)
-
-
-def _placeholder_for_key(key: Any) -> str | None:
+def _placeholder_for_key(key: object) -> str | None:
     normalized = str(key).strip().lower()
     placeholder = _KEY_PLACEHOLDER.get(normalized)
     if placeholder is not None:
         return placeholder
-    if normalized in _BENIGN_TOKEN_KEYS:
+    compact = normalized.replace("_", "").replace("-", "")
+    if compact in _BENIGN_TOKEN_KEYS or compact.rsplit(".", 1)[-1] in _BENIGN_TOKEN_KEYS:
         return None
     if normalized.endswith(("api_key", "api-key", "apikey")):
         return API_KEY
+    dirty_compact = compact.replace(".", "")
+    if dirty_compact.endswith(("privatekey", "privatekeys")):
+        return PRIVATE_KEY
+    if dirty_compact.endswith("key") and "secret" in dirty_compact:
+        return PASSWORD
+    # Separator-shared suffix keywords: `client_secret`, `csrf_token`, `dbPwd`…
     tail = normalized.rsplit("_", 1)[-1].rsplit("-", 1)[-1]
-    return _KEY_TAIL_PLACEHOLDER.get(tail)
+    if tail.endswith(("secret", "password", "passwd", "pwd")):
+        return PASSWORD
+    if tail.endswith(("token", "apikey")):
+        return API_KEY
+    return None
 
 
 # Order matters: broadest contextual patterns first so a connection string or URI
@@ -197,9 +260,6 @@ _RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (_BEARER_RE, API_KEY),
     (_API_KEY_RE, API_KEY),
     *(_quoted_key_rule(key, placeholder) for key, placeholder in _KEY_PLACEHOLDER.items()),
-    *_kv_rules(_PWD_KEY, PASSWORD),
-    *_kv_rules(_SECRET_KEY, PASSWORD),
-    *_kv_rules(_TOKEN_KEY, API_KEY),
 )
 
 
@@ -209,7 +269,7 @@ def mask(text: str) -> str:
         return text
     for pattern, placeholder in _RULES:
         text = pattern.sub(placeholder, text)
-    return text
+    return _mask_key_values(text)
 
 
 def mask_value(obj: Any) -> Any:
