@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable, Mapping, Optional, Sequence
 
+from app.campaigns.verdict import VERDICTS
+from app.repository.fts import quote_match_query
 from app.repository.queue import SingleWriterQueue
 from app.schemas.sop_models import SopArtifact
 
@@ -145,6 +147,12 @@ def _task_state(state: Any) -> str:
     return str(state)
 
 
+def _verdict(value: Any) -> str:
+    if value not in VERDICTS:
+        raise ValueError(f"verdict must be one of {VERDICTS}, got {value!r}")
+    return str(value)
+
+
 def _checkpoint_text(checkpoint: Any) -> Optional[str]:
     """Checkpoints are stored as JSON text (sorted keys → stable bytes)."""
     if checkpoint is None or isinstance(checkpoint, str):
@@ -176,7 +184,7 @@ class Repository:
         try:
             for story in artifact.stories:
                 conn.execute(
-                    "INSERT INTO test_stories (id, project_id, code, title,"
+                    "INSERT OR IGNORE INTO test_stories (id, project_id, code, title,"
                     " description, source_doc_id, created_at)"
                     " VALUES (?, ?, ?, ?, ?, ?, ?)",
                     (story.story_id, artifact.project_id, story.story_id, story.title,
@@ -185,7 +193,7 @@ class Repository:
                 n_stories += 1
                 for scenario in story.scenarios:
                     conn.execute(
-                        "INSERT INTO test_scenarios (id, story_id, code, title,"
+                        "INSERT OR IGNORE INTO test_scenarios (id, story_id, code, title,"
                         " description, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                         (scenario.scenario_id, story.story_id, scenario.scenario_id,
                          scenario.title, scenario.description, now),
@@ -307,13 +315,19 @@ class Repository:
         self, project_id: str, query: str, limit: int = 10
     ) -> list[dict[str, Any]]:
         """FTS5 MATCH + bm25 rank, diacritic-folded, scoped to one project (AC-17)."""
-        rows = self._conn.execute(
-            "SELECT chunk_id, content, section_path, bm25(document_chunks_fts) AS rank"
-            " FROM document_chunks_fts"
-            " WHERE document_chunks_fts MATCH ? AND project_id = ?"
-            " ORDER BY rank LIMIT ?",
-            (query, project_id, limit),
-        ).fetchall()
+        match = quote_match_query(query)
+        if not match:
+            return []
+        try:
+            rows = self._conn.execute(
+                "SELECT chunk_id, content, section_path, bm25(document_chunks_fts) AS rank"
+                " FROM document_chunks_fts"
+                " WHERE document_chunks_fts MATCH ? AND project_id = ?"
+                " ORDER BY rank LIMIT ?",
+                (match, project_id, limit),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            return []
         return [
             {"chunk_id": r[0], "content": r[1], "section_path": r[2], "rank": r[3]}
             for r in rows
@@ -661,6 +675,7 @@ class Repository:
         failure_branch: Optional[str] = None,
         runner_type: str = "playwright",
         case_status: Optional[str] = None,
+        gate: Optional[Callable[[sqlite3.Connection, dict[str, Any]], tuple[str, str, Optional[str]]]] = None,
     ) -> dict[str, Any]:
         """One case result, one transaction: run row + ``test_cases.last_run_status``.
 
@@ -668,11 +683,12 @@ class Repository:
         untouched. A second result for the same ``(campaign, case)`` UPSERTs
         that row (last write wins), so a re-run can flip the case verdict.
         """
+        _verdict(verdict)
         target = run_id or _new_id("RUN")
         return self._queue.submit(
             self._record_case_result_tx, target, project_id, campaign_id, case_id,
             verdict, exit_code, duration_ms, summary_text, evidence_dir,
-            check_results_json, failure_branch, runner_type, case_status or verdict,
+            check_results_json, failure_branch, runner_type, case_status, gate,
         )
 
     def _record_case_result_tx(
@@ -680,12 +696,13 @@ class Repository:
         verdict: str, exit_code: Optional[int], duration_ms: Optional[int],
         summary_text: Optional[str], evidence_dir: Optional[str],
         check_results_json: Optional[str], failure_branch: Optional[str],
-        runner_type: str, case_status: str,
+        runner_type: str, case_status: Optional[str], gate: Any = None,
     ) -> dict[str, Any]:
         conn = self._conn
         try:
             campaign = conn.execute(
-                "SELECT project_id, build_sha FROM campaigns WHERE id = ?", (campaign_id,)
+                "SELECT project_id, build_sha, id, build_identity, case_set_hash, status"
+                " FROM campaigns WHERE id = ?", (campaign_id,)
             ).fetchone()
             if campaign is None:
                 raise KeyError(f"unknown campaign_id {campaign_id!r}")
@@ -699,6 +716,18 @@ class Repository:
                 raise KeyError(
                     f"case {case_id!r} is not pinned to campaign {campaign_id!r}"
                 )
+            if gate is not None:
+                verdict, summary_text, evidence_dir = gate(conn, {
+                    "id": campaign[2],
+                    "campaign_id": campaign[2],
+                    "project_id": campaign[0],
+                    "build_identity": campaign[3],
+                    "build_sha": campaign[1],
+                    "case_set_hash": campaign[4],
+                    "status": campaign[5],
+                })
+            verdict = _verdict(verdict)
+            case_status = case_status or verdict
             # One row per (campaign, case): a re-record REPLACES that row's
             # outcome rather than appending a second one (AC-34: a case flips
             # FAIL→PASS on re-record and status() sees the last result).
@@ -1026,6 +1055,13 @@ class Repository:
             cursor = conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
             if cursor.rowcount == 0:
                 raise KeyError(f"unknown project {project_id!r}")
+            conn.execute(
+                "DELETE FROM document_chunks_fts WHERE project_id = ?", (project_id,)
+            )
+            conn.execute(
+                "DELETE FROM document_chunks_fts WHERE chunk_id NOT IN"
+                " (SELECT id FROM document_chunks)"
+            )
         except Exception:
             conn.rollback()
             raise
@@ -1148,11 +1184,16 @@ class Repository:
         try:
             cursor = conn.execute(
                 f"UPDATE task_steps SET {', '.join(clauses)}"
-                " WHERE run_id = ? AND step_index = ?",
+                " WHERE run_id = ? AND step_index = ? AND state != 'CANCELLED'",
                 params,
             )
             if cursor.rowcount == 0:
-                raise KeyError(f"unknown task step {run_id!r}/{step_index}")
+                exists = conn.execute(
+                    "SELECT 1 FROM task_steps WHERE run_id = ? AND step_index = ?",
+                    (run_id, step_index),
+                ).fetchone()
+                if exists is None:
+                    raise KeyError(f"unknown task step {run_id!r}/{step_index}")
         except Exception:
             conn.rollback()
             raise

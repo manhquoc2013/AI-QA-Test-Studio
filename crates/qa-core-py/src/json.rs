@@ -408,6 +408,11 @@ impl<'a> Parser<'a> {
             let f: f64 = text
                 .parse()
                 .map_err(|_| JsonError::InvalidNumber { at: start })?;
+            // Reject overflow to ±inf so every parsed value stays serializable
+            // (to_string refuses non-finite floats with NonFiniteNumber).
+            if !f.is_finite() {
+                return Err(JsonError::InvalidNumber { at: start });
+            }
             Ok(JsonValue::Number(JsonNumber::Float(f)))
         } else if let Ok(i) = text.parse::<i64>() {
             Ok(JsonValue::Number(JsonNumber::Int(i)))

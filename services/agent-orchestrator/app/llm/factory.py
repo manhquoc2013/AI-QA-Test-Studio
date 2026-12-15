@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any, cast
 
-from app.agents.complexity import declared_efforts
+from app.agents.complexity import _DECLARED_ATTRIBUTES, declared_efforts
 from app.agents.runtime import AgentRuntime
 from app.data.secrets import default_store
 from app.llm.adapter import (
@@ -60,12 +60,16 @@ class FallbackClient:
 
     @property
     def supported_efforts(self) -> frozenset[str]:
-        """The declared sets both clients accept — never a value one would drop (D5)."""
+        """The declared sets both clients accept — never a value one would drop (D5).
+
+        An absent declaration on the fallback constrains nothing and the primary's
+        set stands; a present-but-empty declaration accepts none, so the pair
+        accepts none (the same split ``declared_efforts`` applies, D4).
+        """
         primary = declared_efforts(self._primary)
-        fallback = declared_efforts(self._fallback)
-        if not fallback:
+        if not any(hasattr(self._fallback, name) for name in _DECLARED_ATTRIBUTES):
             return primary
-        return primary & fallback
+        return primary & declared_efforts(self._fallback)
 
     def complete(
         self,
@@ -210,12 +214,21 @@ class LLMFactory:
             return primary
         return FallbackClient(primary, self._client(binding.fallback, role))
 
-    def runtime_for(self, role: str, *, skill_pins: Any = None) -> AgentRuntime:
+    def runtime_for(
+        self,
+        role: str,
+        *,
+        skill_pins: Any = None,
+        project_id: str | None = None,
+        workspace_id: str | None = None,
+    ) -> AgentRuntime:
         # M-017: the runtime reads the reasoning override ladder over the same
         # store the client was resolved from (F-062-AC-2), and the M-016 binding's
         # max_tokens is the base the level multiplier scales (F-063-AC-3, OD-4).
         # M-019 D-4: a caller holding the request's layer hands its pin map in;
         # omitted, the runtime resolves ``skills.pins`` at its own scope per step.
+        # M-017 scope: without an explicit pair the runtime falls back to the
+        # most recently updated project, so a caller that knows its scope passes it.
         binding = self.resolve_binding(role)
         client = self._client(binding, role)
         if binding.fallback is not None:
@@ -223,6 +236,8 @@ class LLMFactory:
         return AgentRuntime(
             client,
             settings=self._settings,
+            project_id=project_id,
+            workspace_id=workspace_id,
             base_max_tokens=binding.max_tokens,
             selection_trail=self._selection_trail,
             selection_app=self._selection_app,

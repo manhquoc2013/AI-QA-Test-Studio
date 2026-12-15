@@ -175,3 +175,46 @@ def test_run_without_project_id_refuses_a_new_run(env):
     orchestrator = Orchestrator(repository, runtime=None, events=bus)
     with pytest.raises(ValueError):
         orchestrator.run("R-NOPROJ", _plan([], crash_at=None))
+
+
+def test_cancel_during_a_running_step_keeps_cancelled_and_emits_no_completed(env):
+    repository, project, bus = env
+    orchestrator = Orchestrator(repository, runtime=None, events=bus)
+    calls: list[str] = []
+
+    def first(key: str) -> dict:
+        calls.append(key)
+        orchestrator.cancel("R-RACE")
+        return {"step": 0}
+
+    plan = [
+        DagStep(name="step-0", action=first),
+        DagStep(name="step-1", action=lambda key: calls.append(key)),
+    ]
+    report = orchestrator.run("R-RACE", plan, project_id=project["project_id"])
+
+    assert report.status == CANCELLED
+    assert calls == ["R-RACE:00"], "the cancelled step must not be overwritten or followed"
+    assert repository.get_execution_run("R-RACE")["status"] == CANCELLED
+    states = [row["state"] for row in repository.get_task_steps("R-RACE")]
+    assert states == [CANCELLED, CANCELLED]
+    assert "session.completed" not in bus.names()
+
+
+def test_a_cancelled_step_stops_the_pass_without_completing_the_run(env):
+    repository, project, bus = env
+    orchestrator = Orchestrator(repository, runtime=None, events=bus)
+    failed = orchestrator.run(
+        "R-STEPCANCEL", _plan([], crash_at=1, once={"armed": True}),
+        project_id=project["project_id"],
+    )
+    assert failed.status == FAILED
+    repository.cancel_open_task_steps("R-STEPCANCEL")
+    calls: list[int] = []
+
+    report = orchestrator.resume("R-STEPCANCEL", _plan(calls, crash_at=None))
+
+    assert report.status == CANCELLED
+    assert calls == [1], "the failed step resumes, then the CANCELLED step stops the pass"
+    assert repository.get_execution_run("R-STEPCANCEL")["status"] != DONE
+    assert "session.completed" not in bus.names()

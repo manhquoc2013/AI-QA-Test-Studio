@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Button, Dialog, Field, StateView, Table, TextInput } from "../ui";
 import { getJson } from "../api/http";
 import { createProject } from "../api/runs";
@@ -61,7 +61,7 @@ export function ProjectSwitcher() {
 
   const selected = rows?.find((row) => row.id === selectedId) ?? null;
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -75,7 +75,13 @@ export function ProjectSwitcher() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  // Load the catalog on mount so a persisted selection shows its name without
+  // waiting for the dialog to be opened.
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const openDialog = () => {
     setOpen(true);

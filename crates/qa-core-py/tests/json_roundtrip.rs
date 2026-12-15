@@ -91,6 +91,27 @@ fn json_malformed_inputs_error_never_panic() {
 }
 
 #[test]
+fn json_non_finite_float_literals_are_rejected() {
+    // A float literal that overflows f64 (e.g. 1e400) must fail parsing with
+    // InvalidNumber instead of producing JsonNumber::Float(inf), which later
+    // fails to serialize (NonFiniteNumber). Every parsed value must satisfy
+    // the parse->serialize invariant.
+    for literal in ["1e400", "-1e400", "1e309", "1.0e400", "2.5e308"] {
+        assert!(
+            matches!(json::parse(literal), Err(JsonError::InvalidNumber { .. })),
+            "{literal} must be rejected as InvalidNumber, not become infinity"
+        );
+    }
+
+    // Finite boundary values still parse and round-trip.
+    for literal in ["1e308", "-1e308", "1.5", "1e-400"] {
+        let value = json::parse(literal).unwrap_or_else(|e| panic!("{literal}: {e}"));
+        let text = json::to_string(&value).unwrap_or_else(|e| panic!("{literal}: {e}"));
+        json::parse(&text).unwrap_or_else(|e| panic!("{literal} round-trip: {e}"));
+    }
+}
+
+#[test]
 fn mcp_request_roundtrip_and_bad_jsonrpc_rejected() {
     // AC-6: every request field survives a serialize→parse round trip.
     let text = r#"{"jsonrpc":"2.0","id":"req-1","method":"tools/call","params":{"name":"run_tests","arguments":{"command":"cmd"}}}"#;

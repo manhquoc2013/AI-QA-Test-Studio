@@ -165,6 +165,7 @@ def generate_cases(
         flow_id = _clean(doc.flow_id)
         if flow_id not in flows:
             flows.append(flow_id)
+            per_flow.setdefault(flow_id, 0)
         for scenario in doc.scenarios:
             trace = _tag_value(scenario.tags, "trace:").strip()
             if not trace:
@@ -344,9 +345,13 @@ def persist_case_set(repository: Any, case_set: CaseSet) -> PersistSummary:
         if case.case_id in existing:
             stored = rows[case.case_id] or {}
             keep_bound = str(stored.get("binding_status") or "") == "BOUND"
+            payload = redact(case.model_dump(mode="json"))
+            if keep_bound:
+                payload["binding_status"] = "BOUND"
+                payload["script_path"] = stored.get("script_path")
             repository.update_case_binding(
                 case.case_id,
-                payload=redact(case.model_dump(mode="json")),
+                payload=payload,
                 binding_status="BOUND" if keep_bound else case.binding_status,
                 script_path=(
                     stored.get("script_path") if keep_bound else case.script_path

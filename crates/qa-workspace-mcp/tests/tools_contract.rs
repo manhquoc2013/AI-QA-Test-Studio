@@ -165,6 +165,39 @@ impl Server {
             }
         }
     }
+
+    /// Write a frame WITHOUT a trailing newline, close stdin (EOF mid-line)
+    /// and return the single response the server must emit for it.
+    fn request_at_eof(mut self, text: &str) -> JsonValue {
+        self.stdin.write_all(text.as_bytes()).unwrap();
+        self.stdin.flush().unwrap();
+        drop(self.stdin);
+        let line = self
+            .rx
+            .recv_timeout(Duration::from_secs(90))
+            .unwrap_or_else(|_| panic!("no response (stderr log: {})", self.stderr_log.display()))
+            .unwrap_or_else(|| {
+                panic!(
+                    "server stdout closed (stderr log: {})",
+                    self.stderr_log.display()
+                )
+            });
+        let deadline = Instant::now() + Duration::from_secs(5);
+        loop {
+            match self.child.try_wait() {
+                Ok(Some(_)) => break,
+                _ => {
+                    if Instant::now() > deadline {
+                        let _ = self.child.kill();
+                        let _ = self.child.wait();
+                        break;
+                    }
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+            }
+        }
+        json::parse(&line).unwrap_or_else(|e| panic!("unparseable response {line:?}: {e}"))
+    }
 }
 
 fn rpc(method: &str, id: i64, params: Option<JsonValue>) -> String {
@@ -559,5 +592,143 @@ fn apply_patch_malformed_patch_errors_file_unchanged_server_alive() {
         Some(call_params("list_files", vec![])),
     ));
     assert_eq!(get(get(&r, "result"), "is_error"), &JsonValue::Bool(false));
+    s.shutdown();
+}
+
+#[test]
+fn final_json_line_at_eof_without_newline_is_parsed_as_a_line() {
+    let root = fixture("eof_frame");
+    let s = Server::start(root.path());
+    let resp = s.request_at_eof(&rpc("initialize", 7, None));
+    assert!(
+        resp.get("error").is_none(),
+        "EOF-terminated line must not become a parse error: {resp:?}"
+    );
+    assert_eq!(
+        get(get(&resp, "result"), "serverInfo")
+            .get("name")
+            .and_then(JsonValue::as_str),
+        Some("qa-workspace-mcp")
+    );
+}
+
+#[test]
+fn oversize_line_at_eof_without_newline_is_still_oversize() {
+    let root = fixture("eof_oversize");
+    let s = Server::start(root.path());
+    let oversized = "x".repeat(1024 * 1024 + 64);
+    let resp = s.request_at_eof(&oversized);
+    let error = get(&resp, "error");
+    assert_eq!(
+        error.get("code"),
+        Some(&JsonValue::Number(qa_core_py::json::JsonNumber::Int(-32700))),
+        "over-cap EOF line must be refused as frame too large: {resp:?}"
+    );
+}
+
+#[test]
+fn apply_patch_line_endings_are_chosen_per_hunk() {
+    let root = fixture("crlf_hunks");
+    let path = "mixed.txt";
+    let content = "a\r\nb\r\nc\nd\n";
+    std::fs::write(root.path().join(path), content).unwrap();
+    let expected = sha256_hex(content.as_bytes());
+    let patch = "@@ -1,2 +1,2 @@\n a\n-b\n+B\n@@ -3,2 +3,2 @@\n c\n-d\n+D\n";
+    let mut s = Server::start(root.path());
+
+    let r = s.request(&rpc(
+        "tools/call",
+        1,
+        Some(call_params(
+            "apply_patch",
+            vec![
+                ("path", strv(path)),
+                ("patch", strv(patch)),
+                ("expected_sha256", strv(&expected)),
+            ],
+        )),
+    ));
+    assert_eq!(
+        get(get(&r, "result"), "is_error"),
+        &JsonValue::Bool(false),
+        "mixed-ending patch must apply: {r:?}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.path().join(path)).unwrap(),
+        "a\r\nB\r\nc\nD\n",
+        "each added line must inherit the line ending of its own hunk"
+    );
+    s.shutdown();
+}
+
+#[test]
+fn apply_patch_replaces_atomically_without_leaving_temp_files() {
+    let root = fixture("atomic_write");
+    let path = "top.txt";
+    let current = std::fs::read_to_string(root.path().join(path)).unwrap();
+    let expected = sha256_hex(current.as_bytes());
+    let patch = "@@ -2,1 +2,1 @@\n-line2\n+LINE2X\n";
+    let mut s = Server::start(root.path());
+
+    let r = s.request(&rpc(
+        "tools/call",
+        1,
+        Some(call_params(
+            "apply_patch",
+            vec![
+                ("path", strv(path)),
+                ("patch", strv(patch)),
+                ("expected_sha256", strv(&expected)),
+            ],
+        )),
+    ));
+    assert_eq!(
+        get(get(&r, "result"), "is_error"),
+        &JsonValue::Bool(false),
+        "atomic replace must succeed over an existing file: {r:?}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.path().join(path)).unwrap(),
+        "line1\nLINE2X\n"
+    );
+
+    let mut names: Vec<String> = std::fs::read_dir(root.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    assert_eq!(
+        names,
+        vec!["dir_a".to_owned(), "sub".to_owned(), "top.txt".to_owned()],
+        "temp file must not survive a successful atomic replace"
+    );
+    s.shutdown();
+}
+
+#[cfg(unix)]
+#[test]
+fn unix_symlink_outside_root_is_refused() {
+    use std::os::unix::fs::symlink;
+
+    let root = fixture("symlink_escape");
+    let outside = TempRoot::new("symlink_escape_out");
+    std::fs::write(outside.path().join("secret.txt"), "secret\n").unwrap();
+    symlink(
+        outside.path().join("secret.txt"),
+        root.path().join("escape.txt"),
+    )
+    .unwrap();
+    let mut s = Server::start(root.path());
+
+    let r = s.request(&rpc(
+        "tools/call",
+        1,
+        Some(call_params(
+            "read_file",
+            vec![("path", strv("escape.txt"))],
+        )),
+    ));
+    assert_eq!(get(get(&r, "result"), "is_error"), &JsonValue::Bool(true));
+    assert_eq!(tool_code(&r), "PATH_OUTSIDE_ROOT");
     s.shutdown();
 }

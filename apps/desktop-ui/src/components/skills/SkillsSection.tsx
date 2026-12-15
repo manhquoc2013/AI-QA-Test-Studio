@@ -47,7 +47,6 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
   const [scope, setScope] = useState("project");
   const [pinVersion, setPinVersion] = useState("");
   const [diff, setDiff] = useState<SkillDiff | null>(null);
-  const [target, setTarget] = useState<string>("");
   const [consent, setConsent] = useState<SkillConsent | null>(null);
   const [reviewedSource, setReviewedSource] = useState("");
   const [message, setMessage] = useState("");
@@ -57,12 +56,18 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
   const rejected = rejectedRows(payload);
 
   const refresh = useCallback(async () => {
-    const result = await listSkills(projectRoot, runtimeConfig());
-    if (isRefusal(result)) {
-      setMessage(installRefusalText(result));
-      return;
+    try {
+      const result = await listSkills(projectRoot, runtimeConfig());
+      if (isRefusal(result)) {
+        setMessage(installRefusalText(result));
+        return;
+      }
+      setPayload(result);
+    } catch (cause) {
+      setMessage(
+        cause instanceof Error ? cause.message : "Không đọc được danh sách skills.",
+      );
     }
-    setPayload(result);
   }, [projectRoot]);
 
   useEffect(() => {
@@ -78,6 +83,13 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
       if (refusal) setMessage(refusal);
       await refresh();
       return result;
+    } catch (cause) {
+      setMessage(
+        cause instanceof Error
+          ? cause.message
+          : "Không gọi được dịch vụ skills.",
+      );
+      return null;
     } finally {
       setBusy(false);
     }
@@ -218,7 +230,6 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
                     disabled={busy || row.upgradeDisabled || source.trim().length === 0}
                     title={row.upgradeDisabled ? "Unpin before upgrading" : "Preview the diff"}
                     onClick={() => {
-                      setTarget(row.id);
                       void run(async () => {
                         const result = await previewUpgrade(
                           row.id,
@@ -226,7 +237,10 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
                           options,
                           runtimeConfig(),
                         );
-                        if (isRefusal(result)) return result;
+                        if (isRefusal(result)) {
+                          setDiff(null);
+                          return result;
+                        }
                         setDiff(result);
                         return result;
                       });
@@ -308,15 +322,17 @@ export function SkillsSection({ projectRoot }: SkillsSectionProps) {
           <div className="ui-actions">
             <Button
               disabled={busy || !diff.apply_token}
-              onClick={() =>
+              onClick={() => {
+                const pending = diff;
+                if (!pending) return;
                 void run(async () => {
-                  const result = await applyUpgrade(diff, options, runtimeConfig());
+                  const result = await applyUpgrade(pending, options, runtimeConfig());
                   if (!isRefusal(result)) setDiff(null);
                   return result;
-                })
-              }
+                });
+              }}
             >
-              Apply {target ? `to ${target}` : "upgrade"}
+              Apply to {diff.skill_id}
             </Button>
           </div>
         </div>

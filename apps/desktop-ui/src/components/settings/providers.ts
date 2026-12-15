@@ -260,11 +260,16 @@ export function draftForPreset(
 }
 
 function isLocalHost(hostname: string): boolean {
+  // WHATWG URL keeps IPv6 brackets in `hostname` (`[::1]`).
+  const host =
+    hostname.startsWith("[") && hostname.endsWith("]")
+      ? hostname.slice(1, -1)
+      : hostname;
   return (
-    hostname === "localhost" ||
-    hostname === "127.0.0.1" ||
-    hostname === "::1" ||
-    hostname.endsWith(".local")
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "::1" ||
+    host.endsWith(".local")
   );
 }
 

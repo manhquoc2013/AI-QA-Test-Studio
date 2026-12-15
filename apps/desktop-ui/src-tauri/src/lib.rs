@@ -10,8 +10,9 @@
 //!    other listener on the client machine cannot collide with the app;
 //! 3. mints a per-launch token and starts the service with
 //!    `QA_ORCH_TOKEN` / `QA_ORCH_PORT` / `QA_DB_PATH` in its environment;
-//! 4. waits until that port actually accepts connections, retrying on a fresh
-//!    port if the child dies or never binds;
+//! 4. waits until that port answers an authenticated HTTP probe (the real
+//!    orchestrator passes; a foreign listener squatting the port cannot),
+//!    retrying on a fresh port if the child dies or never becomes ready;
 //! 5. injects `window.__AI_QA_RUNTIME__ = {port, token}` into the webview before
 //!    any app code runs, and kills the child — and the MCP servers it spawned —
 //!    when the app exits.
@@ -19,6 +20,7 @@
 //! The UI therefore needs no configuration and the user opens one executable.
 
 use std::env;
+use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -36,6 +38,13 @@ const MAX_PORT_ATTEMPTS: usize = 3;
 const CONNECT_TIMEOUT: Duration = Duration::from_millis(250);
 /// Pause between two readiness probes.
 const PROBE_INTERVAL: Duration = Duration::from_millis(150);
+/// Authenticated readiness route: the settings schema sits behind the bearer
+/// token gate (TM-1), so a squatter on the port cannot answer it.
+const READINESS_PATH: &str = "/settings/schema";
+/// Per-probe socket read/write timeout for the readiness HTTP exchange.
+const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
+/// Upper bound on bytes buffered from one readiness reply.
+const MAX_PROBE_RESPONSE: usize = 512 * 1024;
 
 const TOKEN_ENV: &str = "QA_ORCH_TOKEN";
 const PORT_ENV: &str = "QA_ORCH_PORT";
@@ -92,19 +101,148 @@ fn free_loopback_port() -> std::io::Result<u16> {
     Ok(port)
 }
 
-/// Poll the port until it accepts a connection, giving up as soon as the child
-/// exits: a missing interpreter or module must fail fast, not burn the timeout.
-fn wait_until_ready(child: &mut Child, port: u16) -> Result<(), String> {
+/// The HTTP request used for the readiness handshake. It carries the per-launch
+/// token, so only the orchestrator that was handed that token can pass.
+fn readiness_request(port: u16, token: &str) -> Vec<u8> {
+    format!(
+        "GET {READINESS_PATH} HTTP/1.1\r\n\
+         Host: 127.0.0.1:{port}\r\n\
+         Authorization: Bearer {token}\r\n\
+         Accept: application/json\r\n\
+         Connection: close\r\n\r\n"
+    )
+    .into_bytes()
+}
+
+fn header_end(response: &[u8]) -> Option<usize> {
+    response
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+}
+
+fn content_length(headers: &str) -> Option<usize> {
+    headers.split("\r\n").skip(1).find_map(|line| {
+        let (name, value) = line.split_once(':')?;
+        if name.trim().eq_ignore_ascii_case("content-length") {
+            value.trim().parse::<usize>().ok()
+        } else {
+            None
+        }
+    })
+}
+
+/// A real orchestrator answers `200` with `{"items": [{"key": ...}, ...]}`.
+/// An unauthenticated listener gets `401`; anything with another status, or a
+/// body that is not that schema shape, is not our service.
+fn is_ready_response(response: &[u8]) -> bool {
+    let Some(end) = header_end(response) else {
+        return false;
+    };
+    let Ok(headers) = std::str::from_utf8(&response[..end]) else {
+        return false;
+    };
+    let Some(status_line) = headers.split("\r\n").next() else {
+        return false;
+    };
+    let mut parts = status_line.split_whitespace();
+    let Some(version) = parts.next() else {
+        return false;
+    };
+    if !version.starts_with("HTTP/1.") || parts.next() != Some("200") {
+        return false;
+    }
+    let mut body = &response[end + 4..];
+    if let Some(len) = content_length(headers) {
+        if body.len() < len {
+            return false;
+        }
+        body = &body[..len];
+    }
+    let Ok(json) = serde_json::from_slice::<serde_json::Value>(body) else {
+        return false;
+    };
+    let Some(items) = json.get("items").and_then(serde_json::Value::as_array) else {
+        return false;
+    };
+    !items.is_empty()
+        && items
+            .iter()
+            .all(|item| item.get("key").and_then(serde_json::Value::as_str).is_some())
+}
+
+fn response_is_complete(response: &[u8]) -> bool {
+    let Some(end) = header_end(response) else {
+        return false;
+    };
+    let Ok(headers) = std::str::from_utf8(&response[..end]) else {
+        return false;
+    };
+    match content_length(headers) {
+        Some(len) => response.len() >= end + 4 + len,
+        None => false,
+    }
+}
+
+/// Connect and perform the authenticated readiness handshake. A bare TCP
+/// accept is not enough: between releasing the probed port and the child
+/// binding it, another local process can listen there.
+fn probe_orchestrator(port: u16, token: &str) -> bool {
     let addr: SocketAddr = ([127, 0, 0, 1], port).into();
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT) else {
+        return false;
+    };
+    let _ = stream.set_read_timeout(Some(PROBE_TIMEOUT));
+    let _ = stream.set_write_timeout(Some(PROBE_TIMEOUT));
+    if stream.write_all(&readiness_request(port, token)).is_err() {
+        return false;
+    }
+    if stream.flush().is_err() {
+        return false;
+    }
+    let mut response = Vec::new();
+    let mut chunk = [0u8; 4096];
+    loop {
+        if response.len() >= MAX_PROBE_RESPONSE {
+            break;
+        }
+        let room = MAX_PROBE_RESPONSE - response.len();
+        let want = room.min(chunk.len());
+        match stream.read(&mut chunk[..want]) {
+            Ok(0) => break,
+            Ok(n) => {
+                response.extend_from_slice(&chunk[..n]);
+                if response_is_complete(&response) {
+                    break;
+                }
+            }
+            Err(err)
+                if matches!(
+                    err.kind(),
+                    std::io::ErrorKind::WouldBlock
+                        | std::io::ErrorKind::TimedOut
+                        | std::io::ErrorKind::ConnectionReset
+                ) =>
+            {
+                break
+            }
+            Err(_) => break,
+        }
+    }
+    is_ready_response(&response)
+}
+
+/// Poll the port until the authenticated probe succeeds, giving up as soon as
+/// the child exits: a missing interpreter or module must fail fast.
+fn wait_until_ready(child: &mut Child, port: u16, token: &str) -> Result<(), String> {
     let deadline = Instant::now() + HEALTH_TIMEOUT;
     while Instant::now() < deadline {
-        if TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).is_ok() {
+        if probe_orchestrator(port, token) {
             return Ok(());
         }
         match child.try_wait() {
             Ok(Some(status)) => {
                 return Err(format!(
-                    "orchestrator exited with {status} before binding 127.0.0.1:{port}"
+                    "orchestrator exited with {status} before passing the readiness probe on 127.0.0.1:{port}"
                 ))
             }
             Ok(None) => {}
@@ -113,7 +251,7 @@ fn wait_until_ready(child: &mut Child, port: u16) -> Result<(), String> {
         sleep(PROBE_INTERVAL);
     }
     Err(format!(
-        "orchestrator did not bind 127.0.0.1:{port} in time"
+        "orchestrator did not pass the authenticated readiness probe on 127.0.0.1:{port} in time"
     ))
 }
 
@@ -209,6 +347,13 @@ fn command_for(launch: &Launch) -> Command {
     if let Some(dir) = &launch.current_dir {
         command.current_dir(dir);
     }
+    // On Unix put the child in its own process group so `kill_tree` can signal
+    // the orchestrator and every MCP/test child it spawned. std-only.
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        command.process_group(0);
+    }
     command
 }
 
@@ -242,7 +387,7 @@ fn spawn_orchestrator(
         let mut child = command
             .spawn()
             .map_err(|err| format!("cannot start {}: {err}", launch.program.display()))?;
-        match wait_until_ready(&mut child, port) {
+        match wait_until_ready(&mut child, port, &token) {
             Ok(()) => {
                 return Ok(Orchestrator {
                     child: Mutex::new(Some(child)),
@@ -259,20 +404,59 @@ fn spawn_orchestrator(
     Err(last_error)
 }
 
+/// Absolute System32 `taskkill.exe`: never a bare name resolved through PATH or
+/// the current directory, which a planted `taskkill.exe` could hijack.
+#[cfg(windows)]
+fn taskkill_path() -> PathBuf {
+    let root = env::var_os("SystemRoot")
+        .or_else(|| env::var_os("WINDIR"))
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .unwrap_or_else(|| PathBuf::from(r"C:\Windows"));
+    root.join("System32").join("taskkill.exe")
+}
+
+/// Absolute `kill` binary (never resolved through PATH) for Unix tree kills.
+#[cfg(unix)]
+fn unix_kill_path() -> PathBuf {
+    ["/bin/kill", "/usr/bin/kill"]
+        .into_iter()
+        .map(PathBuf::from)
+        .find(|path| path.is_file())
+        .unwrap_or_else(|| PathBuf::from("/bin/kill"))
+}
+
 /// Terminate the service and everything it spawned.
 ///
-/// std's `kill` is `TerminateProcess`, which leaves the two stdio MCP servers
-/// running; `taskkill /T` walks the tree so closing the app closes all three.
+/// std's `kill` is `TerminateProcess` on Windows and signals only the direct
+/// child on Unix; MCP and test children would otherwise be orphaned. Windows
+/// uses the absolute `taskkill /T /F`; Unix signals the child's process group
+/// (set in `command_for`). An already-exited child is returned quietly.
 fn kill_tree(child: &mut Child) {
+    if let Ok(Some(_)) = child.try_wait() {
+        return;
+    }
     #[cfg(windows)]
     {
         let pid = child.id().to_string();
-        let _ = Command::new("taskkill")
+        let _ = Command::new(taskkill_path())
             .args(["/PID", pid.as_str(), "/T", "/F"])
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .status();
     }
+    #[cfg(unix)]
+    {
+        if let Ok(pid) = i32::try_from(child.id()) {
+            let group = format!("-{pid}");
+            let _ = Command::new(unix_kill_path())
+                .args(["-KILL", group.as_str()])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
+    }
+    // Fallback if the tree walk missed the direct child, and reap the zombie.
     let _ = child.kill();
     let _ = child.wait();
 }
@@ -419,5 +603,133 @@ mod tests {
             assert!(launch.current_dir.is_some(), "dev must run the checkout");
         }
         std::fs::remove_dir_all(&probe).ok();
+    }
+
+    fn http_response(status: &str, body: &str) -> Vec<u8> {
+        format!(
+            "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        )
+        .into_bytes()
+    }
+
+    #[test]
+    fn readiness_request_carries_the_bearer_token_and_schema_path() {
+        let request = String::from_utf8(readiness_request(43210, "deadbeef")).expect("utf-8");
+        assert!(request.starts_with("GET /settings/schema HTTP/1.1\r\n"));
+        assert!(request.contains("Host: 127.0.0.1:43210\r\n"));
+        assert!(request.contains("Authorization: Bearer deadbeef\r\n"));
+        assert!(request.ends_with("\r\n\r\n"));
+    }
+
+    #[test]
+    fn ready_response_requires_200_and_the_schema_shape() {
+        let schema = r#"{"items":[{"key":"skills.limits","type":"object","secret":false}]}"#;
+        assert!(is_ready_response(&http_response("200 OK", schema)));
+
+        // A squatter that does not know the token gets 401 from the gate.
+        assert!(!is_ready_response(&http_response(
+            "401 Unauthorized",
+            r#"{"detail":{"code":"unauthorized"}}"#
+        )));
+        // 200 from something wrong: not JSON, wrong shape, empty items, bad items.
+        assert!(!is_ready_response(&http_response("200 OK", "<html>ok</html>")));
+        assert!(!is_ready_response(&http_response("200 OK", r#"{"other":[]}"#)));
+        assert!(!is_ready_response(&http_response("200 OK", r#"{"items":[]}"#)));
+        assert!(!is_ready_response(&http_response("200 OK", r#"{"items":[{"type":"x"}]}"#)));
+        assert!(!is_ready_response(b"not an http response"));
+        // Content-Length longer than the bytes received is a truncated reply.
+        let mut truncated = http_response("200 OK", schema);
+        truncated.truncate(truncated.len() - 5);
+        assert!(!is_ready_response(&truncated));
+    }
+
+    #[test]
+    fn probe_accepts_only_the_authenticated_orchestrator_handshake() {
+        use std::thread;
+
+        fn serve_once(answer: impl Fn(&str) -> Vec<u8> + Send + 'static) -> u16 {
+            let listener = TcpListener::bind(("127.0.0.1", 0)).expect("loopback listener");
+            let port = listener.local_addr().expect("addr").port();
+            thread::spawn(move || {
+                if let Ok((mut stream, _)) = listener.accept() {
+                    let mut request = Vec::new();
+                    let mut buf = [0u8; 1024];
+                    while !request.windows(4).any(|w| w == b"\r\n\r\n") {
+                        match stream.read(&mut buf) {
+                            Ok(0) | Err(_) => break,
+                            Ok(n) => request.extend_from_slice(&buf[..n]),
+                        }
+                    }
+                    let request = String::from_utf8_lossy(&request).into_owned();
+                    let _ = stream.write_all(&answer(&request));
+                    let _ = stream.flush();
+                }
+            });
+            port
+        }
+
+        let token = "secret-token";
+        let schema = r#"{"items":[{"key":"skills.limits","type":"object"}]}"#;
+
+        // Real orchestrator: only 200+schema when the bearer token matches.
+        let port = serve_once(|request| {
+            if request.contains("Authorization: Bearer secret-token\r\n") {
+                http_response("200 OK", schema)
+            } else {
+                http_response("401 Unauthorized", r#"{"detail":"unauthorized"}"#)
+            }
+        });
+        assert!(probe_orchestrator(port, token));
+
+        // Squatter that ignores auth and returns 401/200-wrong-shape is refused.
+        let port = serve_once(|_| http_response("401 Unauthorized", "{}"));
+        assert!(!probe_orchestrator(port, token));
+        let port = serve_once(|_| http_response("200 OK", "<html>not the orchestrator</html>"));
+        assert!(!probe_orchestrator(port, token));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_taskkill_path_is_absolute_system32() {
+        let path = taskkill_path();
+        assert!(path.is_absolute(), "taskkill must be absolute: {}", path.display());
+        assert!(
+            path.ends_with(Path::new("System32").join("taskkill.exe")),
+            "unexpected taskkill path: {}",
+            path.display()
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn unix_kill_path_is_absolute() {
+        assert!(unix_kill_path().is_absolute());
+    }
+
+    #[test]
+    fn kill_tree_is_quiet_for_an_already_exited_child() {
+        let mut child = if cfg!(windows) {
+            Command::new("cmd")
+                .args(["/C", "exit", "0"])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .expect("short-lived child")
+        } else {
+            Command::new("true")
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .expect("short-lived child")
+        };
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while Instant::now() < deadline {
+            if matches!(child.try_wait(), Ok(Some(_))) {
+                break;
+            }
+            sleep(Duration::from_millis(10));
+        }
+        kill_tree(&mut child);
     }
 }

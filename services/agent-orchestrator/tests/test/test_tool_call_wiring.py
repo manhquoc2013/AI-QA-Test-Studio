@@ -274,3 +274,124 @@ def test_an_orchestrator_without_a_binding_splats_into_the_default_deny_path() -
     )
     agent.bind_case(_case(), project_id="proj-1", url="https://example.test/login")
     assert runtime.calls[0]["kwargs"]["mcp_servers"] == ()
+
+
+# -- review regressions: masking, ledger, healer/analyzer hardening ----------
+
+
+class _SecretClient:
+    def request(self, method: str, params: Any, timeout: float | None = None) -> Any:
+        if method == "tools/list":
+            return {
+                "tools": [
+                    {
+                        "name": "ping",
+                        "description": "uses password=supersecret",
+                        "inputSchema": {"type": "object", "properties": {}},
+                    }
+                ]
+            }
+        return {"content": [{"type": "text", "text": "token=abcdef123456"}]}
+
+
+class _SecretRegistry:
+    def __init__(self, ident: str) -> None:
+        self.ident = ident
+
+    def live_client(self, ident: str) -> Any:
+        return _SecretClient() if ident == self.ident else None
+
+
+def _tool_rule(ident: str, **extra: Any) -> dict[str, Any]:
+    return {"id": "allow", "then": "allow", "tools": [f"{ident}:*"], **extra}
+
+
+def test_the_tool_loop_masks_outbound_messages_and_tool_definitions() -> None:
+    import json
+
+    from app.llm.adapter import LLMReply, ScriptedLLM, ToolCall
+    from app.mcp.tool_calling import qualified_name
+
+    call = ToolCall(
+        id="c1",
+        name=qualified_name("MCP-S", "ping"),
+        arguments={"password": "hunter2-secret", "q": "Bearer abc.def.ghi"},
+    )
+    llm = ScriptedLLM([LLMReply(tool_calls=(call,)), LLMReply(content='{"ok": true}')])
+    runtime = AgentRuntime(llm)
+    runtime.run_step(
+        "mask-step",
+        system="sys",
+        user="token=mysecretvalue",
+        schema=_Out,
+        mcp_servers=("MCP-S",),
+        mcp_registry=_SecretRegistry("MCP-S"),  # type: ignore[arg-type]
+        mcp_rules=(_tool_rule("MCP-S"),),
+    )
+
+    outbound = json.dumps(llm.chat_calls, ensure_ascii=False)
+    for secret in ("hunter2-secret", "supersecret", "abcdef123456", "mysecretvalue"):
+        assert secret not in outbound, f"secret leaked outbound: {secret}"
+    assert "REDACTED_API_KEY" in outbound
+    assert "hunter2-secret" not in json.dumps(runtime.tool_calls)
+    description = llm.chat_calls[-1]["tools"][0]["function"]["description"]
+    assert "uses" in description and "REDACTED_PASSWORD" in description
+
+
+def test_the_tool_loop_passes_a_ledger_so_max_calls_is_enforced() -> None:
+    from app.llm.adapter import LLMReply, ScriptedLLM, ToolCall
+    from app.mcp.tool_calling import qualified_name
+
+    name = qualified_name("MCP-S", "ping")
+    calls = (
+        ToolCall(id="c1", name=name, arguments={}),
+        ToolCall(id="c2", name=name, arguments={}),
+    )
+    llm = ScriptedLLM([LLMReply(tool_calls=calls), LLMReply(content='{"ok": true}')])
+    runtime = AgentRuntime(llm)
+    runtime.run_step(
+        "ledger-step",
+        system="sys",
+        user="u",
+        schema=_Out,
+        mcp_servers=("MCP-S",),
+        mcp_registry=_SecretRegistry("MCP-S"),  # type: ignore[arg-type]
+        mcp_rules=(_tool_rule("MCP-S", max_calls=1),),
+    )
+
+    assert runtime.tool_calls[0]["ok"] is True
+    assert runtime.tool_calls[1]["ok"] is False
+    assert runtime.tool_calls[1]["reason"] == "max_calls"
+
+
+def test_runner_healer_rejects_malformed_candidates_and_hardened_diffs() -> None:
+    from app.agents.runner_healer import RunnerHealer, _diff_is_safe
+
+    valid = {
+        "confidence": 0.9,
+        "old_selector": "#a",
+        "new_selector": "#b",
+        "file_path": "pom/login.py",
+        "old_source": 'X = "#a"\n',
+        "new_source": 'X = "#b"\n',
+    }
+    assert RunnerHealer._valid_candidate(valid) == valid
+    missing = dict(valid)
+    del missing["new_selector"]
+    assert RunnerHealer._valid_candidate(missing) is None
+    assert RunnerHealer._valid_candidate({**valid, "confidence": "high"}) is None
+    assert RunnerHealer._valid_candidate({**valid, "confidence": 1.2}) is None
+    assert RunnerHealer._valid_candidate({**valid, "old_selector": 5}) is None
+    assert not _diff_is_safe('X = "#a"\n', 'X = "#b"; import os\n')
+    assert not _diff_is_safe('X = "#a"\n', 'X = "#b" + "\\x5f\\x5f"\n')
+
+
+def test_analyzer_reason_skips_metadata_and_prefers_error_lines() -> None:
+    from app.agents.analyzer import Analyzer
+
+    log = (
+        "run_id=R1\ncase_id=TC-1\nexit_code=1\ntimed_out=False\n"
+        "--- stdout_tail ---\ninfo line\n--- stderr_tail ---\n"
+        "AssertionError: expected 1 but got 2\n"
+    )
+    assert Analyzer._reason(log) == "AssertionError: expected 1 but got 2"

@@ -171,6 +171,24 @@ def _project_root(request: Request, value: Any) -> Any:
     return candidate
 
 
+def _pin_project_root(request: Request, scope: str, scope_id: str) -> Any:
+    """The registered project root for a project-scoped pin, when one exists."""
+    if scope != "project" or not scope_id:
+        return None
+    connection = getattr(request.app.state, "connection", None)
+    if connection is None:
+        return None
+    try:
+        row = connection.execute(
+            "SELECT workspace_path FROM projects WHERE id = ?", (scope_id,)
+        ).fetchone()
+    except sqlite3.OperationalError:
+        return None
+    if row is None or not row[0] or not str(row[0]).strip():
+        return None
+    return str(Path(str(row[0])).resolve())
+
+
 async def _body(request: Request) -> dict[str, Any]:
     try:
         payload = await request.json()
@@ -488,6 +506,8 @@ async def pin(request: Request, skill_id: str) -> Any:
             settings=settings,
             scope=pin_scope,
             scope_id=pin_scope_id,
+            root=_default_root(request),
+            project_root=_pin_project_root(request, pin_scope, pin_scope_id),
             audit=_audit_sink(request),
         )
     except _RouterRefused as refused:

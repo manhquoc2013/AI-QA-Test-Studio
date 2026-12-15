@@ -251,10 +251,14 @@ def test_max_calls_boundary_is_three(client: TestClient) -> None:
 def test_simulate_dispatch_count_zero(client: TestClient, tmp_path: Path) -> None:
     assert _put(client, RULES).status_code == 200
     runtime = getattr(client.app, "state").mcp_connections
-    assert getattr(runtime, "registry", None) is None, "simulate must not hold a registry"
+    # Boot may already hold a registry (default consent at startup); simulate
+    # must neither create a new one nor replace the existing one.
+    before = getattr(runtime, "registry", None)
     for _ in range(3):
         response = _simulate(client, {"tools": ["mcp-x:run"], "payloads": {"note": "plain"}})
         assert response.status_code == 200, response.text
+    after = getattr(runtime, "registry", None)
+    assert after is before, "simulate must not create or replace a registry"
     assert list(tmp_path.rglob("spawns.txt")) == [], "simulate spawned a child"
     # No budget spent: the same callers still see the allowance.
     rows = _rows(_simulate(client, {"tools": ["mcp-x:lint"], "calls_used": 0}))

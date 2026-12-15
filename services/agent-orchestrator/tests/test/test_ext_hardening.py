@@ -243,7 +243,7 @@ class _Recorder:
         self.order = order
         self.fail = fail
 
-    def append(self, event, level, kind, plugin_id, target, decision):
+    def append(self, event, level, kind, plugin_id, target, decision, **_kwargs):
         self.order.append(f"row:{event}")
         if self.fail:
             raise RuntimeError("audit down")

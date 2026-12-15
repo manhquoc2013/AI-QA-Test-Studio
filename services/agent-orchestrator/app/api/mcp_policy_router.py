@@ -17,7 +17,7 @@ from app.mcp import gateway
 from app.mcp.connection_keys import POLICY_KEY, McpRefusal, read_policy
 from app.mcp.globs import is_valid_rule_id, is_valid_tool_name, split_target
 from app.mcp.policy import evaluate, rules_of, validate_policy, visible_tools
-from app.mcp.runtime import manifest_of
+from app.mcp.tool_calling import record_call
 from app.settings.store import StaleRevision
 
 router = APIRouter(prefix="/mcp", tags=["mcp"])
@@ -69,15 +69,13 @@ def _catalogue(runtime: Any) -> list[tuple[str, str]]:
 
 
 def _declared(runtime: Any) -> list[tuple[str, str]]:
-    """Every tool the load report declares — ``simulate``'s corpus, no child read."""
-    pairs: list[tuple[str, str]] = []
-    for ident, entry in runtime.loaded().items():
-        manifest = manifest_of(entry)
-        tools = manifest.get("tools") if isinstance(manifest, dict) else getattr(manifest, "tools", ())
-        for name in tools or ():
-            split = split_target(name)
-            pairs.append(split if split is not None else (ident, str(name)))
-    return pairs
+    """``simulate``'s default corpus: the registry's known catalogue, no child read.
+
+    ``McpManifest`` forbids extra fields, so the load report carries no tool list;
+    the only declared tool source is the registry catalogue (or tools supplied
+    explicitly in the request body).
+    """
+    return _catalogue(runtime)
 
 
 @router.get("/policy")
@@ -123,6 +121,8 @@ async def put_policy(request: Request) -> JSONResponse:
         raise failure(exc) from None
     revision = int(getattr(result, "revision", 0) or 0)
     etag = getattr(result, "etag", f'"{revision}"')
+    runtime = request.app.state.mcp_connections
+    runtime.apply(*runtime.spawn_input())
     return JSONResponse(
         status_code=200,
         content={"value": value, "revision": revision, "etag": etag},
@@ -216,6 +216,8 @@ async def call_tool(request: Request) -> JSONResponse:
     ctx = resolve_scope(request, {})
     value, _revision = read_policy(_settings(request), scope=ctx.scope, scope_id=ctx.scope_id)
     rules = rules_of(value)
+    runtime = request.app.state.mcp_connections
+    registry = getattr(runtime, "registry", None)
     outcome = evaluate(
         rules,
         connection=str(connection),
@@ -225,17 +227,47 @@ async def call_tool(request: Request) -> JSONResponse:
         ledger=request.app.state.mcp_ledger,
     )
     if outcome["decision"] != "allow":
+        record_call(
+            registry,
+            connection=str(connection),
+            tool=str(tool),
+            ok=False,
+            reason=outcome["reason"],
+            run_id=run_id,
+        )
         return JSONResponse(
             status_code=403,
             content={"code": "denied", "reason": outcome["reason"], "rule_id": outcome["rule_id"]},
         )
-    runtime = request.app.state.mcp_connections
     clients = runtime.clients()
     client = clients.get(str(connection))
     if client is None:
+        record_call(
+            registry,
+            connection=str(connection),
+            tool=str(tool),
+            ok=False,
+            reason="unknown_tool",
+            run_id=run_id,
+        )
         raise HTTPException(status_code=404, detail={"code": "unknown_tool", "connection": connection})
     try:
         result = gateway.call(client, str(tool), body.get("arguments"))
     except gateway.UpstreamFailed as exc:
+        record_call(
+            registry,
+            connection=str(connection),
+            tool=str(tool),
+            ok=False,
+            reason="upstream_failed",
+            run_id=run_id,
+        )
         return JSONResponse(status_code=502, content=exc.as_dict())
+    record_call(
+        registry,
+        connection=str(connection),
+        tool=str(tool),
+        ok=True,
+        run_id=run_id,
+    )
     return JSONResponse(status_code=200, content={"result": result})

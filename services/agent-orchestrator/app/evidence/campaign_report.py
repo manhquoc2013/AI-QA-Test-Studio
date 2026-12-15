@@ -25,7 +25,7 @@ from typing import Any, Mapping
 from urllib.parse import quote
 
 from app.evidence.report import CSP
-from app.evidence.store import _segment
+from app.evidence.store import EvidenceError, _segment
 
 #: Status words accepted from a runner summary, folded to one display label.
 _STATUS = {
@@ -85,21 +85,54 @@ def _link(target: Path, *, start: Path) -> str:
     except ValueError:  # different drive: fall back to the absolute path
         relative = target.as_posix()
     if relative.startswith("/") or ":" in relative.split("/")[0]:
-        return "file:///" + "/".join(quote(part) for part in target.as_posix().split("/"))
-    return "/".join(quote(part) for part in relative.split("/"))
+        parts = target.as_posix().split("/")
+        return "file:///" + "/".join(
+            # Keep the Windows drive colon (C:) in the first segment; encode the rest.
+            quote(part, safe=":" if index == 0 else "")
+            for index, part in enumerate(parts)
+        )
+    return "/".join(quote(part, safe="") for part in relative.split("/"))
 
 
 def _case_dir(
     row: Mapping[str, Any], root: Path, project_id: str
 ) -> Path | None:
+    root_resolved = root.resolve()
+    try:
+        project_seg = _segment(str(project_id), "project_id")
+    except EvidenceError:
+        return None
+    run_id, case_id = row.get("run_id"), row.get("case_id")
+    run_seg = case_seg = None
+    try:
+        if run_id:
+            run_seg = _segment(str(run_id), "run_id")
+        if case_id:
+            case_seg = _segment(str(case_id), "case_id")
+    except EvidenceError:
+        return None
     evidence = row.get("evidence_dir")
     if evidence:
+        if not isinstance(evidence, str):
+            return None
         candidate = Path(str(evidence))
-        return candidate if candidate.is_absolute() else root / candidate
-    run_id, case_id = row.get("run_id"), row.get("case_id")
-    if not run_id or not case_id:
+        if not candidate.is_absolute():
+            candidate = root_resolved / candidate
+        try:
+            resolved = candidate.resolve()
+            project_root = (root_resolved / project_seg).resolve()
+            resolved.relative_to(project_root)
+            if run_seg is None or case_seg is None:
+                return None
+            expected = (project_root / run_seg / case_seg).resolve()
+        except (OSError, ValueError):
+            return None
+        if os.path.normcase(str(resolved)) != os.path.normcase(str(expected)):
+            return None
+        return resolved
+    if not run_seg or not case_seg:
         return None
-    return root / project_id / str(run_id) / str(case_id)
+    return root / project_seg / run_seg / case_seg
 
 
 def _atomic_write(target: Path, text: str) -> None:
@@ -164,7 +197,7 @@ def render(
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-{CSP}
+<meta http-equiv="Content-Security-Policy" content="{_esc(CSP)}">
 <title>Campaign {_esc(campaign_id)} — {_esc(project_id)}</title>
 <style>
 body{{font-family:system-ui,sans-serif;margin:2rem;line-height:1.45;color:#1b1b1b;background:#fff}}

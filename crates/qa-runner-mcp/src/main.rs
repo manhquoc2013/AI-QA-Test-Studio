@@ -60,6 +60,13 @@ const MAX_ID_SEGMENT_LEN: usize = 64;
 const WAIT_POLL_MS: u64 = 20;
 /// `snapshot` ceiling (M-009/F-029): at most 150 reduced nodes per call.
 const MAX_SNAPSHOT_NODES: usize = 150;
+/// Machine checks per `run_tests` call (F-053) — bounded request fan-out.
+const MAX_CHECKS: usize = 256;
+/// Hard cap on one HTTP check response (headers + body) and a total request
+/// deadline covering connect, write and every read (not just one read).
+const MAX_HTTP_RESPONSE_BYTES: usize = 1_048_576;
+const MAX_HTTP_BODY_BYTES: usize = 1_048_576;
+const CHECK_DEADLINE: Duration = Duration::from_secs(10);
 
 /// One tool entry of `ipc.schema.json` (name/description/input_schema/required).
 struct SchemaEntry {
@@ -105,6 +112,14 @@ fn main() {
                 emit(
                     &mut output,
                     &rpc_error(RequestId::Null, ERROR_PARSE, "frame exceeds 1 MiB cap"),
+                );
+                continue;
+            }
+            Frame::InvalidUtf8 => {
+                log_event("frame", "stdin", "invalid_utf8");
+                emit(
+                    &mut output,
+                    &rpc_error(RequestId::Null, ERROR_PARSE, "frame is not valid UTF-8"),
                 );
                 continue;
             }
@@ -160,17 +175,28 @@ fn main() {
 }
 
 /// Read one \n-delimited frame with a hard byte cap (TM-5). On overflow the
-/// rest of the line is drained so the next request parses cleanly.
+/// rest of the line is drained so the next request parses cleanly. Bytes are
+/// collected raw and decoded as UTF-8 once, so multibyte characters survive
+/// the frame intact and invalid UTF-8 is rejected instead of corrupted.
 fn read_frame(input: &mut std::io::StdinLock<'static>, frame: &mut String) -> Frame {
+    frame.clear();
+    let mut bytes: Vec<u8> = Vec::new();
     let mut byte = [0u8; 1];
     loop {
         match input.read(&mut byte) {
-            Ok(0) => return Frame::Eof,
+            Ok(0) => {
+                // Final frame without a trailing newline: process it when it
+                // carries bytes, otherwise stdin is exhausted.
+                if bytes.is_empty() {
+                    return Frame::Eof;
+                }
+                return finish_frame(bytes, frame);
+            }
             Ok(_) => {
                 if byte[0] == b'\n' {
-                    return Frame::Ok;
+                    return finish_frame(bytes, frame);
                 }
-                if frame.len() >= MAX_FRAME_BYTES {
+                if bytes.len() >= MAX_FRAME_BYTES {
                     loop {
                         match input.read(&mut byte) {
                             Ok(0) => return Frame::TooLarge,
@@ -183,10 +209,20 @@ fn read_frame(input: &mut std::io::StdinLock<'static>, frame: &mut String) -> Fr
                         }
                     }
                 }
-                frame.push(byte[0] as char);
+                bytes.push(byte[0]);
             }
             Err(_) => return Frame::Eof,
         }
+    }
+}
+
+fn finish_frame(bytes: Vec<u8>, frame: &mut String) -> Frame {
+    match String::from_utf8(bytes) {
+        Ok(text) => {
+            *frame = text;
+            Frame::Ok
+        }
+        Err(_) => Frame::InvalidUtf8,
     }
 }
 
@@ -194,6 +230,7 @@ enum Frame {
     Ok,
     Eof,
     TooLarge,
+    InvalidUtf8,
 }
 
 /// Method dispatch. Every path returns a response; nothing here panics.
@@ -575,6 +612,12 @@ fn run_tests(
     let start = Instant::now();
     let stdout_path = evidence_dir.join("stdout.log");
     let stderr_path = evidence_dir.join("stderr.log");
+    if let Err(e) = check_capture_target(&stdout_path) {
+        return tool_error(req, &format!("create stdout capture: {e}"));
+    }
+    if let Err(e) = check_capture_target(&stderr_path) {
+        return tool_error(req, &format!("create stderr capture: {e}"));
+    }
     let stdout_file = match fs::File::create(&stdout_path) {
         Ok(f) => f,
         Err(e) => return tool_error(req, &format!("create stdout capture: {e}")),
@@ -742,7 +785,7 @@ struct CheckSpec {
     index: i64,
     url: String,
     expected_status: i64,
-    pointers: Vec<(String, String)>,
+    pointers: Vec<(String, JsonValue)>,
 }
 
 fn object_field<'a>(fields: &'a [(String, JsonValue)], name: &str) -> Option<&'a JsonValue> {
@@ -765,6 +808,9 @@ fn parse_checks(arguments: &[(String, JsonValue)]) -> Result<Option<Vec<CheckSpe
         Some(JsonValue::Array(items)) => items,
         Some(_) => return Err("checks must be an array".to_owned()),
     };
+    if raw.len() > MAX_CHECKS {
+        return Err(format!("checks exceeds the maximum of {MAX_CHECKS} entries"));
+    }
     let mut specs = Vec::with_capacity(raw.len());
     for item in raw {
         let fields = match item {
@@ -811,9 +857,7 @@ fn parse_checks(arguments: &[(String, JsonValue)]) -> Result<Option<Vec<CheckSpe
                     .ok_or_else(|| "json pointer.pointer must be a string".to_owned())?;
                 let equals = object_field(pointer_fields, "equals")
                     .ok_or_else(|| "json pointer.equals is required".to_owned())?;
-                let expected = json::to_string(equals)
-                    .map_err(|_| "json pointer.equals is not serialisable".to_owned())?;
-                pointers.push((pointer.to_owned(), expected));
+                pointers.push((pointer.to_owned(), equals.clone()));
             }
         }
         specs.push(CheckSpec {
@@ -854,14 +898,267 @@ fn check_result(spec: &CheckSpec) -> JsonValue {
     JsonValue::Object(fields)
 }
 
+fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    if needle.is_empty() {
+        return Some(0);
+    }
+    haystack.windows(needle.len()).position(|window| window == needle)
+}
+
+enum StreamEvent {
+    Data,
+    Eof,
+    Deadline,
+    Error(String),
+    Cap,
+}
+
+fn read_more(
+    stream: &mut std::net::TcpStream,
+    deadline: Instant,
+    buffer: &mut Vec<u8>,
+    limit: usize,
+) -> StreamEvent {
+    let now = Instant::now();
+    if now >= deadline {
+        return StreamEvent::Deadline;
+    }
+    let remaining = deadline.saturating_duration_since(now);
+    if stream.set_read_timeout(Some(remaining)).is_err() {
+        return StreamEvent::Error("cannot set read timeout".to_owned());
+    }
+    let mut chunk = [0u8; 8192];
+    match stream.read(&mut chunk) {
+        Ok(0) => StreamEvent::Eof,
+        Ok(n) => {
+            if buffer.len().saturating_add(n) > limit {
+                let room = limit.saturating_sub(buffer.len());
+                buffer.extend_from_slice(&chunk[..room]);
+                StreamEvent::Cap
+            } else {
+                buffer.extend_from_slice(&chunk[..n]);
+                StreamEvent::Data
+            }
+        }
+        Err(error) => match error.kind() {
+            std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut => StreamEvent::Deadline,
+            _ => StreamEvent::Error(error.to_string()),
+        },
+    }
+}
+
+enum ChunkedBody {
+    Complete(Vec<u8>),
+    Incomplete,
+    Invalid(String),
+}
+
+fn decode_chunked(mut data: &[u8]) -> ChunkedBody {
+    let mut out: Vec<u8> = Vec::new();
+    loop {
+        let line_end = match find_bytes(data, b"\r\n") {
+            Some(index) => index,
+            None => return ChunkedBody::Incomplete,
+        };
+        let line = &data[..line_end];
+        let size_text = line.split(|&b| b == b';').next().unwrap_or(&[]);
+        let size_text = match std::str::from_utf8(size_text) {
+            Ok(text) => text.trim(),
+            Err(_) => return ChunkedBody::Invalid("invalid chunk size".to_owned()),
+        };
+        let size = match usize::from_str_radix(size_text, 16) {
+            Ok(size) => size,
+            Err(_) => return ChunkedBody::Invalid("invalid chunk size".to_owned()),
+        };
+        data = &data[line_end + 2..];
+        if size == 0 {
+            if data.starts_with(b"\r\n") || find_bytes(data, b"\r\n\r\n").is_some() {
+                return ChunkedBody::Complete(out);
+            }
+            return ChunkedBody::Incomplete;
+        }
+        if size > MAX_HTTP_BODY_BYTES.saturating_sub(out.len()) {
+            return ChunkedBody::Invalid("response body exceeds 1 MiB cap".to_owned());
+        }
+        if data.len() < size.saturating_add(2) {
+            return ChunkedBody::Incomplete;
+        }
+        out.extend_from_slice(&data[..size]);
+        if &data[size..size + 2] != b"\r\n" {
+            return ChunkedBody::Invalid("malformed chunk terminator".to_owned());
+        }
+        data = &data[size + 2..];
+    }
+}
+
+fn read_http_response(
+    stream: &mut std::net::TcpStream,
+    deadline: Instant,
+) -> (Option<u16>, Result<Vec<u8>, String>) {
+    let mut buffer: Vec<u8> = Vec::new();
+    let header_end = loop {
+        if let Some(position) = find_bytes(&buffer, b"\r\n\r\n") {
+            break position;
+        }
+        match read_more(stream, deadline, &mut buffer, MAX_HTTP_RESPONSE_BYTES) {
+            StreamEvent::Data => continue,
+            StreamEvent::Eof => {
+                return (
+                    None,
+                    Err("connection closed before HTTP headers completed".to_owned()),
+                )
+            }
+            StreamEvent::Deadline => return (None, Err("request deadline exceeded".to_owned())),
+            StreamEvent::Error(error) => {
+                return (None, Err(format!("response read failed: {error}")))
+            }
+            StreamEvent::Cap => {
+                return (None, Err("response headers exceed 1 MiB cap".to_owned()))
+            }
+        }
+    };
+    let head = String::from_utf8_lossy(&buffer[..header_end]);
+    let mut lines = head.split("\r\n");
+    let status_line = lines.next().unwrap_or("");
+    let status = status_line
+        .split_whitespace()
+        .nth(1)
+        .and_then(|code| code.parse::<u16>().ok());
+    let status = match status {
+        Some(code) => code,
+        None => return (None, Err("malformed HTTP status line".to_owned())),
+    };
+    let mut content_length: Option<usize> = None;
+    let mut chunked = false;
+    for line in lines {
+        if line.is_empty() {
+            continue;
+        }
+        let (name, value) = match line.split_once(':') {
+            Some(pair) => pair,
+            None => return (Some(status), Err("malformed HTTP header".to_owned())),
+        };
+        let name = name.trim();
+        let value = value.trim();
+        if name.eq_ignore_ascii_case("content-length") {
+            let parsed = match value.parse::<usize>() {
+                Ok(parsed) => parsed,
+                Err(_) => return (Some(status), Err("invalid Content-Length header".to_owned())),
+            };
+            if let Some(previous) = content_length {
+                if previous != parsed {
+                    return (
+                        Some(status),
+                        Err("conflicting Content-Length headers".to_owned()),
+                    );
+                }
+            }
+            content_length = Some(parsed);
+        } else if name.eq_ignore_ascii_case("transfer-encoding")
+            && value
+                .split(',')
+                .any(|coding| coding.trim().eq_ignore_ascii_case("chunked"))
+        {
+            chunked = true;
+        }
+    }
+    let body_start = header_end + 4;
+    if chunked {
+        loop {
+            match decode_chunked(&buffer[body_start..]) {
+                ChunkedBody::Complete(body) => return (Some(status), Ok(body)),
+                ChunkedBody::Invalid(reason) => return (Some(status), Err(reason)),
+                ChunkedBody::Incomplete => match read_more(
+                    stream,
+                    deadline,
+                    &mut buffer,
+                    MAX_HTTP_RESPONSE_BYTES,
+                ) {
+                    StreamEvent::Data => continue,
+                    StreamEvent::Eof => {
+                        return (
+                            Some(status),
+                            Err("chunked response body truncated".to_owned()),
+                        )
+                    }
+                    StreamEvent::Deadline => {
+                        return (Some(status), Err("request deadline exceeded".to_owned()))
+                    }
+                    StreamEvent::Error(error) => {
+                        return (
+                            Some(status),
+                            Err(format!("response read failed: {error}")),
+                        )
+                    }
+                    StreamEvent::Cap => {
+                        return (Some(status), Err("response exceeds 1 MiB cap".to_owned()))
+                    }
+                },
+            }
+        }
+    }
+    if let Some(length) = content_length {
+        if length > MAX_HTTP_BODY_BYTES
+            || body_start.saturating_add(length) > MAX_HTTP_RESPONSE_BYTES
+        {
+            return (
+                Some(status),
+                Err("response body exceeds 1 MiB cap".to_owned()),
+            );
+        }
+        let total = body_start + length;
+        loop {
+            if buffer.len() >= total {
+                return (Some(status), Ok(buffer[body_start..total].to_vec()));
+            }
+            match read_more(stream, deadline, &mut buffer, MAX_HTTP_RESPONSE_BYTES) {
+                StreamEvent::Data => continue,
+                StreamEvent::Eof => {
+                    let got = buffer.len().saturating_sub(body_start);
+                    return (
+                        Some(status),
+                        Err(format!(
+                            "response body truncated ({got} of {length} bytes)"
+                        )),
+                    );
+                }
+                StreamEvent::Deadline => {
+                    return (Some(status), Err("request deadline exceeded".to_owned()))
+                }
+                StreamEvent::Error(error) => {
+                    return (Some(status), Err(format!("response read failed: {error}")))
+                }
+                StreamEvent::Cap => {
+                    return (Some(status), Err("response exceeds 1 MiB cap".to_owned()))
+                }
+            }
+        }
+    }
+    loop {
+        match read_more(stream, deadline, &mut buffer, MAX_HTTP_RESPONSE_BYTES) {
+            StreamEvent::Data => continue,
+            StreamEvent::Eof => return (Some(status), Ok(buffer[body_start..].to_vec())),
+            StreamEvent::Deadline => {
+                return (Some(status), Err("request deadline exceeded".to_owned()))
+            }
+            StreamEvent::Error(error) => {
+                return (Some(status), Err(format!("response read failed: {error}")))
+            }
+            StreamEvent::Cap => {
+                return (Some(status), Err("response exceeds 1 MiB cap".to_owned()))
+            }
+        }
+    }
+}
+
 fn evaluate_http(spec: &CheckSpec) -> (&'static str, String, Option<u16>) {
-    use std::io::{Read, Write};
     use std::net::{TcpStream, ToSocketAddrs};
 
     let (host, port, path_with_query, path_only) = match parse_http_url(&spec.url) {
         Ok(parts) => parts,
         Err(reason) => return ("UNSUPPORTED", reason, None),
     };
+    let deadline = Instant::now() + CHECK_DEADLINE;
     let addrs: Vec<_> = match (host.as_str(), port).to_socket_addrs() {
         Ok(iter) => iter.collect(),
         Err(error) => return ("FAIL", format!("resolve failed: {error}"), None),
@@ -869,47 +1166,48 @@ fn evaluate_http(spec: &CheckSpec) -> (&'static str, String, Option<u16>) {
     if addrs.is_empty() || !addrs.iter().all(|addr| addr.ip().is_loopback()) {
         return ("UNSUPPORTED", "non-loopback address".to_owned(), None);
     }
-    let mut stream = match TcpStream::connect_timeout(&addrs[0], std::time::Duration::from_secs(5))
-    {
+    let mut stream = match TcpStream::connect_timeout(
+        &addrs[0],
+        Duration::from_secs(5).min(CHECK_DEADLINE),
+    ) {
         Ok(stream) => stream,
         Err(error) => return ("FAIL", format!("connect failed: {error}"), None),
     };
-    let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(5)));
-    let _ = stream.set_write_timeout(Some(std::time::Duration::from_secs(5)));
+    let host_header = if host.contains(':') && !host.starts_with('[') {
+        format!("[{host}]")
+    } else {
+        host.clone()
+    };
     let request = format!(
-        "GET {path_with_query} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\nAccept: */*\r\n\r\n"
+        "GET {path_with_query} HTTP/1.1\r\nHost: {host_header}\r\nConnection: close\r\nAccept: */*\r\n\r\n"
     );
-    if stream.write_all(request.as_bytes()).is_err() {
-        return ("FAIL", "request write failed".to_owned(), None);
-    }
-    let mut buffer: Vec<u8> = Vec::new();
-    let mut chunk = [0u8; 4096];
-    loop {
-        match stream.read(&mut chunk) {
-            Ok(0) => break,
-            Ok(n) => {
-                buffer.extend_from_slice(&chunk[..n]);
-                if buffer.len() > 1_048_576 {
-                    break;
-                }
-            }
-            Err(_) => break,
+    let write_result = {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            Err(std::io::Error::new(
+                std::io::ErrorKind::TimedOut,
+                "request deadline exceeded",
+            ))
+        } else {
+            let _ = stream.set_write_timeout(Some(remaining));
+            stream.write_all(request.as_bytes())
         }
+    };
+    if let Err(error) = write_result {
+        return ("FAIL", format!("request write failed: {error}"), None);
     }
-    let text = String::from_utf8_lossy(&buffer);
-    let observed = text
-        .lines()
-        .next()
-        .and_then(|line| line.split_whitespace().nth(1))
-        .and_then(|code| code.parse::<u16>().ok());
-    let observed = match observed {
+    let (observed_status, body_result) = read_http_response(&mut stream, deadline);
+    let observed = match observed_status {
         Some(code) => code,
         None => {
+            let reason = body_result
+                .err()
+                .unwrap_or_else(|| "malformed HTTP response".to_owned());
             return (
                 "FAIL",
-                format!("GET {path_only} returned no HTTP status"),
+                format!("GET {path_only} returned no HTTP status: {reason}"),
                 None,
-            )
+            );
         }
     };
     if i64::from(observed) != spec.expected_status {
@@ -922,22 +1220,40 @@ fn evaluate_http(spec: &CheckSpec) -> (&'static str, String, Option<u16>) {
             Some(observed),
         );
     }
+    let body = match body_result {
+        Ok(body) => body,
+        Err(reason) => {
+            return (
+                "FAIL",
+                format!("GET {path_only} response incomplete: {reason}"),
+                Some(observed),
+            )
+        }
+    };
     if !spec.pointers.is_empty() {
-        let body = text.split("\r\n\r\n").nth(1).unwrap_or("");
-        let document = match json::parse(body) {
-            Ok(value) => value,
+        let body_text = match std::str::from_utf8(&body) {
+            Ok(text) => text,
             Err(_) => {
                 return (
                     "FAIL",
-                    format!("GET {path_only} body is not JSON"),
+                    format!("GET {path_only} body is not UTF-8"),
+                    Some(observed),
+                )
+            }
+        };
+        let document = match json::parse(body_text) {
+            Ok(value) => value,
+            Err(error) => {
+                return (
+                    "FAIL",
+                    format!("GET {path_only} body is not JSON: {error}"),
                     Some(observed),
                 )
             }
         };
         for (pointer, expected) in &spec.pointers {
-            let actual =
-                resolve_pointer(&document, pointer).and_then(|value| json::to_string(value).ok());
-            if actual.as_deref() != Some(expected.as_str()) {
+            let actual = resolve_pointer(&document, pointer);
+            if !actual.is_some_and(|value| json_semantic_eq(value, expected)) {
                 return (
                     "FAIL",
                     format!("json pointer {pointer} did not equal the expected value"),
@@ -956,13 +1272,19 @@ fn evaluate_http(spec: &CheckSpec) -> (&'static str, String, Option<u16>) {
 /// Split an ``http://`` URL into (host, port, path+query, path-only). Returns
 /// the UNSUPPORTED detail when the scheme, host or address is out of scope.
 fn parse_http_url(url: &str) -> Result<(String, u16, String, String), String> {
-    if url.len() >= 8 && url[..8].eq_ignore_ascii_case("https://") {
+    if url
+        .get(..8)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("https://"))
+    {
         return Err("TLS (https) is unsupported by the loopback-only check".to_owned());
     }
     let rest = match url.get(..7) {
         Some(prefix) if prefix.eq_ignore_ascii_case("http://") => &url[7..],
         _ => return Err("url must use http://".to_owned()),
     };
+    if url.chars().any(|c| c.is_control() || c == ' ') {
+        return Err("url contains control characters or spaces".to_owned());
+    }
     let split = rest.find(['/', '?', '#']);
     let (authority, tail) = match split {
         Some(index) => (&rest[..index], &rest[index..]),
@@ -980,6 +1302,11 @@ fn parse_http_url(url: &str) -> Result<(String, u16, String, String), String> {
         };
         return Err(reason.to_owned());
     }
+    // RFC 3986: the fragment is client-side only and never sent on the wire.
+    let tail = match tail.find('#') {
+        Some(index) => &tail[..index],
+        None => tail,
+    };
     let path_with_query = if tail.is_empty() {
         "/".to_owned()
     } else if tail.starts_with('/') {
@@ -987,7 +1314,7 @@ fn parse_http_url(url: &str) -> Result<(String, u16, String, String), String> {
     } else {
         format!("/{tail}")
     };
-    let path_only = path_with_query.split(['?', '#']).next().unwrap_or("/");
+    let path_only = path_with_query.split('?').next().unwrap_or("/");
     let path_only = if path_only.is_empty() {
         "/".to_owned()
     } else {
@@ -1014,7 +1341,7 @@ fn split_host_port(authority: &str) -> Result<(String, u16), String> {
     }
     if let Some(index) = authority.rfind(':') {
         let (host, port_text) = authority.split_at(index);
-        let numbers = &port_text[1..];
+        let numbers = port_text.strip_prefix(':').unwrap_or("");
         if !numbers.is_empty() && numbers.chars().all(|c| c.is_ascii_digit()) {
             return Ok((
                 host.to_owned(),
@@ -1039,6 +1366,9 @@ fn resolve_pointer<'a>(document: &'a JsonValue, pointer: &str) -> Option<&'a Jso
     if pointer.is_empty() {
         return Some(document);
     }
+    if !pointer.starts_with('/') {
+        return None;
+    }
     let mut current = document;
     for token in pointer.split('/').skip(1) {
         let token = token.replace("~1", "/").replace("~0", "~");
@@ -1049,6 +1379,37 @@ fn resolve_pointer<'a>(document: &'a JsonValue, pointer: &str) -> Option<&'a Jso
         };
     }
     Some(current)
+}
+
+fn json_semantic_eq(left: &JsonValue, right: &JsonValue) -> bool {
+    match (left, right) {
+        (JsonValue::Null, JsonValue::Null) => true,
+        (JsonValue::Bool(a), JsonValue::Bool(b)) => a == b,
+        (JsonValue::String(a), JsonValue::String(b)) => a == b,
+        (JsonValue::Number(a), JsonValue::Number(b)) => match (a, b) {
+            (JsonNumber::Int(x), JsonNumber::Int(y)) => x == y,
+            (JsonNumber::Float(x), JsonNumber::Float(y)) => x == y,
+            (JsonNumber::Int(x), JsonNumber::Float(y))
+            | (JsonNumber::Float(y), JsonNumber::Int(x)) => {
+                y.is_finite() && y.fract() == 0.0 && (*x as f64) == *y
+            }
+        },
+        (JsonValue::Array(a), JsonValue::Array(b)) => {
+            a.len() == b.len()
+                && a.iter()
+                    .zip(b.iter())
+                    .all(|(x, y)| json_semantic_eq(x, y))
+        }
+        (JsonValue::Object(a), JsonValue::Object(b)) => {
+            a.len() == b.len()
+                && a.iter().all(|(key, value)| {
+                    b.iter()
+                        .find(|(other, _)| other == key)
+                        .is_some_and(|(_, other_value)| json_semantic_eq(value, other_value))
+                })
+        }
+        _ => false,
+    }
 }
 
 fn collect_evidence(
@@ -1214,7 +1575,15 @@ fn entry_to_json(entry: &SchemaEntry) -> JsonValue {
 /// Canonicalize cwd and confine it (TM-3): must exist, be a directory, and
 /// stay inside QA_WORKSPACE_ROOT when the spawner configured one (DR-4).
 fn confine_cwd(cwd: &Path, workspace_root: &Option<PathBuf>) -> Result<PathBuf, String> {
-    let canonical = fs::canonicalize(cwd).map_err(|e| format!("cwd does not exist: {e}"))?;
+    let resolved = if cwd.is_relative() {
+        match workspace_root {
+            Some(root) => root.join(cwd),
+            None => cwd.to_path_buf(),
+        }
+    } else {
+        cwd.to_path_buf()
+    };
+    let canonical = fs::canonicalize(&resolved).map_err(|e| format!("cwd does not exist: {e}"))?;
     if !canonical.is_dir() {
         return Err("cwd is not a directory".to_owned());
     }
@@ -1226,6 +1595,37 @@ fn confine_cwd(cwd: &Path, workspace_root: &Option<PathBuf>) -> Result<PathBuf, 
         }
     }
     Ok(canonical)
+}
+
+/// Capture logs must never be written through a planted symlink/reparse point.
+/// Refuse anything that already exists at `path` unless it is a plain regular
+/// file; `File::create` would otherwise follow the link and truncate its target.
+fn check_capture_target(path: &Path) -> Result<(), String> {
+    match fs::symlink_metadata(path) {
+        Ok(md) => {
+            if md.file_type().is_symlink() || metadata_is_reparse_point(&md) {
+                return Err(format!("symlink or reparse target refused: {}", path.display()));
+            }
+            if !md.is_file() {
+                return Err(format!("capture target is not a regular file: {}", path.display()));
+            }
+            Ok(())
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("inspect {}: {e}", path.display())),
+    }
+}
+
+#[cfg(windows)]
+fn metadata_is_reparse_point(md: &fs::Metadata) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+    md.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
+}
+
+#[cfg(not(windows))]
+fn metadata_is_reparse_point(_md: &fs::Metadata) -> bool {
+    false
 }
 
 /// Build `<root>/<segments...>/` with TM-7 containment: canonicalize the
@@ -1534,9 +1934,25 @@ fn log_event(event: &str, detail: &str, outcome: &str) {
 /// Write one response as a single escaped line + flush (design:23 framing —
 /// json::to_string escapes every raw \n inside strings).
 fn emit(out: &mut impl Write, resp: &McpResponse) {
-    if let Ok(text) = json::to_string(&resp.to_value()) {
-        let _ = out.write_all(text.as_bytes());
-        let _ = out.write_all(b"\n");
-        let _ = out.flush();
+    let text = match json::to_string(&resp.to_value()) {
+        Ok(text) => text,
+        Err(error) => {
+            log_event("emit", "response", &format!("serialize_failed_{error}"));
+            let fallback = rpc_error(
+                resp.id.clone(),
+                ERROR_INTERNAL,
+                "response serialization failed",
+            );
+            json::to_string(&fallback.to_value()).unwrap_or_else(|_| {
+                "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32603,\"message\":\"response serialization failed\"}}".to_owned()
+            })
+        }
+    };
+    if let Err(error) = out
+        .write_all(text.as_bytes())
+        .and_then(|_| out.write_all(b"\n"))
+        .and_then(|_| out.flush())
+    {
+        log_event("emit", "stdout", &format!("write_failed_{error}"));
     }
 }

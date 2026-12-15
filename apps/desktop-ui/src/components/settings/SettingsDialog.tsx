@@ -23,6 +23,8 @@ import {
  */
 const PROBE_TEXT: Record<string, string> = {
   AUTH: "Khoá bị từ chối",
+  // The service's probe taxonomy spells this code `HTTP_4xx`
+  // (app/models/provider_probe.py), so the key must keep that casing.
   HTTP_4xx: "Endpoint trả lỗi",
   TIMEOUT: "Quá 5 giây không có phản hồi",
   TLS: "Bắt tay TLS thất bại",
@@ -133,7 +135,14 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const reasoningOverride = useReasoningOverride();
   const [theme, setTheme] = useState<ThemeChoice>(() => readTheme(window.localStorage));
   const [draft, setDraft] = useState<ProviderDraft>(() => emptyDraft());
-  const [saved, setSaved] = useState<Array<ProviderDraft & { id: string }>>([]);
+  type SavedProvider = ProviderDraft & {
+    id: string;
+    secretRef: string;
+    timeout: number;
+    retry: number;
+    enabled: boolean;
+  };
+  const [saved, setSaved] = useState<SavedProvider[]>([]);
   const [saveNote, setSaveNote] = useState("");
   const [saving, setSaving] = useState(false);
   //: The record being edited, or null while the form adds a new one.
@@ -343,6 +352,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             // The list only ever shows a ref's scheme, so it is not echoed back
             // into the form: an empty key field on an edit keeps the stored one.
             apiKey: "",
+            // Non-form fields travel with the row so a later edit/save keeps
+            // them instead of resetting the record to hard-coded defaults.
+            secretRef: item.secret_ref ?? "",
+            timeout: item.timeout ?? 60,
+            retry: item.retry ?? 0,
+            enabled: item.enabled ?? true,
           })),
         );
       })
@@ -379,6 +394,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         setSaveNote("Đang lưu khoá vào kho bảo mật…");
         secretRef = await storeProviderApiKey(recordId, entered);
       }
+      const current = await listProviders();
+      const prior = current.items.find((item) => item.id === recordId);
+      const savedPrior = saved.find((item) => item.id === recordId);
       const record: ProviderRecord = {
         id: recordId,
         kind: draftToSave.presetId,
@@ -386,12 +404,13 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         base_url: draftToSave.baseUrl.trim(),
         model: draftToSave.model.trim(),
         models: recordModels(draftToSave),
-        secret_ref: secretRef,
-        timeout: 60,
-        retry: 0,
-        enabled: true,
+        // Preserve every non-form field of the existing record; a new record
+        // takes the service's defaults.
+        secret_ref: secretRef || prior?.secret_ref || savedPrior?.secretRef || "",
+        timeout: prior?.timeout ?? savedPrior?.timeout ?? 60,
+        retry: prior?.retry ?? savedPrior?.retry ?? 0,
+        enabled: prior?.enabled ?? savedPrior?.enabled ?? true,
       };
-      const current = await listProviders();
       const result = await persistProvider(record, current.revision);
       setSaved((items) => [
         ...items.filter((item) => item.id !== result.provider.id),
@@ -403,6 +422,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           model: record.model,
           models: recordModels(draftToSave),
           apiKey: "",
+          secretRef: result.provider.secret_ref ?? record.secret_ref,
+          timeout: result.provider.timeout ?? record.timeout,
+          retry: result.provider.retry ?? record.retry,
+          enabled: result.provider.enabled ?? record.enabled,
         },
       ]);
       setSaveNote(`Đã lưu "${result.provider.name}" vào cấu hình.`);
@@ -450,7 +473,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   // F-057: editing reopens the same record — the id is kept, and the credential
   // field starts empty because the list only ever shows a ref's scheme. An empty
   // key on save means "keep the stored credential"; typing a new one replaces it.
-  const startEdit = (item: ProviderDraft & { id: string }) => {
+  const startEdit = (item: SavedProvider) => {
     setDraft({
       presetId: item.presetId,
       name: item.name,

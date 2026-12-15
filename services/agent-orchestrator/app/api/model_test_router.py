@@ -15,7 +15,12 @@ from starlette.concurrency import run_in_threadpool
 from app.api.model_providers_router import resolve_scope
 from app.models.bindings import read_providers
 from app.models.model_catalog import ModelList, list_provider_models
-from app.models.provider_probe import ProbeCache, ProbeResult, probe_provider
+from app.models.provider_probe import (
+    ProbeCache,
+    ProbeResult,
+    probe_provider,
+    provider_cache_key,
+)
 
 router = APIRouter(tags=["models"])
 
@@ -51,7 +56,13 @@ async def test_provider(
                 "id": provider_id,
             },
         )
-    key = (provider_id, revision, str(provider.get("model", "")))
+    key = provider_cache_key(
+        scope=ctx.scope,
+        scope_id=ctx.scope_id,
+        provider_id=provider_id,
+        revision=revision,
+        provider=provider,
+    )
     cache = _cache(request)
     if not refresh:
         cached = cache.get(key)

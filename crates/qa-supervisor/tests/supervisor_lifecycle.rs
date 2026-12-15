@@ -13,6 +13,7 @@
 
 use std::path::PathBuf;
 use std::process::Command;
+use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -248,6 +249,183 @@ fn drop_leaves_no_orphan_process() {
     assert!(
         wait_until(deadline, || !pid_alive(grandchild_pid)),
         "grandchild pid {grandchild_pid} must not survive drop (§7.2)"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 4b. review regressions: arc-handle drop, reaped-pid stop, lock-free wait,
+//     timeout overflow, failed-status placeholder
+// ---------------------------------------------------------------------------
+
+#[test]
+fn dropping_cloned_handle_does_not_kill_child() {
+    let sup = Supervisor::new();
+    let id = sup
+        .spawn(sleep_spec(30), Timeout::new(LONG).unwrap())
+        .expect("spawn");
+    let pid = sup.pid(id).expect("pid");
+    let clone = sup.handle();
+    drop(clone);
+    // Give a wrongly-placed teardown time to fire before asserting liveness.
+    thread::sleep(Duration::from_millis(200));
+    assert_eq!(
+        sup.tracked_len(),
+        1,
+        "dropping a cloned handle must not drain the registry"
+    );
+    assert_eq!(sup.healthcheck(id), Health::Running, "child must keep running");
+    assert!(pid_alive(pid), "pid {pid} must survive dropping a cloned handle");
+    assert_eq!(sup.stop(id).expect("stop"), StopOutcome::Killed);
+}
+
+#[test]
+fn dropping_original_while_clone_lives_keeps_child_alive() {
+    let sup = Supervisor::new();
+    let id = sup
+        .spawn(sleep_spec(30), Timeout::new(LONG).unwrap())
+        .expect("spawn");
+    let pid = sup.pid(id).expect("pid");
+    let clone = sup.handle();
+    drop(sup);
+    thread::sleep(Duration::from_millis(200));
+    assert_eq!(clone.tracked_len(), 1);
+    assert!(
+        pid_alive(pid),
+        "last handle still alive: pid {pid} must not be torn down yet"
+    );
+    assert_eq!(clone.stop(id).expect("stop"), StopOutcome::Killed);
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline && pid_alive(pid) {
+        thread::sleep(Duration::from_millis(50));
+    }
+    assert!(
+        !pid_alive(pid),
+        "child must die when stopped through the last handle"
+    );
+}
+
+#[test]
+fn stop_on_exited_child_is_noop_and_does_not_touch_reaped_pid() {
+    let sup = Supervisor::new();
+    let id = sup
+        .spawn(
+            (helper().to_string(), vec!["sleep".into(), "0".into()]),
+            Timeout::new(LONG).unwrap(),
+        )
+        .expect("spawn short child");
+    let pid = sup.pid(id).expect("pid");
+    let deadline = Instant::now() + Duration::from_secs(5);
+    assert!(
+        wait_until(deadline, || sup.healthcheck(id) == Health::Exited),
+        "short child must exit and be reaped by healthcheck"
+    );
+    // The child is already reaped: stop must report AlreadyExited and must
+    // not issue a tree-kill against the (possibly reused) pid.
+    assert_eq!(
+        sup.stop(id).expect("stop on exited child"),
+        StopOutcome::AlreadyExited
+    );
+    assert_eq!(sup.tracked_len(), 0);
+    assert!(!pid_alive(pid), "reaped pid {pid} must stay dead");
+}
+
+#[test]
+fn stop_all_on_exited_children_is_noop() {
+    let sup = Supervisor::new();
+    let id = sup
+        .spawn(
+            (helper().to_string(), vec!["sleep".into(), "0".into()]),
+            Timeout::new(LONG).unwrap(),
+        )
+        .expect("spawn short child");
+    let deadline = Instant::now() + Duration::from_secs(5);
+    assert!(
+        wait_until(deadline, || sup.healthcheck(id) == Health::Exited),
+        "short child must exit and be reaped"
+    );
+    sup.stop_all().expect("stop_all on exited child must be a no-op");
+    assert_eq!(sup.tracked_len(), 0);
+}
+
+#[test]
+fn wait_timeout_does_not_block_stop() {
+    let sup = Supervisor::new();
+    let id = sup
+        .spawn(sleep_spec(30), Timeout::new(LONG).unwrap())
+        .expect("spawn");
+    let pid = sup.pid(id).expect("pid");
+    let waiter = sup.handle();
+    let (tx, rx) = mpsc::channel();
+    let waiter_thread = thread::spawn(move || {
+        let res = waiter.wait_timeout(id, Timeout::new(Duration::from_secs(3)).unwrap());
+        let _ = tx.send(res.is_ok());
+    });
+    // Let the waiter enter its polling loop while the child keeps running.
+    thread::sleep(Duration::from_millis(150));
+    let started = Instant::now();
+    let outcome = sup.stop(id).expect("stop while wait_timeout is waiting");
+    let elapsed = started.elapsed();
+    assert_eq!(outcome, StopOutcome::Killed);
+    assert!(
+        elapsed < Duration::from_secs(2),
+        "stop blocked for {elapsed:?} behind wait_timeout's polling"
+    );
+    // The waiter must notice the untracked child and return promptly.
+    assert!(
+        rx.recv_timeout(Duration::from_secs(2)).is_ok(),
+        "wait_timeout must return once the child is stopped"
+    );
+    waiter_thread.join().expect("wait thread");
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline && pid_alive(pid) {
+        thread::sleep(Duration::from_millis(50));
+    }
+    assert!(!pid_alive(pid), "child dead after stop");
+}
+
+#[test]
+fn timeout_rejects_overflow_and_huge_timeout_does_not_panic() {
+    assert!(Timeout::new(Duration::MAX).is_none());
+    let huge = Timeout::new(Duration::from_millis(u64::MAX)).expect("u64::MAX ms is the limit");
+    let sup = Supervisor::new();
+    let id = sup
+        .spawn(
+            (helper().to_string(), vec!["sleep".into(), "0".into()]),
+            huge,
+        )
+        .expect("spawn short child");
+    // checked_add(deadline) must either accept it (child exits normally) or
+    // reject it cleanly — never panic on Instant + Duration.
+    match sup.wait_timeout(id, huge) {
+        Ok(_) => {}
+        Err(err) if err.kind() == std::io::ErrorKind::InvalidInput => {}
+        Err(err) => panic!("unexpected wait_timeout error for huge timeout: {err}"),
+    }
+}
+
+#[test]
+fn timed_out_child_is_exited_non_success_and_stop_skips_kill() {
+    let sup = Supervisor::new();
+    let id = sup
+        .spawn(sleep_spec(30), Timeout::new(LONG).unwrap())
+        .expect("spawn");
+    let timeout = Timeout::new(Duration::from_millis(200)).unwrap();
+    assert!(
+        matches!(sup.wait_timeout(id, timeout).expect("wait_timeout"), WaitOutcome::TimedOut),
+        "expected TimedOut"
+    );
+    // The child stays tracked with its exit cached; a second wait reports the
+    // reaped status and it must not look like a successful exit.
+    match sup.wait_timeout(id, Timeout::new(Duration::from_secs(5)).unwrap()) {
+        Ok(WaitOutcome::Exited(status)) => {
+            assert!(!status.success(), "killed child must not report success");
+        }
+        other => panic!("expected cached Exited status, got {other:?}"),
+    }
+    // Already reaped: stop must not tree-kill the reaped pid.
+    assert_eq!(
+        sup.stop(id).expect("stop after timeout"),
+        StopOutcome::AlreadyExited
     );
 }
 

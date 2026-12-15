@@ -116,45 +116,47 @@ class DatasetService:
         seed_key = str(getattr(contract, "seed_key", "") or "")
         dataset_key = dataset_key_for(provider_name, dataset_kind, seed_key)
 
-        conn = self._repository.connection
-        existing = self._row(conn, provider_name, dataset_kind, seed_key)
-        if existing is not None:
-            if existing[1] == "LEAKED":
-                raise LeakedDatasetError(
-                    f"dataset {existing[0]!r} is LEAKED ({existing[2]}); clean it before reuse"
-                )
-            if existing[1] == "ACTIVE":
-                rows, refs = _decode(existing[3])
-                return Dataset(
-                    dataset_key=existing[0],
-                    rows=rows,
-                    secret_refs=refs,
-                    reused=True,
-                    provider=provider_name,
-                    dataset_kind=dataset_kind,
-                    seed_key=seed_key,
-                )
+        def op(txn: Any) -> Dataset:
+            # Read and claim the natural key inside the same write transaction:
+            # a concurrent provision sees the committed row and reuses it instead
+            # of provisioning the backend twice or overwriting the first result.
+            existing = self._row(txn, provider_name, dataset_kind, seed_key)
+            if existing is not None:
+                if existing[1] == "LEAKED":
+                    raise LeakedDatasetError(
+                        f"dataset {existing[0]!r} is LEAKED ({existing[2]}); clean it before reuse"
+                    )
+                if existing[1] == "ACTIVE":
+                    rows, refs = _decode(existing[3])
+                    return Dataset(
+                        dataset_key=existing[0],
+                        rows=rows,
+                        secret_refs=refs,
+                        reused=True,
+                        provider=provider_name,
+                        dataset_kind=dataset_kind,
+                        seed_key=seed_key,
+                    )
 
-        dataset = provider.provision(contract, seed_key=seed_key, environment=environment)
-        # BR-3: the natural key comes from the contract, never from the backend.
-        dataset = _replace_dataset(dataset, dataset_key)
-        _scan_rows(dataset.rows)
-        payload = json.dumps(
-            {
-                "rows": mask_value(list(dataset.rows)),
-                "secret_refs": list(dataset.secret_refs),
-            },
-            ensure_ascii=False,
-            sort_keys=True,
-        )
-
-        def op(txn: Any) -> None:
+            dataset = provider.provision(contract, seed_key=seed_key, environment=environment)
+            # BR-3: the natural key comes from the contract, never from the backend.
+            dataset = _replace_dataset(dataset, dataset_key)
+            _scan_rows(dataset.rows)
+            payload = json.dumps(
+                {
+                    "rows": mask_value(list(dataset.rows)),
+                    "secret_refs": list(dataset.secret_refs),
+                },
+                ensure_ascii=False,
+                sort_keys=True,
+            )
             txn.execute(
                 "INSERT INTO datasets"
                 " (dataset_key, provider, dataset_kind, seed_key, rows_json, secret_refs_json,"
                 " status, leak_reason, created_at, torn_down_at)"
                 " VALUES (?,?,?,?,?,?, 'ACTIVE', NULL, ?, NULL)"
-                " ON CONFLICT(dataset_key) DO UPDATE SET rows_json=excluded.rows_json,"
+                " ON CONFLICT(provider, dataset_kind, seed_key) DO UPDATE SET"
+                " dataset_key=excluded.dataset_key, rows_json=excluded.rows_json,"
                 " secret_refs_json=excluded.secret_refs_json, status='ACTIVE',"
                 " leak_reason=NULL, torn_down_at=NULL",
                 (
@@ -167,9 +169,9 @@ class DatasetService:
                     _now(),
                 ),
             )
+            return _replace_dataset(dataset, dataset_key)
 
-        self._repository.write_tx(op)
-        return _replace_dataset(dataset, dataset_key)
+        return self._repository.write_tx(op)
 
     def teardown(self, dataset: Any) -> TeardownReceipt:
         dataset_key = str(getattr(dataset, "dataset_key", "") or "")
@@ -177,6 +179,14 @@ class DatasetService:
         row = conn.execute(
             "SELECT provider, status FROM datasets WHERE dataset_key=?", (dataset_key,)
         ).fetchone()
+        if row is None:
+            return TeardownReceipt(
+                dataset_key=dataset_key,
+                cleaned=False,
+                checked=["datasets"],
+                status="not_found",
+                reason=f"dataset {dataset_key!r} does not exist",
+            )
         if row is not None and row[1] == "TORN_DOWN":
             return TeardownReceipt(
                 dataset_key=dataset_key, cleaned=True, checked=["datasets"], status="already_cleaned"

@@ -1,0 +1,6 @@
+{
+  "at": 1797303904966,
+  "kind": "verification_plan_refused",
+  "candidate_files": 12,
+  "detail": "verification command 'cargo test --workspace -q' is unsafe: test command \"cargo test --workspace -q\" is unscoped or opaque; directories and package-manager test scripts are not bounded targets, so no bounded target or selector can be proven; use the direct underlying runner with exact test file target(s). For example: `npx vitest run path/to/exact.test.ts`, `bunx vitest run path/to/exact.test.ts`,…"
+}

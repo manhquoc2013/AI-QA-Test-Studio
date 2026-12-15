@@ -8,6 +8,13 @@ type EventListener = (event: WsEvent) => void;
 
 const BASE_BACKOFF_MS = 500;
 const MAX_BACKOFF_MS = 15_000;
+/**
+ * How long an open socket must survive the token frame before it is treated as
+ * authenticated. The server accepts the upgrade first, then closes immediately
+ * when the first-frame token is wrong (app/api/server.py), so a socket that is
+ * still open after this grace window has passed auth.
+ */
+const AUTH_SETTLE_MS = 400;
 
 function isEventName(name: unknown): name is WsEventName {
   return (
@@ -63,6 +70,7 @@ export function useWebSocket(
   const socketRef = useRef<WebSocket | null>(null);
   const attemptRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const disposedRef = useRef(false);
 
   const subscribe = useCallback((listener: EventListener) => {
@@ -85,6 +93,7 @@ export function useWebSocket(
 
   useEffect(() => {
     disposedRef.current = false;
+    attemptRef.current = 0;
 
     const dispatch = (event: WsEvent) => {
       for (const listener of listenersRef.current) {
@@ -106,6 +115,18 @@ export function useWebSocket(
       timerRef.current = setTimeout(connect, delay);
     };
 
+    const markOpen = (socket: WebSocket) => {
+      if (disposedRef.current || socketRef.current !== socket) return;
+      if (settleTimerRef.current !== null) {
+        clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
+      }
+      // Only an accepted socket resets backoff; a rejected/immediately closed
+      // one keeps growing the delay through onclose.
+      attemptRef.current = 0;
+      setConnectionState("open");
+    };
+
     const connect = () => {
       if (disposedRef.current) return;
       setConnectionState("connecting");
@@ -119,9 +140,10 @@ export function useWebSocket(
       socketRef.current = socket;
 
       socket.onopen = () => {
-        attemptRef.current = 0;
         // Handshake order (app/api/server.py): Origin -> accept -> token. The
-        // shipped transport sends the token as the first frame.
+        // shipped transport sends the token as the first frame; the server only
+        // answers events after it accepts the token. Stay "connecting" until
+        // the socket survives the auth window or delivers its first message.
         if (token) {
           try {
             socket.send(JSON.stringify({ token }));
@@ -129,11 +151,19 @@ export function useWebSocket(
             // A send racing a close must not break the reconnect loop.
           }
         }
-        setConnectionState("open");
+        if (settleTimerRef.current !== null) {
+          clearTimeout(settleTimerRef.current);
+        }
+        settleTimerRef.current = setTimeout(() => {
+          settleTimerRef.current = null;
+          markOpen(socket);
+        }, AUTH_SETTLE_MS);
       };
 
       socket.onmessage = (msg: MessageEvent<string>) => {
         if (typeof msg.data !== "string") return;
+        // Any server frame proves the socket passed the token handshake.
+        markOpen(socket);
         const event = parseWsEvent(msg.data);
         // AC-20: unknown or malformed events are ignored, never thrown.
         if (event) dispatch(event);
@@ -144,6 +174,10 @@ export function useWebSocket(
       };
 
       socket.onclose = () => {
+        if (settleTimerRef.current !== null) {
+          clearTimeout(settleTimerRef.current);
+          settleTimerRef.current = null;
+        }
         socketRef.current = null;
         setConnectionState("closed");
         // AC-17: reconnect with increasing backoff (delay grows per attempt).
@@ -158,6 +192,10 @@ export function useWebSocket(
       if (timerRef.current !== null) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
+      }
+      if (settleTimerRef.current !== null) {
+        clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
       }
       const socket = socketRef.current;
       socketRef.current = null;

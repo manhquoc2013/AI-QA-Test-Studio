@@ -82,18 +82,42 @@ class _Rule:
     manifest_sha256: Optional[str]
 
 
+def _glob_match(path: str, selector: str) -> bool:
+    """Match one ``/``-separated path against a component-aware glob.
+
+    Each selector segment is matched with ``fnmatchcase`` against exactly one
+    path segment, so ``*`` never crosses ``/`` (``*.py`` does not match
+    ``gen/case.py``). A ``**`` segment matches zero or more whole segments, so
+    ``**/*.py`` matches both ``case.py`` and ``gen/case.py`` and ``**`` alone
+    matches every depth.
+    """
+    path_parts = path.split("/")
+    pattern_parts = selector.replace("\\", "/").split("/")
+    memo: dict[tuple[int, int], bool] = {}
+
+    def walk(pi: int, si: int) -> bool:
+        key = (pi, si)
+        if key in memo:
+            return memo[key]
+        if si == len(pattern_parts):
+            result = pi == len(path_parts)
+        elif pattern_parts[si] == "**":
+            # Zero segments (skip the **) or consume one segment and stay on **.
+            result = walk(pi, si + 1) or (pi < len(path_parts) and walk(pi + 1, si))
+        elif pi < len(path_parts) and fnmatch.fnmatchcase(path_parts[pi], pattern_parts[si]):
+            result = walk(pi + 1, si + 1)
+        else:
+            result = False
+        memo[key] = result
+        return result
+
+    return walk(0, 0)
+
+
 def _matches(rel_path: str, selectors: tuple[str, ...]) -> bool:
     """Component-aware glob: ``**/*.py`` matches ``case.py`` and ``gen/case.py``."""
     path = rel_path.replace("\\", "/")
-    name = path.rsplit("/", 1)[-1]
-    for selector in selectors:
-        candidates = [selector]
-        if selector.startswith("**/"):
-            candidates.append(selector[3:])
-        for candidate in candidates:
-            if fnmatch.fnmatchcase(path, candidate) or fnmatch.fnmatchcase(name, candidate):
-                return True
-    return False
+    return any(_glob_match(path, selector) for selector in selectors)
 
 
 def _iter_artifacts(artifacts: Any) -> list[tuple[str, Any]]:

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 import uuid
 from collections.abc import Mapping
@@ -47,7 +48,10 @@ class SiteModelStore:
     def save(self, model: Mapping[str, Any]) -> str:
         if not isinstance(model, Mapping):
             raise TypeError("site model payload must be a mapping")
-        version = _as_int(model.get("schema_version")) or SITE_MODEL_SCHEMA_VERSION
+        if "schema_version" in model:
+            version = _parse_schema_version(model.get("schema_version"))
+        else:
+            version = SITE_MODEL_SCHEMA_VERSION
         if version != SITE_MODEL_SCHEMA_VERSION:
             raise SchemaVersionError(
                 f"site model schema_version {version} is not supported by this build "
@@ -61,11 +65,11 @@ class SiteModelStore:
         site_model_id = _uuid("site_model", payload["project_id"], site_hash)
         created_at = str(model.get("created_at") or _utcnow())
 
-        inserted = self._insert_model(site_model_id, payload, site_hash, created_at)
-        if not inserted:
-            return site_hash  # same (project, hash): one row, no child growth
-
         try:
+            inserted = self._insert_model(site_model_id, payload, site_hash, created_at)
+            if not inserted:
+                self._conn.commit()  # release the no-op INSERT transaction
+                return site_hash  # same (project, hash): one row, no child growth
             self._insert_children(site_model_id, payload)
         except Exception:
             self._conn.rollback()
@@ -128,13 +132,23 @@ class SiteModelStore:
             )
 
         element_ids: dict[tuple[str, str, str], str] = {}
+        ambiguous_element_keys: set[tuple[str, str, str]] = set()
         for ordinal, element in enumerate(payload["elements"]):
             page_url = element.get("page_url") or ""
             page_id = page_ids.get(page_url)
             if page_id is None:
                 raise ValueError(f"element references an unknown page: {page_url!r}")
-            element_id = _uuid("element", page_id, str(element.get("ordinal", ordinal)), element["role"], element["name"])
-            element_ids[(page_url, element["role"], element["name"])] = element_id
+            element_ordinal = _as_int(element.get("ordinal"))
+            if element_ordinal is None:
+                element_ordinal = ordinal
+            element_id = _uuid(
+                "element", page_id, str(element_ordinal), element["role"], element["name"]
+            )
+            element_key = (page_url, element["role"], element["name"])
+            if element_key in element_ids:
+                ambiguous_element_keys.add(element_key)
+            else:
+                element_ids[element_key] = element_id
             self._conn.execute(
                 "INSERT INTO elements"
                 " (id, site_model_id, page_id, ref, ordinal, role, name, name_source,"
@@ -146,7 +160,7 @@ class SiteModelStore:
                     site_model_id,
                     page_id,
                     element.get("ref"),
-                    _as_int(element.get("ordinal")) if element.get("ordinal") is not None else ordinal,
+                    element_ordinal,
                     element["role"],
                     element["name"],
                     element.get("name_source"),
@@ -161,6 +175,11 @@ class SiteModelStore:
                     _json(element["options"]) if element.get("options") is not None else None,
                 ),
             )
+
+        # A role+name key shared by two elements on one page cannot identify a
+        # trigger unambiguously: do not bind it silently to whichever came last.
+        for key in ambiguous_element_keys:
+            element_ids.pop(key, None)
 
         flow_ids: dict[str, str] = {}
         for flow in payload["flows"]:
@@ -243,11 +262,13 @@ class SiteModelStore:
         ).fetchone()
         if row is None:
             raise KeyError(f"site model {site_hash!r} is not stored")
-        stored_version = int(row[3])
-        if schema_version is not None and int(schema_version) != stored_version:
-            raise SchemaVersionError(
-                f"stored site model is v{stored_version}, caller asked for v{schema_version}"
-            )
+        stored_version = _parse_schema_version(row[3])
+        if schema_version is not None:
+            requested = _parse_schema_version(schema_version)
+            if requested != stored_version:
+                raise SchemaVersionError(
+                    f"stored site model is v{stored_version}, caller asked for v{requested}"
+                )
         if stored_version != SITE_MODEL_SCHEMA_VERSION:
             raise SchemaVersionError(
                 f"stored site model v{stored_version} is not supported by this build "
@@ -516,6 +537,19 @@ def _as_int(value: Any) -> int | None:
         return int(str(value))
     except (TypeError, ValueError):
         return None
+
+
+_INT_RE = re.compile(r"^[+-]?\d+$")
+
+
+def _parse_schema_version(value: Any) -> int:
+    if isinstance(value, bool):
+        raise SchemaVersionError(f"invalid site model schema_version {value!r}")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and _INT_RE.match(value.strip()):
+        return int(value.strip())
+    raise SchemaVersionError(f"invalid site model schema_version {value!r}")
 
 
 def _utcnow() -> str:

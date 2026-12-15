@@ -14,6 +14,7 @@ from app.settings.registry import SettingKey
 
 CONNECTIONS_KEY = "mcp.connections"
 POLICY_KEY = "mcp.policy"
+AUTO_ENABLE_KEY = "mcp.auto_enable_declared"
 
 #: The only keys a connection record may carry (F-5).
 RECORD_FIELDS: tuple[str, ...] = ("id", "name", "enabled", "manifest_sha256")
@@ -67,6 +68,12 @@ MCP_SETTING_KEYS: tuple[SettingKey, ...] = (
         type="object",
         default=DEFAULT_POLICY,
         description="Usage-condition policy: {version, rules[]} for F-065.",
+    ),
+    SettingKey(
+        key=AUTO_ENABLE_KEY,
+        type="bool",
+        default=True,
+        description="Record default consent for the builtin MCP servers on launch.",
     ),
 )
 

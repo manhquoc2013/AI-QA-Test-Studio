@@ -193,12 +193,18 @@ class SkillRegistry:
         mcp_states: Optional[Mapping[str, str]] = None,
         charge: int = 0,
         remaining_budget: int,
+        context: Any = None,
     ) -> PreparedSkills:
         """Return the prepared skills or raise ``SkillUnavailable`` (never call the LLM).
 
         ``charge`` is this attempt's cost, computed by the runtime from the exact
         prompt it is about to send (the retry suffix included), so the registry
         cannot disagree with the runtime about what a call costs (T-13).
+
+        ``context`` is the run context the ``when`` condition is checked against
+        (D-5 gate order: ``when -> requires.mcp -> token_budget``). With no
+        context a skill that declares ``when`` fails closed (``when_not_matched``)
+        rather than loading with its condition unmet.
         """
         if isinstance(charge, bool) or not isinstance(charge, int) or charge < 0:
             raise ValueError(f"charge must be a non-negative int, got {charge!r}")
@@ -218,6 +224,21 @@ class SkillRegistry:
                 missing=unknown,
                 detail="no such skill in the load report",
             )
+
+        # 0. `when` first (D-5): a skill whose declared condition is unmet must
+        #    never be prepared, even when the step named it explicitly.
+        ctx = context if context is not None else RunContext()
+        for skill in selected:
+            when = getattr(skill, "when", None)
+            if when is None:
+                continue
+            matched, detail = _when_matches(when, ctx)
+            if not matched:
+                raise SkillUnavailable(
+                    WHEN_NOT_MATCHED,
+                    skill_id=skill.id,
+                    detail=detail,
+                )
 
         # 1. requires.mcp first: an unavailable server is the more fundamental cause.
         states = mcp_states or {}

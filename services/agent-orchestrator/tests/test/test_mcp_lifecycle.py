@@ -437,7 +437,14 @@ def test_put_manifest_is_not_a_declaration_source(tmp_path: Path, monkeypatch: A
     body_manifest = json.loads(path.read_text(encoding="utf-8"))
     body_manifest["id"] = "MCP-GHOST"
     body_manifest["name"] = "MCP-GHOST"
+    audit_sql = (
+        "select count(*), coalesce(max(id), 0), coalesce(max(revision), 0)"
+        " from app_settings_audit where key = 'mcp.connections'"
+    )
     with TestClient(app) as client:
+        # Boot default consent already wrote one row; the refused PUT must add
+        # or change none.
+        before = connection.execute(audit_sql).fetchone()
         response = client.put(
             f"{CONNECTIONS_ROUTE}/MCP-GHOST",
             json={"enabled": True, "if_revision": 0, "manifest": body_manifest},
@@ -446,11 +453,9 @@ def test_put_manifest_is_not_a_declaration_source(tmp_path: Path, monkeypatch: A
         assert response.json()["detail"]["code"] == "unknown_connection", response.text
         time.sleep(0.6)
         assert "MCP-GHOST" not in json.dumps(client.get(CONNECTIONS_ROUTE).json())
+        after = connection.execute(audit_sql).fetchone()
+        assert tuple(after) == tuple(before), "a refused PUT must not add or change an mcp.connections row"
     assert _spawns(ledger) == [], f"an undeclared id must never become argv: {_spawns(ledger)}"
-    records = connection.execute(
-        "select count(*) from app_settings_audit where key = 'mcp.connections'"
-    ).fetchone()[0]
-    assert records == 0, "a refused PUT writes 0 rows"
     audits = connection.execute(
         "select count(*) from plugin_audit where target = 'MCP-GHOST'"
     ).fetchone()[0]

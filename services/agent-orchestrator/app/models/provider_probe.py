@@ -4,19 +4,22 @@ One outbound request, a 5 s wall-clock ceiling, no redirect following (TM-3: the
 request carries the credential, so it must never be replayed at another host),
 and a result that never echoes the key, the endpoint or the request.
 
-The 60 s cache is keyed on ``(provider_id, revision, model)``: any settings write
-bumps the revision, so a changed endpoint/ref/model is never answered from a
-stale entry, while an operator reload does not spend another request.
+The 60 s cache is keyed by :func:`provider_cache_key` on the scope pair, the
+provider id, the layer revision and a digest of the provider record: a changed
+endpoint/ref/model in another scope or at the same revision is never answered
+from a stale entry, while an operator reload does not spend another request.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import socket
 import ssl
 import threading
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Callable
 
 from app.data.secrets import default_store
 from app.llm.adapter import (
@@ -32,6 +35,13 @@ from app.security.secrets import UnresolvableSecretRefError, parse_secret_ref, r
 #: overhead, so a hung endpoint is answered strictly inside the budget.
 PROBE_DEADLINE_SECONDS = 4.5
 CACHE_TTL_SECONDS = 60.0
+
+#: Bound on live probe/catalogue workers. A worker that hits the wall clock is
+#: aborted (its response/socket closed best-effort) and frees its slot as soon
+#: as the blocked call unwinds; when every slot is held a probe answers TIMEOUT
+#: instead of piling up threads.
+MAX_INFLIGHT_PROBES = 8
+_INFLIGHT = threading.BoundedSemaphore(MAX_INFLIGHT_PROBES)
 
 #: Token budget for the probe turn. A reasoning backend spends its first ~100
 #: completion tokens thinking: at 8 the gateway (kilo-auto/free among them)
@@ -83,9 +93,9 @@ class ProbeCache:
 
     def __init__(self, ttl: float = CACHE_TTL_SECONDS) -> None:
         self._ttl = ttl
-        self._items: dict[tuple[str, int, str], tuple[float, ProbeResult]] = {}
+        self._items: dict[tuple[str, ...], tuple[float, ProbeResult]] = {}
 
-    def get(self, key: tuple[str, int, str]) -> ProbeResult | None:
+    def get(self, key: tuple[str, ...]) -> ProbeResult | None:
         item = self._items.get(key)
         if item is None:
             return None
@@ -95,11 +105,134 @@ class ProbeCache:
             return None
         return result
 
-    def put(self, key: tuple[str, int, str], result: ProbeResult) -> None:
+    def put(self, key: tuple[str, ...], result: ProbeResult) -> None:
         self._items[key] = (time.monotonic(), result)
 
     def clear(self) -> None:
         self._items.clear()
+
+
+def provider_cache_key(
+    *,
+    scope: str,
+    scope_id: str,
+    provider_id: str,
+    revision: int,
+    provider: dict[str, Any],
+) -> tuple[str, ...]:
+    """Scope-aware, record-specific key for the 60 s probe cache.
+
+    The cache is app-wide and revisions are per scope, so the key pins the
+    scope pair and the provider id besides the layer revision, plus a digest of
+    the whole record (``base_url``, ``secret_ref``, ``model``/``models``,
+    ``headers``, ...). The record stores a ref, never the secret itself.
+    """
+    canonical = json.dumps(
+        provider, sort_keys=True, default=str, separators=(",", ":")
+    )
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return (
+        str(scope),
+        str(scope_id),
+        str(provider_id),
+        str(revision),
+        digest,
+    )
+
+
+def _close_quietly(response: Any) -> None:
+    """Best-effort socket shutdown + close; never raises on a timed-out worker."""
+    sock = None
+    try:
+        sock = response.fp.raw._sock  # urllib HTTPResponse
+    except Exception:  # noqa: BLE001 - optional attribute on test doubles
+        sock = None
+    if sock is not None:
+        try:
+            sock.shutdown(socket.SHUT_RDWR)
+        except Exception:  # noqa: BLE001 - already closed / fake socket
+            pass
+    close = getattr(response, "close", None)
+    if callable(close):
+        try:
+            close()
+        except Exception:  # noqa: BLE001 - closing a broken stream must not raise
+            pass
+
+
+class _ResponseHolder:
+    """Opener wrapper that exposes the live response for deadline abort.
+
+    The adapter/test opener stays the transport; this wrapper only keeps a
+    reference so the caller's thread can close the response/socket when the
+    wall clock wins instead of leaving the worker holding it open.
+    """
+
+    def __init__(self, inner: Any) -> None:
+        self._inner = inner
+        self._lock = threading.Lock()
+        self._response: Any = None
+        self._aborted = False
+
+    def open(self, request: Any, timeout: float) -> Any:
+        with self._lock:
+            if self._aborted:
+                raise TimeoutError("deadline exceeded")
+        response = self._inner.open(request, timeout=timeout)
+        with self._lock:
+            if self._aborted:
+                _close_quietly(response)
+                raise TimeoutError("deadline exceeded")
+            self._response = response
+        return response
+
+    def release(self) -> None:
+        with self._lock:
+            self._response = None
+
+    def abort(self) -> None:
+        with self._lock:
+            self._aborted = True
+            response = self._response
+            self._response = None
+        if response is not None:
+            _close_quietly(response)
+
+
+def run_bounded(
+    target: Callable[[dict[str, Any]], None],
+    *,
+    timeout: float,
+    abort: Callable[[], None] | None = None,
+) -> tuple[bool, dict[str, Any]]:
+    """Run ``target(box)`` on a bounded daemon worker and wait at most ``timeout``.
+
+    ``target`` captures every failure into ``box``. When the wall clock wins,
+    ``abort`` closes the worker's live response/socket best-effort, its slot is
+    freed as soon as it unwinds, and ``(False, box)`` is returned. When all
+    ``MAX_INFLIGHT_PROBES`` slots are held, no thread is started and the call
+    reports a timeout instead of accumulating threads.
+    """
+    box: dict[str, Any] = {}
+    if not _INFLIGHT.acquire(blocking=False):
+        if abort is not None:
+            abort()
+        return False, box
+
+    def _run() -> None:
+        try:
+            target(box)
+        finally:
+            _INFLIGHT.release()
+
+    worker = threading.Thread(target=_run, daemon=True, name="provider-probe")
+    worker.start()
+    worker.join(max(0.0, timeout))
+    if worker.is_alive():
+        if abort is not None:
+            abort()
+        return False, box
+    return True, box
 
 
 def _now() -> str:
@@ -171,9 +304,11 @@ def probe_provider(
         str(provider.get("model", "")),
         timeout=timeout,
     )
+    holder = _ResponseHolder(client._transport())
+    client._opener = holder
     box: dict[str, Any] = {}
 
-    def _call() -> None:
+    def _call(box: dict[str, Any]) -> None:
         try:
             client.complete(system="ping", user="reply with pong", max_tokens=PROBE_MAX_TOKENS)
         except BaseException as exc:  # noqa: BLE001 - classified below, never re-raised
@@ -181,11 +316,11 @@ def probe_provider(
         else:
             box["answer"] = True
 
-    worker = threading.Thread(target=_call, daemon=True)
-    worker.start()
-    worker.join(timeout)
+    remaining = timeout - (time.monotonic() - started)
+    finished, box = run_bounded(_call, timeout=remaining, abort=holder.abort)
+    holder.release()
     elapsed = time.monotonic() - started
-    if worker.is_alive():
+    if not finished:
         # The socket timeout and the wall clock disagree; the wall clock wins.
         return _result(TIMEOUT, elapsed=elapsed)
     error = box.get("error")

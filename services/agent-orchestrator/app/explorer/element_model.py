@@ -60,7 +60,14 @@ def build_element_model(
     """Build the element model for ``page_url`` from a (reduced) a11y snapshot."""
     node_list = _node_list(nodes)
     candidates = _candidates(node_list, attributes)
-    reload_candidates = _candidates(_node_list(reload_nodes), None) if reload_nodes is not None else None
+    reload_attributes = attributes
+    if isinstance(reload_nodes, Mapping) and isinstance(reload_nodes.get("attributes"), Mapping):
+        reload_attributes = reload_nodes["attributes"]
+    reload_candidates = (
+        _candidates(_node_list(reload_nodes), reload_attributes)
+        if reload_nodes is not None
+        else None
+    )
 
     role_counts: dict[tuple[str, str], int] = {}
     for candidate in candidates:
@@ -223,7 +230,9 @@ def _locators_for(
         if reload_index is None:
             locator["stable"] = True
         else:
-            locator["stable"] = reload_index.resolves(locator["strategy"], role, name)
+            locator["stable"] = reload_index.resolves(
+                locator["strategy"], role, name, locator["value"]
+            )
     return locators
 
 
@@ -243,12 +252,13 @@ class _ReloadIndex:
                         (candidate["role"], candidate["name"])
                     )
 
-    def resolves(self, strategy: str, role: str, name: str) -> bool:
+    def resolves(self, strategy: str, role: str, name: str, value: str | None = None) -> bool:
         if strategy == "role":
             matches = self._by_role.get((role.lower(), name), [])
         else:
             attr_key = {"label": "label", "testid": "data-testid", "id": "id"}.get(strategy, strategy)
-            matches = self._by_attr.get((attr_key, name), [])
+            lookup = name if value is None else value
+            matches = self._by_attr.get((attr_key, str(lookup)), [])
         return len(matches) == 1 and matches[0] == (role, name)
 
 

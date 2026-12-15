@@ -38,7 +38,11 @@ export async function getJson<T>(
   }
   let response: Response;
   try {
-    response = await fetch(`http://127.0.0.1:${config.port}${path}`, { headers });
+    response = await fetch(`http://127.0.0.1:${config.port}${path}`, {
+      headers,
+      // TM-3: a bearer call never follows a redirect to another host.
+      redirect: "error",
+    });
   } catch {
     throw new Error(unreachableMessage(config.port));
   }

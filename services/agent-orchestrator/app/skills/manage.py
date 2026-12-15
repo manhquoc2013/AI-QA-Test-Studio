@@ -653,7 +653,9 @@ def uninstall_skill(
     )
 
 
-def _own_pins(settings: Any, *, scope: str, scope_id: Any = "") -> tuple[dict[str, Any], int]:
+def _own_pins(
+    settings: Any, *, scope: str, scope_id: Any = ""
+) -> tuple[dict[str, Any], int, bool]:
     """``skills.pins`` as ``scope`` itself stores it, plus that layer's own revision.
 
     ``resolve`` walks the ladder, so at a narrower layer with no row of its own it
@@ -667,10 +669,41 @@ def _own_pins(settings: Any, *, scope: str, scope_id: Any = "") -> tuple[dict[st
     """
     current = settings.resolve(key=PINS_KEY, scope=scope, scope_id=scope_id)
     source = getattr(current, "source", None)
-    own = source is None or (isinstance(source, dict) and source.get("scope") == scope)
+    if source is None:
+        own = True
+        had_row = bool(getattr(current, "value", None))
+    else:
+        own = (
+            isinstance(source, dict)
+            and source.get("scope") == scope
+            and str(source.get("scope_id") or "") == str(scope_id or "")
+        )
+        had_row = own
     value = getattr(current, "value", None) if own else None
     revision = int(getattr(current, "revision", 0) or 0) if own else 0
-    return (dict(value) if isinstance(value, dict) else {}), revision
+    return (dict(value) if isinstance(value, dict) else {}), revision, had_row
+
+
+def _installed_skill_versions(
+    root: os.PathLike[str] | str, project_root: Any = None
+) -> dict[str, set[str]]:
+    """Every version of every non-builtin skill copy in the ladder."""
+    outcome = load_extensions(root, project_root=project_root)
+    report = getattr(outcome, "report", outcome)
+    versions: dict[str, set[str]] = {}
+    for item in getattr(report, "loaded", ()):
+        if getattr(item, "kind", None) != "skill" or item.level == "builtin":
+            continue
+        version = str(getattr(item.manifest, "version", "") or "")
+        if version:
+            versions.setdefault(str(item.plugin_id), set()).add(version)
+    for copy in getattr(report, "shadowed", ()):
+        if getattr(copy, "kind", None) != "skill" or copy.level == "builtin":
+            continue
+        version = str(getattr(copy, "version", None) or "")
+        if version:
+            versions.setdefault(str(copy.plugin_id), set()).add(version)
+    return versions
 
 
 def pin_skill(
@@ -680,10 +713,47 @@ def pin_skill(
     settings: Any,
     scope: str = "project",
     scope_id: Any = "",
+    root: os.PathLike[str] | str | None = None,
+    project_root: Any = None,
     audit: Any = None,
 ) -> Any:
     """Pin one skill id to one version in ``skills.pins`` (F-068 AC-9)."""
-    pins, revision = _own_pins(settings, scope=scope, scope_id=scope_id)
+    try:
+        _require_skill_id(skill_id)
+        if (
+            not isinstance(version, str)
+            or not version.strip()
+            or len(version) > 64
+        ):
+            raise PackageRefused(
+                "invalid_version",
+                "version must be a non-empty string of at most 64 characters",
+                str(skill_id),
+            )
+        if root is not None:
+            offered = _installed_skill_versions(root, project_root).get(
+                str(skill_id), set()
+            )
+            if not offered:
+                raise PackageRefused(
+                    "pin_unavailable",
+                    f"no installed skill {skill_id!r} to pin",
+                    str(skill_id),
+                )
+            if version not in offered:
+                raise PackageRefused(
+                    "pin_unavailable",
+                    f"{skill_id} has no copy at version {version}",
+                    str(skill_id),
+                )
+    except PackageRefused as refused:
+        audit_row(
+            audit, "deny", scope, skill_id, refused.offending_entry or skill_id, "deny",
+            reason_code=refused.reason_code, detail=refused.detail, operation="pin",
+            version=version if isinstance(version, str) else None,
+        )
+        raise
+    pins, revision, _ = _own_pins(settings, scope=scope, scope_id=scope_id)
     # Flat ``{"<skill_id>": "<version>"}``: the pinned version is the value, so a
     # reader needs no nested key (F-068 AC-9 oracle pins the flat shape).
     pins[str(skill_id)] = str(version)
@@ -708,7 +778,11 @@ def unpin_skill(
     audit: Any = None,
 ) -> Any:
     """Drop one pin; ``skills.pins`` is rewritten without the id (F-068 AC-9)."""
-    pins, revision = _own_pins(settings, scope=scope, scope_id=scope_id)
+    pins, revision, had_row = _own_pins(settings, scope=scope, scope_id=scope_id)
+    if not had_row:
+        # No row at this layer: nothing to delete, and DELETE on an absent row
+        # would raise MissingRow (500) for an ordinary unpin of an unpinned skill.
+        return None
     pins.pop(str(skill_id), None)
     if not pins:
         result = settings.delete(

@@ -20,16 +20,21 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.agents.complexity import (
     MAX_TOKENS_MULTIPLIER,
+    SUPPORTED_EFFORTS,
     TaskSignals,
     decide_effort,
+    declared_efforts,
     factor_rows,
+    remap_effort,
 )
 from app.agents.reasoning_settings import (
+    ReasoningReason,
     UnknownReasonError,
     active_scope_ids,
     parse_reason,
     read_override,
 )
+from app.agents.runtime import kill_switch_enabled
 from app.security.secret_masker import mask
 
 router = APIRouter(prefix="/reasoning", tags=["reasoning"])
@@ -83,15 +88,30 @@ def preview(
     signals = TaskSignals(
         prompt_chars=len(mask(body.text)), task_class=body.task_type or ""
     )
-    decision = decide_effort(task_signals=signals)
+    # No role is named and no secret is opened here: with no client in scope the
+    # provider is assumed to declare the whole scale (design-plan risk note). A
+    # client exposed on the app state is honoured, so the preview tracks the
+    # same declared-efforts and remap path the runtime takes.
+    client = getattr(state, "llm_client", None)
+    declared = declared_efforts(client) if client is not None else SUPPORTED_EFFORTS
+    decision = decide_effort(task_signals=signals, supported=declared)
     level = override.level if override is not None else decision.level
-    reason = override.reason.value if override is not None else "auto_complexity"
+    reason = (
+        override.reason.value
+        if override is not None
+        else ReasoningReason.AUTO_COMPLEXITY.value
+    )
+    effort = remap_effort(level, declared)
+    kill = kill_switch_enabled()
+    if kill:
+        reason = ReasoningReason.KILL_SWITCH.value
+    effort_sent = None if kill or not declared else effort
     return {
         "level": level,
         "score": decision.score,
         "reason": reason,
-        "effort": level,
-        "effort_sent": level,
+        "effort": effort,
+        "effort_sent": effort_sent,
         "max_tokens_multiplier": MAX_TOKENS_MULTIPLIER[level],
         "factors": factor_rows(signals),
         "policy_version": decision.policy_version,

@@ -335,6 +335,7 @@ def before_step(
     skill_ids: Iterable[str] = (),
     mcp_states: Optional[Mapping[str, str]] = None,
     pins: Optional[Mapping[str, Any]] = None,
+    context: Any = None,
     system: str = "",
     user: str = "",
     max_tokens: Optional[int] = None,
@@ -350,9 +351,10 @@ def before_step(
     never prices or prepares against a copy its pin refused. A refusal is reported
     on that view (``pinned`` / ``pin_unavailable``), never on the tree report.
 
-    Raises ``SkillUnavailable`` when a required server is not healthy and
-    ``StepFailed(reason="budget_exceeded")`` when the attempt would exceed the
-    budget (``>``: equal is allowed, AC-F049-5).
+    Raises ``SkillUnavailable`` when a selected skill's ``when`` condition does
+    not match ``context`` (``when_not_matched``, fail closed) or a required server
+    is not healthy, and ``StepFailed(reason="budget_exceeded")`` when the attempt
+    would exceed the budget (``>``: equal is allowed, AC-F049-5).
     """
     outcome = _resolve(report)
     if pins and outcome is not None:
@@ -387,7 +389,11 @@ def before_step(
         return None
     try:
         return registry.prepare(
-            selected, mcp_states=states, charge=charge, remaining_budget=remaining
+            selected,
+            mcp_states=states,
+            charge=charge,
+            remaining_budget=remaining,
+            context=context,
         )
     except SkillUnavailable as unavailable:
         if unavailable.reason == BUDGET_EXCEEDED:
