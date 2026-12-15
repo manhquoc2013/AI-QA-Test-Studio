@@ -114,6 +114,22 @@ export function modelsOf(provider: {
 }
 
 /**
+ * The model choices for a select whose current value may be a saved id the
+ * provider no longer lists (its `models` was edited after the binding was
+ * written). The current value stays first-class in the list, so the select
+ * shows what is actually saved instead of silently displaying another option.
+ */
+export function modelOptions(
+  models: ReadonlyArray<string>,
+  current: string,
+): string[] {
+  const list = Array.from(models);
+  const value = current.trim();
+  if (value !== "" && !list.includes(value)) return [...list, value];
+  return list;
+}
+
+/**
  * Switching the provider resets the model to that provider's first model
  * (a Kilo id must never stay selected under an OpenAI provider), and drops a
  * fallback that would now repeat the primary provider.
