@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1797321336018,
+  "triage_id": "TRI-1797320296012-cabc",
+  "task_id": "ses_fd980b30b157390ac583f6eed426c7466dfe290a1ed31d96dfcda2d3e6d4cdb4",
+  "seat": "backend-developer",
+  "verdict": "Blocked",
+  "attribution": "brief",
+  "measured": {
+    "loc_changed": 1574,
+    "files_touched": 10
+  }
+}

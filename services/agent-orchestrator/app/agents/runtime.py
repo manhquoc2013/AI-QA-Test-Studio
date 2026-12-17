@@ -207,8 +207,10 @@ class AgentRuntime:
         self.selection_traces: list[Any] = store
         #: Every model-requested MCP call, with its policy decision and outcome.
         self.tool_calls: list[dict[str, Any]] = []
-        #: Per-step MCP call budget (``max_calls``), keyed by ``run_id=step_key``.
+        #: MCP call budget (``max_calls``); each run_step invocation gets its own
+        #: ledger key so a redelivered step never inherits a spent budget.
         self.mcp_ledger = McpLedger()
+        self._invocation_seq = 0
 
     # -- M-017: the decision, its ceiling and its trail ---------------------
 
@@ -460,6 +462,8 @@ class AgentRuntime:
         role: str | None,
         max_rounds: int,
         attempts: int = 1,
+        *,
+        invocation_key: str | None = None,
     ) -> str:
         """One assistant turn plus the tool rounds it asks for (bounded, policy-gated).
 
@@ -476,6 +480,7 @@ class AgentRuntime:
         if not callable(chat):
             raise LLMError("the configured client cannot call tools")
         reply_with = cast("Any", chat)
+        ledger_key = invocation_key or step_key
         messages: list[dict[str, Any]] = [
             {"role": "system", "content": call_kwargs["system"]},
             {"role": "user", "content": call_kwargs["user"]},
@@ -488,9 +493,20 @@ class AgentRuntime:
         #: The prompt text each round *adds*; round 1 adds nothing because the first
         #: attempt was already charged by run_step before the call.
         pending: list[str] = []
-        for round_no in range(1, max(int(max_rounds), 0) + 1):
+        rounds = max(int(max_rounds), 0)
+        # The tool definitions are part of every tool-offering prompt on the wire.
+        tool_defs_text = json.dumps(mask_value(tool_defs), ensure_ascii=False)
+        if rounds:
+            self._charge_tool_round(
+                [tool_defs_text], step_key=step_key, attempts=attempts
+            )
+        for round_no in range(1, rounds + 1):
             if round_no > 1:
-                self._charge_tool_round(pending, step_key=step_key, attempts=attempts)
+                self._charge_tool_round(
+                    [*pending, tool_defs_text],
+                    step_key=step_key,
+                    attempts=attempts,
+                )
             # Zero-leak outbound (ADR-006): every message and tool definition is
             # masked again at the provider boundary, including the assistant
             # turn's tool arguments and the tool result fed back to the model.
@@ -511,7 +527,7 @@ class AgentRuntime:
                     call.arguments,
                     rules=rules,
                     role=role,
-                    run_id=step_key,
+                    run_id=ledger_key,
                     ledger=self.mcp_ledger,
                 )
                 self.tool_calls.append(
@@ -531,14 +547,26 @@ class AgentRuntime:
                 }
                 messages.append(tool_message)
                 pending.append(json.dumps(tool_message, ensure_ascii=False))
-        self._charge_tool_round(pending, step_key=step_key, attempts=attempts)
+        # The forced final call (tools=None) is an extra completion: charge its
+        # added prompt and, when a tool loop ran, its answer ceiling too.
+        self._charge_tool_round(
+            pending,
+            step_key=step_key,
+            attempts=attempts,
+            max_tokens=(extra.get("max_tokens") or 0) if rounds else 0,
+        )
         final: LLMReply = reply_with(
             messages=mask_value(messages), tools=None, **extra
         )
         return final.content
 
     def _charge_tool_round(
-        self, pending: list[str], *, step_key: str, attempts: int
+        self,
+        pending: list[str],
+        *,
+        step_key: str,
+        attempts: int,
+        max_tokens: int = 0,
     ) -> None:
         """Charge the prompt a tool round adds, once, to this step's token total.
 
@@ -548,9 +576,9 @@ class AgentRuntime:
         tool round too, not only at attempt 1: an extra round that would exceed
         the budget fails the step with ``budget_exceeded``.
         """
-        if not pending:
+        if not pending and not max_tokens:
             return
-        charge = self.attempt_charge("\n".join(pending), "", 0)
+        charge = self.attempt_charge("\n".join(pending), "", max_tokens)
         if self._budget is not None and self._tokens_used + charge > self._budget:
             raise StepFailed(step_key, "budget_exceeded", attempts)
         self._tokens_used += charge
@@ -616,6 +644,8 @@ class AgentRuntime:
         if replayed is not None:
             # D-04: redelivered step replays its stored result
             return cast("SchemaT", replayed)
+        self._invocation_seq += 1
+        invocation_key = f"{step_key}#{self._invocation_seq}"
         pins = skill_pins if skill_pins is not None else self._skill_pins
         if pins is None:
             pins = self.governing_pins()
@@ -745,6 +775,7 @@ class AgentRuntime:
                         mcp_role,
                         max_tool_rounds,
                         attempt_no,
+                        invocation_key=invocation_key,
                     )
                 else:
                     raw = self._llm.complete(**call_kwargs)

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { TestTree } from "./components/explorer/TestTree";
 import { TestTree as ProjectTestTree } from "./components/workbench/TestTree";
 import { IsoCaseForm } from "./components/workspace/IsoCaseForm";
@@ -11,6 +11,9 @@ import {
   ProjectSwitcher,
   PROJECT_CHANGED_EVENT,
   PROJECT_STORAGE_KEY,
+  announceProject,
+  forgetStoredProject,
+  loadProjectRows,
 } from "./shell/ProjectSwitcher";
 import {
   listMcpConnections,
@@ -26,13 +29,14 @@ import {
   AgentStreamPanel,
   type StreamEntry,
 } from "./components/agents/AgentStreamPanel";
-import { QuickChatBox } from "./components/agents/QuickChatBox";
+import { QuickChatBox, type QuickChatNotice } from "./components/agents/QuickChatBox";
 import { SettingsDialog } from "./components/settings/SettingsDialog";
 import { useWebSocket } from "./hooks/useWebSocket";
 import { orchestratorWsUrl, runtimeConfig } from "./runtime";
 import type {
   EvidenceItem,
   HealingPatch,
+  RunStatus,
   SopArtifact,
   TestCase,
 } from "./types/sop";
@@ -80,6 +84,33 @@ function readStoredProjectId(): string | null {
   } catch {
     return null;
   }
+}
+
+const RUN_STATUSES: ReadonlyArray<RunStatus> = ["PENDING", "PASSED", "FAILED", "HEALED", "SKIPPED"];
+
+function asRunStatus(value: string | null): RunStatus | undefined {
+  return RUN_STATUSES.find((status) => status === value);
+}
+
+/**
+ * Project store rows carry the case header; fill the ISO test-case shape the
+ * workspace form expects so a picked row opens in the middle pane (H-14).
+ */
+function caseRowToTestCase(row: TestCaseRow): TestCase {
+  return {
+    case_id: row.id,
+    title: row.title,
+    objective: row.objective,
+    test_type: row.test_type,
+    priority: row.priority,
+    binding_status: row.binding_status === "BOUND" ? "BOUND" : "UNBOUND",
+    review_flag: row.review_flag === "VERIFIED" ? "VERIFIED" : "ASSUMPTION_NEEDS_REVIEW",
+    preconditions: [],
+    test_data: {},
+    steps: [],
+    postconditions: [],
+    last_run_status: asRunStatus(row.last_run_status),
+  };
 }
 
 /** `http.ts` already turns a failure into a sentence a person can act on. */
@@ -206,17 +237,72 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const entryIdRef = useRef(0);
 
-  const [projectId, setProjectId] = useState<string | null>(readStoredProjectId);
+  const [projectId, setProjectId] = useState<string | null>(null);
   const [cases, setCases] = useState<TestCaseRow[] | null>(null);
   const [casesLoading, setCasesLoading] = useState(false);
   const [casesError, setCasesError] = useState<string | null>(null);
   const [casesReloadKey, setCasesReloadKey] = useState(0);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const [projectValidating, setProjectValidating] = useState(
+    () => readStoredProjectId() !== null,
+  );
+  const [chatNotice, setChatNotice] = useState<QuickChatNotice | null>(null);
+  const projectValidationSeq = useRef(0);
 
   const { connectionState, subscribe, send } = useWebSocket(
     orchestratorWsUrl(RUNTIME),
     RUNTIME.token,
   );
+
+  const validateProject = useCallback((next: string | null, resetWorkspace = true) => {
+    if (resetWorkspace) {
+      setSelectedRunId(null);
+      setCases(null);
+      setCasesError(null);
+      setSelectedCase(null);
+      setPendingDiff(null);
+      setArtifact(null);
+      setStream([]);
+      setChatNotice(null);
+    }
+    const seq = projectValidationSeq.current + 1;
+    projectValidationSeq.current = seq;
+    if (!next) {
+      setProjectId(null);
+      setProjectValidating(false);
+      return;
+    }
+    // Hold the shell on "no project" until the server confirms the id still
+    // exists: nothing may request a deleted or foreign project (H-06).
+    setProjectId(null);
+    setProjectValidating(true);
+    loadProjectRows().then(
+      (rows) => {
+        if (seq !== projectValidationSeq.current) return;
+        setProjectValidating(false);
+        if (rows.some((row) => row.id === next)) {
+          setProjectId(next);
+        } else {
+          forgetStoredProject();
+          announceProject(null);
+        }
+      },
+      () => {
+        if (seq !== projectValidationSeq.current) return;
+        // Could not verify: ignore the id rather than request it blindly.
+        setProjectValidating(false);
+      },
+    );
+  }, []);
+
+  useEffect(() => {
+    const stored = readStoredProjectId();
+    if (!stored) {
+      setProjectValidating(false);
+      return;
+    }
+    validateProject(stored, false);
+  }, [validateProject]);
 
   useEffect(() => {
     return subscribe((event) => {
@@ -241,9 +327,23 @@ export function App() {
           // Per-case progress is folded into the artifact's last_run_status
           // by the workspace store; nothing to do until then.
           break;
+        case "session.error": {
+          // H-06: the server answers inbound frames it has no handler for with
+          // session.error / unsupported_event; surface that in Quick Chat
+          // instead of silently dropping it.
+          if (event.payload.code === "unsupported_event") {
+            const detail = event.payload.message?.trim();
+            setChatNotice({
+              tone: "error",
+              text: detail
+                ? `Máy chủ chưa xử lý được tin nhắn chat (unsupported_event): ${detail}. Tin nhắn chưa được gửi tới agent.`
+                : "Máy chủ chưa hỗ trợ tin nhắn chat (unsupported_event). Tin nhắn chưa được gửi tới agent.",
+            });
+          }
+          break;
+        }
         case "session.started":
         case "session.completed":
-        case "session.error":
           break;
       }
     });
@@ -261,18 +361,11 @@ export function App() {
     const onProjectChanged = (event: Event) => {
       const detail = (event as CustomEvent<{ id?: string | null }>).detail;
       const next = detail && typeof detail.id === "string" ? detail.id : null;
-      setProjectId(next);
-      setSelectedRunId(null);
-      setCases(null);
-      setCasesError(null);
-      setSelectedCase(null);
-      setPendingDiff(null);
-      setArtifact(null);
-      setStream([]);
+      validateProject(next, true);
     };
     window.addEventListener(PROJECT_CHANGED_EVENT, onProjectChanged);
     return () => window.removeEventListener(PROJECT_CHANGED_EVENT, onProjectChanged);
-  }, []);
+  }, [validateProject]);
 
   useEffect(() => {
     // Read so the explorer's retry control re-runs this effect.
@@ -329,6 +422,34 @@ export function App() {
     },
   ];
 
+  // Stable callbacks keep modal effects from re-running on every shell render.
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+
+  const selectProjectCase = useCallback((row: TestCaseRow) => {
+    setSelectedCase(caseRowToTestCase(row));
+  }, []);
+
+  const sendChat = useCallback(
+    (message: string): boolean => {
+      if (connectionState !== "open") {
+        setChatNotice({
+          tone: "error",
+          text: "Chưa gửi được tin nhắn: máy chủ chưa kết nối. Nội dung vẫn được giữ trong ô nhập.",
+        });
+        return false;
+      }
+      send(JSON.stringify({ event: "chat.message", text: message }));
+      // Honest pending state: no positive delivery ack exists for chat.message.
+      setChatNotice({
+        tone: "info",
+        text: "Đã gửi tới máy chủ; đang chờ máy chủ phản hồi tin nhắn chat.",
+      });
+      return true;
+    },
+    [connectionState, send],
+  );
+
   return (
     <div className="app-shell">
       <nav className="app-rail" aria-label="Điều hướng chính">
@@ -376,13 +497,21 @@ export function App() {
           {/* Left: Test Explorer — the selected project's store rows, or the
               live artifact tree until a project is chosen (AC-1, AC-2, AC-6) */}
           <aside className="app-pane app-pane--explorer">
-            {projectId ? (
+            {projectValidating ? (
+              <StateView
+                state="loading"
+                title="Đang kiểm tra dự án"
+                description="Đang đối chiếu dự án đã lưu với danh sách trên máy chủ."
+              />
+            ) : projectId ? (
               <ProjectTestTree
                 projectId={projectId}
                 rows={cases}
                 loading={casesLoading}
                 error={casesError}
                 onRetry={() => setCasesReloadKey((key) => key + 1)}
+                selectedCaseId={selectedCase?.case_id ?? null}
+                onSelectCase={selectProjectCase}
               />
             ) : (
               <TestTree artifact={artifact} onSelectCase={setSelectedCase} />
@@ -432,9 +561,8 @@ export function App() {
           <aside className="app-pane app-pane--inspector">
             <AgentStreamPanel entries={stream} />
             <QuickChatBox
-              onSend={(message) =>
-                send(JSON.stringify({ event: "chat.message", text: message }))
-              }
+              onSend={sendChat}
+              notice={chatNotice}
               disabled={connectionState !== "open"}
             />
           </aside>
@@ -460,11 +588,11 @@ export function App() {
 
       <CommandPalette
         open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
+        onClose={closePalette}
         commands={paletteCommands}
       />
 
-      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && <SettingsDialog onClose={closeSettings} />}
     </div>
   );
 }

@@ -133,15 +133,28 @@ def _iter_artifacts(artifacts: Any) -> list[tuple[str, Any]]:
     return sorted(items, key=lambda item: item[0])
 
 
-def _read_text(source: Any) -> Optional[str]:
-    """Bounded read; an unreadable artifact is reported as ``None``, not a crash."""
+class _ArtifactRefused(Exception):
+    """One artifact could not be scanned completely (F-2: fail closed)."""
+
+
+def _read_text(source: Any) -> str:
+    """Bounded read; an unreadable or oversize artifact is refused, never skipped."""
     try:
         if isinstance(source, (bytes, bytearray)):
-            return bytes(source[:MAX_FILE_BYTES]).decode("utf-8", "replace")
+            if len(source) > MAX_FILE_BYTES:
+                raise _ArtifactRefused(
+                    f"artifact exceeds {MAX_FILE_BYTES} bytes; refusing an incomplete scan"
+                )
+            return bytes(source).decode("utf-8", "replace")
         with Path(source).open("rb") as handle:
-            return handle.read(MAX_FILE_BYTES).decode("utf-8", "replace")
-    except OSError:
-        return None
+            data = handle.read(MAX_FILE_BYTES + 1)
+    except OSError as exc:
+        raise _ArtifactRefused(f"unreadable_artifact: {exc.strerror or exc}") from exc
+    if len(data) > MAX_FILE_BYTES:
+        raise _ArtifactRefused(
+            f"artifact exceeds {MAX_FILE_BYTES} bytes; refusing an incomplete scan"
+        )
+    return data.decode("utf-8", "replace")
 
 
 def _findings_for(rule: _Rule, rel_path: str, text: str) -> list[Finding]:
@@ -189,7 +202,7 @@ class RuleEngine:
             manifest = getattr(item, "manifest", item)
             if not isinstance(manifest, RuleManifest):
                 continue
-            selectors = tuple(manifest.paths or manifest.selectors or ("**/*",))
+            selectors = tuple(manifest.paths)
             compiled.append(
                 _Rule(
                     manifest=manifest,
@@ -209,28 +222,103 @@ class RuleEngine:
     def rules(self) -> tuple[RuleManifest, ...]:
         return tuple(rule.manifest for rule in self._rules)
 
-    def apply(self, trigger: str, artifacts: Any) -> tuple[Finding, ...]:
-        """Scan ``artifacts`` with the rules bound to ``trigger``; never raises."""
+    def _scan(
+        self, trigger: str, artifacts: Any
+    ) -> tuple[tuple[Finding, ...], bool, Optional[Finding]]:
+        """Apply the cap without hiding block findings or lying about coverage.
+
+        Returns ``(findings, truncated, first_dropped)``. Once the cap is reached
+        non-block rules are skipped (the scan is marked truncated) but block rules
+        keep scanning until the first block finding, which is always appended
+        (C-01: a warn flood must never hide a later block).
+        """
         rules = tuple(rule for rule in self._rules if rule.manifest.trigger == trigger)
         if not rules:
-            return ()
+            return (), False, None
+        has_block_rule = any(rule.manifest.severity == BLOCK for rule in rules)
         findings: list[Finding] = []
+        truncated = False
+        first_dropped: Optional[Finding] = None
         for rel_path, source in _iter_artifacts(artifacts):
-            text = _read_text(source)
-            if text is None:
-                continue
+            try:
+                text = _read_text(source)
+            except _ArtifactRefused as exc:
+                # F-2: an artifact the gate cannot scan completely is a block,
+                # never a silent skip (an incomplete scan must not look clean).
+                findings.append(
+                    Finding(
+                        rule_id="artifact-scan",
+                        severity=BLOCK,
+                        path=rel_path,
+                        line=0,
+                        message=str(exc),
+                    )
+                )
+                return tuple(findings), truncated, first_dropped
             for rule in rules:
-                findings.extend(_findings_for(rule, rel_path, text))
-                if len(findings) >= MAX_FINDINGS:
-                    return tuple(findings[:MAX_FINDINGS])
-        return tuple(findings)
+                is_block = rule.manifest.severity == BLOCK
+                if len(findings) >= MAX_FINDINGS and not is_block:
+                    truncated = True
+                    if first_dropped is None:
+                        first_dropped = Finding(
+                            rule_id=rule.manifest.id,
+                            severity=rule.manifest.severity,
+                            path=rel_path,
+                            line=0,
+                            message=f"scan stopped at {MAX_FINDINGS} findings before this rule",
+                        )
+                    continue
+                for finding in _findings_for(rule, rel_path, text):
+                    if len(findings) < MAX_FINDINGS:
+                        findings.append(finding)
+                        continue
+                    truncated = True
+                    if first_dropped is None:
+                        first_dropped = finding
+                    if finding.severity == BLOCK:
+                        findings.append(finding)
+                        return tuple(findings), truncated, first_dropped
+                    if not has_block_rule:
+                        return tuple(findings), truncated, first_dropped
+                    break
+        return tuple(findings), truncated, first_dropped
+
+    def apply(self, trigger: str, artifacts: Any) -> tuple[Finding, ...]:
+        """Scan ``artifacts`` with the rules bound to ``trigger``; never raises."""
+        findings, _truncated, _first_dropped = self._scan(trigger, artifacts)
+        return findings
 
     def enforce(self, trigger: str, artifacts: Any) -> tuple[Finding, ...]:
-        """The gate: audit one ``deny`` row for block findings, then raise."""
-        findings = self.apply(trigger, artifacts)
+        """The gate: audit one ``deny`` row for block findings, then raise.
+
+        A scan that hit ``MAX_FINDINGS`` without producing a block finding is
+        refused fail-closed: an incomplete scan must never look like a pass.
+        """
+        findings, truncated, first_dropped = self._scan(trigger, artifacts)
         blocking = tuple(finding for finding in findings if finding.severity == BLOCK)
+        if not blocking and truncated:
+            blocking = (
+                Finding(
+                    rule_id="rule-scan-cap",
+                    severity=BLOCK,
+                    path=first_dropped.path if first_dropped is not None else "?",
+                    line=first_dropped.line if first_dropped is not None else 0,
+                    message=(
+                        f"rule scan stopped at {MAX_FINDINGS} findings without a block;"
+                        " refusing fail-closed"
+                    ),
+                ),
+            )
         if not blocking:
             return findings
+        self._audit_block(blocking)
+        raise RuleBlocked(blocking)
+
+    def refuse(self, findings: Iterable[Finding]) -> None:
+        """Audit and raise a gate refusal for findings produced outside a scan."""
+        blocking = tuple(findings)
+        if not blocking:
+            return
         self._audit_block(blocking)
         raise RuleBlocked(blocking)
 

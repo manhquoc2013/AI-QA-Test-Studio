@@ -1,6 +1,6 @@
 # Blocker — code-reviewer stage cannot be recorded Pass (shared-tree mutation charge)
 
-Recorded 2026-12-11 by the M-019 lane. Status: **open, harness-level, not a code finding.**
+Recorded 2026-12-11 by the M-019 lane. Status: **resolved — M-019 released.** `_state.md` records `status: done`, `current-stage: closed`, `released: true`, `release-revision: a5a4c276311a78b3c08f78a8d9441d2b92f6ca68` (release commit `9062efb58`); `release/10-release-note.md` is present with all 9 stages Pass, including `engineering-code-reviewer` and `utility-evidence-auditor`. The shadow charge was a harness attribution issue, not a code finding; `white_box_scopes.M-019` now also exists in `docs/intel/_gates.json`.
 
 ## What happens
 

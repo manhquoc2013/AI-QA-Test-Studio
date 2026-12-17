@@ -770,6 +770,37 @@ body {
   flex-shrink: 0;
 }
 
+/* The write-only key field's masked preview (first 3 … last 3): same 32px
+   height, radius and hairline as the input beside it. */
+.settings-secret-preview {
+  flex-shrink: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  height: 32px;
+  padding: 0 var(--theme-space-2);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-inset);
+  color: var(--theme-fg-2);
+  font-family: var(--theme-font-mono);
+  font-size: var(--theme-text-xs);
+  line-height: 30px;
+}
+
+.settings-provider-list__key {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0 var(--theme-space-1);
+  border: 1px solid var(--theme-line-1);
+  border-radius: var(--theme-radius-sm);
+  background: var(--theme-bg-inset);
+  color: var(--theme-fg-2);
+  font-family: var(--theme-font-mono);
+  font-size: var(--theme-text-xs);
+}
+
 .settings-role-warn {
   margin: 0;
   padding-left: var(--theme-space-2);

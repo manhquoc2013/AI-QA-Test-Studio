@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   draftForPreset,
   emptyDraft,
+  maskKeyPreview,
   recordModels,
   presetFor,
   PROVIDER_PRESETS,
@@ -32,6 +33,14 @@ test("every preset prefills a draft and hosted ones need a key", () => {
       assert.equal(result.ok, true, `${preset.id}: ${JSON.stringify(result.errors)}`);
     }
   }
+});
+
+test("the key preview shows only first 3 … last 3 and never the middle", () => {
+  const preview = maskKeyPreview("sk-live-example");
+  assert.equal(preview, "sk-…ple");
+  assert.ok(!preview.includes("live"), "the middle is never part of the preview");
+  assert.equal(maskKeyPreview("qa-1234"), "•••");
+  assert.equal(maskKeyPreview(""), "");
 });
 
 test("custom endpoint requires a model and a valid https URL", () => {

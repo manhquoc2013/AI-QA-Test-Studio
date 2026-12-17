@@ -9,6 +9,15 @@
 import { runtimeConfig, type RuntimeConfig } from "../runtime";
 import { requestJson } from "./settings";
 
+/** The masked form GET returns for a secret/header ref: never writable. */
+export interface MaskedSecretRef {
+  $secret?: string;
+  is_set?: boolean;
+}
+
+export type ProviderSecretRef = string | MaskedSecretRef | null;
+export type ProviderHeaders = Record<string, unknown>;
+
 export interface ProviderRecord {
   id: string;
   kind: string;
@@ -21,7 +30,14 @@ export interface ProviderRecord {
    * before the field existed — callers fall back to `[model]`.
    */
   models?: string[];
-  secret_ref: string;
+  secret_ref: ProviderSecretRef;
+  /**
+   * Masked preview of a keyring-stored key: first 3 … last 3 characters, or
+   * `null` for an env ref / unreadable entry. Server-derived; never writable.
+   */
+  secret_hint?: string | null;
+  /** Allow-listed request headers; GET masks secret header refs. */
+  headers?: ProviderHeaders;
   /** List-only: whether the ref currently opens to a value (never the value). */
   secret_ready?: boolean;
   timeout: number;
@@ -66,18 +82,50 @@ export async function saveProvider(
   return body;
 }
 
+export interface ProviderSecretResult {
+  secret_ref: string;
+  /** First 3 … last 3 characters of the stored key; the only form it is shown in. */
+  secret_hint?: string | null;
+}
+
 /** Store an API key in the OS keyring; the record keeps only the returned ref. */
 export async function storeProviderApiKey(
   id: string,
   apiKey: string,
+  ifRevision?: number,
   config: RuntimeConfig = runtimeConfig(),
-): Promise<string> {
-  const { body } = await requestJson<{ secret_ref: string }>(
+): Promise<ProviderSecretResult> {
+  const payload: Record<string, unknown> = { api_key: apiKey };
+  if (typeof ifRevision === "number") {
+    payload.if_revision = ifRevision;
+  }
+  const { body } = await requestJson<ProviderSecretResult>(
     `/models/providers/${encodeURIComponent(id)}/secret`,
-    { method: "PUT", body: JSON.stringify({ api_key: apiKey }) },
+    { method: "PUT", body: JSON.stringify(payload) },
     config,
   );
-  return body.secret_ref;
+  return body;
+}
+
+/** Roll back a stored secret when a new record's write fails. */
+export async function deleteProviderSecret(
+  id: string,
+  ifRevision?: number,
+  config: RuntimeConfig = runtimeConfig(),
+): Promise<void> {
+  const payload: Record<string, unknown> = {};
+  if (typeof ifRevision === "number") {
+    payload.if_revision = ifRevision;
+  }
+  const init: RequestInit =
+    Object.keys(payload).length > 0
+      ? { method: "DELETE", body: JSON.stringify(payload) }
+      : { method: "DELETE" };
+  await requestJson<unknown>(
+    `/models/providers/${encodeURIComponent(id)}/secret`,
+    init,
+    config,
+  );
 }
 
 /** Remove one record. The revision makes the read-then-delete a single CAS. */

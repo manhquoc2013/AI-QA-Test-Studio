@@ -434,8 +434,10 @@ class CampaignService:
         """Split the pinned set into reused / stale / missing (OD-2).
 
         ``reused``: a prior PASS on the same resolved build and the same case set.
+        A PASS recorded by ``campaign_id`` itself is NEVER reused (M-23):
+        resuming a campaign re-runs every case the campaign already passed.
         ``stale``: a prior PASS that fails either test (build or case set).
-        ``missing``: no prior PASS at all.
+        ``missing``: no reusable prior PASS from another campaign.
         """
         self._ensure_schema()
         campaign = self.repo.get_campaign(None, campaign_id)
@@ -511,7 +513,12 @@ class CampaignService:
         self, project_id: str, campaign_id: str
     ) -> dict[str, dict[str, Any]]:
         """Latest run per case across the project's other campaigns (ascending
-        iteration, last write wins)."""
+        iteration, last write wins).
+
+        M-23: rows from ``campaign_id`` itself are skipped explicitly, so
+        ``resume`` can never reuse a PASS recorded by the campaign being
+        resumed; that case is classified as not reused (``missing``) and re-run.
+        """
         latest: dict[str, dict[str, Any]] = {}
         for run in self.repo.list_project_case_runs(project_id):
             if run["campaign_id"] == campaign_id:

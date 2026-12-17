@@ -13,7 +13,13 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
-from app.settings.registry import SettingKey, SettingValueError
+from app.settings.registry import (
+    RegistryError,
+    SettingKey,
+    SettingValueError,
+    UnknownSettingKey,
+)
+from app.settings.resolve import ScopeError, normalize_workspace_id
 from app.settings.store import SettingsStore
 from app.agents.complexity import LEVELS, normalize_efforts
 
@@ -118,14 +124,18 @@ def read_override(
         return None
     layers: list[tuple[str, str]] = []
     if project_id:
-        layers.append(("project", project_id))
+        layers.append(("project", str(project_id)))
     if workspace_id:
-        layers.append(("workspace", workspace_id))
+        normalized = normalize_workspace_id(workspace_id)
+        if normalized:
+            layers.append(("workspace", normalized))
     layers.append(("global", ""))
     for scope, scope_id in layers:
         try:
             resolved = settings.resolve(key=OVERRIDE_KEY, scope=scope, scope_id=scope_id)
-        except Exception:  # ScopeError / registry refusals: that layer is simply absent
+        except (ScopeError, UnknownSettingKey, RegistryError, SettingValueError):
+            # Expected lookup refusals: that layer is simply absent. Storage or
+            # programming faults must propagate, not be swallowed as "no override".
             continue
         if not resolved.is_set:
             continue

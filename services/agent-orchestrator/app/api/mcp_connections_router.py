@@ -78,6 +78,40 @@ def refuse(code: str, *, field: str | None = None, connection_id: str | None = N
     return JSONResponse(status_code=422, content=body)
 
 
+def _record_refusal(exc: McpRefusal, connection_id: str) -> JSONResponse:
+    """A malformed stored record is a 422 refusal, never an unhandled 500 (M-11)."""
+    body = exc.as_dict()
+    body.setdefault("connection_id", connection_id)
+    return JSONResponse(status_code=422, content=body)
+
+
+def _manifest_view(value: Any) -> dict[str, Any] | None:
+    if hasattr(value, "model_dump"):
+        data = value.model_dump(mode="json")
+    elif isinstance(value, dict):
+        data = dict(value)
+    else:
+        return None
+    if not isinstance(data, dict):
+        return None
+    # ``restart`` is a validated tuning field: the F-064 boundary oracle varies
+    # it on a valid body manifest. The spawn identity (argv, env, command, id,
+    # transport, permissions) must match the loaded manifest exactly (M-12).
+    data.pop("restart", None)
+    return data
+
+
+def _manifest_matches(entry: Any, parsed: Any, provided: Any, runtime: Any) -> bool:
+    loaded_view = _manifest_view(getattr(entry, "manifest", None))
+    provided_view = _manifest_view(parsed)
+    if loaded_view is not None and provided_view is not None:
+        return loaded_view == provided_view
+    import hashlib
+
+    raw = json.dumps(provided, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest() == runtime.digest_of(entry)
+
+
 def _state_of(state: str) -> str:
     """The wire state: the registry's ``healthy`` is ``running`` to the UI."""
     return "running" if state == "healthy" else state
@@ -187,7 +221,10 @@ def get_connection(connection_id: str, request: Request) -> JSONResponse:
     index = find(records, connection_id)
     if index < 0:
         raise HTTPException(status_code=404, detail={"code": "unknown_connection", "id": connection_id})
-    record = validate_record(records[index], label="connections")
+    try:
+        record = validate_record(records[index], label="connections")
+    except McpRefusal as exc:
+        return _record_refusal(exc, connection_id)
     entry = runtime.loaded().get(connection_id)
     return JSONResponse(status_code=200, content={"item": _item(runtime, record, entry, revision)})
 
@@ -201,9 +238,10 @@ async def put_connection(connection_id: str, request: Request) -> JSONResponse:
     ctx = resolve_scope(request, body)
     runtime = _runtime(request)
     provided = body.get("manifest")
+    parsed_manifest = None
     if provided is not None:
         try:
-            parse_manifest(json.dumps(provided).encode("utf-8"), suffix=".json")
+            parsed_manifest = parse_manifest(json.dumps(provided).encode("utf-8"), suffix=".json")
         except ManifestInvalid as exc:
             return refuse(exc.reason_code, field=exc.field, connection_id=connection_id)
     entry = runtime.loaded().get(connection_id)
@@ -211,22 +249,33 @@ async def put_connection(connection_id: str, request: Request) -> JSONResponse:
         # An id the loader never reported is not a connection: a body manifest can
         # never conjure one into existence (security M18-1).
         raise HTTPException(status_code=404, detail={"code": "unknown_connection", "id": connection_id})
+    if parsed_manifest is not None and not _manifest_matches(entry, parsed_manifest, provided, runtime):
+        return refuse("manifest_mismatch", field="manifest", connection_id=connection_id)
     try:
         if_revision = require_if_revision(request, body)
     except HTTPException as exc:
         raise exc
     records, revision = read_connections(_settings(request), scope=ctx.scope, scope_id=ctx.scope_id)
     index = find(records, connection_id)
-    current = validate_record(records[index], label="connections") if index >= 0 else None
+    current = None
+    if index >= 0:
+        try:
+            current = validate_record(records[index], label="connections")
+        except McpRefusal as exc:
+            return _record_refusal(exc, connection_id)
     enabled = body.get("enabled", current["enabled"] if current else False)
     if not isinstance(enabled, bool):
         return refuse("invalid_type", field="enabled", connection_id=connection_id)
-    name = body.get("name") or (current["name"] if current else connection_id)
+    if "name" in body:
+        name = body["name"]
+    else:
+        name = current["name"] if current else connection_id
     if not isinstance(name, str) or not name.strip():
         return refuse("invalid_type", field="name", connection_id=connection_id)
     # The pin is the loader's own digest for the bytes it actually parsed. A body
-    # ``manifest`` was validated above for its 422 surface and is compared, then
-    # discarded: it is never stored and never becomes argv (security M18-1).
+    # ``manifest`` was validated above and matched against the loaded manifest
+    # (M-12), then discarded: it is never stored and never becomes argv
+    # (security M18-1).
     digest = runtime.digest_of(entry)
     record = {
         "id": connection_id,

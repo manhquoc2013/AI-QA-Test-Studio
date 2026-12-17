@@ -110,6 +110,9 @@ _SKILL_ROWS: tuple[dict[str, Any], ...] = (
     {
         "id": "anthropic-cybersecurity-skills",
         "manifest_id": "S-CYBERSECURITY",
+        # H-13: the shipped file is anthropic-cybersecurity.json, not the
+        # manifest id's suffix, so the row names it explicitly.
+        "manifest_file": "anthropic-cybersecurity.json",
         "purpose": "Rà bảo mật theo checklist: auth, secret, injection, đường thoát dữ liệu.",
         "reference_path": "knowledges/skills/anthropic-cybersecurity-skills",
     },
@@ -122,6 +125,9 @@ _SKILL_ROWS: tuple[dict[str, Any], ...] = (
     {
         "id": "scientific-agent-skills",
         "manifest_id": "S-SCIENTIFIC",
+        # H-13: same drift class as S-CYBERSECURITY — the shipped filename is
+        # scientific-agent-skills.json, not the id's suffix.
+        "manifest_file": "scientific-agent-skills.json",
         "purpose": "Kỷ luật bằng chứng cho nghiên cứu: nguồn, phép đo, và giới hạn của kết luận.",
         "reference_path": "knowledges/skills/scientific-agent-skills",
     },
@@ -160,13 +166,18 @@ def _accepted_skill_ids() -> frozenset[str]:
     )
 
 
-def _manifest_path(manifest_id: str) -> Path:
-    """The file a manifest id ships as (``S-HEADROOM`` → ``headroom.json``)."""
-    return BUILTIN_SKILLS_DIR / f"{manifest_id[2:].lower()}.json"
+def _manifest_path(manifest_id: str, manifest_file: str | None = None) -> Path:
+    """The file a manifest id ships as (``S-HEADROOM`` → ``headroom.json``).
+
+    ``manifest_file`` overrides the default when the shipped filename does not
+    match the manifest id's suffix (H-13).
+    """
+    filename = manifest_file or f"{manifest_id[2:].lower()}.json"
+    return BUILTIN_SKILLS_DIR / filename
 
 
 def _skill_entry(row: dict[str, Any], accepted: frozenset[str]) -> dict[str, Any]:
-    path = _manifest_path(row["manifest_id"])
+    path = _manifest_path(row["manifest_id"], row.get("manifest_file"))
     manifest: dict[str, Any] = {}
     if path.is_file():
         try:

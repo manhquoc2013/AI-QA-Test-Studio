@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 import threading
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -68,6 +69,55 @@ def _segment(value: str, label: str) -> str:
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _strip_win_prefix(path: str) -> str:
+    for prefix in ("\\\\?\\", "//?/"):
+        if path.startswith(prefix):
+            return path[len(prefix):]
+    return path
+
+
+def _is_link_like(path: Path) -> bool:
+    """True for a symlink, junction or any Windows reparse point (M-21)."""
+    try:
+        if path.is_symlink():
+            return True
+        is_junction = getattr(path, "is_junction", None)
+        if callable(is_junction) and is_junction():
+            return True
+        attributes = getattr(os.lstat(path), "st_file_attributes", 0)
+        return bool(
+            attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x0400)
+        )
+    except OSError:
+        return False
+
+
+def _leaf_escapes(directory: Path, name: str) -> bool:
+    """M-21: reject a link/reparse leaf or one resolving outside ``directory``."""
+    leaf = directory / name
+    if _is_link_like(leaf):
+        return True
+    try:
+        resolved = _strip_win_prefix(os.path.normcase(os.path.realpath(str(leaf))))
+        base = _strip_win_prefix(os.path.normcase(os.path.realpath(str(directory))))
+    except OSError:
+        return True
+    return not resolved.startswith(base + os.sep)
+
+
+def _read_regular_leaf(directory: Path, name: str) -> bytes:
+    if _leaf_escapes(directory, name):
+        raise EvidenceError(f"evidence leaf escapes the case dir: {name!r}")
+    flags = (
+        os.O_RDONLY
+        | getattr(os, "O_BINARY", 0)
+        | getattr(os, "O_NOFOLLOW", 0)
+    )
+    descriptor = os.open(directory / name, flags)
+    with os.fdopen(descriptor, "rb") as handle:
+        return handle.read()
 
 
 #: F-047 v2 bundle: a PASS is only reusable with all four artefacts present,
@@ -139,6 +189,13 @@ class EvidenceStore:
         if safe_name.lower() == "manifest.json":
             raise EvidenceError("manifest.json is reserved for the evidence manifest")
         destination = directory / safe_name
+        # M-21: a symlink/reparse leaf inside the case dir must never redirect
+        # this write outside the bundle.
+        if _leaf_escapes(directory, safe_name):
+            raise EvidenceError(
+                f"evidence leaf is a symlink/reparse point or escapes the case dir: "
+                f"{safe_name!r}"
+            )
         # M-012 / F-044 (design S1): a bundle never carries a credential literal.
         # Text payloads are gated before the write; binary blobs are left as-is.
         try:
@@ -314,7 +371,7 @@ def verify_bundle_dir(
         try:
             if _segment(filename, "file") != filename:
                 continue
-            data = (directory / filename).read_bytes()
+            data = _read_regular_leaf(directory, filename)
         except (OSError, ValueError):
             continue
         digest = _sha256(data)

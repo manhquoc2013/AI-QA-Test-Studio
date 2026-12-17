@@ -111,13 +111,51 @@ def binaries_dir() -> str:
     return binaries_dirs()[0]
 
 
+def _confined_parts(relative: str) -> Optional[tuple[str, ...]]:
+    """Normalise a ``@bin/`` suffix to safe relative segments, or refuse it.
+
+    Absolute paths, drive/UNC prefixes and any ``..`` that would escape the
+    binaries root are refused (M-20); in-root ``sub/../x`` normalises cleanly.
+    """
+    if not relative or "\x00" in relative:
+        return None
+    text = relative.replace("\\", "/")
+    if text.startswith("/") or (
+        len(text) >= 2 and text[1] == ":" and text[0].isalpha()
+    ):
+        return None
+    parts: list[str] = []
+    for part in text.split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if not parts:
+                return None
+            parts.pop()
+            continue
+        if ":" in part:
+            return None
+        parts.append(part)
+    return tuple(parts) or None
+
+
+def _inside_root(root: str, candidate: Path) -> bool:
+    try:
+        root_real = os.path.normcase(os.path.realpath(root))
+        candidate_real = os.path.normcase(os.path.realpath(str(candidate)))
+        return os.path.commonpath([root_real, candidate_real]) == root_real
+    except (OSError, ValueError):
+        return False
+
+
 def _resolve_binaries(value: str) -> str:
     """Expand ``@bin/`` with the first root that really holds the payload.
 
     Provisioning runs in another process, so the root cannot be decided when
     that job finishes: it is decided here, against the disk, per value. The
     first candidate is used even when nothing exists, so a missing launcher is
-    reported as the path the manifest names rather than a stray token.
+    reported as the path the manifest names rather than a stray token. A suffix
+    that escapes its binaries root is left unexpanded (M-20).
     """
     text = str(value)
     token = "@bin/"
@@ -126,11 +164,19 @@ def _resolve_binaries(value: str) -> str:
     roots = binaries_dirs()
     head, _, tail = text.partition(token)
     relative = tail.replace(token, "")
+    parts = _confined_parts(relative)
+    if parts is None:
+        return text
     for root in roots:
-        candidate = Path(root) / relative
+        candidate = Path(root).joinpath(*parts)
+        if not _inside_root(root, candidate):
+            continue
         if candidate.exists():
             return head + str(candidate)
-    return head + str(Path(roots[0]) / relative)
+    fallback = Path(roots[0]).joinpath(*parts)
+    if not _inside_root(roots[0], fallback):
+        return text
+    return head + str(fallback)
 
 
 @dataclass

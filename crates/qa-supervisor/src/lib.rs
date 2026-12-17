@@ -24,8 +24,6 @@ use std::collections::HashMap;
 use std::io;
 use std::process::{Child, Command, ExitStatus, Stdio};
 
-#[cfg(unix)]
-use std::os::unix::process::ExitStatusExt;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
@@ -112,6 +110,12 @@ enum TrackedState {
 struct ChildHandle {
     child: Child,
     state: TrackedState,
+    /// Mandatory timeout supplied at spawn (F-024-BR-1); `wait_timeout` never
+    /// waits past this deadline measured from `spawned_at`, regardless of how
+    /// large a timeout the caller passes.
+    timeout: Timeout,
+    /// When the child was spawned, the origin of the mandatory timeout.
+    spawned_at: Instant,
 }
 
 /// Per-child shared slot: lets [`Supervisor::wait_timeout`] release the
@@ -200,6 +204,7 @@ impl Supervisor {
             .stdout(Stdio::null())
             .stderr(Stdio::null());
         configure_group(&mut cmd);
+        let spawned_at = Instant::now();
         let child = cmd.spawn()?;
         let id = self.inner.next_id.fetch_add(1, Ordering::Relaxed);
         self.lock_state()?.children.insert(
@@ -207,11 +212,12 @@ impl Supervisor {
             Arc::new(Mutex::new(ChildHandle {
                 child,
                 state: TrackedState::Running,
+                timeout,
+                spawned_at,
             })),
         );
-        // F-024-BR-1: the timeout is mandatory at the type level; record it on
-        // the handle so teardown callers know the child was spawned under
-        // supervision.
+        // F-024-BR-1: the mandatory timeout is stored on the handle and
+        // enforced by `wait_timeout` as an upper bound from `spawned_at`.
         debug_assert!(timeout.as_duration() > Duration::ZERO);
         Ok(id)
     }
@@ -232,21 +238,10 @@ impl Supervisor {
         let mut handle = lock_child(&slot);
         match handle.state {
             TrackedState::Exited(_) => Health::Exited,
-            TrackedState::Running => match handle.child.try_wait() {
-                Ok(Some(status)) => {
-                    handle.state = TrackedState::Exited(status);
-                    Health::Exited
-                }
-                Ok(None) => Health::Running,
-                // A platform error means the child is no longer observable;
-                // report Exited rather than leaking a phantom Running, but
-                // cache a FAILED status so a later wait_timeout can never
-                // report the error path as a successful exit.
-                Err(_) => {
-                    handle.state = TrackedState::Exited(failure_placeholder_status());
-                    Health::Exited
-                }
-            },
+            TrackedState::Running => {
+                let polled = handle.child.try_wait();
+                apply_try_wait(&mut handle.state, polled)
+            }
         }
     }
 
@@ -262,7 +257,22 @@ impl Supervisor {
             return Ok(StopOutcome::AlreadyExited);
         };
         let mut handle = lock_child(&slot);
-        kill_and_reap(&mut handle)
+        let result = kill_and_reap(&mut handle);
+        drop(handle);
+        // R-5: a failed kill/reap must not drop the last tracking handle while
+        // the child may still be alive — put the slot back so stop()/stop_all()
+        // /Drop can tree-kill it later.
+        if result.is_err() {
+            self.restore_failed_slot(id, slot);
+        }
+        result
+    }
+
+    /// Puts a slot back in the registry after a failed `kill_and_reap` (R-5).
+    fn restore_failed_slot(&self, id: u32, slot: ChildSlot) {
+        if let Ok(mut guard) = self.lock_state() {
+            guard.children.entry(id).or_insert(slot);
+        }
     }
 
     /// Kills every tracked child's tree and drains the registry (BR-2/BR-3).
@@ -272,14 +282,18 @@ impl Supervisor {
     /// no-op that neither errors nor panics. Individual kill failures are
     /// aggregated into the first error, but the drain always completes.
     pub fn stop_all(&self) -> io::Result<()> {
-        let drained: Vec<ChildSlot> = {
+        let drained: Vec<(u32, ChildSlot)> = {
             let mut guard = self.lock_state()?;
-            guard.children.drain().map(|(_, h)| h).collect()
+            guard.children.drain().collect()
         };
         let mut first_err: Option<io::Error> = None;
-        for slot in drained {
+        for (id, slot) in drained {
             let mut handle = lock_child(&slot);
-            if let Err(err) = kill_and_reap(&mut handle) {
+            let result = kill_and_reap(&mut handle);
+            drop(handle);
+            if let Err(err) = result {
+                // R-5: keep a slot whose kill/reap failed tracked and killable.
+                self.restore_failed_slot(id, slot);
                 if first_err.is_none() {
                     first_err = Some(err);
                 }
@@ -299,7 +313,7 @@ impl Supervisor {
     /// tracked (with its outcome cached) so `healthcheck` keeps answering;
     /// `stop`/`stop_all`/`Drop` still tear its tree down and remove it.
     pub fn wait_timeout(&self, id: u32, timeout: Timeout) -> io::Result<WaitOutcome> {
-        let deadline = Instant::now()
+        let passed_deadline = Instant::now()
             .checked_add(timeout.as_duration())
             .ok_or_else(|| {
                 io::Error::new(
@@ -325,6 +339,13 @@ impl Supervisor {
             };
             {
                 let mut handle = lock_child(&slot);
+                // Enforce the mandatory spawn timeout as an upper bound: even
+                // if the caller supplies a longer timeout here, the child must
+                // not outlive the timeout it was spawned under.
+                let deadline = match handle.spawned_at.checked_add(handle.timeout.as_duration()) {
+                    Some(spawn_deadline) if spawn_deadline < passed_deadline => spawn_deadline,
+                    _ => passed_deadline,
+                };
                 match handle.state {
                     TrackedState::Exited(status) => return Ok(WaitOutcome::Exited(status)),
                     TrackedState::Running => match handle.child.try_wait() {
@@ -373,6 +394,23 @@ impl Supervisor {
 impl Default for Supervisor {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+/// Classifies one non-blocking `try_wait` poll and updates `state`.
+///
+/// A transient `try_wait` error is NOT proof that the child exited: caching
+/// `Exited` there would make `stop`/`stop_all`/`Drop` skip the tree-kill on a
+/// still-live child. Keep the handle `Running` so `kill_and_reap` still issues
+/// the tree-kill, and report `Running` (not observed exited) until a later poll
+/// or wait confirms the real state.
+fn apply_try_wait(state: &mut TrackedState, polled: io::Result<Option<ExitStatus>>) -> Health {
+    match polled {
+        Ok(Some(status)) => {
+            *state = TrackedState::Exited(status);
+            Health::Exited
+        }
+        Ok(None) | Err(_) => Health::Running,
     }
 }
 
@@ -466,21 +504,6 @@ impl Drop for Inner {
             let _ = kill_and_reap(&mut handle);
         }
     }
-}
-
-/// A placeholder status for children whose real status could not be obtained
-/// (a `try_wait` platform error). Deliberately a FAILED status so callers
-/// never observe an error path as a successful exit. Unix exit code 1;
-/// Windows raw exit code 1.
-#[cfg(unix)]
-fn failure_placeholder_status() -> ExitStatus {
-    ExitStatus::from_raw(1 << 8)
-}
-
-#[cfg(windows)]
-fn failure_placeholder_status() -> ExitStatus {
-    use std::os::windows::process::ExitStatusExt;
-    ExitStatus::from_raw(1)
 }
 
 // ---------------------------------------------------------------------------
@@ -664,5 +687,61 @@ mod platform {
             }
         }
         Ok(true)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn try_wait_error_keeps_handle_running_so_tree_kill_still_runs() {
+        let mut state = TrackedState::Running;
+        let health = apply_try_wait(&mut state, Err(io::Error::other("transient poll error")));
+        assert_eq!(health, Health::Running);
+        assert!(
+            matches!(state, TrackedState::Running),
+            "an error poll must not cache Exited(failure): kill_and_reap would skip the tree-kill"
+        );
+        // A live-looking handle stays killable: kill_and_reap only short-circuits
+        // on a cached Exited state.
+        assert!(!matches!(state, TrackedState::Exited(_)));
+    }
+
+    #[test]
+    fn try_wait_none_stays_running() {
+        let mut state = TrackedState::Running;
+        assert_eq!(apply_try_wait(&mut state, Ok(None)), Health::Running);
+        assert!(matches!(state, TrackedState::Running));
+    }
+
+    #[test]
+    fn failed_stop_keeps_slot_tracked_and_killable() {
+        let sup = Supervisor::new();
+        let (program, args): (String, Vec<String>) = if cfg!(windows) {
+            (
+                "ping".to_owned(),
+                vec!["-n".into(), "30".into(), "127.0.0.1".into()],
+            )
+        } else {
+            ("sleep".to_owned(), vec!["30".into()])
+        };
+        let id = sup
+            .spawn((program, args), Timeout::new(Duration::from_secs(20)).unwrap())
+            .expect("spawn long-lived child");
+        // Simulate the failure path: stop() removed the slot, then
+        // kill_and_reap returned Err and the slot was restored.
+        let slot = sup
+            .lock_state()
+            .unwrap()
+            .children
+            .remove(&id)
+            .expect("child tracked");
+        sup.restore_failed_slot(id, slot);
+        assert!(sup.lock_state().unwrap().children.contains_key(&id));
+        assert_eq!(sup.healthcheck(id), Health::Running);
+        let outcome = sup.stop(id).expect("restored slot is still killable");
+        assert_eq!(outcome, StopOutcome::Killed);
+        assert!(!sup.lock_state().unwrap().children.contains_key(&id));
     }
 }

@@ -1,5 +1,11 @@
 # M-018 — open items at hand-off (release not closed)
 
+**Status: resolved — M-018 released (2026-12-11).** `_state.md` records `status: done`, `current-stage: closed`, `released: true`, `release-revision: 7caab3035be7d894d5442b2193dfb26e1d10ba45`; release commit `5ebf58ca6`. All four items below are closed:
+1. `release/10-release-note.md` exists (commit `5ebf58ca6`) with every stage verdict Pass.
+2. No acceptance receipt was owed: `evidence-audit/09-evidence-audit-report.md` records that no criterion is deferred to the evidence-audit stage (map carries no `due_stage`), so `acceptance-receipts.json` is intentionally absent.
+3. `utility-evidence-auditor` is recorded **Pass** at `evidence-audit/09-evidence-audit-report.md`.
+4. The cross-module ladder reds (`projects_clear_app_settings` trigger, M-012 ladder pin) were fixed in `main`; the full Python gate batches now pass.
+
 **Recorded:** 2026-12-10 · **Lane head:** `73dc5cf3d` · **Code head:** `f465a823a`
 
 The lane reached the release gate with every engineering stage recorded **Pass** and the module's own evidence green. It was **not** released. Two blockers need a seat or a decision this lane's project manager does not hold; a third is another module's debt.

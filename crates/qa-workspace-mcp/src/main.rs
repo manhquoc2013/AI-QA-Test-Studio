@@ -51,6 +51,14 @@ use qa_core_py::{
 /// Frame cap applied BEFORE parsing (TM-5): a longer line is refused, not parsed.
 const MAX_FRAME_BYTES: usize = 1024 * 1024;
 
+/// File cap for read_file/preview_diff/apply_patch: a larger file is refused
+/// with an explicit `FILE_TOO_LARGE` error instead of being read unbounded.
+const MAX_FILE_BYTES: usize = 1024 * 1024;
+
+/// Serialized response cap: a tool result larger than this is replaced by an
+/// explicit `RESPONSE_TOO_LARGE` error instead of flooding the stdio frame.
+const MAX_RESPONSE_BYTES: usize = 2 * 1024 * 1024;
+
 /// `FILE_FLAG_OPEN_REPARSE_POINT`: open a reparse point itself, never its target.
 #[cfg(windows)]
 const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
@@ -229,13 +237,15 @@ fn serve(workspace: &Workspace, descriptors: &[ToolDescriptor]) {
                 }
                 let response = match std::str::from_utf8(&frame) {
                     Ok(text) => handle_text(workspace, descriptors, text),
-                    Err(_) => McpResponse::error(
+                    Err(_) => Some(McpResponse::error(
                         RequestId::Null,
                         rpc_error(ERROR_PARSE, "request frame is not valid UTF-8".to_owned()),
-                    ),
+                    )),
                 };
-                if write_response(&mut out, &response).is_err() {
-                    break;
+                if let Some(response) = response {
+                    if write_response(&mut out, &response).is_err() {
+                        break;
+                    }
                 }
             }
             Err(error) => {
@@ -285,19 +295,62 @@ fn sanitize(value: &str) -> String {
 
 // ------------------------------------------------------------------- dispatch
 
-fn handle_text(workspace: &Workspace, descriptors: &[ToolDescriptor], text: &str) -> McpResponse {
-    match qa_core_py::parse_request(text) {
-        Ok(request) => {
-            let method = request.method.clone();
-            let response = dispatch(workspace, descriptors, request);
-            let outcome = if response.error.is_some() {
-                "error"
-            } else {
-                "ok"
-            };
-            log_event("request", &[("method", &method), ("outcome", outcome)]);
-            response
+fn handle_text(
+    workspace: &Workspace,
+    descriptors: &[ToolDescriptor],
+    text: &str,
+) -> Option<McpResponse> {
+    let value = match json::parse(text) {
+        Ok(v) => v,
+        Err(_) => {
+            log_event(
+                "request",
+                &[
+                    ("method", "-"),
+                    ("outcome", "rejected"),
+                    ("code", &ERROR_PARSE.to_string()),
+                ],
+            );
+            return Some(McpResponse::error(
+                RequestId::Null,
+                rpc_error(ERROR_PARSE, "invalid JSON".to_owned()),
+            ));
         }
+    };
+    let request = match McpRequest::parse(&value) {
+        Ok(request) => request,
+        Err(McpError::BadId) => match qa_core_py::parse_notification(&value) {
+            Ok(Some(notification)) => {
+                log_event(
+                    "notification",
+                    &[("method", &notification.method), ("outcome", "received")],
+                );
+                // JSON-RPC 2.0 §4.1: handle the notification, emit NO response.
+                let _ = dispatch(workspace, descriptors, notification);
+                return None;
+            }
+            Ok(None) => {
+                log_event(
+                    "request",
+                    &[
+                        ("method", "-"),
+                        ("outcome", "rejected"),
+                        ("code", &ERROR_INVALID_REQUEST.to_string()),
+                    ],
+                );
+                return Some(McpResponse::error(
+                    RequestId::Null,
+                    rpc_error(ERROR_INVALID_REQUEST, "Invalid Request".to_owned()),
+                ));
+            }
+            Err(_) => {
+                log_event(
+                    "notification",
+                    &[("method", "-"), ("outcome", "invalid_notification")],
+                );
+                return None;
+            }
+        },
         Err(error) => {
             let code = match error {
                 McpError::Json(_) => ERROR_PARSE,
@@ -311,9 +364,21 @@ fn handle_text(workspace: &Workspace, descriptors: &[ToolDescriptor], text: &str
                     ("code", &code.to_string()),
                 ],
             );
-            McpResponse::error(RequestId::Null, rpc_error(code, error.to_string()))
+            return Some(McpResponse::error(
+                RequestId::Null,
+                rpc_error(code, error.to_string()),
+            ));
         }
-    }
+    };
+    let method = request.method.clone();
+    let response = dispatch(workspace, descriptors, request);
+    let outcome = if response.error.is_some() {
+        "error"
+    } else {
+        "ok"
+    };
+    log_event("request", &[("method", &method), ("outcome", outcome)]);
+    Some(response)
 }
 
 fn dispatch(
@@ -353,7 +418,8 @@ fn tools_array(descriptors: &[ToolDescriptor]) -> JsonValue {
                         "description",
                         JsonValue::from(descriptor.description.as_str()),
                     ),
-                    ("input_schema", descriptor.input_schema.clone()),
+                    // MCP canonical wire key (H-01): clients read `inputSchema`.
+                    ("inputSchema", descriptor.input_schema.clone()),
                 ])
             })
             .collect(),
@@ -439,6 +505,30 @@ fn call_tool(workspace: &Workspace, request: McpRequest) -> McpResponse {
             ]))
         }
     };
+    // Response-size cap: serialize once to measure, and refuse oversized tool
+    // payloads (e.g. a huge diff) with an explicit error instead of emitting an
+    // unbounded stdio response.
+    let encoded_len = json::to_string(&result_to_value(&result))
+        .map(|encoded| encoded.len())
+        .unwrap_or(usize::MAX);
+    if encoded_len > MAX_RESPONSE_BYTES {
+        log_event(
+            "tool",
+            &[
+                ("name", &name),
+                ("outcome", "refused"),
+                ("code", "RESPONSE_TOO_LARGE"),
+            ],
+        );
+        let message = format!(
+            "response for {name} exceeds the {MAX_RESPONSE_BYTES}-byte response cap"
+        );
+        let error = ToolResult::error(obj(vec![
+            ("code", JsonValue::from("RESPONSE_TOO_LARGE")),
+            ("message", JsonValue::from(message.as_str())),
+        ]));
+        return McpResponse::ok(request.id, result_to_value(&error));
+    }
     McpResponse::ok(request.id, result_to_value(&result))
 }
 
@@ -822,9 +912,7 @@ fn tool_apply_patch(
     // between verification and patch application.
     let mut file =
         open_no_follow(&target.full, false).map_err(|failure| open_error(failure, &target.rel))?;
-    let mut current = Vec::new();
-    file.read_to_end(&mut current)
-        .map_err(|error| io_error("read", &target.rel, &error))?;
+    let current = read_bounded(&mut file, &target.rel)?;
 
     let actual = sha256_hex(&current);
     if actual != expected_sha256.to_ascii_lowercase() {
@@ -861,9 +949,19 @@ fn tool_apply_patch(
             ),
         )
     })?;
+    if updated.len() > MAX_FILE_BYTES {
+        return Err(ToolError::new(
+            "FILE_TOO_LARGE",
+            format!(
+                "patch result for {} is {} bytes, exceeding the {MAX_FILE_BYTES}-byte file cap; no write performed",
+                target.rel,
+                updated.len()
+            ),
+        ));
+    }
 
     drop(file);
-    write_atomic(&target, updated.as_bytes())?;
+    write_atomic(&target, updated.as_bytes(), text.as_bytes())?;
     log_event("patch_applied", &[("path", &target.rel)]);
     Ok(obj(vec![
         ("path", JsonValue::from(target.rel.as_str())),
@@ -896,9 +994,15 @@ impl Drop for TempFileGuard {
 }
 
 /// Atomically replace the target: write a fresh temp file in the same directory,
-/// flush its contents to disk (fsync), then rename it over the target. Readers
-/// see either the old file or the complete new file, never a truncated mix.
-fn write_atomic(target: &Resolved, bytes: &[u8]) -> Result<(), ToolError> {
+/// flush its contents to disk (fsync), revalidate that the target still holds
+/// `expected_current` bytes (the bytes the patch was computed against), then
+/// rename it over the target. Readers see either the old file or the complete
+/// new file, never a truncated mix.
+fn write_atomic(
+    target: &Resolved,
+    bytes: &[u8],
+    expected_current: &[u8],
+) -> Result<(), ToolError> {
     let parent = target.full.parent().ok_or_else(|| {
         ToolError::new(
             "IO_ERROR",
@@ -956,6 +1060,34 @@ fn write_atomic(target: &Resolved, bytes: &[u8]) -> Result<(), ToolError> {
         .sync_all()
         .map_err(|error| io_error("sync", &target.rel, &error))?;
     drop(temp_file);
+
+    // TOCTOU close: the hash-check/read happened before the temp write, so
+    // another writer could have changed the target since. Re-open the target
+    // by path (no-follow) and confirm its bytes still equal the bytes the patch
+    // was applied to immediately before replacing it.
+    let changed = || {
+        ToolError::new(
+            "CHECKSUM_MISMATCH",
+            format!(
+                "{} changed while the patch was being applied; no write performed",
+                target.rel
+            ),
+        )
+    };
+    let mut recheck = open_no_follow(&target.full, false).map_err(|_| changed())?;
+    let current_now = read_bounded(&mut recheck, &target.rel).map_err(|_| changed())?;
+    drop(recheck);
+    if current_now != expected_current {
+        return Err(changed());
+    }
+
+    // Residual R-1 (reviewed, accepted): the re-check above narrows the TOCTOU
+    // window but cannot close it with std-only APIs under `forbid(unsafe_code)`
+    // — an atomic compare-and-swap needs an OS file lock (LockFileEx/flock) or
+    // openat/dir-fd relative ops. Exploiting the remaining gap needs a
+    // concurrent local writer that already has direct write authority inside
+    // the workspace. Intermediate directory components are resolved and
+    // canonicalised by `resolve`; the final component is opened no-follow.
     std::fs::rename(&temp_path, &target.full)
         .map_err(|error| io_error("replace", &target.rel, &error))?;
     guard.disarm();
@@ -973,15 +1105,31 @@ fn write_atomic(target: &Resolved, bytes: &[u8]) -> Result<(), ToolError> {
 fn read_utf8(target: &Resolved) -> Result<String, ToolError> {
     let mut file =
         open_no_follow(&target.full, false).map_err(|failure| open_error(failure, &target.rel))?;
-    let mut bytes = Vec::new();
-    file.read_to_end(&mut bytes)
-        .map_err(|error| io_error("read", &target.rel, &error))?;
+    let bytes = read_bounded(&mut file, &target.rel)?;
     String::from_utf8(bytes).map_err(|_| {
         ToolError::new(
             "NOT_UTF8",
             format!("{} is not valid UTF-8 text", target.rel),
         )
     })
+}
+
+/// Read a whole file under [`MAX_FILE_BYTES`]. Reads at most one byte past the
+/// cap so an oversize file is refused with an explicit `FILE_TOO_LARGE` error
+/// instead of being read unbounded or silently truncated.
+fn read_bounded(file: &mut File, rel: &str) -> Result<Vec<u8>, ToolError> {
+    let mut bytes = Vec::new();
+    let cap = (MAX_FILE_BYTES as u64).saturating_add(1);
+    Read::take(&mut *file, cap)
+        .read_to_end(&mut bytes)
+        .map_err(|error| io_error("read", rel, &error))?;
+    if bytes.len() > MAX_FILE_BYTES {
+        return Err(ToolError::new(
+            "FILE_TOO_LARGE",
+            format!("{rel} exceeds the {MAX_FILE_BYTES}-byte file cap"),
+        ));
+    }
+    Ok(bytes)
 }
 
 fn is_sha256_hex(text: &str) -> bool {
@@ -1087,30 +1235,48 @@ fn parse_patch(patch: &str) -> Result<Vec<Hunk>, String> {
         }
         match current.as_mut() {
             Some(hunk) => {
-                if line.is_empty() {
-                    if hunk.complete() {
+                // Explicit parser state: while the hunk still needs lines it
+                // is open and every non-empty line is a hunk body line by its
+                // tag. A removed line whose content starts with "-- " renders
+                // as "--- " and MUST stay a removed line ("-- ...") here,
+                // never be mistaken for a multi-file header. Only a closed
+                // hunk (declared old/new counts already met) is at a header
+                // boundary where "--- " starts another file.
+                if !hunk.complete() {
+                    if line.is_empty() {
+                        // Trailing whitespace stripped by a caller: a blank
+                        // line inside an open hunk is an empty context line.
+                        hunk.lines.push((' ', String::new()));
                         continue;
                     }
-                    // Trailing whitespace stripped by a caller: a blank line
-                    // inside an incomplete hunk is an empty context line.
-                    hunk.lines.push((' ', String::new()));
-                    continue;
-                }
-                if hunk.complete() && line.starts_with("--- ") {
-                    return Err(
-                        "multi-file patches are refused (apply_patch targets one file)".to_owned(),
-                    );
-                }
-                match line.as_bytes()[0] {
-                    b' ' => hunk.lines.push((' ', line[1..].to_owned())),
-                    b'-' => hunk.lines.push(('-', line[1..].to_owned())),
-                    b'+' => hunk.lines.push(('+', line[1..].to_owned())),
-                    b'\\' => {
-                        return Err(
-                            "the '\\ No newline at end of file' marker is not supported".to_owned()
-                        )
+                    match line.as_bytes()[0] {
+                        b' ' => hunk.lines.push((' ', line[1..].to_owned())),
+                        b'-' => hunk.lines.push(('-', line[1..].to_owned())),
+                        b'+' => hunk.lines.push(('+', line[1..].to_owned())),
+                        b'\\' => {
+                            return Err(
+                                "the '\\ No newline at end of file' marker is not supported"
+                                    .to_owned(),
+                            )
+                        }
+                        _ => {
+                            return Err(format!(
+                                "unexpected line inside a hunk: {}",
+                                shorten(line)
+                            ))
+                        }
                     }
-                    _ => return Err(format!("unexpected line inside a hunk: {}", shorten(line))),
+                } else {
+                    if line.is_empty() {
+                        continue;
+                    }
+                    if line.starts_with("--- ") {
+                        return Err(
+                            "multi-file patches are refused (apply_patch targets one file)"
+                                .to_owned(),
+                        );
+                    }
+                    return Err(format!("unexpected line after hunk: {}", shorten(line)));
                 }
             }
             None => {

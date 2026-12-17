@@ -1,5 +1,7 @@
 # M-020 — issue log (owned by the M-020 project-manager lane)
 
+**Status after cleanup (2026-12-15):** ISS-001 closed — `white_box_scopes.M-020` is present in `docs/intel/_gates.json` (added 2026-12-12). ISS-002 closed — the tracked dirt was committed by the release flow; the working tree is clean. ISS-003 closed — M-020 is released at `dbb75a547ff5f20a48af78f0f90e1165d81464f0` (`release-revision` in `_state.md`, release commit `c3c6b3a0a`). ISS-004 stays a recorded platform observation only (the `raise_risk` workaround restored the scrutiny stages; no repo action open).
+
 Recorded during the M-020 pipeline run on 2026-12-11. Both items are **outside the
 lane's write grant**; the lane continues around them.
 

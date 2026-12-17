@@ -37,7 +37,7 @@ from app.browser.pom_codegen import (
     generate_test_file,
     identifier,
 )
-from app.browser.playwright_binding import BrowserBinding
+from app.browser.playwright_binding import BrowserBinding, sanitize_a11y_node
 from app.schemas.sop_models import AutomationRef, TestCase
 
 #: One step key for the whole role, so a redelivered step replays (D-04).
@@ -258,16 +258,21 @@ class BrowserCoderAgent:
         page_object = f"pages/{slug}.py"
         test_file = f"tests/test_{slug}.py"
 
+        locators = [_codegen_locator(e) for e in elements]
+        locator_names = list(dict.fromkeys(loc["locator_name"] for loc in locators))
+        assertions = [
+            {"kind": "bound_visible", "locator": name} for name in locator_names
+        ]
+
         try:
-            page_source = generate_page_object(
-                slug, [_codegen_locator(e) for e in elements], url=url
-            )
+            page_source = generate_page_object(slug, locators, url=url)
             test_source = generate_test_file(
                 case.case_id,
                 case.title,
                 slug,
                 slug,
                 steps=[_step_text(step) for step in case.steps],
+                assertions=assertions,
             )
             compile_check(page_source)
             compile_check(test_source)
@@ -275,6 +280,21 @@ class BrowserCoderAgent:
             return self._keep_unbound(
                 case,
                 [f"generated code failed compile_check: {type(exc).__name__}: {exc}"],
+                url,
+            )
+
+        # H-04: a BOUND case must carry a real bound-locator assertion, never
+        # the UNBOUND skip skeleton; an empty assertion set stays UNBOUND.
+        if (
+            not assertions
+            or "pytest.skip(" in test_source
+            or not any(
+                line.lstrip().startswith("assert ") for line in test_source.splitlines()
+            )
+        ):
+            return self._keep_unbound(
+                case,
+                ["generated test has no bound assertion; keeping case UNBOUND"],
                 url,
             )
 
@@ -339,12 +359,17 @@ def _reduce(snapshot: Any) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     for node in nodes:
         if not isinstance(node, dict):
             continue
-        entry = {key: str(node.get(key) or "") for key in _RENDER_KEYS}
-        entry.update({k: v for k, v in node.items() if k not in _RENDER_KEYS})
+        # M-28: whitelist only — raw HTML/attribute keys never pass through.
+        entry: dict[str, Any] = {key: "" for key in _RENDER_KEYS}
+        sanitized = sanitize_a11y_node(node) or {}
+        entry.update(sanitized)
         filled.append(entry)
         if entry["ref"]:
             by_ref[entry["ref"]] = entry
-    return {**snapshot, "nodes": filled}, by_ref
+    return {
+        "nodes": filled,
+        "truncated": bool(snapshot.get("truncated")),
+    }, by_ref
 
 
 def _bind_element(element: PlanElement, node: dict[str, Any]) -> BoundElement:

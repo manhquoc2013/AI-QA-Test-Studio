@@ -429,6 +429,62 @@ fn timed_out_child_is_exited_non_success_and_stop_skips_kill() {
     );
 }
 
+#[test]
+fn spawn_timeout_is_enforced_even_when_wait_timeout_is_longer() {
+    let sup = Supervisor::new();
+    let spawn_timeout = Timeout::new(Duration::from_millis(250)).unwrap();
+    let id = sup.spawn(sleep_spec(30), spawn_timeout).expect("spawn");
+    let pid = sup.pid(id).expect("pid");
+
+    let started = Instant::now();
+    let longer_wait = Timeout::new(Duration::from_millis(1500)).unwrap();
+    let outcome = sup
+        .wait_timeout(id, longer_wait)
+        .expect("wait_timeout");
+    let elapsed = started.elapsed();
+    assert!(
+        matches!(outcome, WaitOutcome::TimedOut),
+        "stored spawn timeout must fire, got {outcome:?}"
+    );
+    assert!(
+        elapsed < Duration::from_millis(900),
+        "spawn timeout (250ms) must cap the longer wait_timeout (1500ms); waited {elapsed:?}"
+    );
+
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline && pid_alive(pid) {
+        thread::sleep(Duration::from_millis(50));
+    }
+    assert!(!pid_alive(pid), "child dead after enforced spawn timeout");
+}
+
+#[test]
+fn healthcheck_on_live_child_reports_running_and_keeps_it_killable() {
+    let sup = Supervisor::new();
+    let id = sup
+        .spawn(sleep_spec(30), Timeout::new(LONG).unwrap())
+        .expect("spawn");
+    let pid = sup.pid(id).expect("pid");
+    for _ in 0..3 {
+        assert_eq!(
+            sup.healthcheck(id),
+            Health::Running,
+            "live child must stay Running across polls"
+        );
+    }
+    assert_eq!(
+        sup.stop(id).expect("stop"),
+        StopOutcome::Killed,
+        "healthcheck must leave the live child killable"
+    );
+    assert_eq!(sup.healthcheck(id), Health::Unknown, "stop untracks");
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline && pid_alive(pid) {
+        thread::sleep(Duration::from_millis(50));
+    }
+    assert!(!pid_alive(pid), "child dead after stop");
+}
+
 // ---------------------------------------------------------------------------
 // 5. workspace contract (AC-8): workspace member, std-only, full API surface
 // ---------------------------------------------------------------------------

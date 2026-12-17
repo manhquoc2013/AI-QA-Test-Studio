@@ -1,5 +1,7 @@
 # BLOCKER — evidence audit cannot be dispatched (M-017)
 
+**Status: resolved — M-017 released.** The Rust lane's nine files were committed; `utility-evidence-auditor` recorded **Pass** (`evidence-audit/09-evidence-audit-report.md`, commit `e5c19ab83`) and the module was released at `e5c19ab83c98dde668bb2d5480f0e67533a3fe81` (`release/10-release-note.md`, release commit `94ba7de0b`). `_state.md` records `status: done`, `current-stage: closed`, `released: true`.
+
 Recorded by: software-project-manager (M-017 lane) — 2026-12-11
 Stage blocked: `utility-evidence-auditor` (M-017, all prior stages recorded Pass)
 

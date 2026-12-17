@@ -11,7 +11,11 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import secrets
 import shutil
+import threading
+import time
+from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
@@ -388,15 +392,93 @@ def _diff_manifest(old: dict[str, Any], new: dict[str, Any]) -> tuple[ManifestCh
     return tuple(changes)
 
 
-def _apply_token(source_sha256: str, target_path: str, from_version: Any, to_version: Any) -> str:
-    payload = {
+# SEC-3 / M-25 (review): a preview token is an opaque server-issued nonce, never a
+# hash of public diff fields a caller could recompute. The pending preview lives
+# only in this process, expires, is bound to the package, target, scope and
+# versions it was previewed for, and is burned by the first apply that validates
+# against it.
+APPLY_TOKEN_TTL_SECONDS = 600.0
+MAX_PENDING_PREVIEWS = 256
+_PENDING_PREVIEWS: "OrderedDict[str, dict[str, Any]]" = OrderedDict()
+_PENDING_LOCK = threading.Lock()
+
+
+def _target_key(path: Any) -> str:
+    return os.path.normcase(os.path.abspath(str(path)))
+
+
+def _issue_apply_token(
+    *,
+    skill_id: str,
+    scope: str,
+    target_path: Any,
+    source_sha256: str,
+    from_version: Any,
+    to_version: Any,
+) -> str:
+    token = secrets.token_urlsafe(32)
+    now = time.monotonic()
+    record = {
+        "skill_id": skill_id,
+        "scope": str(scope),
+        "target_path": _target_key(target_path),
         "source_sha256": source_sha256,
-        "target_path": target_path,
-        "from_version": from_version,
-        "to_version": to_version,
+        "from_version": str(from_version),
+        "to_version": str(to_version),
+        "expires_at": now + float(APPLY_TOKEN_TTL_SECONDS),
     }
-    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
-    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+    with _PENDING_LOCK:
+        for stale in [
+            key for key, item in _PENDING_PREVIEWS.items() if item["expires_at"] <= now
+        ]:
+            _PENDING_PREVIEWS.pop(stale, None)
+        while len(_PENDING_PREVIEWS) >= MAX_PENDING_PREVIEWS:
+            _PENDING_PREVIEWS.popitem(last=False)
+        _PENDING_PREVIEWS[token] = record
+    return token
+
+
+def _consume_apply_token(
+    presented: str,
+    *,
+    skill_id: str,
+    scope: str,
+    target_path: Any,
+    source_sha256: str,
+    from_version: Any,
+    to_version: Any,
+) -> None:
+    """Validate and burn a server-issued preview token (single use, bound, expiring)."""
+    now = time.monotonic()
+    with _PENDING_LOCK:
+        record = _PENDING_PREVIEWS.get(presented) if presented else None
+        if record is None:
+            raise PackageRefused(
+                "duplicate_conflict",
+                "the apply token is not a pending preview (unknown or already used)",
+                skill_id,
+            )
+        if record["expires_at"] <= now:
+            _PENDING_PREVIEWS.pop(presented, None)
+            raise PackageRefused(
+                "duplicate_conflict",
+                "the apply token has expired; preview again",
+                skill_id,
+            )
+        if (
+            record["skill_id"] != skill_id
+            or record["scope"] != str(scope)
+            or record["target_path"] != _target_key(target_path)
+            or record["source_sha256"] != source_sha256
+            or record["from_version"] != str(from_version)
+            or record["to_version"] != str(to_version)
+        ):
+            raise PackageRefused(
+                "duplicate_conflict",
+                "the apply token does not match this package and target",
+                skill_id,
+            )
+        _PENDING_PREVIEWS.pop(presented, None)
 
 
 def preview_upgrade(
@@ -452,8 +534,13 @@ def preview_upgrade(
             to_version=staged.version,
             files=files,
             manifest_changes=manifest_changes,
-            apply_token=_apply_token(
-                staged.sha256, str(installed), from_version, staged.version
+            apply_token=_issue_apply_token(
+                skill_id=staged.skill_id,
+                scope=scope,
+                target_path=installed,
+                source_sha256=staged.sha256,
+                from_version=from_version,
+                to_version=staged.version,
             ),
             source=str(source),
             source_sha256=staged.sha256,
@@ -530,17 +617,20 @@ def apply_upgrade(
                 f"preview was for {from_version}, installed is {installed_version}",
                 skill_id,
             )
-        # SEC-3: the token is recomputed from what is on disk *now* and compared
-        # to the one the preview handed out — a diff for another package or
-        # another target cannot be replayed into a write.
-        token = _apply_token(staged.sha256, str(existing[0]), installed_version, staged.version)
+        # SEC-3 / M-25: the presented nonce must be a pending server-issued preview,
+        # unexpired, bound to what is on disk *now* (target, scope, package digest,
+        # versions) and is burned here — a forged, replayed, expired or re-aimed
+        # token cannot reach a write.
         presented = str(_get(diff, "apply_token", "") or "")
-        if presented != token:
-            raise PackageRefused(
-                "duplicate_conflict",
-                "the apply token does not match this package and target",
-                skill_id,
-            )
+        _consume_apply_token(
+            presented,
+            skill_id=skill_id,
+            scope=scope,
+            target_path=existing[0],
+            source_sha256=staged.sha256,
+            from_version=installed_version,
+            to_version=staged.version,
+        )
         pairs = [
             (directory, floor)
             for directory, floor in target_pairs(scope, root, project_root)

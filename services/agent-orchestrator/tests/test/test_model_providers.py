@@ -235,8 +235,8 @@ def test_only_allowlisted_headers_are_stored_and_authorization_is_refused(tmp_pa
     # `models` joined the closed shape when one provider learned to carry several
     # model ids; `model` stays as the default (first) spelling.
     assert stored_value(conn)[0].keys() == {"id", "kind", "name", "base_url", "model",
-                                            "models", "secret_ref", "timeout", "retry",
-                                            "headers", "enabled"}
+                                            "models", "secret_ref", "secret_hint", "timeout",
+                                            "retry", "headers", "enabled"}
 
 
 # -- F-057-AC-5 --------------------------------------------------------------
@@ -557,3 +557,27 @@ def test_provider_list_reports_whether_each_key_opens(
     monkeypatch.delenv("QA_STUDIO_MODEL", raising=False)
     unready = client.get("/models/providers").json()["items"][0]
     assert unready["secret_ready"] is False
+
+
+def test_secret_hint_is_server_derived_and_never_writable(tmp_path: Any) -> None:
+    """The masked preview (first 3 … last 3) is the only key form a record holds.
+
+    A client cannot write it: it is derived at write time from the keyring value,
+    and sending it in a PUT body is refused like any other closed-shape field.
+    """
+    from app.models.providers import mask_key_preview, validate_provider
+
+    assert mask_key_preview("sk-live-example") == "sk-…ple"
+    assert "live" not in mask_key_preview("sk-live-example")
+    assert mask_key_preview("short") == "•••"
+
+    body = provider(secret_ref="keyring://ai-qa-test-studio/p1")
+    body.pop("secret_hint", None)
+    hint = mask_key_preview("sk-live-example")
+    record = validate_provider("p1", body, secret_hint=hint)
+    assert record["secret_hint"] == hint
+
+    _, conn, client = make_app(tmp_path)
+    forged = put(client, "p1", provider(secret_ref="env://QA_STUDIO_MODEL", secret_hint="abc…xyz"))
+    assert forged.status_code == 422, forged.text
+    assert stored_value(conn) is None

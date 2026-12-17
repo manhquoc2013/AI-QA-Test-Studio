@@ -1,5 +1,7 @@
 # Carried foreign dirty path — M-017 state backup (not this lane's)
 
+**Status: resolved.** The backup is no longer untracked: `docs/modules/M-017-adaptive-reasoning/_state.md.bak.2026-12-11T08-07-48Z` is tracked in `main` (added by `d9d7bb30e`, alongside three sibling `_state.md.bak.*` snapshots); no working-tree dirt remains.
+
 Recorded 2026-12-11 by the M-019 lane while clearing working-tree hygiene for its release gate.
 
 - **Path:** `docs/modules/M-017-adaptive-reasoning/_state.md.bak.2026-12-11T08-07-48Z`

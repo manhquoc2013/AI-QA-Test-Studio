@@ -8,6 +8,7 @@ import {
   type ThemeChoice,
 } from "../../shell/theme";
 import {
+  deleteProviderSecret,
   deleteProvider as removeProviderRecord,
   fetchProviderModels,
   listProviders,
@@ -15,6 +16,7 @@ import {
   storeProviderApiKey,
   testProvider as probeProviderRecord,
   type ProviderRecord,
+  type ProviderSaveResult,
 } from "../../api/models";
 
 /**
@@ -32,27 +34,14 @@ const PROBE_TEXT: Record<string, string> = {
   TRANSPORT: "Lỗi truyền tải tới endpoint",
 };
 
-/**
- * A stable, URL-safe id from the display name: the record id is the PUT path key,
- * so it is slugged once and reused on a re-save of the same name.
- */
-function providerId(name: string): string {
-  const slug = name
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 64);
-  return slug.length > 0 ? `p-${slug}` : `p-${Date.now().toString(36)}`;
-}
 import {
   draftForPreset,
   emptyDraft,
+  maskKeyPreview,
   MAX_MODELS,
+  plainSecretRef,
   presetOfDraft,
+  providerId,
   PROVIDER_PRESETS,
   recordModels,
   validateProvider,
@@ -70,6 +59,7 @@ import { IconButton, StateView } from "../../ui";
 import { AuditLog } from "./AuditLog";
 import { ConfigurationCenter } from "./ConfigurationCenter";
 import { SkillsPanel } from "./SkillsPanel";
+import { SkillsPanel as SkillsInstallPanel } from "../skills/SkillsPanel";
 import { adoptStoredTheme, persistThemeChoice } from "./themeStore";
 
 // F-062-AC-5: the screen owns the Vietnamese copy; the component only maps the
@@ -138,6 +128,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   type SavedProvider = ProviderDraft & {
     id: string;
     secretRef: string;
+    /** Masked preview of the stored key (first 3 … last 3); null for env refs. */
+    secretHint?: string | null;
     timeout: number;
     retry: number;
     enabled: boolean;
@@ -165,9 +157,19 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [modelQuery, setModelQuery] = useState("");
   const [manualModel, setManualModel] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
+  // App passes an inline onClose; keying the focus effect on it re-ran the
+  // effect on every parent render (e.g. a WebSocket event), grabbing focus
+  // back from the field the person was typing in. Keep it in a ref instead.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   // While editing, an empty key field keeps the stored credential (the service
   // reuses the ref), so it must not block the save.
   const validation = validateProvider(draft, { keyStored: editingId !== null });
+  // The masked preview (first 3 … last 3) of the key already saved for the
+  // record being edited; null for an env ref, an old record or a new provider.
+  const savedHint = editingId
+    ? (saved.find((item) => item.id === editingId)?.secretHint ?? null)
+    : null;
 
   // AC-16: when the settings schema declares `ui.theme`, the store value wins
   // over the boot-time local mirror once the popup opens.
@@ -206,7 +208,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab") {
@@ -262,7 +264,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       document.removeEventListener("focusin", onFocusIn);
       previous?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   const applyPreset = (presetId: ProviderPresetId) => {
     setDraft((current) => draftForPreset(presetId, current.name));
@@ -358,7 +360,14 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             apiKey: "",
             // Non-form fields travel with the row so a later edit/save keeps
             // them instead of resetting the record to hard-coded defaults.
-            secretRef: item.secret_ref ?? "",
+            // GET masks secret_ref as an object; only a plain string is a ref,
+            // and an unchanged key is never sent back.
+            secretRef: plainSecretRef(item.secret_ref),
+            secretHint: item.secret_hint ?? null,
+            headers:
+              item.headers && typeof item.headers === "object" && !Array.isArray(item.headers)
+                ? { ...item.headers }
+                : {},
             timeout: item.timeout ?? 60,
             retry: item.retry ?? 0,
             enabled: item.enabled ?? true,
@@ -385,27 +394,25 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       return;
     }
     const draftToSave = draft;
-    // An edit keeps its id even when the display name changes; a new record
-    // takes the slug of its name.
     const recordId = editingId ?? providerId(draftToSave.name);
+    const entered = draftToSave.apiKey.trim();
     setSaving(true);
     setSaveNote("Đang lưu…");
     try {
-      // The key typed here never reaches the settings database: it goes to the
-      // OS keyring and the record keeps only the keyring:// reference that comes
-      // back. A reference string is not accepted (the form refuses env:// and
-      // keyring:// input), so only a value the keyring actually stored is saved.
-      // On an edit an empty field keeps the stored credential: the service
-      // reuses the existing ref when `secret_ref` is empty.
-      const entered = draftToSave.apiKey.trim();
-      let secretRef = "";
-      if (entered) {
-        setSaveNote("Đang lưu khoá vào kho bảo mật…");
-        secretRef = await storeProviderApiKey(recordId, entered);
-      }
       const current = await listProviders();
       const prior = current.items.find((item) => item.id === recordId);
       const savedPrior = saved.find((item) => item.id === recordId);
+      // A name that lands on an existing slug is treated as an edit, so a new
+      // key is never stored before the record it belongs to is known to exist.
+      const exists = editingId !== null || prior !== undefined || savedPrior !== undefined;
+      const headers =
+        draftToSave.headers && typeof draftToSave.headers === "object"
+          ? { ...draftToSave.headers }
+          : { ...(prior?.headers ?? savedPrior?.headers ?? {}) };
+      // The key typed here never reaches the settings database: it goes to the
+      // OS keyring and the record keeps only the keyring:// reference returned.
+      // `secret_ref` stays "" here: on an edit that tells the service to keep
+      // the stored ref, and a masked GET object is never echoed back (H-02).
       const record: ProviderRecord = {
         id: recordId,
         kind: draftToSave.presetId,
@@ -413,14 +420,57 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         base_url: draftToSave.baseUrl.trim(),
         model: draftToSave.model.trim(),
         models: recordModels(draftToSave),
-        // Preserve every non-form field of the existing record; a new record
-        // takes the service's defaults.
-        secret_ref: secretRef || prior?.secret_ref || savedPrior?.secretRef || "",
+        secret_ref: "",
         timeout: prior?.timeout ?? savedPrior?.timeout ?? 60,
         retry: prior?.retry ?? savedPrior?.retry ?? 0,
+        headers,
         enabled: prior?.enabled ?? savedPrior?.enabled ?? true,
       };
-      const result = await persistProvider(record, current.revision);
+      let result: ProviderSaveResult;
+      let storedRef = "";
+      let storedHint: string | null = savedPrior?.secretHint ?? null;
+      if (exists && entered) {
+        // H-09: existing provider + new key -> PUT the provider first (empty
+        // secret_ref keeps the old ref), then PUT the secret with if_revision
+        // of that write. A failed provider save never rotates the old key.
+        const updated = await persistProvider(record, current.revision);
+        setSaveNote("Đang lưu khoá vào kho bảo mật…");
+        const stored = await storeProviderApiKey(recordId, entered, updated.revision);
+        storedRef = stored.secret_ref;
+        storedHint = stored.secret_hint ?? storedHint;
+        result = {
+          ...updated,
+          provider: { ...updated.provider, secret_ref: storedRef, secret_hint: storedHint },
+        };
+      } else if (!exists && entered) {
+        // New provider + key -> PUT the secret first so the provider carries
+        // its ref; if the provider write fails, DELETE the secret to roll back.
+        setSaveNote("Đang lưu khoá vào kho bảo mật…");
+        const stored = await storeProviderApiKey(recordId, entered);
+        storedRef = stored.secret_ref;
+        storedHint = stored.secret_hint ?? storedHint;
+        try {
+          result = await persistProvider(
+            { ...record, secret_ref: storedRef },
+            current.revision,
+          );
+        } catch (cause) {
+          try {
+            await deleteProviderSecret(recordId);
+          } catch {
+            // Best-effort rollback: the provider save error is the one shown.
+          }
+          throw cause;
+        }
+      } else {
+        // No new key: an existing record keeps its stored ref server-side and
+        // a new local provider is written without one.
+        result = await persistProvider(record, current.revision);
+      }
+      const savedHeaders =
+        result.provider.headers && typeof result.provider.headers === "object"
+          ? { ...result.provider.headers }
+          : headers;
       setSaved((items) => [
         ...items.filter((item) => item.id !== result.provider.id),
         {
@@ -431,7 +481,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           model: record.model,
           models: recordModels(draftToSave),
           apiKey: "",
-          secretRef: result.provider.secret_ref ?? record.secret_ref,
+          secretRef: storedRef || plainSecretRef(result.provider.secret_ref),
+          secretHint: result.provider.secret_hint ?? storedHint,
+          headers: savedHeaders,
           timeout: result.provider.timeout ?? record.timeout,
           retry: result.provider.retry ?? record.retry,
           enabled: result.provider.enabled ?? record.enabled,
@@ -448,12 +500,13 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         presetId: record.kind as ProviderPresetId,
         name: result.provider.name,
         baseUrl: record.base_url,
-          model: result.provider.model,
+        model: result.provider.model,
         models:
           Array.isArray(result.provider.models) && result.provider.models.length > 0
             ? result.provider.models
             : [result.provider.model],
         apiKey: "",
+        headers: savedHeaders,
       });
       setEditingId(result.provider.id);
       // The record now exists with its key, so the provider can be asked what it
@@ -493,6 +546,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       model: item.model,
       models: item.models.length > 0 ? item.models : [item.model],
       apiKey: "",
+      headers: item.headers ? { ...item.headers } : {},
     });
     // This record's own list lives in the draft, so the picker shows exactly its
     // models; a catalogue fetched for another host is dropped, not reused.
@@ -584,7 +638,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         type="button"
         className="settings-overlay__backdrop"
         aria-label="Đóng cấu hình"
-        onClick={onClose}
+        onClick={() => onClose()}
       />
       <div
         className="settings-dialog"
@@ -601,7 +655,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <p className="settings-dialog__preview">
             Thay đổi được lưu và áp dụng ngay cho phiên làm việc hiện tại.
           </p>
-          <IconButton aria-label="Đóng cấu hình" ghost onClick={onClose}>
+          <IconButton aria-label="Đóng cấu hình" ghost onClick={() => onClose()}>
             ×
           </IconButton>
         </header>
@@ -687,6 +741,16 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                         </span>
                         <span className="settings-provider-list__url">
                           {item.baseUrl}
+                        </span>
+                        <span
+                          className="settings-provider-list__key"
+                          title="Khoá đã lưu — chỉ hiện 3 ký tự đầu và 3 ký tự cuối, không xem lại được"
+                        >
+                          {item.secretHint
+                            ? `khoá ${item.secretHint}`
+                            : item.ready === false
+                              ? "khoá chưa dùng được"
+                              : "khoá env"}
                         </span>
                         <div className="settings-provider-list__actions">
                           <Button
@@ -929,9 +993,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                     draft.apiKey.trim().length > 0 ? validation.errors.apiKey : ""
                   }
                   hint={
-                    editingId
-                      ? "Đang sửa: để trống giữ nguyên khoá đã lưu trong kho bảo mật; dán khoá mới để thay. Khoá đã lưu không xem lại được."
-                      : "Dán thẳng khoá API: nó vào kho bảo mật của hệ điều hành (DPAPI/Keychain), không vào tệp cấu hình và không xem lại được sau khi lưu."
+                    draft.apiKey.trim().length > 0
+                      ? "Khoá được mã hoá vào kho bảo mật của hệ điều hành (DPAPI/Keychain) ngay khi lưu, không vào tệp cấu hình. Ô nhập chỉ hiện 3 ký tự đầu … 3 ký tự cuối và không có nút xem lại."
+                      : editingId
+                        ? `${savedHint ? `Khoá đã lưu: ${savedHint} — không xem lại được. ` : ""}Để trống giữ nguyên khoá đã lưu; dán khoá mới để thay.`
+                        : "Dán thẳng khoá API: nó vào kho bảo mật của hệ điều hành (DPAPI/Keychain), không vào tệp cấu hình. Ô nhập chỉ hiện 3 ký tự đầu … 3 ký tự cuối và không có nút xem lại."
                   }
                 >
                   <div className="settings-secret-row">
@@ -941,13 +1007,26 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                       fill
                       autoComplete="off"
                       spellCheck={false}
+                      /* Write-only: masked at the keystroke, no reveal control. */
                       type="password"
+                      aria-describedby="provider-api-key-masked"
                       placeholder={editingId ? "để trống = giữ khoá đã lưu" : ""}
                       value={draft.apiKey}
                       onChange={(event) =>
                         setDraft({ ...draft, apiKey: event.target.value })
                       }
                     />
+                    <span
+                      id="provider-api-key-masked"
+                      className="settings-secret-preview"
+                      aria-live="polite"
+                      title="Chỉ hiển thị 3 ký tự đầu và 3 ký tự cuối; khoá đầy đủ không xem lại được."
+                    >
+                      {maskKeyPreview(draft.apiKey) ||
+                        (editingId
+                          ? (savedHint ?? "chưa có khoá hiển thị")
+                          : "chưa nhập khoá")}
+                    </span>
                   </div>
                 </Field>
 
@@ -1007,9 +1086,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
             {tab === "skills" && (
               <div className="settings-stack">
-                {/* The M-019 install surface, then the section its `skills.`
-                    prefix owns (sections.ts:52): dropping the second mount
-                    renders skills.limits/pins/selection in no section at all. */}
+                {/* H-05: the M-019 install/upgrade/pin surface
+                    (components/skills/SkillsPanel -> SkillsSection), then the
+                    catalog list and the `skills.` schema section. */}
+                <SkillsInstallPanel />
                 <SkillsPanel />
                 <ConfigurationCenter section="skills" />
               </div>

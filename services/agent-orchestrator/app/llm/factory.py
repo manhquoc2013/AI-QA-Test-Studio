@@ -85,6 +85,7 @@ class FallbackClient:
                 self._primary,
                 system=system,
                 user=user,
+                model=model,
                 max_tokens=max_tokens,
                 reasoning_effort=reasoning_effort,
             )
@@ -93,6 +94,7 @@ class FallbackClient:
                 self._fallback,
                 system=system,
                 user=user,
+                model=model,
                 max_tokens=max_tokens,
                 reasoning_effort=reasoning_effort,
             )
@@ -102,6 +104,7 @@ class FallbackClient:
                     self._fallback,
                     system=system,
                     user=user,
+                    model=model,
                     max_tokens=max_tokens,
                     reasoning_effort=reasoning_effort,
                 )
@@ -125,6 +128,7 @@ class FallbackClient:
         attempt = {
             "messages": messages,
             "tools": tools,
+            "model": model,
             "max_tokens": max_tokens,
             "reasoning_effort": reasoning_effort,
         }
@@ -143,14 +147,21 @@ def _complete(
     *,
     system: str,
     user: str,
+    model: str | None,
     max_tokens: int | None,
     reasoning_effort: str | None,
 ) -> str:
+    kwargs: dict[str, Any] = {
+        "system": system,
+        "user": user,
+        "max_tokens": max_tokens,
+    }
+    if model is not None:
+        kwargs["model"] = model
     if reasoning_effort is not None and getattr(client, "supports_reasoning_effort", False):
-        return getattr(client, "complete")(
-            system=system, user=user, max_tokens=max_tokens, reasoning_effort=reasoning_effort
-        )
-    return client.complete(system=system, user=user, max_tokens=max_tokens)
+        kwargs["reasoning_effort"] = reasoning_effort
+        return getattr(client, "complete")(**kwargs)
+    return client.complete(**kwargs)
 
 
 def _chat(
@@ -158,6 +169,7 @@ def _chat(
     *,
     messages: Any,
     tools: Any,
+    model: str | None,
     max_tokens: int | None,
     reasoning_effort: str | None,
 ) -> LLMReply:
@@ -170,6 +182,8 @@ def _chat(
         "tools": tools,
         "max_tokens": max_tokens,
     }
+    if model is not None:
+        kwargs["model"] = model
     if reasoning_effort is not None and getattr(client, "supports_reasoning_effort", False):
         kwargs["reasoning_effort"] = reasoning_effort
     return cast("LLMReply", method(**kwargs))
@@ -283,23 +297,43 @@ class LLMFactory:
     def status(self) -> dict[str, Any]:
         bindings, _ = read_bindings(self._settings, scope=self._scope, scope_id=self._scope_id)
         providers, _ = read_providers(self._settings, scope=self._scope, scope_id=self._scope_id)
-        # A role is only usable when its binding names a provider that still
-        # exists and is enabled and a non-empty model: a binding pointing at a
-        # deleted or switched-off provider is as missing as a null one (the
-        # resolver raises ModelNotConfigured for it), so readiness must say so.
+        # A role is only usable when its binding (and fallback, when present)
+        # names a provider that still exists and is enabled, a non-empty model,
+        # and a well-formed secret ref: a binding pointing at a deleted or
+        # switched-off provider is as missing as a null one (the resolver and
+        # runtime_for raise ModelNotConfigured for it), so readiness must match.
         by_id = {
             item.get("id"): item for item in providers if isinstance(item, dict)
         }
+
+        def _secret_ref_ok(provider: dict[str, Any]) -> bool:
+            # Structural check only: /healthz must not open a secret (TM-4),
+            # but a malformed ref makes runtime_for raise ModelNotConfigured.
+            try:
+                parse_secret_ref(provider.get("secret_ref"))
+            except Exception:  # noqa: BLE001 - any invalid shape is unusable
+                return False
+            return True
+
+        def _provider_ok(provider_id: Any, model: Any) -> bool:
+            provider = by_id.get(provider_id)
+            if not isinstance(provider, dict) or provider.get("enabled") is not True:
+                return False
+            if not isinstance(model, str) or not model.strip():
+                return False
+            return _secret_ref_ok(provider)
 
         def _usable(role: str) -> bool:
             entry = bindings.get(role)
             if not isinstance(entry, dict):
                 return False
-            provider = by_id.get(entry.get("provider_id"))
-            if not isinstance(provider, dict) or provider.get("enabled") is not True:
+            if not _provider_ok(entry.get("provider_id"), entry.get("model")):
                 return False
-            model = entry.get("model")
-            return isinstance(model, str) and bool(model.strip())
+            fallback = entry.get("fallback")
+            if isinstance(fallback, dict):
+                if not _provider_ok(fallback.get("provider_id"), fallback.get("model")):
+                    return False
+            return True
 
         missing = [role for role in ROLES if not _usable(role)]
         if not providers:

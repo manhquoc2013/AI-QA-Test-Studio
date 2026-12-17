@@ -152,9 +152,17 @@ class Orchestrator:
             raise KeyError(f"no plan known for run {run_id!r}; pass the plan to resume()")
         steps: tuple[DagStep, ...] = slots
         self._plans[run_id] = steps
-        if self._repository.get_execution_run(run_id).get("status") == CANCELLED:
+        existing = self._repository.get_execution_run(run_id)
+        if not existing:
+            # An unknown run has no durable row to continue (and no project_id
+            # here to create one): a typed lookup error, never a phantom pass.
+            raise KeyError(f"unknown run {run_id!r}; use run() to start it")
+        if existing.get("status") == CANCELLED:
             # A cancelled run stays cancelled: resume() never revives it.
             return RunReport(run_id=run_id, status=CANCELLED)
+        if existing.get("status") != RUNNING:
+            # A FAILED (or stalled) run is RUNNING again while resume executes it.
+            self._repository.update_execution_run(run_id, status=RUNNING)
         self._emit("agent.status", {"run_id": run_id, "state": RUNNING, "resumed": True})
         return self._execute(run_id, steps)
 

@@ -315,16 +315,30 @@ def test_call_refuses_a_tool_name_outside_the_grammar(client: TestClient) -> Non
     assert response.json() == {"code": "invalid_type", "field": "tool"}, response.text
 
 
-def test_call_budget_binds_without_a_run(client: TestClient) -> None:
-    """Security M18-2: ``max_calls`` holds on the call path with no bound run."""
+def test_call_budget_binds_without_a_run(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Security M18-2: ``max_calls`` holds on the call path with no bound run.
+
+    Review F-1 semantics: a call that finds no live client never reaches a child,
+    so its budget unit is refunded and 404 attempts do not exhaust the cap; once
+    a live client exists, the fourth allowed call hits the cap.
+    """
+    from app.mcp import gateway
+
     rule = {"id": "budget", "then": ALLOW, "tools": ["mcp-x:lint"], "max_calls": 3}
     assert _put(client, [rule]).status_code == 200
-    seen = [client.post(CALL_ROUTE, json={"connection": "mcp-x", "tool": "lint"}) for _ in range(4)]
-    # No child runs for mcp-x, so allowed calls stop at the client lookup (404);
-    # the cap is what the fourth one hits.
-    assert [item.status_code for item in seen] == [404, 404, 404, 403], [i.text for i in seen]
-    assert seen[3].json()["reason"] == "max_calls", seen[3].text
-    assert seen[3].json()["rule_id"] == "budget", seen[3].text
+    no_client = [client.post(CALL_ROUTE, json={"connection": "mcp-x", "tool": "lint"}) for _ in range(4)]
+    assert [item.status_code for item in no_client] == [404, 404, 404, 404], [i.text for i in no_client]
+
+    client.app.state.mcp_connections.clients = lambda: {"mcp-x": object()}
+    monkeypatch.setattr(gateway, "call", lambda *a, **k: {"content": []})
+    allowed = [client.post(CALL_ROUTE, json={"connection": "mcp-x", "tool": "lint"}) for _ in range(3)]
+    assert [item.status_code for item in allowed] == [200, 200, 200], [i.text for i in allowed]
+    capped = client.post(CALL_ROUTE, json={"connection": "mcp-x", "tool": "lint"})
+    assert capped.status_code == 403, capped.text
+    assert capped.json()["reason"] == "max_calls", capped.text
+    assert capped.json()["rule_id"] == "budget", capped.text
 
 
 def test_wildcard_when_connection_means_any(client: TestClient) -> None:

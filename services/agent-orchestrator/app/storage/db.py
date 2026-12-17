@@ -126,31 +126,69 @@ class _LockedConnection(sqlite3.Connection):
     concurrent ``GET /settings`` produced. Every statement and transaction
     therefore takes one re-entrant lock. This is a local single-user service,
     so serialising the statements costs nothing it needs.
+
+    H-07: the lock is also held across an *open* transaction. Python's sqlite3
+    starts an implicit transaction on the first DML (and ``write_tx`` starts
+    ``BEGIN IMMEDIATE``); while ``in_transaction`` is true the owning thread
+    keeps an extra lock count, so a request-thread SELECT cannot slip between
+    the writer's statements and observe uncommitted rows or interfere with a
+    rollback. The PRAGMAs and WAL mode are unchanged.
     """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._statement_lock = threading.RLock()
+        self._tx_hold = False
+
+    def _sync_tx_hold(self) -> None:
+        """Keep the statement lock held while a transaction is open (H-07).
+
+        Called with ``_statement_lock`` held. The extra acquisition is taken
+        after a transaction starts and released only once ``in_transaction``
+        turns false (commit/rollback), so concurrent readers block for the whole
+        write transaction instead of reading its uncommitted state.
+        """
+        if self.in_transaction and not self._tx_hold:
+            self._statement_lock.acquire()
+            self._tx_hold = True
+        elif not self.in_transaction and self._tx_hold:
+            self._tx_hold = False
+            self._statement_lock.release()
 
     def execute(self, *args: Any, **kwargs: Any) -> Any:  # type: ignore[override]
         with self._statement_lock:
-            return super().execute(*args, **kwargs)
+            try:
+                return super().execute(*args, **kwargs)
+            finally:
+                self._sync_tx_hold()
 
     def executemany(self, *args: Any, **kwargs: Any) -> Any:  # type: ignore[override]
         with self._statement_lock:
-            return super().executemany(*args, **kwargs)
+            try:
+                return super().executemany(*args, **kwargs)
+            finally:
+                self._sync_tx_hold()
 
     def executescript(self, *args: Any, **kwargs: Any) -> Any:  # type: ignore[override]
         with self._statement_lock:
-            return super().executescript(*args, **kwargs)
+            try:
+                return super().executescript(*args, **kwargs)
+            finally:
+                self._sync_tx_hold()
 
     def commit(self) -> None:  # type: ignore[override]
         with self._statement_lock:
-            super().commit()
+            try:
+                super().commit()
+            finally:
+                self._sync_tx_hold()
 
     def rollback(self) -> None:  # type: ignore[override]
         with self._statement_lock:
-            super().rollback()
+            try:
+                super().rollback()
+            finally:
+                self._sync_tx_hold()
 
 
 def open_connection(path: PathLike) -> sqlite3.Connection:
@@ -159,7 +197,10 @@ def open_connection(path: PathLike) -> sqlite3.Connection:
     check_same_thread=False: the single-writer queue executes write operations
     on its own thread over the caller-created connection (§13, design-plan:11).
     The factory keeps every statement serialised, because SQLite refuses two
-    threads inside one connection at the same time.
+    threads inside one connection at the same time, and holds the lock for the
+    lifetime of an open transaction so concurrent readers never see uncommitted
+    write-tx state (H-07). PRAGMAs (WAL, NORMAL, foreign_keys, busy_timeout)
+    are unchanged.
     """
     conn = sqlite3.connect(path, check_same_thread=False, factory=_LockedConnection)
     # Named access for every reader (``row["verdict"]``) while integer indexing

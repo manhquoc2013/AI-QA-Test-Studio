@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1797321355629,
+  "triage_id": "TRI-1797320297711-d3e5",
+  "task_id": "ses_b98e3f059ceff6311932ee9b22aff6c0af03158a025d316c146b872ebdcce5ee",
+  "seat": "backend-developer",
+  "verdict": "Blocked",
+  "attribution": "brief",
+  "measured": {
+    "loc_changed": 2300,
+    "files_touched": 16
+  }
+}

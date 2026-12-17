@@ -242,6 +242,9 @@ def assertion_line(assertion: Any) -> str:
     kind = _assertion_text(assertion, "kind").strip().lower()
     target = _assertion_text(assertion, "target")
     expected = _assertion_text(assertion, "expected")
+    if kind == "bound_visible":
+        attr = identifier(_assertion_text(assertion, "locator"), fallback="element")
+        return f"assert pom.{attr}.is_visible()"
     locator = f"pom.page.get_by_text({target!r}, exact=False)"
     if kind == "url":
         return f"assert pom.page.url == {expected!r}"

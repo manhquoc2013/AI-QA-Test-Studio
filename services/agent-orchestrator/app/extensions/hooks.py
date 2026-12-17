@@ -34,6 +34,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import stat
+import tempfile
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -55,9 +57,14 @@ TRIGGER = "after_generate"
 #: Where the blocked artifact report lands, relative to the artifact root's parent.
 BLOCKED_FILENAME = "blocked.json"
 EXTENSIONS_DIRNAME = "extensions"
-#: Bound the gate's input: an artifact tree larger than this is scanned partially
-#: rather than allowed to stall the pipeline (the engine caps findings at 1000).
+#: Bound the gate's input: an artifact tree larger than this is refused fail-closed
+#: rather than silently scanned partially (H-12; the engine caps findings at 1000).
 MAX_GATE_FILES = 5_000
+#: Bound the number of directories walked as well (F-4: a deep/wide empty tree
+#: must not turn the gate scan into an unbounded walk).
+MAX_GATE_DIRS = 1_000
+#: Reason code carried by a load-time pin refusal, shared with the loader (M-17).
+PIN_UNAVAILABLE = "pin_unavailable"
 #: Activation address override for the tree (ADR-013); unset means ``<app-data>/extensions``.
 ROOT_ENV = "QA_EXTENSIONS_ROOT"
 #: Evidence root override for the post-run provenance record (D-12).
@@ -238,9 +245,15 @@ def ensure_loaded(
 
     The first call in a process loads; every later call returns the active set
     without touching the disk or the audit log (``force`` re-scans). ``root`` wins,
-    else ``QA_EXTENSIONS_ROOT``, else ``<app-data>/extensions``; when that tree is
-    absent nothing is loaded and **no database is opened**, so M-011 generation on
-    a machine without extensions stays byte-identical.
+    else ``QA_EXTENSIONS_ROOT``, else ``<app-data>/extensions``.
+
+    M-16: a caller that names an explicit ``root`` which does not exist gets
+    nothing loaded, no created tree, **no database opened** and no sticky
+    ``_BOOTSTRAPPED`` (a missing named root cannot poison a later valid call).
+    The default path (``root is None``) is different: the builtin level ships
+    inside the package and the loader always scans ``PACKAGE_BUILTIN``, so the
+    builtins load on a clean install even before ``<app-data>/extensions``
+    exists — and that default tree is still never created here.
 
     ``audit`` wins, else a ``PluginAuditWriter`` over ``repository`` (the bridge
     owns one), else one over a repository this call opens on ``db_path`` and keeps
@@ -255,24 +268,21 @@ def ensure_loaded(
             _ACTIVE.rebind_audit(audit)
         if not force and _BOOTSTRAPPED:
             return _ACTIVE
-        _BOOTSTRAPPED = True
         if _ACTIVE is not None and not force:
             return _ACTIVE  # another entry point already armed this process
-        resolved = Path(root).expanduser() if root is not None else extensions_root()
-        if root is not None and not resolved.exists():
-            # A caller named a root that is not there: nothing to load, as before.
+        explicit_root = root is not None
+        resolved = Path(root).expanduser() if explicit_root else extensions_root()
+        if explicit_root and not resolved.is_dir():
+            # ADR-013 + M-16: an explicitly named root that is absent means no
+            # load, no DB open and no created tree. _BOOTSTRAPPED stays unset so
+            # a missing root cannot poison a later call that names a valid one.
             return _ACTIVE
-        if root is None:
-            # A fresh install has no extensions tree yet, but the builtin level
-            # ships inside the package and must still load — otherwise the four
-            # default MCP servers are declared and never seen (the panel lists
-            # `runtime.loaded()`, which stayed empty). Creating the workspace
-            # level costs one directory and changes no permission.
-            resolved.mkdir(parents=True, exist_ok=True)
         writer = audit if audit is not None else _audit_writer(repository, db_path)
-        return load(
+        loaded = load(
             resolved, audit=writer, project_root=project_root, project_id=project_id
         )
+        _BOOTSTRAPPED = True
+        return loaded
 
 
 def _audit_writer(repository: Any = None, db_path: Any = None) -> Any:
@@ -314,12 +324,28 @@ def after_generate(report: Any, generated: Any) -> tuple[Finding, ...]:
         return ()
     assert outcome is not None
     root = Path(getattr(generated, "artifact_root", generated))
-    artifacts = _artifacts(root)
     engine = outcome.rule_engine()
+    digest = getattr(outcome.report, "digest", "")
+    try:
+        artifacts = _artifacts(root)
+    except ArtifactScanError as exc:
+        finding = Finding(
+            rule_id="artifact-scan",
+            severity="block",
+            path=exc.path,
+            line=0,
+            message=str(exc),
+        )
+        try:
+            engine.refuse((finding,))
+        except RuleBlocked as blocked:
+            _write_blocked(root, blocked, digest)
+            raise
+        raise RuleBlocked((finding,))  # pragma: no cover - refuse always raises
     try:
         return engine.enforce(TRIGGER, artifacts)
     except RuleBlocked as blocked:
-        _write_blocked(root, blocked, getattr(outcome.report, "digest", ""))
+        _write_blocked(root, blocked, digest)
         raise
 
 
@@ -360,7 +386,29 @@ def before_step(
     if pins and outcome is not None:
         pinned_view = apply_pins(outcome, pins)
         if pinned_view is not None:
-            outcome = Extensions(pinned_view, audit=getattr(outcome, "audit", None))
+            refused_pins = tuple(
+                sorted(
+                    {
+                        item.plugin_id
+                        for item in pinned_view.report.rejected
+                        if item.reason_code == PIN_UNAVAILABLE
+                        and item.plugin_id is not None
+                    }
+                )
+            )
+            if not pinned_view.report.loaded and refused_pins:
+                # Avoid the hole where an empty pinned view made the gate look
+                # inactive and let the step through without its skills (M-17).
+                raise SkillUnavailable(
+                    PIN_UNAVAILABLE,
+                    missing=refused_pins,
+                    detail="pinned view has no loadable plugins; refusing fail-closed",
+                )
+            outcome = Extensions(
+                pinned_view,
+                audit=getattr(outcome, "audit", None),
+                project_id=getattr(outcome, "project_id", None),
+            )
     if not _gate_is_active(outcome):
         return None
     assert outcome is not None
@@ -516,26 +564,109 @@ def _refuse_budget(step_key: str, charge: int, remaining: int) -> None:
     )
 
 
+class ArtifactScanError(RuntimeError):
+    """The artifact tree could not be scanned safely and completely (H-12)."""
+
+    def __init__(self, path: str, reason: str) -> None:
+        self.path = path
+        self.reason = reason
+        super().__init__(f"artifact scan refused at {path or '.'}: {reason}")
+
+
+def _is_link(info: os.stat_result) -> bool:
+    if stat.S_ISLNK(info.st_mode):
+        return True
+    attributes = getattr(info, "st_file_attributes", 0)
+    return bool(attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
+
+
+def _within_root(root_real: str, candidate: str) -> bool:
+    try:
+        candidate_real = os.path.realpath(candidate)
+        root_norm = os.path.normcase(root_real)
+        candidate_norm = os.path.normcase(candidate_real)
+        return os.path.commonpath([root_norm, candidate_norm]) == root_norm
+    except (OSError, ValueError):
+        return False
+
+
 def _artifacts(root: Path) -> dict[str, Path]:
-    """``{relative_posix_path: path}`` for every artifact under ``root`` (bounded)."""
+    """``{relative_posix_path: path}`` for every artifact under ``root`` (bounded).
+
+    Links (symlink or win32 junction) are never followed outside ``root``, a
+    tree over ``MAX_GATE_FILES`` is refused fail-closed instead of silently
+    scanning only a prefix (H-12), and an entry the scan cannot read is refused
+    as well: an incomplete scan must never look like a pass (C-01).
+    """
     if not root.is_dir():
         return {}
-    artifacts: dict[str, Path] = {}
-    for path in sorted(root.rglob("*")):
-        if not path.is_file():
-            continue
-        relative = path.relative_to(root).as_posix()
-        if relative.split("/")[0] == EXTENSIONS_DIRNAME:
-            continue
-        artifacts[relative] = path
-        if len(artifacts) >= MAX_GATE_FILES:
-            break
-    return artifacts
+    root_real = os.path.realpath(str(root))
+    collected: dict[str, Path] = {}
+    pending: list[Path] = [root]
+    directories = 1
+    while pending:
+        current = pending.pop()
+        try:
+            with os.scandir(str(current)) as iterator:
+                entries = sorted(iterator, key=lambda entry: entry.name)
+        except OSError as exc:
+            relative = "" if current == root else current.relative_to(root).as_posix()
+            raise ArtifactScanError(
+                relative, f"unreadable_directory: {exc.strerror or exc}"
+            ) from exc
+        for entry in entries:
+            if current == root and entry.name == EXTENSIONS_DIRNAME:
+                continue
+            path = Path(entry.path)
+            relative = path.relative_to(root).as_posix()
+            try:
+                info = os.lstat(entry.path)
+            except OSError as exc:
+                raise ArtifactScanError(
+                    relative, f"unreadable_entry: {exc.strerror or exc}"
+                ) from exc
+            if _is_link(info):
+                if not _within_root(root_real, entry.path):
+                    raise ArtifactScanError(relative, "link_outside_artifact_root")
+                if stat.S_ISDIR(info.st_mode) or entry.is_dir():
+                    continue  # never descend through a link (cycles, duplicates)
+                if os.path.isfile(entry.path):
+                    collected[relative] = path
+            elif stat.S_ISDIR(info.st_mode):
+                directories += 1
+                if directories > MAX_GATE_DIRS:
+                    raise ArtifactScanError(
+                        relative, f"more than {MAX_GATE_DIRS} artifact directories"
+                    )
+                pending.append(path)
+                continue
+            elif stat.S_ISREG(info.st_mode):
+                collected[relative] = path
+            else:
+                continue
+            if len(collected) > MAX_GATE_FILES:
+                raise ArtifactScanError(
+                    relative, f"more than {MAX_GATE_FILES} artifact files"
+                )
+    return {relative: collected[relative] for relative in sorted(collected)}
 
 
 def _write_blocked(root: Path, blocked: RuleBlocked, digest: str) -> Path:
-    """Write ``extensions/blocked.json``: findings + the report digest (R11)."""
+    """Write ``extensions/blocked.json``: findings + the report digest (R11).
+
+    F-4: a linked ``extensions`` directory is refused (never write through a
+    junction/symlink outside the artifact parent) and the record is written via
+    a fresh temp file + ``os.replace`` so a pre-existing link at
+    ``blocked.json`` is replaced as a directory entry, never followed.
+    """
     directory = root.parent / EXTENSIONS_DIRNAME
+    if directory.exists() or directory.is_symlink():
+        try:
+            info = os.lstat(directory)
+        except OSError:
+            info = None
+        if info is not None and _is_link(info):
+            raise ArtifactScanError(str(directory), "blocked_record_dir_is_link")
     directory.mkdir(parents=True, exist_ok=True)
     payload = {
         "reason": "rule_blocked",
@@ -543,9 +674,19 @@ def _write_blocked(root: Path, blocked: RuleBlocked, digest: str) -> Path:
         "findings": [finding.as_dict() for finding in blocked.findings],
         "written_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
     }
+    data = json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True).encode("utf-8")
     destination = directory / BLOCKED_FILENAME
-    destination.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True),
-        encoding="utf-8",
+    fd, temp_name = tempfile.mkstemp(
+        dir=str(directory), prefix=f".{BLOCKED_FILENAME}.", suffix=".tmp"
     )
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        os.replace(temp_name, destination)
+    except BaseException:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
     return destination

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, Dialog, Field, StateView, Table, TextInput } from "../ui";
 import { getJson } from "../api/http";
 import { createProject } from "../api/runs";
@@ -11,7 +11,7 @@ export const PROJECT_STORAGE_KEY = "aiqa.project";
  */
 export const PROJECT_CHANGED_EVENT = "aiqa:project-changed";
 
-function announceProject(id: string | null): void {
+export function announceProject(id: string | null): void {
   try {
     window.dispatchEvent(new CustomEvent(PROJECT_CHANGED_EVENT, { detail: { id } }));
   } catch {
@@ -19,7 +19,7 @@ function announceProject(id: string | null): void {
   }
 }
 
-interface ProjectRow {
+export interface ProjectRow {
   id: string;
   name: string;
 }
@@ -40,6 +40,21 @@ function storeProject(id: string): void {
   }
 }
 
+/** Drop a stored selection the server no longer lists (H-06 stale project id). */
+export function forgetStoredProject(): void {
+  try {
+    window.localStorage.removeItem(PROJECT_STORAGE_KEY);
+  } catch {
+    // Nothing to clear when storage is blocked.
+  }
+}
+
+/** `GET /projects` — shared by App's stale-id check and the switcher list. */
+export async function loadProjectRows(): Promise<ProjectRow[]> {
+  const data = await getJson<{ items: ProjectRow[] }>("/projects");
+  return data.items;
+}
+
 /**
  * F-071 project switcher: the topbar control that replaced the static
  * "Chưa chọn dự án" text.
@@ -58,6 +73,8 @@ export function ProjectSwitcher() {
   const [draftName, setDraftName] = useState("");
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
 
   const selected = rows?.find((row) => row.id === selectedId) ?? null;
 
@@ -65,8 +82,20 @@ export function ProjectSwitcher() {
     setLoading(true);
     setError(null);
     try {
-      const data = await getJson<{ items: ProjectRow[] }>("/projects");
-      setRows(data.items);
+      const items = await loadProjectRows();
+      setRows(items);
+      // Validate the chosen/stored id against what the server still lists:
+      // a deleted or foreign id is cleared instead of shown as selected.
+      const current = selectedIdRef.current ?? readStoredProject();
+      if (current && !items.some((row) => row.id === current)) {
+        selectedIdRef.current = null;
+        setSelectedId(null);
+        forgetStoredProject();
+        announceProject(null);
+      } else if (current && current !== selectedIdRef.current) {
+        selectedIdRef.current = current;
+        setSelectedId(current);
+      }
     } catch (cause) {
       const detail = cause instanceof Error ? cause.message : "";
       setError(
@@ -83,12 +112,28 @@ export function ProjectSwitcher() {
     void load();
   }, [load]);
 
+  // Keep the chip in lockstep when the shell rejects an id this control
+  // announced (for example a project deleted between list and pick).
+  useEffect(() => {
+    const onChanged = (event: Event) => {
+      const detail = (event as CustomEvent<{ id?: string | null }>).detail;
+      const next = detail && typeof detail.id === "string" ? detail.id : null;
+      selectedIdRef.current = next;
+      setSelectedId(next);
+    };
+    window.addEventListener(PROJECT_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(PROJECT_CHANGED_EVENT, onChanged);
+  }, []);
+
   const openDialog = () => {
     setOpen(true);
     void load();
   };
 
+  const closeDialog = useCallback(() => setOpen(false), []);
+
   const choose = (id: string) => {
+    selectedIdRef.current = id;
     setSelectedId(id);
     storeProject(id);
     announceProject(id);
@@ -151,7 +196,7 @@ export function ProjectSwitcher() {
 
       <Dialog
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={closeDialog}
         title="Chọn dự án"
         description="Tạo dự án mới, hoặc chọn một dự án đã có."
       >

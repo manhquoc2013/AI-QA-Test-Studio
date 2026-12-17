@@ -67,11 +67,36 @@ const DEV_PYTHON: &str = "python";
 const DEV_SERVICE_MODULE: &str = "app.api.server";
 const DEV_SERVICE_DIR: &str = "services/agent-orchestrator";
 
-/// Owns the service child so it can be killed when the window closes.
+/// Owns the service child so it can be killed when the window closes, when the
+/// managed state is torn down, or while unwinding from a setup failure or
+/// panic.
 struct Orchestrator {
     child: Mutex<Option<Child>>,
     port: u16,
     token: String,
+}
+
+impl Orchestrator {
+    /// Kill the child tree at most once. `RunEvent::Exit` calls this while the
+    /// app still owns the state, and `Drop` calls it when the state is torn
+    /// down without an exit event; taking the child out of the slot makes the
+    /// second call a no-op.
+    fn shutdown(&self) {
+        let mut guard = match self.child.lock() {
+            Ok(guard) => guard,
+            // A panic elsewhere must not leave the service tree orphaned.
+            Err(poisoned) => poisoned.into_inner(),
+        };
+        if let Some(mut child) = guard.take() {
+            kill_tree(&mut child);
+        }
+    }
+}
+
+impl Drop for Orchestrator {
+    fn drop(&mut self) {
+        self.shutdown();
+    }
 }
 
 /// What to execute for this run, and where it expects its neighbours.
@@ -178,21 +203,43 @@ fn response_is_complete(response: &[u8]) -> bool {
         return false;
     };
     match content_length(headers) {
-        Some(len) => response.len() >= end + 4 + len,
+        // R-4: a hostile/looping Content-Length must not overflow `end + 4 + len`.
+        Some(len) => end
+            .checked_add(4)
+            .and_then(|body_start| body_start.checked_add(len))
+            .map(|total| response.len() >= total)
+            .unwrap_or(false),
         None => false,
     }
 }
 
-/// Connect and perform the authenticated readiness handshake. A bare TCP
+/// Time left until `deadline`, or `None` once it has passed. Socket timeouts
+/// must be non-zero, so a passed deadline ends the probe rather than being
+/// handed to `set_read_timeout` / `set_write_timeout`.
+fn remaining_until(deadline: Instant) -> Option<Duration> {
+    deadline
+        .checked_duration_since(Instant::now())
+        .filter(|remaining| !remaining.is_zero())
+}
+
+/// Connect and perform the authenticated readiness handshake, with one
+/// absolute `deadline` covering connect, write and every read. A bare TCP
 /// accept is not enough: between releasing the probed port and the child
-/// binding it, another local process can listen there.
-fn probe_orchestrator(port: u16, token: &str) -> bool {
+/// binding it, another local process can listen there. Each socket timeout is
+/// set to the time still left, so a responder that trickles one byte at a time
+/// cannot stretch the probe past the deadline.
+fn probe_orchestrator_until(port: u16, token: &str, deadline: Instant) -> bool {
     let addr: SocketAddr = ([127, 0, 0, 1], port).into();
-    let Ok(mut stream) = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT) else {
+    let Some(remaining) = remaining_until(deadline) else {
         return false;
     };
-    let _ = stream.set_read_timeout(Some(PROBE_TIMEOUT));
-    let _ = stream.set_write_timeout(Some(PROBE_TIMEOUT));
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, remaining.min(CONNECT_TIMEOUT)) else {
+        return false;
+    };
+    let Some(remaining) = remaining_until(deadline) else {
+        return false;
+    };
+    let _ = stream.set_write_timeout(Some(remaining));
     if stream.write_all(&readiness_request(port, token)).is_err() {
         return false;
     }
@@ -205,6 +252,10 @@ fn probe_orchestrator(port: u16, token: &str) -> bool {
         if response.len() >= MAX_PROBE_RESPONSE {
             break;
         }
+        let Some(remaining) = remaining_until(deadline) else {
+            break;
+        };
+        let _ = stream.set_read_timeout(Some(remaining));
         let room = MAX_PROBE_RESPONSE - response.len();
         let want = room.min(chunk.len());
         match stream.read(&mut chunk[..want]) {
@@ -235,8 +286,9 @@ fn probe_orchestrator(port: u16, token: &str) -> bool {
 /// the child exits: a missing interpreter or module must fail fast.
 fn wait_until_ready(child: &mut Child, port: u16, token: &str) -> Result<(), String> {
     let deadline = Instant::now() + HEALTH_TIMEOUT;
-    while Instant::now() < deadline {
-        if probe_orchestrator(port, token) {
+    while let Some(remaining) = remaining_until(deadline) {
+        let probe_deadline = Instant::now() + remaining.min(PROBE_TIMEOUT);
+        if probe_orchestrator_until(port, token, probe_deadline) {
             return Ok(());
         }
         match child.try_wait() {
@@ -248,7 +300,7 @@ fn wait_until_ready(child: &mut Child, port: u16, token: &str) -> Result<(), Str
             Ok(None) => {}
             Err(err) => return Err(format!("cannot poll the service: {err}")),
         }
-        sleep(PROBE_INTERVAL);
+        sleep(remaining.min(PROBE_INTERVAL));
     }
     Err(format!(
         "orchestrator did not pass the authenticated readiness probe on 127.0.0.1:{port} in time"
@@ -555,11 +607,7 @@ pub fn run() {
     app.run(|app_handle, event| {
         if matches!(event, RunEvent::Exit) {
             if let Some(state) = app_handle.try_state::<Orchestrator>() {
-                if let Ok(mut guard) = state.child.lock() {
-                    if let Some(mut child) = guard.take() {
-                        kill_tree(&mut child);
-                    }
-                }
+                state.shutdown();
             }
         }
     });
@@ -673,6 +721,8 @@ mod tests {
         let schema = r#"{"items":[{"key":"skills.limits","type":"object"}]}"#;
 
         // Real orchestrator: only 200+schema when the bearer token matches.
+        let probe_once =
+            |port: u16| probe_orchestrator_until(port, token, Instant::now() + PROBE_TIMEOUT);
         let port = serve_once(|request| {
             if request.contains("Authorization: Bearer secret-token\r\n") {
                 http_response("200 OK", schema)
@@ -680,13 +730,144 @@ mod tests {
                 http_response("401 Unauthorized", r#"{"detail":"unauthorized"}"#)
             }
         });
-        assert!(probe_orchestrator(port, token));
+        assert!(probe_once(port));
 
         // Squatter that ignores auth and returns 401/200-wrong-shape is refused.
         let port = serve_once(|_| http_response("401 Unauthorized", "{}"));
-        assert!(!probe_orchestrator(port, token));
+        assert!(!probe_once(port));
         let port = serve_once(|_| http_response("200 OK", "<html>not the orchestrator</html>"));
-        assert!(!probe_orchestrator(port, token));
+        assert!(!probe_once(port));
+    }
+
+    #[test]
+    fn probe_stops_at_a_single_absolute_deadline_against_a_trickling_responder() {
+        use std::thread;
+
+        let listener = TcpListener::bind(("127.0.0.1", 0)).expect("loopback listener");
+        let port = listener.local_addr().expect("addr").port();
+        let schema = r#"{"items":[{"key":"skills.limits","type":"object"}]}"#;
+        let answer = http_response("200 OK", schema);
+        thread::spawn(move || {
+            if let Ok((mut stream, _)) = listener.accept() {
+                let mut request = Vec::new();
+                let mut buf = [0u8; 1024];
+                while !request.windows(4).any(|w| w == b"\r\n\r\n") {
+                    match stream.read(&mut buf) {
+                        Ok(0) | Err(_) => return,
+                        Ok(n) => request.extend_from_slice(&buf[..n]),
+                    }
+                }
+                // A valid reply, but one byte every 40 ms: every individual
+                // read succeeds well within PROBE_TIMEOUT, so only a single
+                // absolute deadline can stop the probe in time.
+                for byte in answer {
+                    if stream.write_all(&[byte]).is_err() {
+                        return;
+                    }
+                    let _ = stream.flush();
+                    thread::sleep(Duration::from_millis(40));
+                }
+            }
+        });
+
+        let started = Instant::now();
+        let deadline = started + Duration::from_millis(300);
+        assert!(
+            !probe_orchestrator_until(port, "secret-token", deadline),
+            "a trickling responder must not pass the probe after its deadline"
+        );
+        let elapsed = started.elapsed();
+        assert!(
+            elapsed < Duration::from_secs(2),
+            "probe overran its absolute deadline: {elapsed:?}"
+        );
+    }
+
+    #[cfg(windows)]
+    fn process_is_alive(pid: u32) -> bool {
+        // Non-destructive probe: `tasklist` only observes the PID. Using
+        // taskkill /F here would kill the process the test is meant to watch.
+        let output = Command::new("tasklist.exe")
+            .args(["/FI", &format!("PID eq {pid}"), "/NH", "/FO", "CSV"])
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .output();
+        let Ok(output) = output else {
+            return false;
+        };
+        if !output.status.success() {
+            return false;
+        }
+        // CSV columns: "Image Name","PID","Session Name","Session#","Mem Usage".
+        let wanted = pid.to_string();
+        String::from_utf8_lossy(&output.stdout).lines().any(|line| {
+            line.split("\",\"")
+                .nth(1)
+                .map(|cell| cell.trim_end_matches('"') == wanted)
+                .unwrap_or(false)
+        })
+    }
+
+    #[cfg(unix)]
+    fn process_is_alive(pid: u32) -> bool {
+        Command::new(unix_kill_path())
+            .args(["-0", pid.to_string().as_str()])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .map(|status| status.success())
+            .unwrap_or(false)
+    }
+
+    fn long_lived_child() -> Child {
+        if cfg!(windows) {
+            Command::new("ping")
+                .args(["-n", "60", "127.0.0.1"])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .expect("long-lived child")
+        } else {
+            Command::new("sleep")
+                .arg("60")
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .expect("long-lived child")
+        }
+    }
+
+    #[test]
+    fn dropping_the_orchestrator_kills_the_service_child() {
+        let child = long_lived_child();
+        let pid = child.id();
+        let orchestrator = Orchestrator {
+            child: Mutex::new(Some(child)),
+            port: 0,
+            token: String::new(),
+        };
+        assert!(process_is_alive(pid), "child should be running before drop");
+        drop(orchestrator);
+        assert!(
+            !process_is_alive(pid),
+            "Drop must kill the child tree when RunEvent::Exit never runs"
+        );
+    }
+
+    #[test]
+    fn exit_cleanup_and_drop_are_idempotent() {
+        let child = long_lived_child();
+        let pid = child.id();
+        let orchestrator = Orchestrator {
+            child: Mutex::new(Some(child)),
+            port: 0,
+            token: String::new(),
+        };
+        // RunEvent::Exit kills first; the later Drop must be a quiet no-op.
+        orchestrator.shutdown();
+        assert!(!process_is_alive(pid), "shutdown must kill the child tree");
+        orchestrator.shutdown();
+        drop(orchestrator);
     }
 
     #[cfg(windows)]
@@ -731,5 +912,15 @@ mod tests {
             sleep(Duration::from_millis(10));
         }
         kill_tree(&mut child);
+    }
+
+    #[test]
+    fn response_is_complete_rejects_content_length_overflow_without_panicking() {
+        let huge = b"HTTP/1.1 200 OK\r\nContent-Length: 18446744073709551615\r\n\r\n";
+        assert!(!response_is_complete(huge));
+        let complete = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}";
+        assert!(response_is_complete(complete));
+        let partial = b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\n\r\n{}";
+        assert!(!response_is_complete(partial));
     }
 }

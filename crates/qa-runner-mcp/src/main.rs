@@ -21,9 +21,9 @@
 
 use qa_core_py::json::{self, JsonNumber, JsonValue};
 use qa_core_py::{
-    McpError, McpRequest, McpResponse, RequestId, RpcError, ERROR_INVALID_PARAMS,
-    ERROR_INVALID_REQUEST, ERROR_METHOD_NOT_FOUND, ERROR_PARSE, TOOL_COLLECT_EVIDENCE,
-    TOOL_RUN_TESTS, TOOL_SNAPSHOT,
+    parse_notification, McpError, McpRequest, McpResponse, RequestId, RpcError,
+    ERROR_INVALID_PARAMS, ERROR_INVALID_REQUEST, ERROR_METHOD_NOT_FOUND, ERROR_PARSE,
+    TOOL_COLLECT_EVIDENCE, TOOL_RUN_TESTS, TOOL_SNAPSHOT,
 };
 use std::fs;
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -145,6 +145,39 @@ fn main() {
         };
         let req = match McpRequest::parse(&value) {
             Ok(r) => r,
+            Err(McpError::BadId) => {
+                // JSON-RPC 2.0 §4.1: an object with no `id` member is a
+                // Notification and the server MUST NOT reply to it (not even
+                // -32600). `parse_notification` returns Ok(None) only when an
+                // `id` member is present, i.e. a genuinely bad id.
+                match parse_notification(&value) {
+                    Ok(Some(notification)) => {
+                        log_event("notification", &notification.method, "received");
+                        // Handle the notification, but emit no response.
+                        let _ = dispatch(
+                            &notification,
+                            &schema,
+                            &workspace_root,
+                            &evidence_root,
+                            &mut runs,
+                        );
+                        continue;
+                    }
+                    Ok(None) => {
+                        log_event("request", "", "invalid_request_BadId");
+                        emit(
+                            &mut output,
+                            &rpc_error(RequestId::Null, ERROR_INVALID_REQUEST, "Invalid Request"),
+                        );
+                        continue;
+                    }
+                    Err(e) => {
+                        // No id member at all: still never reply to it.
+                        log_event("notification", "", &format!("invalid_notification_{e}"));
+                        continue;
+                    }
+                }
+            }
             Err(McpError::Json(e)) => {
                 log_event("request", "", &format!("json_error_{e}"));
                 emit(
@@ -592,6 +625,13 @@ fn run_tests(
     };
     let run_id = run_id.unwrap_or_else(generate_run_id);
 
+    // Reusing a run_id must not overwrite earlier evidence (M-34): refuse a
+    // duplicate already registered in this session with an explicit error.
+    if runs.iter().any(|(existing, _)| existing == &run_id) {
+        log_event("run_tests", &run_id, "duplicate_run_id");
+        return tool_error(req, &format!("run_id already used: {run_id}"));
+    }
+
     // Evidence dir: root + supplied segments in order (DR-3); run_id is
     // always present, project_id/case_id optional.
     let mut segments: Vec<&str> = Vec::with_capacity(3);
@@ -612,17 +652,15 @@ fn run_tests(
     let start = Instant::now();
     let stdout_path = evidence_dir.join("stdout.log");
     let stderr_path = evidence_dir.join("stderr.log");
-    if let Err(e) = check_capture_target(&stdout_path) {
-        return tool_error(req, &format!("create stdout capture: {e}"));
-    }
-    if let Err(e) = check_capture_target(&stderr_path) {
-        return tool_error(req, &format!("create stderr capture: {e}"));
-    }
-    let stdout_file = match fs::File::create(&stdout_path) {
+    // Atomic no-follow creation (M-32): create_new + OPEN_REPARSE_POINT /
+    // O_NOFOLLOW closes the stat-then-create TOCTOU window and refuses any
+    // pre-existing symlink, directory or earlier evidence file without
+    // truncating its target.
+    let stdout_file = match create_capture_file(&stdout_path) {
         Ok(f) => f,
         Err(e) => return tool_error(req, &format!("create stdout capture: {e}")),
     };
-    let stderr_file = match fs::File::create(&stderr_path) {
+    let stderr_file = match create_capture_file(&stderr_path) {
         Ok(f) => f,
         Err(e) => return tool_error(req, &format!("create stderr capture: {e}")),
     };
@@ -663,6 +701,10 @@ fn run_tests(
         Ok(c) => c,
         Err(e) => {
             log_event("run_tests", command, "spawn_failed");
+            // Do not leave empty capture files behind: they would poison a
+            // retry with the same run_id (create_new refuses an existing file).
+            let _ = std::fs::remove_file(&stdout_path);
+            let _ = std::fs::remove_file(&stderr_path);
             return tool_error(req, &format!("spawn failed: {e}"));
         }
     };
@@ -730,7 +772,10 @@ fn run_tests(
     // Counts only when the output parses "N passed, M failed" (AC-15).
     let counts = parse_counts(&stdout_tail).or_else(|| parse_counts(&stderr_tail));
 
-    let mut fields: Vec<(String, JsonValue)> = Vec::with_capacity(8);
+    let mut fields: Vec<(String, JsonValue)> = Vec::with_capacity(9);
+    // M-32: echo the effective run_id (supplied or server-generated) so a
+    // caller that omitted it can still address the written evidence.
+    fields.push(("run_id".to_owned(), JsonValue::String(run_id.clone())));
     fields.push(("timed_out".to_owned(), JsonValue::Bool(was_timeout)));
     fields.push((
         "duration_ms".to_owned(),
@@ -1371,14 +1416,49 @@ fn resolve_pointer<'a>(document: &'a JsonValue, pointer: &str) -> Option<&'a Jso
     }
     let mut current = document;
     for token in pointer.split('/').skip(1) {
-        let token = token.replace("~1", "/").replace("~0", "~");
+        let token = decode_pointer_token(token)?;
         current = match current {
             JsonValue::Object(fields) => &fields.iter().find(|(key, _)| key == &token)?.1,
-            JsonValue::Array(items) => items.get(token.parse::<usize>().ok()?)?,
+            JsonValue::Array(items) => items.get(parse_array_index(&token)?)?,
             _ => return None,
         };
     }
     Some(current)
+}
+
+/// RFC 6901 §4: `~1` → `/`, `~0` → `~`, in one pass; any other `~` escape or a
+/// trailing `~` is invalid.
+fn decode_pointer_token(token: &str) -> Option<String> {
+    if !token.contains('~') {
+        return Some(token.to_owned());
+    }
+    let mut out = String::with_capacity(token.len());
+    let mut chars = token.chars();
+    while let Some(ch) = chars.next() {
+        if ch == '~' {
+            match chars.next()? {
+                '0' => out.push('~'),
+                '1' => out.push('/'),
+                _ => return None,
+            }
+        } else {
+            out.push(ch);
+        }
+    }
+    Some(out)
+}
+
+/// RFC 6901 §4 array index: `"0"` or a non-zero digit followed by digits.
+/// Rejects leading zeros (`01`), signs (`+1`, `-1`) and `-`.
+fn parse_array_index(token: &str) -> Option<usize> {
+    let bytes = token.as_bytes();
+    if bytes.is_empty() || !bytes.iter().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    if bytes.len() > 1 && bytes[0] == b'0' {
+        return None;
+    }
+    token.parse::<usize>().ok()
 }
 
 fn json_semantic_eq(left: &JsonValue, right: &JsonValue) -> bool {
@@ -1391,7 +1471,17 @@ fn json_semantic_eq(left: &JsonValue, right: &JsonValue) -> bool {
             (JsonNumber::Float(x), JsonNumber::Float(y)) => x == y,
             (JsonNumber::Int(x), JsonNumber::Float(y))
             | (JsonNumber::Float(y), JsonNumber::Int(x)) => {
-                y.is_finite() && y.fract() == 0.0 && (*x as f64) == *y
+                // Keep exact integer precision above 2^53: casting `x` to f64
+                // would round it and accept a different integer. Only a
+                // finite, integral float inside i64 range whose exact i64 cast
+                // equals `x` is equal.
+                const MIN_I64_F64: f64 = -9_223_372_036_854_775_808.0;
+                const MAX_I64_EXCLUSIVE_F64: f64 = 9_223_372_036_854_775_808.0;
+                y.is_finite()
+                    && y.fract() == 0.0
+                    && *y >= MIN_I64_F64
+                    && *y < MAX_I64_EXCLUSIVE_F64
+                    && (*y as i64) == *x
             }
         },
         (JsonValue::Array(a), JsonValue::Array(b)) => {
@@ -1562,13 +1652,15 @@ fn load_schema() -> Result<Vec<SchemaEntry>, String> {
 }
 
 fn entry_to_json(entry: &SchemaEntry) -> JsonValue {
+    // H-01: `ipc.schema.json` keeps the internal `input_schema` key, but the
+    // MCP wire contract (and Python tool_calling) requires `inputSchema`.
     JsonValue::Object(vec![
         ("name".to_owned(), JsonValue::String(entry.name.clone())),
         (
             "description".to_owned(),
             JsonValue::String(entry.description.clone()),
         ),
-        ("input_schema".to_owned(), entry.input_schema.clone()),
+        ("inputSchema".to_owned(), entry.input_schema.clone()),
     ])
 }
 
@@ -1597,23 +1689,96 @@ fn confine_cwd(cwd: &Path, workspace_root: &Option<PathBuf>) -> Result<PathBuf, 
     Ok(canonical)
 }
 
-/// Capture logs must never be written through a planted symlink/reparse point.
-/// Refuse anything that already exists at `path` unless it is a plain regular
-/// file; `File::create` would otherwise follow the link and truncate its target.
-fn check_capture_target(path: &Path) -> Result<(), String> {
-    match fs::symlink_metadata(path) {
-        Ok(md) => {
-            if md.file_type().is_symlink() || metadata_is_reparse_point(&md) {
-                return Err(format!("symlink or reparse target refused: {}", path.display()));
-            }
-            if !md.is_file() {
-                return Err(format!("capture target is not a regular file: {}", path.display()));
-            }
-            Ok(())
+/// `FILE_FLAG_OPEN_REPARSE_POINT`: open a reparse point itself, never its target.
+#[cfg(windows)]
+const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+/// `O_NOFOLLOW` (Linux/Android generic ABI): refuse to follow a symlink.
+#[cfg(all(
+    unix,
+    any(target_os = "linux", target_os = "android")
+))]
+const O_NOFOLLOW: i32 = 0o400000;
+/// `O_NOFOLLOW` on the BSD family (macOS, iOS, FreeBSD, NetBSD, OpenBSD, DragonFly).
+#[cfg(all(
+    unix,
+    any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd",
+        target_os = "dragonfly"
+    )
+))]
+const O_NOFOLLOW: i32 = 0x0100;
+
+/// Create a brand-new capture log without following a symlink/reparse point
+/// and without a stat-then-create race (M-32).
+///
+/// `create_new(true)` maps to `O_CREAT|O_EXCL` / `CREATE_NEW`, so the
+/// existence check is atomic with creation: a planted symlink, reparse point,
+/// directory, or earlier evidence file at `path` fails the open instead of
+/// being followed or truncated. `FILE_FLAG_OPEN_REPARSE_POINT` (Windows) and
+/// `O_NOFOLLOW` (Unix) are set in the same open; the handle's own metadata is
+/// then checked so a non-regular or reparse handle is rejected.
+fn create_capture_file(path: &Path) -> Result<fs::File, String> {
+    // R-2: the parent was canonicalised by build_evidence_dir; re-canonicalise it
+    // immediately before the open so a component swapped for a link/junction in
+    // the gap is refused instead of followed.
+    if let Some(parent) = path.parent() {
+        let canonical_parent = fs::canonicalize(parent)
+            .map_err(|e| format!("canonicalize capture dir {}: {e}", parent.display()))?;
+        if !path_is_within(&canonical_parent, parent) || !path_is_within(parent, &canonical_parent) {
+            return Err(format!(
+                "capture directory resolves elsewhere: {}",
+                parent.display()
+            ));
         }
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(e) => Err(format!("inspect {}: {e}", path.display())),
     }
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        options.custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    #[cfg(all(
+        unix,
+        any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "netbsd",
+            target_os = "openbsd",
+            target_os = "dragonfly"
+        )
+    ))]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(O_NOFOLLOW);
+    }
+    let file = options.open(path).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::AlreadyExists {
+            format!(
+                "{} already exists; evidence for this run already exists (use a fresh run_id): {e}",
+                path.display()
+            )
+        } else {
+            format!("open {}: {e}", path.display())
+        }
+    })?;
+    let md = file
+        .metadata()
+        .map_err(|e| format!("inspect {}: {e}", path.display()))?;
+    if md.file_type().is_symlink() || metadata_is_reparse_point(&md) {
+        return Err(format!("symlink or reparse target refused: {}", path.display()));
+    }
+    if !md.is_file() {
+        return Err(format!("capture target is not a regular file: {}", path.display()));
+    }
+    Ok(file)
 }
 
 #[cfg(windows)]
@@ -1741,12 +1906,48 @@ fn generate_run_id() -> String {
     format!("run_{}_{}", now.as_secs(), now.subsec_nanos())
 }
 
+/// Open a regular file for reading without following a symlink/reparse point
+/// (R-3: a capture file swapped for a link after the child exits must not leak
+/// another file's bytes into the evidence tail).
+fn open_regular_no_follow(path: &Path) -> Option<fs::File> {
+    let mut options = fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        options.custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    #[cfg(all(
+        unix,
+        any(
+            target_os = "linux",
+            target_os = "android",
+            target_os = "macos",
+            target_os = "ios",
+            target_os = "freebsd",
+            target_os = "netbsd",
+            target_os = "openbsd",
+            target_os = "dragonfly"
+        )
+    ))]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(O_NOFOLLOW);
+    }
+    let file = options.open(path).ok()?;
+    let md = file.metadata().ok()?;
+    if md.file_type().is_symlink() || metadata_is_reparse_point(&md) || !md.is_file() {
+        return None;
+    }
+    Some(file)
+}
+
 /// Read the LAST 64 KiB of a capture file (TM-3 bounded tails). Lossy
 /// conversion keeps a mid-codepoint cut diagnosable without ever panicking.
 fn read_tail(path: &Path) -> String {
-    let mut file = match fs::File::open(path) {
-        Ok(f) => f,
-        Err(_) => return String::new(),
+    let mut file = match open_regular_no_follow(path) {
+        Some(f) => f,
+        None => return String::new(),
     };
     let len = file.metadata().map(|m| m.len()).unwrap_or(0);
     if len > MAX_TAIL_BYTES {
@@ -1954,5 +2155,43 @@ fn emit(out: &mut impl Write, resp: &McpResponse) {
         .and_then(|_| out.flush())
     {
         log_event("emit", "stdout", &format!("write_failed_{error}"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn read_tail_reads_a_regular_file_and_refuses_a_directory() {
+        let dir = std::env::temp_dir().join(format!(
+            "qa_runner_read_tail_{}_{}",
+            std::process::id(),
+            generate_run_id()
+        ));
+        fs::create_dir_all(&dir).expect("temp dir");
+        let file = dir.join("stdout.log");
+        fs::write(&file, "hello tail").expect("write capture");
+        assert_eq!(read_tail(&file), "hello tail");
+        // A directory (or any non-regular target) yields an empty tail, never a read error panic.
+        assert_eq!(read_tail(&dir), "");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn read_tail_refuses_a_symlink_target() {
+        let dir = std::env::temp_dir().join(format!(
+            "qa_runner_read_tail_link_{}_{}",
+            std::process::id(),
+            generate_run_id()
+        ));
+        fs::create_dir_all(&dir).expect("temp dir");
+        let secret = dir.join("secret.txt");
+        fs::write(&secret, "TOP SECRET").expect("write secret");
+        let link = dir.join("stdout.log");
+        std::os::unix::fs::symlink(&secret, &link).expect("symlink");
+        assert_eq!(read_tail(&link), "", "a symlinked capture must not be followed");
+        let _ = fs::remove_dir_all(&dir);
     }
 }

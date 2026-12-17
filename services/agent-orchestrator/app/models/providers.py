@@ -89,13 +89,32 @@ RECORD_FIELDS: tuple[str, ...] = (
     "model",
     "models",
     "secret_ref",
+    # Server-derived only: first 3 + last 3 characters of the stored key, so the
+    # UI can show which key is saved without ever handing the value back.
+    "secret_hint",
     "timeout",
     "retry",
     "headers",
     "enabled",
 )
-#: What a PUT body may carry: the record minus the path id, plus the CAS field.
-WRITABLE_FIELDS: frozenset[str] = (frozenset(RECORD_FIELDS) - {"id"}) | {"if_revision"}
+#: What a PUT body may carry: the record minus the path id and the derived hint,
+#: plus the CAS field. A client can never write ``secret_hint`` itself.
+WRITABLE_FIELDS: frozenset[str] = (
+    frozenset(RECORD_FIELDS) - {"id", "secret_hint"}
+) | {"if_revision"}
+
+
+def mask_key_preview(secret: str) -> str:
+    """The only form a stored API key may ever be shown in: ``abc…xyz``.
+
+    First three and last three characters, for a key long enough that those six
+    reveal nothing useful; a short value is reduced to a bare placeholder. The
+    middle is never part of the string, so no consumer can "unmask" it.
+    """
+    value = secret.strip()
+    if len(value) < 10:
+        return "•••"
+    return f"{value[:3]}…{value[-3:]}"
 
 TIMEOUT_RANGE = (1, 120)
 RETRY_RANGE = (0, 3)
@@ -399,7 +418,9 @@ def _bounded_int(raw: Any, field: str, bounds: tuple[int, int], provider_id: str
     return raw
 
 
-def validate_provider(provider_id: Any, payload: Any) -> dict[str, Any]:
+def validate_provider(
+    provider_id: Any, payload: Any, *, secret_hint: str | None = None
+) -> dict[str, Any]:
     """Return the canonical record or raise :class:`SettingValueError` (422).
 
     Order matters for the oracle: the whole value is validated before the CAS
@@ -450,6 +471,7 @@ def validate_provider(provider_id: Any, payload: Any) -> dict[str, Any]:
         "model": "",  # replaced below by the first entry of the model list
         "models": _models(payload.get("models"), payload.get("model"), pid),
         "secret_ref": secret_ref,
+        "secret_hint": secret_hint,
         "timeout": _bounded_int(payload.get("timeout", 60), "timeout", TIMEOUT_RANGE, pid),
         "retry": _bounded_int(payload.get("retry", 0), "retry", RETRY_RANGE, pid),
         "headers": validate_headers(payload.get("headers", {}), pid),
@@ -474,6 +496,7 @@ def mask_provider(record: dict[str, Any]) -> dict[str, Any]:
     """The only shape a provider leaves in: every ref is reduced to its scheme."""
     masked = dict(record)
     masked["secret_ref"] = mask_ref(record.get("secret_ref"))
+    masked["secret_hint"] = record.get("secret_hint")
     headers = record.get("headers")
     if isinstance(headers, dict):
         masked["headers"] = {
@@ -481,6 +504,26 @@ def mask_provider(record: dict[str, Any]) -> dict[str, Any]:
             for name, value in headers.items()
         }
     return masked
+
+
+_MASKED_REF_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://\*\*\*$")
+
+
+def is_masked_secret_ref(value: Any) -> bool:
+    """True for the scheme-only object GET/list publishes for a stored ref.
+
+    ``{"$secret": "env://***", "is_set": True}`` carries the scheme and nothing
+    else, so a reopened form has no usable ref to send back. The edit path
+    treats it as "unchanged" for an existing record; a new record still refuses
+    it (H-02). Anything else — including a literal hidden under ``$secret`` —
+    is not a mask.
+    """
+    if not isinstance(value, dict) or not set(value) <= {"$secret", "is_set"}:
+        return False
+    secret = value.get("$secret")
+    if not isinstance(secret, str) or not _MASKED_REF_RE.match(secret):
+        return False
+    return value.get("is_set", True) is True
 
 
 def find_index(items: list[Any], provider_id: str) -> int:

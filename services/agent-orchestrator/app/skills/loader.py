@@ -131,7 +131,10 @@ class _Writer:
         self.max_entries = max_entries
         self.size_bytes = 0
         self.entry_count = 0
-        self.entries: list[tuple[str, bytes]] = []
+        #: Case-folded relative paths already staged as files (M-25).
+        self._files: set[str] = set()
+        #: Case-folded relative paths already staged as directories (M-25).
+        self._dirs: set[str] = set()
 
     def add(self, rel_path: str, body: bytes, offending: str) -> None:
         if self.entry_count + 1 > self.max_entries:
@@ -146,12 +149,37 @@ class _Writer:
                 f"more than {self.max_bytes} uncompressed bytes (cap is inclusive)",
                 offending,
             )
+        # M-25: two archive entries that land on one staging path (same name,
+        # or names differing only in case on a case-insensitive filesystem)
+        # would overwrite each other while the digest hashed both; refuse the
+        # duplicate. A file/directory collision ("a" vs "a/b") is refused for
+        # the same reason before the filesystem can raise a bare OSError.
+        parts = [part for part in rel_path.replace("\\", "/").split("/") if part not in ("", ".")]
+        key = os.path.normcase("/".join(parts))
+        if not key or key in self._files or key in self._dirs:
+            raise PackageRefused(
+                "duplicate_conflict", f"duplicate entry {rel_path!r}", offending
+            )
+        for depth in range(1, len(parts)):
+            if os.path.normcase("/".join(parts[:depth])) in self._files:
+                raise PackageRefused(
+                    "duplicate_conflict",
+                    f"entry {rel_path!r} collides with a file entry",
+                    offending,
+                )
         target = self.staging / rel_path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(body)
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(body)
+        except OSError as exc:
+            raise PackageRefused(
+                "io_error", f"entry could not be staged: {exc}", offending
+            ) from None
+        self._files.add(key)
+        for depth in range(1, len(parts)):
+            self._dirs.add(os.path.normcase("/".join(parts[:depth])))
         self.entry_count += 1
         self.size_bytes += len(body)
-        self.entries.append((rel_path, body))
 
     def read_budget(self) -> int:
         """How many bytes one more read may return: the cap, plus one to trip it."""
@@ -286,47 +314,55 @@ def stage_package(
         raise PackageRefused(
             "symlink_escape", "package source is a symlink or junction", str(source_path)
         )
-    staging_path.mkdir(parents=True, exist_ok=True)
-    writer = _Writer(staging_path, max_bytes, max_entries)
-    if source_path.is_dir():
-        _stage_dir(source_path, staging_path, writer)
-    elif source_path.is_file():
-        _stage_zip(source_path, staging_path, writer)
-    else:  # pragma: no cover - neither file nor dir
-        raise PackageRefused("io_error", f"source {source_path} is not a file or directory")
-
-    manifest_path = staging_path / MANIFEST_NAME
-    if not manifest_path.is_file():
-        raise PackageRefused("manifest_missing", f"package has no {MANIFEST_NAME}")
-    raw = manifest_path.read_bytes()
+    # M-25: every filesystem failure while staging is a closed ``io_error``
+    # refusal, never a bare OSError — the caller's cleanup and audit handler
+    # keys on PackageRefused.
     try:
-        manifest = parse_manifest(raw, suffix=".json")
-    except ManifestInvalid as error:
-        raise PackageRefused("schema_invalid", error.detail, MANIFEST_NAME) from None
-    if getattr(manifest, "kind", "") != "skill":
-        raise PackageRefused("schema_invalid", "manifest kind must be skill", MANIFEST_NAME)
+        staging_path.mkdir(parents=True, exist_ok=True)
+        writer = _Writer(staging_path, max_bytes, max_entries)
+        if source_path.is_dir():
+            _stage_dir(source_path, staging_path, writer)
+        elif source_path.is_file():
+            _stage_zip(source_path, staging_path, writer)
+        else:  # pragma: no cover - neither file nor dir
+            raise PackageRefused("io_error", f"source {source_path} is not a file or directory")
 
-    sha256 = package_digest(writer.entries)
-    if expected_sha256 is not None and expected_sha256 != sha256:
-        raise PackageRefused(
-            "checksum_mismatch",
-            f"expected {expected_sha256}, staged {sha256}",
-            MANIFEST_NAME,
-        )
-    # Re-verify what is on disk: a cap check that trusts the writer's own running
-    # total would believe a lying archive. This is the independent measurement.
-    measured_bytes = 0
-    measured_entries = 0
-    for path in sorted(staging_path.rglob("*")):
-        if not path.is_file() or path.name in IGNORED_NAMES:
-            continue
-        measured_entries += 1
-        measured_bytes += path.stat().st_size
-    if measured_entries > max_entries or measured_bytes > max_bytes:
-        raise PackageRefused(
-            "size_exceeded",
-            f"staged {measured_bytes} bytes / {measured_entries} entries exceeds the cap",
-        )
+        manifest_path = staging_path / MANIFEST_NAME
+        if not manifest_path.is_file():
+            raise PackageRefused("manifest_missing", f"package has no {MANIFEST_NAME}")
+        raw = manifest_path.read_bytes()
+        try:
+            manifest = parse_manifest(raw, suffix=".json")
+        except ManifestInvalid as error:
+            raise PackageRefused("schema_invalid", error.detail, MANIFEST_NAME) from None
+        if getattr(manifest, "kind", "") != "skill":
+            raise PackageRefused("schema_invalid", "manifest kind must be skill", MANIFEST_NAME)
+
+        # M-25: the digest is measured from the staged tree itself, so it can
+        # never drift from what the loader later digests on installed copies.
+        sha256 = digest_tree(staging_path)
+        if expected_sha256 is not None and expected_sha256 != sha256:
+            raise PackageRefused(
+                "checksum_mismatch",
+                f"expected {expected_sha256}, staged {sha256}",
+                MANIFEST_NAME,
+            )
+        # Re-verify what is on disk: a cap check that trusts the writer's own running
+        # total would believe a lying archive. This is the independent measurement.
+        measured_bytes = 0
+        measured_entries = 0
+        for path in sorted(staging_path.rglob("*")):
+            if not path.is_file() or path.name in IGNORED_NAMES:
+                continue
+            measured_entries += 1
+            measured_bytes += path.stat().st_size
+        if measured_entries > max_entries or measured_bytes > max_bytes:
+            raise PackageRefused(
+                "size_exceeded",
+                f"staged {measured_bytes} bytes / {measured_entries} entries exceeds the cap",
+            )
+    except OSError as exc:
+        raise PackageRefused("io_error", f"staging failed: {exc}") from None
     return StagedPackage(
         skill_id=str(manifest.id),
         version=str(getattr(manifest, "version", "")),
