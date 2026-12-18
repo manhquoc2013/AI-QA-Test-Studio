@@ -333,7 +333,8 @@ pub fn error_to_value(error: &RpcError) -> JsonValue {
 }
 
 fn field<'a>(entries: &'a [(String, JsonValue)], key: &str) -> Option<&'a JsonValue> {
-    entries.iter().find(|(k, _)| k == key).map(|(_, v)| v)
+    // Last occurrence wins, matching Python ``json.loads`` (D-10).
+    entries.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v)
 }
 
 #[cfg(test)]

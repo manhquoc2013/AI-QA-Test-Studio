@@ -39,6 +39,12 @@ class SingleWriterQueue:
         """
         if self._closed.is_set():
             raise QueueClosed("queue is closed")
+        if threading.current_thread() is self._worker:
+            # D-05: the worker thread blocking on a future it must itself
+            # resolve deadlocks the whole single-writer queue. Fail fast.
+            raise RuntimeError(
+                "submit() called re-entrantly from the single-writer thread"
+            )
         future: Future = Future()
         self._ops.put((fn, args, future))
         return future.result()  # blocks until the op ran; propagates its outcome
@@ -59,5 +65,5 @@ class SingleWriterQueue:
             fn, args, future = item
             try:
                 future.set_result(fn(*args))
-            except Exception as exc:  # op failure is isolated to its Future
+            except BaseException as exc:  # op failure is isolated to its Future (D-06)
                 future.set_exception(exc)

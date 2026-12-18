@@ -1,0 +1,46 @@
+{
+  "route_id": "LANE-1797469483497-c892",
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "test-studio"
+    ]
+  },
+  "created_at": 1797469483528,
+  "lane": "test-studio",
+  "owner": "studio:test",
+  "dispatch_target": "test-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Rà soát kỹ toàn hệ thống AI-QA-Test-Studio, kiểm thử ứng dụng trên mọi trường hợp liên quan (unit/integration/acceptance/UI/Rust), ghi nhận bằng chứng PASS/FAIL và xử lý các lỗi phát hiện được.",
+  "reason": "Yêu cầu chính là một đợt kiểm thử/rà soát có hệ thống toàn ứng dụng — Test Studio sở hữu mọi deliverable kiểm thử (thiết kế, chạy, nâng coverage, chẩn đoán lỗi).",
+  "signals": [
+    "cử người rà soát kỹ hệ thống",
+    "test ứng dụng",
+    "test kỹ mọi case",
+    "xử lý lỗi phát hiện được",
+    "monorepo: Python FastAPI orchestrator, Rust workspace (4 crates), Tauri+React desktop UI"
+  ],
+  "deliverable_kind": "test_suite",
+  "evidence_basis": "deliverable_kind",
+  "tools_named": [
+    "task-join"
+  ],
+  "scale": {
+    "unit": "program",
+    "targets": [
+      "services/agent-orchestrator",
+      "crates",
+      "apps/desktop-ui",
+      "scripts/test-all.ps1"
+    ],
+    "estimated_lines": 400,
+    "tier": "S3"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "dispatchTarget": "test-manager"
+  }
+}

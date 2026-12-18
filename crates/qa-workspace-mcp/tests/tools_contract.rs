@@ -626,7 +626,9 @@ fn oversize_line_at_eof_without_newline_is_still_oversize() {
     let error = get(&resp, "error");
     assert_eq!(
         error.get("code"),
-        Some(&JsonValue::Number(qa_core_py::json::JsonNumber::Int(-32700))),
+        Some(&JsonValue::Number(qa_core_py::json::JsonNumber::Int(
+            -32700
+        ))),
         "over-cap EOF line must be refused as frame too large: {resp:?}"
     );
 }
@@ -728,10 +730,7 @@ fn unix_symlink_outside_root_is_refused() {
     let r = s.request(&rpc(
         "tools/call",
         1,
-        Some(call_params(
-            "read_file",
-            vec![("path", strv("escape.txt"))],
-        )),
+        Some(call_params("read_file", vec![("path", strv("escape.txt"))])),
     ));
     assert_eq!(get(get(&r, "result"), "is_error"), &JsonValue::Bool(true));
     assert_eq!(tool_code(&r), "PATH_OUTSIDE_ROOT");
@@ -752,10 +751,7 @@ fn read_preview_apply_refuse_file_over_size_cap_with_explicit_error() {
     let r = s.request(&rpc(
         "tools/call",
         1,
-        Some(call_params(
-            "read_file",
-            vec![("path", strv(path))],
-        )),
+        Some(call_params("read_file", vec![("path", strv(path))])),
     ));
     assert_eq!(
         get(get(&r, "result"), "is_error"),

@@ -8,6 +8,7 @@ leave the database untouched (AC-10, AC-14); a duplicate save rolls back whole.
 from __future__ import annotations
 
 import json
+import logging
 import sqlite3
 import uuid
 from dataclasses import dataclass
@@ -18,6 +19,8 @@ from app.campaigns.verdict import VERDICTS
 from app.repository.fts import quote_match_query
 from app.repository.queue import SingleWriterQueue
 from app.schemas.sop_models import SopArtifact
+
+_LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -1246,8 +1249,16 @@ class Repository:
         conn.execute("BEGIN IMMEDIATE")
         try:
             result = fn(conn)
-        except Exception:
-            conn.rollback()
+            conn.commit()
+        except BaseException:
+            try:
+                conn.rollback()
+            except Exception as rollback_error:
+                # Never swallow a rollback failure silently; the original
+                # exception still propagates after it is logged.
+                _LOGGER.warning(
+                    "rollback failed after write transaction error: %s",
+                    rollback_error,
+                )
             raise
-        conn.commit()
         return result

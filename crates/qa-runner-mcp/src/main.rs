@@ -836,6 +836,7 @@ struct CheckSpec {
 fn object_field<'a>(fields: &'a [(String, JsonValue)], name: &str) -> Option<&'a JsonValue> {
     fields
         .iter()
+        .rev()
         .find(|(key, _)| key == name)
         .map(|(_, value)| value)
 }
@@ -854,7 +855,9 @@ fn parse_checks(arguments: &[(String, JsonValue)]) -> Result<Option<Vec<CheckSpe
         Some(_) => return Err("checks must be an array".to_owned()),
     };
     if raw.len() > MAX_CHECKS {
-        return Err(format!("checks exceeds the maximum of {MAX_CHECKS} entries"));
+        return Err(format!(
+            "checks exceeds the maximum of {MAX_CHECKS} entries"
+        ));
     }
     let mut specs = Vec::with_capacity(raw.len());
     for item in raw {
@@ -947,7 +950,9 @@ fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     if needle.is_empty() {
         return Some(0);
     }
-    haystack.windows(needle.len()).position(|window| window == needle)
+    haystack
+        .windows(needle.len())
+        .position(|window| window == needle)
 }
 
 enum StreamEvent {
@@ -1057,9 +1062,7 @@ fn read_http_response(
             StreamEvent::Error(error) => {
                 return (None, Err(format!("response read failed: {error}")))
             }
-            StreamEvent::Cap => {
-                return (None, Err("response headers exceed 1 MiB cap".to_owned()))
-            }
+            StreamEvent::Cap => return (None, Err("response headers exceed 1 MiB cap".to_owned())),
         }
     };
     let head = String::from_utf8_lossy(&buffer[..header_end]);
@@ -1088,7 +1091,12 @@ fn read_http_response(
         if name.eq_ignore_ascii_case("content-length") {
             let parsed = match value.parse::<usize>() {
                 Ok(parsed) => parsed,
-                Err(_) => return (Some(status), Err("invalid Content-Length header".to_owned())),
+                Err(_) => {
+                    return (
+                        Some(status),
+                        Err("invalid Content-Length header".to_owned()),
+                    )
+                }
             };
             if let Some(previous) = content_length {
                 if previous != parsed {
@@ -1113,32 +1121,26 @@ fn read_http_response(
             match decode_chunked(&buffer[body_start..]) {
                 ChunkedBody::Complete(body) => return (Some(status), Ok(body)),
                 ChunkedBody::Invalid(reason) => return (Some(status), Err(reason)),
-                ChunkedBody::Incomplete => match read_more(
-                    stream,
-                    deadline,
-                    &mut buffer,
-                    MAX_HTTP_RESPONSE_BYTES,
-                ) {
-                    StreamEvent::Data => continue,
-                    StreamEvent::Eof => {
-                        return (
-                            Some(status),
-                            Err("chunked response body truncated".to_owned()),
-                        )
+                ChunkedBody::Incomplete => {
+                    match read_more(stream, deadline, &mut buffer, MAX_HTTP_RESPONSE_BYTES) {
+                        StreamEvent::Data => continue,
+                        StreamEvent::Eof => {
+                            return (
+                                Some(status),
+                                Err("chunked response body truncated".to_owned()),
+                            )
+                        }
+                        StreamEvent::Deadline => {
+                            return (Some(status), Err("request deadline exceeded".to_owned()))
+                        }
+                        StreamEvent::Error(error) => {
+                            return (Some(status), Err(format!("response read failed: {error}")))
+                        }
+                        StreamEvent::Cap => {
+                            return (Some(status), Err("response exceeds 1 MiB cap".to_owned()))
+                        }
                     }
-                    StreamEvent::Deadline => {
-                        return (Some(status), Err("request deadline exceeded".to_owned()))
-                    }
-                    StreamEvent::Error(error) => {
-                        return (
-                            Some(status),
-                            Err(format!("response read failed: {error}")),
-                        )
-                    }
-                    StreamEvent::Cap => {
-                        return (Some(status), Err("response exceeds 1 MiB cap".to_owned()))
-                    }
-                },
+                }
             }
         }
     }
@@ -1162,9 +1164,7 @@ fn read_http_response(
                     let got = buffer.len().saturating_sub(body_start);
                     return (
                         Some(status),
-                        Err(format!(
-                            "response body truncated ({got} of {length} bytes)"
-                        )),
+                        Err(format!("response body truncated ({got} of {length} bytes)")),
                     );
                 }
                 StreamEvent::Deadline => {
@@ -1211,13 +1211,11 @@ fn evaluate_http(spec: &CheckSpec) -> (&'static str, String, Option<u16>) {
     if addrs.is_empty() || !addrs.iter().all(|addr| addr.ip().is_loopback()) {
         return ("UNSUPPORTED", "non-loopback address".to_owned(), None);
     }
-    let mut stream = match TcpStream::connect_timeout(
-        &addrs[0],
-        Duration::from_secs(5).min(CHECK_DEADLINE),
-    ) {
-        Ok(stream) => stream,
-        Err(error) => return ("FAIL", format!("connect failed: {error}"), None),
-    };
+    let mut stream =
+        match TcpStream::connect_timeout(&addrs[0], Duration::from_secs(5).min(CHECK_DEADLINE)) {
+            Ok(stream) => stream,
+            Err(error) => return ("FAIL", format!("connect failed: {error}"), None),
+        };
     let host_header = if host.contains(':') && !host.starts_with('[') {
         format!("[{host}]")
     } else {
@@ -1418,7 +1416,7 @@ fn resolve_pointer<'a>(document: &'a JsonValue, pointer: &str) -> Option<&'a Jso
     for token in pointer.split('/').skip(1) {
         let token = decode_pointer_token(token)?;
         current = match current {
-            JsonValue::Object(fields) => &fields.iter().find(|(key, _)| key == &token)?.1,
+            JsonValue::Object(fields) => &fields.iter().rev().find(|(key, _)| key == &token)?.1,
             JsonValue::Array(items) => items.get(parse_array_index(&token)?)?,
             _ => return None,
         };
@@ -1485,15 +1483,13 @@ fn json_semantic_eq(left: &JsonValue, right: &JsonValue) -> bool {
             }
         },
         (JsonValue::Array(a), JsonValue::Array(b)) => {
-            a.len() == b.len()
-                && a.iter()
-                    .zip(b.iter())
-                    .all(|(x, y)| json_semantic_eq(x, y))
+            a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| json_semantic_eq(x, y))
         }
         (JsonValue::Object(a), JsonValue::Object(b)) => {
             a.len() == b.len()
                 && a.iter().all(|(key, value)| {
                     b.iter()
+                        .rev()
                         .find(|(other, _)| other == key)
                         .is_some_and(|(_, other_value)| json_semantic_eq(value, other_value))
                 })
@@ -1693,10 +1689,7 @@ fn confine_cwd(cwd: &Path, workspace_root: &Option<PathBuf>) -> Result<PathBuf, 
 #[cfg(windows)]
 const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
 /// `O_NOFOLLOW` (Linux/Android generic ABI): refuse to follow a symlink.
-#[cfg(all(
-    unix,
-    any(target_os = "linux", target_os = "android")
-))]
+#[cfg(all(unix, any(target_os = "linux", target_os = "android")))]
 const O_NOFOLLOW: i32 = 0o400000;
 /// `O_NOFOLLOW` on the BSD family (macOS, iOS, FreeBSD, NetBSD, OpenBSD, DragonFly).
 #[cfg(all(
@@ -1728,7 +1721,8 @@ fn create_capture_file(path: &Path) -> Result<fs::File, String> {
     if let Some(parent) = path.parent() {
         let canonical_parent = fs::canonicalize(parent)
             .map_err(|e| format!("canonicalize capture dir {}: {e}", parent.display()))?;
-        if !path_is_within(&canonical_parent, parent) || !path_is_within(parent, &canonical_parent) {
+        if !path_is_within(&canonical_parent, parent) || !path_is_within(parent, &canonical_parent)
+        {
             return Err(format!(
                 "capture directory resolves elsewhere: {}",
                 parent.display()
@@ -1773,10 +1767,16 @@ fn create_capture_file(path: &Path) -> Result<fs::File, String> {
         .metadata()
         .map_err(|e| format!("inspect {}: {e}", path.display()))?;
     if md.file_type().is_symlink() || metadata_is_reparse_point(&md) {
-        return Err(format!("symlink or reparse target refused: {}", path.display()));
+        return Err(format!(
+            "symlink or reparse target refused: {}",
+            path.display()
+        ));
     }
     if !md.is_file() {
-        return Err(format!("capture target is not a regular file: {}", path.display()));
+        return Err(format!(
+            "capture target is not a regular file: {}",
+            path.display()
+        ));
     }
     Ok(file)
 }
@@ -2060,7 +2060,7 @@ fn as_str_field<'a>(obj: &'a [(String, JsonValue)], key: &str) -> Option<&'a str
 }
 
 fn get_field<'a>(obj: &'a [(String, JsonValue)], key: &str) -> Option<&'a JsonValue> {
-    obj.iter().find(|(k, _)| k == key).map(|(_, v)| v)
+    obj.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v)
 }
 
 fn as_i64(v: &JsonValue) -> Option<i64> {
@@ -2191,7 +2191,11 @@ mod tests {
         fs::write(&secret, "TOP SECRET").expect("write secret");
         let link = dir.join("stdout.log");
         std::os::unix::fs::symlink(&secret, &link).expect("symlink");
-        assert_eq!(read_tail(&link), "", "a symlinked capture must not be followed");
+        assert_eq!(
+            read_tail(&link),
+            "",
+            "a symlinked capture must not be followed"
+        );
         let _ = fs::remove_dir_all(&dir);
     }
 }

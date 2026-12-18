@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Mapping
 
 from app.browser.playwright_binding import McpRunnerClient
+from app.security.secret_masker import mask
 
 #: Environment variables the desktop shell sets to the bundled binaries.
 RUNNER_ENV = "QA_RUNNER_MCP_BIN"
@@ -54,6 +55,16 @@ class McpLifecycle:
         """Spawn and probe every configured server; return the status map."""
         for name, binary in self._paths.items():
             server = self._servers[name]
+            # D-07: a repeated start() must close the previously spawned child
+            # before spawning a new one, or the first process is orphaned.
+            previous, server.client = server.client, None
+            if previous is not None:
+                try:
+                    previous.close()
+                except Exception:  # noqa: BLE001 - best effort on a dead child
+                    pass
+                server.status = NOT_CONFIGURED
+                server.tools = 0
             if not binary or not Path(binary).is_file():
                 server.status = NOT_CONFIGURED
                 continue
@@ -68,7 +79,10 @@ class McpLifecycle:
                 server.tools = len(tools)
                 server.status = READY
             except Exception as exc:  # noqa: BLE001 - reported, never fatal
-                server.status = f"error: {exc}"
+                # D-08: the exception text can carry a credential (e.g. a
+                # Bearer token); mask it before exposing status/healthz.
+                detail = mask(str(exc)) or type(exc).__name__
+                server.status = f"error: {detail}"
                 server.tools = 0
                 try:
                     client.close()

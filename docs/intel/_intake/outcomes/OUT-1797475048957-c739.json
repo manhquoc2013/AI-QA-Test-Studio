@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1797475048957,
+  "triage_id": "TRI-1797471507287-c08f",
+  "task_id": "ses_7d67c3adff4fc2b5f72f9db1b5031d2043999e79239f0b39cf4de96d95135d23",
+  "seat": "qa-engineer",
+  "verdict": "Changes-requested",
+  "attribution": "brief",
+  "measured": {
+    "loc_changed": 5382,
+    "files_touched": 15
+  }
+}

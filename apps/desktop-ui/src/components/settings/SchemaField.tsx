@@ -68,19 +68,19 @@ export function parseSecretDraft(text: string): SecretDraft {
   if (!trimmed.includes("://")) {
     return {
       ref: null,
-      display: trimmed,
+      display: "",
       error: `Cần dạng keyring://<tên> hoặc env://<TÊN>.`,
     };
   }
   if (!SECRET_SCHEMES.includes(scheme as SecretScheme)) {
     return {
       ref: null,
-      display: trimmed,
-      error: `Scheme “${scheme}” không được phép — chỉ ${SECRET_SCHEMES.join(", ")}.`,
+      display: "",
+      error: `Scheme không được phép — chỉ ${SECRET_SCHEMES.join(", ")}.`,
     };
   }
   if (!trimmed.slice(trimmed.indexOf("://") + 3)) {
-    return { ref: null, display: trimmed, error: "Tham chiếu còn thiếu tên khoá." };
+    return { ref: null, display: "", error: "Tham chiếu còn thiếu tên khoá." };
   }
   return { ref: trimmed, display: `${scheme}${MASK_SUFFIX}`, error: null };
 }

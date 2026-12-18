@@ -9,6 +9,7 @@
 //! modeled. Ceiling: integers beyond ±(2^63-1) lose precision on the `f64`
 //! fallback. Upgrade path: a `Big` variant backed by a decimal representation.
 
+use std::collections::HashMap;
 use std::fmt;
 
 /// Maximum object/array nesting depth accepted by [`parse`] (design: depth ≤ ~64).
@@ -109,7 +110,10 @@ impl JsonValue {
     /// Object field lookup (objects only).
     pub fn get(&self, key: &str) -> Option<&JsonValue> {
         match self {
-            JsonValue::Object(entries) => entries.iter().find(|(k, _)| k == key).map(|(_, v)| v),
+            // Last occurrence wins, matching Python ``json.loads`` (D-10).
+            JsonValue::Object(entries) => {
+                entries.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v)
+            }
             _ => None,
         }
     }
@@ -233,7 +237,10 @@ impl<'a> Parser<'a> {
             return Err(JsonError::DepthExceeded { at: self.pos });
         }
         self.bump(); // consume '{'
-        let mut entries = Vec::new();
+        let mut entries: Vec<(String, JsonValue)> = Vec::new();
+        // Key -> index in `entries` for O(1) duplicate detection; scanning the
+        // vector for each key made large objects O(n^2).
+        let mut index: HashMap<String, usize> = HashMap::new();
         self.skip_ws();
         if self.peek() == Some(b'}') {
             self.bump();
@@ -258,7 +265,16 @@ impl<'a> Parser<'a> {
                 None => return Err(JsonError::UnexpectedEof),
             }
             let value = self.parse_value(depth + 1)?;
-            entries.push((key, value));
+            // Duplicate keys: last value wins and keeps the first insertion
+            // position, the same order/value semantics as Python ``json.loads``
+            // (D-10: JSON-RPC frames must not mean different things to the
+            // Rust MCP servers and the Python orchestrator).
+            if let Some(&position) = index.get(&key) {
+                entries[position].1 = value;
+            } else {
+                index.insert(key.clone(), entries.len());
+                entries.push((key, value));
+            }
             self.skip_ws();
             match self.bump() {
                 Some(b',') => continue,

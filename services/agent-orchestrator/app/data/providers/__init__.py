@@ -8,6 +8,7 @@ seed_key)`` maps to one row so a repeat provision is a reuse, never a duplicate.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from hashlib import sha256
 from typing import Any, Mapping
@@ -25,6 +26,7 @@ from app.data.providers.base import (
 from app.data.providers.db_fixture import DbFixtureProvider
 from app.data.providers.generated import GeneratedProvider
 from app.data.providers.static_fixture import StaticFixtureProvider
+from app.security.secrets import InvalidSecretRefError, parse_secret_ref
 from app.security.secret_masker import mask, mask_value
 
 from app.data.providers import base as _base
@@ -62,13 +64,61 @@ def _environments(capability: Any) -> set[str]:
 
 
 def _scan_rows(rows: Any) -> None:
-    for row in rows or ():
+    """Refuse credential literals and malformed shapes before coercion.
+
+    ``rows`` must be a list/sequence of row mappings. Coercing a raw string or
+    mapping through ``list(...)`` first would split a literal into characters
+    and silently bypass the scan (security F-SEC-3).
+    """
+    if rows is None:
+        return
+    if isinstance(rows, (str, bytes, bytearray, Mapping)) or not isinstance(
+        rows, Sequence
+    ):
+        raise ProviderSecretRefusedError(
+            "provider rows must be a list of row mappings"
+        )
+    for row in rows:
+        if not isinstance(row, Mapping):
+            raise ProviderSecretRefusedError(
+                "provider rows must be a list of row mappings"
+            )
         # ``mask_value`` also covers secret-named keys (refresh_token, sessionId, …),
         # not only textual shapes (security review R2 / design S3).
         if mask_value(row) != row:
             raise ProviderSecretRefusedError(
                 "provider rows carry a credential literal; use a secret_ref"
             )
+
+
+def _scan_secret_refs(secret_refs: Any) -> None:
+    """Same zero-leak gate for ``secret_refs`` (D-03): a ref names a secret,
+    it never carries one.
+
+    A non-sequence (e.g. one raw string) is refused before iteration so it can
+    never be split into single-character entries, then every entry must both
+    survive the masker (defense in depth) and parse as ``env://``/``keyring://``.
+    """
+    if secret_refs is None:
+        return
+    if isinstance(secret_refs, (str, bytes, bytearray)) or not isinstance(
+        secret_refs, Sequence
+    ):
+        raise ProviderSecretRefusedError(
+            "provider secret_refs must be a list of secret references"
+        )
+    for ref in secret_refs:
+        if mask_value(ref) != ref:
+            raise ProviderSecretRefusedError(
+                "provider secret_refs carry a credential literal; use a secret reference"
+            )
+        try:
+            parse_secret_ref(ref)
+        except InvalidSecretRefError:
+            raise ProviderSecretRefusedError(
+                "provider secret_refs entries must be secret references"
+                " (env:// or keyring://)"
+            ) from None
 
 
 def _decode(rows_json: str) -> tuple[list[dict[str, Any]], list[str]]:
@@ -139,6 +189,13 @@ class DatasetService:
                     )
 
             dataset = provider.provision(contract, seed_key=seed_key, environment=environment)
+            # Validate the RAW secret_refs before `_replace_dataset` coerces them:
+            # otherwise `list(None)`/`list(int)` raises TypeError and `list(str)`
+            # silently splits a raw ref into characters before the guard runs.
+            _scan_secret_refs(dataset.secret_refs)
+            # Same for rows: validate/scan the RAW value before `list(rows)`
+            # coercion can split a string or mapping into harmless-looking items.
+            _scan_rows(dataset.rows)
             # BR-3: the natural key + identity fields come from the contract,
             # never from the backend (providers return them empty).
             dataset = _replace_dataset(
@@ -148,7 +205,6 @@ class DatasetService:
                 dataset_kind=dataset_kind,
                 seed_key=seed_key,
             )
-            _scan_rows(dataset.rows)
             payload = json.dumps(
                 {
                     "rows": mask_value(list(dataset.rows)),
@@ -254,10 +310,12 @@ def _replace_dataset(
     dataset_kind: str = "",
     seed_key: str = "",
 ) -> Dataset:
+    rows = dataset.rows if dataset.rows is not None else []
+    secret_refs = dataset.secret_refs if dataset.secret_refs is not None else []
     return Dataset(
         dataset_key=dataset_key,
-        rows=list(dataset.rows),
-        secret_refs=list(dataset.secret_refs),
+        rows=list(rows),
+        secret_refs=list(secret_refs),
         reused=dataset.reused,
         provider=provider or dataset.provider,
         dataset_kind=dataset_kind or dataset.dataset_kind,

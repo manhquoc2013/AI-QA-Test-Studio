@@ -297,8 +297,14 @@ fn http_check_spec(
     pointers: Vec<JsonValue>,
 ) -> JsonValue {
     let mut fields = vec![
-        ("index".to_owned(), JsonValue::Number(JsonNumber::Int(index))),
-        ("kind".to_owned(), JsonValue::String("http_response".to_owned())),
+        (
+            "index".to_owned(),
+            JsonValue::Number(JsonNumber::Int(index)),
+        ),
+        (
+            "kind".to_owned(),
+            JsonValue::String("http_response".to_owned()),
+        ),
         ("url".to_owned(), JsonValue::String(url.to_owned())),
         ("method".to_owned(), JsonValue::String("GET".to_owned())),
         (
@@ -805,7 +811,10 @@ fn http_check_supports_chunked_strips_fragment_and_requires_leading_slash_pointe
         vec![json_pointer("/ok", JsonValue::Bool(true))],
     )]);
     let content = get(get(&response, "result"), "content");
-    assert_eq!(check_status(&content.get("check_results").unwrap().as_array().unwrap()[0]), "PASS");
+    assert_eq!(
+        check_status(&content.get("check_results").unwrap().as_array().unwrap()[0]),
+        "PASS"
+    );
     let request = captured.lock().unwrap().clone();
     assert!(
         request.starts_with("GET /health?token=secret HTTP/1.1\r\n"),
@@ -834,7 +843,8 @@ fn http_check_supports_chunked_strips_fragment_and_requires_leading_slash_pointe
 
 #[test]
 fn http_check_reports_truncated_and_oversized_bodies_explicitly() {
-    let truncated = b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\n{\"ok\":true".to_vec();
+    let truncated =
+        b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\n{\"ok\":true".to_vec();
     let (port, _) = serve_raw(truncated);
     let response = run_tests_with_checks(vec![http_check_spec(
         0,
@@ -845,7 +855,10 @@ fn http_check_reports_truncated_and_oversized_bodies_explicitly() {
     let content = get(get(&response, "result"), "content");
     let first = &content.get("check_results").unwrap().as_array().unwrap()[0];
     assert_eq!(check_status(first), "FAIL");
-    let detail = first.get("detail").and_then(JsonValue::as_str).unwrap_or("");
+    let detail = first
+        .get("detail")
+        .and_then(JsonValue::as_str)
+        .unwrap_or("");
     assert!(
         detail.contains("truncated"),
         "truncated body must name truncation, got {detail:?}"
@@ -855,7 +868,8 @@ fn http_check_reports_truncated_and_oversized_bodies_explicitly() {
         "truncation must not be reported as non-JSON: {detail:?}"
     );
 
-    let oversized = b"HTTP/1.1 200 OK\r\nContent-Length: 2000000\r\nConnection: close\r\n\r\n".to_vec();
+    let oversized =
+        b"HTTP/1.1 200 OK\r\nContent-Length: 2000000\r\nConnection: close\r\n\r\n".to_vec();
     let (port, _) = serve_raw(oversized);
     let response = run_tests_with_checks(vec![http_check_spec(
         0,
@@ -866,7 +880,10 @@ fn http_check_reports_truncated_and_oversized_bodies_explicitly() {
     let content = get(get(&response, "result"), "content");
     let first = &content.get("check_results").unwrap().as_array().unwrap()[0];
     assert_eq!(check_status(first), "FAIL");
-    let detail = first.get("detail").and_then(JsonValue::as_str).unwrap_or("");
+    let detail = first
+        .get("detail")
+        .and_then(JsonValue::as_str)
+        .unwrap_or("");
     assert!(
         detail.contains("cap"),
         "oversized body must name the cap, got {detail:?}"
@@ -896,14 +913,15 @@ fn invalid_utf8_frame_is_a_parse_error_and_server_survives() {
     let ev = root.path().join("evidence");
     let mut s = Server::start(&ev, root.path());
     s.stdin
-        .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":\"\xff\"}\n")
+        .write_all(
+            b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":\"\xff\"}\n",
+        )
         .unwrap();
     s.stdin.flush().unwrap();
-    let line = s
-        .rx
-        .recv_timeout(Duration::from_secs(10))
-        .expect("response")
-        .expect("frame");
+    let line =
+        s.rx.recv_timeout(Duration::from_secs(10))
+            .expect("response")
+            .expect("frame");
     let response = json::parse(&line).expect("response JSON");
     assert_eq!(
         err_code(&response),
@@ -940,7 +958,10 @@ fn final_frame_without_trailing_newline_is_processed_on_eof() {
     assert_eq!(get(&response, "id"), &JsonValue::Number(JsonNumber::Int(9)));
     assert!(get(&response, "result").get("serverInfo").is_some());
     let status = child.wait().expect("wait server exit");
-    assert!(status.success(), "server must exit cleanly after EOF: {status}");
+    assert!(
+        status.success(),
+        "server must exit cleanly after EOF: {status}"
+    );
 }
 
 #[cfg(windows)]
@@ -989,9 +1010,7 @@ fn evidence_capture_refuses_symlink_or_non_regular_target() {
         &JsonValue::Bool(true),
         "planted capture target must be refused: {response:?}"
     );
-    let message = get(get(result, "content"), "error")
-        .as_str()
-        .unwrap_or("");
+    let message = get(get(result, "content"), "error").as_str().unwrap_or("");
     assert!(
         message.contains("create stdout capture"),
         "refusal must name the capture file: {message:?}"
@@ -1064,7 +1083,10 @@ fn run_tests_echoes_generated_run_id_and_collect_evidence_accepts_it() {
     let collect = s.request(&rpc(
         "tools/call",
         2,
-        Some(call_params("collect_evidence", vec![("run_id", strv(&run_id))])),
+        Some(call_params(
+            "collect_evidence",
+            vec![("run_id", strv(&run_id))],
+        )),
     ));
     let collect_result = get(&collect, "result");
     assert_eq!(
@@ -1073,7 +1095,10 @@ fn run_tests_echoes_generated_run_id_and_collect_evidence_accepts_it() {
         "collect_evidence must accept the echoed run_id: {collect:?}"
     );
     let collected = get(collect_result, "content");
-    assert_eq!(collected.get("run_id").and_then(JsonValue::as_str), Some(run_id.as_str()));
+    assert_eq!(
+        collected.get("run_id").and_then(JsonValue::as_str),
+        Some(run_id.as_str())
+    );
     assert!(
         !get(collected, "artifact_paths")
             .as_array()
@@ -1130,7 +1155,13 @@ fn json_pointer_array_index_accepts_only_canonical_rfc6901_tokens() {
     let body = "{\"items\":[\"a\",\"b\",\"c\"]}";
     // A non-canonical token must not resolve, so the check FAILs even though
     // the token would parse with usize::from_str (leading zero / plus sign).
-    for bad in ["/items/01", "/items/+1", "/items/-1", "/items/-", "/items/ 1"] {
+    for bad in [
+        "/items/01",
+        "/items/+1",
+        "/items/-1",
+        "/items/-",
+        "/items/ 1",
+    ] {
         let (port, _) = serve_raw(http_response(body));
         let response = run_tests_with_checks(vec![http_check_spec(
             0,

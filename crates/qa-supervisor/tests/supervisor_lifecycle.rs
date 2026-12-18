@@ -273,8 +273,15 @@ fn dropping_cloned_handle_does_not_kill_child() {
         1,
         "dropping a cloned handle must not drain the registry"
     );
-    assert_eq!(sup.healthcheck(id), Health::Running, "child must keep running");
-    assert!(pid_alive(pid), "pid {pid} must survive dropping a cloned handle");
+    assert_eq!(
+        sup.healthcheck(id),
+        Health::Running,
+        "child must keep running"
+    );
+    assert!(
+        pid_alive(pid),
+        "pid {pid} must survive dropping a cloned handle"
+    );
     assert_eq!(sup.stop(id).expect("stop"), StopOutcome::Killed);
 }
 
@@ -343,7 +350,8 @@ fn stop_all_on_exited_children_is_noop() {
         wait_until(deadline, || sup.healthcheck(id) == Health::Exited),
         "short child must exit and be reaped"
     );
-    sup.stop_all().expect("stop_all on exited child must be a no-op");
+    sup.stop_all()
+        .expect("stop_all on exited child must be a no-op");
     assert_eq!(sup.tracked_len(), 0);
 }
 
@@ -411,7 +419,10 @@ fn timed_out_child_is_exited_non_success_and_stop_skips_kill() {
         .expect("spawn");
     let timeout = Timeout::new(Duration::from_millis(200)).unwrap();
     assert!(
-        matches!(sup.wait_timeout(id, timeout).expect("wait_timeout"), WaitOutcome::TimedOut),
+        matches!(
+            sup.wait_timeout(id, timeout).expect("wait_timeout"),
+            WaitOutcome::TimedOut
+        ),
         "expected TimedOut"
     );
     // The child stays tracked with its exit cached; a second wait reports the
@@ -438,9 +449,7 @@ fn spawn_timeout_is_enforced_even_when_wait_timeout_is_longer() {
 
     let started = Instant::now();
     let longer_wait = Timeout::new(Duration::from_millis(1500)).unwrap();
-    let outcome = sup
-        .wait_timeout(id, longer_wait)
-        .expect("wait_timeout");
+    let outcome = sup.wait_timeout(id, longer_wait).expect("wait_timeout");
     let elapsed = started.elapsed();
     assert!(
         matches!(outcome, WaitOutcome::TimedOut),

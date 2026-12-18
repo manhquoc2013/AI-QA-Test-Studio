@@ -520,9 +520,8 @@ fn call_tool(workspace: &Workspace, request: McpRequest) -> McpResponse {
                 ("code", "RESPONSE_TOO_LARGE"),
             ],
         );
-        let message = format!(
-            "response for {name} exceeds the {MAX_RESPONSE_BYTES}-byte response cap"
-        );
+        let message =
+            format!("response for {name} exceeds the {MAX_RESPONSE_BYTES}-byte response cap");
         let error = ToolResult::error(obj(vec![
             ("code", JsonValue::from("RESPONSE_TOO_LARGE")),
             ("message", JsonValue::from(message.as_str())),
@@ -563,6 +562,7 @@ fn obj(entries: Vec<(&str, JsonValue)>) -> JsonValue {
 fn field<'a>(entries: &'a [(String, JsonValue)], key: &str) -> Option<&'a JsonValue> {
     entries
         .iter()
+        .rev()
         .find(|(name, _)| name == key)
         .map(|(_, value)| value)
 }
@@ -998,11 +998,7 @@ impl Drop for TempFileGuard {
 /// `expected_current` bytes (the bytes the patch was computed against), then
 /// rename it over the target. Readers see either the old file or the complete
 /// new file, never a truncated mix.
-fn write_atomic(
-    target: &Resolved,
-    bytes: &[u8],
-    expected_current: &[u8],
-) -> Result<(), ToolError> {
+fn write_atomic(target: &Resolved, bytes: &[u8], expected_current: &[u8]) -> Result<(), ToolError> {
     let parent = target.full.parent().ok_or_else(|| {
         ToolError::new(
             "IO_ERROR",
@@ -1260,10 +1256,7 @@ fn parse_patch(patch: &str) -> Result<Vec<Hunk>, String> {
                             )
                         }
                         _ => {
-                            return Err(format!(
-                                "unexpected line inside a hunk: {}",
-                                shorten(line)
-                            ))
+                            return Err(format!("unexpected line inside a hunk: {}", shorten(line)))
                         }
                     }
                 } else {

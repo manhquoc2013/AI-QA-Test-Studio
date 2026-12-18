@@ -11,6 +11,7 @@ of seven is readable in one place and the mount order is explicit.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -458,16 +459,12 @@ def _parse_if_match(raw: str) -> int | None:
     text = raw.strip()
     if text == "*":
         return None
-    if text[:2].upper() == "W/":
-        text = text[2:].strip()
-    text = text.strip('"')
-    try:
-        revision = int(text)
-    except ValueError:
-        raise ValueError(f"not an ETag: {raw!r}") from None
-    if revision < 0:
+    # D-09: strict contract only — no sign, no padding, no doubled quotes.
+    match = re.fullmatch(r'(?:W/)?"(0|[1-9][0-9]*)"|(0|[1-9][0-9]*)', text)
+    if match is None:
         raise ValueError(f"not an ETag: {raw!r}")
-    return revision
+    digits = match.group(1) if match.group(1) is not None else match.group(2)
+    return int(digits)
 
 
 def _failure(exc: BaseException) -> HTTPException:

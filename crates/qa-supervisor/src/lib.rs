@@ -727,7 +727,10 @@ mod tests {
             ("sleep".to_owned(), vec!["30".into()])
         };
         let id = sup
-            .spawn((program, args), Timeout::new(Duration::from_secs(20)).unwrap())
+            .spawn(
+                (program, args),
+                Timeout::new(Duration::from_secs(20)).unwrap(),
+            )
             .expect("spawn long-lived child");
         // Simulate the failure path: stop() removed the slot, then
         // kill_and_reap returned Err and the slot was restored.

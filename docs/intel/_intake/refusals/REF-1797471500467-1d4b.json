@@ -1,0 +1,16 @@
+{
+  "at": 1797471500466,
+  "kind": "seam_verification_failed",
+  "change_class": "C4",
+  "shape": "scaffolded",
+  "candidate_files": 22,
+  "claims": 15,
+  "failures": [
+    {
+      "file": "crates/qa-supervisor/tests/supervisor_lifecycle.rs",
+      "line": 273,
+      "kind": "short_quote"
+    }
+  ],
+  "detail": "crates/qa-supervisor/tests/supervisor_lifecycle.rs:273 — short_quote"
+}
