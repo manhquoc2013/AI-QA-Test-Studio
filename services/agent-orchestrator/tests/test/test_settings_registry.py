@@ -462,7 +462,10 @@ def test_schema_v6_is_one_additive_step_with_the_documented_table_shape():
     head = migrations.SCHEMA_VERSION
     conn = _conn()
     try:
-        assert _migrate_to(conn, head - 1) == head - 1
+        # Pinned, not derived: the step under test is v6, so "previous" is the last
+        # version before _LADDER[6] creates app_settings (SCHEMA_VERSION is now 7).
+        previous = 5
+        assert _migrate_to(conn, previous) == previous
         _seed_project(conn, "P-legacy", "d:/ws/legacy")
         before = _schema_objects(conn)
         assert "app_settings" not in before, "the pre-step database must not have the table"
@@ -487,7 +490,7 @@ def test_schema_v6_is_one_additive_step_with_the_documented_table_shape():
             for index, sql in enumerate(statements)
             if "CREATE TABLE" in sql.upper() and "APP_SETTINGS" in sql.upper()
         ]
-        assert len(begins) == 1, statements
+        assert len(begins) == head - previous, statements
         assert creates and begins[0] < creates[0], (
             "the v6 CREATE TABLE must run inside the step's BEGIN IMMEDIATE",
             statements,

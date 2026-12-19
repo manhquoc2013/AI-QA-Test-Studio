@@ -140,14 +140,9 @@ def _extension_entry(item: Any) -> dict[str, Any]:
     return {"value": str(item)}
 
 
-#: F-047 v2 bundle: a PASS is only reusable with all four artefacts present,
-#: readable and hash-matching (BR-15/BR-16, AC-54).
-V2_KINDS: tuple[str, ...] = ("screenshot", "trace", "video", "log")
-
-#: SCR-2 evidence profile for a process case (`python -c` / pytest child, no
-#: browser): it owes its log only — browser kinds are absent by design, not
-#: missing.
-PROCESS_EVIDENCE_KINDS: tuple[str, ...] = ("log",)
+#: M-021 / F-077 (D-5): a mobile target case owes screenshot + log + ui_tree;
+#: V2_KINDS is unchanged for browser cases.
+MOBILE_TARGET_KINDS: tuple[str, ...] = ("screenshot", "log", "ui_tree")
 
 
 class EvidenceStore:
@@ -221,6 +216,15 @@ class EvidenceStore:
     def record_text(self, *, kind: str, filename: str, text: str, **ids: str) -> EvidenceRecord:
         return self.record(kind=kind, filename=filename, data=text.encode("utf-8"), **ids)
 
+    def record_masked_text(
+        self, kind: str, filename: str, text: str, **ids: str
+    ) -> EvidenceRecord:
+        """Mask before write (AC-23): no credential literal ever reaches disk."""
+        from app.security.secret_masker import mask
+
+        masked = mask(text)
+        return self.record_text(kind=kind, filename=filename, text=masked, **ids)
+
     def write_extension_report(
         self,
         *,
@@ -260,7 +264,10 @@ class EvidenceStore:
         manifest = directory / "manifest.json"
         if not manifest.exists():
             return []
-        return json.loads(manifest.read_text(encoding="utf-8"))
+        loaded = json.loads(manifest.read_text(encoding="utf-8"))
+        if isinstance(loaded, dict):
+            return loaded.get("entries", [])
+        return loaded
 
     def _case_path(self, project_id: str, run_id: str, case_id: str) -> Path:
         """The case directory WITHOUT creating it (verification must not write)."""
@@ -325,7 +332,8 @@ class EvidenceStore:
         with _manifest_lock(directory):
             entries: list[dict[str, Any]] = []
             if manifest.exists():
-                entries = json.loads(manifest.read_text(encoding="utf-8"))
+                loaded = json.loads(manifest.read_text(encoding="utf-8"))
+                entries = loaded.get("entries", []) if isinstance(loaded, dict) else loaded
             entries.append(entry)
             temporary = manifest.with_suffix(".json.part")
             temporary.write_text(
@@ -354,6 +362,8 @@ def verify_bundle_dir(
             parsed = json.loads(manifest.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             parsed = []
+        if isinstance(parsed, dict):
+            parsed = parsed.get("entries")
         if isinstance(parsed, list):
             raw = parsed
 
