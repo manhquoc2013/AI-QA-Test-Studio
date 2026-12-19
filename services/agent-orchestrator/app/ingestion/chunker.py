@@ -32,8 +32,10 @@ def chunk_markdown(text: str) -> list[Chunk]:
     """Split markdown on headings; each heading owns its body until the next.
 
     Text before the first heading becomes a preamble chunk with an empty
-    section_path. SIMPLIFICATION: GĐ1 records the immediate heading only; the
-    full breadcrumb (parent headings joined by '/') upgrades later.
+    section_path. ``section_path`` is the full parent → child breadcrumb of the
+    enclosing headings joined by ``/`` (e.g. ``# A/## B/### C``); a heading at
+    level L replaces level L and drops any deeper level. A ``#`` inside a fenced
+    code block is never a heading.
     """
     if not text:
         return []
@@ -68,14 +70,19 @@ def chunk_markdown(text: str) -> list[Chunk]:
         return [Chunk("", content, estimate_tokens(content))] if content else []
     chunks: list[Chunk] = []
     cursor = 0
+    stack: dict[int, str] = {}
     for i, (start, hashes, title) in enumerate(headings):
+        level = len(hashes)
+        for deeper in [open_level for open_level in stack if open_level > level]:
+            del stack[deeper]
+        stack[level] = f"{hashes} {title}"
         if start > cursor:
             preamble = text[cursor:start].strip()
             if preamble:
                 chunks.append(Chunk("", preamble, estimate_tokens(preamble)))
         end = headings[i + 1][0] if i + 1 < len(headings) else len(text)
         content = text[start:end].strip()
-        section_path = f"{hashes} {title}"
+        section_path = "/".join(stack[open_level] for open_level in sorted(stack))
         chunks.append(Chunk(section_path, content, estimate_tokens(content)))
         cursor = end
     return chunks

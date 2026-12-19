@@ -12,6 +12,9 @@ dependencies = [
     "uvicorn[standard]>=0.30,<1",
 ]
 
+[project.scripts]
+qa-studio = "app.cli:main"
+
 [project.optional-dependencies]
 # httpx is what fastapi.testclient.TestClient needs (F-026 test seam only).
 dev = ["pytest>=8", "httpx>=0.27,<1"]

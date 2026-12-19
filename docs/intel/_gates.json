@@ -79,6 +79,9 @@
       "cargo test -p qa-runner-mcp --test tools_contract",
       "cargo test -p qa-runner-mcp --test tools_list",
       "cargo test -p qa-runner-mcp --test checks_http_response"
+    ],
+    "M-026": [
+      "pytest services/agent-orchestrator/tests/test/test_headless_cli.py services/agent-orchestrator/tests/test/test_ingestion_multiformat.py services/agent-orchestrator/tests/test/test_ingestion.py"
     ]
   },
   "retired": [

@@ -94,7 +94,11 @@ def test_chunk_markdown_splits_on_headings_with_section_paths():
     )
     chunks = chunk_markdown(doc)
     assert [c.section_path for c in chunks] == [
-        "", "# Tiêu đề", "## Mục 1", "### Mục 1.1", "## Mục 2"
+        "",
+        "# Tiêu đề",
+        "# Tiêu đề/## Mục 1",
+        "# Tiêu đề/## Mục 1/### Mục 1.1",
+        "# Tiêu đề/## Mục 2",
     ]
     assert chunks[0].content == "preamble text"
     assert chunks[1].content == "# Tiêu đề\nintro"
@@ -243,14 +247,16 @@ def test_parse_then_chunk_yields_same_section_paths():
 
 
 def test_parse_source_refuses_unsupported_formats():
-    # AC-22: a source_type outside the GĐ1 parser set is refused as unsupported and never
-    # degraded to {"kind": "text"}; the two GĐ1 sources still dispatch to their parsers.
-    for source_type in ("docx", "pdf", "xlsx", "csv", "openapi", "code", "image"):
+    # AC-22 updated by M-026: the closed set still refuses everything outside it and
+    # never degrades to {"kind": "text"}; M-026 opens docx/pdf/xlsx/csv/html/openapi
+    # while code/image/yaml/unknown stay refused.
+    for source_type in ("code", "image", "yaml", "exe", ""):
         with pytest.raises(UnsupportedSourceError) as exc:
             parse_source(source_type, "raw bytes")
         assert exc.value.source_type == source_type  # the refusal names the refused value
     assert parse_source("markdown", "# t") == {"kind": "markdown", "content": "# t"}
     assert parse_source("chat", "hi") == {"kind": "text", "content": "hi"}
+    assert parse_source("csv", "a,b\n1,2\n") == {"kind": "csv", "content": "a | b\n1 | 2"}
 
 
 # --- AC-24 (Must, owned by M-002 F-006): the persisted closed set ---------------
