@@ -10,15 +10,14 @@ depends-on:
   - M-009
 blocked-by: []
 created: 2026-12-19T02:49:31Z
-last-updated: 2026-12-19T03:45:20Z
+last-updated: 2026-12-19T03:55:59Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:49:31Z
   engineering-solution-designer: 2026-12-19T03:20:36Z
   engineering-qa-engineer-wave-1: 2026-12-19T03:20:36Z
   engineering-backend-developer-wave-1: 2026-12-19T03:34:42Z
-  engineering-qa-engineer-wave-2: 2026-12-19T03:45:14Z
-  engineering-code-reviewer: 2026-12-19T03:45:14Z
+  engineering-qa-engineer-wave-2: 2026-12-19T03:55:59Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -90,7 +89,8 @@ kpi:
   first-code-path: services/agent-orchestrator/tests/test/test_headless_cli.py
 escalated-from-class: ""
 new-aggregate-unjustified: ""
-rework-count: {}
+rework-count:
+  engineering-qa-engineer-wave-2: 1
 locked-fields: []
 version: 1
 finalizers: []
@@ -106,6 +106,8 @@ feature-req: |
   scope-features: []
   dev-unit: ""
 clarification-notes: ""
+requeued-at:
+  engineering-qa-engineer-wave-2: 2026-12-19T03:55:59.082Z
 ---
 # Pipeline State: Headless CI & Multi-format Ingestion
 
@@ -120,8 +122,8 @@ Chạy campaign headless cho CI bằng CLI `qa-studio campaign run --project --c
 - engineering-solution-designer: Pass (2026-12-19)
 - engineering-qa-engineer-wave-1: Pass (2026-12-19)
 - engineering-backend-developer-wave-1: Pass (2026-12-19)
-- engineering-qa-engineer-wave-2: running (started 2026-12-19 03:45Z)
-- engineering-code-reviewer: running (started 2026-12-19 03:45Z)
+- engineering-qa-engineer-wave-2: running (started 2026-12-19 03:55Z)
+- engineering-code-reviewer: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 
