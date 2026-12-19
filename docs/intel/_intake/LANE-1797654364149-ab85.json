@@ -1,0 +1,52 @@
+{
+  "route_id": "LANE-1797654364149-ab85",
+  "intent": {
+    "artifact": "pipeline_board",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1797654364162,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Gỡ kẹt merge lane M-023 (l-322bb0) vào main: giải quyết conflict docs/JOURNAL.md, docs/intel/_gates.json, docs/intel/_meta.json trong lane; khôi phục _evidence.json M-001..M-020 về bản main; xử lý ADR-020 trùng; đóng contract/release M-023 (tct_b5a4c61c — verification_pending)",
+  "reason": "Hoàn tất đưa lane SDLC của module M-023 về main và đóng trạng thái release/contract trong SDLC records — việc điều phối pipeline board thuộc sdlc-studio (software-project-manager), lane đang chờ merge là lane của M-023.",
+  "signals": [
+    "merge_lane l-322bb0 -> conflict docs/JOURNAL.md, docs/intel/_gates.json, docs/intel/_meta.json",
+    "commit lane 2a70c5417 gồm ~95 _evidence.json M-001..M-020 bị sửa white_box:false cần restore về main cf7475a43",
+    "contract tct_b5a4c61c-45cf-4bd8-8379-f7588bb13dee (M-023) verification_pending — cần state-recover op=released id=M-023",
+    "lane l-322bb0-mxtufkce là nơi session M-023 PM (ses_5d90170a35db6ea4b4b2a80648d083db4f6e611f13f336b526c17993a212bf9d) làm việc"
+  ],
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "edit",
+    "targets": [
+      "docs/JOURNAL.md",
+      "docs/intel/_gates.json",
+      "docs/intel/_meta.json",
+      "docs/adr/ADR-020-context-compression-order.md",
+      "docs/modules/M-023-context-memory/_state.md"
+    ],
+    "estimated_lines": 80,
+    "tier": "S1"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}

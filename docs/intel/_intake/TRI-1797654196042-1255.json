@@ -1,0 +1,194 @@
+{
+  "request_id": "ses_d73bad7f5ffeFHHgmwL41FbkEO/msg_28c8a22e7001ZFGz8MxjHAqIzK/call_00_o5TNWXUPAGFUvmTZX4jv9905",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 9,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797654196042-1255",
+  "created_at": 1797654196378,
+  "request_summary": "Sửa 2 blocker của M-023: (1) restore các _evidence.json của M-001..M-020 bị evidence-auditor sửa thành white_box=false trong lane worktree l-322bb0 về HEAD; (2) QA chạy lại oracle F-080 (33 passed) + ruff + check_layers + gate white_box M-023 để ghi receipt verify-before-pass ledger",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-001-foundation/_evidence.json",
+      "docs/modules/M-002-core-storage/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_evidence.json",
+      "docs/modules/M-023-context-memory/_evidence.json",
+      "docs/modules/M-023-context-memory/_features/F-080-context-compression/_evidence.json",
+      "docs/modules/M-023-context-memory/_state.md",
+      "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+      "services/agent-orchestrator/tests/test/test_context_compression.py"
+    ],
+    "impact_files": [
+      "docs/modules/M-001-foundation/_evidence.json",
+      "docs/modules/M-002-core-storage/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_evidence.json",
+      "docs/modules/M-023-context-memory/_evidence.json",
+      "docs/modules/M-023-context-memory/_features/F-080-context-compression/_evidence.json",
+      "docs/modules/M-023-context-memory/_state.md",
+      "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+      "services/agent-orchestrator/tests/test/test_context_compression.py"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-001-foundation",
+        "files": [
+          "docs/modules/M-001-foundation/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-002-core-storage",
+        "files": [
+          "docs/modules/M-002-core-storage/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-003-security-ingestion",
+        "files": [
+          "docs/modules/M-003-security-ingestion/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-020-workbench-ux",
+        "files": [
+          "docs/modules/M-020-workbench-ux/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/_evidence.json",
+        "files": [
+          "docs/modules/M-023-context-memory/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/_features/F-080-context-compression",
+        "files": [
+          "docs/modules/M-023-context-memory/_features/F-080-context-compression/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/_state.md",
+        "files": [
+          "docs/modules/M-023-context-memory/_state.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_compression_zero_leak.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_context_compression.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_context_compression.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: 9 edit-target files exceed the inline gate (9 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "lane worktree l-322bb0 (module M-023, nhánh TR-1797650030486-a282-mxtufkce) — evidence white-box và verify gate ledger",
+  "blast_radius": 9,
+  "done_oracle": "`git status` của lane l-322bb0 không còn modified `_evidence.json` của M-001..M-020; the exact-file test command, ruff + check_layers xanh, gate M-023 white_box ghi nhận receipt trong session evidence ledger.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py -q",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 300000
+    },
+    {
+      "command": "python -m ruff check app tests",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 120000
+    },
+    {
+      "command": "python scripts/check_layers.py",
+      "cwd": ".",
+      "timeout_ms": 120000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-001-foundation/_evidence.json, docs/modules/M-002-core-storage/_evidence.json, docs/modules/M-003-security-ingestion/_evidence.json, docs/modules/M-020-workbench-ux/_evidence.json, docs/modules/M-023-context-memory/_evidence.json, docs/modules/M-023-context-memory/_features/F-080-context-compression/_evidence.json, docs/modules/M-023-context-memory/_state.md, services/agent-orchestrator/tests/test/test_compression_zero_leak.py, services/agent-orchestrator/tests/test/test_context_compression.py",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "declared_write_scope": [
+    "docs/modules/M-001-foundation/_evidence.json",
+    "docs/modules/M-002-core-storage/_evidence.json",
+    "docs/modules/M-003-security-ingestion/_evidence.json",
+    "docs/modules/M-020-workbench-ux/_evidence.json",
+    "docs/modules/M-023-context-memory/_evidence.json",
+    "docs/modules/M-023-context-memory/_features/F-080-context-compression/_evidence.json",
+    "docs/modules/M-023-context-memory/_state.md",
+    "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+    "services/agent-orchestrator/tests/test/test_context_compression.py"
+  ],
+  "seam_claims": [
+    {
+      "file": "docs/modules/M-023-context-memory/_state.md",
+      "line": 10,
+      "quote": "current-stage: engineering-business-analyst",
+      "source_hash": "98aca0e71ab23cde18bebbbc9389968023b880b1ffd2149fe3d11b2cb0e05cbc",
+      "quote_hash": "b00e620b974a7ac1925c73ab6f83ef2c6615c58ab22a9a6624253e4da67ec455"
+    },
+    {
+      "file": "docs/modules/M-001-foundation/_evidence.json",
+      "line": 2,
+      "quote": "  \"white_box\": true,",
+      "source_hash": "679157fb276cf628898d14bf54e5487e29793cab729e16043ae1e7455474798f",
+      "quote_hash": "de3de7224bd6fcb09c69272cff0ff2b1ea15e0dcfb39c4418c291b358284bba7"
+    },
+    {
+      "file": "services/agent-orchestrator/app/agents/runtime.py",
+      "line": 652,
+      "quote": "        # pre-call hook (D-05): mask both sides, then gate on the token budget",
+      "source_hash": "1d3833ec21b96b3a4b8e6f5c692609afb2227e5cda33e01a6e83596f53b2668c",
+      "quote_hash": "83ea0609fc481d8d77634b43a36727a653ce13e5c5834229904c445980dbd85a"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "f40379d163aa24a85e1c4a53b2475dac6b8c541a",
+    "dirty": false,
+    "captured_at": 1797654196490
+  },
+  "target_module": "M-023",
+  "budget": {
+    "wall_clock_ms": 6120000,
+    "turns": 344,
+    "turns_used": 0
+  },
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}
