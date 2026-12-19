@@ -24,13 +24,18 @@ from typing import Any, Iterable, Mapping, Optional
 # F-069 re-exports the selection vocabulary here: the acceptance oracle and the
 # runtime both reach ``RunContext`` through this module (one name, one import path).
 from app.skills.selection import (  # noqa: F401  (re-exported)
+    CATALOG_TOKEN_BUDGET,
     WHEN_NOT_MATCHED,
+    CatalogEntry,
     RunContext,
     SelectedSkill,
     SelectionOutcome,
     SelectionRejection,
     SelectionTrace,
     StepSelectionTrace,
+    catalog_entries,
+    catalog_metadata,
+    serialize_catalog,
 )
 
 #: The only MCP state that satisfies a ``requires.mcp`` declaration; everything
@@ -172,6 +177,20 @@ class SkillRegistry:
 
     def __iter__(self):
         return iter(self._skills.values())
+
+    # -- F-091: catalog metadata (tier 1) before any full body is loaded ------
+
+    def catalog(self) -> tuple[CatalogEntry, ...]:
+        """Metadata for every resolved skill, sorted by id, without any body."""
+        return catalog_entries(self._skills.values())
+
+    def catalog_metadata(self) -> list[dict[str, Any]]:
+        """The metadata-only wire rows of ``GET /skills/catalog`` (AC-5)."""
+        return catalog_metadata(self._skills.values())
+
+    def serialize_catalog(self) -> str:
+        """The fixed catalog text (<=30 tokens/skill, AC-1): metadata only."""
+        return serialize_catalog(self._skills.values())
 
     # -- F-069: the declared set answers a step that named nothing ------------
 

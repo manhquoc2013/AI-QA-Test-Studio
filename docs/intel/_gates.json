@@ -82,6 +82,10 @@
     ],
     "M-026": [
       "pytest services/agent-orchestrator/tests/test/test_headless_cli.py services/agent-orchestrator/tests/test/test_ingestion_multiformat.py services/agent-orchestrator/tests/test/test_ingestion.py"
+    ],
+    "M-027": [
+      "pytest services/agent-orchestrator/tests/test/test_skill_catalog_budget.py services/agent-orchestrator/tests/test/test_report_diagram.py",
+      "pytest services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py services/agent-orchestrator/tests/test/test_campaign_report.py services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_ext_manifest.py services/agent-orchestrator/tests/test/test_ext_skill_registry.py services/agent-orchestrator/tests/test/test_builtin_skills_wired.py"
     ]
   },
   "retired": [

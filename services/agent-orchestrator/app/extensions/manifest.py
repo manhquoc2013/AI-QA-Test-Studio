@@ -67,6 +67,13 @@ _ABSOLUTE_RE = re.compile(r"^(?:[A-Za-z]:|[\\/])")
 
 _ALLOWED_KINDS = frozenset({"rule", "skill", "mcp"})
 
+#: D-05 / F-091 AC-3 (OD-3): fields that would turn a skill into executable
+#: code. A skill manifest or mapping entry carrying any of them is refused with
+#: ``ManifestInvalid`` (``schema_invalid``) at the edge — nothing is spawned.
+EXECUTABLE_FIELDS = frozenset(
+    {"command", "script", "exec", "entrypoint", "args", "hooks"}
+)
+
 
 class ManifestInvalid(Exception):
     """A manifest the runtime refuses to load; ``reason_code`` is the branch key."""
@@ -206,6 +213,32 @@ class SkillManifest(PluginEnvelope):
         return self
 
 
+class SkillMetadata(_Base):
+    """Metadata-only skill entry of a ``mappings/*.json`` pack (F-091, OD-2).
+
+    Carries every catalog field and no body; ``extra="forbid"`` plus the
+    explicit :data:`EXECUTABLE_FIELDS` check refuse anything else at the edge.
+    """
+
+    schema_version: int = Field(default=1, ge=1, le=1)
+    id: str = Field(min_length=1, max_length=64)
+    kind: str = "skill"
+    name: str = Field(min_length=1, max_length=200)
+    version: str = Field(default="0.0.0", min_length=1, max_length=64)
+    description: str | None = Field(default=None, max_length=500)
+    token_budget: int = Field(ge=1, le=200_000)
+    requires: dict[str, list[str]] = Field(default_factory=dict)
+    when: WhenCondition | None = None
+
+    @model_validator(mode="after")
+    def _metadata(self) -> "SkillMetadata":
+        if not _ID_RE.match(self.id):
+            raise ValueError(f"id {self.id!r} is not a stable plugin id")
+        if self.kind != "skill":
+            raise ValueError("kind must be 'skill'")
+        return self
+
+
 class HealthSpec(_Base):
     timeout_ms: int = Field(default=2000, ge=1, le=600_000)
     interval_ms: int = Field(default=5000, ge=100, le=3_600_000)
@@ -324,6 +357,31 @@ def _check_restart(restart: RestartSpec) -> None:
         )
 
 
+def _refuse_executable_fields(payload: dict[str, Any], *, kind: str) -> None:
+    """D-05: refuse an executable field before any model or process is built."""
+    for name in sorted(payload):
+        if name in EXECUTABLE_FIELDS:
+            raise ManifestInvalid(
+                "schema_invalid",
+                f"executable field {name!r} is not allowed on a {kind} manifest (D-05)",
+                field=str(name),
+            )
+
+
+def parse_skill_metadata(payload: Any) -> SkillMetadata:
+    """Validate one metadata-only mapping entry; raises ``ManifestInvalid``."""
+    if not isinstance(payload, dict):
+        raise ManifestInvalid("schema_invalid", "skill metadata must be a JSON object")
+    _refuse_executable_fields(payload, kind="skill")
+    try:
+        return SkillMetadata.model_validate(payload)
+    except ValidationError as exc:
+        first = exc.errors()[0] if exc.errors() else {}
+        location = ".".join(str(part) for part in first.get("loc", ())) or "skill"
+        message = str(first.get("msg", "invalid skill metadata"))
+        raise ManifestInvalid("schema_invalid", message, field=location) from None
+
+
 def _build(payload: dict[str, Any], kind: str) -> ManifestModel:
     model = {"rule": RuleManifest, "skill": SkillManifest, "mcp": McpManifest}[kind]
     try:
@@ -363,6 +421,9 @@ def parse_manifest(raw: bytes, *, suffix: str = ".json") -> PluginEnvelope:
         raise ManifestInvalid(
             "kind_mismatch", "kind must be one of rule, skill or mcp", field="kind"
         )
+
+    if kind == "skill":
+        _refuse_executable_fields(payload, kind="skill")
 
     manifest = _build(payload, kind)
 

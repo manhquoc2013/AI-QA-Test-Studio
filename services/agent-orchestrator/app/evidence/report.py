@@ -36,6 +36,156 @@ def _data_uri(path: Path, filename: str) -> str:
     return f"data:{mime};base64,{encoded}"
 
 
+# -- F-092: inline SVG diagrams (no script, no external asset, fixed whitelist) --
+#: AC-7: the only elements a report diagram may emit. No ``<script>``, no
+#: ``<foreignObject>``, no ``href``/``xlink`` and no ``on*`` attribute; the
+#: markup is inline HTML5 SVG, so no ``xmlns`` URL is emitted either (AC-6).
+SVG_TAGS = ("svg", "rect", "path", "text")
+DIAGRAM_WIDTH = 600
+DIAGRAM_COLORS = {
+    "PASS": "#1f883d",
+    "FAIL": "#cf222e",
+    "UNKNOWN": "#9a6700",
+    "SKIPPED": "#6e7781",
+}
+
+
+def _diagram_text(value: Any) -> str:
+    """Collapse whitespace/control chars to one line, then XML-escape (AC-7)."""
+    collapsed = "".join(
+        " " if (ch.isspace() or ord(ch) < 0x20) else ch
+        for ch in ("" if value is None else str(value))
+    )
+    return html.escape(" ".join(collapsed.split()), quote=True)
+
+
+def render_status_diagram(counts: Any) -> str:
+    """A stacked status bar from campaign counts; ``""`` when there are none."""
+    source = counts if isinstance(counts, dict) else {}
+    values: list[tuple[str, int]] = []
+    for label, key in (
+        ("PASS", "passed"),
+        ("FAIL", "failed"),
+        ("UNKNOWN", "unknown"),
+        ("SKIPPED", "skipped"),
+    ):
+        try:
+            number = max(int(source.get(key, 0) or 0), 0)
+        except (TypeError, ValueError):
+            number = 0
+        values.append((label, number))
+    total = sum(number for _, number in values)
+    if total <= 0:
+        return ""
+    width, height, bar_y, bar_h = DIAGRAM_WIDTH, 64, 8, 24
+    parts = [
+        f'<svg viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
+        'role="img" aria-label="status distribution">'
+    ]
+    cumulative = 0
+    for label, number in values:
+        if number <= 0:
+            continue
+        x0 = cumulative * width // total
+        cumulative += number
+        x1 = cumulative * width // total
+        span = max(x1 - x0, 1)
+        parts.append(
+            f'<rect x="{x0}" y="{bar_y}" width="{span}" height="{bar_h}" '
+            f'fill="{DIAGRAM_COLORS[label]}"/>'
+        )
+    legend = " · ".join(f"{label} {number}" for label, number in values)
+    parts.append(
+        f'<text x="0" y="54" fill="#1f2328" font-size="12">{_diagram_text(legend)}</text>'
+    )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def render_duration_diagram(cases: Sequence[dict[str, Any]]) -> str:
+    """One horizontal bar per case duration, in input order; ``""`` if no data."""
+    rows: list[tuple[str, int]] = []
+    for row in cases:
+        if not isinstance(row, dict):
+            continue
+        raw = row.get("duration_ms")
+        try:
+            duration = 0 if raw is None else max(int(raw), 0)
+        except (TypeError, ValueError):
+            duration = 0
+        rows.append((str(row.get("case_id") or ""), duration))
+    if not rows:
+        return ""
+    peak = max(duration for _, duration in rows)
+    if peak <= 0:
+        return ""
+    label_width, bar_span, top, row_height = 160, 380, 16, 16
+    height = top + row_height * len(rows) + 8
+    parts = [
+        f'<svg viewBox="0 0 {DIAGRAM_WIDTH} {height}" width="{DIAGRAM_WIDTH}" '
+        f'height="{height}" role="img" aria-label="case durations">',
+        '<text x="0" y="11" fill="#1f2328" font-size="11">duration (ms)</text>',
+    ]
+    for index, (case_id, duration) in enumerate(rows):
+        y = top + index * row_height
+        bar = duration * bar_span // peak if duration > 0 else 0
+        label = case_id if len(case_id) <= 24 else case_id[:23] + "…"
+        parts.append(
+            f'<text x="0" y="{y + 11}" fill="#1f2328" font-size="11">'
+            f"{_diagram_text(label)}</text>"
+        )
+        if bar > 0:
+            parts.append(
+                f'<rect x="{label_width}" y="{y + 2}" width="{bar}" height="10" '
+                'fill="#1f2328"/>'
+            )
+        parts.append(
+            f'<text x="{label_width + bar + 4}" y="{y + 11}" fill="#57606a" '
+            f'font-size="11">{duration}</text>'
+        )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def render_bundle_diagram(
+    *,
+    entries: Sequence[dict[str, Any]],
+    missing: Sequence[str],
+    status: str,
+) -> str:
+    """Evidence-kind chips for a case bundle; bounded, sorted, ``""`` if empty."""
+    present = sorted(
+        {
+            str(entry.get("kind"))
+            for entry in entries
+            if isinstance(entry, dict) and entry.get("kind")
+        }
+    )
+    absent = sorted({str(kind) for kind in missing if str(kind)})
+    chips = [(kind, True) for kind in present] + [(kind, False) for kind in absent]
+    if not chips:
+        return ""
+    chips = chips[:4]
+    width, height, box_w = DIAGRAM_WIDTH, 48, 132
+    parts = [
+        f'<svg viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
+        'role="img" aria-label="evidence bundle">'
+    ]
+    x = 0
+    for kind, is_present in chips:
+        fill = "#1f883d" if is_present else "#cf222e"
+        label = kind if len(kind) <= 16 else kind[:15] + "…"
+        state = "present" if is_present else "missing"
+        parts.append(f'<rect x="{x}" y="8" width="{box_w}" height="24" fill="{fill}"/>')
+        parts.append(
+            f'<text x="{x + 8}" y="25" fill="#ffffff" font-size="12">'
+            f"{_diagram_text(f'{label}: {state}')}</text>"
+        )
+        x += box_w + 8
+    parts.append("</svg>")
+    return "".join(parts)
+
+
 def render_bundle_report(
     *,
     case_id: str,
@@ -97,6 +247,11 @@ def render_bundle_report(
             text = "(log unreadable)"
         parts.append("<h2>Log</h2>")
         parts.append(f"<pre>{_esc(text)}</pre>")
+
+    diagram = render_bundle_diagram(entries=entries, missing=missing, status=status)
+    if diagram:
+        parts.append("<h2>Evidence</h2>")
+        parts.append(diagram)
 
     parts.append("</body></html>")
     return "\n".join(parts)

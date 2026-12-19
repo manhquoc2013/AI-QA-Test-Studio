@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import weakref
 from dataclasses import dataclass, field
-from typing import Any, Iterable, Optional
+from math import ceil
+from typing import Any, Iterable, Mapping, Optional
 
 #: Closed selection reasons (F-069). Order is the gate order D-5 fixes.
 WHEN_NOT_MATCHED = "when_not_matched"
@@ -81,6 +82,135 @@ class SelectionTrace:
 
 #: The oracle and the design both name the per-step row ``StepSelectionTrace``.
 StepSelectionTrace = SelectionTrace
+
+
+# -- F-091: skill catalog metadata (progressive disclosure, tier 1) ----------
+#: OD-1: the same deterministic 4-chars-per-token estimate as the runtime's
+#: ``estimate_tokens``, so the catalog budget and the step charge agree.
+TOKENS_PER_CHAR = 4
+#: BR-1 / AC-1: a catalog entry may cost at most 30 tokens (120 chars).
+CATALOG_TOKEN_BUDGET = 30
+CATALOG_LINE_CHARS = CATALOG_TOKEN_BUDGET * TOKENS_PER_CHAR
+#: OD-2: every metadata field a catalog entry may expose; never a body.
+CATALOG_FIELDS = ("id", "name", "description", "version", "token_budget", "when", "requires")
+
+
+def estimate_catalog_tokens(text: str) -> int:
+    """Deterministic token estimate (OD-1): ``ceil(chars / 4)``, 0 for empty."""
+    return ceil(len(text) / TOKENS_PER_CHAR) if text else 0
+
+
+def _clean(value: Any) -> str:
+    """One bounded single-line value; ``|`` is the field delimiter, so fold it."""
+    text = " ".join(("" if value is None else str(value)).split())
+    return text.replace("|", "/")
+
+
+def _when_parts(when: Any) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    if when is None:
+        return ()
+    parts: list[tuple[str, tuple[str, ...]]] = []
+    for name in ("intent", "step", "tags"):
+        raw = when.get(name) if isinstance(when, Mapping) else getattr(when, name, None)
+        if not raw:
+            continue
+        values = (raw,) if isinstance(raw, str) else tuple(raw)
+        cleaned = tuple(sorted({_clean(v) for v in values if str(v).strip()}))
+        if cleaned:
+            parts.append((name, cleaned))
+    return tuple(parts)
+
+
+def _requires_servers(requires: Any) -> tuple[str, ...]:
+    if not isinstance(requires, Mapping):
+        return ()
+    servers = requires.get("mcp") or ()
+    if isinstance(servers, str):
+        servers = (servers,)
+    return tuple(sorted({_clean(s) for s in servers if str(s).strip()}))
+
+
+@dataclass(frozen=True)
+class CatalogEntry:
+    """F-091 catalog metadata: what a skill publishes before its body is loaded.
+
+    Never carries ``prompt``/``instructions`` (AC-1): the body is only returned
+    by the registry for the skills a step actually selected (AC-2).
+    """
+
+    id: str
+    name: str
+    description: str = ""
+    version: str = "0.0.0"
+    token_budget: int = 0
+    when: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    requires: tuple[str, ...] = ()
+
+    @classmethod
+    def from_manifest(cls, manifest: Any) -> "CatalogEntry":
+        return cls(
+            id=str(getattr(manifest, "id", "")),
+            name=_clean(getattr(manifest, "name", "")),
+            description=_clean(getattr(manifest, "description", "") or ""),
+            version=_clean(getattr(manifest, "version", "") or "0.0.0"),
+            token_budget=int(getattr(manifest, "token_budget", 0) or 0),
+            when=_when_parts(getattr(manifest, "when", None)),
+            requires=_requires_servers(getattr(manifest, "requires", None)),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        """The JSON metadata shape of ``GET /skills/catalog`` (AC-5)."""
+        payload: dict[str, Any] = {
+            "id": self.id,
+            "name": self.name,
+            "description": self.description,
+            "version": self.version,
+            "token_budget": self.token_budget,
+        }
+        if self.when:
+            payload["when"] = {key: list(values) for key, values in self.when}
+        if self.requires:
+            payload["requires"] = {"mcp": list(self.requires)}
+        return payload
+
+    @property
+    def line(self) -> str:
+        """Fixed-order, deterministic line within the 30-token budget (BR-1).
+
+        Essential fields come first so truncation only ever shortens the
+        free-text description; the hard ceiling keeps *every* entry <= 120 chars.
+        """
+        head = f"{_clean(self.id)}|{self.name}|v{self.version}|b{self.token_budget}"
+        if self.requires:
+            head += "|mcp=" + ",".join(self.requires)
+        if self.when:
+            head += "|when=" + ";".join(
+                f"{key}={','.join(values)}" for key, values in self.when
+            )
+        if len(head) >= CATALOG_LINE_CHARS:
+            return head[:CATALOG_LINE_CHARS]
+        room = CATALOG_LINE_CHARS - len(head) - 1
+        description = self.description[:room] if room > 0 else ""
+        return f"{head}|{description}" if description else head
+
+
+def catalog_entries(manifests: Iterable[Any]) -> tuple[CatalogEntry, ...]:
+    """Sorted metadata entries for an iterable of manifests or entries."""
+    entries = [
+        item if isinstance(item, CatalogEntry) else CatalogEntry.from_manifest(item)
+        for item in manifests
+    ]
+    return tuple(sorted(entries, key=lambda entry: entry.id))
+
+
+def serialize_catalog(manifests: Iterable[Any]) -> str:
+    """The fixed catalog text: one deterministic line per skill, no body."""
+    return "\n".join(entry.line for entry in catalog_entries(manifests))
+
+
+def catalog_metadata(manifests: Iterable[Any]) -> list[dict[str, Any]]:
+    """Metadata dicts only — the wire shape of ``GET /skills/catalog``."""
+    return [entry.to_dict() for entry in catalog_entries(manifests)]
 
 
 class SelectionTrail:
@@ -205,6 +335,14 @@ def open_app_trail(app: Any = None) -> SelectionTrail:
 
 __all__ = [
     "BUDGET_EXCEEDED",
+    "CATALOG_FIELDS",
+    "CATALOG_LINE_CHARS",
+    "CATALOG_TOKEN_BUDGET",
+    "CatalogEntry",
+    "catalog_entries",
+    "catalog_metadata",
+    "estimate_catalog_tokens",
+    "serialize_catalog",
     "SelectionTrail",
     "PROCESS_TRAIL",
     "current_trail",
