@@ -53,6 +53,7 @@ from app.api.reasoning_router import router as reasoning_router
 from app.api.runs_router import router as runs_router
 from app.api.settings_router import router as settings_router
 from app.api.skills_router import router as skills_router
+from app.api.ingestion_router import router as ingestion_router
 from app.llm.factory import LLMFactory
 from app.agents.reasoning_settings import REASONING_SETTING_KEYS, ReasoningSettingsStore
 from app.models.model_keys import MODEL_SETTING_KEYS
@@ -400,6 +401,8 @@ def create_app(    *,
     # router answers 503 until its keys are in the catalog, so the default app
     # (DEFAULT_SETTING_KEYS = ()) stays bootable for every other suite.
     app.include_router(skills_router, dependencies=[Depends(_require_settings_token)])
+    # M-026: POST /ingestion/parse behind the same single gate (401 before body).
+    app.include_router(ingestion_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
