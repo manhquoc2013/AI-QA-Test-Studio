@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-14T01:54:15.320Z",
+  "last_modified_at": "2026-12-19T03:55:08.242Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -419,6 +419,229 @@
       "previous_claimed_by": "tab-6bf116faba088ad9",
       "reopened_at": "2026-12-14T01:01:10.280Z",
       "reopened_reason": "The release is reopened solely to replace a stale owner-hold-reason with an accurate one; its two cited gaps are closed: docs/intel/_gates.json:75 declares `node --test apps/desktop-ui/tests/acceptance/workbench-ux/ac13_secret_negative.test.ts`, and the five evidence-audit/acceptance-receipts.json entries read \"status\": \"closed\". No product behaviour, source or specification changes."
+    },
+    "M-021": {
+      "depends_on": [
+        "M-006",
+        "M-005",
+        "M-010",
+        "M-013",
+        "M-015"
+      ],
+      "topo_level": 6,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Mobile & Target Core",
+      "slug": "mobile-target-core",
+      "risk_path": "M"
+    },
+    "M-023": {
+      "depends_on": [
+        "M-002",
+        "M-003",
+        "M-004",
+        "M-015"
+      ],
+      "topo_level": 3,
+      "status": "in_progress",
+      "claimed_by": "tab-5a6d791d31cc89bc",
+      "claimed_at": "2026-12-19T03:14:37.542Z",
+      "heartbeat_at": "2026-12-19T03:52:50.641Z",
+      "current_stage": null,
+      "started_at": "2026-12-19T03:14:37.542Z",
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 1,
+      "name": "Context Compression & Project Memory",
+      "slug": "context-memory",
+      "risk_path": "M",
+      "claimed_pid": 21808,
+      "claimed_host": "PTPM-QUOCTM-PC",
+      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa"
+    },
+    "M-024": {
+      "depends_on": [
+        "M-010",
+        "M-013",
+        "M-015",
+        "M-009",
+        "M-003"
+      ],
+      "topo_level": 6,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Web Security Testing (DAST)",
+      "slug": "security-dast",
+      "risk_path": "M"
+    },
+    "M-025": {
+      "depends_on": [
+        "M-006",
+        "M-003",
+        "M-004",
+        "M-013",
+        "M-015"
+      ],
+      "topo_level": 6,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Vision Locator Fallback",
+      "slug": "vision-fallback",
+      "risk_path": "M"
+    },
+    "M-026": {
+      "depends_on": [
+        "M-011",
+        "M-013",
+        "M-003",
+        "M-009"
+      ],
+      "topo_level": 6,
+      "status": "in_progress",
+      "claimed_by": "tab-b024d62a76291b5a",
+      "claimed_at": "2026-12-19T03:14:25.149Z",
+      "heartbeat_at": "2026-12-19T03:55:08.241Z",
+      "current_stage": null,
+      "started_at": "2026-12-19T03:14:25.149Z",
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 1,
+      "name": "Headless CI & Multi-format Ingestion",
+      "slug": "headless-ci-ingestion",
+      "risk_path": "M",
+      "claimed_pid": 21808,
+      "claimed_host": "PTPM-QUOCTM-PC",
+      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa"
+    },
+    "M-027": {
+      "depends_on": [
+        "M-019",
+        "M-014",
+        "M-015",
+        "M-003"
+      ],
+      "topo_level": 9,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Skill Catalog & Evidence Diagrams",
+      "slug": "skill-catalog-diagrams",
+      "risk_path": "M"
+    },
+    "M-028": {
+      "depends_on": [
+        "M-004",
+        "M-014",
+        "M-015",
+        "M-016",
+        "M-018"
+      ],
+      "topo_level": 8,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Agent Profiles & Role Catalog",
+      "slug": "agent-profiles",
+      "risk_path": "M"
+    },
+    "M-029": {
+      "depends_on": [
+        "M-004",
+        "M-009",
+        "M-015",
+        "M-016",
+        "M-017"
+      ],
+      "topo_level": 5,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Model Usage & Cost Control",
+      "slug": "model-usage",
+      "risk_path": "M"
+    },
+    "M-030": {
+      "depends_on": [
+        "M-004",
+        "M-011",
+        "M-013",
+        "M-015",
+        "M-017",
+        "M-029"
+      ],
+      "topo_level": 6,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "Work Evaluation & Reasoning Policy",
+      "slug": "work-evaluation",
+      "risk_path": "M"
+    },
+    "M-031": {
+      "depends_on": [
+        "M-001",
+        "M-009",
+        "M-013",
+        "M-014"
+      ],
+      "topo_level": 7,
+      "status": "queued",
+      "claimed_by": null,
+      "claimed_at": null,
+      "heartbeat_at": null,
+      "current_stage": null,
+      "started_at": null,
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 0,
+      "name": "System Hardening & Resource Hygiene",
+      "slug": "system-hardening",
+      "risk_path": "M"
     }
   },
   "tabs": {
@@ -672,7 +895,27 @@
       ],
       "failed_modules": [],
       "skipped_modules": []
+    },
+    "tab-b024d62a76291b5a": {
+      "started_at": "2026-12-19T03:14:25.149Z",
+      "last_seen": "2026-12-19T03:55:08.241Z",
+      "claimed_modules": [
+        "M-026"
+      ],
+      "completed_modules": [],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-5a6d791d31cc89bc": {
+      "started_at": "2026-12-19T03:14:37.542Z",
+      "last_seen": "2026-12-19T03:52:50.641Z",
+      "claimed_modules": [
+        "M-023"
+      ],
+      "completed_modules": [],
+      "failed_modules": [],
+      "skipped_modules": []
     }
   },
-  "version": 1641
+  "version": 1672
 }

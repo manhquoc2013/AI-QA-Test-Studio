@@ -10,7 +10,7 @@ depends-on:
   - M-009
 blocked-by: []
 created: 2026-12-19T02:49:31Z
-last-updated: 2026-12-19T03:45:14Z
+last-updated: 2026-12-19T03:45:20Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:49:31Z
@@ -57,12 +57,13 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-19T03:45:14Z
 kpi:
-  tokens-total: 13376049
+  tokens-total: 15720007
   cycle-time-start: 2026-12-19T02:49:31Z
   tokens-by-stage:
     engineering-business-analyst: 3069474
     engineering-solution-designer: 3513426
     engineering-qa-engineer-wave-1: 6793149
+    engineering-backend-developer-wave-1: 2343958
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -72,15 +73,18 @@ kpi:
     engineering-business-analyst: 0.0728
     engineering-solution-designer: 0.0938
     engineering-qa-engineer-wave-1: 0.1416
-  cost-usd: 0.30820000000000003
+    engineering-backend-developer-wave-1: 0.0785
+  cost-usd: 0.38670000000000004
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
+    engineering-backend-developer-wave-1: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
     engineering-qa-engineer-wave-1: 2
+    engineering-backend-developer-wave-1: 1
   first-code-at: 2026-12-19T03:28:02.837Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/test_headless_cli.py

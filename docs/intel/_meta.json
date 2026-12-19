@@ -416,6 +416,17 @@
       "signed_blob": "19601202cbf1d2edcac4cb91237c6af0f0181baf",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 3
+    },
+    "docs/modules/M-026-headless-ci-ingestion/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:5a8491736ac932d048c28994a458a6bc3ec52f05b565d6468899165381d937f6",
+      "last_modified": "2026-12-19T03:34:42Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "6be8446b36bbba4feb303d767cfd77042cf6148a",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 1
     }
   },
   "audit_log": [

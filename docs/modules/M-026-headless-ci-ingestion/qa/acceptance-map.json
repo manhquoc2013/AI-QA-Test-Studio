@@ -4,95 +4,107 @@
     "feature": "F-089",
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac1_cli_invokes_run_campaign_once_with_expected_parallelism",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until app.cli + [project.scripts] qa-studio ship (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: AssertionError qa-studio not in {})."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
   },
   {
     "ac_id": "AC-2",
     "feature": "F-089",
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac2_verdict_and_counts_match_campaign_status_and_exit_codes",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until python -m app.cli exists (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: No module named app.cli)."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
   },
   {
     "ac_id": "AC-3",
     "feature": "F-089",
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac3_config_errors_exit_2_single_masked_json_and_no_side_effects",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until app.cli emits the masked error JSON with exit 2 (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: No module named app.cli)."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
   },
   {
     "ac_id": "AC-4",
     "feature": "F-089",
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac4_campaign_report_files_match_stdout_and_report_error_is_evidence_only",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until the CLI writes/reads campaign_report and surfaces evidence paths (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: empty stdout because app.cli is absent)."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
   },
   {
     "ac_id": "AC-5",
     "feature": "F-089",
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac5_incomplete_evidence_bundle_through_cli_downgraded_to_unknown",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until the CLI exists and routes result recording through the existing evidence gate (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: No module named app.cli)."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
   },
   {
     "ac_id": "AC-6",
     "feature": "F-089",
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac6_cli_masks_secrets_in_stdout_stderr_and_keeps_single_json_object",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until CLI stdout/stderr/JSON masking via app.security.secret_masker ships (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: No module named app.cli)."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
   },
   {
     "ac_id": "AC-7",
     "feature": "F-090",
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac7_parse_source_dispatches_every_supported_kind_and_refuses_unknown",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until docx/pdf/xlsx/csv/html/openapi parsers and POST /ingestion/parse 422 ship (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: UnsupportedSourceError for 'docx')."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed); direct probe: 200 valid / 422 unsupported / 401 unauth."
   },
   {
     "ac_id": "AC-8",
     "feature": "F-090",
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac8_chunk_markdown_nested_breadcrumb_is_deterministic_and_fence_aware",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until chunk_markdown returns '/'-joined breadcrumbs (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: flat '## Mục 1' vs '# Tiêu đề/## Mục 1')."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
   },
   {
     "ac_id": "AC-9",
     "feature": "F-090",
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac9_parser_fails_closed_on_corrupt_empty_oversize_and_zip_bomb",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until fail-closed typed parse errors, 10485760-byte cap and zip-bomb refusal ship (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: UnsupportedSourceError for 'docx')."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; direct probe confirms 10_485_760 accepted, 10_485_761 refused with SourceTooLargeError."
   },
   {
     "ac_id": "AC-10",
     "feature": "F-090",
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac10_batch_and_step_keys_and_chunker_are_byte_stable_and_existing_tests_kept",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until the six new parsers dispatch and tests/test/test_ingestion.py is updated to AC-8 breadcrumbs + new supported set (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: UnsupportedSourceError for 'docx')."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed, incl. test_ingestion.py 91 tests)."
   },
   {
     "ac_id": "AC-11",
     "feature": "F-090",
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac11_parsers_handle_external_refs_locally_without_network_or_subprocess",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until all six parsers handle URL-bearing local inputs with socket/subprocess blocked (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: UnsupportedSourceError for 'docx')."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
   },
   {
     "ac_id": "AC-12",
     "feature": "F-090",
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac12_secrets_in_every_format_are_masked_and_never_sent_out",
-    "status": "expected-red",
-    "note": "Wave 1 oracle: red until every parser masks content through app.security.secret_masker (receipt run_call_00_7RLJ2IlcFLbYSt9ilyD35995: UnsupportedSourceError for 'docx')."
+    "status": "pass",
+    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
+    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
   }
 ]
