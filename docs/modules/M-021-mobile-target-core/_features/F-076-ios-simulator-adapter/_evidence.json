@@ -7,8 +7,6 @@
       "at": "2026-12-19T05:33:39.280Z",
       "ran": true,
       "pass": true,
-      "commands": 1,
-      "failed": [],
       "summaries": [
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_android.py services/agent-orchestrator/tests/test/test_target_ios.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py",
@@ -21,12 +19,27 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 3733
-          }
+            "duration_ms": 5554
+          },
+          "at": "2026-12-19T06:35:48.707Z",
+          "input_revision": "inputs-git:a5a9e037e1a94a0ff4b3403b6b73298fb7fc782c0515c140de3e0760030ba39f"
         }
       ],
-      "stale_expected_red": []
+      "commands": 1,
+      "failed": [],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": true,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_android.py services/agent-orchestrator/tests/test/test_target_ios.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py": {
+          "at": "2026-12-19T06:35:48.707Z",
+          "input_revision": "inputs-git:a5a9e037e1a94a0ff4b3403b6b73298fb7fc782c0515c140de3e0760030ba39f",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
     }
   },
-  "at": "2026-12-19T05:33:39.427Z"
+  "at": "2026-12-19T05:33:39.427Z",
+  "merged_at": "2026-12-19T06:35:48.707Z"
 }
