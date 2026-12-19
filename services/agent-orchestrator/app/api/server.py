@@ -55,6 +55,7 @@ from app.api.settings_router import router as settings_router
 from app.api.skills_router import router as skills_router
 from app.api.ingestion_router import router as ingestion_router
 from app.api.skills_catalog_router import router as skills_catalog_router
+from app.api.targets_router import router as targets_router
 from app.llm.factory import LLMFactory
 from app.agents.reasoning_settings import REASONING_SETTING_KEYS, ReasoningSettingsStore
 from app.models.model_keys import MODEL_SETTING_KEYS
@@ -70,6 +71,7 @@ from app.mcp.lifecycle import McpLifecycle
 from app.settings.registry import (
     DEFAULT_SETTING_KEYS,
     SKILL_SETTING_KEYS,
+    TARGET_SETTING_KEYS,
     UI_SETTING_KEYS,
     RegistryCatalog,
     SettingKey,
@@ -117,6 +119,8 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + SKILL_SETTING_KEYS
     # M-020/F-072 AC-16: ``ui.theme`` — the theme popup writes through the store.
     + UI_SETTING_KEYS
+    # M-021/F-074: ``targets.enabled`` — external adapters opt-in, default off.
+    + TARGET_SETTING_KEYS
 )
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.
@@ -406,6 +410,8 @@ def create_app(    *,
     app.include_router(ingestion_router, dependencies=[Depends(_require_settings_token)])
     # M-027: GET /skills/catalog (metadata only) behind the same single gate.
     app.include_router(skills_catalog_router, dependencies=[Depends(_require_settings_token)])
+    # M-021: /targets/profiles|snapshot|act behind the same single gate (TM-1).
+    app.include_router(targets_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:

@@ -386,3 +386,13 @@ UI_SETTING_KEYS: tuple[SettingKey, ...] = (
         description="Giao diện áp dụng cho toàn bộ ứng dụng: theo hệ thống, sáng hoặc tối.",
     ),
 )
+
+#: M-021 / F-074 (D-4): external target adapters are opt-in — default off.
+TARGET_SETTING_KEYS: tuple[SettingKey, ...] = (
+    SettingKey(
+        key="targets.enabled",
+        type="bool",
+        default=False,
+        description="Cho phép adapter target ngoài (Android/iOS) chạy — mặc định tắt.",
+    ),
+)

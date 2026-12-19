@@ -33,7 +33,7 @@ import sqlite3
 from typing import Callable
 
 #: Highest version this build knows how to reach.
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 # Brief DDL plus two integrity clauses the ladder needs: NOT NULL on the keys a
 # step row is meaningless without, and ON DELETE CASCADE so dropping a project
@@ -410,6 +410,100 @@ def _v6_app_settings(conn: sqlite3.Connection) -> None:
         raise
 
 
+_V7_DDL: tuple[str, ...] = (
+    "CREATE TABLE IF NOT EXISTS target_profiles ("
+    " id TEXT PRIMARY KEY,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " kind TEXT NOT NULL CHECK(kind IN ('android','ios','desktop')),"
+    " name TEXT NOT NULL,"
+    " config_json TEXT NOT NULL DEFAULT '{}',"
+    " created_at TEXT NOT NULL,"
+    " UNIQUE(project_id, name))",
+    "CREATE TABLE IF NOT EXISTS target_snapshots ("
+    " id TEXT PRIMARY KEY,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " run_id TEXT NOT NULL,"
+    " case_id TEXT NOT NULL,"
+    " target_kind TEXT NOT NULL CHECK(target_kind IN ('android','ios','desktop')),"
+    " snapshot_id TEXT NOT NULL,"
+    " app_ref TEXT,"
+    " device_ref TEXT,"
+    " evidence_path TEXT,"
+    " node_count INTEGER NOT NULL DEFAULT 0,"
+    " truncated INTEGER NOT NULL DEFAULT 0,"
+    " complete INTEGER NOT NULL DEFAULT 1,"
+    " created_at TEXT NOT NULL,"
+    " UNIQUE(project_id, run_id, case_id, snapshot_id))",
+    "CREATE TABLE IF NOT EXISTS target_bindings ("
+    " case_id TEXT NOT NULL REFERENCES test_cases(id) ON DELETE CASCADE,"
+    " step_no INTEGER NOT NULL DEFAULT 0,"
+    " target_kind TEXT NOT NULL CHECK(target_kind IN ('web','android','ios','desktop')),"
+    " role TEXT,"
+    " name TEXT,"
+    " locator_json TEXT NOT NULL DEFAULT '{}',"
+    " updated_at TEXT NOT NULL,"
+    " PRIMARY KEY(case_id, step_no))",
+    "CREATE TABLE IF NOT EXISTS project_memories ("
+    " id TEXT PRIMARY KEY,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " kind TEXT NOT NULL,"
+    " content TEXT NOT NULL,"
+    " fingerprint TEXT NOT NULL,"
+    " source_kind TEXT NOT NULL DEFAULT 'manual',"
+    " provenance_json TEXT NOT NULL DEFAULT '{}',"
+    " created_at TEXT NOT NULL,"
+    " updated_at TEXT NOT NULL)",
+    "CREATE VIRTUAL TABLE IF NOT EXISTS project_memories_fts USING fts5("
+    " memory_id UNINDEXED, project_id UNINDEXED, content, tokenize='unicode61')",
+    "CREATE TABLE IF NOT EXISTS scan_scopes ("
+    " id TEXT PRIMARY KEY,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " origin TEXT NOT NULL,"
+    " opt_in INTEGER NOT NULL DEFAULT 0 CHECK(opt_in IN (0,1)),"
+    " created_at TEXT NOT NULL,"
+    " updated_at TEXT NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS scan_runs ("
+    " id TEXT PRIMARY KEY,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " scope_id TEXT REFERENCES scan_scopes(id) ON DELETE CASCADE,"
+    " mode TEXT NOT NULL CHECK(mode IN ('passive','active')),"
+    " status TEXT NOT NULL,"
+    " budget INTEGER NOT NULL DEFAULT 0,"
+    " created_at TEXT NOT NULL DEFAULT '',"
+    " finished_at TEXT)",
+    "CREATE TABLE IF NOT EXISTS security_findings ("
+    " id TEXT PRIMARY KEY,"
+    " scan_run_id TEXT NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " rule_id TEXT NOT NULL,"
+    " title TEXT NOT NULL,"
+    " severity TEXT NOT NULL,"
+    " confidence TEXT NOT NULL,"
+    " target_url TEXT,"
+    " dedupe_key TEXT NOT NULL,"
+    " created_at TEXT NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS vision_traces ("
+    " id TEXT PRIMARY KEY,"
+    " project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,"
+    " run_id TEXT,"
+    " case_id TEXT,"
+    " step_no INTEGER,"
+    " provider TEXT,"
+    " model TEXT,"
+    " image_hash TEXT,"
+    " redacted INTEGER NOT NULL DEFAULT 1,"
+    " outcome TEXT,"
+    " reason TEXT,"
+    " created_at TEXT NOT NULL DEFAULT '')",
+)
+
+
+def _v7_targets_and_p7_tables(conn: sqlite3.Connection) -> None:
+    """M-021 / F-074: one additive v6→v7 step for target + P7.2 tables."""
+    for statement in _V7_DDL:
+        conn.execute(statement)
+
+
 _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _v1_task_steps,
     2: _v2_site_model,
@@ -417,6 +511,7 @@ _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     4: _v4_campaigns,
     5: _v5_plugin_audit,
     6: _v6_app_settings,
+    7: _v7_targets_and_p7_tables,
 }
 
 

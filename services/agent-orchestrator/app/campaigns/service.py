@@ -285,6 +285,30 @@ class CampaignService:
             timed_out=timed_out,
             policy_blocked=policy_blocked,
         )
+        payload: Any = {}
+        try:
+            row = self.repo.connection.execute(
+                "SELECT payload_json FROM test_cases WHERE id = ?", (case_id,)
+            ).fetchone()
+            if row is not None:
+                payload = json.loads(row[0] or "{}")
+        except (ValueError, TypeError):
+            payload = {}
+        checks = payload.get("machine_checks") if isinstance(payload, dict) else None
+        if isinstance(checks, list) and checks:
+            from app.targets.mobile_evidence import evaluate_machine_checks
+
+            envelope: Any = {}
+            if evidence_dir:
+                tree_path = Path(evidence_dir) / "ui_tree.json"
+                try:
+                    envelope = json.loads(tree_path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    envelope = {}
+            results = evaluate_machine_checks(checks, envelope)
+            check_results = results
+            if any(not item.get("passed") for item in results):
+                verdict = "FAIL"
         gate_cb: Any = None
         if verdict == PASS:
             # SCR-2 / NFR-3 / SEC-M13-02: a PASS is written only with a complete
@@ -337,6 +361,10 @@ class CampaignService:
         SEC-M13-07: the profile is read from the live payload, so it is trusted
         only while the payload still yields the pinned ``case_set_hash``.
         """
+        if not run_id and evidence_dir:
+            parts = Path(evidence_dir).parts
+            if len(parts) >= 2:
+                run_id = parts[-2]
         reason: Optional[str] = None
         if self._current_case_set_hash(conn, campaign["id"]) != campaign[
             "case_set_hash"
@@ -426,6 +454,16 @@ class CampaignService:
                 payload = json.loads(row[0] or "{}")
             except ValueError:
                 payload = {}
+        try:
+            binding = conn.execute(
+                "SELECT 1 FROM target_bindings WHERE case_id = ? LIMIT 1", (case_id,)
+            ).fetchone()
+        except Exception:
+            binding = None
+        if binding is not None:
+            from app.evidence.store import MOBILE_TARGET_KINDS
+
+            return MOBILE_TARGET_KINDS
         if isinstance(payload, dict) and "command" in payload:
             return PROCESS_EVIDENCE_KINDS
         return V2_KINDS
