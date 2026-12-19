@@ -825,6 +825,8 @@ def test_ac7_api_router_and_cli_share_semantics_behind_token(tmp_path, monkeypat
         )
         assert bare.status_code == 422
         assert bare.json()["detail"]["code"] == "INVALID_ARGS"
+        bare_detail = bare.json()["detail"]
+        assert {"code", "message", "details"} <= set(bare_detail.keys())
 
         stale = client.post(
             "/targets/act",
@@ -837,6 +839,8 @@ def test_ac7_api_router_and_cli_share_semantics_behind_token(tmp_path, monkeypat
         )
         assert stale.status_code == 409
         assert stale.json()["detail"]["code"] == "STALE_REF"
+        stale_detail = stale.json()["detail"]
+        assert {"code", "message", "details"} <= set(stale_detail.keys())
 
         # TM-1: oversized bodies are refused 413 before parse; token gate runs first
         oversized = '{"x":"' + ("a" * (2 * 1024 * 1024)) + '"}'

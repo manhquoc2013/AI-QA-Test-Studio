@@ -31,7 +31,13 @@ class _PayloadTooLarge(Exception):
 def _error(exc: TargetError) -> JSONResponse:
     return JSONResponse(
         status_code=status_for(exc.code),
-        content={"detail": {"code": exc.code, "message": exc.message}},
+        content={
+            "detail": {
+                "code": exc.code,
+                "message": exc.message,
+                "details": exc.details,
+            }
+        },
     )
 
 

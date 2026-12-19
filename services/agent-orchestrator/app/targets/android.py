@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
+import threading
+import time
 import unicodedata
 import xml.etree.ElementTree as ET
 from typing import Any
@@ -124,6 +126,7 @@ def parse_uiautomator_xml(
             "depth": depth,
             "parent_ref": parent_ref,
             "clickable": clickable,
+            "enabled": (attrs.get("enabled", "true") or "").strip().lower() == "true",
             "bounds_px": _parse_bounds(attrs.get("bounds", "")),
             "resource_id": attrs.get("resource-id", "") or "",
             "class_name": class_name,
@@ -176,8 +179,31 @@ def check_no_name(envelope: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-class _OutputTooLarge(Exception):
-    """Streaming stdout/stderr crossed the pre-parse cap."""
+class _StreamCollector:
+    """Bounded read state for one child pipe."""
+
+    def __init__(self) -> None:
+        self.chunks: list[bytes] = []
+        self.total = 0
+        self.exceeded = False
+        self.error: Exception | None = None
+
+
+def _drain_stream(stream: Any, cap: int, collector: _StreamCollector, stop: Any) -> None:
+    try:
+        while not stop.is_set():
+            chunk = stream.read(65536)
+            if not chunk:
+                break
+            if isinstance(chunk, str):
+                chunk = chunk.encode("utf-8")
+            collector.total += len(chunk)
+            if collector.total > cap:
+                collector.exceeded = True
+                break
+            collector.chunks.append(chunk)
+    except Exception as exc:  # pragma: no cover - stream double failure
+        collector.error = exc
 
 
 def _kill_child(proc: Any) -> None:
@@ -195,24 +221,8 @@ def _kill_child(proc: Any) -> None:
         pass
 
 
-def _read_bounded(stream: Any, cap: int) -> bytes:
-    parts: list[bytes] = []
-    total = 0
-    while True:
-        chunk = stream.read(65536)
-        if not chunk:
-            break
-        if isinstance(chunk, str):
-            chunk = chunk.encode("utf-8")
-        total += len(chunk)
-        if total > cap:
-            raise _OutputTooLarge()
-        parts.append(chunk)
-    return b"".join(parts)
-
-
 def _run_allowlisted(argv: list[str]) -> str:
-    """Run one allowlisted argv (never a shell), streaming stdout under a cap."""
+    """Run one allowlisted argv, draining both pipes under one monotonic deadline."""
     if not isinstance(argv, list) or not argv or not all(isinstance(p, str) for p in argv):
         raise TargetError("INVALID_ARGS", "command must be an argv string list")
     try:
@@ -230,6 +240,9 @@ def _run_allowlisted(argv: list[str]) -> str:
         # A non-streaming test double exposes no pipe: use the blocking stub.
         try:
             proc.wait(timeout=_CMD_TIMEOUT_SECONDS)
+        except subprocess.TimeoutExpired:
+            _kill_child(proc)
+            raise TargetError("TARGET_ERROR", "adb command timed out") from None
         except Exception:
             pass
         try:
@@ -256,25 +269,62 @@ def _run_allowlisted(argv: list[str]) -> str:
                 {"stderr": masked},
             )
         return stdout
-    try:
-        out = _read_bounded(proc.stdout, MAX_TOOL_OUTPUT_BYTES)
-        err = _read_bounded(proc.stderr, MAX_TOOL_OUTPUT_BYTES)
-    except _OutputTooLarge:
+
+    deadline = time.monotonic() + _CMD_TIMEOUT_SECONDS
+    out = _StreamCollector()
+    err = _StreamCollector()
+    stop = threading.Event()
+    readers = [
+        threading.Thread(
+            target=_drain_stream,
+            args=(proc.stdout, MAX_TOOL_OUTPUT_BYTES, out, stop),
+            daemon=True,
+        ),
+        threading.Thread(
+            target=_drain_stream,
+            args=(proc.stderr, MAX_TOOL_OUTPUT_BYTES, err, stop),
+            daemon=True,
+        ),
+    ]
+    for reader in readers:
+        reader.start()
+    timed_out = False
+    while True:
+        if out.exceeded or err.exceeded:
+            break
+        if not any(reader.is_alive() for reader in readers):
+            break
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            timed_out = True
+            break
+        readers[0].join(timeout=min(0.02, remaining))
+    stop.set()
+    if out.exceeded or err.exceeded:
         _kill_child(proc)
         raise TargetError("TARGET_ERROR", "adb output exceeded the pre-parse size cap") from None
+    if timed_out:
+        _kill_child(proc)
+        raise TargetError("TARGET_ERROR", "adb command timed out") from None
+    for reader in readers:
+        reader.join(timeout=0.2)
+    if out.error is not None or err.error is not None:
+        _kill_child(proc)
+        raise TargetError("TARGET_ERROR", "adb stream read failed") from None
+    remaining = max(0.0, deadline - time.monotonic())
     try:
-        returncode = proc.wait(timeout=_CMD_TIMEOUT_SECONDS)
+        returncode = proc.wait(timeout=remaining)
     except subprocess.TimeoutExpired:
         _kill_child(proc)
         raise TargetError("TARGET_ERROR", "adb command timed out") from None
-    if returncode != 0:
-        masked = mask(err.decode("utf-8", "replace").strip())[:500]
+    if returncode is not None and returncode != 0:
+        masked = mask(b"".join(err.chunks).decode("utf-8", "replace").strip())[:500]
         raise TargetError(
             "TARGET_ERROR",
             f"adb exited {returncode}: {masked}",
             {"stderr": masked},
         )
-    return out.decode("utf-8", "replace")
+    return b"".join(out.chunks).decode("utf-8", "replace")
 
 
 class AndroidTargetAdapter:

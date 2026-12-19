@@ -46,6 +46,16 @@ def _default_evidence_root(conn: sqlite3.Connection, project_id: str) -> Path:
     return Path.home() / ".ai-qa-test-studio" / "evidence"
 
 
+def _safe_path_segment(value: Any) -> bool:
+    if not isinstance(value, str):
+        return False
+    if not value or len(value) > 128 or value in (".", ".."):
+        return False
+    if any(char in value for char in '/\\:*?"<>|'):
+        return False
+    return not any(ord(char) < 0x20 for char in value)
+
+
 class TargetCore:
     """One seam over web/android/ios adapters, the v7 store and the profile API."""
 
@@ -218,6 +228,9 @@ class TargetCore:
     def _persist_snapshot(
         self, project_id: str, run_id: str, case_id: str, env: dict[str, Any]
     ) -> None:
+        for label, value in (("run_id", run_id), ("case_id", case_id)):
+            if not _safe_path_segment(value):
+                raise TargetError("INVALID_ARGS", f"{label} is not a safe path segment")
         store_obj = self._evidence_store
         if store_obj is None:
             from app.evidence.store import EvidenceStore

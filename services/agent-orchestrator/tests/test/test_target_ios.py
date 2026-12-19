@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -656,6 +657,81 @@ def test_ac18_ios_allowlist_argv_and_opt_in_tool_zero_spawn(monkeypatch):
     assert proc.terminated or proc.killed, "flooding child must be terminated/killed"
     assert proc.stdout.total_read <= cap + chunk_size
     assert parse_calls == [], "oversized stdout must never reach parse_axe_json"
+
+    # BLOCK-1: hung child killed at deadline; stderr flood stopped at cap
+    ios = _need("app.targets.ios")
+    monkeypatch.setattr(ios, "_CMD_TIMEOUT_SECONDS", 0.15)
+    hung_procs = []
+
+    class _BlockingStream:
+        def __init__(self, proc, text_mode):
+            self._proc = proc
+            self._text = text_mode
+            self.total_read = 0
+
+        def read(self, size=-1):
+            deadline = time.monotonic() + 5.0
+            while not (self._proc.terminated or self._proc.killed):
+                if time.monotonic() >= deadline:
+                    break
+                time.sleep(0.01)
+            return "" if self._text else b""
+
+        def readline(self, size=-1):
+            return self.read(size)
+
+        def read1(self, size=-1):
+            return self.read(size)
+
+        def close(self):
+            pass
+
+    def _hung_popen(argv, *args, **kwargs):
+        text_mode = bool(
+            kwargs.get("text") or kwargs.get("universal_newlines") or kwargs.get("encoding")
+        )
+        proc = _StreamProc((), (), 0, text_mode)
+        proc.stdout = _BlockingStream(proc, text_mode)
+        proc.argv = [str(part) for part in argv]
+        hung_procs.append(proc)
+        return proc
+
+    monkeypatch.setattr(subprocess, "Popen", _hung_popen)
+    started = time.monotonic()
+    with pytest.raises(targets.TargetError) as exc:
+        adapter.snapshot(
+            PROFILE,
+            fixture_json=None,
+            enabled=True,
+            platform="darwin",
+            tool_probe=lambda name: f"/usr/bin/{name}",
+        )
+    elapsed = time.monotonic() - started
+    assert exc.value.code == "TARGET_ERROR"
+    assert elapsed < 2.0, f"hung child deadline took {elapsed:.2f}s"
+    assert hung_procs and (hung_procs[0].terminated or hung_procs[0].killed)
+
+    flood_procs = []
+    monkeypatch.setattr(
+        subprocess,
+        "Popen",
+        _popen_factory(
+            lambda: iter(()),
+            lambda: (b"e" * chunk_size for _ in range((cap * 4) // chunk_size + 4)),
+            created=flood_procs,
+        ),
+    )
+    with pytest.raises(targets.TargetError) as exc:
+        adapter.snapshot(
+            PROFILE,
+            fixture_json=None,
+            enabled=True,
+            platform="darwin",
+            tool_probe=lambda name: f"/usr/bin/{name}",
+        )
+    assert exc.value.code == "TARGET_ERROR"
+    assert flood_procs and (flood_procs[0].terminated or flood_procs[0].killed)
+    assert flood_procs[0].stderr.total_read <= cap + chunk_size
 
 
 # --------------------------------------------------------------------- AC-19

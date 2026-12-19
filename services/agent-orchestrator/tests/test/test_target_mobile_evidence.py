@@ -134,7 +134,14 @@ def _write_bundle(store, root: Path, envelope: dict, *, with_ui_tree: bool = Tru
     return root / PROJECT_ID / RUN_ID / CASE_ID
 
 
-def _record(conn: sqlite3.Connection, root: Path, case_dir: Path, case_id: str = CASE_ID):
+def _record(
+    conn: sqlite3.Connection,
+    root: Path,
+    case_dir: Path,
+    case_id: str = CASE_ID,
+    *,
+    run_id: str = RUN_ID,
+):
     from app.campaigns.service import CampaignService
     from app.repository.repository import Repository
 
@@ -150,6 +157,7 @@ def _record(conn: sqlite3.Connection, root: Path, case_dir: Path, case_id: str =
         exit_code=0,
         duration_ms=5,
         evidence_dir=str(case_dir),
+        run_id=run_id,
     )
 
 
@@ -197,7 +205,7 @@ def test_ac21_bundle_verify_sha256_mobile_kinds_and_incomplete_no_pass(tmp_path)
     log_path.write_bytes(b"tampered after manifest")
     tampered = store.verify_bundle(PROJECT_ID, RUN_ID, CASE_ID, required=kinds)
     assert tampered["status"] == "incomplete"
-    run_tampered = _record(conn, root, case_dir)
+    run_tampered = _record(conn, root, case_dir, run_id=RUN_ID + "-tampered")
     assert run_tampered["verdict"] != "PASS", "hash mismatch must not record PASS"
 
 

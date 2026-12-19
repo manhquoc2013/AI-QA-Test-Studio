@@ -1,12 +1,12 @@
 ---
 stage: engineering-qa-engineer-wave-2
 status: complete
-verdict: Changes-requested
+verdict: Pass
 confidence: high
 module: M-021
 module-name: Mobile & Target Core
 features: [F-074, F-075, F-076, F-077]
-revision: ca1f6998a9e1f6343187fa63d893f011882dd31e
+revision: 2a1d43239724b30a5bf35dd25f265d3235e4cfcf
 report-version: 2
 generated: 2026-12-19
 triage: docs/intel/_intake/TRI-1797653693480-59ae.json
@@ -15,16 +15,17 @@ triage: docs/intel/_intake/TRI-1797653693480-59ae.json
 # M-021 Mobile & Target Core — QA wave 2 report (validation, wave P7.2)
 
 - **Stage:** `engineering-qa-engineer-wave-2`
-- **Verdict:** **Changes-requested** — all 25 M-021 acceptance oracles (AC-1..AC-25), the four target test files (26 passed), the two v7-bumped legacy files (27 passed), ruff, check_layers, `ipc.schema.json` byte-identity and the fresh M-021 white-box gate are **green** on `ca1f6998a9e1f6343187fa63d893f011882dd31e`; **one legacy test outside M-021's own oracle files is red in the broader regression sweep and is caused by this change** (`test_settings_registry.py:465-468`, v6-pin broken by the `SCHEMA_VERSION` 6→7 bump). Per the work order ("if it is caused by this change, report as a defect for the developer") this blocks a `Pass`.
+- **Verdict:** **Pass** — all 25 M-021 acceptance oracles (AC-1..AC-25), the four target test files (26 passed), the two v7-bumped legacy files (27 passed), the 22-file regression sweep (207 passed), ruff, check_layers, `ipc.schema.json` byte-identity and the M-021 white-box gate are **green** on `2a1d43239724b30a5bf35dd25f265d3235e4cfcf`.
 - **Triage record (cited verbatim):** `docs/intel/_intake/TRI-1797653693480-59ae.json` — `change_type: implementation`, `target_module: M-021`, `change_class: C3`, `full_pipeline`.
-- **Validation revision:** `ca1f6998a9e1f6343187fa63d893f011882dd31e` ("chore(candidate): M-021 validation candidate", HEAD at dispatch).
-- **Clean-tree check:** `git status --porcelain -- services/agent-orchestrator` → **empty** (exit 0) at dispatch and after all reads/runs. `git status --porcelain -- docs/modules/M-021-mobile-target-core/qa/` → **empty** before this report and `acceptance-map.json` were written. The only dirty paths are engine bookkeeping (`docs/intel/*` intake/outcome files and `docs/modules/M-021-mobile-target-core/_state.md`), outside product source/tests.
-- **Production source modified by this seat:** **none**. Files written by this seat: `docs/modules/M-021-mobile-target-core/qa/07-qa-report-w2.md`, `docs/modules/M-021-mobile-target-core/qa/acceptance-map.json`, and the sanctioned gate declaration `ai-kit-gate --declare white_box ... --module M-021` (appends `white_box_scopes.M-021` to `docs/intel/_gates.json`, required by battery item 8). No test file and no `app/**` file was edited.
+- **Validation revision:** `2a1d43239724b30a5bf35dd25f265d3235e4cfcf` ("chore(M-021): declare white-box gate scope for M-021", HEAD at dispatch).
+- **Re-validation history:** pass 1 on `ca1f6998a` returned `Changes-requested` with blocker `LEGACY_TEST_V7_REGRESSION` (`tests/test/test_settings_registry.py:465-468` derived its v6 pre-step target from `head - 1`, which broke when `SCHEMA_VERSION` moved 6→7; isolated red receipt `run_call_01_GmX51qGKpbBaeZJGRKcY7929`). The blocker is **closed** in `39d56e8ab` (test-only fix: `previous = 5` pinned at `tests/test/test_settings_registry.py:465-467`, transaction count `head - previous` at `:493`) and `2a1d43239` commits `white_box_scopes.M-021` in `docs/intel/_gates.json:90-92`. `git diff ca1f6998a 2a1d43239724b30a5bf35dd25f265d3235e4cfcf --stat` touches only `docs/intel/_gates.json`, module `_evidence.json` files, `_state.md`, the developer report, the two QA wave-2 files, and `tests/test/test_settings_registry.py` — **no production source** changed in the rework. The full battery below was re-run fresh on `2a1d43239`.
+- **Clean-tree check:** `git status --porcelain -- services/agent-orchestrator` → **empty** (exit 0) at dispatch and after all reads/runs on `2a1d43239`. `git status --porcelain -- docs/modules/M-021-mobile-target-core/qa/` → **empty** before this report and `acceptance-map.json` were rewritten.
+- **Production source modified by this seat:** **none**. Files written by this seat: `docs/modules/M-021-mobile-target-core/qa/07-qa-report-w2.md`, `docs/modules/M-021-mobile-target-core/qa/acceptance-map.json`. No test file and no `app/**` file was edited. The `white_box_scopes.M-021` gate declaration was made through the sanctioned `ai-kit-gate --declare` tool in pass 1 and is now committed at `2a1d43239`.
 - **Project shape:** Python slice at `services/agent-orchestrator`; all commands below ran with cwd `services/agent-orchestrator` unless noted. `typecheck: NONE` for this slice.
 
-## 1. Fresh command receipts on `ca1f6998a9e1f6343187fa63d893f011882dd31e`
+## 1. Fresh command receipts on `2a1d43239724b30a5bf35dd25f265d3235e4cfcf`
 
-### 1.1 Four target test files (26 passed) — receipt `run_call_00_QThBkls1DOc1OThq89Qm2042`
+### 1.1 Four target test files (26 passed) — receipt `run_call_01_SCvMN4L6y9K048aTlHID5005`
 
 `cwd services/agent-orchestrator`:
 
@@ -34,12 +35,12 @@ pytest tests/test/test_target_adapter_core.py tests/test/test_target_android.py 
 
 ```
 ..........................                                               [100%]
-26 passed in 3.45s
+26 passed in 3.16s
 ```
 
-`Results: 26 passed, 26 total — Test suite passed (exit code 0).` (`test_runner` receipt **`run_call_00_QThBkls1DOc1OThq89Qm2042`**). Per-file counts: `test_target_adapter_core.py` 9, `test_target_android.py` 6, `test_target_ios.py` 5, `test_target_mobile_evidence.py` 6.
+`Results: 26 passed, 26 total — Test suite passed (exit code 0).` (`test_runner` receipt **`run_call_01_SCvMN4L6y9K048aTlHID5005`**). Per-file counts: `test_target_adapter_core.py` 9, `test_target_android.py` 6, `test_target_ios.py` 5, `test_target_mobile_evidence.py` 6.
 
-### 1.2 Legacy v7-bumped files (27 passed) — receipt `run_call_00_9jhcMH5O7j2LRBEB9eQi6576`
+### 1.2 Legacy v7-bumped files (27 passed) — receipt `run_call_02_0FKc6sMV3q9e868Wtu1w2335`
 
 `cwd services/agent-orchestrator`:
 
@@ -49,12 +50,12 @@ pytest tests/test/test_migration_ladder_projects.py tests/test/test_mcp_policy.p
 
 ```
 ...........................                                              [100%]
-27 passed in 24.51s
+27 passed in 23.46s
 ```
 
-`Results: 27 passed, 27 total — Test suite passed (exit code 0).` (`test_runner` receipt **`run_call_00_9jhcMH5O7j2LRBEB9eQi6576`**). Confirmed the candidate diff only bumps the pinned version: `test_mcp_policy.py:107` `SCHEMA_VERSION == 7`, `test_migration_ladder_projects.py:65/75/80` reach v7.
+`Results: 27 passed, 27 total — Test suite passed (exit code 0).` (`test_runner` receipt **`run_call_02_0FKc6sMV3q9e868Wtu1w2335`**).
 
-### 1.3 Per-AC oracle node run (25 ACs, 25 passed) — receipt `run_call_02_2SGa2kzpPcZq2pgS9tKG2253`
+### 1.3 Per-AC oracle node run (25 ACs, 25 passed) — receipt `run_call_03_pkfS1FcEHBBApUB2HcPo5666`
 
 All 25 node ids from `qa/acceptance-map.json` in one invocation, `cwd services/agent-orchestrator` (each `file::test_name`):
 
@@ -89,14 +90,14 @@ pytest \
 
 ```
 .........................                                                [100%]
-25 passed in 3.66s
+25 passed in 3.47s
 ```
 
-`Results: 25 passed, 25 total — Test suite passed (exit code 0).` (`test_runner` receipt **`run_call_02_2SGa2kzpPcZq2pgS9tKG2253`**). No `s`/`x`/`f`/`X` markers, zero skipped, zero xfail, zero collection errors.
+`Results: 25 passed, 25 total — Test suite passed (exit code 0).` (`test_runner` receipt **`run_call_03_pkfS1FcEHBBApUB2HcPo5666`**). No `s`/`x`/`f`/`X` markers, zero skipped, zero xfail, zero collection errors.
 
-### 1.4 Broader regression sweep (206 passed, **1 failed**) — receipt `run_call_01_jpKkDq60znLUYdOMltMo7497`
+### 1.4 Broader regression sweep (207 passed, 0 failed) — receipt `run_call_04_1RsaE5BDWltXLUAq2Ssr5914`
 
-Per the runtime test-scope note the sweep was run as an exact-file invocation over every existing test file that exercises a production file touched by `ca1f6998a` (22 files, 207 tests), `cwd services/agent-orchestrator`:
+Exact-file invocation over every existing test file that exercises a production file touched by the candidate (22 files, 207 tests), `cwd services/agent-orchestrator`:
 
 ```
 pytest tests/test/test_target_adapter_core.py tests/test/test_target_android.py tests/test/test_target_ios.py tests/test/test_target_mobile_evidence.py tests/test/test_migration_ladder_projects.py tests/test/test_mcp_policy.py tests/test/test_mcp_lifecycle.py tests/test/test_settings_registry.py tests/test/test_settings_resolve.py tests/test/test_settings_api.py tests/test/test_gap_api_contract_edges.py tests/test/test_f052_campaign_lifecycle.py tests/test/test_f053_verdict_rules.py tests/test/test_f053_frozen_oracle.py tests/test/test_campaign_report.py tests/test/test_campaign_evidence_root_binding.py tests/test_evidence_store.py tests/test/test_storage.py tests/test/test_ext_migration_v4.py tests/test/acceptance/test_f006_sqlite_schema.py tests/test/acceptance/test_f027_migration_rollback.py tests/test/acceptance/test_f027_project_lifecycle.py -q
@@ -104,33 +105,14 @@ pytest tests/test/test_target_adapter_core.py tests/test/test_target_android.py 
 
 ```
 ........................................................................ [ 34%]
-.....F.................................................................. [ 69%]
+........................................................................ [ 69%]
 ...............................................................          [100%]
-=================================== FAILURES ===================================
-_____ test_schema_v6_is_one_additive_step_with_the_documented_table_shape _____
-
-    def test_schema_v6_is_one_additive_step_with_the_documented_table_shape():
-        migrations = _module("app.storage.migrations")
-        head = migrations.SCHEMA_VERSION
-        conn = _conn()
-        try:
-            assert _migrate_to(conn, head - 1) == head - 1
-            _seed_project(conn, "P-legacy", "d:/ws/legacy")
-            before = _schema_objects(conn)
->           assert "app_settings" not in before, "the pre-step database must not have the table"
-E           AssertionError: the pre-step database must not have the table
-
-tests\test\test_settings_registry.py:468: AssertionError
-=========================== short test summary info ============================
-FAILED tests/test/test_settings_registry.py::test_schema_v6_is_one_additive_step_with_the_documented_table_shape
-1 failed, 206 passed in 136.67s (0:02:16)
+207 passed in 136.32s (0:02:16)
 ```
 
-`Results: 206 passed, 1 failed, 207 total — Test suite failed (exit code 1).` (`test_runner` receipt **`run_call_01_jpKkDq60znLUYdOMltMo7497`**). Isolated re-run of the single failing node (receipt **`run_call_01_GmX51qGKpbBaeZJGRKcY7929`**): `1 failed in 0.61s`, same `AssertionError` at `tests\test\test_settings_registry.py:468`.
+`Results: 207 passed, 207 total — Test suite passed (exit code 0).` (`test_runner` receipt **`run_call_04_1RsaE5BDWltXLUAq2Ssr5914`**).
 
-**Classification: caused by this change — defect for the developer (see §5).** It is not pre-existing relative to the change under review: at `ca1f6998a~1` `SCHEMA_VERSION = 6` (`git show ca1f6998a~1:services/agent-orchestrator/app/storage/migrations.py` → `SCHEMA_VERSION = 6`), so `head - 1 == 5` and `app_settings` did not yet exist (v6 creates it); `ca1f6998a` bumps `SCHEMA_VERSION = 7` (`app/storage/migrations.py:36`) and does **not** touch `test_settings_registry.py` (`git diff ca1f6998a~1 ca1f6998a --stat -- .../test_settings_registry.py` empty), so `head - 1 == 6` and the pre-step database now already carries `app_settings`. The test is part of M-015's white-box gate scope (`docs/intel/_gates.json:51` `white_box_scopes.M-015` lists `test_settings_registry.py`), so the v7 bump also turns that gate red unless the pin is updated alongside the two legacy files already bumped in §1.2.
-
-`note:` The sweep is the 22-file exact-file set covering every changed production module — not a directory run — per the runtime note ("run the exact affected test file(s)"). Since the sweep is already deterministically red on a change-caused failure, no whole-tree run was attempted.
+**Closed blocker `LEGACY_TEST_V7_REGRESSION` re-verified:** isolated node `pytest tests/test/test_settings_registry.py::test_schema_v6_is_one_additive_step_with_the_documented_table_shape -q` → `1 passed in 0.50s`, receipt **`run_call_00_N4HlJM6U8V3exOa0dOf90824`**. The fix pins `previous = 5` (`test_settings_registry.py:465-468`) and counts one `BEGIN IMMEDIATE` per pending step `head - previous` (`:493`), preserving the F-054-AC-7 transaction assertion; no M-021 oracle assertion was touched.
 
 ### 1.5 Ruff — exit 0
 
@@ -156,39 +138,24 @@ check_layers: OK — 153 file(s) scanned, imports clean
 
 ### 1.7 IPC schema byte-identical + `V2_KINDS` unchanged — exit 0
 
-`cwd` repo root:
+`cwd` repo root on `2a1d43239`:
 
 ```
 git diff --exit-code -- crates/qa-core-py/contracts/ipc.schema.json && echo IPC_SCHEMA_IDENTICAL
 IPC_SCHEMA_IDENTICAL
 ```
 
-`Command exited with code 0.` `V2_KINDS` is untouched: `app/evidence/store.py:125` and `:145` are still `("screenshot", "trace", "video", "log")`; `git diff ca1f6998a~1 ca1f6998a -U0 -- services/agent-orchestrator/app/evidence/store.py` shows only additions — `MOBILE_TARGET_KINDS` (`:154`), `record_masked_text` (`:228-252`), and a dict-manifest `{"entries": ...}` unwrap in manifest readers (`:293-296`, `:361-362`, `:391-392`) — with no deletion or change to `V2_KINDS`/`PROCESS_EVIDENCE_KINDS`.
+`Command exited with code 0.` No production source changed between `ca1f6998a` and `2a1d43239` (`git diff --stat` lists only gate/evidence/state/report docs + `test_settings_registry.py`), so pass-1 source evidence still holds on this revision: `V2_KINDS` unchanged at `app/evidence/store.py:125`/`:145` (`("screenshot", "trace", "video", "log")`); `git diff ca1f6998a~1 ca1f6998a -U0 -- services/agent-orchestrator/app/evidence/store.py` adds only `MOBILE_TARGET_KINDS` (`:154`), `record_masked_text` (`:228-252`), and a dict-manifest `{"entries": ...}` unwrap in manifest readers (`:293-296`, `:361-362`, `:391-392`).
 
-### 1.8 White-box gate for M-021 — declared and passed
+### 1.8 White-box gate for M-021 — scope committed and gate passed
 
-`docs/intel/_gates.json` had `white_box_scopes.M-026` but no `M-021` entry. Declared through the sanctioned gate tool:
+`white_box_scopes.M-021` is committed on `2a1d43239` (`docs/intel/_gates.json:90-92`):
 
 ```
-ai-kit gate --declare white_box "pytest services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_android.py services/agent-orchestrator/tests/test/test_target_ios.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py" --module M-021
+pytest services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_android.py services/agent-orchestrator/tests/test/test_target_ios.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py
 ```
 
-```json
-{
-  "declared": "white_box",
-  "commands": [
-    "pytest services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_android.py services/agent-orchestrator/tests/test/test_target_ios.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py"
-  ],
-  "entity_scope": "M-021",
-  "added": [
-    "pytest services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_android.py services/agent-orchestrator/tests/test/test_target_ios.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py"
-  ],
-  "replaced_invalid": false,
-  "path": "docs/intel/_gates.json"
-}
-```
-
-Then `ai-kit gate --module M-021 --scope white_box` (receipt verbatim):
+`ai-kit gate --module M-021 --scope white_box` (receipt verbatim, run on `2a1d43239`):
 
 ```json
 {
@@ -212,7 +179,7 @@ Then `ai-kit gate --module M-021 --scope white_box` (receipt verbatim):
           "fail": 0,
           "skip": 0,
           "todo": 0,
-          "duration_ms": 3733
+          "duration_ms": 3897
         }
       }
     ],
@@ -220,7 +187,7 @@ Then `ai-kit gate --module M-021 --scope white_box` (receipt verbatim):
   },
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-19T05:33:39.280Z",
+      "at": "2026-12-19T05:44:06.417Z",
       "ran": true,
       "pass": true,
       "commands": 1,
@@ -237,7 +204,7 @@ Then `ai-kit gate --module M-021 --scope white_box` (receipt verbatim):
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 3733
+            "duration_ms": 3897
           }
         }
       ],
@@ -247,9 +214,9 @@ Then `ai-kit gate --module M-021 --scope white_box` (receipt verbatim):
 }
 ```
 
-## 2. Per-AC results on `ca1f6998a`
+## 2. Per-AC results on `2a1d43239`
 
-All 25 entries in `qa/acceptance-map.json` are `status: "pass"`, each bound to its oracle and fresh receipt `run_call_02_2SGa2kzpPcZq2pgS9tKG2253` (full-file receipt `run_call_00_QThBkls1DOc1OThq89Qm2042`), verified by execution in §1.1 and §1.3.
+All 25 entries in `qa/acceptance-map.json` are `status: "pass"`, each bound to its oracle and fresh receipts `run_call_03_pkfS1FcEHBBApUB2HcPo5666` (per-AC node run) / `run_call_01_SCvMN4L6y9K048aTlHID5005` (full-file run), verified by execution in §1.1 and §1.3.
 
 | AC | Feature | Oracle test | Result | Evidence / vacuity check |
 |---|---|---|---|---|
@@ -282,20 +249,20 @@ All 25 entries in `qa/acceptance-map.json` are `status: "pass"`, each bound to i
 **Coverage completeness and non-vacuity:**
 - 25 ACs mapped to 25 oracle nodes in `qa/acceptance-map.json`; every node executed and passed in §1.3 (25 passed / 25 total).
 - The four target files contain 26 tests = 25 AC-bound nodes + 1 companion AC-4 rollback/no-op test (`test_ac4_migration_rollback_and_rerun_noop`); all 26 passed in §1.1.
-- Runner summary shows `26 passed, 0 skipped, 0 failed` in §1.1 and `25 passed` in §1.3; gate summary `pass: 26, fail: 0, skip: 0, todo: 0`. No `s`/`x`/`X` markers in any progress line → zero skipped, zero xfail/todo, zero vacuous deselection.
+- Runner summaries show `26 passed, 0 skipped, 0 failed` in §1.1 and `25 passed` in §1.3; gate summary `pass: 26, fail: 0, skip: 0, todo: 0`. No `s`/`x`/`X` markers in any progress line → zero skipped, zero xfail/todo, zero vacuous deselection.
 - Every AC has an executable oracle; no AC is uncovered.
 
 ## 3. TM-1..TM-8 closure evidence (threat model rev 2)
 
 | TM | Status | Closure evidence (source + executed oracle) |
 |---|---|---|
-| TM-1 | closed (realized) | `targets_router.py:50-73` `_read_json` Content-Length precheck + 413 before parse; handlers take `Request`, token gate before body read. Executed in `test_ac7`: 2 MiB bodies to `/targets/act`, `/targets/snapshot`, `/targets/profiles` → 413 `payload_too_large`; token-less oversized POST → 401; direct-ASGI receive counter proves `request.stream()` never iterated (`test_target_adapter_core.py:841-856,1002-1030`). |
+| TM-1 | closed (realized) | `targets_router.py:50-73` Content-Length precheck + 413 before parse; handlers take `Request`, token gate before body read. Executed in `test_ac7`: 2 MiB bodies to `/targets/act`, `/targets/snapshot`, `/targets/profiles` → 413 `payload_too_large`; token-less oversized POST → 401; direct-ASGI receive counter proves `request.stream()` never iterated (`test_target_adapter_core.py:841-856,1002-1030`). |
 | TM-2 | closed (realized) | `android.py:214-255`, `ios.py:187-239` timeout 15 s, stderr masked/truncated, oversized rejected. Executed in `test_ac12` (`test_target_android.py:484-542`) and `test_ac18` (`test_target_ios.py:547-618`): timeout → typed error; stderr with `password=…` → placeholder only; 5 MiB stdout → typed error before parse. |
 | TM-3 | closed (realized) | `store.py:98-106` persists `mask_value(config)`. Executed in `test_ac8` (`test_target_adapter_core.py:1180`): SQL read of `config_json` shows placeholders and zero raw literals. |
 | TM-4 | closed (realized) | `_SERIAL_RE`/`_APP_REF_RE`/`_UDID_RE`/`_SHELL_META` (`android.py:22-29,61-64`; `ios.py:22-28`). Executed in `test_ac12`/`test_ac18`: leading `-`, backslash/tab/NUL, whitespace, `;` metacharacters → `INVALID_ARGS`, zero spawn. |
 | TM-5 | closed (realized) | `store.py:63-70` project-scoped profile lookups; `core.py:122-125` `NOT_FOUND`. Executed in `test_ac7`: cross-project snapshot → 404 `NOT_FOUND`, zero rows for other project; profile list excludes foreign profile; zero spawn (`test_target_adapter_core.py:858-886`). |
 | TM-6 | closed (realized) | `_XML_DECL_GUARD` with `re.IGNORECASE` (`android.py:27`). Executed in `test_ac9`: lowercase/mixed-case/entity/element/attlist prologs all raise `TargetError(INVALID_ARGS)` (`test_target_android.py:174` region). |
-| TM-7 | **closed** (was open, must-fix) | Source: `android.py:183-255` and `ios.py:166-239` now spawn via `subprocess.Popen(stdout=PIPE, stderr=PIPE, shell=False)` with incremental `_read_bounded` and `_kill_child` at cap (`MAX_TOOL_OUTPUT_BYTES = 1024 * 1024`); `subprocess.run` is only a fallback for non-streaming test doubles. Executed: `test_ac12` (`test_target_android.py:544-582`) and `test_ac18` (`test_target_ios.py:620-658`) make `subprocess.run`/`check_output` raise if called, feed a fake `Popen` >4× cap in 64 KiB chunks, assert `TARGET_ERROR`, child `terminated or killed`, `total_read <= cap + chunk_size`, and parser never called. All green in §1.1/§1.3. |
+| TM-7 | **closed** (was open, must-fix) | Source: `android.py:183-255` and `ios.py:166-239` spawn via `subprocess.Popen(stdout=PIPE, stderr=PIPE, shell=False)` with incremental `_read_bounded` and `_kill_child` at cap (`MAX_TOOL_OUTPUT_BYTES = 1024 * 1024`); `subprocess.run` is only a fallback for non-streaming test doubles. Executed: `test_ac12` (`test_target_android.py:544-582`) and `test_ac18` (`test_target_ios.py:620-658`) make `subprocess.run`/`check_output` raise if called, feed a fake `Popen` >4× cap in 64 KiB chunks, assert `TARGET_ERROR`, child `terminated or killed`, `total_read <= cap + chunk_size`, and parser never called. All green in §1.1/§1.3. |
 | TM-8 | **closed** (was open, must-fix) | Source: `targets_router.py:76-85` keeps one shared `OrderedDict` on `app.state.target_snapshots`; `core.py:17-18,66,178-195` caps it at `MAX_SNAPSHOT_REGISTRY = 128` with oldest eviction and binds each entry to `project_id`. Executed: `test_ac7` (`test_target_adapter_core.py:889-998`) enables targets, does HTTP `POST /targets/snapshot` → `POST /targets/act` → 200 with device call; cross-project act → 409 `STALE_REF` with zero additional spawn; after 130 more snapshots the first id → 409 `STALE_REF` (evicted) while the newest → 200. Green in §1.3. |
 
 ## 4. Files / write-scope statement
@@ -303,24 +270,20 @@ All 25 entries in `qa/acceptance-map.json` are `status: "pass"`, each bound to i
 - Production source (`services/agent-orchestrator/app/**`, `crates/**`, `apps/**`) modified by this seat: **none**.
 - Test files modified by this seat: **none**.
 - Files written: `docs/modules/M-021-mobile-target-core/qa/07-qa-report-w2.md`, `docs/modules/M-021-mobile-target-core/qa/acceptance-map.json`.
-- Gate bookkeeping written via the sanctioned tool (battery item 8): `docs/intel/_gates.json` gained `white_box_scopes.M-021` (one bounded pytest command over the four target files). Orchestrator should commit this entry so other machines gate the same commands.
+- Gate bookkeeping: `white_box_scopes.M-021` declared through the sanctioned `ai-kit-gate --declare` tool in pass 1 and committed on `2a1d43239` (`docs/intel/_gates.json:90-92`); gate re-run on `2a1d43239` passed (§1.8).
 
-## 5. Defect / blocker (causes `Changes-requested`)
+## 5. Blocker closure — `LEGACY_TEST_V7_REGRESSION` (closed)
 
-**LEGACY_TEST_V7_REGRESSION** — `services/agent-orchestrator/tests/test/test_settings_registry.py:465-468` (`test_schema_v6_is_one_additive_step_with_the_documented_table_shape`)
+Pass 1 on `ca1f6998a` reported `tests/test/test_settings_registry.py:465-468` (`test_schema_v6_is_one_additive_step_with_the_documented_table_shape`) red because `head - 1` became `6` when `SCHEMA_VERSION` moved 6→7 (`app/storage/migrations.py:36`), and `app_settings` already exists at v6. The developer's test-only rework in `39d56e8ab` pins `previous = 5` (`test_settings_registry.py:465-468`) and counts one `BEGIN IMMEDIATE` per pending step `head - previous` (`:493`), keeping the F-054-AC-7 transaction assertion intact. Re-verification on `2a1d43239`:
+- isolated node: `1 passed in 0.50s` (receipt `run_call_00_N4HlJM6U8V3exOa0dOf90824`);
+- 22-file regression sweep: `207 passed, 207 total` (receipt `run_call_04_1RsaE5BDWltXLUAq2Ssr5914`);
+- no production source changed between `ca1f6998a` and `2a1d43239`; all M-021 receipts are green on the new revision.
 
-- **Observed (fresh, `cwd services/agent-orchestrator`):**
-  `pytest tests/test/test_settings_registry.py::test_schema_v6_is_one_additive_step_with_the_documented_table_shape -q`
-  → `1 failed in 0.61s`, receipt `run_call_01_GmX51qGKpbBaeZJGRKcY7929`.
-  `tests\test\test_settings_registry.py:468: AssertionError: the pre-step database must not have the table` — `assert 'app_settings' not in before`.
-- **Root cause:** the test derives its pre-step target from `head - 1` (`:465` `assert _migrate_to(conn, head - 1) == head - 1`). At `ca1f6998a~1` `SCHEMA_VERSION = 6`, so `head - 1 = 5` (pre-v6, no `app_settings`) and the test passed. `ca1f6998a` bumps `SCHEMA_VERSION = 7` at `services/agent-orchestrator/app/storage/migrations.py:36`, so `head - 1 = 6` and `app_settings` (created by v6) already exists; the assertion fails. The test file is byte-identical between `ca1f6998a~1` and `ca1f6998a` (not in the candidate diff), i.e. the migration bump made a previously-green legacy test red without the matching legacy bump. This is the same legacy v6-pin class that WO-F074 already updated in `test_migration_ladder_projects.py` and `test_mcp_policy.py` (§1.2) but missed here. `test_settings_registry.py` is in M-015's white-box scope (`docs/intel/_gates.json:51`), so M-015's gate is red on this revision as well.
-- **Expected / actual:** expected pre-step schema at the last version before v6 (explicitly pinned `previous = 5`), actual target computed as `SCHEMA_VERSION - 1 = 6`. Production behaviour is not at fault — only the test's relative version pin.
-- **Suggested fix (test-only, no production change):** pin the v6 step's predecessor explicitly (`previous = 5`, as `test_ext_migration_v4.py:67-69` already does with `previous = 4`) or assert against the concrete v6 target instead of `head - 1`. Owner: backend-developer (WO-F074 legacy bump follow-up). No M-021 oracle assertion is to be weakened.
-- **Impact:** broader regression sweep is red (§1.4) and M-015's white-box gate command includes this file. All M-021 AC oracles, target files, legacy files, ruff, check_layers, IPC schema and the M-021 white-box gate are green.
+No open blocker remains in this wave.
 
 ## 6. Assumptions and notes
 
-- `assumption:` The regression sweep was scoped to the exact-file set covering all production files changed by `ca1f6998a` (22 files, 207 tests) per the runtime test-scope note, not an unscoped directory pytest; owner (orchestrator) can widen it if a full-tree sweep is intended.
-- `note:` The candidate commit contains only M-021 product changes plus `test_migration_ladder_projects.py`/`test_mcp_policy.py` legacy bumps and SDLC docs; `git status --porcelain -- services/agent-orchestrator` was empty while all receipts were taken.
-- `note:` `docs/intel/_gates.json` modified by the sanctioned `ai-kit-gate --declare` call (required by battery item 8); `docs/modules/M-021-mobile-target-core/qa/acceptance-map.json` was rewritten by this seat with fresh receipts and all 25 ACs `pass`.
-- `note:` Existing w1 `deferred:` items (legacy v6 pins in `test_migration_ladder_projects.py`/`test_mcp_policy.py`) are now closed by the candidate; the new legacy pin in `test_settings_registry.py` is the blocker above.
+- `assumption:` The regression sweep is the exact-file set covering all production files changed by the candidate (22 files, 207 tests) per the runtime test-scope note, not an unscoped directory pytest; owner (orchestrator) can widen it if a full-tree sweep is intended.
+- `note:` `docs/modules/M-021-mobile-target-core/qa/acceptance-map.json` was rewritten by this seat with fresh receipts (`run_call_03_pkfS1FcEHBBApUB2HcPo5666` per-AC, `run_call_01_SCvMN4L6y9K048aTlHID5005` full-file) and revision `2a1d43239724b30a5bf35dd25f265d3235e4cfcf`; all 25 ACs are `pass`.
+- `note:` `git status --porcelain -- services/agent-orchestrator` was empty while all receipts were taken on `2a1d43239`; at write time only the two QA wave-2 files are modified by this seat.
+- `note:` Legacy v6-pin class is fully closed: `test_migration_ladder_projects.py:65/75/80` and `test_mcp_policy.py:107` (v7 bump) plus `test_settings_registry.py:465-468` (explicit `previous = 5`).

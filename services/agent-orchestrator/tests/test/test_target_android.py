@@ -581,6 +581,79 @@ def test_ac12_android_act_ref_validation_and_allowlist_argv(monkeypatch):
     assert proc.stdout.total_read <= cap + chunk_size
     assert parse_calls == [], "oversized stdout must never reach parse_uiautomator_xml"
 
+    # BLOCK-1: hung child killed at deadline; stderr flood stopped at cap
+    android = _need("app.targets.android")
+    monkeypatch.setattr(android, "_CMD_TIMEOUT_SECONDS", 0.15)
+    hung_procs = []
+
+    class _BlockingStream:
+        def __init__(self, proc, text_mode):
+            self._proc = proc
+            self._text = text_mode
+            self.total_read = 0
+
+        def read(self, size=-1):
+            deadline = time.monotonic() + 5.0
+            while not (self._proc.terminated or self._proc.killed):
+                if time.monotonic() >= deadline:
+                    break
+                time.sleep(0.01)
+            return "" if self._text else b""
+
+        def readline(self, size=-1):
+            return self.read(size)
+
+        def read1(self, size=-1):
+            return self.read(size)
+
+        def close(self):
+            pass
+
+    def _hung_popen(argv, *args, **kwargs):
+        text_mode = bool(
+            kwargs.get("text") or kwargs.get("universal_newlines") or kwargs.get("encoding")
+        )
+        proc = _StreamProc((), (), 0, text_mode)
+        proc.stdout = _BlockingStream(proc, text_mode)
+        proc.argv = [str(part) for part in argv]
+        hung_procs.append(proc)
+        return proc
+
+    monkeypatch.setattr(subprocess, "Popen", _hung_popen)
+    started = time.monotonic()
+    with pytest.raises(targets.TargetError) as exc:
+        adapter.snapshot(
+            PROFILE,
+            fixture_xml=None,
+            enabled=True,
+            tool_probe=lambda _name: "/usr/bin/adb",
+        )
+    elapsed = time.monotonic() - started
+    assert exc.value.code == "TARGET_ERROR"
+    assert elapsed < 2.0, f"hung child deadline took {elapsed:.2f}s"
+    assert hung_procs and (hung_procs[0].terminated or hung_procs[0].killed)
+
+    flood_procs = []
+    monkeypatch.setattr(
+        subprocess,
+        "Popen",
+        _popen_factory(
+            lambda: iter(()),
+            lambda: (b"e" * chunk_size for _ in range((cap * 4) // chunk_size + 4)),
+            created=flood_procs,
+        ),
+    )
+    with pytest.raises(targets.TargetError) as exc:
+        adapter.snapshot(
+            PROFILE,
+            fixture_xml=None,
+            enabled=True,
+            tool_probe=lambda _name: "/usr/bin/adb",
+        )
+    assert exc.value.code == "TARGET_ERROR"
+    assert flood_procs and (flood_procs[0].terminated or flood_procs[0].killed)
+    assert flood_procs[0].stderr.total_read <= cap + chunk_size
+
 
 # --------------------------------------------------------------------- AC-13
 def test_ac13_missing_opt_in_or_adb_is_typed_error_zero_spawn(monkeypatch):

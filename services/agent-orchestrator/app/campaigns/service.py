@@ -361,10 +361,6 @@ class CampaignService:
         SEC-M13-07: the profile is read from the live payload, so it is trusted
         only while the payload still yields the pinned ``case_set_hash``.
         """
-        if not run_id and evidence_dir:
-            parts = Path(evidence_dir).parts
-            if len(parts) >= 2:
-                run_id = parts[-2]
         reason: Optional[str] = None
         if self._current_case_set_hash(conn, campaign["id"]) != campaign[
             "case_set_hash"
@@ -458,7 +454,9 @@ class CampaignService:
             binding = conn.execute(
                 "SELECT 1 FROM target_bindings WHERE case_id = ? LIMIT 1", (case_id,)
             ).fetchone()
-        except Exception:
+        except Exception as exc:
+            if type(exc).__name__ != "OperationalError":
+                raise
             binding = None
         if binding is not None:
             from app.evidence.store import MOBILE_TARGET_KINDS
