@@ -417,6 +417,17 @@
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 3
     },
+    "docs/modules/M-021-mobile-target-core/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:86014aeebff70fb9cd1e480a295edff75484b45921f36bf28c9f3cb83fedaf78",
+      "last_modified": "2026-12-19T06:30:06Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "c3fbe37bf5efb8b6634ab74fbbdfff86d236ddb9",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
+    },
     "docs/modules/M-026-headless-ci-ingestion/_state.md": {
       "content_hash": "sha256:23b7cc63e92010f8b4eac07559f245fd2cdf30a93c0509c7baf3f28596c7ca68",
       "last_modified": "2026-12-19T03:55:59Z",

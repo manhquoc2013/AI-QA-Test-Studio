@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-19T04:09:37.986Z",
+  "last_modified_at": "2026-12-19T06:38:08.177Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -429,18 +429,21 @@
         "M-015"
       ],
       "topo_level": 6,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-3f52a904dcd0b571",
+      "claimed_at": "2026-12-19T06:29:54.999Z",
+      "heartbeat_at": "2026-12-19T06:38:08.176Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-19T06:29:54.999Z",
+      "completed_at": "2026-12-19T06:38:08.176Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Mobile & Target Core",
       "slug": "mobile-target-core",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-023": {
       "depends_on": [
@@ -450,8 +453,8 @@
         "M-015"
       ],
       "topo_level": 3,
-      "status": "in_progress",
-      "claimed_by": "tab-5a6d791d31cc89bc",
+      "status": "orphaned",
+      "claimed_by": null,
       "claimed_at": "2026-12-19T03:14:37.542Z",
       "heartbeat_at": "2026-12-19T04:09:37.983Z",
       "current_stage": null,
@@ -462,9 +465,10 @@
       "name": "Context Compression & Project Memory",
       "slug": "context-memory",
       "risk_path": "M",
-      "claimed_pid": 21808,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa"
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
+      "previous_claimed_by": "tab-5a6d791d31cc89bc"
     },
     "M-024": {
       "depends_on": [
@@ -909,13 +913,21 @@
     "tab-5a6d791d31cc89bc": {
       "started_at": "2026-12-19T03:14:37.542Z",
       "last_seen": "2026-12-19T04:09:37.983Z",
-      "claimed_modules": [
-        "M-023"
-      ],
+      "claimed_modules": [],
       "completed_modules": [],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-3f52a904dcd0b571": {
+      "started_at": "2026-12-19T06:29:54.999Z",
+      "last_seen": "2026-12-19T06:38:08.176Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-021"
+      ],
       "failed_modules": [],
       "skipped_modules": []
     }
   },
-  "version": 1693
+  "version": 1707
 }
