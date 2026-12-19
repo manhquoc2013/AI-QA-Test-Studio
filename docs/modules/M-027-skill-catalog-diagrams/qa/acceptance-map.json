@@ -1,0 +1,92 @@
+[
+  {
+    "ac_id": "AC-1",
+    "feature": "F-091",
+    "file": "services/agent-orchestrator/tests/test/test_skill_catalog_budget.py",
+    "test_name": "test_f091_ac1_catalog_is_metadata_only_and_within_30_tokens_per_skill",
+    "status": "pass",
+    "receipt": "run_call_00_Qh0ooOCNmdbvtChP6tD01262",
+    "note": "Asserts 100-skill catalog serialize is deterministic, each line <=120 chars / <=30 tokens (OD-1 estimator), no prompt/instructions body; probe measured max 30 tokens on 100 skills. Paired merge test test_f091_ac1_catalog_merges_builtin_and_mapping_pack also passed."
+  },
+  {
+    "ac_id": "AC-2",
+    "feature": "F-091",
+    "file": "services/agent-orchestrator/tests/test/test_skill_catalog_budget.py",
+    "test_name": "test_f091_ac2_body_only_for_selected_and_charge_within_budget_sum",
+    "status": "pass",
+    "receipt": "run_call_00_Qh0ooOCNmdbvtChP6tD01262",
+    "note": "Asserts full body reaches prompt only for selected skills, rejected/unselected body absent, tokens_charged <= sum token_budget of selected; probe: charge==budget accepted, charge==budget+1 rejected budget_exceeded."
+  },
+  {
+    "ac_id": "AC-3",
+    "feature": "F-091",
+    "file": "services/agent-orchestrator/tests/test/test_skill_catalog_budget.py",
+    "test_name": "test_f091_ac3_executable_field_is_refused_as_manifest_invalid_without_spawn",
+    "status": "pass",
+    "receipt": "run_call_00_Qh0ooOCNmdbvtChP6tD01262",
+    "note": "Parametrized over all 6 EXECUTABLE_FIELDS (args/command/entrypoint/exec/hooks/script): typed ManifestInvalid with closed reason_code and zero spawn attempts (subprocess/os spies armed). Mapping edge covered by test_f091_ac5_mapping_with_executable_field_is_refused_by_route."
+  },
+  {
+    "ac_id": "AC-4",
+    "feature": "F-091",
+    "file": "services/agent-orchestrator/tests/test/test_skill_catalog_budget.py",
+    "test_name": "test_f091_ac4_f069_reason_codes_and_gate_order_unchanged",
+    "status": "pass",
+    "receipt": "run_call_00_Qh0ooOCNmdbvtChP6tD01262",
+    "note": "Asserts closed reason set {when_not_matched, mcp_not_healthy, budget_exceeded, unknown_skill} and first-failing gate precedence when -> requires.mcp -> token_budget; F-069 acceptance suite test_f069_skill_selection_runtime.py re-ran 9/9 passed."
+  },
+  {
+    "ac_id": "AC-5",
+    "feature": "F-091",
+    "file": "services/agent-orchestrator/tests/test/test_skill_catalog_budget.py",
+    "test_name": "test_f091_ac5_catalog_route_requires_token_then_returns_metadata_only",
+    "status": "pass",
+    "receipt": "run_call_00_Qh0ooOCNmdbvtChP6tD01262",
+    "note": "Asserts 401 on missing/wrong token before any catalog read (loader monkeypatched to raise), 200 metadata-only JSON allowlisted to CATALOG_FIELDS, builtin body phrase absent, deterministic; probe 401/401/200 with 7 builtin rows and no body fields."
+  },
+  {
+    "ac_id": "AC-6",
+    "feature": "F-092",
+    "file": "services/agent-orchestrator/tests/test/test_report_diagram.py",
+    "test_name": "test_f092_ac6_single_html_without_external_assets_and_base_csp",
+    "status": "pass",
+    "receipt": "run_call_00_Qh0ooOCNmdbvtChP6tD01262",
+    "note": "Asserts single self-contained HTML for campaign and bundle, 0 http/https/javascript URL and no protocol-relative src/href, CSP exact default-src 'none'; img-src data:; style-src 'unsafe-inline' (no script-src), screenshot data: URI kept; probe 50-case page has no external URL."
+  },
+  {
+    "ac_id": "AC-7",
+    "feature": "F-092",
+    "file": "services/agent-orchestrator/tests/test/test_report_diagram.py",
+    "test_name": "test_f092_ac7_hostile_labels_are_escaped_text_and_svg_stays_in_whitelist",
+    "status": "pass",
+    "receipt": "run_call_00_Qh0ooOCNmdbvtChP6tD01262",
+    "note": "Hostile labels with <script>, &, quotes, onclick=, href=, URL, <foreignObject> across duration/bundle/campaign: XML-escaped literal text, tag/attr whitelist svg/rect/path/text, 0 script/on*/foreignObject/href; probe confirms tags {rect,svg,text}."
+  },
+  {
+    "ac_id": "AC-8",
+    "feature": "F-092",
+    "file": "services/agent-orchestrator/tests/test/test_report_diagram.py",
+    "test_name": "test_f092_ac8_golden_diagrams_and_full_page_determinism",
+    "status": "pass",
+    "receipt": "run_call_00_Qh0ooOCNmdbvtChP6tD01262",
+    "note": "Asserts byte-exact golden SVG for status/duration/bundle, full page render twice and dict key reorder byte-identical, golden duration embedded; probe 50-case render twice identical."
+  },
+  {
+    "ac_id": "AC-9",
+    "feature": "F-092",
+    "file": "services/agent-orchestrator/tests/test/test_report_diagram.py",
+    "test_name": "test_f092_ac9_fifty_case_campaign_is_fast_and_small",
+    "status": "pass",
+    "receipt": "run_call_00_Qh0ooOCNmdbvtChP6tD01262",
+    "note": "Asserts warm 50-case campaign render <=200 ms with 2 SVG blocks and whitelist, written campaign-report.html <=204800 bytes and equal to HTML length; probe max 19.49 ms, 18804 B."
+  },
+  {
+    "ac_id": "AC-10",
+    "feature": "F-092",
+    "file": "services/agent-orchestrator/tests/test/test_report_diagram.py",
+    "test_name": "test_f092_ac10_empty_input_renders_valid_page_without_svg",
+    "status": "pass",
+    "receipt": "run_call_00_Qh0ooOCNmdbvtChP6tD01262",
+    "note": "Asserts empty campaign/bundle summary renders valid single HTML with no <svg, keeps 'Không có case' text and base CSP, write leaves no temp files and campaign-summary.json counts total 0; probe confirms no svg and no leftovers."
+  }
+]
