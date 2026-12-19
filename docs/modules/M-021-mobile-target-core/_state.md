@@ -11,7 +11,7 @@ depends-on:
   - M-015
 blocked-by: []
 created: 2026-12-19T02:48:07Z
-last-updated: 2026-12-19T05:31:13Z
+last-updated: 2026-12-19T05:41:33Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:48:07Z
@@ -65,15 +65,40 @@ completed-stages:
     artifact: docs/modules/M-021-mobile-target-core/dev/05-dev-w1-mobile-target-core.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-19T05:31:12Z
+    completed-at: 2026-12-19T05:41:33Z
+  engineering-qa-engineer-wave-2:
+    verdict: Changes-requested
+    artifact: docs/modules/M-021-mobile-target-core/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: LEGACY_TEST_V7_REGRESSION
+        description: "`services/agent-orchestrator/tests/test/test_settings_registry.py:465-468` (`test_schema_v6_is_one_additive_step_with_the_documented_table_shape`) is red on `ca1f6998a`: it computes its pre-step target as `head - 1`; with `SCHEMA_VERSION = 7` at `services/agent-orchestrator/app/storage/migrations.py:36`, `head - 1 == 6` and `app_settings` already exists, so `assert \"app_settings\" not in before` fails. The test is unchanged from `ca1f6998a~1` (passed there with head-1=5) and belongs to M-015's white-box scope (`docs/intel/_gates.json:51`), so this candidate also turns M-015's gate red. Fix is test-only: pin the v6 step's predecessor explicitly (`previous = 5`, as `test_ext_migration_v4.py:67-69` does with `previous = 4`) instead of `head - 1`; do not weaken any M-021 oracle. All M-021 AC receipts are otherwise green; re-run the sweep and this node after the bump."
+        check: pytest tests/test/test_settings_registry.py::test_schema_v6_is_one_additive_step_with_the_documented_table_shape -q
+        task_id: ses_4e0dcc0bcda43cfac7e5c857278e13aa36183d36395889728834b80aa994cddd
+    completed-at: 2026-12-19T05:38:34Z
+    rework-receipt:
+      checkpoint: msg_28ccf1e6f001T41tMbPeyRPXKv
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
 kpi:
-  tokens-total: 116400752
+  tokens-total: 131275637
   cycle-time-start: 2026-12-19T02:48:07Z
   tokens-by-stage:
     engineering-business-analyst: 5607304
     engineering-solution-designer: 4515058
     engineering-qa-engineer-wave-1: 29419375
     utility-security-auditor-design: 2089928
+    engineering-backend-developer-wave-1: 12509666
+    engineering-qa-engineer-wave-2: 2365219
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -84,17 +109,23 @@ kpi:
     engineering-solution-designer: 0.0881
     engineering-qa-engineer-wave-1: 0.3848
     utility-security-auditor-design: 0.079
-  cost-usd: 2.0593
+    engineering-backend-developer-wave-1: 0.2434
+    engineering-qa-engineer-wave-2: 0.0646
+  cost-usd: 2.3672999999999997
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
     utility-security-auditor-design: etc-ai/deepseek-flash
+    engineering-backend-developer-wave-1: etc-ai/deepseek-flash
+    engineering-qa-engineer-wave-2: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
     engineering-qa-engineer-wave-1: 2
     utility-security-auditor-design: 1
+    engineering-backend-developer-wave-1: 1
+    engineering-qa-engineer-wave-2: 1
   first-code-at: 2026-12-19T04:38:41.415Z
   first-code-latency-ms: 6634415
   first-code-seat: qa-engineer
@@ -120,6 +151,7 @@ feature-req: |
 clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 3
+  engineering-qa-engineer-wave-2: 1
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-19T05:16:21.762Z
   utility-security-auditor-design: 2026-12-19T05:16:21.762Z
@@ -138,7 +170,7 @@ Kiểm thử app di động thật qua Accessibility Tree: port TargetAdapter tr
 - engineering-qa-engineer-wave-1: Pass (2026-12-19)
 - utility-security-auditor-design: Pass (2026-12-19)
 - engineering-backend-developer-wave-1: Pass (2026-12-19)
-- engineering-qa-engineer-wave-2: running (started 2026-12-19 05:31Z)
+- engineering-qa-engineer-wave-2: Changes-requested (2026-12-19)
 - utility-security-auditor-review: running (started 2026-12-19 05:31Z)
 - engineering-code-reviewer: running (started 2026-12-19 05:31Z)
 - utility-evidence-auditor: queued
