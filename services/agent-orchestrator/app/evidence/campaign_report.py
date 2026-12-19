@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any, Mapping
 from urllib.parse import quote
 
-from app.evidence.report import CSP
+from app.evidence.report import CSP, render_duration_diagram, render_status_diagram
 from app.evidence.store import EvidenceError, _segment
 
 #: Status words accepted from a runner summary, folded to one display label.
@@ -184,6 +184,13 @@ def render(
             "</tr>"
         )
 
+    distribution = render_status_diagram(counts)
+    timeline = render_duration_diagram(cases)
+    distribution_block = (
+        f"<h2>Phân bố trạng thái</h2>\n{distribution}\n" if distribution else ""
+    )
+    timeline_block = f"<h2>Thời lượng case</h2>\n{timeline}\n" if timeline else ""
+
     if failures:
         failed_items = "".join(
             f"<li><strong>{_esc(row.get('case_id'))}</strong> — run "
@@ -213,6 +220,7 @@ th{{background:#f6f6f6}}.s-pass{{color:#1a6b32}}.s-fail{{color:#a4161a}}.s-unkno
 <p class="meta">Dự án: {_esc(project_id)}</p>
 <p class="meta">Bắt đầu: {_esc(summary.get("started_at") or "—")} · Kết thúc: {_esc(summary.get("finished_at") or "—")} · Tổng thời gian: {_esc(_int(summary.get("duration_ms")))} ms</p>
 <p class="meta">Tổng: {counts["total"]} · Đạt: {counts["passed"]} · Lỗi: {counts["failed"]} · Chưa rõ: {counts["unknown"]} · Bỏ qua: {counts["skipped"]}</p>
+{distribution_block}
 <h2>Các case</h2>
 <table>
 <thead><tr><th>Case</th><th>Trạng thái</th><th>Thời gian</th><th>Run</th><th>Bằng chứng</th></tr></thead>
@@ -220,6 +228,7 @@ th{{background:#f6f6f6}}.s-pass{{color:#1a6b32}}.s-fail{{color:#a4161a}}.s-unkno
 {"".join(rows) if rows else '<tr><td colspan="5">Không có case nào trong campaign này.</td></tr>'}
 </tbody>
 </table>
+{timeline_block}
 <h2>Case lỗi</h2>
 <ul>{failed_items}</ul>
 </body>

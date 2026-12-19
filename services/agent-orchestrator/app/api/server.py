@@ -54,6 +54,7 @@ from app.api.runs_router import router as runs_router
 from app.api.settings_router import router as settings_router
 from app.api.skills_router import router as skills_router
 from app.api.ingestion_router import router as ingestion_router
+from app.api.skills_catalog_router import router as skills_catalog_router
 from app.llm.factory import LLMFactory
 from app.agents.reasoning_settings import REASONING_SETTING_KEYS, ReasoningSettingsStore
 from app.models.model_keys import MODEL_SETTING_KEYS
@@ -403,6 +404,8 @@ def create_app(    *,
     app.include_router(skills_router, dependencies=[Depends(_require_settings_token)])
     # M-026: POST /ingestion/parse behind the same single gate (401 before body).
     app.include_router(ingestion_router, dependencies=[Depends(_require_settings_token)])
+    # M-027: GET /skills/catalog (metadata only) behind the same single gate.
+    app.include_router(skills_catalog_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
