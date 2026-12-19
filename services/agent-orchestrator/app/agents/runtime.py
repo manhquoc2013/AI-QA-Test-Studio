@@ -25,6 +25,7 @@ from typing import Any, NamedTuple, TypeVar, cast
 
 from pydantic import BaseModel, ValidationError
 
+from app.agents import context_compression
 from app.agents.complexity import (
     LEVEL_ORDER,
     LEVELS,
@@ -188,6 +189,8 @@ class AgentRuntime:
         self.records: list[StepRecord] = []
         # One record per attempt — M-017 explainability, still no user input.
         self.reasoning_decisions: list[ReasoningTrace] = []
+        # M-023/F-080: one compression trace per attempt — numbers/enums only.
+        self.compression_traces: list[context_compression.CompressionTrace] = []
         # M-019 / D-6: one row per step that asked for skills (never a silent
         # drop). The trail is the app's when one is handed in, so two apps (or two
         # tests) never share rows; it is bounded at 500 and keeps the newest.
@@ -224,6 +227,30 @@ class AgentRuntime:
         return read_override(
             self._settings, project_id=project_id, workspace_id=workspace_id
         )
+
+    @property
+    def compression_metrics(self) -> list[context_compression.CompressionTrace]:
+        """Alias for :attr:`compression_traces` (F-080-AC-2)."""
+        return self.compression_traces
+
+    @property
+    def compression_decisions(self) -> list[context_compression.CompressionTrace]:
+        """Alias for :attr:`compression_traces` (F-080-AC-2)."""
+        return self.compression_traces
+
+    def _compression_mode(self) -> str:
+        """The compression mode for the next attempt; any read fault means off."""
+        if self._settings is None:
+            return context_compression.DEFAULT_MODE
+        try:
+            project_id, workspace_id = self._project_id, self._workspace_id
+            if project_id is None and workspace_id is None:
+                project_id, workspace_id = active_scope_ids(_scope_connection(self._settings))
+            return context_compression.read_mode(
+                self._settings, project_id=project_id, workspace_id=workspace_id
+            )
+        except Exception:
+            return context_compression.DEFAULT_MODE
 
     #: Setting whose ``auto`` flag lets an unnamed step be handed a declared skill.
     AUTO_SKILLS_KEY = "skills.selection"
@@ -716,7 +743,48 @@ class AgentRuntime:
                 if explicit
                 else (ceiling_for(base, level, explicit=False) if base else None)
             )
-            charge = self.attempt_charge(masked_system, prompt_user, wire_max_tokens)
+            # M-023/F-080 (ADR-020): mask -> compress -> budget -> adapter. The
+            # compressor only sees the masked pair; M-017 signals above read the
+            # pre-compression length, so level/effort/charge stay identical to
+            # mode=off. A compressor fault or failed safety check is fail-open:
+            # the masked originals go out and the trace records compression.failed.
+            mode = self._compression_mode()
+            tokens_before = estimate_tokens(masked_system, prompt_user)
+            send_system, send_user = masked_system, prompt_user
+            event: str | None = None
+            outcome = "off"
+            if mode == "lossless":
+                try:
+                    candidate_system, candidate_user = context_compression.compress_pair(
+                        masked_system, prompt_user
+                    )
+                    if not context_compression.verify(
+                        masked_system, prompt_user, candidate_system, candidate_user
+                    ):
+                        raise ValueError("compressed output failed verification")
+                except Exception:
+                    event = context_compression.FAILED_EVENT
+                    outcome = "fallback"
+                else:
+                    send_system, send_user = candidate_system, candidate_user
+                    outcome = "compressed"
+            tokens_after = estimate_tokens(send_system, send_user)
+            self.compression_traces.append(
+                context_compression.CompressionTrace(
+                    step_key=step_key,
+                    attempt=attempt_no,
+                    mode=mode,
+                    tokens_before=tokens_before,
+                    tokens_after=tokens_after,
+                    tokens_saved=tokens_before - tokens_after,
+                    event=event,
+                    outcome=outcome,
+                )
+            )
+            # Bounded like selection_trail (500): keep the newest traces.
+            if len(self.compression_traces) > 500:
+                del self.compression_traces[:-500]
+            charge = self.attempt_charge(send_system, send_user, wire_max_tokens)
             # M-014 / ADR-013 (C9/D7): the extension gate sees THIS attempt's
             # charge and the remaining budget — ``requires.mcp`` first, then the
             # budget. No extension set => no-op, so M-004 behaviour is unchanged.
@@ -728,8 +796,8 @@ class AgentRuntime:
                     self,
                     step_key=step_key,
                     pins=pins,
-                    system=masked_system,
-                    user=prompt_user,
+                    system=send_system,
+                    user=send_user,
                     max_tokens=wire_max_tokens,
                 )
             except StepFailed:
@@ -758,8 +826,8 @@ class AgentRuntime:
                 )
             )
             call_kwargs: dict[str, Any] = {
-                "system": masked_system,
-                "user": prompt_user,
+                "system": send_system,
+                "user": send_user,
                 "max_tokens": wire_max_tokens,
             }
             if effort_sent is not None:

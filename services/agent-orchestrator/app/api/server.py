@@ -57,6 +57,7 @@ from app.api.ingestion_router import router as ingestion_router
 from app.api.skills_catalog_router import router as skills_catalog_router
 from app.api.targets_router import router as targets_router
 from app.llm.factory import LLMFactory
+from app.agents.context_compression import CONTEXT_COMPRESSION_SETTING_KEYS
 from app.agents.reasoning_settings import REASONING_SETTING_KEYS, ReasoningSettingsStore
 from app.models.model_keys import MODEL_SETTING_KEYS
 from app.mcp.connection_keys import MCP_SETTING_KEYS
@@ -119,6 +120,8 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + SKILL_SETTING_KEYS
     # M-020/F-072 AC-16: ``ui.theme`` — the theme popup writes through the store.
     + UI_SETTING_KEYS
+    # M-023/F-080: ``context_compression.mode`` (enum off|lossless, default off).
+    + CONTEXT_COMPRESSION_SETTING_KEYS
     # M-021/F-074: ``targets.enabled`` — external adapters opt-in, default off.
     + TARGET_SETTING_KEYS
 )
