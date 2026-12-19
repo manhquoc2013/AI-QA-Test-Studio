@@ -13,7 +13,7 @@
 AI-QA-Test-Studio/  (workspace — repo nghiên cứu & đặc tả, chưa có code triển khai)
 │
 ├── INDEX.md  ◄── bạn đang ở đây (chỉ mục tổng)
-├── KNOWLEDGE_BASE.md  (module chi tiết: KB-001..KB-016 dự án; KB-101..KB-120 kho tham khảo)
+├── KNOWLEDGE_BASE.md  (module chi tiết: KB-001..KB-016 dự án; KB-101..KB-136 kho tham khảo)
 │
 ├── docs/
 │   ├── MASTER_SPECIFICATION.md (v2.0.0-DETAILED)  ◄── NGUỒN UY QUYỀN
@@ -22,29 +22,46 @@ AI-QA-Test-Studio/  (workspace — repo nghiên cứu & đặc tả, chưa có c
 │   └── AI QA Test Studio — Tài Liệu Thiết Kế & Triển Khai Chi Tiết (Python + Rust).markdown
 │         └── Đặc tả v1.0 (bản trước, ít chi tiết hơn — đã bị v2.0 thay thế về nội dung)
 │
-├── knowledges/  (kho tham khảo — 20 dự án mã nguồn mở, vendored nguyên bản)
+├── knowledges/  (kho tham khảo — 37 repo, vendored nguyên bản; không track git)
 │   ├── agent/
 │   │   ├── hermes-agent-main/        ── desktop AI agent (CLI/gateway/TUI/Electron, memory+skills)
-│   │   └── agency-agents-main/       ── bộ sưu tập định nghĩa agent AI chuyên biệt (roster)
+│   │   ├── agency-agents-main/       ── bộ sưu tập định nghĩa agent AI chuyên biệt (roster)
+│   │   └── agent-desktop/            ── computer use qua Accessibility Tree (CLI, ref)
 │   ├── AutoGen/                      ── multi-agent framework (ARCHIVED) — chỉ tham khảo, KHÔNG phải runtime (Q-02 / ADR-007)
 │   ├── Meta GPT/                     ── multi-agent theo SOP ("Code = SOP(Team)") — nguồn khái niệm SOP
 │   ├── markitdown/                   ── chuyển file (docx/pdf/xlsx…) → Markdown — cho doc ingestion
 │   ├── skyvern/                      ── browser automation bằng LLM+CV (Forge) — đối chiếu vision vs POM
 │   ├── testsigma-dev/                ── test automation codeless GenAI (5 agent: Generator/Runner/Analyzer/Healer/Optimizer)
 │   ├── vibe Kanban/                  ── kanban cho coding agent (Rust+React) — đang SUNSET
-│   └── skills/                       (12 dự án kỹ thuật/runtime)
+│   ├── OpenViking/                   ── context database (filesystem ảo) cho agent
+│   ├── awesome-harness-engineering/  ── danh mục harness/pattern cho agent
+│   ├── browser-use/                  ── hạ tầng browser agent (Python)
+│   ├── mobile-agent-testers/         ── 20 tester AI trên 20 điện thoại (GitHub Actions)
+│   ├── FreeHand/                     ── agent harness tối giản (một tool bash)
+│   ├── open-suite/                   ── kiểm thử bảo mật web (proxy + ZAP)
+│   ├── playwright-cli/               ── CLI Playwright + SKILLS cho coding agent
+│   ├── agent-reach/                  ── CLI đọc/tìm nền tảng agent thường không với tới
+│   └── skills/                       (20 dự án kỹ thuật/runtime/skills)
 │       ├── ai-memory/                ── bộ nhớ dài hạn xuyên agent (handoff typed, wiki markdown)
+│       ├── agentmemory/              ── bộ nhớ bền vững xuyên agent (MCP)
+│       ├── anthropic-cybersecurity-skills/ ── skill an ninh mạng
+│       ├── agent-skills/             ── skill kỹ thuật production (Addy Osmani)
+│       ├── anthropics-skills/        ── skill mẫu chính thức Anthropic
+│       ├── mattpocock-skills/        ── skill kỹ thuật nhỏ, ghép được
 │       ├── automa/                   ── browser automation extension (block workflow)
+│       ├── diagram-design/           ── skill vẽ diagram HTML+SVG
 │       ├── dify/                     ── nền tảng LLM ops (RAG, workflow engine)
 │       ├── ECC/                      ── AI coding plugin: 71 agents, 311 skills, 97 commands
 │       ├── Fabric/                   ── framework "patterns" dùng AI cho con người
+│       ├── freellmapi/               ── router OpenAI-compatible tự host
 │       ├── headroom/                 ── nén ngữ cảnh (context compression) cho agent
 │       ├── langgraph/                ── graph-based orchestration stateful (checkpoint)
 │       ├── loop-engineering/         ── vòng lặp kỹ thuật cho agent (loop/audit/gate/swarm)
 │       ├── midscene/                 ── AI vision E2E testing (web/mobile/desktop)
 │       ├── open-webui/               ── self-hosted AI chat UI
 │       ├── orca/                     ── điều phối coding agent song song (worktree/remote)
-│       └── ruflo/                    ── agent meta-harness Claude Code/Codex (MCP, swarm, v3)
+│       ├── ruflo/                    ── agent meta-harness Claude Code/Codex (MCP, swarm, v3)
+│       └── scientific-agent-skills/  ── skill khoa học + CSDL
 │
 ├── .ai-kit/
 │   └── memory.db                    ── bộ nhớ xuyên phiên của AI Studio (SQLite, ~100 KB)
@@ -62,7 +79,7 @@ AI-QA-Test-Studio/  (workspace — repo nghiên cứu & đặc tả, chưa có c
 | MASTER SPECIFICATION v2.0 | `docs/MASTER_SPECIFICATION.md` | Đặc tả kiến trúc v2.0.0-DETAILED: 6 bất biến, 9 bảng SQLite, 4 agent, 4 intent mode, Dual-Loop Self-Healing | `master-spec architecture tauri autogen mcp iso29119 self-healing secret-masker fts5 sqlite` | — |
 | TK v1.0 (bản trước) | `docs/AI QA Test Studio — Tài Liệu Thiết Kế & Triển Khai Chi Tiết (Python + Rust).markdown` | Đặc tả v1.0 sơ khai — đã bị v2.0 thay thế về nội dung, giữ để đối chiếu lịch sử | `v1.0 legacy design` | MASTER SPEC |
 | KB-001..KB-016 | `KNOWLEDGE_BASE.md#phần-a` | Phân rã MASTER SPEC v2.0 thành 16 module đọc hiểu | `kb-001 … kb-016` | MASTER SPEC v2.0 |
-| KB-101..KB-120 | `KNOWLEDGE_BASE.md#phần-b` | Phân rã 20 dự án tham khảo trong `knowledges/` | `kb-101 … kb-120 reference vendored` | kho `knowledges/` |
+| KB-101..KB-136 | `KNOWLEDGE_BASE.md#phần-b` | Phân rã dự án tham khảo trong `knowledges/` (trừ `freellmapi`, chưa có KB) | `kb-101 … kb-136 reference vendored` | kho `knowledges/` |
 | Bộ nhớ AI Studio | `.ai-kit/memory.db` | Bộ nhớ xuyên phiên của AI Studio (workspace) — không phải tài liệu dự án | `ai-kit memory sqlite` | — |
 | Code graph (sinh tự động) | `.codegraph/codegraph.db` | DB đồ thị mã do công cụ sinh — artifact lớn, không đọc thủ công | `codegraph generated db` | — |
 | KB-101 — Skyvern | `knowledges/skyvern/` | Tự động hóa trình duyệt bằng LLM + Computer Vision (Forge, workflow) | `skyvern browser-automation llm-agent forge vision` | (chi tiết KB-101) |
@@ -85,6 +102,23 @@ AI-QA-Test-Studio/  (workspace — repo nghiên cứu & đặc tả, chưa có c
 | KB-118 — Open WebUI | `knowledges/skills/open-webui/` | Nền tảng AI self-hosted, offline (Ollama / OpenAI-compatible) | `open-webui chat self-hosted ollama` | (chi tiết KB-118) |
 | KB-119 — Vibe Kanban | `knowledges/vibe Kanban/` | Kanban điều phối coding agent (Rust + React, local/remote) — SUNSET | `kanban rust react relay coding-agents` | (chi tiết KB-119) |
 | KB-120 — Testsigma | `knowledges/testsigma-dev/` | Test automation codeless GenAI — 5 agent (Generator/Runner/Analyzer/Healer/Optimizer) | `testsigma test-automation codeless self-healing agent` | (chi tiết KB-120) |
+| KB-121 — OpenViking | `knowledges/OpenViking/` | Context database (filesystem ảo) cho AI agent | `openviking context-database viking rag` | (chi tiết KB-121) |
+| KB-122 — Awesome Harness Engineering | `knowledges/awesome-harness-engineering/` | Danh mục mẫu hình harness cho AI agent | `harness-engineering evals memory mcp` | (chi tiết KB-122) |
+| KB-123 — Browser Use | `knowledges/browser-use/` | Hạ tầng browser agent mã nguồn mở | `browser-use playwright llm agent` | (chi tiết KB-123) |
+| KB-124 — Anthropic Cybersecurity Skills | `knowledges/skills/anthropic-cybersecurity-skills/` | 818 skill an ninh mạng theo 6 framework | `cybersecurity skills mitre nist` | (chi tiết KB-124) |
+| KB-125 — Diagram Design | `knowledges/skills/diagram-design/` | Skill vẽ diagram HTML + SVG tự chứa | `diagram svg html skill` | (chi tiết KB-125) |
+| KB-126 — Scientific Agent Skills | `knowledges/skills/scientific-agent-skills/` | 177 skill khoa học + 100+ CSDL | `science skills bioinformatics` | (chi tiết KB-126) |
+| KB-127 — agentmemory | `knowledges/skills/agentmemory/` | Bộ nhớ bền vững cho coding agent (MCP) | `agentmemory memory mcp hooks` | (chi tiết KB-127) |
+| KB-128 — mobile-agent-testers | `knowledges/mobile-agent-testers/` | 20 tester AI trên 20 điện thoại song song (GitHub Actions) | `mobile-testing ios android persona claude` | (chi tiết KB-128) |
+| KB-129 — agent-skills | `knowledges/skills/agent-skills/` | Skill kỹ thuật production cho coding agent (Addy Osmani) | `agent-skills sdlc tdd review` | (chi tiết KB-129) |
+| KB-130 — anthropics/skills | `knowledges/skills/anthropics-skills/` | Skill mẫu chính thức Anthropic (Agent Skills) | `anthropic skills docx pdf mcp-builder` | (chi tiết KB-130) |
+| KB-131 — mattpocock/skills | `knowledges/skills/mattpocock-skills/` | Skill kỹ thuật nhỏ, ghép được | `mattpocock skills grilling tdd` | (chi tiết KB-131) |
+| KB-132 — FreeHand | `knowledges/FreeHand/` | Agent harness tối giản, để model tự quyết | `freehand harness bash agent` | (chi tiết KB-132) |
+| KB-133 — Open Suite | `knowledges/open-suite/` | Bộ kiểm thử bảo mật web (proxy + ZAP, AGPL-3.0) | `open-suite zap proxy security mcp` | (chi tiết KB-133) |
+| KB-134 — agent-desktop | `knowledges/agent/agent-desktop/` | Computer use qua Accessibility Tree, không screenshot | `agent-desktop a11y computer-use cli` | (chi tiết KB-134) |
+| KB-135 — playwright-cli | `knowledges/playwright-cli/` | CLI Playwright + SKILLS cho coding agent | `playwright-cli skills browser` | (chi tiết KB-135) |
+| KB-136 — Agent Reach | `knowledges/agent-reach/` | CLI cho agent đọc/tìm trên nhiều nền tảng | `agent-reach cli youtube github` | (chi tiết KB-136) |
+| freellmapi (chưa có KB) | `knowledges/skills/freellmapi/` | Router OpenAI-compatible tự host | `freellmapi openai-compatible router` | kho `knowledges/` |
 
 ---
 
@@ -203,7 +237,7 @@ Theo `run_id` + `case_id`: `screenshot.png` · `a11y_snapshot.json` · `runner_l
 8. **Chưa có `AGENTS.md`** ở gốc workspace — nên chạy `/init` để ghi lại build/test/lint và quy ước thực tế.
 
 ### 4.2. Gaps của kho tham khảo (knowledges/)
-9. **Không có chỉ mục chung** cho 20 dự án (được lấp bằng tài liệu này); mỗi dự án giữ LICENSE và hướng dẫn agent riêng.
+9. **Không có chỉ mục chung** cho 37 repo (được lấp một phần bằng tài liệu này và KB-101..KB-136); mỗi dự án giữ LICENSE và hướng dẫn agent riêng. `freellmapi` chưa có module KB.
 10. **Không có code nội bộ nào** tham chiếu/import các dự án tham khảo — mọi liên hệ là đề xuất đối chiếu.
 11. `.codegraph/codegraph.db` (~1.9 GB + `-wal` ~613 MB) là artifact sinh tự động, không có tài liệu tái tạo.
-12. Vài repo trạng thái đặc biệt: **AutoGen archived** (KB-104), **Vibe Kanban sunsetting** (KB-119), **Testsigma** là bản nguồn `-dev`.
+12. Vài repo trạng thái đặc biệt: **AutoGen archived** (KB-104), **Vibe Kanban sunsetting** (KB-119), **Testsigma** là bản nguồn `-dev`, **FreeHand alpha không sandbox** (KB-132), **Open Suite AGPL-3.0** (KB-133).

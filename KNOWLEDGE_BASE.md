@@ -229,11 +229,11 @@ Tài liệu v1.0 (`docs/…Tài Liệu Thiết Kế & Triển Khai Chi Tiết…
 
 ## Kho tham khảo `knowledges/` (chuyển tiếp)
 
-Mỗi dự án tham khảo có một module riêng ở Phần B (KB-101..KB-127). Liên hệ với đặc tả chỉ là đề xuất đối chiếu — chưa có code nội bộ nào tham chiếu kho này.
+Mỗi dự án tham khảo có một module riêng ở Phần B (KB-101..KB-136). Liên hệ với đặc tả chỉ là đề xuất đối chiếu — chưa có code nội bộ nào tham chiếu kho này.
 
 ---
 
-## PHẦN B — KHO THAM KHẢO `knowledges/` (KB-101..KB-127)
+## PHẦN B — KHO THAM KHẢO `knowledges/` (KB-101..KB-136)
 
 > Mỗi module = một dự án mã nguồn mở vendored. Nguồn đọc: README gốc + (khi có) `AGENTS.md` của từng repo.
 > Mục "Liên hệ với QA Studio" chỉ nêu mối liên hệ nhìn thấy được từ nguồn, kèm dẫn chứng; không suy diễn quyết định triển khai.
@@ -537,10 +537,110 @@ Mỗi dự án tham khảo có một module riêng ở Phần B (KB-101..KB-127)
   - *Outputs / Side-effects:* memory dùng chung giữa các agent; viewer để xem dữ liệu; API REST.
 - **Điểm lưu ý & Rủi ro:** **Apache 2.0**. Đối chiếu: repo này và `skills/ai-memory` (KB-116) giải cùng bài toán bằng hai hướng khác nhau — agentmemory nặng về hook + MCP tool, ai-memory về file-based. Với QA Studio, mô hình "một memory server dùng chung + hook tự động" là gợi ý cho tầng cần lưu ngữ cảnh phiên giữa `AgentRuntime` và `qa-workspace-mcp`.
 
+### [KB-128] mobile-agent-testers — 20 tester AI trên 20 điện thoại song song
+- **Nguồn tham chiếu:** `knowledges/mobile-agent-testers/README.md:7`, `knowledges/mobile-agent-testers/README.md:32`, `knowledges/mobile-agent-testers/README.md:34`
+- **Tags:** `#mobile-testing #claude-code #ios #android #persona #github-actions`
+- **Mục đích cốt lõi:** Mỗi tester là một agent Claude Code với emulator Android hoặc Simulator iOS riêng trên GitHub Actions; đóng vai persona, dùng app như người mới, viết bug report kèm screenshot.
+- **Luồng hoạt động:** tạo repo từ template → `setup.sh`/`setup.ps1` → `gh workflow run agent-testers.yml` → `scripts/collect.sh` giải mã report, ghi `runs/<id>/SUMMARY.md`.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* APK/IPA hoặc repo nguồn; brief + persona (`personas.json`); Claude token.
+  - *Core Logic / Rules:* tối đa 400 lượt/agent, 120 phút/job; app bị coi là không tin cậy — agent chỉ dùng `adb` trên emulator dùng một lần; report/screenshot/trace mã hóa bằng public key của người chạy; hỗ trợ Flutter, React Native, Expo, Kotlin, Swift, KMP, Capacitor, .NET MAUI.
+  - *Outputs / Side-effects:* bug report + screenshot; dashboard bản đồ màn hình; path replay (thử nghiệm).
+- **Điểm lưu ý & Rủi ro:** **MIT**. README nói rõ agent run **không tất định** — giữ non-blocking, không thay E2E cho thanh toán/đăng nhập. Gần Midscene (KB-112) ở mobile testing nhưng chạy persona song song trên CI, không phải vision API nhúng trong test.
+
+### [KB-129] agent-skills (Addy Osmani) — Skill kỹ thuật production cho coding agent
+- **Nguồn tham chiếu:** `knowledges/skills/agent-skills/README.md:3`, `knowledges/skills/agent-skills/README.md:51`
+- **Tags:** `#skills #sdlc #tdd #code-review #agentskills`
+- **Mục đích cốt lõi:** Bộ skill mã hóa quy trình kỹ sư senior theo vòng đời DEFINE → PLAN → BUILD → VERIFY → REVIEW → SHIP, để agent làm đúng cùng một cách ở mọi giai đoạn.
+- **Luồng hoạt động:** `npx skills add addyosmani/agent-skills` (26 skill) hoặc cài plugin Claude Code; 10 lệnh `/spec` `/plan` `/build` `/test` `/review` `/ship`… kích hoạt skill tương ứng.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* plugin marketplace hoặc thư mục `skills/`; Cursor: skill ở `.cursor/skills/`, chính sách ngắn ở `.cursor/rules/*.mdc`.
+  - *Core Logic / Rules:* 26 thư mục skill (`using-agent-skills`, `spec-driven-development`, `test-driven-development`, `browser-testing-with-devtools`, `security-and-hardening`…); `/build auto` lập kế hoạch rồi implement từng task vẫn TDD.
+  - *Outputs / Side-effects:* quy trình agent có gate; không có runtime server.
+- **Điểm lưu ý & Rủi ro:** **MIT**. Đối chiếu với skill QA Studio: progressive disclosure + mô tả "khi nào dùng" trên frontmatter. Chỉ tham khảo, không copy (D-10).
+
+### [KB-130] anthropics/skills — Skill mẫu chính thức của Anthropic
+- **Nguồn tham chiếu:** `knowledges/skills/anthropics-skills/README.md:5`, `knowledges/skills/anthropics-skills/README.md:20`, `knowledges/skills/anthropics-skills/README.md:28`
+- **Tags:** `#skills #anthropic #agentskills #docx #pdf #mcp-builder #webapp-testing`
+- **Mục đích cốt lõi:** Repo công khai minh họa Agent Skills: thư mục + `SKILL.md` (YAML frontmatter + hướng dẫn) mà Claude nạp động cho tác vụ chuyên biệt.
+- **Luồng hoạt động:** agent đọc `description` trên frontmatter → nạp thân skill khi khớp → thực thi hướng dẫn/script trong thư mục skill.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* Claude Code plugin marketplace, Claude.ai, Skills API; chuẩn tại `agentskills.io` và `./spec`.
+  - *Core Logic / Rules:* `skills/` (docx, pdf, pptx, xlsx, mcp-builder, webapp-testing, skill-creator, frontend-design…), `template/` cho skill mới.
+  - *Outputs / Side-effects:* tài liệu/artifact do skill tạo; không có server.
+- **Điểm lưu ý & Rủi ro:** Repo **không có LICENSE ở gốc**; README ghi nhiều skill (kể cả docx/pdf/pptx/xlsx) là **Apache 2.0**, phần còn lại mang tính demo/giáo dục. Đọc license từng skill trước khi tái dùng (D-10). `webapp-testing` đáng đối chiếu với luồng Playwright của QA Studio.
+
+### [KB-131] mattpocock/skills — Skill kỹ thuật nhỏ, ghép được
+- **Nguồn tham chiếu:** `knowledges/skills/mattpocock-skills/README.md:14`, `knowledges/skills/mattpocock-skills/README.md:129`
+- **Tags:** `#skills #grilling #tdd #domain-modeling #agents`
+- **Mục đích cốt lõi:** Skill hàng ngày cho kỹ thuật thật: nhỏ, dễ sửa, ghép được, chạy với mọi model; chống misalignment bằng phiên "grilling" trước khi code.
+- **Luồng hoạt động:** cài plugin hoặc `npx skills add mattpocock/skills` → một lần `/setup-matt-pocock-skills` (issue tracker, nhãn, chỗ lưu docs) → dùng skill theo việc.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* Claude Code, Codex, Copilot, Gemini CLI, Cursor (`npx skills … -a cursor`).
+  - *Core Logic / Rules:* `skills/engineering` (tdd, diagnosing-bugs, domain-modeling, grill-with-docs, to-spec…), `skills/productivity` (grill-me, grilling, writing-for-agents…), `misc/`, `in-progress/`.
+  - *Outputs / Side-effects:* spec, ticket, glossary, PR; có `AGENTS.md` trong repo.
+- **Điểm lưu ý & Rủi ro:** **MIT**. `/grill-me` và glossary miền là mẫu cho Intent Router/spec ingestion của QA Studio. Chỉ tham khảo (D-10).
+
+### [KB-132] FreeHand — Agent harness tối giản, để model tự quyết
+- **Nguồn tham chiếu:** `knowledges/FreeHand/README.md:29`, `knowledges/FreeHand/README.md:41`, `knowledges/FreeHand/AGENTS.md:32`
+- **Tags:** `#agent-harness #bash #context #benchmark #python`
+- **Mục đích cốt lõi:** Harness chỉ còn prompt ~200 từ, một tool `bash`, ngữ cảnh do model tự quản, và đồng hồ context/cost/time — phần còn lại để model frontier tự quyết.
+- **Luồng hoạt động:** `pip install freehand-ai` hoặc `install.sh` → `freehand` CLI / `freehand web` / desktop Electron; MCP server gọi từ bash, không biến thành tool của model.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* model frontier; lệnh bash trên máy người dùng.
+  - *Core Logic / Rules:* `src/freehand/runtime/` stdlib-only, import được trên Python 3.9; prompt ở `src/freehand/prompt.md`; so sánh benchmark với Codex, Claude Code, Gemini CLI…
+  - *Outputs / Side-effects:* lệnh chạy với quyền user; meter chi phí/thời gian.
+- **Điểm lưu ý & Rủi ro:** **MIT**. **Alpha, không có sandbox** — lệnh model chạy với quyền người dùng. Native Windows "coming soon" (macOS/Linux/WSL2). Đối chiếu với harness nhiều tool/MCP của QA Studio; chỉ tham khảo (D-10).
+
+### [KB-133] Open Suite — Bộ kiểm thử bảo mật web mã nguồn mở
+- **Nguồn tham chiếu:** `knowledges/open-suite/README.md:32`, `knowledges/open-suite/README.md:63`
+- **Tags:** `#security-testing #zap #proxy #mcp #agpl`
+- **Mục đích cốt lõi:** Ứng dụng desktop kiểm thử bảo mật web: intercepting proxy (HTTP/1.1, HTTP/2, WebSocket), Repeater, Intruder, Collaborator, và scanner dựa trên engine ZAP.
+- **Luồng hoạt động:** mở project → Proxy > Intercept > Open browser → crawl/audit (Lightweight/Fast/Balanced/Deep) → xem finding cạnh request/response.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* traffic trình duyệt; scope chung cho mọi tool; phiên đăng nhập của browser hoặc login riêng của scan.
+  - *Core Logic / Rules:* Dashboard, Target, Proxy, Scanner, Intruder, Repeater, Collaborator, Sequencer, Decoder, Comparer, Logger, Organizer, Locator, Extensions; **Agents** cho AI trên cùng máy gọi Open Suite qua MCP (token riêng, pause, nhật ký lời gọi).
+  - *Outputs / Side-effects:* finding theo mức độ; project lưu hàng chục nghìn request.
+- **Điểm lưu ý & Rủi ro:** **AGPL-3.0** — chỉ tham khảo thiết kế, không copy mã (D-10). Điểm đối chiếu: MCP local có token + audit, gần tầng MCP policy của M-018.
+
+### [KB-134] agent-desktop — Computer use qua Accessibility Tree, không screenshot
+- **Nguồn tham chiếu:** `knowledges/agent/agent-desktop/README.md:3`, `knowledges/agent/agent-desktop/README.md:12`, `knowledges/agent/agent-desktop/README.md:64`
+- **Tags:** `#computer-use #accessibility-tree #cli #desktop #json`
+- **Mục đích cốt lõi:** CLI + thư viện C cho agent nhìn và điều khiển app desktop trên macOS, Windows, Linux qua cây accessibility của OS — không screenshot, không khớp pixel.
+- **Luồng hoạt động:** `snapshot --app … -i` → nhận JSON + `ref` → `click`/`type` trên ref → snapshot lại để xác minh. Vòng lặp nằm ở agent; agent-desktop không chứa model.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* `npm install -g agent-desktop`; quyền Accessibility (macOS).
+  - *Core Logic / Rules:* ref gắn với snapshot (`@s8f3k2p9:e8`); UI đổi thì `STALE_REF` / `AMBIGUOUS_TARGET`; mặc định headless (không chiếm chuột/focus); `--headed` mới gửi input vật lý.
+  - *Outputs / Side-effects:* JSON envelope; snapshot/clipboard/screenshot có thể chứa nội dung riêng tư — không đưa vào log công khai.
+- **Điểm lưu ý & Rủi ro:** **Apache 2.0**. Rất gần ADR-003 của QA Studio (DOM rút gọn bằng Accessibility Tree, mã `[eN]`). Chỉ tham khảo (D-10).
+
+### [KB-135] playwright-cli — CLI Playwright + SKILLS cho coding agent
+- **Nguồn tham chiếu:** `knowledges/playwright-cli/README.md:5`, `knowledges/playwright-cli/README.md:8`, `knowledges/playwright-cli/AGENTS.md:3`
+- **Tags:** `#playwright #cli #skills #browser-automation #token-efficient`
+- **Mục đích cốt lõi:** Giao diện CLI vào Playwright; README khuyến nghị CLI+SKILLS cho coding agent vì ít tốn token hơn MCP (không nạp schema tool lớn và accessibility tree đầy đủ vào context).
+- **Luồng hoạt động:** `npm install -g @playwright/cli@latest` → `playwright-cli install --skills` → agent gọi `open` / `goto` / `snapshot` / `click eN` / `fill` / `screenshot`.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* Node.js 20+; skill cài vào `.claude/skills` hoặc `.agents/skills`.
+  - *Core Logic / Rules:* MCP vẫn phù hợp vòng lặp cần state bền, khám phá, self-healing; CLI phù hợp agent phải cân bằng automation với codebase lớn. Repo này đóng gói `@playwright/cli`; lệnh thật nằm trong `microsoft/playwright` (`playwright-core`).
+  - *Outputs / Side-effects:* thao tác trình duyệt; snapshot ref kiểu `e21`.
+- **Điểm lưu ý & Rủi ro:** **Apache 2.0**. QA Studio đặc tả `@playwright/mcp` (INDEX §3.8) — tài liệu này là đối trọng CLI+skill, không thay quyết định MCP hiện tại. Chỉ tham khảo (D-10).
+
+### [KB-136] Agent Reach — CLI cho agent đọc/tìm trên nền tảng agent thường không với tới
+- **Nguồn tham chiếu:** `knowledges/agent-reach/docs/README_en.md:3`, `knowledges/agent-reach/README.md:80`, `knowledges/agent-reach/README.md:89`
+- **Tags:** `#cli #web-search #youtube #github #read-only #python`
+- **Mục đích cốt lõi:** Một CLI để agent tìm và đọc nội dung trên các kênh mà search/web-read mặc định thường không với tới (GitHub, YouTube, Bilibili, V2EX, và kênh tùy chọn cần đăng nhập).
+- **Luồng hoạt động:** `agent-reach channels` → `agent-reach <channel> <action>` hoặc `agent-reach read <url>` (tự chọn kênh). Mỗi hành động có danh sách công cụ ưu tiên + dự phòng.
+- **Thành phần kỹ thuật chính:**
+  - *Inputs / Triggers:* Python 3.10+; cài theo `docs/install.md` trên GitHub (README cảnh báo gói PyPI trùng tên không phải dự án này).
+  - *Core Logic / Rules:* kênh mặc định không cần login: bilibili, v2ex, github, youtube, web; kênh tùy chọn/thử nghiệm có thể cần phiên đăng nhập. README: chỉ đọc, không đăng bài; lần đầu một số site có thể sao chép phiên đăng nhập từ Chrome sang trình duyệt riêng.
+  - *Outputs / Side-effects:* nội dung đã đọc/tìm; cấu hình nằm trong `~/.agent-reach/`.
+- **Điểm lưu ý & Rủi ro:** **MIT**. Sao chép phiên đăng nhập và kênh mạng xã hội là rủi ro tài khoản — QA Studio chỉ giữ repo làm tham khảo CLI/fallback, không cài hay gọi từ sản phẩm (D-10). Ingestion web của QA Studio đi đường crawler/MCP riêng.
+
 ---
 
 ### 5. Gaps tổng kết Phần B
 - Các mô tả ở Phần B dựa trên **README + AGENTS.md gốc** (phần mở đầu); chưa đọc sâu toàn bộ mã của từng dự án (khối lượng ~GB) — cấu trúc chi tiết lớp dưới (`forge/`, `metagpt/roles/`, …) chưa được lập chỉ mục.
 - Chưa có bằng chứng mã nội bộ nào trong workspace tham chiếu kho `knowledges/` — mọi liên hệ là đề xuất đối chiếu, không phải phụ thuộc thực tế.
-- Vài repo đang ở trạng thái đặc biệt cần lưu ý khi tái sử dụng: **AutoGen archived** (KB-104), **Vibe Kanban sunsetting** (KB-119), **Testsigma** là bản nguồn `-dev` (có thể chưa phải bản phát hành ổn định).
-- Giấy phép không đồng nhất: **OpenViking AGPLv3** (KB-121) và **Anthropic Cybersecurity Skills** Apache 2.0 nhưng **Scientific Agent Skills** (KB-126) dùng MIT cho repo mà **mỗi skill có license riêng** trong `SKILL.md` (một phần vendored từ `anthropics/skills`) — phải đọc license từng skill trước khi tái dùng (D-10).
+- Vài repo đang ở trạng thái đặc biệt cần lưu ý khi tái sử dụng: **AutoGen archived** (KB-104), **Vibe Kanban sunsetting** (KB-119), **Testsigma** là bản nguồn `-dev` (có thể chưa phải bản phát hành ổn định), **FreeHand alpha không sandbox** (KB-132).
+- Giấy phép không đồng nhất: **OpenViking AGPLv3** (KB-121), **Open Suite AGPL-3.0** (KB-133), **Anthropic Cybersecurity Skills** Apache 2.0, **anthropics/skills** không có LICENSE ở gốc (KB-130), **Scientific Agent Skills** (KB-126) dùng MIT cho repo mà **mỗi skill có license riêng** trong `SKILL.md` (một phần vendored từ `anthropics/skills`) — phải đọc license từng skill trước khi tái dùng (D-10).
+- `freellmapi` đã có trong `scripts/knowledges-sources.json` và trên đĩa (`knowledges/skills/freellmapi`) nhưng chưa có module KB riêng.

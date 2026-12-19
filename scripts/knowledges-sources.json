@@ -141,6 +141,51 @@
       "name": "freellmapi",
       "path": "skills/freellmapi",
       "repo": "https://github.com/tashfeenahmed/freellmapi"
+    },
+    {
+      "name": "mobile-agent-testers",
+      "path": "mobile-agent-testers",
+      "repo": "https://github.com/pierridotite/mobile-agent-testers"
+    },
+    {
+      "name": "agent-skills",
+      "path": "skills/agent-skills",
+      "repo": "https://github.com/addyosmani/agent-skills"
+    },
+    {
+      "name": "anthropics-skills",
+      "path": "skills/anthropics-skills",
+      "repo": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "mattpocock-skills",
+      "path": "skills/mattpocock-skills",
+      "repo": "https://github.com/mattpocock/skills"
+    },
+    {
+      "name": "freehand",
+      "path": "FreeHand",
+      "repo": "https://github.com/microsoft/FreeHand"
+    },
+    {
+      "name": "open-suite",
+      "path": "open-suite",
+      "repo": "https://github.com/open-web-security/open-suite"
+    },
+    {
+      "name": "agent-desktop",
+      "path": "agent/agent-desktop",
+      "repo": "https://github.com/vercel-labs/agent-desktop"
+    },
+    {
+      "name": "playwright-cli",
+      "path": "playwright-cli",
+      "repo": "https://github.com/microsoft/playwright-cli"
+    },
+    {
+      "name": "agent-reach",
+      "path": "agent-reach",
+      "repo": "https://github.com/Panniantong/Agent-Reach"
     }
   ]
 }
