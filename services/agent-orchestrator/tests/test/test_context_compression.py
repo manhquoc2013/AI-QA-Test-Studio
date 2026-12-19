@@ -957,7 +957,7 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
     from app.api.server import SHIPPED_SETTING_KEYS
     from app.mcp.connection_keys import MCP_SETTING_KEYS
     from app.models.model_keys import MODEL_SETTING_KEYS
-    from app.settings.registry import SKILL_SETTING_KEYS, UI_SETTING_KEYS
+    from app.settings.registry import SKILL_SETTING_KEYS, TARGET_SETTING_KEYS, UI_SETTING_KEYS
 
     _cc()
     existing = [
@@ -966,6 +966,7 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
         *MCP_SETTING_KEYS,
         *SKILL_SETTING_KEYS,
         *UI_SETTING_KEYS,
+        *TARGET_SETTING_KEYS,
     ]
     keys = [spec.key for spec in SHIPPED_SETTING_KEYS]
     assert keys.count(MODE_KEY) == 1, keys
