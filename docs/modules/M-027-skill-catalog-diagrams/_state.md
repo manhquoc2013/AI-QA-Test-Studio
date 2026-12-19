@@ -2,7 +2,7 @@
 feature-id: M-027
 feature-name: Skill Catalog & Evidence Diagrams
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on:
   - M-019
   - M-014
@@ -10,7 +10,7 @@ depends-on:
   - M-003
 blocked-by: []
 created: 2026-12-19T02:49:35Z
-last-updated: 2026-12-19T04:41:28Z
+last-updated: 2026-12-19T04:41:46Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:49:35Z
@@ -118,6 +118,20 @@ triage-history:
     requeued:
       - engineering-backend-developer-wave-1
     added: []
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_skill_catalog_budget.py services/agent-orchestrator/tests/test/test_report_diagram.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/acceptance/test_f069_skill_selection_runtime.py services/agent-orchestrator/tests/test/test_campaign_report.py services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_ext_manifest.py services/agent-orchestrator/tests/test/test_ext_skill_registry.py services/agent-orchestrator/tests/test/test_builtin_skills_wired.py
+        ok: true
+        exit_code: 0
+contract-closure: "ticket closure for M-027: 0 accepted / 1 cancelled / 0 failed of 6 work item(s), plus 4 certified by this release record; 1 orchestrator run contract(s) of the releasing session deferred (tct_66b567be-ed48-4f20-9135-0405b7cb0ff7) — they settle when that run ends and are certified by this release record on the next closure"
 ---
 # Pipeline State: Skill Catalog & Evidence Diagrams
 
@@ -141,7 +155,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=M-027`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
@@ -163,8 +177,8 @@ none
 | Metric | Value |
 |---|---|
 | First-code latency | 5660681 ms (94 min) |
-| Class target | 45 min (C3) |
-| Verdict | EXCEEDS target |
+| Class target | — (unset) |
+| Verdict | target not configured (no advisory) |
 | First-code at | 2026-12-19T04:23:55.681Z |
 | First-code seat | backend-developer |
 | First-code path | services/agent-orchestrator/app/skills/selection.py |
