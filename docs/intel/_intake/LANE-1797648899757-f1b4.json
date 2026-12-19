@@ -1,0 +1,53 @@
+{
+  "route_id": "LANE-1797648899757-f1b4",
+  "intent": {
+    "artifact": "pipeline_board",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1797648899770,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Đăng ký 4 module M-028..M-031 và 12 feature F-093..F-104 của lộ trình P8 (tối ưu hệ thống: agent profiles, model usage, evaluation & reasoning, hardening) vào SDLC records + projection.",
+  "reason": "Đăng ký module/feature là cập nhật bảng pipeline SDLC trong docs/modules/** và projection, cần seat điều phối có ai-kit-scaffold (identity path) như P6/P7.",
+  "signals": [
+    "lộ trình P8 trong docs/MODULE_PLAN.md §1.4",
+    "kế hoạch bổ sung: reports/AI-QA-Test-Studio-6748236e4895/bo-sung-P8-toi-uu-he-thong-agent-model-eval.md",
+    "phụ lục đăng ký P8: reports/AI-QA-Test-Studio-6748236e4895/phu-luc-P8-dang-ky-module-feature.md",
+    "P7 đã mint M-021, M-023..M-027 / F-074..F-077, F-080..F-092; id tiếp theo M-028 / F-093",
+    "cần ai-kit-scaffold để mint M-028..M-031 / F-093..F-104"
+  ],
+  "deliverable_kind": "pipeline_board",
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "program",
+    "targets": [
+      "docs/modules/M-028-agent-profiles/_state.md",
+      "docs/modules/M-029-model-usage/_state.md",
+      "docs/modules/M-030-work-evaluation/_state.md",
+      "docs/modules/M-031-system-hardening/_state.md"
+    ],
+    "estimated_lines": 600,
+    "tier": "S3"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}

@@ -1,0 +1,21 @@
+module_id: M-024
+module_name: "Web Security Testing (DAST)"
+type: bounded-context
+slug: security-dast
+
+# Map logical module → physical implementations across apps/services/libs.
+# Updated by `from-code` Phase 5 (auto-detect) or `dev` agent (manual).
+implementations:
+  apps: []
+  services: []
+  libs: []
+  packages: []
+
+# Stakeholder roster (BA fills business-owner; tech-lead fills tech-lead)
+stakeholders:
+  business-owner: ""
+  tech-lead: ""
+  qa-lead: ""
+
+# Cross-references
+depends_on: ["M-010","M-013","M-015","M-009","M-003"]

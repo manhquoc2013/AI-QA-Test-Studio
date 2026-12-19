@@ -1,0 +1,56 @@
+{
+  "route_id": "LANE-1797648364505-0417",
+  "intent": {
+    "artifact": "pipeline_board",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1797648364519,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Đăng ký 7 module M-021..M-027 và 19 feature F-074..F-092 của lộ trình P7 (nâng cấp từ kho tri thức) vào SDLC records + projection.",
+  "reason": "Đăng ký module/feature là cập nhật bảng pipeline SDLC trong docs/modules/** và projection, cần seat điều phối có ai-kit-scaffold (identity path) như P6.",
+  "signals": [
+    "lộ trình P7 trong docs/MODULE_PLAN.md §1.3",
+    "projection 19 module / 73 feature (v1.1.0, 2026-12-15)",
+    "kế hoạch: reports/AI-QA-Test-Studio-6748236e4895/ke-hoach-nang-cap-P7-tu-kho-tri-thuc.md",
+    "phụ lục đăng ký: reports/AI-QA-Test-Studio-6748236e4895/phu-luc-P7-dang-ky-module-feature.md",
+    "cần ai-kit-scaffold để mint M-021..M-027 / F-074..F-092"
+  ],
+  "deliverable_kind": "pipeline_board",
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "program",
+    "targets": [
+      "docs/modules/M-021-mobile-target-core/_state.md",
+      "docs/modules/M-022-desktop-target/_state.md",
+      "docs/modules/M-023-context-memory/_state.md",
+      "docs/modules/M-024-security-dast/_state.md",
+      "docs/modules/M-025-vision-fallback/_state.md",
+      "docs/modules/M-026-headless-ci-ingestion/_state.md",
+      "docs/modules/M-027-skill-catalog-diagrams/_state.md"
+    ],
+    "estimated_lines": 900,
+    "tier": "S3"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}

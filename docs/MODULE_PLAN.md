@@ -2,7 +2,8 @@
 
 > Kế hoạch triển khai: ánh xạ 7 module / 25 feature MVP (GĐ0–GĐ4) về 4 giai đoạn của đặc tả,
 > thứ tự phụ thuộc, và chỉ mục tiêu chí nghiệm thu; §1.1 ghi lộ trình tiếp nối P0–P5 (M-008..M-014),
-> §1.2 ghi lộ trình P6 (M-015..M-020, đăng ký 2026-12-10; M-015 released, M-016..M-020 còn lại).
+> §1.2 ghi lộ trình P6 (M-015..M-020, đăng ký 2026-12-10; v1.1.0 đã đóng cả 6 module);
+> §1.3 ghi lộ trình P7 (M-021..M-027, đăng ký 2026-12-19, nâng cấp từ kho tri thức KB-101..KB-136).
 > **Nguồn uy quyền:** `docs/MASTER_SPECIFICATION.md` (v2.0.0-DETAILED — §4 schema, §5 agent,
 > §6 self-healing, §7 bảo mật, §8 UI, §9 cấu trúc repo, §10 giao thức, §11 lộ trình,
 > §12 checklist, §13 nhật ký quyết định).
@@ -100,6 +101,53 @@ dùng lại primitive trong `App.tsx` (tab strip tự viết bằng inline style
 nghĩa `Field` thay vì import từ `src/ui`); `Tabs`/`Card`/`Table`/`Dialog`/`Switch`/`Select` hiện chưa được
 dùng ở đâu. BA/design của M-020 phải tính các phần này là "đã có" thay vì làm lại. Chi tiết từng mục:
 `reports/s-d8891c34ee47-d55337f12e0e/doi-chieu-M-020-code-voi-F-070-F-071.md`.
+
+### 1.3. Lộ trình P7 — nâng cấp từ kho tri thức (đăng ký 2026-12-19)
+
+Hiện trạng trước P7: v1.1.0 (2026-12-15) đã đóng 19 module M-001..M-007, M-009..M-020 / 73 feature
+F-001..F-073; cột "Trạng thái" ở §1.2 là chốt tại 2026-12-10 (lịch sử). Từ kho tri thức
+`knowledges/` (KB-101..KB-136) và đối chiếu mã nguồn, đề xuất 7 module `M-021..M-027` / 19 feature
+`F-074..F-092`, chạy 4 đợt. Kế hoạch:
+`reports/AI-QA-Test-Studio-6748236e4895/ke-hoach-nang-cap-P7-tu-kho-tri-thuc.md`; đăng ký feature,
+schema v7, settings/API, acceptance seed, thứ tự scaffold:
+`reports/AI-QA-Test-Studio-6748236e4895/phu-luc-P7-dang-ky-module-feature.md`.
+
+| Module | Tên | Feature | Đợt | Phụ thuộc | Cỡ |
+|---|---|---|---|---|---|
+| M-021 | Mobile & Target Core | F-074..F-077 | P7.2-P7.3 | M-006, M-005, M-010, M-013, M-015 | L |
+| M-022 | Desktop App Target | F-078..F-079 | P7.3 | M-021, M-006, M-013, M-015 | M-L |
+| M-023 | Context Compression & Project Memory | F-080..F-081 | P7.1-P7.2 | M-002, M-003, M-004, M-015 | L |
+| M-024 | Web Security Testing (DAST) | F-082..F-085 | P7.3-P7.4 | M-010, M-013, M-015, M-009, M-003 | M (+L) |
+| M-025 | Vision Locator Fallback | F-086..F-088 | P7.2 | M-006, M-003, M-004, M-013, M-015 | M |
+| M-026 | Headless CI & Multi-format Ingestion | F-089..F-090 | P7.1 | M-011, M-013, M-003, M-009 | M |
+| M-027 | Skill Catalog & Evidence Diagrams | F-091..F-092 | P7.1 | M-019, M-014, M-015, M-003 | S |
+
+Nguyên tắc P7: **một bước migration `v6→v7` duy nhất** (bảng target/memory/security/vision) do
+F-074 land trước; mọi khả năng mới **opt-in mặc định tắt** (`targets.enabled`, `vision.enabled`,
+`security.scan.enabled`, `memory.enabled`); không đổi IPC Rust (`ipc.schema.json`) và `V2_KINDS`;
+D-10 không copy mã khỏi `knowledges/`; ADR-018 (TargetAdapter), ADR-019 (ngoại lệ ADR-003 cho ảnh),
+ADR-020 (mask → nén → budget) là đầu ra P7.0. Quyết định đang mở (mặc định đã chọn): ngoại lệ
+ADR-003 có điều kiện cho M-025; active scan F-085 khoá tới P7.4 sau duyệt + xác minh license engine;
+iOS F-076 hoãn cuối (cần runner macOS).
+
+### 1.4. Lộ trình P8 — tối ưu hệ thống: agent, model, đánh giá công việc, mức độ suy nghĩ (đăng ký 2026-12-19)
+
+Bổ sung sau P7, từ việc quét lại resource + kho tri thức và các module đã đăng ký: 4 module
+`M-028..M-031` / 12 feature `F-093..F-104`. Kế hoạch:
+`reports/AI-QA-Test-Studio-6748236e4895/bo-sung-P8-toi-uu-he-thong-agent-model-eval.md`; phụ lục
+đăng ký (schema v8, settings/API, acceptance seed): `reports/AI-QA-Test-Studio-6748236e4895/phu-luc-P8-dang-ky-module-feature.md`.
+
+| Module | Tên | Feature | Đợt | Phụ thuộc | Cỡ |
+|---|---|---|---|---|---|
+| M-028 | Agent Profiles & Role Catalog | F-093..F-095 | P8.1 | M-004, M-014, M-015, M-016, M-018 | M |
+| M-029 | Model Usage & Cost Control | F-096..F-098 | P8.2 | M-004, M-009, M-015, M-016, M-017 | M-L |
+| M-030 | Work Evaluation & Reasoning Policy | F-099..F-101 | P8.3 | M-004, M-011, M-013, M-015, M-017, M-029 | M-L |
+| M-031 | System Hardening & Resource Hygiene | F-102..F-104 | P8.1-P8.2 | M-001, M-009, M-013, M-014 | S-M |
+
+Nguyên tắc P8: một bước migration `v7→v8` duy nhất (F-096); tương thích ngược bắt buộc (không có
+settings row P8 ⇒ hành vi/prompt/payload y hệt hiện tại); không lưu prompt/response trong ledger;
+verdict machine vẫn tất định; opt-in (budget `null`, `reasoning.calibrated=false`, retention `0`);
+H-10 challenge-response ngoài scope tới khi người dùng duyệt.
 
 ## 2. Thứ tự phụ thuộc
 

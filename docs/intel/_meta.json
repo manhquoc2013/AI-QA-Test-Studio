@@ -435,6 +435,21 @@
       "op": "delete_module",
       "owned_features": [],
       "timestamp": "2026-12-10T08:11:26Z"
+    },
+    {
+      "aggregate_id": "M-022",
+      "backup_dir": ".ai-kit/backups/delete-module-M-022-2026-12-19T02-56-40-531Z",
+      "cascade": "foreground",
+      "folder_removed": true,
+      "force": false,
+      "ledger_rows_removed": [],
+      "maps_updated": {
+        "feature-map.yaml": false,
+        "module-map.yaml": false
+      },
+      "op": "delete_module",
+      "owned_features": [],
+      "timestamp": "2026-12-19T02:56:40Z"
     }
   ],
   "default_reuse_mode": "reuse_if_fresh",
