@@ -1,0 +1,306 @@
+{
+  "request_id": "ses_d73bad7f5ffeFHHgmwL41FbkEO/msg_28c992913001WE23irtuE1h0Ig/call_00_VWBoXLDW7Nl9yIxa2APc8450",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 20,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "security"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797655182812-c8cf",
+  "created_at": 1797655183206,
+  "request_summary": "Tích hợp kết quả M-023 (F-080 context compression) từ commit lane 2a70c5417 vào worktree phiên: lấy các tệp module M-023 + source context_compression.py/runtime.py/server.py + 2 test; áp 3 dòng server.py (import + CONTEXT_COMPRESSION_SETTING_KEYS); giữ nguyên phần M-026 đã có trên main",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "docs/intel/knowledge/sdlc-run/m-023--5c3192.md",
+      "docs/modules/M-023-context-memory/_features/F-080-context-compression/feature-brief.md",
+      "docs/modules/M-023-context-memory/_features/F-081-project-memory/feature-brief.md",
+      "docs/modules/M-023-context-memory/_state.md",
+      "docs/modules/M-023-context-memory/ba/00-lean-spec.md",
+      "docs/modules/M-023-context-memory/design/00-design-plan.md",
+      "docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md",
+      "docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md",
+      "docs/modules/M-023-context-memory/qa/07-qa-report-w1.md",
+      "docs/modules/M-023-context-memory/qa/07-qa-report-w2.md",
+      "docs/modules/M-023-context-memory/qa/acceptance-map.json",
+      "docs/modules/M-023-context-memory/release/10-release-note.md",
+      "docs/modules/M-023-context-memory/reviewer/08-review-report.md",
+      "docs/modules/M-023-context-memory/security/03-threat-model.md",
+      "docs/modules/M-023-context-memory/security/06-security-review.md",
+      "services/agent-orchestrator/app/agents/context_compression.py",
+      "services/agent-orchestrator/app/agents/runtime.py",
+      "services/agent-orchestrator/app/api/server.py",
+      "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+      "services/agent-orchestrator/tests/test/test_context_compression.py"
+    ],
+    "impact_files": [
+      "docs/intel/knowledge/sdlc-run/m-023--5c3192.md",
+      "docs/modules/M-023-context-memory/_features/F-080-context-compression/feature-brief.md",
+      "docs/modules/M-023-context-memory/_features/F-081-project-memory/feature-brief.md",
+      "docs/modules/M-023-context-memory/_state.md",
+      "docs/modules/M-023-context-memory/ba/00-lean-spec.md",
+      "docs/modules/M-023-context-memory/design/00-design-plan.md",
+      "docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md",
+      "docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md",
+      "docs/modules/M-023-context-memory/qa/07-qa-report-w1.md",
+      "docs/modules/M-023-context-memory/qa/07-qa-report-w2.md",
+      "docs/modules/M-023-context-memory/qa/acceptance-map.json",
+      "docs/modules/M-023-context-memory/release/10-release-note.md",
+      "docs/modules/M-023-context-memory/reviewer/08-review-report.md",
+      "docs/modules/M-023-context-memory/security/03-threat-model.md",
+      "docs/modules/M-023-context-memory/security/06-security-review.md",
+      "services/agent-orchestrator/app/agents/context_compression.py",
+      "services/agent-orchestrator/app/agents/runtime.py",
+      "services/agent-orchestrator/app/api/server.py",
+      "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+      "services/agent-orchestrator/tests/test/test_context_compression.py"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [
+      {
+        "group": "security",
+        "path": "declared:credentials"
+      }
+    ],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 357,
+      "areas": 2,
+      "judged_pairs": 1,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0.517
+    },
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "docs/intel/knowledge/sdlc-run",
+        "files": [
+          "docs/intel/knowledge/sdlc-run/m-023--5c3192.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory",
+        "files": [
+          "docs/modules/M-023-context-memory/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/_features/F-080-context-compression",
+        "files": [
+          "docs/modules/M-023-context-memory/_features/F-080-context-compression/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/_features/F-081-project-memory",
+        "files": [
+          "docs/modules/M-023-context-memory/_features/F-081-project-memory/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/ba",
+        "files": [
+          "docs/modules/M-023-context-memory/ba/00-lean-spec.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/design",
+        "files": [
+          "docs/modules/M-023-context-memory/design/00-design-plan.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/dev",
+        "files": [
+          "docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/evidence-audit",
+        "files": [
+          "docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/qa/07-qa-report-w1.md",
+        "files": [
+          "docs/modules/M-023-context-memory/qa/07-qa-report-w1.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/qa/07-qa-report-w2.md",
+        "files": [
+          "docs/modules/M-023-context-memory/qa/07-qa-report-w2.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/qa/acceptance-map.json",
+        "files": [
+          "docs/modules/M-023-context-memory/qa/acceptance-map.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/release",
+        "files": [
+          "docs/modules/M-023-context-memory/release/10-release-note.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/reviewer",
+        "files": [
+          "docs/modules/M-023-context-memory/reviewer/08-review-report.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/security/03-threat-model.md",
+        "files": [
+          "docs/modules/M-023-context-memory/security/03-threat-model.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/security/06-security-review.md",
+        "files": [
+          "docs/modules/M-023-context-memory/security/06-security-review.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/context_compression.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/context_compression.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/runtime.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/runtime.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/api",
+        "files": [
+          "services/agent-orchestrator/app/api/server.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_compression_zero_leak.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_context_compression.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_context_compression.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: security:declared:credentials — irreversible at any size; floors at C3 regardless of footprint; pipeline reach: no pipeline seat may edit docs/intel/knowledge/sdlc-run/m-023--5c3192.md — the root session that ran this triage makes those edits itself (or the operator, for any its own grants refuse) and the pipeline brief must exclude them; the rest of the footprint routes as classified (20 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change risk 0.517 (0/1 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "services/agent-orchestrator/app/api/server.py (SHIPPED_SETTING_KEYS thêm CONTEXT_COMPRESSION_SETTING_KEYS) + app/agents/runtime.py pre-call hook + app/agents/context_compression.py",
+  "blast_radius": 20,
+  "done_oracle": "Các tệp M-023 từ commit lane có trong worktree phiên; server.py có import + CONTEXT_COMPRESSION_SETTING_KEYS mà vẫn giữ ingestion router M-026; `python -m pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py -q` (cwd services/agent-orchestrator) 33 passed; ruff + check_layers xanh.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py -q",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 300000
+    },
+    {
+      "command": "python -m ruff check app tests",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 120000
+    },
+    {
+      "command": "python scripts/check_layers.py",
+      "cwd": ".",
+      "timeout_ms": 120000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/intel/knowledge/sdlc-run/m-023--5c3192.md, docs/modules/M-023-context-memory/_features/F-080-context-compression/feature-brief.md, docs/modules/M-023-context-memory/_features/F-081-project-memory/feature-brief.md, docs/modules/M-023-context-memory/_state.md, docs/modules/M-023-context-memory/ba/00-lean-spec.md, docs/modules/M-023-context-memory/design/00-design-plan.md, docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md, docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md, docs/modules/M-023-context-memory/qa/07-qa-report-w1.md, docs/modules/M-023-context-memory/qa/07-qa-report-w2.md, docs/modules/M-023-context-memory/qa/acceptance-map.json, docs/modules/M-023-context-memory/release/10-release-note.md, docs/modules/M-023-context-memory/reviewer/08-review-report.md, docs/modules/M-023-context-memory/security/03-threat-model.md, docs/modules/M-023-context-memory/security/06-security-review.md, services/agent-orchestrator/app/agents/context_compression.py, services/agent-orchestrator/app/agents/runtime.py, services/agent-orchestrator/app/api/server.py, services/agent-orchestrator/tests/test/test_compression_zero_leak.py, services/agent-orchestrator/tests/test/test_context_compression.py",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "docs/modules/M-023-context-memory/_state.md",
+      "line": 10,
+      "quote": "current-stage: engineering-business-analyst",
+      "source_hash": "98aca0e71ab23cde18bebbbc9389968023b880b1ffd2149fe3d11b2cb0e05cbc",
+      "quote_hash": "b00e620b974a7ac1925c73ab6f83ef2c6615c58ab22a9a6624253e4da67ec455"
+    },
+    {
+      "file": "services/agent-orchestrator/app/agents/runtime.py",
+      "line": 652,
+      "quote": "        # pre-call hook (D-05): mask both sides, then gate on the token budget",
+      "source_hash": "1d3833ec21b96b3a4b8e6f5c692609afb2227e5cda33e01a6e83596f53b2668c",
+      "quote_hash": "83ea0609fc481d8d77634b43a36727a653ce13e5c5834229904c445980dbd85a"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "f7087e6e849d084b3517c44d5b13a58adcbc8314",
+    "dirty": true,
+    "captured_at": 1797655183352
+  },
+  "target_module": "M-023",
+  "owner_candidates": [
+    {
+      "module_id": "M-015",
+      "slug": "configuration-core",
+      "overlap": 1,
+      "total": 20
+    },
+    {
+      "module_id": "M-018",
+      "slug": "mcp-connections-policies",
+      "overlap": 1,
+      "total": 20
+    }
+  ],
+  "pipeline_unreachable": [
+    "docs/intel/knowledge/sdlc-run/m-023--5c3192.md"
+  ],
+  "budget": {
+    "wall_clock_ms": 16020000,
+    "turns": 954,
+    "turns_used": 0
+  },
+  "no_runtime_reason": "Tích hợp lại mã đã kiểm chứng của F-080 (context compression) từ commit lane; kiểm chứng bằng pytest 2 tệp F-080 + ruff + check_layers.",
+  "risk_facts": [
+    "credentials"
+  ],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}
