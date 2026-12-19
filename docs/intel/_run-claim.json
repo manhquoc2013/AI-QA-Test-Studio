@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-19T03:55:59.063Z",
+  "last_modified_at": "2026-12-19T03:59:11.702Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -453,7 +453,7 @@
       "status": "in_progress",
       "claimed_by": "tab-5a6d791d31cc89bc",
       "claimed_at": "2026-12-19T03:14:37.542Z",
-      "heartbeat_at": "2026-12-19T03:52:50.641Z",
+      "heartbeat_at": "2026-12-19T03:58:29.249Z",
       "current_stage": null,
       "started_at": "2026-12-19T03:14:37.542Z",
       "completed_at": null,
@@ -518,21 +518,21 @@
         "M-009"
       ],
       "topo_level": 6,
-      "status": "in_progress",
+      "status": "done",
       "claimed_by": "tab-b024d62a76291b5a",
       "claimed_at": "2026-12-19T03:14:25.149Z",
-      "heartbeat_at": "2026-12-19T03:55:59.062Z",
+      "heartbeat_at": "2026-12-19T03:59:11.701Z",
       "current_stage": null,
       "started_at": "2026-12-19T03:14:25.149Z",
-      "completed_at": null,
+      "completed_at": "2026-12-19T03:59:11.701Z",
       "auto_pass_count": 0,
       "attempt": 1,
       "name": "Headless CI & Multi-format Ingestion",
       "slug": "headless-ci-ingestion",
       "risk_path": "M",
-      "claimed_pid": 21808,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa"
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-027": {
       "depends_on": [
@@ -898,17 +898,17 @@
     },
     "tab-b024d62a76291b5a": {
       "started_at": "2026-12-19T03:14:25.149Z",
-      "last_seen": "2026-12-19T03:55:59.062Z",
-      "claimed_modules": [
+      "last_seen": "2026-12-19T03:59:11.701Z",
+      "claimed_modules": [],
+      "completed_modules": [
         "M-026"
       ],
-      "completed_modules": [],
       "failed_modules": [],
       "skipped_modules": []
     },
     "tab-5a6d791d31cc89bc": {
       "started_at": "2026-12-19T03:14:37.542Z",
-      "last_seen": "2026-12-19T03:52:50.641Z",
+      "last_seen": "2026-12-19T03:58:29.249Z",
       "claimed_modules": [
         "M-023"
       ],
@@ -917,5 +917,5 @@
       "skipped_modules": []
     }
   },
-  "version": 1676
+  "version": 1683
 }

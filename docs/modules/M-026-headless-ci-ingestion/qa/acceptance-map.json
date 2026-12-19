@@ -5,8 +5,8 @@
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac1_cli_invokes_run_campaign_once_with_expected_parallelism",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; full exact-file run run_call_00_brP0P0kGi7p89ZPDaqgC7863 (103 passed)."
   },
   {
     "ac_id": "AC-2",
@@ -14,8 +14,8 @@
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac2_verdict_and_counts_match_campaign_status_and_exit_codes",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; full exact-file run run_call_00_brP0P0kGi7p89ZPDaqgC7863 (103 passed)."
   },
   {
     "ac_id": "AC-3",
@@ -23,8 +23,8 @@
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac3_config_errors_exit_2_single_masked_json_and_no_side_effects",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; full exact-file run run_call_00_brP0P0kGi7p89ZPDaqgC7863 (103 passed)."
   },
   {
     "ac_id": "AC-4",
@@ -32,8 +32,8 @@
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac4_campaign_report_files_match_stdout_and_report_error_is_evidence_only",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; full exact-file run run_call_00_brP0P0kGi7p89ZPDaqgC7863 (103 passed)."
   },
   {
     "ac_id": "AC-5",
@@ -41,8 +41,8 @@
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac5_incomplete_evidence_bundle_through_cli_downgraded_to_unknown",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; full exact-file run run_call_00_brP0P0kGi7p89ZPDaqgC7863 (103 passed)."
   },
   {
     "ac_id": "AC-6",
@@ -50,8 +50,8 @@
     "file": "services/agent-orchestrator/tests/test/test_headless_cli.py",
     "test_name": "test_ac6_cli_masks_secrets_in_stdout_stderr_and_keeps_single_json_object",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; full exact-file run run_call_00_brP0P0kGi7p89ZPDaqgC7863 (103 passed)."
   },
   {
     "ac_id": "AC-7",
@@ -59,8 +59,8 @@
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac7_parse_source_dispatches_every_supported_kind_and_refuses_unknown",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed); direct probe: 200 valid / 422 unsupported / 401 unauth."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; full exact-file run run_call_00_brP0P0kGi7p89ZPDaqgC7863 (103 passed); direct probe: 200 valid / 422 unsupported / 401 unauth."
   },
   {
     "ac_id": "AC-8",
@@ -68,8 +68,8 @@
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac8_chunk_markdown_nested_breadcrumb_is_deterministic_and_fence_aware",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; full exact-file run run_call_00_brP0P0kGi7p89ZPDaqgC7863 (103 passed)."
   },
   {
     "ac_id": "AC-9",
@@ -77,8 +77,8 @@
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac9_parser_fails_closed_on_corrupt_empty_oversize_and_zip_bomb",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; direct probe confirms 10_485_760 accepted, 10_485_761 refused with SourceTooLargeError."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; direct probe confirms 10_485_760 accepted, 10_485_761 refused with SourceTooLargeError."
   },
   {
     "ac_id": "AC-10",
@@ -86,8 +86,8 @@
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac10_batch_and_step_keys_and_chunker_are_byte_stable_and_existing_tests_kept",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed, incl. test_ingestion.py 91 tests)."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; full exact-file run run_call_00_brP0P0kGi7p89ZPDaqgC7863 (103 passed, incl. test_ingestion.py 91 tests)."
   },
   {
     "ac_id": "AC-11",
@@ -95,8 +95,8 @@
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac11_parsers_handle_external_refs_locally_without_network_or_subprocess",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; full exact-file run run_call_00_brP0P0kGi7p89ZPDaqgC7863 (103 passed)."
   },
   {
     "ac_id": "AC-12",
@@ -104,7 +104,7 @@
     "file": "services/agent-orchestrator/tests/test/test_ingestion_multiformat.py",
     "test_name": "test_ac12_secrets_in_every_format_are_masked_and_never_sent_out",
     "status": "pass",
-    "receipt": "run_call_00_ydd6E0ggzaOXqphmUzes9177",
-    "note": "Wave 2 on 4d511f204: node id passed; full exact-file run run_call_00_KoJoG7y23fQnJ1wvA0QQ0858 (103 passed)."
+    "receipt": "run_call_00_jir61An1CUCYAQR8Ercb0728",
+    "note": "Wave 2 re-validation on f5207d79b: node id passed; full exact-file run run_call_00_brP0P0kGi7p89ZPDaqgC7863 (103 passed)."
   }
 ]
