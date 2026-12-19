@@ -11,7 +11,7 @@ depends-on:
   - M-015
 blocked-by: []
 created: 2026-12-19T02:48:07Z
-last-updated: 2026-12-19T06:00:55Z
+last-updated: 2026-12-19T06:17:17Z
 current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:48:07Z
@@ -64,17 +64,35 @@ completed-stages:
     artifact: docs/modules/M-021-mobile-target-core/dev/05-dev-w1-mobile-target-core.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-19T06:00:54Z
+    completed-at: 2026-12-19T06:17:16Z
+  engineering-code-reviewer:
+    verdict: Changes-requested
+    artifact: docs/modules/M-021-mobile-target-core/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-19T06:16:36Z
+    rework-receipt:
+      checkpoint: msg_28cf1f1a6001xlZ1KBfXRBxWf1
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 4
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
   utility-security-auditor-review:
     verdict: Pass
     artifact: docs/modules/M-021-mobile-target-core/security/06-security-review.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-19T05:49:10Z
+    completed-at: 2026-12-19T06:07:41Z
     validation-receipt:
       candidate:
-        revision: 2a1d43239724b30a5bf35dd25f265d3235e4cfcf
-        tree: 2223ea6d2d7d7f9697e4c0c0a148c0faf7d5161c1e289051d7e320b5b1af7f15
+        revision: f9aa6aacba4e21fc29d84d0494828a3ab2988c99
+        tree: da7b90f15d69fcb6d366bd12ab0f86948c725fd6094cfec47e1f745cae711d4e
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 2cda6477e2d51ded75870a7bf358c52f4b77f301832015698088bfdb1fe8dcc1
         inputs: 676328fd69ce6bd3981cde8f299e53380c8a68e6529d7eddddb15188b06a1147
@@ -83,65 +101,18 @@ completed-stages:
       session: ses_3e880727de5203b42b02b72312c8f1fea610cffc7f49bddd26a72f1873659f11
       seat: security-auditor
       artifact: docs/modules/M-021-mobile-target-core/security/06-security-review.md
-  engineering-code-reviewer:
-    verdict: Changes-requested
-    artifact: docs/modules/M-021-mobile-target-core/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    blockers:
-      - code: STREAMING_TIMEOUT_DEADLOCK
-        description: "Both `_run_allowlisted` implementations block in `stream.read(65536)` before the `proc.wait(timeout=15)` timeout is reached, so a hung adb/axe child never returns and a child writing >64 KiB stderr deadlocks because stdout is read to EOF first; the async `/targets/*` routes invoke this synchronously, freezing the orchestrator event loop. Correction: enforce a single monotonic deadline across the streaming reads (selector/reader threads + kill on expiry), drain stdout and stderr concurrently, add hung-child and stderr-flood tests."
-        request_ref: AC-12
-        check: "python C:\\Users\\quoctm\\AppData\\Local\\Temp\\ai-studio\\sessions\\f7580be3db350a949597fe82e071e08b7186aac1471d1b38de8c498145cd955b\\repro_stream_hang.py → HUNG_CHILD: alive_after_18s=True; STDERR_FLOOD: alive_after_8s=True"
-        task_id: ses_f0498ef50b314b7c5159390549ae1a9c4b152fd87f0c68f6bad1cd7bdad160a8
-      - code: PASS_GATE_RUN_ID_INFERENCE
-        description: "`_gate_pass` (app/campaigns/service.py:364-367) now derives `run_id` from `evidence_dir`'s parent directory name, so a PASS accepts any `<root>/<project>/<anything>/<case>` bundle without an explicit `run_id` and records the row with `run_id=NULL`, weakening the SEC-M13-02 fail-closed evidence/verdict gate. The change is outside F-077 scope and exists only because `tests/test/test_target_mobile_evidence.py:137-153` (`_record`) omits `run_id`. Correction: revert service.py:364-367 (missing run_id → UNKNOWN) and have qa-engineer pass `run_id=RUN_ID` in `_record`."
-        request_ref: AC-21
-        check: git diff 9db9adf34 2a1d43239 -- services/agent-orchestrator/app/campaigns/service.py (adds _gate_pass run_id inference at 364-367); tests/test/test_target_mobile_evidence.py:137-153 omits run_id
-        task_id: ses_f0498ef50b314b7c5159390549ae1a9c4b152fd87f0c68f6bad1cd7bdad160a8
-      - code: ERROR_BODY_MISSING_DETAILS
-        description: '`_error` (app/api/targets_router.py:31-35) emits only `{"code","message"}`; `TargetError.details` (e.g. masked stderr, ambiguity counts) is dropped from every `/targets/*` error response, violating the D-3/AC-7 contract `{"detail":{"code","message","details"}}`. Correction: add `"details": exc.details` to `_error` and assert the key in the AC-7 oracle.'
-        request_ref: AC-7
-        check: services/agent-orchestrator/app/api/targets_router.py:31-35 (content has only code and message; no test asserts detail.details)
-        task_id: ses_f0498ef50b314b7c5159390549ae1a9c4b152fd87f0c68f6bad1cd7bdad160a8
-    completed-at: 2026-12-19T05:52:20Z
-    rework-receipt:
-      checkpoint: msg_28cdbb948001X9udffdPpSRqbl
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated:
-        - engineering-qa-engineer-wave-2
-      round: 1
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
-    validation-receipt:
-      candidate:
-        revision: 2a1d43239724b30a5bf35dd25f265d3235e4cfcf
-        tree: 2223ea6d2d7d7f9697e4c0c0a148c0faf7d5161c1e289051d7e320b5b1af7f15
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 2cda6477e2d51ded75870a7bf358c52f4b77f301832015698088bfdb1fe8dcc1
-        inputs: 676328fd69ce6bd3981cde8f299e53380c8a68e6529d7eddddb15188b06a1147
-        lane: M-021
-      stage: engineering-code-reviewer
-      session: ses_f0498ef50b314b7c5159390549ae1a9c4b152fd87f0c68f6bad1cd7bdad160a8
-      seat: code-reviewer
-      artifact: docs/modules/M-021-mobile-target-core/reviewer/08-review-report.md
 kpi:
-  tokens-total: 184105436
+  tokens-total: 244028126
   cycle-time-start: 2026-12-19T02:48:07Z
   tokens-by-stage:
     engineering-business-analyst: 5607304
     engineering-solution-designer: 4515058
     engineering-qa-engineer-wave-1: 29419375
     utility-security-auditor-design: 2089928
-    engineering-backend-developer-wave-1: 15346596
-    engineering-qa-engineer-wave-2: 3245105
-    utility-security-auditor-review: 533725
-    engineering-code-reviewer: 3276714
+    engineering-backend-developer-wave-1: 19677309
+    engineering-qa-engineer-wave-2: 5058788
+    utility-security-auditor-review: 1101772
+    engineering-code-reviewer: 4802504
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -152,11 +123,11 @@ kpi:
     engineering-solution-designer: 0.0881
     engineering-qa-engineer-wave-1: 0.3848
     utility-security-auditor-design: 0.079
-    engineering-backend-developer-wave-1: 0.2681
-    engineering-qa-engineer-wave-2: 0.0801
-    utility-security-auditor-review: 0.0255
-    engineering-code-reviewer: 0.0858
-  cost-usd: 3.3993999999999995
+    engineering-backend-developer-wave-1: 0.3021
+    engineering-qa-engineer-wave-2: 0.1043
+    utility-security-auditor-review: 0.0379
+    engineering-code-reviewer: 0.1069
+  cost-usd: 4.466499999999998
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -183,7 +154,8 @@ escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
-  engineering-qa-engineer-wave-2: 1
+  engineering-qa-engineer-wave-2: 2
+  utility-security-auditor-review: 1
 locked-fields: []
 version: 1
 finalizers: []
@@ -202,11 +174,12 @@ clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 3
   engineering-qa-engineer-wave-2: 2
-  engineering-code-reviewer: 1
+  engineering-code-reviewer: 4
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-19T05:16:21.762Z
   utility-security-auditor-design: 2026-12-19T05:16:21.762Z
-  engineering-qa-engineer-wave-2: 2026-12-19T05:52:20.249Z
+  engineering-qa-engineer-wave-2: 2026-12-19T06:08:32.720Z
+  utility-security-auditor-review: 2026-12-19T06:00:57.864Z
 ---
 # Pipeline State: Mobile & Target Core
 
@@ -222,8 +195,8 @@ Kiểm thử app di động thật qua Accessibility Tree: port TargetAdapter tr
 - engineering-qa-engineer-wave-1: Pass (2026-12-19)
 - utility-security-auditor-design: Pass (2026-12-19)
 - engineering-backend-developer-wave-1: Pass (2026-12-19)
-- utility-security-auditor-review: Pass (2026-12-19)
 - engineering-code-reviewer: Changes-requested (2026-12-19)
+- utility-security-auditor-review: Pass (2026-12-19)
 - engineering-qa-engineer-wave-2: running (started 2026-12-19 05:31Z)
 - utility-evidence-auditor: queued
 

@@ -82,30 +82,18 @@ def _guard_subprocess(monkeypatch):
     return calls
 
 
-class _FakePopen:
-    def __init__(self, args, **kwargs):
-        self.args = args
-        self.returncode = 0
-
-    def communicate(self, input=None, timeout=None):
-        return (b"", b"")
-
-    def wait(self, timeout=None):
-        return 0
-
-
 def _capture_subprocess(monkeypatch, stdout: str = ""):
     calls: list[list[str]] = []
 
     def _run(argv, *args, **kwargs):
-        assert kwargs.get("shell", False) is False, "argv list only, never shell=True"
-        calls.append([str(part) for part in argv])
-        return subprocess.CompletedProcess(argv, 0, stdout=stdout, stderr="")
+        raise AssertionError(
+            "subprocess.run/check_output must not be used; streaming Popen is the only path"
+        )
 
     def _popen(argv, *args, **kwargs):
         assert kwargs.get("shell", False) is False, "argv list only, never shell=True"
         calls.append([str(part) for part in argv])
-        return _FakePopen(argv, **kwargs)
+        return _StreamProc((stdout,) if stdout else (), (), 0, False)
 
     monkeypatch.setattr(subprocess, "run", _run)
     monkeypatch.setattr(subprocess, "check_output", _run)

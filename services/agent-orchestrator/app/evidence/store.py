@@ -140,15 +140,6 @@ def _extension_entry(item: Any) -> dict[str, Any]:
     return {"value": str(item)}
 
 
-#: F-047 v2 bundle: a PASS is only reusable with all four artefacts present,
-#: readable and hash-matching (BR-15/BR-16, AC-54).
-V2_KINDS: tuple[str, ...] = ("screenshot", "trace", "video", "log")
-
-#: SCR-2 evidence profile for a process case (`python -c` / pytest child, no
-#: browser): it owes its log only — browser kinds are absent by design, not
-#: missing.
-PROCESS_EVIDENCE_KINDS: tuple[str, ...] = ("log",)
-
 #: M-021 / F-077 (D-5): a mobile target case owes screenshot + log + ui_tree;
 #: V2_KINDS is unchanged for browser cases.
 MOBILE_TARGET_KINDS: tuple[str, ...] = ("screenshot", "log", "ui_tree")
@@ -232,24 +223,7 @@ class EvidenceStore:
         from app.security.secret_masker import mask
 
         masked = mask(text)
-        record = self.record_text(
-            kind=kind, filename=filename, text=masked, **ids
-        )
-        directory = self.case_dir(ids["project_id"], ids["run_id"], ids["case_id"])
-        manifest = directory / "manifest.json"
-        try:
-            entries = json.loads(manifest.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            entries = []
-        if isinstance(entries, list):
-            with _manifest_lock(directory):
-                temporary = manifest.with_suffix(".json.part")
-                temporary.write_text(
-                    json.dumps({"entries": entries}, indent=2, ensure_ascii=False),
-                    encoding="utf-8",
-                )
-                os.replace(temporary, manifest)
-        return record
+        return self.record_text(kind=kind, filename=filename, text=masked, **ids)
 
     def write_extension_report(
         self,

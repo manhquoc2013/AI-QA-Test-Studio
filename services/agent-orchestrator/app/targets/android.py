@@ -149,7 +149,7 @@ def parse_uiautomator_xml(
 def check_touch_target_48dp(
     envelope: dict[str, Any], density_dpi: int = 160
 ) -> list[dict[str, Any]]:
-    """Pure-Python check: clickable nodes narrower than 48dp (F-075)."""
+    """Pure-Python check: clickable nodes under 48dp in width or height (F-075)."""
     try:
         dpi = int(density_dpi)
     except (TypeError, ValueError):
@@ -163,9 +163,15 @@ def check_touch_target_48dp(
             continue
         bounds = node.get("bounds_px") or [0, 0, 0, 0]
         width = int(bounds[2]) - int(bounds[0])
-        if width < floor_px:
+        height = int(bounds[3]) - int(bounds[1])
+        if width < floor_px or height < floor_px:
             violations.append(
-                {"ref": node.get("ref"), "width_px": width, "min_px": floor_px}
+                {
+                    "ref": node.get("ref"),
+                    "width_px": width,
+                    "height_px": height,
+                    "min_px": floor_px,
+                }
             )
     return violations
 
@@ -236,40 +242,6 @@ def _run_allowlisted(argv: list[str]) -> str:
         raise TargetError("TARGET_ERROR", "adb command timed out") from None
     except (OSError, subprocess.SubprocessError) as exc:
         raise TargetError("TARGET_ERROR", mask(str(exc))) from None
-    if not hasattr(getattr(proc, "stdout", None), "read"):
-        # A non-streaming test double exposes no pipe: use the blocking stub.
-        try:
-            proc.wait(timeout=_CMD_TIMEOUT_SECONDS)
-        except subprocess.TimeoutExpired:
-            _kill_child(proc)
-            raise TargetError("TARGET_ERROR", "adb command timed out") from None
-        except Exception:
-            pass
-        try:
-            done = subprocess.run(
-                argv,
-                capture_output=True,
-                text=True,
-                timeout=_CMD_TIMEOUT_SECONDS,
-                shell=False,
-            )
-        except subprocess.TimeoutExpired:
-            raise TargetError("TARGET_ERROR", "adb command timed out") from None
-        except (OSError, subprocess.SubprocessError) as exc:
-            raise TargetError("TARGET_ERROR", mask(str(exc))) from None
-        stdout = done.stdout or ""
-        stderr = done.stderr or ""
-        if len(stdout) > MAX_TOOL_OUTPUT_BYTES or len(stderr) > MAX_TOOL_OUTPUT_BYTES:
-            raise TargetError("TARGET_ERROR", "adb output exceeded the pre-parse size cap")
-        if done.returncode != 0:
-            masked = mask(stderr.strip())[:500]
-            raise TargetError(
-                "TARGET_ERROR",
-                f"adb exited {done.returncode}: {masked}",
-                {"stderr": masked},
-            )
-        return stdout
-
     deadline = time.monotonic() + _CMD_TIMEOUT_SECONDS
     out = _StreamCollector()
     err = _StreamCollector()

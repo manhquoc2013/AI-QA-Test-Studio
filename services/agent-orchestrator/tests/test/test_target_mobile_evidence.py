@@ -197,7 +197,9 @@ def test_ac21_bundle_verify_sha256_mobile_kinds_and_incomplete_no_pass(tmp_path)
     missing = store_mod.verify_bundle_dir(missing_dir, required=kinds)
     assert missing["status"] == "incomplete"
     assert "ui_tree" in missing["missing"]
-    run_missing = _record(conn, tmp_path / "evidence_missing", missing_dir)
+    run_missing = _record(
+        conn, tmp_path / "evidence_missing", missing_dir, run_id=RUN_ID + "-missing"
+    )
     assert run_missing["verdict"] != "PASS", "missing ui_tree must not record PASS"
 
     # hash mismatch -> incomplete, no PASS
@@ -205,7 +207,7 @@ def test_ac21_bundle_verify_sha256_mobile_kinds_and_incomplete_no_pass(tmp_path)
     log_path.write_bytes(b"tampered after manifest")
     tampered = store.verify_bundle(PROJECT_ID, RUN_ID, CASE_ID, required=kinds)
     assert tampered["status"] == "incomplete"
-    run_tampered = _record(conn, root, case_dir, run_id=RUN_ID + "-tampered")
+    run_tampered = _record(conn, root, case_dir)
     assert run_tampered["verdict"] != "PASS", "hash mismatch must not record PASS"
 
 
@@ -323,7 +325,8 @@ def test_ac23_secrets_in_log_masked_before_write(tmp_path):
             encoding="utf-8"
         )
     )
-    assert any(entry["kind"] == "log" for entry in manifest["entries"])
+    assert isinstance(manifest, list), "canonical manifest is the array shape"
+    assert any(entry["kind"] == "log" for entry in manifest)
 
 
 # --------------------------------------------------------------------- AC-24

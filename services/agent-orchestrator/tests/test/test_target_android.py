@@ -94,32 +94,18 @@ def _guard_subprocess(monkeypatch):
     return calls
 
 
-class _FakePopen:
-    def __init__(self, args, **kwargs):
-        self.args = args
-        self.returncode = 0
-        self.stdout = b""
-        self.stderr = b""
-
-    def communicate(self, input=None, timeout=None):
-        return (b"", b"")
-
-    def wait(self, timeout=None):
-        return 0
-
-
 def _capture_subprocess(monkeypatch):
     calls: list[list[str]] = []
 
     def _run(argv, *args, **kwargs):
-        assert kwargs.get("shell", False) is False, "argv list only, never shell=True"
-        calls.append([str(part) for part in argv])
-        return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+        raise AssertionError(
+            "subprocess.run/check_output must not be used; streaming Popen is the only path"
+        )
 
     def _popen(argv, *args, **kwargs):
         assert kwargs.get("shell", False) is False, "argv list only, never shell=True"
         calls.append([str(part) for part in argv])
-        return _FakePopen(argv, **kwargs)
+        return _StreamProc((), (), 0, False)
 
     monkeypatch.setattr(subprocess, "run", _run)
     monkeypatch.setattr(subprocess, "check_output", _run)
@@ -365,9 +351,10 @@ def test_ac11_touch_target_48dp_and_missing_name_checks_are_pure_python(
     boundary_fail = parse(_xml([("Edge", "", True, "[0,0,47,48]")]), "sid-b2")
     assert android.check_touch_target_48dp(boundary_pass, 160) == []
     assert android.check_touch_target_48dp(boundary_fail, 160)
-    # at 320 dpi the 48dp floor is 96px, so 95px is the new boundary
-    assert android.check_touch_target_48dp(parse(_xml([("D", "", True, "[0,0,96,48]")]), "s1"), 320) == []
-    assert android.check_touch_target_48dp(parse(_xml([("D", "", True, "[0,0,95,48]")]), "s2"), 320)
+    # at 320 dpi the 48dp floor is 96px; min(width, height) enforces both axes
+    assert android.check_touch_target_48dp(parse(_xml([("D", "", True, "[0,0,96,96]")]), "s1"), 320) == []
+    assert android.check_touch_target_48dp(parse(_xml([("D", "", True, "[0,0,95,96]")]), "s2"), 320)
+    assert android.check_touch_target_48dp(parse(_xml([("D", "", True, "[0,0,96,95]")]), "s3"), 320)
 
     unnamed_xml = _xml([("", "", True, "[0,0,480,120]"), ("Named", "", True, "[0,0,480,120]")])
     unnamed_env = parse(unnamed_xml, "sid-u")
