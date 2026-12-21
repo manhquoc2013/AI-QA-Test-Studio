@@ -58,10 +58,36 @@ def get_usage_summary(
 def get_usage_budget(
     request: Request,
     run_id: str | None = Query(default=None),
+    project_id: str | None = Query(default=None),
+    workspace_id: str | None = Query(default=None),
 ) -> dict[str, Any]:
-    """The effective limits, what a run has spent, and what remains (AC-12)."""
+    """The effective limits, what a run has spent, and what remains (AC-12).
+
+    Limits resolve down the M-015 ladder: ``project_id``/``workspace_id`` when
+    given, else derived from ``run_id`` (its run's project and that project's
+    workspace), else global — the same effective scope the runtime enforces.
+    """
     store = _require_usage_keys(request)
-    return budget_status(request.app.state.connection, store, run_id=run_id)
+    conn = request.app.state.connection
+    if project_id is None and run_id:
+        row = conn.execute(
+            "SELECT project_id FROM execution_runs WHERE id = ?", (run_id,)
+        ).fetchone()
+        if row is not None and row[0]:
+            project_id = str(row[0])
+    if project_id and workspace_id is None:
+        row = conn.execute(
+            "SELECT workspace_path FROM projects WHERE id = ?", (project_id,)
+        ).fetchone()
+        if row is not None and row[0]:
+            workspace_id = str(row[0])
+    return budget_status(
+        conn,
+        store,
+        run_id=run_id,
+        project_id=project_id,
+        workspace_id=workspace_id,
+    )
 
 
 __all__ = ["router"]

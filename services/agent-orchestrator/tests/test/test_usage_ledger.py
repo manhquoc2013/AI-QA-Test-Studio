@@ -718,3 +718,87 @@ def test_ac6_legacy_runtime_without_settings_never_touches_the_ledger(h: Harness
     assert result.ok is True
     assert h.usage_rows() == []
     assert h.net.count() == 0
+
+
+# -- SEC-M029-01: provider usage ints beyond SQLite INT64 must not lose rows ----
+
+
+def test_sec_m029_01_oversized_provider_usage_is_clamped_and_cap_does_not_fail_open(
+    h: Harness,
+) -> None:
+    """Closure oracle SEC-M029-01 (threat model B4->B3).
+
+    Provider-controlled usage ints beyond SQLite INT64 must be clamped to
+    ``[0, INT64_MAX]`` before INSERT so no row is lost to OverflowError and an
+    opted-in ``usage.budget.max_tokens_per_run`` cap cannot fail open.
+    """
+    _runtime_prereqs(h)
+    from app.agents.runtime import BudgetExceeded
+    from app.llm.usage import INT64_MAX, UsageLedger, UsageRow
+
+    huge = 10**30
+    ledger = UsageLedger(h.conn)
+    ledger.record(
+        UsageRow(
+            run_id=None,
+            step_key="sec.01",
+            role="unassigned",
+            provider_id="pa",
+            model="gpt-4o-mini",
+            prompt_id=None,
+            prompt_version=None,
+            tokens_in=huge,
+            tokens_out=huge,
+            tokens_estimated=0,
+            latency_ms=huge,
+            fallback_used=0,
+            status="OK",
+        )
+    )
+    rows = h.usage_rows()
+    assert len(rows) == 1, "the clamped row must be stored, never lost to OverflowError"
+    assert rows[0]["tokens_in"] == INT64_MAX
+    assert rows[0]["tokens_out"] == INT64_MAX
+    assert 0 <= rows[0]["latency_ms"] <= INT64_MAX
+    h.conn.execute("DELETE FROM llm_usage")
+    h.conn.commit()
+
+    # End-to-end: call 1 reports an out-of-range usage count; the ledger row is
+    # kept and the run's token cap still blocks call 2 (never fails open).
+    h.seed_provider("pa")
+    h.bind_all("pa", "gpt-4o-mini")
+    insert_project(h.conn, "P91")
+    insert_run(h.conn, "RS1", "P91")
+    h.net.queue(
+        "pa.m029.test",
+        {"content": '{"ok": true}', "usage": {"prompt_tokens": huge, "completion_tokens": 7}},
+    )
+    assert h.set_setting(TOKENS_KEY, 1000).status_code == 200
+    result = runtime_with_client(
+        make_factory(h.store).client_for("test_architect"),
+        h.store,
+        role=None,
+        run_id="RS1",
+        project_id="P91",
+    ).run_step(
+        "sec.01.call1", system="SYS!", user="USR!", schema=_Out, max_tokens=10, skill_pins={}
+    )
+    assert result.ok is True
+    rows = h.usage_rows("run_id = ?", ("RS1",))
+    assert len(rows) == 1, "a clamped usage row must still be accounted in the run"
+    assert rows[0]["tokens_in"] == INT64_MAX
+    assert rows[0]["tokens_out"] == 7
+
+    blocked = runtime_with_client(
+        make_factory(h.store).client_for("test_architect"),
+        h.store,
+        role=None,
+        run_id="RS1",
+        project_id="P91",
+    )
+    with pytest.raises(BudgetExceeded):
+        blocked.run_step(
+            "sec.01.call2", system="SYS!", user="USR!", schema=_Out, max_tokens=10, skill_pins={}
+        )
+    assert h.net.count("pa.m029.test") == 1, "the cap must not fail open after a clamped row"
+    assert len(h.usage_rows("run_id = ?", ("RS1",))) == 1

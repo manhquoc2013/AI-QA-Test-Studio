@@ -11,7 +11,7 @@ depends-on:
   - M-017
 blocked-by: []
 created: 2026-12-19T02:56:17Z
-last-updated: 2026-12-21T06:07:17Z
+last-updated: 2026-12-21T06:21:35Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:56:17Z
@@ -67,16 +67,41 @@ completed-stages:
     artifact: docs/modules/M-029-model-usage/dev/05-dev-w1-model-usage.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-21T06:07:16Z
+    completed-at: 2026-12-21T06:21:34Z
+  engineering-qa-engineer-wave-2:
+    verdict: Changes-requested
+    artifact: docs/modules/M-029-model-usage/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: SEC_M029_C1_BUDGET_GATE_TOOL_ROUNDS
+        description: "Run-level `usage.budget.*` cap is not enforced before tool-round adapter calls: `_check_usage_budget` has one call site (`app/agents/runtime.py:1107`); `_complete_with_tools` rounds 2+/final chat (`runtime.py:764,809`) only call `_charge_tool_round` (`runtime.py:814-836`), which checks only profile `self._budget`, and round 1's tool_defs charge (`runtime.py:750-753`) bypasses the gate. Fix: call `_check_usage_budget` before every `reply_with` in `_complete_with_tools` with that round's charge (tool defs + pending messages, and max_tokens ceiling for the final chat), raising `BudgetExceeded` with 0 provider requests and 0 new `llm_usage` rows; then QA wave 2 re-runs the 5 oracle files (expect 78/78)."
+        request_ref: F-097-AC-9 (and F-097-AC-10)
+        check: 'python -m pytest tests/test/test_budget_guard.py -k sec_m029_c1 -q (cwd services/agent-orchestrator; receipt run_call_00_Ng5SCsPh5JHZYCI5k91i6350: 2 failed, "DID NOT RAISE BudgetExceeded")'
+        task_id: ses_39a6a0ae5b64478aad23eb4d6448cd03486a4004bd6dbae3d5f06c45fb775715
+    completed-at: 2026-12-21T06:16:07Z
+    rework-receipt:
+      checkpoint: msg_2973e3a0a001X7tppOL2lXXOLP
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
 kpi:
-  tokens-total: 77271488
+  tokens-total: 109885555
   cycle-time-start: 2026-12-19T02:56:17Z
   tokens-by-stage:
     engineering-business-analyst: 3693593
     engineering-solution-designer: 3728856
     engineering-qa-engineer-wave-1: 16664707
     utility-security-auditor-design: 662826
-    engineering-backend-developer-wave-1: 24869259
+    engineering-backend-developer-wave-1: 26201890
+    engineering-qa-engineer-wave-2: 6412177
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -87,20 +112,23 @@ kpi:
     engineering-solution-designer: 0.0967
     engineering-qa-engineer-wave-1: 0.2932
     utility-security-auditor-design: 0.0267
-    engineering-backend-developer-wave-1: 0.3243
-  cost-usd: 1.3864
+    engineering-backend-developer-wave-1: 0.334
+    engineering-qa-engineer-wave-2: 0.1097
+  cost-usd: 1.8301
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
     utility-security-auditor-design: etc-ai/deepseek-flash
     engineering-backend-developer-wave-1: etc-ai/deepseek-flash
+    engineering-qa-engineer-wave-2: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
     engineering-qa-engineer-wave-1: 2
     utility-security-auditor-design: 1
     engineering-backend-developer-wave-1: 2
+    engineering-qa-engineer-wave-2: 3
   first-code-at: 2026-12-21T05:35:55.352Z
   first-code-latency-ms: 182378352
   first-code-seat: qa-engineer
@@ -125,6 +153,7 @@ feature-req: |
 clarification-notes: ""
 review-rounds:
   engineering-backend-developer-wave-1: 1
+  engineering-qa-engineer-wave-2: 1
 ---
 # Pipeline State: Model Usage & Cost Control
 
@@ -140,7 +169,7 @@ Sử dụng model & tài nguyên LLM: adapter đọc usage của provider hoặc
 - engineering-qa-engineer-wave-1: Pass (2026-12-21)
 - utility-security-auditor-design: Pass (2026-12-21)
 - engineering-backend-developer-wave-1: Pass (2026-12-21)
-- engineering-qa-engineer-wave-2: running (started 2026-12-21 06:07Z)
+- engineering-qa-engineer-wave-2: Changes-requested (2026-12-21)
 - utility-security-auditor-review: running (started 2026-12-21 06:07Z)
 - engineering-code-reviewer: running (started 2026-12-21 06:07Z)
 - utility-evidence-auditor: queued

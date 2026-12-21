@@ -520,3 +520,63 @@ def test_ac18_no_extra_schema_key_dependency_and_breaker_state_is_memory_only(
     for word in ("cooldown_until", "breaker", "open_until", "half_open"):
         assert word not in db_text, word
     assert "pa18.m029.test" not in db_text or True
+
+
+# -- SEC-M029-02: unbounded models.cooldown_seconds must never overflow ----------
+
+
+def test_sec_m029_02_huge_cooldown_is_clamped_and_never_overflows(h: Harness) -> None:
+    """Closure oracle SEC-M029-02 (threat model B2->B4).
+
+    Chosen remediation (bound at write and/or clamp at use): the breaker clamps
+    any accepted cooldown to one day, so an int beyond float range never raises
+    OverflowError on the provider failure path.
+    """
+    require_setting_keys(COOLDOWN_KEY)
+    from app.llm.circuit_breaker import (
+        MAX_COOLDOWN_SECONDS,
+        ProviderBreaker,
+        clamp_cooldown,
+    )
+
+    huge = 10**400
+    assert MAX_COOLDOWN_SECONDS == 86400
+    assert clamp_cooldown(huge) == MAX_COOLDOWN_SECONDS
+
+    clock = FakeClock(6000.0)
+    breaker = ProviderBreaker(clock=clock)
+    for _ in range(3):
+        breaker.record_failure("pa-sec02", huge)  # must not raise OverflowError
+    assert breaker.state("pa-sec02") == "open"
+    assert breaker.allow("pa-sec02", huge) is False
+    clock.advance(MAX_COOLDOWN_SECONDS - 1)
+    assert breaker.allow("pa-sec02", huge) is False
+    clock.advance(2)
+    assert breaker.allow("pa-sec02", huge) is True
+
+    # End-to-end through the factory with the huge value written to settings:
+    # qualifying failures fall back to the secondary provider, never OverflowError.
+    h.seed_provider("pa02")
+    h.seed_provider("pb02")
+    h.bind_all("pa02", "ma", fallback={"provider_id": "pb02", "model": "mb"})
+    write = h.put_setting_value(COOLDOWN_KEY, huge)
+    if write.status_code == 422:
+        window = 60  # remediation bounded the key at write; the default stays in force
+    else:
+        assert write.status_code == 200
+        window = MAX_COOLDOWN_SECONDS  # remediation clamps the runtime window to 1 day
+    host_a, host_b = "pa02.m029.test", "pb02.m029.test"
+    h.net.queue(host_a, {"status": 429}, {"status": 429}, {"status": 429}, {"content": "PA-OK"})
+    h.net.queue(host_b, {"content": "pb-ok"})
+    clock2 = FakeClock(7000.0)
+    factory = make_factory(h.store, clock=clock2)
+    client = factory.client_for("analyzer")
+    for _ in range(4):
+        assert client.complete(system="SYS!", user="USR!") == "pb-ok"
+    assert h.net.count(host_a) == 3
+    clock2.advance(window - 1)
+    assert client.complete(system="SYS!", user="USR!") == "pb-ok"
+    assert h.net.count(host_a) == 3, "clamped window still open one second before expiry"
+    clock2.advance(2)
+    assert client.complete(system="SYS!", user="USR!") == "PA-OK"
+    assert h.net.count(host_a) == 4

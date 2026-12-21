@@ -171,42 +171,37 @@ def summary(
 ) -> dict[str, Any]:
     """The seven summary keys (AC-4); cost is ``None`` when any token row is unpriced."""
     where, params = _filters(project_id=project_id, run_id=run_id, role=role)
-    totals = conn.execute(
-        "SELECT COUNT(*), COALESCE(SUM(tokens_in), 0), COALESCE(SUM(tokens_out), 0),"
-        " COALESCE(SUM(fallback_used), 0) FROM llm_usage" + where,
-        params,
-    ).fetchone()
-    calls, tokens_in, tokens_out, fallback_calls = (int(value or 0) for value in totals)
-
-    latencies = [
-        int(row[0])
-        for row in conn.execute(
-            "SELECT latency_ms FROM llm_usage"
-            + (where + " AND latency_ms IS NOT NULL" if where else " WHERE latency_ms IS NOT NULL"),
-            params,
-        )
-    ]
-
+    # SEC-M029-C2: sums run in Python over int64-clamped rows, never SQLite SUM,
+    # so two provider values near INT64_MAX cannot overflow the aggregate.
+    calls = tokens_in = tokens_out = fallback_calls = 0
+    latencies: list[int] = []
     cost = Decimal(0)
     priced = True
-    for model, row_in, row_out in conn.execute(
-        "SELECT model, tokens_in, tokens_out FROM llm_usage" + where, params
+    for model, row_in, row_out, row_fallback, latency in conn.execute(
+        "SELECT model, tokens_in, tokens_out, fallback_used, latency_ms FROM llm_usage" + where,
+        params,
     ):
-        row_in = int(row_in or 0)
-        row_out = int(row_out or 0)
-        if row_in == 0 and row_out == 0:
+        calls += 1
+        tin = int(row_in or 0)
+        tout = int(row_out or 0)
+        tokens_in += tin
+        tokens_out += tout
+        fallback_calls += int(row_fallback or 0)
+        if latency is not None:
+            latencies.append(int(latency))
+        if tin == 0 and tout == 0:
             continue  # a zero-token row costs zero, priced or not
         entry = catalog.get(model) if isinstance(catalog, Mapping) else lookup(model)
-        amount = cost_for(row_in, row_out, entry)
+        amount = cost_for(tin, tout, entry)
         if amount is None:
             priced = False
-            break
-        cost += amount
+        else:
+            cost += amount
 
     return {
         "tokens_in": tokens_in,
         "tokens_out": tokens_out,
-        "cost_usd": None if calls == 0 else (float(cost) if priced else None),
+        "cost_usd": None if calls == 0 or not priced else float(cost),
         "calls": calls,
         "latency_p50_ms": _percentile(latencies, 0.50),
         "latency_p95_ms": _percentile(latencies, 0.95),
@@ -224,26 +219,59 @@ def connection_for(settings: Any) -> Any:
     return None
 
 
-def _resolve(settings: Any, key: str, *, scope: str, scope_id: str) -> Any:
-    """One resolved value, fail-open to the key's own default on any fault."""
+def _resolve(settings: Any, key: str, *, project_id: Any = None, workspace_id: Any = None) -> Any:
+    """Resolve ``key`` down the M-015 ladder (project > workspace > global).
+
+    A layer that is absent or unreadable is skipped; the declared default of the
+    first layer that resolves stands. Never raises (a settings fault must not
+    block a call).
+    """
     if settings is None:
         return None
-    try:
-        resolved = settings.resolve(key=key, scope=scope, scope_id=scope_id)
-    except Exception:  # noqa: BLE001 - a settings fault must not block a call
-        return None
-    if resolved is None:
-        return None
-    return getattr(resolved, "value", None)
+    layers: list[tuple[str, str]] = []
+    if project_id:
+        layers.append(("project", str(project_id)))
+    if workspace_id:
+        try:
+            from app.settings.resolve import normalize_workspace_id
+
+            normalized = normalize_workspace_id(workspace_id)
+        except Exception:  # noqa: BLE001 - an unnormalisable path leaves no layer
+            normalized = ""
+        if normalized:
+            layers.append(("workspace", normalized))
+    layers.append(("global", ""))
+    for scope, scope_id in layers:
+        try:
+            resolved = settings.resolve(key=key, scope=scope, scope_id=scope_id)
+        except Exception:  # noqa: BLE001 - absent layer or settings fault
+            continue
+        if resolved is not None:
+            return getattr(resolved, "value", None)
+    return None
 
 
 def read_usage_settings(
-    settings: Any, *, scope: str = "global", scope_id: str = ""
+    settings: Any,
+    *,
+    project_id: Any = None,
+    workspace_id: Any = None,
+    scope: str | None = None,
+    scope_id: str = "",
 ) -> tuple[int | None, Decimal | None, int]:
-    """``(max_tokens, max_cost_usd, cooldown_seconds)``; limits stay ``None`` unset."""
-    tokens = _resolve(settings, MAX_TOKENS_KEY, scope=scope, scope_id=scope_id)
-    cost = _resolve(settings, MAX_COST_KEY, scope=scope, scope_id=scope_id)
-    cooldown = _resolve(settings, COOLDOWN_KEY, scope=scope, scope_id=scope_id)
+    """``(max_tokens, max_cost_usd, cooldown_seconds)`` at the effective scope.
+
+    ``project_id`` / ``workspace_id`` walk the M-015 ladder (AC-9/AC-11: a limit
+    written at project scope is the one enforced); ``scope`` / ``scope_id`` stay
+    accepted for a factory bound to one scope.
+    """
+    if scope == "project" and project_id is None and scope_id:
+        project_id = scope_id
+    elif scope == "workspace" and workspace_id is None and scope_id:
+        workspace_id = scope_id
+    tokens = _resolve(settings, MAX_TOKENS_KEY, project_id=project_id, workspace_id=workspace_id)
+    cost = _resolve(settings, MAX_COST_KEY, project_id=project_id, workspace_id=workspace_id)
+    cooldown = _resolve(settings, COOLDOWN_KEY, project_id=project_id, workspace_id=workspace_id)
 
     max_tokens = tokens if isinstance(tokens, int) and not isinstance(tokens, bool) else None
     max_cost: Decimal | None
@@ -256,67 +284,85 @@ def read_usage_settings(
     return max_tokens, max_cost, int(cooldown)
 
 
-def spent_totals(conn: sqlite3.Connection, *, run_id: Any = None) -> tuple[int, Decimal]:
-    """``(spent_tokens, spent_cost_usd)`` over the ledger, cost ``None`` when unpriced."""
-    where, params = _filters(project_id=None, run_id=run_id, role=None)
-    row = conn.execute(
-        "SELECT COALESCE(SUM(tokens_in), 0), COALESCE(SUM(tokens_out), 0)"
-        " FROM llm_usage" + where,
-        params,
-    ).fetchone()
-    spent_tokens = int(row[0] or 0) + int(row[1] or 0)
+def spent_totals(conn: sqlite3.Connection, *, run_id: Any = None) -> tuple[int, Decimal | None]:
+    """``(spent_tokens, spent_cost_usd)`` over one run's ledger rows.
 
+    SEC-M029-C2: sums run in Python (arbitrary-precision ints), never SQLite
+    ``SUM``, so two rows clamped to INT64_MAX cannot raise OverflowError.
+    Review B3: priced rows are summed and unpriced token-bearing rows skipped;
+    the cost is ``None`` only when no priced row exists (cost unknown).
+    """
+    where, params = _filters(project_id=None, run_id=run_id, role=None)
+    spent_tokens = 0
     cost = Decimal(0)
-    priced = True
+    has_priced = False
+    has_unpriced = False
     for model, row_in, row_out in conn.execute(
         "SELECT model, tokens_in, tokens_out FROM llm_usage" + where, params
     ):
-        row_in = int(row_in or 0)
-        row_out = int(row_out or 0)
-        if row_in == 0 and row_out == 0:
+        tin = int(row_in or 0)
+        tout = int(row_out or 0)
+        spent_tokens += tin + tout
+        if tin == 0 and tout == 0:
             continue
-        amount = cost_for(row_in, row_out, lookup(model))
+        amount = cost_for(tin, tout, lookup(model))
         if amount is None:
-            priced = False
-            break
-        cost += amount
-    return spent_tokens, cost if priced else Decimal(0)
+            has_unpriced = True
+        else:
+            has_priced = True
+            cost += amount
+    if has_priced:
+        return spent_tokens, cost
+    if has_unpriced:
+        return spent_tokens, None
+    return spent_tokens, Decimal(0)
 
 
 def budget_status(
     conn: sqlite3.Connection,
     settings: Any,
     *,
-    scope: str = "global",
+    project_id: Any = None,
+    workspace_id: Any = None,
+    scope: str | None = None,
     scope_id: str = "",
     run_id: Any = None,
 ) -> dict[str, Any]:
     """``{limits, spent, remaining}`` for ``GET /usage/budget`` (AC-12)."""
-    max_tokens, max_cost, _cooldown = read_usage_settings(settings, scope=scope, scope_id=scope_id)
-    spent_tokens, spent_cost = spent_totals(conn, run_id=run_id)
-    where, params = _filters(project_id=None, run_id=run_id, role=None)
-    row_count = int(conn.execute("SELECT COUNT(*) FROM llm_usage" + where, params).fetchone()[0] or 0)
+    max_tokens, max_cost, _cooldown = read_usage_settings(
+        settings,
+        project_id=project_id,
+        workspace_id=workspace_id,
+        scope=scope,
+        scope_id=scope_id,
+    )
     limits = {
         "max_tokens_per_run": max_tokens,
         "max_cost_usd_per_run": float(max_cost) if max_cost is not None else None,
     }
+    if not run_id:
+        # Review B4: without a run filter there is no per-run spend to report.
+        return {"limits": limits, "spent": None, "remaining": None}
+    where, params = _filters(project_id=None, run_id=run_id, role=None)
+    row_count = int(conn.execute("SELECT COUNT(*) FROM llm_usage" + where, params).fetchone()[0] or 0)
     if row_count == 0:
         # No ledger row for this run: nothing spent and nothing to subtract from.
         return {"limits": limits, "spent": None, "remaining": None}
+    spent_tokens, spent_cost = spent_totals(conn, run_id=run_id)
+    spent = {
+        "tokens": spent_tokens,
+        "cost_usd": float(spent_cost) if spent_cost is not None else None,
+    }
     if max_tokens is None and max_cost is None:
         remaining: dict[str, Any] | None = None
     else:
         remaining = {
             "tokens": None if max_tokens is None else max(0, max_tokens - spent_tokens),
             "cost_usd": None
-            if max_cost is None
+            if (max_cost is None or spent_cost is None)
             else float(max(Decimal(0), max_cost - spent_cost)),
         }
-    return {
-        "limits": limits,
-        "spent": {"tokens": spent_tokens, "cost_usd": float(spent_cost)},
-        "remaining": remaining,
-    }
+    return {"limits": limits, "spent": spent, "remaining": remaining}
 
 
 def estimate_cost(tokens: int, model_id: Any) -> Decimal | None:

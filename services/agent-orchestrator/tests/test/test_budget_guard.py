@@ -515,3 +515,126 @@ def test_ac12_null_budget_defaults_keep_baseline_behaviour_and_add_no_schema(
         if "cost" in name:
             assert name in {"llm_usage", "eval_scorecards", "campaign_scorecards"} or "idx_" in name
     assert json.dumps(info, default=str) is not None
+
+
+# -- SEC-M029-C1: the run budget gate covers every adapter call -----------------
+
+
+class _ToolClient:
+    def request(self, method: str, params: Any, timeout: float | None = None) -> Any:
+        if method == "tools/list":
+            return {
+                "tools": [
+                    {
+                        "name": "ping",
+                        "description": "ping",
+                        "inputSchema": {"type": "object", "properties": {}},
+                    }
+                ]
+            }
+        return {"content": [{"type": "text", "text": "pong"}]}
+
+
+class _ToolRegistry:
+    def __init__(self, ident: str) -> None:
+        self.ident = ident
+
+    def live_client(self, ident: str) -> Any:
+        return _ToolClient() if ident == self.ident else None
+
+
+def _tool_rule(ident: str) -> dict[str, Any]:
+    return {"id": "allow", "then": "allow", "tools": [f"{ident}:*"]}
+
+
+def _queue_tool_loop(h: Harness, host: str, tool_name: str, *, p_in: int, c_out: int) -> None:
+    call = {
+        "id": "call-1",
+        "type": "function",
+        "function": {"name": tool_name, "arguments": "{}"},
+    }
+    reply_with_call = {
+        "content": "",
+        "tool_calls": [call],
+        "usage": {"prompt_tokens": p_in, "completion_tokens": c_out},
+    }
+    reply_final = {
+        "content": '{"ok": true}',
+        "usage": {"prompt_tokens": p_in, "completion_tokens": c_out},
+    }
+    h.net.queue(host, reply_with_call, reply_final, reply_final)
+
+
+def _tool_kwargs() -> dict[str, Any]:
+    return {
+        "mcp_servers": ("MCP-T",),
+        "mcp_registry": _ToolRegistry("MCP-T"),
+        "mcp_rules": (_tool_rule("MCP-T"),),
+    }
+
+
+def test_sec_m029_c1_token_cap_blocks_round_two_of_a_tool_loop(h: Harness) -> None:
+    """Closure oracle SEC-M029-C1: round 2 exceeding the run token cap is gated."""
+    _, budget_exc = _prereqs(h)
+    from app.mcp.tool_calling import qualified_name
+
+    h.seed_provider("pa")
+    h.bind_all("pa", "gpt-4o-mini")
+    insert_project(h.conn, "P93")
+    insert_run(h.conn, "RC1", "P93")
+    probe = _roleless_runtime(h, run_id="RC1", project_id="P93")
+    limit = probe.attempt_charge("SYS!", "USR!", 10) + 1
+    assert h.set_setting(TOKENS_KEY, limit).status_code == 200
+    _queue_tool_loop(h, "pa.m029.test", qualified_name("MCP-T", "ping"), p_in=500, c_out=100)
+
+    runtime = _roleless_runtime(h, run_id="RC1", project_id="P93")
+    with pytest.raises(budget_exc):
+        runtime.run_step(
+            "sec.c1.round2",
+            system="SYS!",
+            user="USR!",
+            schema=_Out,
+            max_tokens=10,
+            skill_pins={},
+            **_tool_kwargs(),
+        )
+    assert h.net.count("pa.m029.test") == 1, "round 2 must not reach the provider"
+    assert len(h.usage_rows("run_id = ?", ("RC1",))) == 1
+
+
+def test_sec_m029_c1_cost_cap_blocks_final_chat_after_tool_rounds(h: Harness) -> None:
+    """Closure oracle SEC-M029-C1: the final chat exceeding the run cost cap is gated."""
+    _, budget_exc = _prereqs(h)
+    from app.llm.usage import estimate_cost
+    from app.mcp.tool_calling import qualified_name
+
+    model_id, p_in, p_out = pick_priced_model()
+    h.seed_provider("pa", model=model_id)
+    h.bind_all("pa", model_id)
+    insert_project(h.conn, "P94")
+    insert_run(h.conn, "RC2", "P94")
+    probe = _roleless_runtime(h, run_id="RC2", project_id="P94")
+    charge = probe.attempt_charge("SYS!", "USR!", 10)
+    est = estimate_cost(charge, model_id)
+    assert est is not None
+    round1_cost = (Decimal(500) * p_in + Decimal(100) * p_out) / Decimal(1_000_000)
+    assert round1_cost > est
+    limit = round1_cost / 2
+    assert limit > est
+    assert h.set_setting(COST_KEY, float(limit)).status_code == 200
+    _queue_tool_loop(h, "pa.m029.test", qualified_name("MCP-T", "ping"), p_in=500, c_out=100)
+
+    runtime = _roleless_runtime(h, run_id="RC2", project_id="P94")
+    with pytest.raises(budget_exc):
+        runtime.run_step(
+            "sec.c1.final",
+            system="SYS!",
+            user="USR!",
+            schema=_Out,
+            max_tokens=10,
+            skill_pins={},
+            max_tool_rounds=1,
+            **_tool_kwargs(),
+        )
+    assert h.net.count("pa.m029.test") == 1, "the final chat must not reach the provider"
+    assert len(h.usage_rows("run_id = ?", ("RC2",))) == 1

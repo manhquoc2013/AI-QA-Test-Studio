@@ -511,8 +511,13 @@ class AgentRuntime:
 
     # -- M-029 / F-097: run-level usage budget ------------------------------
 
-    def _usage_spent(self) -> tuple[int, Any]:
-        """``(tokens, cost)`` already spent in this run (ledger when known)."""
+    def _usage_spent(self, *, exclude_memory: int = 0) -> tuple[int, Any]:
+        """``(tokens, cost)`` already spent in this run (ledger when known).
+
+        ``exclude_memory`` drops the charge of the adapter call that is about to
+        run when falling back to the in-memory total, so a re-check before a
+        tool round does not count the same charge twice.
+        """
         connection = connection_for(self._settings)
         if self._run_id is not None and connection is not None:
             try:
@@ -521,7 +526,9 @@ class AgentRuntime:
                 pass
         from decimal import Decimal
 
-        return self._tokens_used, Decimal(0)
+        tokens = max(0, self._tokens_used - exclude_memory)
+        cost = estimate_cost(tokens, self._bound_model()) if tokens else Decimal(0)
+        return tokens, cost if cost is not None else None
 
     def _bound_model(self) -> str | None:
         client = getattr(self._llm, "inner", self._llm)
@@ -529,25 +536,40 @@ class AgentRuntime:
         return model if isinstance(model, str) and model else None
 
     def _check_usage_budget(
-        self, step_key: str, charge: int, attempts: int, errors: tuple[str, ...]
+        self,
+        step_key: str,
+        charge: int,
+        attempts: int,
+        errors: tuple[str, ...],
+        *,
+        exclude_memory: int = 0,
     ) -> None:
-        """Refuse a call that would exceed the run's token or cost limit (OD-1)."""
+        """Refuse a call that would exceed the run's token or cost limit (OD-1).
+
+        Limits resolve down the M-015 ladder for this runtime's project/workspace
+        (review B1), so a cap written at project scope is the one enforced.
+        """
         if self._settings is None:
             return
-        max_tokens, max_cost, _ = read_usage_settings(self._settings, scope="global", scope_id="")
+        project_id, workspace_id = self._scope_ids()
+        max_tokens, max_cost, _ = read_usage_settings(
+            self._settings, project_id=project_id, workspace_id=workspace_id
+        )
         if max_tokens is None and max_cost is None:
             return
-        spent_tokens, spent_cost = self._usage_spent()
+        spent_tokens, spent_cost = self._usage_spent(exclude_memory=exclude_memory)
         if max_tokens is not None and spent_tokens + charge > max_tokens:
             self._raise_budget(step_key, "tokens", max_tokens, spent_tokens, charge, attempts, errors)
         if max_cost is not None:
             from decimal import Decimal
 
             estimate = estimate_cost(charge, self._bound_model())
-            if estimate is not None and Decimal(str(spent_cost)) + estimate > max_cost:
-                self._raise_budget(
-                    step_key, "cost", max_cost, spent_cost, estimate, attempts, errors
-                )
+            if estimate is not None:
+                spent_value = Decimal(str(spent_cost)) if spent_cost is not None else Decimal(0)
+                if spent_value + estimate > max_cost:
+                    self._raise_budget(
+                        step_key, "cost", max_cost, spent_cost, estimate, attempts, errors
+                    )
 
     def _raise_budget(
         self,
@@ -747,16 +769,36 @@ class AgentRuntime:
         rounds = max(int(max_rounds), 0)
         # The tool definitions are part of every tool-offering prompt on the wire.
         tool_defs_text = json.dumps(mask_value(tool_defs), ensure_ascii=False)
+        # M-029 SEC-M029-C1: the run budget gates EVERY adapter call, not only
+        # attempt 1 — round 1 with the attempt charge run_step checked, each later
+        # round with the prompt it adds, the final chat with its prompt + ceiling.
+        attempt_charge = self.attempt_charge(
+            call_kwargs["system"], call_kwargs["user"], call_kwargs.get("max_tokens")
+        )
+        first_round_in_flight = attempt_charge
         if rounds:
-            self._charge_tool_round(
+            first_round_in_flight += self._charge_tool_round(
                 [tool_defs_text], step_key=step_key, attempts=attempts
             )
         for round_no in range(1, rounds + 1):
             if round_no > 1:
-                self._charge_tool_round(
+                round_charge = self._charge_tool_round(
                     [*pending, tool_defs_text],
                     step_key=step_key,
                     attempts=attempts,
+                )
+                self._check_usage_budget(
+                    step_key, round_charge, attempts, (), exclude_memory=round_charge
+                )
+            else:
+                # Round 1 re-states the attempt gate against the ledger view (no
+                # row for this step yet) before the first provider request leaves.
+                self._check_usage_budget(
+                    step_key,
+                    attempt_charge,
+                    attempts,
+                    (),
+                    exclude_memory=first_round_in_flight,
                 )
             # Zero-leak outbound (ADR-006): every message and tool definition is
             # masked again at the provider boundary, including the assistant
@@ -800,11 +842,14 @@ class AgentRuntime:
                 pending.append(json.dumps(tool_message, ensure_ascii=False))
         # The forced final call (tools=None) is an extra completion: charge its
         # added prompt and, when a tool loop ran, its answer ceiling too.
-        self._charge_tool_round(
+        final_charge = self._charge_tool_round(
             pending,
             step_key=step_key,
             attempts=attempts,
             max_tokens=(extra.get("max_tokens") or 0) if rounds else 0,
+        )
+        self._check_usage_budget(
+            step_key, final_charge, attempts, (), exclude_memory=final_charge
         )
         final: LLMReply = reply_with(
             messages=mask_value(messages), tools=None, **extra
@@ -818,22 +863,24 @@ class AgentRuntime:
         step_key: str,
         attempts: int,
         max_tokens: int = 0,
-    ) -> None:
+    ) -> int:
         """Charge the prompt a tool round adds, once, to this step's token total.
 
         Priced on prompt text only (not the answer ceiling): round 1 was charged
         before the call, so charging the delta keeps ``StepRecord.tokens`` honest
         without double-counting the attempt. The budget is enforced in every
         tool round too, not only at attempt 1: an extra round that would exceed
-        the budget fails the step with ``budget_exceeded``.
+        the budget fails the step with ``budget_exceeded``. Returns the charge so
+        the caller can hand it to the run-level usage gate (SEC-M029-C1).
         """
         if not pending and not max_tokens:
-            return
+            return 0
         charge = self.attempt_charge("\n".join(pending), "", max_tokens)
         if self._budget is not None and self._tokens_used + charge > self._budget:
             raise StepFailed(step_key, "budget_exceeded", attempts)
         self._tokens_used += charge
         pending.clear()
+        return charge
 
     @staticmethod
     def _assistant_turn(reply: Any) -> dict[str, Any]:
@@ -1160,16 +1207,20 @@ class AgentRuntime:
                 else:
                     raw = self._ledgered.complete(**call_kwargs)
             except StepFailed:
-                self.records.append(
-                    StepRecord(
-                        step_key,
-                        "FAILED",
-                        attempts,
-                        self._tokens_used,
-                        prompt_ref[0] if prompt_ref else None,
-                        prompt_ref[1] if prompt_ref else None,
+                # A budget refusal raised inside the tool loop already recorded
+                # its FAILED step (``_raise_budget``); do not append a second one.
+                last = self.records[-1] if self.records else None
+                if not (last is not None and last.step_key == step_key and last.status == "FAILED"):
+                    self.records.append(
+                        StepRecord(
+                            step_key,
+                            "FAILED",
+                            attempts,
+                            self._tokens_used,
+                            prompt_ref[0] if prompt_ref else None,
+                            prompt_ref[1] if prompt_ref else None,
+                        )
                     )
-                )
                 raise
             except ProviderUnavailable as exc:
                 # M-029 / F-098: a breaker refusal fails the step once — no retry
