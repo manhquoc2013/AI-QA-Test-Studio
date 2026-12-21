@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-21T06:45:29.563Z",
+  "last_modified_at": "2026-12-21T07:38:44.324Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -627,18 +627,21 @@
         "M-029"
       ],
       "topo_level": 6,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-ce59e7e965ce268f",
+      "claimed_at": "2026-12-21T06:46:48.402Z",
+      "heartbeat_at": "2026-12-21T07:38:44.323Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T06:46:48.402Z",
+      "completed_at": "2026-12-21T07:38:44.323Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Work Evaluation & Reasoning Policy",
       "slug": "work-evaluation",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-031": {
       "depends_on": [
@@ -1032,7 +1035,17 @@
       ],
       "failed_modules": [],
       "skipped_modules": []
+    },
+    "tab-ce59e7e965ce268f": {
+      "started_at": "2026-12-21T06:46:48.402Z",
+      "last_seen": "2026-12-21T07:38:44.323Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-030"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
     }
   },
-  "version": 1960
+  "version": 2001
 }
