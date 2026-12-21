@@ -455,3 +455,17 @@ USAGE_SETTING_KEYS: tuple[SettingKey, ...] = (
         description="Thời gian cooldown của nhà cung cấp sau khi circuit breaker mở (giây).",
     ),
 )
+
+#: M-030 / F-101 (AC-13): opt-in calibration of the reasoning band thresholds
+#: from the latest eval scorecard. Default false; not secret; not restart-bound.
+CALIBRATED_SETTING_KEY: SettingKey = SettingKey(
+    key="reasoning.calibrated",
+    type="bool",
+    default=False,
+    secret=False,
+    restart=False,
+    description=(
+        "Bật hiệu chỉnh ngưỡng band reasoning từ scorecard eval mới nhất. "
+        "Mặc định tắt — tắt/thiếu dữ liệu dùng ngưỡng m017."
+    ),
+)

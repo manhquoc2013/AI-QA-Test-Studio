@@ -268,8 +268,20 @@ def _run(project_id: str, campaign_id: str, max_parallel: int) -> dict[str, Any]
         counts = dict(status["counts"])
         verdict = status["verdict"]
         summary = _build_summary(repo, project_id, campaign_id, status)
+        # M-030 / F-100: compute + upsert the deterministic scorecard and carry
+        # its block into the campaign report (existing summary fields untouched).
+        from app.campaigns.scorecard import compute_scorecard, store_scorecard
+
+        scorecard_summary = compute_scorecard(conn, campaign_id)
+        stored_scorecard = store_scorecard(repo, campaign_id, scorecard_summary)
+        summary["scorecard"] = scorecard_summary
         evidence = _write_report(campaign_report, store, project_id, campaign_id, summary)
-        return {"counts": counts, "verdict": verdict, "evidence": evidence}
+        return {
+            "counts": counts,
+            "verdict": verdict,
+            "evidence": evidence,
+            "scorecard": stored_scorecard,
+        }
     finally:
         repo.close()
         conn.close()

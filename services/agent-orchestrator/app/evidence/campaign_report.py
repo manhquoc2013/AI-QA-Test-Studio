@@ -200,6 +200,18 @@ def render(
     else:
         failed_items = "<li>Không có case lỗi.</li>"
 
+    scorecard = summary.get("scorecard")
+    scorecard_block = ""
+    if isinstance(scorecard, Mapping):
+        score_lines = "".join(
+            f"<tr><th>{_esc(key)}</th><td>{_esc(_scorecard_text(value))}</td></tr>"
+            for key, value in scorecard.items()
+        )
+        scorecard_block = (
+            "<h2>Scorecard chất lượng công việc</h2>\n"
+            f"<table>\n<tbody>{score_lines}</tbody>\n</table>\n"
+        )
+
     return f"""<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -229,11 +241,19 @@ th{{background:#f6f6f6}}.s-pass{{color:#1a6b32}}.s-fail{{color:#a4161a}}.s-unkno
 </tbody>
 </table>
 {timeline_block}
+{scorecard_block}
 <h2>Case lỗi</h2>
 <ul>{failed_items}</ul>
 </body>
 </html>
 """
+
+
+def _scorecard_text(value: Any) -> str:
+    """Render one scorecard cell: structured values as canonical JSON, scalars raw."""
+    if isinstance(value, (dict, list, tuple)):
+        return json.dumps(value, sort_keys=True, ensure_ascii=False)
+    return "" if value is None else str(value)
 
 
 def write(
@@ -272,6 +292,10 @@ def write(
             row.get("case_id") for row in _cases(summary) if _status(row.get("status")) == "FAIL"
         ],
     }
+    # F-100 AC-8: an optional scorecard block is copied verbatim; existing
+    # summary fields are untouched when it is absent.
+    if "scorecard" in summary:
+        payload["scorecard"] = summary["scorecard"]
     _atomic_write(
         directory / "campaign-summary.json",
         json.dumps(payload, indent=2, ensure_ascii=False),

@@ -58,6 +58,8 @@ from app.api.skills_catalog_router import router as skills_catalog_router
 from app.api.agents_router import router as agents_router
 from app.api.usage_router import router as usage_router
 from app.agents.profiles import AGENT_SETTING_KEYS
+from app.api.eval_router import router as eval_router
+from app.api.scorecard_router import router as scorecard_router
 from app.api.targets_router import router as targets_router
 from app.security_scan.router import router as security_scan_router
 from app.security_scan.settings import SECURITY_SETTING_KEYS
@@ -486,6 +488,10 @@ def create_app(    *,
     # catalogue a person opts into, read behind the same gate. Nothing here
     # spawns or installs anything when it is read.
     app.include_router(catalog_router, dependencies=[Depends(_require_settings_token)])
+    # M-030 / F-099 + F-100: /eval/* and /campaigns/{id}/scorecard behind the
+    # same single gate, mounted exactly once each (SEC-M030-01).
+    app.include_router(eval_router, dependencies=[Depends(_require_settings_token)])
+    app.include_router(scorecard_router, dependencies=[Depends(_require_settings_token)])
 
     @app.websocket("/ws")
     async def ws_bridge(websocket: WebSocket) -> None:
