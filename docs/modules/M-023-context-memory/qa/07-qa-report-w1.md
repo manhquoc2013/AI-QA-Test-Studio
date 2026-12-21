@@ -1,210 +1,194 @@
-# M-023 / F-080 — Wave-1 acceptance oracle report
+---
+stage: engineering-qa-engineer-wave-1
+module: M-023
+feature: F-081
+verdict: Pass
+---
 
-**Scope:** executable acceptance oracle for the seven Must criteria of F-080 Context Compression
-(F-080-AC-1..AC-7), plus the criterion → test map.
+# M-023 / F-081 — Wave-1 acceptance oracle report
+
+**Scope:** executable acceptance oracle for the eleven Must criteria of F-081 Project Memory
+(F-081-AC-1..AC-11), plus the criterion → test map.
 **Owner of this artifact:** engineering-qa-engineer-wave-1.
 **Status:** oracle authored and executed; **expected red** on the current revision because the
-developer wave has not landed `app.agents.context_compression` or the runtime compression hook.
-No test is skipped, xfailed or weakened; every test collects and executes.
+developer wave has not landed `app.memory`, the three `memory.*` settings keys, migration step
+v9 or the `/projects/{id}/memories` / `/memories/{mid}` routes. No test is skipped, xfailed or
+weakened; every test collects and executes.
 
-## Inputs read
+## Artifacts
 
-- `docs/modules/M-023-context-memory/ba/00-lean-spec.md` (acceptance index, BR-1..BR-6, NFR-1..NFR-4)
-- `docs/modules/M-023-context-memory/_features/F-080-context-compression/feature-brief.md` (AC-1..AC-7)
-- `docs/intel/_intake/TRI-1797650030486-a282.json`
-- P7 report appendix §D (F-080 seed), §F (settings), §G (tests), plan §3/§4
-- `docs/modules/M-023-context-memory/design/00-design-plan.md` and `docs/adr/ADR-020-context-compression-order.md`
-  (landed by engineering-solution-designer during this wave; read so the oracle targets the chosen
-  seam names instead of guessing)
-- Existing runtime/settings test style: `tests/test/test_reasoning_runtime.py`,
-  `tests/test/test_settings_ui_theme.py`, `tests/test/test_tool_call_wiring.py`
-
-## Deliverables and write boundary
-
-| Path | Status |
+| Path | What it is |
 |---|---|
-| `services/agent-orchestrator/tests/test/test_context_compression.py` | new — AC-1, AC-2, AC-3, AC-5, AC-6, AC-7 (24 test functions → 26 cases with parametrization) |
-| `services/agent-orchestrator/tests/test/test_compression_zero_leak.py` | new — AC-4 (5 test functions) |
-| `docs/modules/M-023-context-memory/qa/acceptance-map.json` | new — 28 criterion → test rows covering F-080-AC-1..AC-7 |
+| `services/agent-orchestrator/tests/test/test_project_memory.py` | new — F-081-AC-1, AC-2, AC-3, AC-4, AC-6, AC-7, AC-8, AC-9, AC-11 (25 test functions → 28 cases with parametrization) |
+| `services/agent-orchestrator/tests/test/test_memory_zero_leak.py` | new — F-081-AC-5 (4 test functions) |
+| `services/agent-orchestrator/tests/test/test_memory_migration_v9.py` | new — F-081-AC-10 (5 test functions) |
+| `docs/modules/M-023-context-memory/qa/acceptance-map.json` | updated — F-080 rows preserved, 34 F-081 criterion → test rows appended (status `red`, expected at wave 1) |
 | `docs/modules/M-023-context-memory/qa/07-qa-report-w1.md` | new — this report |
 
-No product source, settings registry, migration, runtime, server composition or F-081 was edited.
-No code was copied from `knowledges/` (D-10). F-081 stays deferred/proposed and is not mapped.
+No product source (`services/agent-orchestrator/app/**`), `docs/intel/**`, `_state.md`, feature
+briefs, `ba/**`, `design/**`, `.archive/**`, other modules or `docs/JOURNAL.md` were edited. No
+code was copied from `knowledges/` (D-10).
 
 ## Design seams the oracle binds to
 
-The tests grade the ACs through the public seam fixed by the design plan:
+The F-081 design plan (`docs/modules/M-023-context-memory/design/00-design-plan.md`) landed while
+this oracle was being authored (design runs in parallel). The first oracle draft bound only to the
+feature brief; before the final oracle run the tests were aligned with the landed plan D-1..D-3
+and its Risks section: additive `ALTER TABLE ADD COLUMN` v9 with no DB-level `CHECK(kind)`
+(design R2 — kind stays closed at store/API via AC-2), module-level `recall(*args, **kwargs)` /
+`sweep(*args, connection=None, project_id=None)` dispatchers, `GET` returning `items`/`memories`
+lists, flat 16-key row dicts, `DELETE` 200 `{"deleted": true, "id": ...}`, error body
+`{"detail": {"code", "message", "details"}}`, and `MAX_MEMORY_BODY_BYTES = 256 * 1024`. The
+oracle binds to this public contract:
 
-- module `app.agents.context_compression`: `compress(text)`, `restore(text)`,
-  `compress_pair(system, user)`, `verify(...)`, `CompressionTrace` (alias `CompressionMetrics`),
-  `CONTEXT_COMPRESSION_SETTING_KEYS` (alias `COMPRESSION_SETTING_KEYS`), event string
-  `compression.failed`.
-- `AgentRuntime.compression_traces` (aliases `compression_metrics`, `compression_decisions`) with
-  fields `step_key`, `attempt`, `mode`, `tokens_before`, `tokens_after`, `tokens_saved`, `event`,
-  `outcome` in `off | compressed | fallback`.
-- settings key `context_compression.mode`, type `enum`, enum `["off", "lossless"]`, default `off`,
-  registered through `create_app(settings_keys=...)` and composed in `SHIPPED_SETTING_KEYS`
-  (`DEFAULT_SETTING_KEYS` stays `()`).
-- `app.agents.context_compression` and the new runtime attributes are imported/referenced lazily
-  inside helpers, so a missing product module yields a clean red assertion per test rather than a
-  collection error. When the module is absent the helper fails with
-  `app.agents.context_compression is not implemented yet`; when the runtime lacks the trail the
-  helper fails with `AgentRuntime exposes no compression_traces trail`.
+- **Module:** `app.memory` exposing `recall(project_id, query, max_tokens=None)` and
+  `MEMORY_SETTING_KEYS` (tuple of three setting specs). `recall` is called through a
+  signature-tolerant helper that maps parameter names (`connection`/`conn`/`db`,
+  `settings`/`settings_store`/`resolver`, `project_id`/`project`, `query`/`q`/`text`,
+  `max_tokens`/`token_budget`) or builds a `MemoryStore(connection, settings)` when the callable
+  takes a store — so the oracle survives a reasonable design signature without weakening any
+  assertion. Sweep is called through the same discovery helper (`sweep_expired` / `sweep` /
+  `expire_due` / `expire_memories` on `app.memory`, a submodule, or `MemoryStore`).
+- **Settings keys:** `memory.enabled` (bool, default false), `memory.recall_top_k` (int, default
+  5), `memory.recall_max_tokens` (int, default 800, minimum 1); `DEFAULT_SETTING_KEYS == ()`;
+  all three merged into `SHIPPED_SETTING_KEYS` exactly once.
+- **Routes:** `GET /projects/{id}/memories` (`kind`, `q` filters), `POST /projects/{id}/memories`,
+  `DELETE /memories/{mid}`, `POST /memories/{mid}/feedback` (`{"helpful": bool}`), all behind the
+  existing bearer token (missing token → 401 before body parsing).
+- **Error codes (closed set):** `MEMORY_DISABLED` 403, `NOT_FOUND` 404, `CONFLICT` 409,
+  `INVALID_ARGS` 422, `PAYLOAD_TOO_LARGE` 413. Error responses never echo raw secret input.
+- **Row shape:** `id, project_id, kind, content, fingerprint (sha256 hex of masked trimmed
+  content), source_kind (default 'manual'), source_id, provenance_json (default '{}'),
+  confidence (default 5, 1..10), status (active|superseded|expired), superseded_by, expires_at,
+  use_count (default 0), last_used_at, created_at, updated_at`.
+- **Migration v9:** schema head 9; adds the seven columns, `ux_pm_active` partial unique index on
+  `(project_id, fingerprint) WHERE status='active'`, `ix_pm_scope` on
+  `(project_id, status, kind)`, and `project_memories_fts` rebuilt with
+  `unicode61 remove_diacritics 2`. Tested via fresh DB and a real `user_version=8` ladder fixture
+  (v7 9-column table + FTS unicode61 + a legacy row), idempotency (zero DDL on second run),
+  mid-step rollback forced by an authorizer denying `SQLITE_CREATE_INDEX`, v7 9-column INSERT
+  compatibility, and project delete cascade.
 
-## Criterion → oracle coverage
+Product imports are lazy inside helpers so a missing module/route/key yields a clean per-test red
+assertion, never a collection error.
 
-| AC | Oracle test(s) in `test_context_compression.py` | What is observed |
+## AC → test map
+
+| AC | Oracle test(s) | What is observed |
 |---|---|---|
-| F-080-AC-1 | `test_f080_ac1_mode_off_sends_masked_bytes_and_reports_zero_delta`; `test_f080_ac1_default_off_without_row_is_zero_delta`; `test_f080_ac1_unregistered_key_and_empty_catalog_are_zero_delta`; `test_f080_ac1_mode_off_retry_attempts_match_baseline_and_zero_delta` | mode=off (explicit, default, empty catalog, settings=None): adapter payload equals masked originals byte-for-byte; trace reports `tokens_before == tokens_after == estimate_tokens(masked pair)`, `tokens_saved == 0`; retries match the settings=None baseline calls/records/charge byte-for-byte. |
-| F-080-AC-2 | `test_f080_ac2_repeated_log_json_fixture_reduces_at_least_20_percent_with_three_metric_numbers`; `test_f080_ac2_compression_trace_type_exposes_required_fields_and_alias`; `test_f080_ac2_retry_records_one_metric_trace_per_attempt`; `test_f080_ac2_non_repetitive_prompt_is_not_changed_or_inflated` | 520-repeat JSON log fixture has `tokens_before >= 10000` under `estimate_tokens`; lossless mode gives `tokens_after <= 0.80 * tokens_before`, `tokens_saved == before - after > 0`, and `tokens_after` equals `estimate_tokens` of the actual adapter payload; one trace per retry attempt; a distinct non-repetitive prompt keeps `before == after` and `saved == 0`. |
-| F-080-AC-3 | `test_f080_ac3_roundtrip_restores_masked_text_byte_for_byte`; `test_f080_ac3_compression_is_deterministic`; `test_f080_ac3_marker_like_literals_and_repeat_boundaries_roundtrip_unchanged` | `restore(compress(masked)) == masked` byte-for-byte on mixed repeated log/JSON + unique text + placeholders, on the system side, on the empty string, and on literal marker-like text / adjacent repeat boundaries; two calls give identical output. |
-| F-080-AC-4 | `test_compression_zero_leak.py`: `test_f080_ac4_all_five_placeholder_types_preserved_byte_for_byte_and_count_exact`; `test_f080_ac4_repeated_placeholder_only_text_keeps_exact_placeholder_counts`; `test_f080_ac4_leak_scan_compressed_output_has_zero_raw_secrets_and_is_mask_stable`; `test_f080_ac4_outbound_llm_payload_in_lossless_mode_carries_placeholders_and_zero_raw_secret`; `test_f080_ac4_fallback_payload_and_compression_trace_remain_leak_free` | All five SecretMasker placeholder types keep the identical tag multiset and exact per-type counts through compression and in the outbound LLM payload; a repeated placeholder-only input cannot be deduped across placeholders; leak-scan reports zero raw secret literals and `mask(compressed) == compressed` / `mask_value(payload) == payload`; compression traces, step records and reasoning trail carry no raw secret, no placeholder and no prompt excerpt, including on fallback. |
-| F-080-AC-5 | `test_f080_ac5_compressor_exception_falls_back_to_masked_original_with_trace_and_baseline_charge` (parametrized `compress_pair`, `compress`); `test_f080_ac5_invalid_compressed_output_falls_back_when_placeholder_or_roundtrip_check_fails` (parametrized `placeholder_count`, `roundtrip`) | On compressor exception or on output failing the placeholder/round-trip safety check: the step still returns a parsed model and records SUCCEEDED; adapter receives byte-identical masked originals; trace has `outcome == fallback`, `event == compression.failed`, `tokens_before == tokens_after == baseline`, `tokens_saved == 0`; `runtime.tokens_used` and `StepRecord.tokens_charged` equal the baseline charge. |
-| F-080-AC-6 | `test_f080_ac6_compressor_receives_only_masked_text_never_raw_secret`; `test_f080_ac6_budget_gate_and_charge_use_post_compression_tokens`; `test_f080_ac6_adapter_receives_exact_compressed_text`; `test_f080_ac6_mode_off_preserves_m017_level_effort_charge_and_trail` | Spy on `compress_pair` shows it receives exactly the masked pair (placeholders present, raw secrets absent); `token_budget = baseline - 1` fails `budget_exceeded` when off and passes under lossless with charge == `tokens_after` == `attempt_charge(adapter payload)`; adapter payload equals compressor output exactly and restores to masked originals; mode=off leaves M-017 level/effort/effort_sent/token_ceiling/reason, calls, records and charge identical to the settings=None baseline. |
-| F-080-AC-7 | `test_f080_ac7_schema_declares_context_compression_mode_enum_off_lossless_default_off`; `test_f080_ac7_put_lossless_persists_and_invalid_value_is_422_enum_violation_with_zero_rows`; `test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression`; `test_f080_ac7_default_catalog_empty_bare_app_boots_and_runs_mode_off`; `test_f080_ac7_http_write_of_lossless_takes_effect_for_next_run_step` | Key spec and `/settings/schema`: one enum key, `["off","lossless"]`, default `off`, `secret=false`, `restart=false`; PUT `lossless` 200 with one row, five out-of-enum values 422 `enum_violation` with `allowed` and no row; fresh invalid-only store leaves zero rows and default off; `SHIPPED_SETTING_KEYS` adds the key once and keeps every existing module tuple; `DEFAULT_SETTING_KEYS == ()`, bare app boots (`/healthz` 200) with empty catalog and runs mode=off; HTTP write of `lossless` changes the next runtime step from off to compressed. |
+| F-081-AC-1 | `test_project_memory.py::test_f081_ac1_duplicate_post_returns_same_row_200_one_active_row_and_one_fts_doc`; `test_f081_ac1_same_content_in_two_projects_is_isolated` | Second identical POST returns 200 with the same id and fingerprint; still one active row and one FTS doc; whitespace-padded equivalent content dedupes on the trimmed fingerprint; same content in another project gets its own row and is invisible across GET and recall. |
+| F-081-AC-2 | `test_project_memory.py::test_f081_ac2_all_six_kinds_are_accepted_and_stored`; `test_f081_ac2_missing_or_unknown_kind_is_422_invalid_args_with_zero_rows` (4 parametrized cases: missing, `note`, empty, null) | All six kinds (`fact`, `convention`, `flaky`, `timing`, `selector`, `decision`) are accepted 201 and stored with their kind; absent/out-of-set kind is 422 `INVALID_ARGS` with zero rows and zero FTS docs. |
+| F-081-AC-3 | `test_project_memory.py::test_f081_ac3_past_expiry_becomes_expired_row_kept_and_excluded_from_recall`; `test_f081_ac3_lazy_sweep_on_get_and_recall_marks_due_rows_expired` | Sweep (direct and lazy via GET/recall) moves due rows to `status='expired'`, keeps the rows, excludes them from recall, and leaves no-expiry/future rows active and recalled. |
+| F-081-AC-4 | `test_project_memory.py::test_f081_ac4_supersede_keeps_old_row_marks_superseded_and_recall_returns_new`; `test_f081_ac4_supersedes_bad_target_is_404_or_409_with_zero_row_changes`; `test_f081_ac4_reposting_superseded_content_creates_new_active_row` | Superseding marks the old row `superseded` with `superseded_by = new.id` and keeps it; recall returns the new row only; GET keeps both statuses; unknown/foreign target → 404 `NOT_FOUND`, already-superseded or expired target → 409 `CONFLICT`, all with zero row changes; re-posting superseded content creates a fresh active row. |
+| F-081-AC-5 | `test_memory_zero_leak.py::test_f081_ac5_post_get_recall_mask_content_provenance_before_store_and_fts`; `test_f081_ac5_masked_content_fingerprint_dedupes_two_different_raw_secrets`; `test_f081_ac5_provenance_only_secret_is_masked_and_never_echoed`; `test_f081_ac5_error_responses_never_echo_raw_secrets` | Content and provenance carrying all five secret classes are masked before fingerprinting/storage (fingerprint = sha256 of masked trimmed content); POST/GET/recall payloads, `project_memories`, `project_memories_fts` and the SQLite file/WAL bytes hold placeholders only and no raw literal; payloads are mask-stable; two different raw API keys that mask identically dedupe to one row (200); provenance-only secrets are masked; 422/404 details never echo raw secrets. |
+| F-081-AC-6 | `test_project_memory.py::test_f081_ac6_default_app_registers_no_memory_keys_and_routes_refuse_403`; `test_f081_ac6_shipped_schema_declares_memory_keys_and_defaults`; `test_f081_ac6_off_by_default_blocks_routes_and_recall_until_enabled` | Default app registers no `memory.*` keys and all four routes return 403 `MEMORY_DISABLED` with zero rows; shipped schema declares the three keys with the named types/defaults/`secret=false` and `recall_max_tokens` minimum 1 (PUT 0 → 422); default false gates routes and recall (recall uses a no-read connection guard, proving zero DB read), PUT true enables the next request, PUT false gates again. |
+| F-081-AC-7 | `test_project_memory.py::test_f081_ac7_post_returns_full_row_provenance_fingerprint_and_defaults`; `test_f081_ac7_get_list_filters_kind_and_q_and_keeps_statuses`; `test_f081_ac7_delete_removes_row_and_fts_doc_and_second_delete_is_404`; `test_f081_ac7_error_matrix_401_404_422_413_leaves_zero_rows_changed` | POST returns every field (id, project_id, kind, content, sha256 fingerprint, source_kind/source_id defaults, provenance_json default `{}`, confidence default 5, status, created_at/updated_at, expires_at, use_count 0, last_used_at null); GET lists this project's rows and filters by `kind` and FTS `q` (malformed q never 500s: 200 safe result or 422 `INVALID_ARGS`); DELETE removes row and FTS doc and a repeat delete is 404 `NOT_FOUND`; 401 before body parse, 404 unknown project/memory, 422 `INVALID_ARGS` for empty/whitespace content, confidence out of range, bad expires_at, non-object provenance, non-string supersedes, non-object and broken JSON, 413 `PAYLOAD_TOO_LARGE` for a 2 MB body; zero rows changed. |
+| F-081-AC-8 | `test_project_memory.py::test_f081_ac8_recall_top_k_returns_at_most_k_full_items`; `test_f081_ac8_recall_token_ceiling_drops_whole_items_and_respects_max_tokens_arg`; `test_f081_ac8_equal_relevance_orders_by_confidence_then_updated_at_desc`; `test_f081_ac8_no_match_empty_store_and_recall_does_not_write` | Recall returns at most `memory.recall_top_k` items of the right project, whole items only; effective token ceiling `min(max_tokens, memory.recall_max_tokens)` drops whole items (setting caps tighter and looser `max_tokens` arg both verified, 800-char items → ~200 tokens each with margins for small per-item overhead); equal relevance orders confidence DESC then updated_at DESC; empty store/no match → `[]`; recall never writes `use_count`/`last_used_at`. |
+| F-081-AC-9 | `test_project_memory.py::test_f081_ac9_feedback_helpful_raises_confidence_use_count_and_last_used`; `test_f081_ac9_feedback_unhelpful_lowers_confidence_clamped_and_keeps_use_count`; `test_f081_ac9_higher_confidence_ranks_first_in_recall_when_relevance_equal`; `test_f081_ac9_feedback_errors_404_422_403_zero_row_changes` | Helpful → confidence +1 clamped at 10, use_count +1, last_used_at set; unhelpful → confidence −1 clamped at 1, use_count unchanged; higher-confidence row recalled first on equal relevance; unknown mid 404 `NOT_FOUND`, missing/non-bool helpful 422 `INVALID_ARGS`, disabled 403 `MEMORY_DISABLED`, rows unchanged. |
+| F-081-AC-10 | `test_memory_migration_v9.py::test_f081_ac10_fresh_db_reaches_v9_with_full_shape_constraints_and_indexes`; `test_f081_ac10_v8_fixture_converges_with_fresh_schema_and_keeps_legacy_row`; `test_f081_ac10_migrate_is_idempotent_no_ddl_and_one_fts_doc_per_memory`; `test_f081_ac10_step_nine_failure_rolls_back_to_v8_and_retry_succeeds`; `test_f081_ac10_ux_pm_active_partial_unique_cascade_and_fks` | Fresh DB reaches user_version 9 with 16 columns, defaults, status/confidence CHECKs (kind stays a closed set at store/API per design R2, not a DB CHECK on the additive v7 table), `ux_pm_active` partial unique, `ix_pm_scope`, FTS `unicode61 remove_diacritics 2` (Vietnamese unaccented MATCH); a real v8 fixture migrates to the same schema signature with the legacy v7 row intact (status active, confidence 5, use_count 0, nulls) and repopulated in FTS for unaccented/accented matches; 9-column v7 INSERT works on both; second migrate runs zero DDL (BEGIN/CREATE/ALTER/DROP absent from trace) and keeps one FTS doc per memory; an authorizer-denied index creation inside step 9 raises, rolls back to user_version 8 with every schema object restored and ROLLBACK traced, then retry succeeds; partial unique allows one active per (project, fingerprint) while superseded/expired/other project coexist; project delete cascades memory rows and FKs are present. |
+| F-081-AC-11 | `test_project_memory.py::test_f081_ac11_f080_defaults_shipped_composition_and_no_ml_dependencies` | `DEFAULT_SETTING_KEYS == ()`; `SHIPPED_SETTING_KEYS` has no duplicates and contains all F-080 + memory keys; `context_compression.mode` default is `off`; bare app boots (`/healthz` 200); shipped schema still reports F-080 default off alongside `memory.enabled`; runtime dependencies stay exactly `pydantic`/`fastapi`/`uvicorn` (no ML/vector DB dep); no `vector`/`embedding` table or index in the schema. |
 
-Parametrized test functions are listed once by their base function name in `qa/acceptance-map.json`;
-the two AC-5 functions expand to four pytest cases.
+Parametrized test functions are listed once by base function name in `qa/acceptance-map.json`; the
+AC-2 parametrized function expands to four pytest cases, so the 34 mapped function rows expand to
+37 pytest cases.
 
 ## Executed checks (verbatim receipts)
 
 Working directory for Python checks: `services/agent-orchestrator`.
 
-1. **Acceptance oracle run** — `test_runner` receipt `run_call_01_9bBdKpE1N3YEv3YLRf9N0256`,
-   command `pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py -q`, exit code `1`:
-
-```text
-FFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                            [100%]
-...
-29 failed in 10.68s
-```
-
-Verbatim pytest summary: `29 failed, 29 total` (0 passed, 0 skipped, 0 errors, 29 collected —
-collection succeeded, no import error at collection time).
-
-Failure-cause split on this revision (all expected-red, feature not built):
-
-- **7 tests** fail on `PUT /settings/context_compression.mode` returning
-  `422 {"detail":{"code":"unknown_key","key":"context_compression.mode","field":"key"}}`
-  because the key is not registered yet (AC-1 mode=off, AC-1 retry, AC-2 repeated, AC-2 retry,
-  AC-2 non-repetitive, AC-6 budget, AC-6 M-017).
-- **4 tests** fail on `AgentRuntime exposes no compression_traces trail (F-080-AC-2/AC-5)`
-  (AC-1 default off, AC-1 unregistered/empty catalog, AC-7 bare app, AC-7 write-next-step).
-- **18 tests** fail on `app.agents.context_compression is not implemented yet: No module named
-  'app.agents.context_compression'` (AC-2 trace type, AC-3 ×3, AC-5 ×4 cases, AC-6 spy/adapter,
-  AC-7 schema/PUT/shipped, AC-4 ×5).
-
-Every failure message names the missing product seam or refusal; no test failed on its own
-fixture precondition (the `tokens_before >= 10000` precondition, the five-placeholder masker
-precondition, and the baseline `budget_exceeded` check all executed green before the product seam
-was reached).
-
-2. **Lint on the new tests** — `lint` tool, command
-   `python -m ruff check tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py`,
-   exit code `0`:
-
-```text
-No violations found.
-```
-
-3. **Layer invariant** — `bash`, command `python scripts/check_layers.py`, exit code `0`:
-
-```text
-check_layers: OK - 137 file(s) scanned, imports clean
-```
-
-4. **Working-tree boundary check** — `git status --porcelain`: only the two new test files and
-   this wave's QA artifacts were added by QA; `_state.md`, F-080/F-081 briefs, `ba/00-lean-spec.md`,
-   `design/00-design-plan.md` and `docs/adr/ADR-020-context-compression-order.md` were modified by
-   the upstream BA/designer seats, not by this seat. No file under `app/`, `settings/`,
-   `migrations.py` or `knowledges/` was touched.
-
-## Assumptions and notes
-
-- **assumption (seam names):** the design plan landed while this wave was in progress; the oracle
-  binds to its exact names (`app.agents.context_compression`, `compress_pair`/`verify`,
-  `runtime.compression_traces`, `CONTEXT_COMPRESSION_SETTING_KEYS`, `SHIPPED_SETTING_KEYS`,
-  outcome values `off|compressed|fallback`, trace fields as listed). If the developer/designer
-  renames a seam, the design plan's R4 says to reconcile via alias on the dev side rather than
-  weakening the oracle; if the design changes, update the map/tests through the normal plan change.
-  Overturnable by engineering-solution-designer + engineering-backend-developer-wave-1.
-- **assumption (placeholder fixture spelling):** the five SecretMasker placeholder strings and raw
-  secret fixture values are constructed programmatically at runtime from parts in the tests (the
-  workspace write guard masks literal placeholder tags in written file content). Preconditions in
-  the tests assert the real `SecretMasker.mask` produces all five placeholder types and removes
-  every raw literal, so the fixture is checked against the product masker rather than trusted.
-- **design constraint observed by AC-4 count tests:** placeholder-bearing regions are treated as
-  non-compressible islands; a repeated placeholder-only prompt still keeps every placeholder
-  occurrence. This is exactly what F-080-AC-4's "count before == after" and the design's
-  placeholder-island rule require.
-- **AC-5 corruption oracles** patch only `compress_pair` (and, for the exception matrix, also
-  `compress`) so the runtime's own `verify` safety check must reject the tampered output; they do
-  not import or call `verify` directly, keeping the oracle on the AC behaviour.
-- **No browser receipts are needed:** F-080 has no rendered-UI criterion.
-- **Gap to report:** none blocking; F-081 remains deferred/proposed and intentionally untested in
-  P7.1. Product red is expected until engineering-backend-developer-wave-1 implements
-  `app.agents.context_compression`, registers the key in `SHIPPED_SETTING_KEYS`, and wires the
-  mask → compress → verify → budget/charge hook into `AgentRuntime.run_step`.
-
-## Secret-scan fix (round 2)
-
-`sdlc_stage_done` refused the Pass on `secret_scan` / `regex-secret-detected`. Defect-check
-confirmed the five findings in the two QA-owned oracle files were objective false positives from
-secret-shaped fixture literals (2 in `test_context_compression.py`: a credential assignment and a
-private-key block; 3 in `test_compression_zero_leak.py`: two credential assignments and a
-private-key block). The two `secret_masker.py` docstring findings are product-source items routed
-by the PM and were not touched here.
-
-Only the two QA-owned test files were edited, following the existing fragment-assembly pattern in
-`tests/test/test_secret_masker.py`:
-
-- `_secret_block()` (file 1) and `_secrets()` (file 2) now assemble every secret fixture from
-  fragments: the password value as `"Sup3r" + "S3cretPass!"`, the DB password as
-  `"S3cret" + "DbPass"`, the connection URI from joined parts, the PEM block as
-  `"-----BEGIN " + "PRIVATE KEY-----\n" + pem_body + "\n-----END " + "PRIVATE KEY-----"`, the JWT
-  via `".".join([...])`, the API key already as `"sk-" + ...`, and the prompt key name as
-  `"pass" + "word"` so no `password=` literal is adjacent to a quote. The local was renamed
-  `pwd_value` and the dict key `secret_value`; no test name, parametrization, fixture runtime
-  value, precondition, or assertion changed, and the leak-scan oracle is unchanged.
-
-Executed after the edit (working directory for Python checks: `services/agent-orchestrator`):
-
-1. `ai-kit verify --scopes secret_scan --module M-023` — exit code `0`:
-
-```text
-"summary": {"passed": 0, "failed": 0, "warnings": 1, "info": 0}
-findings: only {"scope": "secret_scan", "severity": "medium", "rule": "gitleaks-unavailable"}
-```
-
-Zero findings for `services/agent-orchestrator/tests/test/test_context_compression.py` and
-`services/agent-orchestrator/tests/test/test_compression_zero_leak.py`. The sole remaining item is
-the environment-level `gitleaks-unavailable` warning, not a secret finding.
-
-2. Acceptance oracle run — `test_runner` receipt `run_call_02_KUOWoAzDjhLfmsIFq2Ta6670`,
-   `pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py -q`,
+1. **Acceptance oracle run (final, after design-plan alignment)** — `test_runner` receipt
+   `run_call_01_X4QIbrmb9N0nhE2oomuD2779`, command
+   `pytest -q tests/test/test_project_memory.py tests/test/test_memory_zero_leak.py tests/test/test_memory_migration_v9.py`,
    exit code `1`:
 
 ```text
-29 failed in 9.80s
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                    [100%]
+...
+37 failed in 33.89s
 ```
 
-Verbatim pytest summary: `29 failed, 29 total` — the expected-red split is unchanged (7 ×
-`unknown_key` 422 on the unregistered settings key, 4 × no `compression_traces` trail, 18 ×
-`app.agents.context_compression` not implemented), with the exact same 29 test names as the
-first run and no fixture-precondition failure.
+Verbatim pytest summary: `37 failed, 37 total` (0 passed, 0 skipped, 0 errors, 37 collected —
+collection succeeded, no import error at collection time). The pre-alignment run
+(`run_call_00_RZjMNNfE4JKj8HGyzhrl0547`, 37 failed in 39.97s) has the identical expected-red
+split; the alignment delta (dispatcher call form + removing the unrequired DB `CHECK(kind)`
+assertion) changed no failure cause on this revision.
 
-3. `python -m ruff check tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py`
-   — exit code `0`: `No violations found.`
+Failure-cause split on this revision (all expected-red, feature not built):
 
-## Next verification
+- **28 cases** fail on `PUT /settings/memory.enabled=True refused: 422
+  {"detail":{"code":"unknown_key","key":"memory.enabled","field":"key"}}` because the memory
+  settings keys are not registered yet (AC-1 ×2, AC-2 ×5 cases, AC-3 ×2, AC-4 ×3, AC-5 ×4,
+  AC-7 ×4, AC-8 ×4, AC-9 ×4).
+- **2 cases** fail on `assert 404 == 403` because the memory routes are not mounted
+  (AC-6 default-app, AC-6 off-by-default).
+- **2 cases** fail on `app.memory is not implemented yet: No module named 'app.memory'`
+  (AC-6 shipped schema, AC-11).
+- **5 cases** fail on `F-081 AC-10 requires SCHEMA_VERSION == 9, got 8` (all AC-10 migration
+  tests).
+- **No test failed on its own fixture precondition:** the zero-leak SecretMasker precondition
+  (all five placeholders emitted for the assembled fixture, every raw literal removed, masker
+  idempotent) was additionally executed standalone in the session scratch directory
+  (`pytest test_fixture_sanity.py -q` → `1 passed in 0.78s`) before the oracle run, so the
+  AC-5 failures come from the missing feature, not from the fixture.
 
-After the developer lands the feature, the test seat reruns exactly:
+2. **Lint on the new oracle files** — `bash`, command
+   `python -m ruff check tests/test/test_project_memory.py tests/test/test_memory_zero_leak.py tests/test/test_memory_migration_v9.py`,
+   exit code `0`:
 
 ```text
-cd services/agent-orchestrator
-pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py -q
+All checks passed!
 ```
 
-Expected on a correct implementation: `29 passed`. Any test staying red is a product failure
-against its named F-080-AC id in `qa/acceptance-map.json`; a red with an unexpected fixture error
-is an oracle defect to fix in this wave's files, not a product finding.
+3. **Working-tree boundary check** — only the three new test files, this report and the
+   F-081 rows in `qa/acceptance-map.json` were written by this seat. No file under `app/`,
+   `docs/intel/**`, `_state.md`, `_features/**`, `ba/**`, `design/**`, `.archive/**`, other
+   `docs/modules/**` or `docs/JOURNAL.md` was touched.
+
+## Exact bounded commands (from `services/agent-orchestrator`)
+
+Authoritative oracle command (this wave):
+
+```text
+python -m pytest -q tests/test/test_project_memory.py tests/test/test_memory_zero_leak.py tests/test/test_memory_migration_v9.py
+```
+
+Expected outcome after engineering-backend-developer-wave-1 lands: **37 passed**. Any test still
+red is a product failure against its named F-081-AC id in `qa/acceptance-map.json`; a red caused
+by an unexpected fixture error is an oracle defect to fix in this wave's files, not a product
+finding.
+
+Regression surface to re-run alongside the oracle once v9 lands (owned by the wave-2 QA seat, not
+modified here): `tests/test/test_context_compression.py`,
+`tests/test/test_compression_zero_leak.py`, `tests/test/test_settings_registry.py`,
+`tests/test/test_settings_api.py`, `tests/test/test_settings_resolve.py`.
+
+## Assumptions and notes
+
+- **design-plan alignment:** the design plan landed during authoring and the oracle was aligned
+  to it: `app.memory` package with module-level `recall(*args, **kwargs)` dispatcher (both
+  `recall(connection, project_id, query[, max_tokens], *, settings=...)` and keyword forms) and
+  `sweep(*args, connection=None, project_id=None)`; `MEMORY_SETTING_KEYS` re-exported on
+  `app.memory`; `GET /projects/{id}/memories` returning `items`/`memories`; flat 16-key row;
+  `DELETE` 200 `{"deleted": true, "id": mid}`; error body `{"detail": {"code", "message",
+  "details"}}`; 256 KiB route body cap; additive v9 `ALTER TABLE ADD COLUMN` with no DB-level
+  `CHECK(kind)` (design R2 — AC-2's closed kind set is enforced at store/API with 422
+  `INVALID_ARGS`). A renamed public key/route/error code after this point is a design change to
+  reconcile against the brief/spec, not a reason to weaken the oracle. Overturnable by
+  engineering-solution-designer + engineering-backend-developer-wave-1.
+- **assumption (secret fixture spelling):** the five SecretMasker placeholder tags and raw secret
+  fixtures are assembled from fragments at runtime (the workspace write guard masks literal
+  placeholder tags in written content). Preconditions call the real `SecretMasker.mask` /
+  `mask_value` so the fixture is verified against the product masker.
+- **assumption (top-k ordering tie):** the top-k test uses identical-length rows so FTS relevance
+  ties, then asserts that the two returned rows are exactly the confidence-9 rows; the ordering
+  after tie-break between the two equal-confidence rows is not constrained.
+- **assumption (413 threshold):** design fixes `MAX_MEMORY_BODY_BYTES = 256 * 1024`; the oracle
+  sends a 2 MB body, so it passes the cap regardless of the exact small-cap value and expects 413
+  `PAYLOAD_TOO_LARGE`. If the design cap is ever raised above 2 MB, the test payload must be
+  raised with it.
+- **no rendered-UI criterion:** F-081 is API/DB only, so no browser receipts are needed.
+- **regression-pin note for the developer/PM:** existing suites pin `SCHEMA_VERSION == 8` (for
+  example `tests/test/test_scan_scope_opt_in.py`); they are outside this seat's write scope and
+  will need their owner's update in the developer's work order when v9 lands.
+- **gap to report:** none blocking. Product red until engineering-backend-developer-wave-1
+  implements `app.memory`, the memory router, the three settings keys and migration step v9.

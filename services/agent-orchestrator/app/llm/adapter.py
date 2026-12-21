@@ -10,13 +10,15 @@
 from __future__ import annotations
 
 import json
+import base64
 import socket
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from typing import Any, Protocol, Sequence
 
-from app.security.secret_masker import mask_value
+from app.security.secret_masker import mask, mask_value
 
 DEFAULT_TIMEOUT_SECONDS = 60.0
 
@@ -45,6 +47,57 @@ class LLMTransportError(LLMError):
         super().__init__(f"chat completions request failed: {reason}")
 
 
+class ProviderUnavailable(LLMError):
+    """M-029 / F-098: no provider may serve this call (breaker open, no fallback).
+
+    The runtime maps it to ``StepFailed(reason="provider_unavailable")`` with no
+    retry, so a step never burns requests against a provider that is cooling down.
+    """
+
+    reason = "provider_unavailable"
+
+
+@dataclass(frozen=True)
+class LLMUsage:
+    """M-029 / F-096: the provider's own token counts for one call.
+
+    ``None`` on a reply means the provider did not report usage; the ledger then
+    estimates from the prompt length (AC-2) and marks the row ``tokens_estimated``.
+    """
+
+    prompt_tokens: int
+    completion_tokens: int
+
+
+#: The usage field names gateways actually use; both spellings are accepted.
+_USAGE_IN_FIELDS = ("prompt_tokens", "input_tokens", "tokens_in")
+_USAGE_OUT_FIELDS = ("completion_tokens", "output_tokens", "tokens_out")
+
+
+def _usage_int(payload: Any, names: Sequence[str]) -> int | None:
+    """One non-negative int count; bool, str, float and negatives are refused."""
+    if not isinstance(payload, dict):
+        return None
+    for name in names:
+        value = payload.get(name)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            continue
+        return value
+    return None
+
+
+def parse_usage(payload: Any) -> LLMUsage | None:
+    """The ``usage`` object of a chat completion, or ``None`` when absent/unusable."""
+    if not isinstance(payload, dict):
+        return None
+    raw = payload.get("usage")
+    prompt = _usage_int(raw, _USAGE_IN_FIELDS)
+    completion = _usage_int(raw, _USAGE_OUT_FIELDS)
+    if prompt is None or completion is None:
+        return None
+    return LLMUsage(prompt_tokens=prompt, completion_tokens=completion)
+
+
 @dataclass(frozen=True)
 class ToolCall:
     """One function the model asked for; ``arguments`` is already parsed JSON."""
@@ -56,10 +109,16 @@ class ToolCall:
 
 @dataclass(frozen=True)
 class LLMReply:
-    """One assistant turn: text, and any tool calls the model requested."""
+    """One assistant turn: text, tool calls, and (M-029) usage + latency.
+
+    ``usage`` and ``latency_ms`` are optional so every pre-M-029 constructor call
+    stays valid; ``None`` usage means the provider reported no counts.
+    """
 
     content: str = ""
     tool_calls: tuple[ToolCall, ...] = ()
+    usage: LLMUsage | None = None
+    latency_ms: int | None = None
 
 
 def _parse_tool_calls(raw: Any) -> tuple[ToolCall, ...]:
@@ -136,6 +195,7 @@ class LLMClient(Protocol):
         user: str,
         model: str | None = None,
         max_tokens: int | None = None,
+        temperature: float | None = None,
     ) -> str:
         """Return the assistant text for one completion call."""
         ...
@@ -148,8 +208,17 @@ class ScriptedLLM:
     fails loudly instead of looping or returning garbage.
     """
 
-    def __init__(self, responses: Sequence[str | LLMReply]) -> None:
+    def __init__(
+        self,
+        responses: Sequence[str | LLMReply],
+        *,
+        usage: LLMUsage | None = None,
+    ) -> None:
         self._responses = list(responses)
+        #: M-029 / F-096: a default usage stamped on replies that carry none, so
+        #: a fixture can script token counts without spelling an LLMReply.
+        self._usage = usage
+        self.last_reply: LLMReply | None = None
         self.calls: list[dict[str, Any]] = []
         #: The tool-aware record (messages + offered tools); ``calls`` keeps its
         #: long-standing four-key shape so older contracts still pin it.
@@ -163,6 +232,7 @@ class ScriptedLLM:
         model: str | None = None,
         max_tokens: int | None = None,
         reasoning_effort: str | None = None,
+        temperature: float | None = None,
     ) -> LLMReply:
         """Pop the next scripted turn; a bare string is a plain text turn."""
         if not self._responses:
@@ -184,7 +254,19 @@ class ScriptedLLM:
             }
         )
         item = self._responses.pop(0)
-        return item if isinstance(item, LLMReply) else LLMReply(content=str(item))
+        if isinstance(item, LLMReply):
+            if self._usage is not None and item.usage is None:
+                item = LLMReply(
+                    content=item.content,
+                    tool_calls=item.tool_calls,
+                    usage=self._usage,
+                    latency_ms=item.latency_ms,
+                )
+            reply = item
+        else:
+            reply = LLMReply(content=str(item), usage=self._usage)
+        self.last_reply = reply
+        return reply
 
     def complete(
         self,
@@ -193,6 +275,7 @@ class ScriptedLLM:
         user: str,
         model: str | None = None,
         max_tokens: int | None = None,
+        temperature: float | None = None,
     ) -> str:
         reply = self.chat(
             messages=[
@@ -201,6 +284,7 @@ class ScriptedLLM:
             ],
             model=model,
             max_tokens=max_tokens,
+            temperature=temperature,
         )
         return reply.content
 
@@ -233,6 +317,7 @@ class OpenAICompatibleClient:
         model: str | None = None,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         opener: Any = None,
+        provider_id: str = "",
     ) -> None:
         self._url = f"{base_url.rstrip('/')}/chat/completions"
         #: An injected transport (``opener.open(request, timeout=...)``) wins.
@@ -240,6 +325,14 @@ class OpenAICompatibleClient:
         self._api_key = api_key
         self._model = model
         self._timeout = timeout
+        #: M-029 / F-096: which provider record this client belongs to, so the
+        #: usage ledger can attribute a row without re-reading the binding.
+        self.provider_id = provider_id
+
+    @property
+    def model(self) -> str | None:
+        """The configured model id (M-029 ledger attribution)."""
+        return self._model
 
     def complete(
         self,
@@ -249,6 +342,7 @@ class OpenAICompatibleClient:
         model: str | None = None,
         max_tokens: int | None = None,
         reasoning_effort: str | None = None,
+        temperature: float | None = None,
     ) -> str:
         """Text-only completion: the surface every pre-tool caller already uses."""
         return self.chat(
@@ -259,6 +353,7 @@ class OpenAICompatibleClient:
             model=model,
             max_tokens=max_tokens,
             reasoning_effort=reasoning_effort,
+            temperature=temperature,
         ).content
 
     def chat(
@@ -269,6 +364,7 @@ class OpenAICompatibleClient:
         model: str | None = None,
         max_tokens: int | None = None,
         reasoning_effort: str | None = None,
+        temperature: float | None = None,
     ) -> LLMReply:
         """One chat completion, optionally offering tool definitions.
 
@@ -281,8 +377,10 @@ class OpenAICompatibleClient:
             raise LLMError("no model configured (Q-03: model comes from config)")
         payload: dict[str, Any] = {
             "model": resolved_model,
-            "messages": mask_value([dict(row) for row in messages]),
-            "temperature": 0.0,
+            "messages": mask_messages([dict(row) for row in messages]),
+            # M-028 / F-093: the profile temperature reaches the wire; absent
+            # keeps the long-standing 0.0 default.
+            "temperature": 0.0 if temperature is None else float(temperature),
         }
         if max_tokens is not None:
             payload["max_tokens"] = max_tokens
@@ -300,6 +398,7 @@ class OpenAICompatibleClient:
             },
             method="POST",
         )
+        started = time.monotonic()
         try:
             with self._transport().open(request, timeout=self._timeout) as response:
                 body = response.read().decode("utf-8")
@@ -323,6 +422,8 @@ class OpenAICompatibleClient:
             ) from exc
         except ConnectionError as exc:
             raise LLMTransportError(exc) from exc
+        # M-029 / F-096: latency is measured around the one outbound call only.
+        latency_ms = max(0, int(round((time.monotonic() - started) * 1000)))
         try:
             data = json.loads(body)
             message = data["choices"][0]["message"]
@@ -340,4 +441,103 @@ class OpenAICompatibleClient:
             # AC-14: a 200 with neither text nor a tool call is malformed, not an
             # empty answer — returning "" here would silently succeed an empty step.
             raise LLMError("chat completion has neither content nor tool calls")
-        return LLMReply(content=content, tool_calls=calls)
+        reply = LLMReply(
+            content=content,
+            tool_calls=calls,
+            usage=parse_usage(data),
+            latency_ms=latency_ms,
+        )
+        self.last_reply = reply
+        return reply
+
+
+def mask_messages(messages: Sequence[Any]) -> list[Any]:
+    """Mask text content while keeping multimodal image data URIs verbatim.
+
+    Text-only callers keep the exact ``mask_value`` shape. For a content list,
+    every text part is masked; an ``image_url`` data URI is verified to be
+    unmaskable (a match refuses the call) and forwarded byte-for-byte.
+    """
+    out: list[Any] = []
+    for row in messages:
+        if not isinstance(row, dict):
+            out.append(mask_value(row))
+            continue
+        new_row: dict[str, Any] = {}
+        for key, value in row.items():
+            if key != "content":
+                placeholder_checked = mask_value({key: value})
+                new_row[key] = placeholder_checked.get(key) if isinstance(placeholder_checked, dict) else value
+                continue
+            if isinstance(value, str):
+                new_row[key] = mask(value)
+            elif isinstance(value, list):
+                parts: list[Any] = []
+                for part in value:
+                    if isinstance(part, dict) and part.get("type") == "image_url":
+                        image_obj = part.get("image_url")
+                        url = image_obj.get("url") if isinstance(image_obj, dict) else None
+                        if isinstance(url, str) and url.lower().startswith("data:image/"):
+                            if mask(url) != url:
+                                raise LLMError(
+                                    "vision image data URI contains a maskable pattern"
+                                )
+                            parts.append(dict(part))
+                            continue
+                    if isinstance(part, dict) and part.get("type") == "text":
+                        new_part = dict(part)
+                        if isinstance(part.get("text"), str):
+                            new_part["text"] = mask(part["text"])
+                        parts.append(new_part)
+                        continue
+                    parts.append(mask_value(part))
+                new_row[key] = parts
+            elif value is None:
+                new_row[key] = None
+            else:
+                new_row[key] = mask_value(value)
+        out.append(new_row)
+    return out
+
+
+def build_vision_messages(
+    *,
+    text: str,
+    image: bytes | bytearray | memoryview | str,
+    system: str = "",
+    mime: str = "image/png",
+) -> list[dict[str, Any]]:
+    """Build the OpenAI-style multimodal content-list messages (D4).
+
+    Raw DOM markup is stripped and secrets/PII are masked before the payload is
+    built; the image travels as a base64 data URI.
+    """
+    from app.vision.redact import mask_vision_text
+
+    if isinstance(image, (bytes, bytearray, memoryview)):
+        data_uri = f"data:{mime};base64," + base64.b64encode(bytes(image)).decode("ascii")
+    else:
+        data_uri = str(image)
+    content: list[dict[str, Any]] = [
+        {"type": "text", "text": mask_vision_text(text)},
+        {"type": "image_url", "image_url": {"url": data_uri}},
+    ]
+    messages: list[dict[str, Any]] = []
+    if system:
+        messages.append({"role": "system", "content": mask_vision_text(system)})
+    messages.append({"role": "user", "content": content})
+    return messages
+
+
+def chat_vision(
+    client: Any,
+    *,
+    system: str,
+    text: str,
+    image_data_uri: str,
+    model: str,
+    max_tokens: int | None = None,
+) -> LLMReply:
+    """Single multimodal chat helper over the shared adapter surface."""
+    messages = build_vision_messages(text=text, image=image_data_uri, system=system)
+    return client.chat(messages=messages, model=model, max_tokens=max_tokens, tools=[])

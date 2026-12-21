@@ -7,8 +7,6 @@
       "at": "2026-12-19T08:37:56.231Z",
       "ran": true,
       "pass": true,
-      "commands": 2,
-      "failed": [],
       "summaries": [
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
@@ -21,8 +19,10 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 16271
-          }
+            "duration_ms": 36412
+          },
+          "at": "2026-12-21T02:25:56.646Z",
+          "input_revision": "inputs-git:a3d98a7fb71fcaa60992f3938c5ec9db584fde141606ed6fb26728662b9c6cae"
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_gap_runtime_skill_mask.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py services/agent-orchestrator/tests/test/test_settings_ui_theme.py",
@@ -35,12 +35,33 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 4453
-          }
+            "duration_ms": 5863
+          },
+          "at": "2026-12-21T02:26:03.784Z",
+          "input_revision": "inputs-git:a3d98a7fb71fcaa60992f3938c5ec9db584fde141606ed6fb26728662b9c6cae"
         }
       ],
-      "stale_expected_red": []
+      "commands": 2,
+      "failed": [],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": true,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_compression_zero_leak.py": {
+          "at": "2026-12-21T02:25:56.646Z",
+          "input_revision": "inputs-git:a3d98a7fb71fcaa60992f3938c5ec9db584fde141606ed6fb26728662b9c6cae",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_gap_runtime_skill_mask.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py services/agent-orchestrator/tests/test/test_settings_ui_theme.py": {
+          "at": "2026-12-21T02:26:03.784Z",
+          "input_revision": "inputs-git:a3d98a7fb71fcaa60992f3938c5ec9db584fde141606ed6fb26728662b9c6cae",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
     }
   },
-  "at": "2026-12-19T08:37:56.363Z"
+  "at": "2026-12-19T08:37:56.363Z",
+  "merged_at": "2026-12-21T02:26:03.784Z"
 }

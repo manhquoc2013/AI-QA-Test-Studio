@@ -25,7 +25,16 @@ from typing import Any, NamedTuple, TypeVar, cast
 
 from pydantic import BaseModel, ValidationError
 
-from app.agents import context_compression
+from app.agents import catalog, context_compression
+from app.agents.profiles import read_profile
+from app.agents.prompts import (
+    DEFAULT_PROMPT_VERSION,
+    PromptTemplate,
+    ResolvedPrompt,
+    get_template,
+    render,
+    resolve_prompt,
+)
 from app.agents.complexity import (
     LEVEL_ORDER,
     LEVELS,
@@ -33,11 +42,14 @@ from app.agents.complexity import (
     POLICY_VERSION,
     TaskSignals,
     ceiling_for,
+    clamp_level,
+    count_ambiguity_markers,
     decide_effort,
     declared_efforts,
     factor_breakdown,
     remap_effort,
 )
+from app.agents.reasoning_calibration import calibration_for
 from app.agents.reasoning_settings import (
     OverrideRead,
     ReasoningReason,
@@ -45,7 +57,16 @@ from app.agents.reasoning_settings import (
     parse_reason,
     read_override,
 )
-from app.llm.adapter import LLMClient, LLMError
+from app.llm.adapter import LLMClient, LLMError, ProviderUnavailable
+from app.llm.usage import (
+    CallContext,
+    LedgeredClient,
+    UsageLedger,
+    connection_for,
+    estimate_cost,
+    read_usage_settings,
+    spent_totals,
+)
 from app.mcp.policy import Ledger as McpLedger
 from app.security.secret_masker import mask, mask_value
 
@@ -87,6 +108,33 @@ class StepFailed(RuntimeError):
         super().__init__(message)
 
 
+class BudgetExceeded(StepFailed):
+    """M-029 / F-097: the run-level usage budget refused the step before any call.
+
+    ``reason`` stays ``"budget_exceeded"`` (OD-1) and the numbers are carried as
+    attributes so an operator sees what limit was hit and by how much.
+    """
+
+    def __init__(
+        self,
+        step_key: str,
+        limit_kind: str,
+        limit: Any,
+        spent: Any,
+        estimated: Any,
+        attempts: int = 0,
+        errors: tuple[str, ...] = (),
+    ) -> None:
+        self.limit_kind = limit_kind
+        self.limit = limit
+        self.spent = spent
+        self.estimated = estimated
+        detail = (
+            f"{limit_kind} budget exceeded: spent {spent} + estimated {estimated} > limit {limit}"
+        )
+        super().__init__(step_key, "budget_exceeded", attempts, (*errors, detail))
+
+
 @dataclass(frozen=True)
 class StepRecord:
     """Structured per-step trail: state change, attempts, tokens (observability)."""
@@ -95,6 +143,9 @@ class StepRecord:
     status: str  # "SUCCEEDED" | "FAILED"
     attempts: int
     tokens_charged: int  # cumulative runtime total at this step's end
+    #: M-028 / F-095: the prompt ref the step ran with (``None`` when roleless).
+    prompt_id: str | None = None
+    prompt_version: str | None = None
 
 
 def estimate_tokens(*texts: str) -> int:
@@ -142,6 +193,8 @@ class ReasoningTrace(NamedTuple):
     token_ceiling: int | None
     policy_version: str = POLICY_VERSION
     override_scope: str | None = None
+    #: M-030 / F-101: the seven local signals the attempt was scored from.
+    signals: TaskSignals | None = None
 
 
 def _scope_connection(settings: Any) -> Any:
@@ -170,6 +223,8 @@ class AgentRuntime:
         selection_trail: Any = None,
         selection_app: Any = None,
         skill_pins: Any = None,
+        role: str | None = None,
+        run_id: str | None = None,
     ) -> None:
         if max_retries < 0:
             raise ValueError(f"max_retries must be >= 0, got {max_retries}")
@@ -178,6 +233,17 @@ class AgentRuntime:
         self._max_retries = max_retries
         self._tokens_used = 0
         self._replay: dict[str, BaseModel] = {}
+        # M-029 / F-096: the run this runtime speaks for, so every ledger row and
+        # the budget guard can sum by run. ``None`` = outside any run.
+        self._run_id = run_id
+        # M-029 / F-096: a runtime with a settings store ledgeres every call. A
+        # client that already carries a ledger (built by LLMFactory) is used as-is,
+        # so a row is never written twice for one provider call.
+        self._ledgered = self._ledger_wrap(llm, settings)
+        # M-028 / F-093: the canonical catalog role this runtime speaks for; the
+        # alias ``browser_coder`` resolves to ``optimizer``. ``None`` = baseline.
+        self._role: str | None = catalog.normalize_role(role) if role is not None else None
+        self._last_prompt_ref: dict[str, Any] | None = None
         # M-017: the override ladder and the two scope ids it resolves against.
         self._settings = settings
         self._project_id = project_id
@@ -296,18 +362,127 @@ class AgentRuntime:
             project_id, workspace_id = active_scope_ids(_scope_connection(self._settings))
         return governing_pins(self._settings, project_id=project_id, workspace_id=workspace_id)
 
+    # -- M-028: role, profile and prompt refs -------------------------------
+
+    @property
+    def role(self) -> str | None:
+        """The canonical catalog role this runtime speaks for (``None`` = baseline)."""
+        return self._role
+
+    @property
+    def last_prompt_ref(self) -> dict[str, Any] | None:
+        """The prompt ref of the last step: ``{step_key, prompt_id, prompt_version}``."""
+        return dict(self._last_prompt_ref) if self._last_prompt_ref is not None else None
+
+    def _scope_ids(self) -> tuple[str | None, str | None]:
+        project_id, workspace_id = self._project_id, self._workspace_id
+        if project_id is None and workspace_id is None:
+            try:
+                project_id, workspace_id = active_scope_ids(_scope_connection(self._settings))
+            except Exception:
+                project_id, workspace_id = None, None
+        if project_id is not None and workspace_id is None:
+            # A project-only runtime still obeys its workspace layer: derive the
+            # workspace the project lives in (M-028 ladder global>workspace>project).
+            try:
+                from app.settings.resolve import check_scope
+
+                workspace_id = check_scope(
+                    _scope_connection(self._settings), "project", project_id
+                ).workspace_id
+            except Exception:
+                pass
+        return project_id, workspace_id
+
+    def _profile_for_step(self, role: str | None = None) -> dict[str, Any] | None:
+        """The effective profile of a role; deterministic roles read none."""
+        effective = self._role if role is None else role
+        if effective is None or effective not in catalog.LLM_ROLES or self._settings is None:
+            return None
+        project_id, workspace_id = self._scope_ids()
+        try:
+            profile = read_profile(
+                self._settings, effective, project_id=project_id, workspace_id=workspace_id
+            )
+        except Exception:
+            return None
+        return profile if isinstance(profile, dict) and profile else None
+
+    def _resolve_step_prompt(
+        self,
+        profile: dict[str, Any] | None,
+        *,
+        role: str | None = None,
+        prompt_values: dict[str, Any] | None = None,
+    ) -> tuple[str, tuple[str, str]]:
+        """The system text for a role-bound LLM step plus its ``(id, version)`` ref."""
+        effective = self._role if role is None else role
+        assert effective is not None
+        prompt_id = str((profile or {}).get("prompt_id") or effective)
+        prompt_version = str(
+            (profile or {}).get("prompt_version") or DEFAULT_PROMPT_VERSION
+        )
+        project_id, workspace_id = self._scope_ids()
+        try:
+            resolved = resolve_prompt(
+                self._settings,
+                prompt_id,
+                prompt_version,
+                project_id=project_id,
+                workspace_id=workspace_id,
+            )
+        except Exception:
+            resolved = ResolvedPrompt(
+                text=get_template(effective, DEFAULT_PROMPT_VERSION).text,
+                prompt_id=effective,
+                prompt_version=DEFAULT_PROMPT_VERSION,
+                source="default",
+            )
+        text = resolved.text
+        if prompt_values:
+            # M-028 / F-095: thread caller values into the single-pass render; only
+            # the template's allowlisted ``{ident}`` placeholders are substituted.
+            try:
+                template = get_template(resolved.prompt_id, resolved.prompt_version)
+                text = render(
+                    PromptTemplate(
+                        template.prompt_id,
+                        template.version,
+                        resolved.text,
+                        template.placeholders,
+                        template.max_chars,
+                    ),
+                    prompt_values,
+                )
+            except Exception:
+                text = resolved.text
+        return text, (resolved.prompt_id, resolved.prompt_version)
+
     def preview(
         self,
         *,
         text: str = "",
         task_type: str = "",
+        context_items: int = 0,
+        required_tools: int = 0,
+        ambiguity_markers: int = 0,
+        retry_count: int = 0,
+        artifact_kind: str = "",
     ) -> dict[str, Any]:
         """What the next step would decide for this prompt — no provider call.
 
         The shape is the read model F-062-AC-5/BR-7 names: eight keys, no
         ``override_scope`` and no user-facing mode.
         """
-        signals = TaskSignals(prompt_chars=len(text or ""), task_class=task_type or "")
+        signals = TaskSignals(
+            prompt_chars=len(text or ""),
+            context_items=int(context_items or 0),
+            required_tools=int(required_tools or 0),
+            ambiguity_markers=int(ambiguity_markers or 0),
+            retry_count=int(retry_count or 0),
+            task_class=task_type or "",
+            artifact_kind=artifact_kind or "",
+        )
         auto = decide_effort(task_signals=signals)
         override = self.reasoning_override()
         level = override.level if override is not None else auto.level
@@ -340,15 +515,104 @@ class AgentRuntime:
     def tokens_used(self) -> int:
         return self._tokens_used
 
+    @staticmethod
+    def _ledger_wrap(llm: Any, settings: Any) -> Any:
+        """Wrap a non-ledgered client when a settings store is present (AC-2/AC-3)."""
+        if settings is None or callable(getattr(llm, "bind_context", None)):
+            return llm
+        return LedgeredClient(
+            llm,
+            provider_id=str(getattr(llm, "provider_id", "") or "unassigned"),
+            model=str(getattr(llm, "model", "") or "unassigned"),
+            ledger=UsageLedger(connection_for(settings)),
+        )
+
+    # -- M-029 / F-097: run-level usage budget ------------------------------
+
+    def _usage_spent(self, *, exclude_memory: int = 0) -> tuple[int, Any]:
+        """``(tokens, cost)`` already spent in this run (ledger when known).
+
+        ``exclude_memory`` drops the charge of the adapter call that is about to
+        run when falling back to the in-memory total, so a re-check before a
+        tool round does not count the same charge twice.
+        """
+        connection = connection_for(self._settings)
+        if self._run_id is not None and connection is not None:
+            try:
+                return spent_totals(connection, run_id=self._run_id)
+            except Exception:  # noqa: BLE001 - an unreadable ledger falls back
+                pass
+        from decimal import Decimal
+
+        tokens = max(0, self._tokens_used - exclude_memory)
+        cost = estimate_cost(tokens, self._bound_model()) if tokens else Decimal(0)
+        return tokens, cost if cost is not None else None
+
+    def _bound_model(self) -> str | None:
+        client = getattr(self._llm, "inner", self._llm)
+        model = getattr(client, "model", None)
+        return model if isinstance(model, str) and model else None
+
+    def _check_usage_budget(
+        self,
+        step_key: str,
+        charge: int,
+        attempts: int,
+        errors: tuple[str, ...],
+        *,
+        exclude_memory: int = 0,
+    ) -> None:
+        """Refuse a call that would exceed the run's token or cost limit (OD-1).
+
+        Limits resolve down the M-015 ladder for this runtime's project/workspace
+        (review B1), so a cap written at project scope is the one enforced.
+        """
+        if self._settings is None:
+            return
+        project_id, workspace_id = self._scope_ids()
+        max_tokens, max_cost, _ = read_usage_settings(
+            self._settings, project_id=project_id, workspace_id=workspace_id
+        )
+        if max_tokens is None and max_cost is None:
+            return
+        spent_tokens, spent_cost = self._usage_spent(exclude_memory=exclude_memory)
+        if max_tokens is not None and spent_tokens + charge > max_tokens:
+            self._raise_budget(step_key, "tokens", max_tokens, spent_tokens, charge, attempts, errors)
+        if max_cost is not None:
+            from decimal import Decimal
+
+            estimate = estimate_cost(charge, self._bound_model())
+            if estimate is not None:
+                spent_value = Decimal(str(spent_cost)) if spent_cost is not None else Decimal(0)
+                if spent_value + estimate > max_cost:
+                    self._raise_budget(
+                        step_key, "cost", max_cost, spent_cost, estimate, attempts, errors
+                    )
+
+    def _raise_budget(
+        self,
+        step_key: str,
+        kind: str,
+        limit: Any,
+        spent: Any,
+        estimated: Any,
+        attempts: int,
+        errors: tuple[str, ...],
+    ) -> None:
+        self.records.append(
+            StepRecord(step_key, "FAILED", attempts, self._tokens_used, None, None)
+        )
+        raise BudgetExceeded(step_key, kind, limit, spent, estimated, attempts, errors)
+
     @property
     def llm(self) -> LLMClient:
         """The client this runtime drives (M-016/F-060: inspectable binding seam)."""
-        return self._llm
+        return getattr(self._llm, "inner", self._llm)
 
     @property
     def client(self) -> LLMClient:
         """Alias kept for callers that name the model backend ``client``."""
-        return self._llm
+        return getattr(self._llm, "inner", self._llm)
 
     @property
     def remaining_budget(self) -> int | None:
@@ -503,7 +767,7 @@ class AgentRuntime:
         from app.llm.adapter import LLMReply
         from app.mcp.tool_calling import execute as run_tool
 
-        chat = getattr(self._llm, "chat", None)
+        chat = getattr(self._ledgered, "chat", None)
         if not callable(chat):
             raise LLMError("the configured client cannot call tools")
         reply_with = cast("Any", chat)
@@ -523,16 +787,36 @@ class AgentRuntime:
         rounds = max(int(max_rounds), 0)
         # The tool definitions are part of every tool-offering prompt on the wire.
         tool_defs_text = json.dumps(mask_value(tool_defs), ensure_ascii=False)
+        # M-029 SEC-M029-C1: the run budget gates EVERY adapter call, not only
+        # attempt 1 — round 1 with the attempt charge run_step checked, each later
+        # round with the prompt it adds, the final chat with its prompt + ceiling.
+        attempt_charge = self.attempt_charge(
+            call_kwargs["system"], call_kwargs["user"], call_kwargs.get("max_tokens")
+        )
+        first_round_in_flight = attempt_charge
         if rounds:
-            self._charge_tool_round(
+            first_round_in_flight += self._charge_tool_round(
                 [tool_defs_text], step_key=step_key, attempts=attempts
             )
         for round_no in range(1, rounds + 1):
             if round_no > 1:
-                self._charge_tool_round(
+                round_charge = self._charge_tool_round(
                     [*pending, tool_defs_text],
                     step_key=step_key,
                     attempts=attempts,
+                )
+                self._check_usage_budget(
+                    step_key, round_charge, attempts, (), exclude_memory=round_charge
+                )
+            else:
+                # Round 1 re-states the attempt gate against the ledger view (no
+                # row for this step yet) before the first provider request leaves.
+                self._check_usage_budget(
+                    step_key,
+                    attempt_charge,
+                    attempts,
+                    (),
+                    exclude_memory=first_round_in_flight,
                 )
             # Zero-leak outbound (ADR-006): every message and tool definition is
             # masked again at the provider boundary, including the assistant
@@ -576,11 +860,14 @@ class AgentRuntime:
                 pending.append(json.dumps(tool_message, ensure_ascii=False))
         # The forced final call (tools=None) is an extra completion: charge its
         # added prompt and, when a tool loop ran, its answer ceiling too.
-        self._charge_tool_round(
+        final_charge = self._charge_tool_round(
             pending,
             step_key=step_key,
             attempts=attempts,
             max_tokens=(extra.get("max_tokens") or 0) if rounds else 0,
+        )
+        self._check_usage_budget(
+            step_key, final_charge, attempts, (), exclude_memory=final_charge
         )
         final: LLMReply = reply_with(
             messages=mask_value(messages), tools=None, **extra
@@ -594,22 +881,24 @@ class AgentRuntime:
         step_key: str,
         attempts: int,
         max_tokens: int = 0,
-    ) -> None:
+    ) -> int:
         """Charge the prompt a tool round adds, once, to this step's token total.
 
         Priced on prompt text only (not the answer ceiling): round 1 was charged
         before the call, so charging the delta keeps ``StepRecord.tokens`` honest
         without double-counting the attempt. The budget is enforced in every
         tool round too, not only at attempt 1: an extra round that would exceed
-        the budget fails the step with ``budget_exceeded``.
+        the budget fails the step with ``budget_exceeded``. Returns the charge so
+        the caller can hand it to the run-level usage gate (SEC-M029-C1).
         """
         if not pending and not max_tokens:
-            return
+            return 0
         charge = self.attempt_charge("\n".join(pending), "", max_tokens)
         if self._budget is not None and self._tokens_used + charge > self._budget:
             raise StepFailed(step_key, "budget_exceeded", attempts)
         self._tokens_used += charge
         pending.clear()
+        return charge
 
     @staticmethod
     def _assistant_turn(reply: Any) -> dict[str, Any]:
@@ -647,6 +936,12 @@ class AgentRuntime:
         mcp_rules: Any = (),
         mcp_role: str | None = None,
         max_tool_rounds: int = 4,
+        role: str | None = None,
+        prompt_values: dict[str, Any] | None = None,
+        context_items: int | None = None,
+        required_tools: int | None = None,
+        ambiguity_markers: int | None = None,
+        artifact_kind: str | None = None,
     ) -> SchemaT:
         """Execute one agent step through the pre-call gate and the post-call hook.
 
@@ -669,18 +964,61 @@ class AgentRuntime:
         """
         replayed = self._replay.get(step_key)
         if replayed is not None:
-            # D-04: redelivered step replays its stored result
+            # D-04: redelivered step replays its stored result; keep the prompt
+            # ref only when it belongs to this same step (never a stale sibling).
+            if (
+                self._last_prompt_ref is not None
+                and self._last_prompt_ref.get("step_key") != step_key
+            ):
+                self._last_prompt_ref = None
             return cast("SchemaT", replayed)
         self._invocation_seq += 1
         invocation_key = f"{step_key}#{self._invocation_seq}"
+        # M-028 / F-093 + F-095: a role-bound LLM step reads its role's profile
+        # once per step and sends the selected prompt text (profile ref -> override
+        # -> default). ``role`` overrides the constructor's role for this step; a
+        # roleless step keeps the caller's system byte-for-byte.
+        self._last_prompt_ref = None
+        step_role = catalog.normalize_role(role) if role is not None else self._role
+        profile = self._profile_for_step(step_role)
+        prompt_ref: tuple[str, str] | None = None
+        if step_role is not None and step_role in catalog.LLM_ROLES:
+            system, prompt_ref = self._resolve_step_prompt(
+                profile, role=step_role, prompt_values=prompt_values
+            )
+            self._last_prompt_ref = {
+                "step_key": step_key,
+                "prompt_id": prompt_ref[0],
+                "prompt_version": prompt_ref[1],
+            }
+        effective_role = (
+            str(profile["mcp_policy_role"])
+            if profile is not None and profile.get("mcp_policy_role")
+            else mcp_role
+        )
+        if effective_role is None and step_role is not None:
+            effective_role = catalog.mcp_policy_role(step_role)
+        step_budget = self._budget
+        profile_budget = (profile or {}).get("budget_tokens")
+        if isinstance(profile_budget, int) and not isinstance(profile_budget, bool):
+            step_budget = (
+                profile_budget if step_budget is None else min(step_budget, profile_budget)
+            )
         pins = skill_pins if skill_pins is not None else self._skill_pins
         if pins is None:
             pins = self.governing_pins()
         # pre-call hook (D-05): mask both sides, then gate on the token budget
         masked_system = mask(system)
         masked_user = mask(user)
+        allowlist = (profile or {}).get("skill_allowlist")
+        declared_skills: Any = skills
+        if isinstance(allowlist, list):
+            allowed_ids = {str(item) for item in allowlist}
+            declared_skills = tuple(
+                str(item) for item in (skills or ()) if str(item) in allowed_ids
+            )
         selection = self._select_skills(
-            step_key, skills, context, mcp_states, masked_system, masked_user, max_tokens, pins
+            step_key, declared_skills, context, mcp_states, masked_system, masked_user, max_tokens, pins
         )
         if selection is not None and selection.prompt:
             masked_system = self._augment(masked_system, selection.prompt)
@@ -692,11 +1030,32 @@ class AgentRuntime:
             from app.mcp.tool_calling import tool_definitions
 
             tool_defs = tool_definitions(
-                mcp_registry, servers, rules=tuple(mcp_rules or ()), role=mcp_role
+                mcp_registry, servers, rules=tuple(mcp_rules or ()), role=effective_role
             )
         # M-017: the override is read once per step, so all attempts agree (F-062-AC-2).
         override = self.reasoning_override()
         kill = kill_switch_enabled()
+        # M-030 / F-101 (AC-13): opt-in calibration. Default/absent flag or a
+        # missing/unusable scorecard row leaves the frozen m017 bands untouched.
+        calibration_thresholds: tuple[int, int, int] | None = None
+        if self._settings is not None:
+            cal_project, cal_workspace = self._project_id, self._workspace_id
+            if cal_project is None or cal_workspace is None:
+                active_project, active_workspace = active_scope_ids(
+                    _scope_connection(self._settings)
+                )
+                cal_project = cal_project if cal_project is not None else active_project
+                cal_workspace = (
+                    cal_workspace if cal_workspace is not None else active_workspace
+                )
+            calibration = calibration_for(
+                self._settings,
+                _scope_connection(self._settings),
+                project_id=cal_project,
+                workspace_id=cal_workspace,
+            )
+            if calibration.score is not None:
+                calibration_thresholds = calibration.thresholds
         errors: list[str] = []
         attempts = 0
         for attempt_no in range(1, self._max_retries + 2):  # initial + retries
@@ -708,20 +1067,45 @@ class AgentRuntime:
                 prompt_user = mask(masked_user + _retry_suffix(errors))
             prompt_chars = len(masked_system) + len(prompt_user)
             task_class = step_key.split(".", 1)[0]
+            derived_ambiguity = count_ambiguity_markers(
+                masked_system + "\n" + prompt_user
+            )
+            if context_items is not None:
+                effective_context = context_items
+            elif selection is not None:
+                effective_context = len(getattr(selection, "selected", ()) or ())
+            else:
+                effective_context = 0
+            effective_tools = (
+                required_tools if required_tools is not None else len(tool_defs or ())
+            )
+            effective_ambiguity = (
+                ambiguity_markers if ambiguity_markers is not None else derived_ambiguity
+            )
+            effective_kind = artifact_kind if artifact_kind is not None else ""
             signals = TaskSignals(
                 prompt_chars=prompt_chars,
-                task_class=task_class,
+                context_items=int(effective_context or 0),
+                required_tools=int(effective_tools or 0),
+                ambiguity_markers=int(effective_ambiguity or 0),
                 retry_count=attempt_no - 1,
+                task_class=task_class,
+                artifact_kind=str(effective_kind or ""),
             )
             declared = declared_efforts(self._llm)
-            auto = decide_effort(task_signals=signals, supported=declared)
+            auto = decide_effort(
+                task_signals=signals,
+                supported=declared,
+                band_thresholds=calibration_thresholds,
+            )
             base_level = decide_effort(
-                task_signals=TaskSignals(prompt_chars=prompt_chars, task_class=task_class)
+                task_signals=TaskSignals(prompt_chars=prompt_chars, task_class=task_class),
+                band_thresholds=calibration_thresholds,
             ).level
             if override is not None:
                 level, reason = override.level, override.reason.value
             elif attempt_no == 1:
-                level = base_level
+                level = auto.level
                 reason = ReasoningReason.AUTO_COMPLEXITY.value
             else:
                 # F-062-AC-4: at most one band above the attempt-1 band, whatever
@@ -729,6 +1113,15 @@ class AgentRuntime:
                 cap = LEVELS[min(LEVEL_ORDER[base_level] + 1, len(LEVELS) - 1)]
                 level = min(auto.level, cap, key=LEVEL_ORDER.__getitem__)
                 reason = ReasoningReason.RETRY_ESCALATION.value
+            # M-030 / F-101 (AC-11): a role profile's effort floor/ceiling clamps
+            # the chosen band; a changed band names profile_clamp as its reason.
+            level, clamped = clamp_level(
+                level,
+                (profile or {}).get("effort_min"),
+                (profile or {}).get("effort_max"),
+            )
+            if clamped:
+                reason = ReasoningReason.PROFILE_CLAMP.value
             effort = remap_effort(level, declared)
             if kill:
                 reason = ReasoningReason.KILL_SWITCH.value
@@ -743,6 +1136,15 @@ class AgentRuntime:
                 if explicit
                 else (ceiling_for(base, level, explicit=False) if base else None)
             )
+            # M-028 / F-093: ``max_tokens_cap`` caps the computed ceiling, never
+            # raises it; with no wire ceiling at all the cap applies alone.
+            profile_cap = (profile or {}).get("max_tokens_cap")
+            if profile_cap is not None:
+                wire_max_tokens = (
+                    int(profile_cap)
+                    if wire_max_tokens is None
+                    else min(wire_max_tokens, int(profile_cap))
+                )
             # M-023/F-080 (ADR-020): mask -> compress -> budget -> adapter. The
             # compressor only sees the masked pair; M-017 signals above read the
             # pre-compression length, so level/effort/charge stay identical to
@@ -803,14 +1205,30 @@ class AgentRuntime:
             except StepFailed:
                 # the refusal is a recorded step failure, like the budget check
                 self.records.append(
-                    StepRecord(step_key, "FAILED", attempts, self._tokens_used)
+                    StepRecord(
+                        step_key,
+                        "FAILED",
+                        attempts,
+                        self._tokens_used,
+                        prompt_ref[0] if prompt_ref else None,
+                        prompt_ref[1] if prompt_ref else None,
+                    )
                 )
                 raise
-            if self._budget is not None and self._tokens_used + charge > self._budget:
+            if step_budget is not None and self._tokens_used + charge > step_budget:
                 self.records.append(
-                    StepRecord(step_key, "FAILED", attempts, self._tokens_used)
+                    StepRecord(
+                        step_key,
+                        "FAILED",
+                        attempts,
+                        self._tokens_used,
+                        prompt_ref[0] if prompt_ref else None,
+                        prompt_ref[1] if prompt_ref else None,
+                    )
                 )
                 raise StepFailed(step_key, "budget_exceeded", attempts, tuple(errors))
+            # M-029 / F-097: the run-level token/cost budget, before any call.
+            self._check_usage_budget(step_key, charge, attempts, tuple(errors))
             self._tokens_used += charge
             self.reasoning_decisions.append(
                 ReasoningTrace(
@@ -823,6 +1241,7 @@ class AgentRuntime:
                     effort_sent=effort_sent,
                     token_ceiling=wire_max_tokens,
                     override_scope=override.scope if override is not None else None,
+                    signals=signals,
                 )
             )
             call_kwargs: dict[str, Any] = {
@@ -832,6 +1251,24 @@ class AgentRuntime:
             }
             if effort_sent is not None:
                 call_kwargs["reasoning_effort"] = effort_sent
+            # M-028 / F-093: the profile temperature reaches the adapter only when
+            # non-zero, so a default/roleless step keeps its pre-M-028 payload.
+            step_temperature = float((profile or {}).get("temperature") or 0.0)
+            if step_temperature > 0.0:
+                call_kwargs["temperature"] = step_temperature
+            # M-029 / F-096: tell a ledgered client which step/run this call is, so
+            # the row it writes carries the right run, role and prompt ref.
+            binder = getattr(self._ledgered, "bind_context", None)
+            if callable(binder):
+                binder(
+                    CallContext(
+                        run_id=self._run_id,
+                        step_key=step_key,
+                        role=self._role,
+                        prompt_id=prompt_ref[0] if prompt_ref else None,
+                        prompt_version=prompt_ref[1] if prompt_ref else None,
+                    )
+                )
             try:
                 if tool_defs:
                     raw = self._complete_with_tools(
@@ -840,22 +1277,52 @@ class AgentRuntime:
                         step_key,
                         mcp_registry,
                         tuple(mcp_rules or ()),
-                        mcp_role,
+                        effective_role,
                         max_tool_rounds,
-                        attempt_no,
+                        attempts,
                         invocation_key=invocation_key,
                     )
                 else:
-                    raw = self._llm.complete(**call_kwargs)
+                    raw = self._ledgered.complete(**call_kwargs)
             except StepFailed:
-                self.records.append(
-                    StepRecord(step_key, "FAILED", attempts, self._tokens_used)
-                )
+                # A budget refusal raised inside the tool loop already recorded
+                # its FAILED step (``_raise_budget``); do not append a second one.
+                last = self.records[-1] if self.records else None
+                if not (last is not None and last.step_key == step_key and last.status == "FAILED"):
+                    self.records.append(
+                        StepRecord(
+                            step_key,
+                            "FAILED",
+                            attempts,
+                            self._tokens_used,
+                            prompt_ref[0] if prompt_ref else None,
+                            prompt_ref[1] if prompt_ref else None,
+                        )
+                    )
                 raise
+            except ProviderUnavailable as exc:
+                # M-029 / F-098: a breaker refusal fails the step once — no retry
+                # and no provider request (AC-14).
+                self.records.append(
+                    StepRecord(
+                        step_key,
+                        "FAILED",
+                        attempts,
+                        self._tokens_used,
+                        prompt_ref[0] if prompt_ref else None,
+                        prompt_ref[1] if prompt_ref else None,
+                    )
+                )
+                raise StepFailed(
+                    step_key, "provider_unavailable", attempts, (mask(str(exc)),)
+                ) from exc
             except LLMError as exc:
                 # DD-3: mask at collection, not only on the way out to the LLM
                 errors.append(mask(f"llm transport error: {exc}"))
                 continue
+            if not isinstance(raw, str):
+                # Some clients return an LLMReply for complete(); parse its text.
+                raw = getattr(raw, "content", None) or ""
             try:
                 payload = json.loads(raw)
             except json.JSONDecodeError as exc:
@@ -871,8 +1338,24 @@ class AgentRuntime:
                 continue
             self._replay[step_key] = model
             self.records.append(
-                StepRecord(step_key, "SUCCEEDED", attempts, self._tokens_used)
+                StepRecord(
+                    step_key,
+                    "SUCCEEDED",
+                    attempts,
+                    self._tokens_used,
+                    prompt_ref[0] if prompt_ref else None,
+                    prompt_ref[1] if prompt_ref else None,
+                )
             )
             return model
-        self.records.append(StepRecord(step_key, "FAILED", attempts, self._tokens_used))
+        self.records.append(
+            StepRecord(
+                step_key,
+                "FAILED",
+                attempts,
+                self._tokens_used,
+                prompt_ref[0] if prompt_ref else None,
+                prompt_ref[1] if prompt_ref else None,
+            )
+        )
         raise StepFailed(step_key, "retries_exhausted", attempts, tuple(errors))

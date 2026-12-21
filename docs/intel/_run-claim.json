@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-19T06:38:08.177Z",
+  "last_modified_at": "2026-12-21T09:26:29.057Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -453,22 +453,24 @@
         "M-015"
       ],
       "topo_level": 3,
-      "status": "orphaned",
-      "claimed_by": null,
-      "claimed_at": "2026-12-19T03:14:37.542Z",
-      "heartbeat_at": "2026-12-19T04:09:37.983Z",
+      "status": "done",
+      "claimed_by": "tab-d2a3a4cefcb268b1",
+      "claimed_at": "2026-12-21T08:38:58.051Z",
+      "heartbeat_at": "2026-12-21T09:26:29.056Z",
       "current_stage": null,
       "started_at": "2026-12-19T03:14:37.542Z",
-      "completed_at": null,
+      "completed_at": "2026-12-21T09:26:29.056Z",
       "auto_pass_count": 0,
-      "attempt": 1,
+      "attempt": 7,
       "name": "Context Compression & Project Memory",
       "slug": "context-memory",
       "risk_path": "M",
       "claimed_pid": null,
       "claimed_host": null,
       "claimed_host_id": null,
-      "previous_claimed_by": "tab-5a6d791d31cc89bc"
+      "previous_claimed_by": "tab-c0d3f02d185af07b",
+      "reopened_at": "2026-12-21T08:38:54.498Z",
+      "reopened_reason": "reopen via update_state"
     },
     "M-024": {
       "depends_on": [
@@ -479,18 +481,21 @@
         "M-003"
       ],
       "topo_level": 6,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-a4c3d7f4c730507c",
+      "claimed_at": "2026-12-21T01:12:11.757Z",
+      "heartbeat_at": "2026-12-21T02:06:23.549Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T01:12:11.757Z",
+      "completed_at": "2026-12-21T02:06:23.549Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Web Security Testing (DAST)",
       "slug": "security-dast",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-025": {
       "depends_on": [
@@ -501,18 +506,21 @@
         "M-015"
       ],
       "topo_level": 6,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-576d30bb347bcd89",
+      "claimed_at": "2026-12-21T02:11:04.538Z",
+      "heartbeat_at": "2026-12-21T02:55:29.144Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T02:11:04.538Z",
+      "completed_at": "2026-12-21T02:55:29.144Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Vision Locator Fallback",
       "slug": "vision-fallback",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-026": {
       "depends_on": [
@@ -568,18 +576,23 @@
         "M-018"
       ],
       "topo_level": 8,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-cdae1e8cfaf3c679",
+      "claimed_at": "2026-12-21T05:00:01.268Z",
+      "heartbeat_at": "2026-12-21T05:19:34.989Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T03:25:41.892Z",
+      "completed_at": "2026-12-21T05:19:34.989Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Agent Profiles & Role Catalog",
       "slug": "agent-profiles",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
+      "reopened_at": "2026-12-21T04:59:57.792Z",
+      "reopened_reason": "C3 triage TRI-1797823532662-b57d (one-way door: persistent_schema, public_api; independent_checks includes software.security) owes security scrutiny, but the lane was minted risk_path M (6 stages). Re-entering to raise risk to L and run the owed security-design, security-review and evidence-auditor stages before re-release."
     },
     "M-029": {
       "depends_on": [
@@ -590,18 +603,21 @@
         "M-017"
       ],
       "topo_level": 5,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-30b3d0bd9c6fbe3a",
+      "claimed_at": "2026-12-21T05:21:25.511Z",
+      "heartbeat_at": "2026-12-21T06:45:29.562Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T05:21:25.511Z",
+      "completed_at": "2026-12-21T06:45:29.562Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Model Usage & Cost Control",
       "slug": "model-usage",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-030": {
       "depends_on": [
@@ -613,18 +629,21 @@
         "M-029"
       ],
       "topo_level": 6,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-ce59e7e965ce268f",
+      "claimed_at": "2026-12-21T06:46:48.402Z",
+      "heartbeat_at": "2026-12-21T07:38:44.323Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T06:46:48.402Z",
+      "completed_at": "2026-12-21T07:38:44.323Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Work Evaluation & Reasoning Policy",
       "slug": "work-evaluation",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-031": {
       "depends_on": [
@@ -634,18 +653,21 @@
         "M-014"
       ],
       "topo_level": 7,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-30d0627817dd72a5",
+      "claimed_at": "2026-12-21T07:40:35.100Z",
+      "heartbeat_at": "2026-12-21T08:17:34.090Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T07:40:35.100Z",
+      "completed_at": "2026-12-21T08:17:34.090Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "System Hardening & Resource Hygiene",
       "slug": "system-hardening",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     }
   },
   "tabs": {
@@ -927,7 +949,128 @@
       ],
       "failed_modules": [],
       "skipped_modules": []
+    },
+    "tab-b8acf7e9fd67f344": {
+      "started_at": "2026-12-19T08:34:53.351Z",
+      "last_seen": "2026-12-19T08:38:11.518Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [
+        "M-023"
+      ],
+      "skipped_modules": []
+    },
+    "tab-c0d3f02d185af07b": {
+      "started_at": "2026-12-19T08:40:05.797Z",
+      "last_seen": "2026-12-19T09:24:57.688Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-a4c3d7f4c730507c": {
+      "started_at": "2026-12-21T01:12:11.757Z",
+      "last_seen": "2026-12-21T02:06:23.549Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-024"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-f45c3886f996c004": {
+      "started_at": "2026-12-21T01:13:52.326Z",
+      "last_seen": "2026-12-21T01:14:48.560Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [
+        "M-023"
+      ],
+      "skipped_modules": []
+    },
+    "tab-8ceb9e07e810eba2": {
+      "started_at": "2026-12-21T01:57:54.250Z",
+      "last_seen": "2026-12-21T01:59:39.361Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [
+        "M-023"
+      ],
+      "skipped_modules": []
+    },
+    "tab-576d30bb347bcd89": {
+      "started_at": "2026-12-21T02:11:04.538Z",
+      "last_seen": "2026-12-21T02:55:29.144Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-025"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-f4d5df392479f0f6": {
+      "started_at": "2026-12-21T02:11:55.545Z",
+      "last_seen": "2026-12-21T02:26:43.916Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-023"
+      ],
+      "failed_modules": [
+        "M-023"
+      ],
+      "skipped_modules": []
+    },
+    "tab-cdae1e8cfaf3c679": {
+      "started_at": "2026-12-21T03:25:41.892Z",
+      "last_seen": "2026-12-21T05:19:34.989Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-028",
+        "M-028"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-30b3d0bd9c6fbe3a": {
+      "started_at": "2026-12-21T05:21:25.511Z",
+      "last_seen": "2026-12-21T06:45:29.562Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-029"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-ce59e7e965ce268f": {
+      "started_at": "2026-12-21T06:46:48.402Z",
+      "last_seen": "2026-12-21T07:38:44.323Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-030"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-30d0627817dd72a5": {
+      "started_at": "2026-12-21T07:40:35.100Z",
+      "last_seen": "2026-12-21T08:17:34.090Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-031"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-d2a3a4cefcb268b1": {
+      "started_at": "2026-12-21T08:38:58.051Z",
+      "last_seen": "2026-12-21T09:26:29.056Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-023"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
     }
   },
-  "version": 1707
+  "version": 2067
 }

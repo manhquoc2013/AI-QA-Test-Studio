@@ -530,6 +530,8 @@ def test_health_readiness_flags_a_binding_whose_provider_is_disabled(tmp_path: A
     assert disabled.status_code == 200, disabled.text
     status = LLMFactory(app.state.settings).status()
     assert status["status"] == "degraded"
-    assert sorted(status["missing_roles"]) == sorted(roles)
+    # M-028 / F-094-AC-9: readiness gates only the catalog roles with uses_llm=true
+    # (test_architect, optimizer); the three deterministic roles never gate readiness.
+    assert sorted(status["missing_roles"]) == sorted(("test_architect", "optimizer"))
     health = client.get("/healthz").json()["models"]
     assert health["status"] == "degraded"

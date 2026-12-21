@@ -31,6 +31,7 @@ REASONS = {
     "override_workspace",
     "override_project",
     "kill_switch",
+    "profile_clamp",
 }
 
 _REASONING_MODULES = (
@@ -393,12 +394,12 @@ def test_f063_ac5_preview_contract_is_pure_and_gated() -> None:
 # --------------------------------------------------------------------------- AC-6
 
 
-def test_f063_ac6_reason_set_is_closed_at_six() -> None:
-    """F-063-AC-6: ReasoningReason has exactly the six specified members."""
+def test_f063_ac6_reason_set_is_closed_at_seven() -> None:
+    """F-063-AC-6 + M-030/F-101: ReasoningReason has exactly seven members."""
     reason = _reasoning_symbol("ReasoningReason")
     values = {member.value for member in reason}
     assert values == REASONS, values
-    assert len(values) == 6
+    assert len(values) == 7
 
 
 def test_f063_ac6_out_of_set_reason_is_rejected() -> None:

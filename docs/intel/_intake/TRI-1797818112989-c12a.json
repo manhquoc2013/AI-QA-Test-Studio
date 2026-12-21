@@ -1,0 +1,155 @@
+{
+  "request_id": "ses_d69e0d5b1ffehi0jad7gFI32W7/msg_2964f3689001NZ9wkdPNI1cI2H/call_00_3YaySsoHAWlqM1R1TER32159",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 8,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797818112989-c12a",
+  "created_at": 1797818113593,
+  "request_summary": "Khôi phục ledger SDLC M-023 về trạng thái released bằng op=progress replay 9 stage Pass từ bằng chứng snapshot 9c2e63d9c + op=released (không chạy lại pipeline/test, không sửa mã F-080); mang lane lên ngang nhánh phiên 5ddca12eb nếu thiếu artifact",
+  "change_class": "C1",
+  "handling": "inline_declared_scope",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-023-context-memory/_features/F-081-project-memory/feature-brief.md",
+      "docs/modules/M-023-context-memory/_state.md",
+      "docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md",
+      "docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md",
+      "docs/modules/M-023-context-memory/qa/acceptance-map.json",
+      "docs/modules/M-023-context-memory/release/10-release-note.md",
+      "docs/modules/M-023-context-memory/reviewer/08-review-report.md",
+      "docs/modules/M-023-context-memory/security/06-security-review.md"
+    ],
+    "impact_files": [
+      "docs/modules/M-023-context-memory/_features/F-081-project-memory/feature-brief.md",
+      "docs/modules/M-023-context-memory/_state.md",
+      "docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md",
+      "docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md",
+      "docs/modules/M-023-context-memory/qa/acceptance-map.json",
+      "docs/modules/M-023-context-memory/release/10-release-note.md",
+      "docs/modules/M-023-context-memory/reviewer/08-review-report.md",
+      "docs/modules/M-023-context-memory/security/06-security-review.md"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "dev_footprint": "unknown",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-023-context-memory",
+        "files": [
+          "docs/modules/M-023-context-memory/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/_features/F-081-project-memory",
+        "files": [
+          "docs/modules/M-023-context-memory/_features/F-081-project-memory/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/dev",
+        "files": [
+          "docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/evidence-audit",
+        "files": [
+          "docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/qa",
+        "files": [
+          "docs/modules/M-023-context-memory/qa/acceptance-map.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/release",
+        "files": [
+          "docs/modules/M-023-context-memory/release/10-release-note.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/reviewer",
+        "files": [
+          "docs/modules/M-023-context-memory/reviewer/08-review-report.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/security",
+        "files": [
+          "docs/modules/M-023-context-memory/security/06-security-review.md"
+        ]
+      }
+    ]
+  },
+  "rationale": "C1: 8 edit-target files in one package, no one-way door — pre-declared write scope required (8 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "docs/modules/M-023-context-memory/_state.md (ai-kit state ledger)",
+  "blast_radius": 8,
+  "done_oracle": "_state.md M-023 có status done, current-stage closed, released true, release-revision 62d32134280f801027a0f32e3761707779c0c327, completed-stages đủ 9 stage Pass; F-081 vẫn proposed; mã nguồn không đổi",
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-023-context-memory/_features/F-081-project-memory/feature-brief.md, docs/modules/M-023-context-memory/_state.md, docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md, docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md, docs/modules/M-023-context-memory/qa/acceptance-map.json, docs/modules/M-023-context-memory/release/10-release-note.md, docs/modules/M-023-context-memory/reviewer/08-review-report.md, docs/modules/M-023-context-memory/security/06-security-review.md",
+    "groups": []
+  },
+  "change_type": "hotfix",
+  "declared_write_scope": [
+    "docs/modules/M-023-context-memory/_features/F-081-project-memory/feature-brief.md",
+    "docs/modules/M-023-context-memory/_state.md",
+    "docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md",
+    "docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md",
+    "docs/modules/M-023-context-memory/qa/acceptance-map.json",
+    "docs/modules/M-023-context-memory/release/10-release-note.md",
+    "docs/modules/M-023-context-memory/reviewer/08-review-report.md",
+    "docs/modules/M-023-context-memory/security/06-security-review.md"
+  ],
+  "seam_claims": [
+    {
+      "file": "docs/modules/M-023-context-memory/_state.md",
+      "line": 10,
+      "quote": "current-stage: engineering-business-analyst",
+      "source_hash": "98aca0e71ab23cde18bebbbc9389968023b880b1ffd2149fe3d11b2cb0e05cbc",
+      "quote_hash": "b00e620b974a7ac1925c73ab6f83ef2c6615c58ab22a9a6624253e4da67ec455"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "5ddca12ebfc90df79510387671f57279e3d32106",
+    "dirty": true,
+    "captured_at": 1797818114105
+  },
+  "target_module": "M-023",
+  "budget": {
+    "wall_clock_ms": 2460000,
+    "turns": 102,
+    "turns_used": 0
+  },
+  "no_single_gate_reason": "Chỉ khôi phục ledger SDLC (state ops) và tệp tài liệu M-023 đã có sẵn trong repo; không sửa mã nguồn nên không có cổng test chạy được.",
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "inline",
+  "route_reason": "C1 with no identified one-way-door risk, inside this session's scope budget"
+}

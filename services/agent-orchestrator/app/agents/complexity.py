@@ -61,7 +61,57 @@ RETRY_POINTS = 15
 RETRY_CAP = 30
 
 #: Bumped whenever a weight, a cap or a band changes (BR-061-4).
-POLICY_VERSION = "m017.1"
+POLICY_VERSION = "m017.2"
+
+#: Literal substrings that mark an ambiguous prompt (design OD-4; matched
+#: case-insensitively, non-overlapping, on the masked text actually sent).
+AMBIGUITY_MARKERS: tuple[str, ...] = (
+    "???",
+    "TODO",
+    "TBD",
+    "ambiguous",
+    "unclear",
+)
+
+
+def count_ambiguity_markers(text: str) -> int:
+    """Count non-overlapping literal occurrences of :data:`AMBIGUITY_MARKERS`.
+
+    Matching is case-insensitive and pure: same text in, same count out.
+    """
+    if not isinstance(text, str) or not text:
+        return 0
+    lowered = text.lower()
+    return sum(lowered.count(marker.lower()) for marker in AMBIGUITY_MARKERS)
+
+
+def clamp_level(
+    level: str,
+    effort_min: str | None = None,
+    effort_max: str | None = None,
+) -> tuple[str, bool]:
+    """Clamp ``level`` into the ``[effort_min, effort_max]`` profile bounds.
+
+    Returns ``(chosen_level, changed)`` using the total order over ``LEVELS``;
+    an unknown level or absent/unknown bounds leave the level unchanged. When
+    both bounds are valid but inverted, no clamp is applied.
+    """
+    if level not in LEVEL_ORDER:
+        return level, False
+    low = effort_min if isinstance(effort_min, str) and effort_min in LEVEL_ORDER else None
+    high = effort_max if isinstance(effort_max, str) and effort_max in LEVEL_ORDER else None
+    if low is None and high is None:
+        return level, False
+    low = low or LEVELS[0]
+    high = high or LEVELS[-1]
+    if LEVEL_ORDER[low] > LEVEL_ORDER[high]:
+        return level, False
+    chosen = level
+    if LEVEL_ORDER[chosen] < LEVEL_ORDER[low]:
+        chosen = low
+    elif LEVEL_ORDER[chosen] > LEVEL_ORDER[high]:
+        chosen = high
+    return chosen, chosen != level
 
 #: What a provider that declares nothing is assumed to accept: nothing.
 SUPPORTED_EFFORTS: frozenset[str] = frozenset(LEVELS)
@@ -155,9 +205,11 @@ def score(signals: TaskSignals) -> int:
     return max(0, min(total, SCORE_CEILING))
 
 
-def level_for_score(total: int) -> str:
+def level_for_score(
+    total: int, thresholds: tuple[int, int, int] | None = None
+) -> str:
     """Band the total; the boundaries belong to the higher band (BR-061-2)."""
-    low, medium, high = BAND_THRESHOLDS
+    low, medium, high = thresholds or BAND_THRESHOLDS
     if total < low:
         return "minimal"
     if total < medium:
@@ -268,12 +320,14 @@ def decide_effort(
     retry_count: int = 0,
     supported: Any = None,
     task_signals: TaskSignals | None = None,
+    band_thresholds: tuple[int, int, int] | None = None,
 ) -> ReasoningDecision:
     """Band one step and pick the effort the client may accept.
 
     Scoring is prompt-only: the retry count is still an argument (callers pass
     it), but re-scoring the same retry is a no-op and the escalation lives in
-    the band table, not in this function.
+    the band table, not in this function. ``band_thresholds`` carries the
+    opt-in calibrated thresholds (F-101 AC-13); omitted, frozen m017 bands apply.
     """
     signals = task_signals or TaskSignals(
         prompt_chars=len(system or "") + len(user or ""),
@@ -281,7 +335,7 @@ def decide_effort(
         retry_count=retry_count,
     )
     total = score(signals)
-    level = level_for_score(total)
+    level = level_for_score(total, thresholds=band_thresholds)
     return ReasoningDecision(
         level=level,
         score=total,
@@ -292,6 +346,7 @@ def decide_effort(
 
 __all__ = [
     "ABSOLUTE_CEILING_MULTIPLIER",
+    "AMBIGUITY_MARKERS",
     "BAND_THRESHOLDS",
     "DEFAULT_MAX_TOKENS",
     "LEVELS",
@@ -303,6 +358,8 @@ __all__ = [
     "TASK_CLASS_WEIGHT",
     "TaskSignals",
     "ceiling_for",
+    "clamp_level",
+    "count_ambiguity_markers",
     "declared_efforts",
     "decide_effort",
     "factor_breakdown",

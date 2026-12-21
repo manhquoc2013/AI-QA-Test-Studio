@@ -1,0 +1,207 @@
+{
+  "request_id": "ses_d69e0d5b1ffehi0jad7gFI32W7/msg_2970bbe2e001tYZmstSez5rTEe/call_00_qJz6AWfFqANUqFGKjBDJ7307",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 9,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "security",
+        "schema",
+        "api"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797830459677-6cc9",
+  "created_at": 1797830460048,
+  "request_summary": "Chạy module pipeline M-029 Model Usage & Cost Control — 3 feature F-096..F-098 (LLM Usage & Latency Ledger, Model Pricing Catalog & Budget Guard, Provider Cooldown & Quota Circuit Breaker), từ stage hiện tại engineering-business-analyst tới release; migration v7→v8 do F-096 land",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "docs/intel/_gates.json",
+      "docs/modules/M-029-model-049-usage-ledger/feature-brief.md",
+      "docs/modules/M-029-model-usage/_features/F-096-llm-usage-ledger/feature-brief.md",
+      "docs/modules/M-029-model-usage/_features/F-097-pricing-budget-guard/feature-brief.md",
+      "docs/modules/M-029-model-usage/_features/F-098-provider-circuit-breaker/feature-brief.md",
+      "docs/modules/M-029-model-usage/_state.md",
+      "docs/modules/M-029-model-usage/module-brief.md",
+      "services/agent-orchestrator/app",
+      "services/agent-orchestrator/tests"
+    ],
+    "impact_files": [
+      "docs/intel/_gates.json",
+      "docs/modules/M-029-model-049-usage-ledger/feature-brief.md",
+      "docs/modules/M-029-model-usage/_features/F-096-llm-usage-ledger/feature-brief.md",
+      "docs/modules/M-029-model-usage/_features/F-097-pricing-budget-guard/feature-brief.md",
+      "docs/modules/M-029-model-usage/_features/F-098-provider-circuit-breaker/feature-brief.md",
+      "docs/modules/M-029-model-usage/_state.md",
+      "docs/modules/M-029-model-usage/module-brief.md",
+      "services/agent-orchestrator/app",
+      "services/agent-orchestrator/tests"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [
+      {
+        "group": "security",
+        "path": "declared:credentials"
+      },
+      {
+        "group": "schema",
+        "path": "declared:persistent_schema"
+      },
+      {
+        "group": "api",
+        "path": "declared:public_api"
+      }
+    ],
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "docs/intel",
+        "files": [
+          "docs/intel/_gates.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-029-model-049-usage-ledger",
+        "files": [
+          "docs/modules/M-029-model-049-usage-ledger/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-029-model-usage/_features/F-096-llm-usage-ledger",
+        "files": [
+          "docs/modules/M-029-model-usage/_features/F-096-llm-usage-ledger/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-029-model-usage/_features/F-097-pricing-budget-guard",
+        "files": [
+          "docs/modules/M-029-model-usage/_features/F-097-pricing-budget-guard/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-029-model-usage/_features/F-098-provider-circuit-breaker",
+        "files": [
+          "docs/modules/M-029-model-usage/_features/F-098-provider-circuit-breaker/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-029-model-usage/_state.md",
+        "files": [
+          "docs/modules/M-029-model-usage/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-029-model-usage/module-brief.md",
+        "files": [
+          "docs/modules/M-029-model-usage/module-brief.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app",
+        "files": [
+          "services/agent-orchestrator/app"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests",
+        "files": [
+          "services/agent-orchestrator/tests"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: security:declared:credentials, schema:declared:persistent_schema — irreversible at any size; floors at C3 regardless of footprint; pipeline reach: no pipeline seat may edit docs/intel/_gates.json — the root session that ran this triage makes those edits itself (or the operator, for any its own grants refuse) and the pipeline brief must exclude them; the rest of the footprint routes as classified (9 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "services/agent-orchestrator (llm_usage ledger, pricing catalog/budget guard, provider cooldown/circuit breaker, migration v7→v8)",
+  "blast_radius": 9,
+  "done_oracle": "M-029 chạy đủ chuỗi stage SDLC từ BA tới release; F-096..F-098 verdict Pass với gate white-box xanh (có white_box_scopes.M-029 trong docs/intel/_gates.json); module-snapshot M-029 verified/released; migration v7→v8 duy nhất do F-096 land",
+  "verification_commands": [
+    {
+      "command": "python -m ruff check app tests",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 120000
+    },
+    {
+      "command": "python scripts/check_layers.py",
+      "cwd": ".",
+      "timeout_ms": 120000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/intel/_gates.json, docs/modules/M-029-model-049-usage-ledger/feature-brief.md, docs/modules/M-029-model-usage/_features/F-096-llm-usage-ledger/feature-brief.md, docs/modules/M-029-model-usage/_features/F-097-pricing-budget-guard/feature-brief.md, docs/modules/M-029-model-usage/_features/F-098-provider-circuit-breaker/feature-brief.md, docs/modules/M-029-model-usage/_state.md, docs/modules/M-029-model-usage/module-brief.md, services/agent-orchestrator/app, services/agent-orchestrator/tests",
+    "groups": []
+  },
+  "change_type": "scope_expansion",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "docs/modules/M-029-model-usage/_state.md",
+      "line": 10,
+      "quote": "current-stage: engineering-business-analyst",
+      "source_hash": "15582be1cae3e0ddd996e9347b3ebad35e48e1ce1fcb77a64d557a56f1a51477",
+      "quote_hash": "b00e620b974a7ac1925c73ab6f83ef2c6615c58ab22a9a6624253e4da67ec455"
+    },
+    {
+      "file": "docs/modules/M-029-model-usage/_state.md",
+      "line": 5,
+      "quote": "status: in-progress",
+      "source_hash": "15582be1cae3e0ddd996e9347b3ebad35e48e1ce1fcb77a64d557a56f1a51477",
+      "quote_hash": "d0dcf1e24e88a20d79fb642be70d87cda28b0ff74b927f255e3eca8941432e5a"
+    },
+    {
+      "file": "docs/modules/M-029-model-usage/module-brief.md",
+      "line": 23,
+      "quote": "Sử dụng model & tài nguyên LLM: adapter đọc usage của provider hoặc đánh dấu ước lượng, đo latency và fallback; runtime ghi ledger llm_usage mỗi call (không lưu prompt/response); catalog giá token + capability và trần ngân sách token/cost mỗi run (mặc định null = không giới hạn); cooldown/circuit breaker cho provider sau 429/402/timeout/5xx với clock injectable. Một bước migration v7→v8 duy nhất do F-096 land; các module khác không chạm migrations.py.",
+      "source_hash": "4cf09b83f50665171a2dc0185427b2aa4f9fb81f5deb0fc0745c9272fbb2b59f",
+      "quote_hash": "133b0ce3fcb5ce45fb041c4ae2057359544f26bd88585ad970ffc606368a6c21"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "5ddca12ebfc90df79510387671f57279e3d32106",
+    "dirty": true,
+    "captured_at": 1797830460164
+  },
+  "target_module": "M-029",
+  "pipeline_unreachable": [
+    "docs/intel/_gates.json"
+  ],
+  "budget": {
+    "wall_clock_ms": 15840000,
+    "turns": 948,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "public_api",
+    "persistent_schema",
+    "credentials"
+  ],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1797819312551,
+  "triage_id": "TRI-1797818112989-c12a",
+  "task_id": "ses_78053cb48117c4fabaeded16066fbbb321bac3d8ea9744eeaeb24ed24e1b0a4a",
+  "seat": "software-project-manager",
+  "verdict": "Blocked",
+  "attribution": "brief"
+}

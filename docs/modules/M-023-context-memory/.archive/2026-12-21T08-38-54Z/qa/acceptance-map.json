@@ -1,0 +1,258 @@
+[
+  {
+    "ac_id": "F-080-AC-1",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac1_mode_off_sends_masked_bytes_and_reports_zero_delta",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "mode=off via PUT /settings/context_compression.mode; adapter system/user equal mask(raw) byte-for-byte; compression_traces record has tokens_before == tokens_after == estimate_tokens(masked pair), tokens_saved == 0, mode/outcome off, charge baseline"
+  },
+  {
+    "ac_id": "F-080-AC-1",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac1_default_off_without_row_is_zero_delta",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "registered key with zero app_settings rows resolves default off: payload byte-identical masked, three metrics zero delta, runtime.tokens_used baseline"
+  },
+  {
+    "ac_id": "F-080-AC-1",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac1_unregistered_key_and_empty_catalog_are_zero_delta",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "empty catalog settings store and settings=None both behave off: payload == mask(raw), trace mode off, tokens_before == tokens_after, tokens_saved == 0"
+  },
+  {
+    "ac_id": "F-080-AC-1",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac1_read_mode_bogus_value_and_raising_resolve_return_off",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "read_mode returns off for settings=None, for a stored out-of-enum value ('gzip', source global) and when settings.resolve raises, so a corrupt or failing row never enables compression"
+  },
+  {
+    "ac_id": "F-080-AC-1",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac1_mode_off_retry_attempts_match_baseline_and_zero_delta",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "two attempts (invalid reply then valid) under mode=off match the settings=None baseline calls, records and tokens_used byte-for-byte; one zero-delta trace per attempt"
+  },
+  {
+    "ac_id": "F-080-AC-1",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac1_default_off_without_row_is_zero_delta",
+    "layer": "API",
+    "status": "pass",
+    "evidence": "GET /settings for context_compression.mode with no row reports default off and app_settings holds zero rows"
+  },
+  {
+    "ac_id": "F-080-AC-2",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac2_repeated_log_json_fixture_reduces_at_least_20_percent_with_three_metric_numbers",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "520x repeated JSON log line fixture has tokens_before >= 10000 under estimate_tokens; mode=lossless gives tokens_after <= 0.80 * tokens_before, tokens_saved == before - after > 0, token accounting equals estimate_tokens of the actual adapter payload"
+  },
+  {
+    "ac_id": "F-080-AC-2",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac2_compression_trace_type_exposes_required_fields_and_alias",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "runtime.compression_traces records are app.agents.context_compression.CompressionTrace (alias CompressionMetrics) carrying step_key, attempt, mode, tokens_before, tokens_after, tokens_saved, event, outcome; runtime.compression_metrics and compression_decisions alias the trail"
+  },
+  {
+    "ac_id": "F-080-AC-2",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac2_retry_records_one_metric_trace_per_attempt",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "retried lossless step records two traces (attempt 1 and 2), each tokens_saved == before - after > 0 and tokens_after == estimate_tokens(call payload); second attempt tokens_before larger (retry suffix)"
+  },
+  {
+    "ac_id": "F-080-AC-2",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac2_non_repetitive_prompt_is_not_changed_or_inflated",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "distinct sha256-line prompt under mode=lossless yields tokens_before == tokens_after, tokens_saved == 0 and adapter payload equals masked original"
+  },
+  {
+    "ac_id": "F-080-AC-3",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac3_roundtrip_restores_masked_text_byte_for_byte",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "restore(compress(masked)) == masked byte-for-byte on mixed repeated log/JSON + unique text + placeholders, on the system side, and for the empty string; compressed differs from original on repeated input"
+  },
+  {
+    "ac_id": "F-080-AC-3",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac3_compression_is_deterministic",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "two compress calls on one masked input produce identical output; both restore to the masked original"
+  },
+  {
+    "ac_id": "F-080-AC-3",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac3_marker_like_literals_and_repeat_boundaries_roundtrip_unchanged",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "literal marker-like strings, escaped markers, adjacent repeat boundaries and short repeats round-trip unchanged"
+  },
+  {
+    "ac_id": "F-080-AC-4",
+    "file": "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+    "test_name": "test_f080_ac4_all_five_placeholder_types_preserved_byte_for_byte_and_count_exact",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "masked prompt with 3 copies of each of the five placeholder types: compressed output keeps identical tag multiset (regex findall equal) and exact per-type counts for system and user; restore exact"
+  },
+  {
+    "ac_id": "F-080-AC-4",
+    "file": "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+    "test_name": "test_f080_ac4_repeated_placeholder_only_text_keeps_exact_placeholder_counts",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "five-times repeated placeholder-only text cannot be deduped across placeholders: compressed keeps count 5 for every placeholder type and restores exactly"
+  },
+  {
+    "ac_id": "F-080-AC-4",
+    "file": "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+    "test_name": "test_f080_ac4_leak_scan_compressed_output_has_zero_raw_secrets_and_is_mask_stable",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "leak-scan findings empty for compressed text and pair payload: no raw secret literal, mask(compressed) == compressed (SecretMasker finds no new pattern), mask_value(payload) == payload"
+  },
+  {
+    "ac_id": "F-080-AC-4",
+    "file": "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+    "test_name": "test_f080_ac4_outbound_llm_payload_in_lossless_mode_carries_placeholders_and_zero_raw_secret",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "outbound adapter system/user have zero raw literals, are mask-stable, preserve exact placeholder counts against masked originals, and restore losslessly; compression traces, step records and reasoning decisions contain no raw secret, no placeholder and no prompt excerpt"
+  },
+  {
+    "ac_id": "F-080-AC-4",
+    "file": "services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+    "test_name": "test_f080_ac4_fallback_payload_and_compression_trace_remain_leak_free",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "when compressor raises, outbound payload is the masked original with exact placeholder counts and zero raw secrets; trace/records/reasoning trail carry no raw secret, placeholder or prompt excerpt"
+  },
+  {
+    "ac_id": "F-080-AC-5",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac5_compressor_exception_falls_back_to_masked_original_with_trace_and_baseline_charge",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "parametrized over compress_pair and compress raising: step returns normally, SUCCEEDED record, adapter receives byte-identical masked originals, trace outcome fallback + event compression.failed, tokens_before == tokens_after == baseline, tokens_saved == 0, tokens_charged == baseline"
+  },
+  {
+    "ac_id": "F-080-AC-5",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac5_invalid_compressed_output_falls_back_when_placeholder_or_roundtrip_check_fails",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "parametrized placeholder-count tamper and round-trip tamper: runtime safety check rejects output, sends masked original, records compression.failed + fallback, bills baseline tokens_charged, step SUCCEEDED"
+  },
+  {
+    "ac_id": "F-080-AC-5",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac5_verify_rejects_mask_unstable_output",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "candidate S+'postgres://[[CTX:B:0:37]]' round-trips exactly to S+'postgres://'+S and is shorter, but mask(candidate) != candidate; verify(...) is False and the runtime records compression.failed + fallback, sends masked originals, bills baseline tokens_charged"
+  },
+  {
+    "ac_id": "F-080-AC-5",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac5_restore_rejects_out_of_range_and_huge_expansion",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "restore('a[[CTX:B:0:999999999]]') and restore('ab[[CTX:B:0:50]]') raise ValueError before any append; verify(...) is False for both candidates; runtime fallback records compression.failed with baseline tokens_charged"
+  },
+  {
+    "ac_id": "F-080-AC-5",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac5_restore_mismatch_equal_length_tamper_falls_back",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "equal-length, equal-placeholder-count, mask-stable output that restores to different text is rejected by the round-trip branch of verify; runtime fallback records compression.failed with baseline tokens_charged"
+  },
+  {
+    "ac_id": "F-080-AC-6",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac6_compressor_receives_only_masked_text_never_raw_secret",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "spy on compress_pair shows exactly the masked pair (placeholders present, raw secrets absent) is passed to the compressor; outbound payload has zero raw secrets and is shorter"
+  },
+  {
+    "ac_id": "F-080-AC-6",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac6_budget_gate_and_charge_use_post_compression_tokens",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "token_budget = baseline - 1 fails budget_exceeded when off (pre-compression budget) and passes under lossless; runtime.tokens_used == StepRecord.tokens_charged == attempt_charge(adapter payload) == tokens_after <= budget"
+  },
+  {
+    "ac_id": "F-080-AC-6",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac6_adapter_receives_exact_compressed_text",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "adapter system/user payloads equal app.agents.context_compression.compress_pair(masked system, masked user); payload shorter than masked and restores to masked originals"
+  },
+  {
+    "ac_id": "F-080-AC-6",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac6_mode_off_preserves_m017_level_effort_charge_and_trail",
+    "layer": "unit",
+    "status": "pass",
+    "evidence": "mode=off vs settings=None baseline: adapter calls, tokens_used, StepRecords, reasoning_decisions and level/effort/effort_sent/token_ceiling/reason fields are equal"
+  },
+  {
+    "ac_id": "F-080-AC-7",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac7_schema_declares_context_compression_mode_enum_off_lossless_default_off",
+    "layer": "API",
+    "status": "pass",
+    "evidence": "CONTEXT_COMPRESSION_SETTING_KEYS (alias COMPRESSION_SETTING_KEYS) has one key context_compression.mode: enum ['off','lossless'], default 'off', secret false, restart false; GET /settings/schema and GET /settings agree; zero rows"
+  },
+  {
+    "ac_id": "F-080-AC-7",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac7_put_lossless_persists_and_invalid_value_is_422_enum_violation_with_zero_rows",
+    "layer": "API",
+    "status": "pass",
+    "evidence": "PUT lossless 200 revision 1 with one row and source global; five out-of-enum values 422 enum_violation with key and allowed set and no new row/value change; fresh store invalid-only leaves zero rows and default off"
+  },
+  {
+    "ac_id": "F-080-AC-7",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression",
+    "layer": "API",
+    "status": "pass",
+    "evidence": "SHIPPED_SETTING_KEYS contains context_compression.mode exactly once, no duplicates, equals prior model/reasoning/mcp/skill/ui tuples plus the new key; create_app(settings_keys=SHIPPED_SETTING_KEYS) schema includes all and accepts PUT lossless"
+  },
+  {
+    "ac_id": "F-080-AC-7",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac7_default_catalog_empty_bare_app_boots_and_runs_mode_off",
+    "layer": "API",
+    "status": "pass",
+    "evidence": "DEFAULT_SETTING_KEYS == (); bare create_app(connection=...) has empty schema/registry, GET /healthz 200, runtime with its settings sends masked text and records mode off zero-delta trace"
+  },
+  {
+    "ac_id": "F-080-AC-7",
+    "file": "services/agent-orchestrator/tests/test/test_context_compression.py",
+    "test_name": "test_f080_ac7_http_write_of_lossless_takes_effect_for_next_run_step",
+    "layer": "API",
+    "status": "pass",
+    "evidence": "before PUT, next step runs off (payload equals masked, saved 0); after PUT lossless 200, next runtime step sends shorter payload, records mode lossless and tokens_saved > 0"
+  }
+]

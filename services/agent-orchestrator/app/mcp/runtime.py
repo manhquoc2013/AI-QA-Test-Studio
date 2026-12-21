@@ -11,9 +11,9 @@ import threading
 import uuid
 from typing import Any, Iterable, Optional
 
+from app.agents.catalog import normalize_role
 from app.extensions.mcp import McpRegistry
 from app.mcp.globs import STAR, split_target
-from app.models.bindings import ROLES
 
 logger = logging.getLogger(__name__)
 
@@ -56,11 +56,14 @@ class RunBindings:
         self._runs: dict[str, str] = {}
 
     def begin_run(self, role: str) -> str:
-        if role not in ROLES:
+        # M-028 / F-094: the run stores the canonical catalog role; the legacy
+        # alias ``browser_coder`` binds the same identity as ``optimizer``.
+        canonical = normalize_role(role)
+        if canonical is None:
             raise ValueError(f"unknown role: {role!r}")
         run_id = f"run-{uuid.uuid4().hex}"
         with self._lock:
-            self._runs[run_id] = role
+            self._runs[run_id] = canonical
         return run_id
 
     def role_for(self, run_id: Any) -> Optional[str]:
@@ -90,11 +93,13 @@ def _covers_connection(rule: dict[str, Any], connection_id: str) -> bool:
 
 
 def _when_satisfiable(when: Any, connection_id: str) -> bool:
-    """``when.role ⊆ ROLES`` and ``when.connection ∪ {*} ∋ id`` (design §gate)."""
+    """``when.role`` names a catalog role (alias included) and ``connection`` covers id."""
     if not isinstance(when, dict):
         return True
     roles = when.get("role")
-    if roles is not None and not any(role in ROLES for role in roles if isinstance(role, str)):
+    if roles is not None and not any(
+        isinstance(role, str) and normalize_role(role) is not None for role in roles
+    ):
         return False
     named = when.get("connection")
     if named is not None and connection_id not in named and STAR not in named:
@@ -108,13 +113,16 @@ def connection_condition_met(rules: Iterable[dict[str, Any]], connection_id: str
     Met when at least one ``allow`` rule covering the connection has a satisfiable
     ``when``. A policy that names the connection only through an unsatisfiable
     ``when`` (a role no run binds, a foreign connection) can never use it, so no
-    child is spawned. A policy with no covering ``allow`` rule at all leaves the
-    spawn gate alone: there is no ``when`` to violate, and F-065's default-deny is
-    enforced by ``policy.evaluate`` at call time, not by refusing to spawn.
+    child is spawned. A declared policy with no ``allow`` rule covering the
+    connection declares no satisfiable ``when`` for it either (M-028 /
+    F-094-AC-10, design L25's ∃-allow formula), so nothing spawns for it; only a
+    policy that declares no rule at all leaves the gate alone (M-018 F-066: there
+    is no ``when`` to violate).
     """
-    covering = [rule for rule in rules if _covers_connection(rule, connection_id)]
+    declared = list(rules)
+    covering = [rule for rule in declared if _covers_connection(rule, connection_id)]
     if not covering:
-        return True
+        return not declared
     return any(_when_satisfiable(rule.get("when"), connection_id) for rule in covering)
 
 

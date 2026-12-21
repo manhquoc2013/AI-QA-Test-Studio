@@ -1,0 +1,109 @@
+{
+  "request_id": "ses_d73bad7f5ffeFHHgmwL41FbkEO/msg_28c4bc78b001GMKC0cnhDjIqsr/call_00_HkWU3tc7MFg2SctNyKTc8359",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 3,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797650106868-ef29",
+  "created_at": 1797650107365,
+  "request_summary": "Hoàn tất đầu ra P7.0 còn thiếu: viết ADR-018 (TargetAdapter, snapshot-qualified ref), ADR-019 (ngoại lệ ADR-003 cho ảnh chụp gửi LLM), ADR-020 (thứ tự mask → nén context → budget) theo quyết định đã chốt trong kế hoạch P7",
+  "change_class": "C1",
+  "handling": "inline_declared_scope",
+  "evidence": {
+    "edit_target_files": [
+      "docs/adr/ADR-018-target-adapter.md",
+      "docs/adr/ADR-019-vision-image-exception.md",
+      "docs/adr/ADR-020-pre-call-order.md"
+    ],
+    "impact_files": [
+      "docs/adr/ADR-018-target-adapter.md",
+      "docs/adr/ADR-019-vision-image-exception.md",
+      "docs/adr/ADR-020-pre-call-order.md"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "dev_footprint": "unknown",
+    "write_parts": [
+      {
+        "root": "docs/adr/ADR-018-target-adapter.md",
+        "files": [
+          "docs/adr/ADR-018-target-adapter.md"
+        ]
+      },
+      {
+        "root": "docs/adr/ADR-019-vision-image-exception.md",
+        "files": [
+          "docs/adr/ADR-019-vision-image-exception.md"
+        ]
+      },
+      {
+        "root": "docs/adr/ADR-020-pre-call-order.md",
+        "files": [
+          "docs/adr/ADR-020-pre-call-order.md"
+        ]
+      }
+    ]
+  },
+  "rationale": "C1: 3 edit-target files in one package, no one-way door — pre-declared write scope required (3 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "docs/adr/ — hồ sơ quyết định kiến trúc, được M-021/M-023/M-025 trích dẫn ở stage design",
+  "blast_radius": 3,
+  "done_oracle": "3 tệp docs/adr/ADR-018-*.md, ADR-019-*.md, ADR-020-*.md tồn tại đúng khuôn ADR hiện có (Status: Accepted, Context/Decision/Consequences), nội dung khớp kế hoạch P7 §1.1/§3/phụ lục; không sửa file mã nguồn nào.",
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/adr/ADR-018-target-adapter.md, docs/adr/ADR-019-vision-image-exception.md, docs/adr/ADR-020-pre-call-order.md",
+    "groups": []
+  },
+  "change_type": "architecture",
+  "declared_write_scope": [
+    "docs/adr/ADR-018-target-adapter.md",
+    "docs/adr/ADR-019-vision-image-exception.md",
+    "docs/adr/ADR-020-pre-call-order.md"
+  ],
+  "seam_claims": [
+    {
+      "file": "docs/MODULE_PLAN.md",
+      "line": 128,
+      "quote": "D-10 không copy mã khỏi `knowledges/`; ADR-018 (TargetAdapter), ADR-019 (ngoại lệ ADR-003 cho ảnh),",
+      "source_hash": "6cf9c03aded106d6e01974a18fba1e1243e728c3bbcbc0a2c36747eb38768183",
+      "quote_hash": "1204b35ed7770c835ec746a679abbf6d795c65fb6a14326280bae45e774c6da9"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "c55e6803b9f5df241bd0999fe45d4388eafda218",
+    "dirty": true,
+    "captured_at": 1797650107643
+  },
+  "budget": {
+    "wall_clock_ms": 2160000,
+    "turns": 92,
+    "turns_used": 0
+  },
+  "no_single_gate_reason": "Chỉ thêm 3 tệp tài liệu ADR Markdown, không có mã nguồn hay test chạy được; kiểm chứng bằng đọc lại nội dung và đối chiếu kế hoạch P7.",
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "inline",
+  "route_reason": "C1 with no identified one-way-door risk, inside this session's scope budget"
+}

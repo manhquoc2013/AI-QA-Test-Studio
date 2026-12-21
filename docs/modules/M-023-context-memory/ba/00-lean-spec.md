@@ -2,50 +2,56 @@
 module: M-023
 stage: engineering-business-analyst
 verdict: Pass
-source: docs/modules/M-023-context-memory/module-brief.md (Purpose); docs/intel/_intake/TRI-1797650030486-a282.json; kế hoạch P7 §4 + phụ lục P7 §C/§D/§F/§G (reports/AI-QA-Test-Studio-6748236e4895/ke-hoach-nang-cap-P7-tu-kho-tri-thuc.md, phu-luc-P7-dang-ky-module-feature.md); ADR-006/ADR-013/ADR-015; KB-113
-features: F-080 Context Compression (trong phạm vi P7.1); F-081 Project Memory (hoãn P7.2, giữ proposed)
-depends-on: M-002, M-003 (SecretMasker), M-004 (AgentRuntime), M-015 (settings registry/store); không đổi M-017
+scope: F-081 Project Memory (P7.2) — baseline F-080 (P7.1) giữ nguyên, không đổi mã AC
+source: docs/modules/M-023-context-memory/module-brief.md (Purpose); docs/intel/_intake/TRI-1797842119343-1d7b.json; _features/F-081-project-memory/feature-brief.md; kế hoạch P7 §3/§4/§6 + phụ lục P7 §A/§D/§E/§F/§G (reports/AI-QA-Test-Studio-6748236e4895/ke-hoach-nang-cap-P7-tu-kho-tri-thuc.md, phu-luc-P7-dang-ky-module-feature.md); services/agent-orchestrator/app/storage/migrations.py (SCHEMA_VERSION=8); .archive/2026-12-21T08-38-54Z/ba/00-lean-spec.md (baseline F-080)
 ---
-# Lean Spec — M-023 Context Compression & Project Memory
-Mục tiêu P7.1 (module-brief Purpose, nguyên văn một phần): "Nén context trước mỗi lượt gọi LLM (lossless sau SecretMasker, mode off|lossless, metrics tokens_before/after/saved, không sửa placeholder [REDACTED_*])"; F-081 hoãn P7.2 chờ migration v7 do F-074/M-021 land.
+
+# Lean Spec — M-023 Context Compression & Project Memory (lượt F-081)
+
+Lượt P7.2 chỉ thêm F-081 Project Memory; F-080 (P7.1) đã release giữ nguyên làm ngữ cảnh, AC và hành vi mặc định không đổi.
+
 ## Phạm vi & Non-goals
-- **Trong phạm vi (P7.1, chỉ F-080):** module nén lossless mới trong `app/agents/` + restore markers; pre-call hook `app/agents/runtime.py:652-763` theo thứ tự **mask → compress → budget**; settings key `context_compression.mode` enum `off|lossless` default `off` qua `create_app(settings_keys=...)` (`app/api/server.py`); metrics `tokens_before/after/saved`; trace `compression.failed` + fallback gửi nguyên bản; test bắt buộc `test_context_compression.py`, `test_compression_zero_leak.py`.
-- **Non-goals / deferred:** F-081 Project Memory (SQLite+FTS5, bảng v7, API `/projects/{id}/memories`, recall) — hoãn P7.2, giữ `proposed`, không AC/design/implementation trong P7.1; nén lossy/ML/vector DB; bảng/migration mới (`SCHEMA_VERSION` = 6, không chạm `app/storage/migrations.py`); đổi M-017 (reasoning/complexity/effort); sửa `app/cli`, `app/ingestion`, `app/extensions/skills`, `app/evidence/report.py`, `app/evidence/campaign_report.py`; route HTTP/UI/CLI/IPC mới; copy mã `knowledges/` (D-10); sửa `_state.md`, `docs/intel/**`.
+- **Trong phạm vi (F-081):** `app/memory/` mới (store, recall, settings, errors), router loopback `GET/POST /projects/{id}/memories` (`?kind=&q=`), `DELETE /memories/{mid}`, `POST /memories/{mid}/feedback`, `recall(project_id, query, max_tokens)` nội bộ; settings `memory.enabled=false` / `memory.recall_top_k=5` / `memory.recall_max_tokens=800`; một bước migration `v8→v9` (OD-1).
+- **Non-goals:** không ML/embedding/vector DB; không đổi M-017 hay mặc định F-080 (`context_compression.mode=off`); không nối recall vào prompt `AgentRuntime` [giả định OD-3]; không UI desktop; không sửa bảng/feature F-080; không chạm IPC Rust; không copy `knowledges/` (D-10).
+- **Giá trị người dùng:** bộ nhớ dự án bền theo project (`fact|convention|flaky|timing|selector|decision`) có provenance, chống trùng sha256, TTL/supersede, recall có trần token; mặc định tắt.
+
 ## Actors & Flows
-- **Actors:** `AgentRuntime.run_step` (đọc settings, nén mỗi attempt, tính charge); module compressor mới (thuần, lossless, restore markers); `SettingsStore`/`RegistryCatalog` M-015 (key enum); operator HTTP + Bearer TM-1 (`/settings/*`); `SecretMasker` M-004 (chạy trước compressor); adapter LLM (nhận text sau nén).
-- **Main:** attempt → `masked_system = mask(system)`, `masked_user = mask(user)` → (skill gate như hiện tại) → đọc `context_compression.mode`: `off`/key vắng ⇒ giữ nguyên; `lossless` ⇒ `compress(masked_system, masked_user)` thay vùng lặp bằng restore marker, giữ `[REDACTED_*]` → ghi metrics `tokens_before/after/saved` → cổng budget + `attempt_charge` trên text sau nén → adapter nhận text sau nén → post-call như cũ. Retry: `prompt_user = mask(masked_user + _retry_suffix(errors))` rồi lặp lại bước nén trước budget.
-- **Alternate:** `mode=off` hoặc app không khai báo key (`create_app()` mặc định) ⇒ delta 0, hành vi M-017 hiện tại y hệt; prompt không có vùng lặp ⇒ `tokens_after == tokens_before`, `tokens_saved = 0`; `mode=lossless` + retry ⇒ mỗi attempt nén bản đã mask kèm retry suffix.
-- **Error:** compressor ném exception (hoặc output sai đếm placeholder/round-trip) ⇒ gửi nguyên bản đã mask, trace event `compression.failed`, `tokens_charged` = baseline, step không fail; giá trị `mode` ngoài enum ⇒ 422 `enum_violation` (M-015), 0 row ghi; secret raw không bao giờ có trong đầu ra nén / trace.
+- **Actors:** caller HTTP loopback (token `_require_settings_token`); operator settings (`PUT /settings`); caller nội bộ `recall(...)`; `migrate()` của ladder schema.
+- **Main — ghi (POST):** auth → `memory.enabled` (tắt ⇒ 403 `MEMORY_DISABLED`, 0 row) → project (404) → validate (`kind` ∈ 6, `content` ≠ rỗng, `confidence` 1..10, `expires_at` ISO-8601 UTC, `source_kind` mặc định `manual`, `source_id`, `provenance` object, `supersedes`) → mask content + provenance (`SecretMasker`) → `fingerprint` = sha256 hex content đã mask (trim) → trùng active `(project_id, fingerprint)` ⇒ trả row cũ 200; còn lại insert row active + doc FTS 201; `supersedes` ⇒ row cũ `status='superseded'`, `superseded_by`=id mới, giữ row.
+- **Main — đọc/xoá/feedback:** GET trả mọi `status` của đúng project sau sweep, lọc `?kind=&q=` (FTS quote an toàn; `q` sai ⇒ 422); DELETE gỡ row + doc FTS (gọi lại 404); feedback `{"helpful": bool}`: `confidence` ±1 (kẹp 1..10), helpful ⇒ `use_count`+1 + `last_used_at`=now [giả định OD-2].
+- **Main — recall nội bộ:** disabled ⇒ `[]`, 0 DB read; sweep; FTS row `active`, chưa hết hạn, đúng project; thứ tự relevance → `confidence` DESC → `updated_at` DESC; cắt theo `memory.recall_top_k` và trần token `min(max_tokens, memory.recall_max_tokens)`; chỉ nhận nguyên mục.
+- **Alternate:** ghi trùng ⇒ row cũ; project khác cùng nội dung ⇒ row riêng; hết hạn ⇒ `expired` (giữ row); supersede ⇒ giữ row cũ; sweep chạy lười trước list/recall.
+- **Error:** 401 thiếu token (trước khi đọc body); 403 `MEMORY_DISABLED`; 404 `NOT_FOUND` (project/memory/supersedes target); 409 `CONFLICT` (supersedes target không active); 422 `INVALID_ARGS`; 413 `PAYLOAD_TOO_LARGE`; mọi lỗi 0 row đổi.
+
 ## Acceptance Index
 
-| Feature | AC (ưu tiên) — taxonomy edge | Đích kiểm | Đối chứng âm |
-|---|---|---|---|
-| F-080 Context Compression | F-080-AC-1..AC-7 (Must) — default-off/absent-key zero-delta (AC-1), repeat fixture ≥20% + metrics (AC-2), lossless round-trip/tất định (AC-3), placeholder `[REDACTED_*]` bất biến + leak-scan 0 raw (AC-4), compressor-exception fallback + `compression.failed` + baseline charge (AC-5), hook order mask→compress→budget + charge/adapter + M-017 unchanged (AC-6), enum key schema/422/boot-default (AC-7) | `services/agent-orchestrator/tests/test/test_context_compression.py`, `test_compression_zero_leak.py` (mới) | `mode=off` vẫn nén/đổi text; nén làm mất placeholder hoặc lộ secret; round-trip lệch gốc; compressor lỗi làm fail step hoặc charge khác baseline; compress trước mask; key enum nhận giá trị lạ hoặc thiếu trong schema |
+| Feature | AC (ưu tiên) | Cạnh taxonomy của AC unhappy-path |
+|---|---|---|
+| F-080 baseline (P7.1) | F-080-AC-1..AC-7 (không đổi; oracle `test_context_compression.py`, `test_compression_zero_leak.py` phải xanh) | giữ nguyên |
+| F-081 Project Memory | F-081-AC-1..AC-11 (Must: 1–11) | AC-2 kind ngoài tập; AC-3 hết hạn; AC-4 supersedes thiếu/không active/trùng lại; AC-6 opt-in tắt; AC-7 401/404/413/422/delete lặp; AC-8 trần token loại cả mục; AC-9 payload sai/404; AC-10 v8→v9 idempotent + cascade; AC-11 mặc định F-080/M-017 |
 
-Toàn văn tiêu chí ở `_features/F-080-context-compression/feature-brief.md` (nguồn duy nhất). F-081 không có AC trong P7.1 (deferred note ở `_features/F-081-project-memory/feature-brief.md`). **Cổng kiểm** (cwd `services/agent-orchestrator`): `python -m pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py -q`; `python -m ruff check app tests`; `python scripts/check_layers.py`.
 ## Cross-feature Business Rules & NFR
 
-| ID | Rule / NFR | Nguồn |
-|---|---|---|
-| BR-1 | **Thứ tự cố định mask → compress → budget.** Compressor chỉ nhận text đã mask; cổng budget/`attempt_charge` và adapter dùng text sau nén; `mode=off` ⇒ delta 0. | Product constraints; kế hoạch P7 §2/§4; ADR-020 (mask → nén → budget) |
-| BR-2 | **Lossless tuyệt đối + restore markers.** `restore(compress(masked)) == masked`; tất định; prompt không lặp ⇒ không tăng token. | Phụ lục §D F-080(2); "Lossless transforms + restore markers" |
-| BR-3 | **Zero-leak placeholder bất biến.** Không sửa `[REDACTED_*]` (5 loại), số đếm trước = sau, byte-for-byte; leak-scan 0 secret raw trong prompt nén gửi LLM. | Phụ lục §D F-080(2); §A.4; KB-006/ADR-006 |
-| BR-4 | **Fail-open an toàn.** Compressor lỗi/không đạt kiểm tra ⇒ gửi nguyên bản đã mask, trace `compression.failed`, `tokens_charged` = baseline. | Phụ lục §D F-080(3) |
-| BR-5 | **Opt-in mặc định tắt.** `context_compression.mode` enum `off|lossless` default `off`, không lossy; đăng ký qua `create_app(settings_keys=...)`; `DEFAULT_SETTING_KEYS` giữ `()`; không mất key module khác. | Phụ lục §F; kế hoạch P7 §6.5; `app/api/server.py:111-118` |
-| BR-6 | **Bất biến & defer.** Không bảng/migration mới (`SCHEMA_VERSION` = 6), không ML/vector DB, không đổi M-017, không sửa file module khác (`migrations.py`, `app/cli`, `app/ingestion`, `app/extensions/skills`, `report.py`, `campaign_report.py`), D-10; F-081 giữ `proposed` tới P7.2. | Product constraints; kế hoạch P7 §3/§4; triage TRI-1797650030486-a282 |
-| NFR-1 | **Hiệu quả token:** fixture log/JSON lặp ≥10k token giảm ≥20% (`tokens_after ≤ 0,80 × tokens_before`); metrics đủ `tokens_before/after/saved`. | Phụ lục §D F-080(1); kế hoạch P7 §4 cổng P7.1 |
-| NFR-2 | **An toàn dữ liệu:** 0 secret raw trong prompt sau nén, metrics và trace; 100% placeholder `[REDACTED_*]` bảo toàn; round-trip 100% bằng gốc. | ADR-006; phụ lục §A.4, §D F-080(2) |
-| NFR-3 | **Ổn định/chi phí:** compressor lỗi không làm fail step (0 step FAILED vì nén); `tokens_charged` không vượt baseline khi fallback; `mode=off` delta 0 tuyệt đối. | Phụ lục §D F-080(1)(3) |
-| NFR-4 | **Hiệu năng & tất định:** biến đổi thuần stdlib (không network/model/DB), cùng input ⇒ cùng output; chạy trong pre-call hook, 0 lời gọi LLM/DB thêm. | KB-113; kế hoạch P7 §A.7 "stdlib + SQLite"; "Lossless transforms" |
+| ID | Loại | Quy tắc / Mục tiêu đo được | Nguồn |
+|---|---|---|---|
+| BR-1 | Rule | `memory.enabled` mặc định `false`, non-secret; tắt ⇒ 403 `MEMORY_DISABLED` + 0 row, recall `[]`; bật qua settings (global→project) | phụ lục P7 §A/§F; kế hoạch P7 §6.5 |
+| BR-2 | Rule | `fingerprint` = sha256 hex content sau mask + trim; active-unique `(project_id, fingerprint)` (`ux_pm_active` WHERE `status='active'`); trùng ⇒ trả row cũ, 0 row mới | module brief; phụ lục §D/§E |
+| BR-3 | Rule | `status` active/superseded/expired; chỉ active & chưa hết hạn vào recall; supersede giữ row cũ (`superseded_by`); sweep active quá `expires_at` → expired | phụ lục §D/§E |
+| BR-4 | Rule | Content + provenance qua `SecretMasker` trước fingerprint/lưu/FTS/response; placeholder `[REDACTED_*]` (5 lớp); leak-scan 0 raw secret trên `project_memories`, `project_memories_fts`, file DB, response API | phụ lục §D/§G; KB-006/ADR-006 |
+| NFR-1 | Reliability | fresh + fixture v8 hội tụ v9; chạy lại = no-op; bước 9 rollback nguyên khối; `ON DELETE CASCADE` theo project | phụ lục §G; ladder DR-4 |
+| NFR-2 | Performance | recall ≤ `memory.recall_top_k` (5) mục, tổng token ≤ trần `min(max_tokens, memory.recall_max_tokens)` (mặc định 800); FTS5 `unicode61 remove_diacritics 2` tiếng Việt | phụ lục §E/§F |
+| NFR-3 | Compatibility | `DEFAULT_SETTING_KEYS=()`; `SHIPPED_SETTING_KEYS` += `MEMORY_SETTING_KEYS`; `context_compression.mode=off`; không thêm dependency runtime | kế hoạch P7 §6; phụ lục §A; server.py |
+
 ## Constraints & Data/Permission Boundaries
-- **Seam files:** `services/agent-orchestrator/app/agents/runtime.py:652-763` (pre-call hook; thứ tự mask → compress → budget, giữ `estimate_tokens`/`attempt_charge` là nguồn charge), `services/agent-orchestrator/app/agents/` (module nén mới), `app/api/server.py` (`SHIPPED_SETTING_KEYS`/`create_app(settings_keys=...)`), `app/settings/registry.py` (SettingKey enum — dùng, không sửa), `app/security/secret_masker.py` (`mask`/`mask_value` — dùng nguyên), `app/agents/reasoning_settings.py` (mẫu module-key; không đổi logic M-017). Test mới: `services/agent-orchestrator/tests/test/test_context_compression.py`, `test_compression_zero_leak.py`.
-- **Người dùng & dữ liệu:** Q-04 một người dùng cục bộ, không RBAC; ghi `context_compression.mode` chỉ qua settings API M-015 sau `_require_settings_token` (TM-1), audit/CAS của M-015; key không secret, không bảng mới; prompt gốc/secret không lưu vào trace hay log; D-10 chỉ đọc `knowledges/`.
-- **KB tham chiếu:** KB-113 (Headroom — nén context); KB-006/ADR-006 (zero-leak); ADR-013 (charge gate); ADR-015 (typed settings); KB-127/KB-116/KB-121 chỉ cho F-081 tương lai, không dùng trong P7.1.
+- **Schema:** `SCHEMA_VERSION=8`; v7 chỉ có 9 cột `project_memories` + FTS `unicode61` ⇒ bước `v8→v9` thêm `status`, `superseded_by`, `expires_at`, `confidence`, `source_id`, `use_count`, `last_used_at`, `ux_pm_active`, `ix_pm_scope`, FTS `unicode61 remove_diacritics 2`; giữ 9 cột v7 + default để INSERT kiểu cũ còn chạy; không sửa bước v1..v8.
+- **Phân quyền/dữ liệu:** mọi route sau `_require_settings_token` (401 trước khi đọc body); body đọc có trần (413), không Pydantic body model; cô lập theo `project_id`; `ON DELETE CASCADE`; phụ thuộc sẵn `SecretMasker` (M-003), settings store/registry (M-004), `projects` FK (M-002), `migrations` ladder (M-009/M-029).
+- **Footprint dùng chung:** `app/api/server.py`, `app/settings/registry.py`, `app/storage/migrations.py` (+1 bước) và 12 file test pin head `SCHEMA_VERSION == 8` (gồm `test_storage_indexes.py` pin blob sha1 `migrations.py`; `test_scan_scope_opt_in.py` pin `_LADDER.keys() == [1..8]`) phải dời 8→9.
+
 ## Open Decisions
 
-| ID | Quyết định | Đã chọn mặc định (ai có thể lật) |
-|---|---|---|
-| OD-1 | ADR-020 (thứ tự mask → nén → budget) được kế hoạch P7 §4 / phụ lục §A.4 nêu nhưng chưa có file `docs/adr/ADR-020*.md` trong checkout này | Giữ hợp đồng "mask → compress → budget" theo kế hoạch P7 §2/§4 + product constraint; `engineering-solution-designer` + ADR owner có thể bổ sung ADR-020, không đổi thứ tự |
-| OD-2 | Tên field/container của metrics & trace nén và tên module nén trong `app/agents/` | Đề xuất `tokens_before`/`tokens_after`/`tokens_saved` + event `compression.failed`; container/tên file do `engineering-solution-designer` chốt, miễn AC-2/AC-5/AC-6 đo được |
-| OD-3 | Tín hiệu M-017 (`prompt_chars` cho complexity) nhìn prompt đã mask trước nén hay sau nén | Mặc định giữ theo prompt đã mask trước nén để M-017 không đổi hành vi giữa hai mode ("no changes to M-017"); `engineering-solution-designer` + product owner có thể lật nếu muốn phản ánh token thật |
-| OD-4 | Định dạng restore marker và tập transform lossless cụ thể | Do `engineering-solution-designer` chốt trong design-plan (phải lossless round-trip, bất biến `[REDACTED_*]`, stdlib, không copy knowledges) |
+| ID | Vấn đề | Chốt của BA (mặc định) | Owner lật |
+|---|---|---|---|
+| OD-1 | Reuse bảng v7 sẵn có vs MỘT migration `v8→v9` | **MỘT bước `v8→v9`** (F-081 là module duy nhất chạm `migrations.py`; reuse v7-as-is thiếu `status`/`expires_at`/`superseded_by`/`confidence`/`ux_pm_active` nên không đạt TTL/supersede/dedupe); DDL chính xác (ADD COLUMN vs rebuild CHECK kind, rebuild FTS) do designer chốt | engineering-solution-designer (DDL); PM (footprint head-pin) |
+| OD-2 | `feedback` + TTL mặc định | `{"helpful": bool}`: true ⇒ `confidence`+1 (≤10), `use_count`+1, `last_used_at`; false ⇒ `confidence`−1 (≥1); `expires_at` NULL = không hết hạn; sweep lười trước list/recall; không có TTL mặc định theo kind (BA default, product owner có thể lật) | product owner / designer |
+| OD-3 | Recall nối `AgentRuntime`? thứ tự & chuẩn hoá fingerprint | Không nối trong F-081 (chỉ hàm nội bộ; recall không ghi `use_count`/`last_used_at`); thứ tự relevance FTS → `confidence` DESC → `updated_at` DESC; fingerprint = sha256(content masked, trim; giữ hoa/thường và khoảng trắng giữa — BA default, designer chốt) | product owner / designer |
+| OD-4 | Mã lỗi đóng, tên router, scope GET list | `MEMORY_DISABLED` 403, `NOT_FOUND` 404, `CONFLICT` 409, `INVALID_ARGS` 422, `PAYLOAD_TOO_LARGE` 413; router `app/api/memory_router.py`; GET list trả mọi `status` của project | engineering-solution-designer |

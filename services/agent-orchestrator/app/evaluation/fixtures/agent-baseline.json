@@ -1,0 +1,121 @@
+{
+  "suite": "agent-baseline",
+  "version": 1,
+  "prompt_version": "1",
+  "model_key": "offline-fixture",
+  "cases": [
+    {
+      "case_id": "TA-01",
+      "agent": "TestArchitect",
+      "input": "Design scenarios for the login flow with a P1 happy path.",
+      "output": {
+        "scenarios": 2,
+        "priority": "P1",
+        "notes": "covers login and logout"
+      },
+      "expected": {
+        "scenarios": 2,
+        "priority": "P1"
+      },
+      "metrics": ["json_fields"]
+    },
+    {
+      "case_id": "TA-02",
+      "agent": "TestArchitect",
+      "input": "Bind every step to a stable data-testid selector.",
+      "output": {
+        "steps": 3,
+        "binding": "testid",
+        "evidence": "report.html"
+      },
+      "expected": {
+        "steps": 3,
+        "binding": "testid"
+      },
+      "metrics": ["json_fields"]
+    },
+    {
+      "case_id": "TA-03",
+      "agent": "TestArchitect",
+      "input": "Name the scenario slug for the checkout success path.",
+      "output": "checkout-success",
+      "expected": "checkout-success",
+      "metrics": ["exact"]
+    },
+    {
+      "case_id": "TA-04",
+      "agent": "TestArchitect",
+      "input": "Describe the selector strategy for buttons.",
+      "output": "selector uses data-testid=\"submit\" for the primary button",
+      "expected": "data-testid",
+      "metrics": ["contains"]
+    },
+    {
+      "case_id": "BC-01",
+      "agent": "BrowserCoder",
+      "input": "Write the selector map for the login form.",
+      "output": {
+        "selector": "[data-testid=login]",
+        "fallback": false
+      },
+      "expected": {
+        "selector": "[data-testid=login]",
+        "fallback": false
+      },
+      "metrics": ["json_fields"]
+    },
+    {
+      "case_id": "BC-02",
+      "agent": "BrowserCoder",
+      "input": "Emit the click step for the submit button.",
+      "output": "await page.click('[data-testid=submit]')",
+      "expected": "await page.click('[data-testid=submit]')",
+      "metrics": ["exact"]
+    },
+    {
+      "case_id": "BC-03",
+      "agent": "BrowserCoder",
+      "input": "Wait for the cart list before asserting.",
+      "output": "await page.waitForSelector('#cart')",
+      "expected": "waitFor",
+      "metrics": ["contains"]
+    },
+    {
+      "case_id": "AN-01",
+      "agent": "Analyzer",
+      "input": "Classify the failure of the cart assertion.",
+      "output": {
+        "root_cause": "selector_drift",
+        "confidence": 0.9,
+        "category": "locator"
+      },
+      "expected": {
+        "root_cause": "selector_drift",
+        "confidence": 0.9
+      },
+      "metrics": ["json_fields"]
+    },
+    {
+      "case_id": "AN-02",
+      "agent": "Analyzer",
+      "input": "Summarize the failing run evidence.",
+      "output": {
+        "verdict": "FAIL",
+        "evidence": "screenshot"
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "evidence": "screenshot"
+      },
+      "metrics": ["json_fields"]
+    },
+    {
+      "case_id": "AN-03",
+      "agent": "Analyzer",
+      "input": "Recommend the next action after a flaky locator failure.",
+      "output": "propose heal patch for selector with review",
+      "expected": "heal",
+      "metrics": ["contains"]
+    }
+  ]
+}

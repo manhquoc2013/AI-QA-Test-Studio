@@ -33,7 +33,7 @@ import sqlite3
 from typing import Callable
 
 #: Highest version this build knows how to reach.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 9
 
 # Brief DDL plus two integrity clauses the ladder needs: NOT NULL on the keys a
 # step row is meaningless without, and ON DELETE CASCADE so dropping a project
@@ -504,6 +504,152 @@ def _v7_targets_and_p7_tables(conn: sqlite3.Connection) -> None:
         conn.execute(statement)
 
 
+# M-029 / F-096 AC-1: the single v7→v8 step, DDL verbatim from phu-luc-P8 §E.
+# Three tables (``llm_usage``, ``eval_scorecards``, ``campaign_scorecards``) and
+# one index (``idx_runs_case_created``); no v1..v7 table is altered.
+_V8_DDL: tuple[str, ...] = (
+    "CREATE TABLE llm_usage ("
+    " id TEXT PRIMARY KEY,"
+    " run_id TEXT,"
+    " step_key TEXT NOT NULL,"
+    " role TEXT NOT NULL,"
+    " provider_id TEXT NOT NULL,"
+    " model TEXT NOT NULL,"
+    " prompt_id TEXT,"
+    " prompt_version TEXT,"
+    " tokens_in INTEGER NOT NULL DEFAULT 0,"
+    " tokens_out INTEGER NOT NULL DEFAULT 0,"
+    " tokens_estimated INTEGER NOT NULL DEFAULT 0 CHECK(tokens_estimated IN (0,1)),"
+    " latency_ms INTEGER,"
+    " fallback_used INTEGER NOT NULL DEFAULT 0 CHECK(fallback_used IN (0,1)),"
+    " status TEXT NOT NULL CHECK(status IN ('OK','FAILED')),"
+    " created_at TEXT NOT NULL)",
+    "CREATE INDEX idx_llm_usage_run ON llm_usage(run_id)",
+    "CREATE INDEX idx_llm_usage_role_created ON llm_usage(role, created_at)",
+    "CREATE TABLE eval_scorecards ("
+    " id TEXT PRIMARY KEY,"
+    " suite TEXT NOT NULL,"
+    " variant TEXT NOT NULL,"
+    " prompt_version TEXT,"
+    " model_key TEXT,"
+    " policy_version TEXT,"
+    " score REAL NOT NULL,"
+    " passed INTEGER NOT NULL,"
+    " total INTEGER NOT NULL,"
+    " details_json TEXT NOT NULL,"
+    " created_at TEXT NOT NULL)",
+    "CREATE INDEX idx_eval_suite_created ON eval_scorecards(suite, created_at)",
+    "CREATE TABLE campaign_scorecards ("
+    " campaign_id TEXT PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE,"
+    " summary_json TEXT NOT NULL,"
+    " computed_at TEXT NOT NULL)",
+    "CREATE INDEX IF NOT EXISTS idx_runs_case_created ON execution_runs(case_id, created_at)",
+)
+
+
+def _v8_usage_and_scorecards(conn: sqlite3.Connection) -> None:
+    """M-029 / F-096: one additive v7→v8 step for the usage ledger + scorecards.
+
+    The whole step runs inside the ladder's ``BEGIN IMMEDIATE`` transaction, so a
+    failure on the first statement (a pre-existing broken object) rolls back every
+    object created here and leaves ``user_version`` at 7.
+    """
+    for statement in _V8_DDL:
+        if "idx_runs_case_created" in statement:
+            # §E adds an index on a base table; a ladder-only database (one that
+            # never ran ``initialize_schema``) has no ``execution_runs`` yet, so the
+            # index is skipped there instead of failing the whole v8 step.
+            exists = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='execution_runs'"
+            ).fetchone()
+            if exists is None:
+                continue
+        conn.execute(statement)
+
+
+# M-023 / F-081 AC-10: the single additive v8→v9 step for project memory.
+# ``project_memories`` (v7) has 9 columns; v9 adds 7 more in AC-10 order so old
+# 9-column INSERTs keep working (every new column has a DEFAULT or is nullable),
+# rebuilds the FTS5 index with Vietnamese diacritic folding and adds the two
+# indexes the store relies on. Every action is guarded so the step is re-entrant.
+_V9_PROJECT_MEMORY_CREATE = (
+    "CREATE TABLE IF NOT EXISTS project_memories ("
+    " id TEXT PRIMARY KEY,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " kind TEXT NOT NULL,"
+    " content TEXT NOT NULL,"
+    " fingerprint TEXT NOT NULL,"
+    " source_kind TEXT NOT NULL DEFAULT 'manual',"
+    " provenance_json TEXT NOT NULL DEFAULT '{}',"
+    " created_at TEXT NOT NULL,"
+    " updated_at TEXT NOT NULL)"
+)
+
+_V9_PROJECT_MEMORY_COLUMNS: tuple[tuple[str, str], ...] = (
+    (
+        "status",
+        "status TEXT NOT NULL DEFAULT 'active'"
+        " CHECK(status IN ('active','superseded','expired'))",
+    ),
+    (
+        "superseded_by",
+        "superseded_by TEXT REFERENCES project_memories(id) ON DELETE SET NULL",
+    ),
+    ("expires_at", "expires_at TEXT"),
+    (
+        "confidence",
+        "confidence INTEGER NOT NULL DEFAULT 5 CHECK(confidence BETWEEN 1 AND 10)",
+    ),
+    ("source_id", "source_id TEXT"),
+    ("use_count", "use_count INTEGER NOT NULL DEFAULT 0"),
+    ("last_used_at", "last_used_at TEXT"),
+)
+
+_V9_PROJECT_MEMORY_FTS = (
+    "CREATE VIRTUAL TABLE project_memories_fts USING fts5("
+    " memory_id UNINDEXED, project_id UNINDEXED, content,"
+    " tokenize='unicode61 remove_diacritics 2')"
+)
+
+
+def _v9_project_memory(conn: sqlite3.Connection) -> None:
+    """M-023 / F-081: additive v8→v9 step for the project memory store.
+
+    Runs inside ``migrate()``'s ``BEGIN IMMEDIATE`` transaction: a failure rolls
+    back the columns, the FTS rebuild and both indexes and leaves ``user_version``
+    at 8. Each piece is guarded (table, column, tokenizer, ``IF NOT EXISTS``) so
+    a retry after a partial manual state converges instead of duplicating rows.
+    """
+    exists = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='project_memories'"
+    ).fetchone()
+    if exists is None:
+        conn.execute(_V9_PROJECT_MEMORY_CREATE)
+    present = set(_column_names(conn, "project_memories"))
+    for name, ddl in _V9_PROJECT_MEMORY_COLUMNS:
+        if name not in present:
+            conn.execute(f"ALTER TABLE project_memories ADD COLUMN {ddl}")
+    fts = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='project_memories_fts'"
+    ).fetchone()
+    fts_sql = str(fts[0] or "").lower() if fts is not None else ""
+    if "remove_diacritics" not in fts_sql:
+        conn.execute("DROP TABLE IF EXISTS project_memories_fts")
+        conn.execute(_V9_PROJECT_MEMORY_FTS)
+        conn.execute(
+            "INSERT INTO project_memories_fts (memory_id, project_id, content)"
+            " SELECT id, project_id, content FROM project_memories"
+        )
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS ux_pm_active"
+        " ON project_memories(project_id, fingerprint) WHERE status = 'active'"
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS ix_pm_scope"
+        " ON project_memories(project_id, status, kind)"
+    )
+
+
 _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _v1_task_steps,
     2: _v2_site_model,
@@ -512,6 +658,8 @@ _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     5: _v5_plugin_audit,
     6: _v6_app_settings,
     7: _v7_targets_and_p7_tables,
+    8: _v8_usage_and_scorecards,
+    9: _v9_project_memory,
 }
 
 

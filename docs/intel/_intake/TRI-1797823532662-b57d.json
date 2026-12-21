@@ -1,0 +1,182 @@
+{
+  "request_id": "ses_d69e0d5b1ffehi0jad7gFI32W7/msg_296a20b74001gPIwfeGesDRvkS/call_00_JFLcOcCqigACdKJkvjXx6306",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 7,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "schema",
+        "api"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797823532662-b57d",
+  "created_at": 1797823533042,
+  "request_summary": "Chạy module pipeline M-028 Agent Profiles & Role Catalog — 3 feature F-093..F-095 (Agent Profile Registry, Role Catalog & Readiness Alignment, Prompt Template Registry & Versioning), từ stage hiện tại engineering-business-analyst tới release (P7 đã xong, main đủ M-023/M-024/M-025)",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-028-agent-profiles/_features/F-093-agent-profile-registry/feature-brief.md",
+      "docs/modules/M-028-agent-profiles/_features/F-094-role-catalog-readiness/feature-brief.md",
+      "docs/modules/M-028-agent-profiles/_features/F-095-prompt-template-registry/feature-brief.md",
+      "docs/modules/M-028-agent-profiles/_state.md",
+      "docs/modules/M-028-agent-profiles/module-brief.md",
+      "services/agent-orchestrator/app",
+      "services/agent-orchestrator/tests"
+    ],
+    "impact_files": [
+      "docs/modules/M-028-agent-profiles/_features/F-093-agent-profile-registry/feature-brief.md",
+      "docs/modules/M-028-agent-profiles/_features/F-094-role-catalog-readiness/feature-brief.md",
+      "docs/modules/M-028-agent-profiles/_features/F-095-prompt-template-registry/feature-brief.md",
+      "docs/modules/M-028-agent-profiles/_state.md",
+      "docs/modules/M-028-agent-profiles/module-brief.md",
+      "services/agent-orchestrator/app",
+      "services/agent-orchestrator/tests"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [
+      {
+        "group": "schema",
+        "path": "declared:persistent_schema"
+      },
+      {
+        "group": "api",
+        "path": "declared:public_api"
+      }
+    ],
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-028-agent-profiles/_features/F-093-agent-profile-registry",
+        "files": [
+          "docs/modules/M-028-agent-profiles/_features/F-093-agent-profile-registry/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-028-agent-profiles/_features/F-094-role-catalog-readiness",
+        "files": [
+          "docs/modules/M-028-agent-profiles/_features/F-094-role-catalog-readiness/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-028-agent-profiles/_features/F-095-prompt-template-registry",
+        "files": [
+          "docs/modules/M-028-agent-profiles/_features/F-095-prompt-template-registry/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-028-agent-profiles/_state.md",
+        "files": [
+          "docs/modules/M-028-agent-profiles/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-028-agent-profiles/module-brief.md",
+        "files": [
+          "docs/modules/M-028-agent-profiles/module-brief.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app",
+        "files": [
+          "services/agent-orchestrator/app"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests",
+        "files": [
+          "services/agent-orchestrator/tests"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: schema:declared:persistent_schema — irreversible at any size; floors at C3 regardless of footprint (7 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "services/agent-orchestrator (agent profiles settings, role catalog/readiness, prompt template registry)",
+  "blast_radius": 7,
+  "done_oracle": "M-028 chạy đủ chuỗi stage SDLC từ BA tới release; F-093..F-095 đạt verdict Pass với gate white-box xanh; module-snapshot M-028 verified/released; không lưu secret trong profile, không đổi key models.bindings",
+  "verification_commands": [
+    {
+      "command": "python -m ruff check app tests",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 120000
+    },
+    {
+      "command": "python scripts/check_layers.py",
+      "cwd": ".",
+      "timeout_ms": 120000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-028-agent-profiles/_features/F-093-agent-profile-registry/feature-brief.md, docs/modules/M-028-agent-profiles/_features/F-094-role-catalog-readiness/feature-brief.md, docs/modules/M-028-agent-profiles/_features/F-095-prompt-template-registry/feature-brief.md, docs/modules/M-028-agent-profiles/_state.md, docs/modules/M-028-agent-profiles/module-brief.md, services/agent-orchestrator/app, services/agent-orchestrator/tests",
+    "groups": []
+  },
+  "change_type": "scope_expansion",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "docs/modules/M-028-agent-profiles/_state.md",
+      "line": 10,
+      "quote": "current-stage: engineering-business-analyst",
+      "source_hash": "9435df61021c3cb5e686f5707da0443f52697f6f96ae465fb141a5630843e30e",
+      "quote_hash": "b00e620b974a7ac1925c73ab6f83ef2c6615c58ab22a9a6624253e4da67ec455"
+    },
+    {
+      "file": "docs/modules/M-028-agent-profiles/_state.md",
+      "line": 5,
+      "quote": "status: in-progress",
+      "source_hash": "9435df61021c3cb5e686f5707da0443f52697f6f96ae465fb141a5630843e30e",
+      "quote_hash": "d0dcf1e24e88a20d79fb642be70d87cda28b0ff74b927f255e3eca8941432e5a"
+    },
+    {
+      "file": "docs/modules/M-028-agent-profiles/module-brief.md",
+      "line": 23,
+      "quote": "Cấu hình agent & các tác nhân: profile theo vai trò trong settings có kiểu (prompt_id/version, temperature, max_tokens_cap, effort_min/max, skill_allowlist, mcp_policy_role, budget_tokens) với override theo scope + audit; catalog vai trò một nguồn (uses_llm, mcp policy role, prompt id) khớp 5 key models.bindings hiện có, readiness chỉ đòi vai trò thực sự gọi LLM; prompt template có version, mặc định byte-identical với hằng số hiện tại. Không lưu secret trong profile, không cho chạy mã, không đổi key models.bindings.",
+      "source_hash": "03de99b0753562a6eefa5e84e5101d078c9304d1fddca369ba7f3dbced0723d0",
+      "quote_hash": "e4af9988446f2347c4acaca38150144361936ba7b60c51a6f3b2d69db0234c8a"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "5ddca12ebfc90df79510387671f57279e3d32106",
+    "dirty": true,
+    "captured_at": 1797823533177
+  },
+  "target_module": "M-028",
+  "budget": {
+    "wall_clock_ms": 15480000,
+    "turns": 936,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "public_api",
+    "persistent_schema"
+  ],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}

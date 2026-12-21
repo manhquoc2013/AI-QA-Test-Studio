@@ -62,7 +62,7 @@ def _exists(conn: sqlite3.Connection, kind: str, name: str) -> bool:
 @pytest.mark.parametrize("start", [0, 1, 2])
 def test_ladder_from_v0_v1_v2_reaches_v6_with_projects_and_the_trigger(tmp_path, start):
     """The old bytes raised ``no such table: main.projects`` on all three paths."""
-    assert migrations.SCHEMA_VERSION == 7, "this case pins the v7 head (M-021)"
+    assert migrations.SCHEMA_VERSION == 9, "this case pins the v9 head (M-023)"
 
     conn = _open(tmp_path, f"from-v{start}.sqlite3")
     try:
@@ -72,12 +72,12 @@ def test_ladder_from_v0_v1_v2_reaches_v6_with_projects_and_the_trigger(tmp_path,
         assert not _exists(conn, "table", "projects")
 
         assert migrations.migrate(conn) == migrations.SCHEMA_VERSION
-        assert migrations.current_version(conn) == 7
+        assert migrations.current_version(conn) == 9
         assert _exists(conn, "table", "projects")
         assert _exists(conn, "trigger", "projects_clear_app_settings")
 
         # Re-running the ladder is a no-op: one trigger, not a duplicate.
-        assert migrations.migrate(conn) == 7
+        assert migrations.migrate(conn) == 9
         triggers = conn.execute(
             "SELECT COUNT(*) FROM sqlite_master"
             " WHERE type = 'trigger' AND name = 'projects_clear_app_settings'"

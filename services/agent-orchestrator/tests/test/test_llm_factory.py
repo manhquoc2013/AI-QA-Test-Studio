@@ -168,7 +168,8 @@ def test_healthz_reports_degraded_with_the_five_missing_roles_then_ready(tmp_pat
     assert body["status"] == "degraded", body
     models = body["models"]
     assert models["status"] == "unconfigured"
-    assert sorted(models["missing_roles"]) == sorted(ROLES)
+    # M-028 / F-094-AC-9: only the catalog roles with uses_llm=true gate readiness
+    assert sorted(models["missing_roles"]) == sorted(("test_architect", "optimizer"))
     assert models["providers"] == 0
     message = models.get("message", "")
     assert message, "an actionable message is required"

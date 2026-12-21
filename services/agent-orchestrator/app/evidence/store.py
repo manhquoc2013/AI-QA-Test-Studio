@@ -17,10 +17,12 @@ import hashlib
 import json
 import os
 import re
+import shutil
+import sqlite3
 import stat
 import threading
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -398,4 +400,283 @@ def verify_bundle_dir(
         "status": "complete" if not missing else "incomplete",
         "missing": missing,
         "entries": entries,
+    }
+
+
+# --------------------------------------------------------------- retention prune
+# M-031 / F-103 (OD-3, OD-4). Deletes only depth-2 run bundles
+# ``<root>/<project_id>/<run_id>`` that the database says are old (or beyond
+# the per-project cap) and unprotected. Never deletes a DB row, never follows a
+# link/reparse point and never touches a bundle with no ``execution_runs`` row.
+
+
+def _parse_created_at(raw: Any) -> datetime | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    text = raw.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        value = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+def _scan_run_dir(run_dir: Path) -> tuple[int, bool]:
+    """(regular-file bytes, saw_link) without following any link/reparse point."""
+    total = 0
+    saw_link = False
+    stack = [run_dir]
+    while stack:
+        current = stack.pop()
+        try:
+            entries = list(os.scandir(current))
+        except OSError:
+            continue
+        for entry in entries:
+            path = Path(entry.path)
+            if _is_link_like(path):
+                saw_link = True
+                continue
+            try:
+                if entry.is_dir(follow_symlinks=False):
+                    stack.append(path)
+                    continue
+                info = os.lstat(path)
+                if stat.S_ISREG(info.st_mode):
+                    total += int(info.st_size)
+            except OSError:
+                continue
+    return total, saw_link
+
+
+def _run_records(connection: Any) -> dict[tuple[str, str], dict[str, Any]]:
+    try:
+        rows = connection.execute(
+            "SELECT id, project_id, case_id, created_at, verdict, campaign_id"
+            " FROM execution_runs"
+        ).fetchall()
+    except Exception as exc:  # sqlite3.Error: unreadable table refuses the prune
+        raise EvidenceError(f"execution_runs is unreadable: {exc}") from None
+    records: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in rows:
+        run_id = str(row[0])
+        project_id = str(row[1])
+        records[(project_id, run_id)] = {
+            "run_id": run_id,
+            "project_id": project_id,
+            "case_id": None if row[2] is None else str(row[2]),
+            "created_at": row[3],
+            "verdict": None if row[4] is None else str(row[4]),
+            "campaign_id": None if row[5] is None else str(row[5]),
+        }
+    return records
+
+
+def _running_campaign_ids(connection: Any) -> set[str]:
+    """Ids of campaigns with ``status='running'``; fails closed on read errors.
+
+    Only a lazy/absent ``campaigns`` table means "no running campaign" (same
+    rule as ``app/api/skills_router.py:_registered_roots``). Any other read
+    error (bad column, corrupt image, IO) raises so ``prune_evidence`` refuses
+    before the deletion loop instead of silently dropping the running-campaign
+    protection.
+    """
+    try:
+        rows = connection.execute(
+            "SELECT id FROM campaigns WHERE status = 'running'"
+        ).fetchall()
+    except sqlite3.OperationalError as exc:
+        if "no such table" not in str(exc).lower():
+            raise EvidenceError(
+                f"campaigns is unreadable; refusing to prune: {exc}"
+            ) from None
+        return set()
+    return {str(row[0]) for row in rows}
+
+
+def _latest_pass_runs(records: dict[tuple[str, str], dict[str, Any]]) -> set[tuple[str, str]]:
+    """The newest ``verdict='PASS'`` run per (project_id, case_id)."""
+    best: dict[tuple[str, str], tuple[datetime, str]] = {}
+    for record in records.values():
+        if record["verdict"] != "PASS" or record["case_id"] is None:
+            continue
+        created = _parse_created_at(record["created_at"])
+        stamp = created or datetime.min.replace(tzinfo=timezone.utc)
+        key = (record["project_id"], record["case_id"])
+        candidate = (stamp, record["run_id"])
+        if key not in best or candidate > best[key]:
+            best[key] = candidate
+    return {
+        (key[0], stamp_and_id[1]) for key, stamp_and_id in best.items()
+    }
+
+
+def _project_ranking(
+    records: dict[tuple[str, str], dict[str, Any]]
+) -> dict[str, list[str]]:
+    """Run ids per project, newest ``(created_at, id)`` first."""
+    grouped: dict[str, list[tuple[datetime, str]]] = {}
+    for (project_id, run_id), record in records.items():
+        created = _parse_created_at(record["created_at"])
+        stamp = created or datetime.min.replace(tzinfo=timezone.utc)
+        grouped.setdefault(project_id, []).append((stamp, run_id))
+    ranking: dict[str, list[str]] = {}
+    for project_id, items in grouped.items():
+        items.sort(reverse=True)
+        ranking[project_id] = [run_id for _, run_id in items]
+    return ranking
+
+
+def _inside_root(root: Path, target: Path) -> bool:
+    try:
+        resolved = _strip_win_prefix(os.path.normcase(os.path.realpath(str(target))))
+        base = _strip_win_prefix(os.path.normcase(os.path.realpath(str(root))))
+    except OSError:
+        return False
+    return resolved.startswith(base + os.sep)
+
+
+def prune_evidence(
+    connection: Any,
+    root: Path,
+    *,
+    days: int = 0,
+    max_bundles_per_project: int = 0,
+    apply: bool = False,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Plan (dry-run) or perform (apply) the evidence retention prune.
+
+    Returns ``{candidates, deleted, bytes_freed, skipped}``. Both thresholds at
+    ``0`` (or absent) is a strict no-op that scans nothing. ``deleted`` is the
+    number of run bundles removed (always ``0`` on dry-run); ``bytes_freed`` is
+    the planned/actual sum of regular-file bytes in the candidates.
+    """
+    try:
+        days = int(days)
+        max_bundles = int(max_bundles_per_project)
+    except (TypeError, ValueError) as exc:
+        raise EvidenceError(f"retention thresholds must be integers: {exc}") from None
+    if days < 0 or max_bundles < 0:
+        raise EvidenceError("retention thresholds must be >= 0")
+    empty = {"candidates": [], "deleted": 0, "bytes_freed": 0, "skipped": []}
+    if days == 0 and max_bundles == 0:
+        return empty
+    root = Path(root)
+    if not root.is_dir() or _is_link_like(root):
+        return empty
+    moment = now or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    records = _run_records(connection)
+    running = _running_campaign_ids(connection)
+    latest_pass = _latest_pass_runs(records)
+    ranking = _project_ranking(records)
+
+    planned: list[tuple[str, str, Path, int]] = []
+    skipped: list[dict[str, str]] = []
+    try:
+        project_entries = sorted(os.scandir(root), key=lambda entry: entry.name)
+    except OSError:
+        return empty
+    for project_entry in project_entries:
+        project_id = project_entry.name
+        project_path = Path(project_entry.path)
+        if not _SEGMENT.match(project_id) or project_id in {".", ".."}:
+            continue
+        if not project_entry.is_dir(follow_symlinks=False):
+            continue
+        if _is_link_like(project_path) or not _inside_root(root, project_path):
+            continue
+        ranked = ranking.get(project_id, [])
+        rank_of = {run_id: index for index, run_id in enumerate(ranked)}
+        try:
+            run_entries = sorted(os.scandir(project_path), key=lambda entry: entry.name)
+        except OSError:
+            continue
+        for run_entry in run_entries:
+            run_id = run_entry.name
+            run_path = Path(run_entry.path)
+            if not _SEGMENT.match(run_id) or run_id in {".", ".."}:
+                continue
+            if not run_entry.is_dir(follow_symlinks=False) or _is_link_like(run_path):
+                continue
+            record = records.get((project_id, run_id))
+            if record is None:
+                skipped.append(
+                    {"project_id": project_id, "run_id": run_id, "reason": "no_run_record"}
+                )
+                continue
+            if not _inside_root(root, run_path):
+                skipped.append(
+                    {"project_id": project_id, "run_id": run_id, "reason": "invalid_layout"}
+                )
+                continue
+            size, saw_link = _scan_run_dir(run_path)
+            if saw_link:
+                skipped.append(
+                    {"project_id": project_id, "run_id": run_id, "reason": "invalid_layout"}
+                )
+                continue
+            created = _parse_created_at(record["created_at"])
+            if created is None:
+                skipped.append(
+                    {
+                        "project_id": project_id,
+                        "run_id": run_id,
+                        "reason": "invalid_timestamp",
+                    }
+                )
+                continue
+            expired = days > 0 and (moment - created) > timedelta(days=days)
+            beyond_cap = max_bundles > 0 and rank_of.get(run_id, len(ranked)) >= max_bundles
+            if not expired and not beyond_cap:
+                continue
+            if record["campaign_id"] is not None and record["campaign_id"] in running:
+                skipped.append(
+                    {"project_id": project_id, "run_id": run_id, "reason": "running_campaign"}
+                )
+                continue
+            if (project_id, run_id) in latest_pass:
+                skipped.append(
+                    {"project_id": project_id, "run_id": run_id, "reason": "latest_pass"}
+                )
+                continue
+            planned.append((project_id, run_id, run_path, size))
+
+    planned.sort(key=lambda item: (item[0], item[1]))
+    skipped.sort(key=lambda item: (item["project_id"], item["run_id"]))
+    candidates = [
+        {"project_id": project_id, "run_id": run_id, "bytes": size}
+        for project_id, run_id, _, size in planned
+    ]
+    bytes_freed = sum(size for _, _, _, size in planned)
+    deleted = 0
+    if apply:
+        for project_id, run_id, run_path, _ in planned:
+            if (
+                not _SEGMENT.match(project_id)
+                or not _SEGMENT.match(run_id)
+                or _is_link_like(run_path)
+                or not _inside_root(root, run_path)
+            ):
+                raise EvidenceError(
+                    f"refusing to delete evidence outside the root: {project_id}/{run_id}"
+                )
+            try:
+                shutil.rmtree(run_path)
+            except OSError as exc:
+                raise EvidenceError(
+                    f"could not delete {project_id}/{run_id}: {exc}"
+                ) from None
+            deleted += 1
+    return {
+        "candidates": candidates,
+        "deleted": deleted,
+        "bytes_freed": bytes_freed,
+        "skipped": skipped,
     }

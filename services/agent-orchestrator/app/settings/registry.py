@@ -9,6 +9,8 @@ import it, never the reverse.
 """
 from __future__ import annotations
 
+import math
+
 import json
 from dataclasses import dataclass
 from typing import Any, Iterable, Iterator
@@ -177,15 +179,43 @@ def validate(spec: SettingKey, value: Any) -> Any:
 
 def _coerce(spec: SettingKey, value: Any) -> Any:
     kind = spec.type
+    # M-029 / F-097: a nullable numeric key (``default=None``) accepts null.
+    if value is None and spec.default is None and kind in ("int", "number"):
+        return None
     if kind == "string":
         return value if isinstance(value, str) else _mismatch(spec, value, "string")
     if kind == "int":
         if isinstance(value, bool) or not isinstance(value, int):
             raise _mismatch(spec, value, "int")
+        if spec.minimum is not None and value < spec.minimum:
+            raise SettingValueError(
+                "out_of_range",
+                f"{spec.key}: expected >= {spec.minimum}, got {value}",
+                key=spec.key,
+                field="value",
+                expected=f">= {spec.minimum}",
+            )
         return value
     if kind == "number":
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise _mismatch(spec, value, "number")
+        # M-029 / F-097 AC-11: NaN/inf never pass validation.
+        if not math.isfinite(float(value)):
+            raise SettingValueError(
+                "not_finite",
+                f"{spec.key}: expected a finite number, got {value!r}",
+                key=spec.key,
+                field="value",
+                expected="finite number",
+            )
+        if spec.minimum is not None and value < spec.minimum:
+            raise SettingValueError(
+                "out_of_range",
+                f"{spec.key}: expected >= {spec.minimum}, got {value}",
+                key=spec.key,
+                field="value",
+                expected=f">= {spec.minimum}",
+            )
         return value
     if kind == "bool":
         return value if isinstance(value, bool) else _mismatch(spec, value, "bool")
@@ -257,6 +287,7 @@ class SettingKey:
     restart: bool = False
     enum: tuple[str, ...] = ()
     description: str = ""
+    minimum: int | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "enum", tuple(self.enum or ()))
@@ -394,5 +425,76 @@ TARGET_SETTING_KEYS: tuple[SettingKey, ...] = (
         type="bool",
         default=False,
         description="Cho phép adapter target ngoài (Android/iOS) chạy — mặc định tắt.",
+    ),
+)
+
+
+#: M-029 / F-097 + F-098: the three budget/cooldown keys (non-secret, global ->
+#: workspace -> project). Limits default to ``null`` (unlimited); the cooldown
+#: defaults to 60 seconds and never takes a negative value.
+USAGE_SETTING_KEYS: tuple[SettingKey, ...] = (
+    SettingKey(
+        key="usage.budget.max_tokens_per_run",
+        type="int",
+        default=None,
+        minimum=0,
+        description="Ngân sách token tối đa cho mỗi run (null = không giới hạn).",
+    ),
+    SettingKey(
+        key="usage.budget.max_cost_usd_per_run",
+        type="number",
+        default=None,
+        minimum=0,
+        description="Ngân sách chi phí USD tối đa cho mỗi run (null = không giới hạn).",
+    ),
+    SettingKey(
+        key="models.cooldown_seconds",
+        type="int",
+        default=60,
+        minimum=0,
+        description="Thời gian cooldown của nhà cung cấp sau khi circuit breaker mở (giây).",
+    ),
+)
+
+#: M-031 / F-103 (OD-2, OD-3): evidence/DB retention thresholds for the
+#: ``qa-studio maintenance prune`` command. Both are int >= 0, default ``0``
+#: (= disabled, so a database with no settings row is a strict no-op), and
+#: non-secret. Writable at every scope (global -> workspace -> project).
+STORAGE_SETTING_KEYS: tuple[SettingKey, ...] = (
+    SettingKey(
+        key="storage.retention.days",
+        type="int",
+        default=0,
+        minimum=0,
+        secret=False,
+        restart=False,
+        description=(
+            "Xoá evidence của các run cũ hơn N ngày (0 = tắt; mặc định không xoá)."
+        ),
+    ),
+    SettingKey(
+        key="storage.retention.max_bundles_per_project",
+        type="int",
+        default=0,
+        minimum=0,
+        secret=False,
+        restart=False,
+        description=(
+            "Giữ tối đa N bundle evidence mới nhất mỗi project (0 = tắt; mặc định không xoá)."
+        ),
+    ),
+)
+
+#: M-030 / F-101 (AC-13): opt-in calibration of the reasoning band thresholds
+#: from the latest eval scorecard. Default false; not secret; not restart-bound.
+CALIBRATED_SETTING_KEY: SettingKey = SettingKey(
+    key="reasoning.calibrated",
+    type="bool",
+    default=False,
+    secret=False,
+    restart=False,
+    description=(
+        "Bật hiệu chỉnh ngưỡng band reasoning từ scorecard eval mới nhất. "
+        "Mặc định tắt — tắt/thiếu dữ liệu dùng ngưỡng m017."
     ),
 )

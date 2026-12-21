@@ -14,6 +14,7 @@ from enum import Enum
 from typing import Any
 
 from app.settings.registry import (
+    CALIBRATED_SETTING_KEY,
     RegistryError,
     SettingKey,
     SettingValueError,
@@ -25,6 +26,8 @@ from app.agents.complexity import LEVELS, normalize_efforts
 
 #: The only reasoning key, and the whole ladder applies to it (BR-062-2).
 OVERRIDE_KEY = "reasoning.override"
+#: M-030 / F-101: opt-in calibration flag (default false, non-secret).
+CALIBRATED_KEY = "reasoning.calibrated"
 
 REASONING_SETTING_KEYS: tuple[SettingKey, ...] = (
     SettingKey(
@@ -37,6 +40,7 @@ REASONING_SETTING_KEYS: tuple[SettingKey, ...] = (
             "decides from task complexity; a delete restores the automatic path."
         ),
     ),
+    CALIBRATED_SETTING_KEY,
 )
 
 
@@ -49,6 +53,7 @@ class ReasoningReason(str, Enum):
     OVERRIDE_WORKSPACE = "override_workspace"
     OVERRIDE_PROJECT = "override_project"
     KILL_SWITCH = "kill_switch"
+    PROFILE_CLAMP = "profile_clamp"
 
 
 class UnknownReasonError(ValueError):
@@ -155,6 +160,39 @@ def read_override(
     return None
 
 
+def read_calibrated(
+    settings: Any,
+    *,
+    project_id: str | None = None,
+    workspace_id: str | None = None,
+) -> bool:
+    """Resolve ``reasoning.calibrated`` through the ladder; fail-open ``False``."""
+    if settings is None:
+        return False
+    layers: list[tuple[str, str]] = []
+    if project_id:
+        layers.append(("project", str(project_id)))
+    if workspace_id:
+        normalized = normalize_workspace_id(workspace_id)
+        if normalized:
+            layers.append(("workspace", normalized))
+    layers.append(("global", ""))
+    for scope, scope_id in layers:
+        try:
+            resolved = settings.resolve(key=CALIBRATED_KEY, scope=scope, scope_id=scope_id)
+        except (ScopeError, UnknownSettingKey, RegistryError, SettingValueError):
+            continue
+        except Exception:
+            return False
+        if not getattr(resolved, "is_set", False):
+            continue
+        source = resolved.source if isinstance(resolved.source, dict) else {}
+        if source.get("scope") != scope:
+            continue
+        return bool(resolved.value)
+    return False
+
+
 def active_scope_ids(connection: Any) -> tuple[str | None, str | None]:
     """The project and workspace the desktop session is looking at.
 
@@ -193,6 +231,7 @@ class ReasoningSettingsStore(SettingsStore):
 
 
 __all__ = [
+    "CALIBRATED_KEY",
     "InvalidEffortValue",
     "OVERRIDE_KEY",
     "OverrideRead",
@@ -203,5 +242,6 @@ __all__ = [
     "UnknownReasonError",
     "active_scope_ids",
     "parse_reason",
+    "read_calibrated",
     "read_override",
 ]

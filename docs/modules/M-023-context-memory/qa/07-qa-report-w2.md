@@ -1,161 +1,109 @@
 ---
-module: M-023
 stage: engineering-qa-engineer-wave-2
+module: M-023
+feature: F-081
 verdict: Pass
-candidate: 20ef33b747d84b59be18a300a29bff72efb7f442
-criteria: 7
-passed: 7
-failed: 0
+revision: 484e4a39c0e62d3dfb86db7f6e6603439060b285
+candidate: 08e44249409bc0635da008e078e548530cfc4571
+date: 2026-12-21
 ---
 
-# QA Wave 2 — M-023 F-080 Context Compression (P7.1)
+# M-023 / F-081 — Wave-2 validation report (Project Memory)
 
-Validation of the delivered build at `20ef33b747d84b59be18a300a29bff72efb7f442`
-(HEAD, after fix commit `fix(M-023/F-080): close security review blockers and declare module
-gate scope` on top of candidate `f2fc70d8dd956f0e8cad92c9e7a327dc0720d4bb`). The fix closes the
-two security-review blockers (`SR2_VERIFY_MASK_STABILITY`, `SR4_RESTORE_BOUNDS`) at
-`services/agent-orchestrator/app/agents/context_compression.py:46, :143-148, :267-276` and
-adds the M-023 suite entry to `docs/intel/_gates.json`. This wave adds the permanent QA-owned
-negative controls for those fixes to the oracle, re-runs every gate on the new revision, and
-re-binds `qa/acceptance-map.json`.
+**Scope:** wave-2 validation of the F-081 Project Memory delivery on the handed-over
+validation revision `484e4a39c0e62d3dfb86db7f6e6603439060b285` (candidate code in
+`08e44249409bc0635da008e078e548530cfc4571`, gate scope in `484e4a39c`). Every command
+below was run by this seat (qa-engineer, verification owner for this revision) from
+`services/agent-orchestrator` unless a different cwd is stated.
 
-Working-tree delta written by this QA seat (no product source):
-`services/agent-orchestrator/tests/test/test_context_compression.py` (4 new tests, QA-owned
-oracle), `docs/modules/M-023-context-memory/qa/acceptance-map.json` (+4 rows → 32 rows),
-`docs/modules/M-023-context-memory/qa/07-qa-report-w2.md` (this report).
-`git status --porcelain -- services/agent-orchestrator/app` is empty: **no product source was
-modified by QA**.
+## Receipts (executed on 484e4a39c)
 
-## Executed receipts (revision `20ef33b74`)
-
-All commands below were run by this test seat on the working tree at
-`20ef33b747d84b59be18a300a29bff72efb7f442` with the QA-owned test and map edits in place.
-
-| # | Command (cwd) | Exit | Result |
+| # | Command (cwd) | Outcome | Receipt |
 |---|---|---|---|
-| 1 | `python -m pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py -q` (`services/agent-orchestrator`) | 0 | **33 passed in 22.28s** (33 collected, 0 failed/skipped) |
-| 1r | `test_runner` op `run` — `pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py -q` (`services/agent-orchestrator`) | 0 | receipt `run_call_00_gKg6FaEgETIlyAgOKuFs6033`: **33 passed, 33 total**, 28.24s |
-| 2 | `python -m pytest tests/test/test_reasoning_runtime.py tests/test/test_reasoning_policy.py tests/test/test_settings_api.py tests/test/test_settings_registry.py tests/test/test_gap_runtime_skill_mask.py tests/test/test_agent_runtime_contracts.py tests/test/test_settings_ui_theme.py -q` (`services/agent-orchestrator`) | 0 | **76 passed in 4.97s** (7-file design-plan regression slice) |
-| 2r | `test_runner` op `run` — same 7 files, `pytest ... -q` (`services/agent-orchestrator`) | 0 | receipt `run_call_00_qBFMEtD2MjGfBUpFpt1A9525`: **76 passed, 76 total**, 4.81s |
-| 3 | `python -m ruff check app tests` (`services/agent-orchestrator`) | 0 | `All checks passed!` |
-| 4 | `python scripts/check_layers.py` (repo root) | 0 | `check_layers: OK — 138 file(s) scanned, imports clean` |
-| 5 | `ai-kit verify --as-gate --module M-023 --stage engineering-qa-engineer-wave-2` | 0 | `ok: true`, `would_pass: true`, `blocking_findings: []` (preview; white-box suite deferred to `sdlc_stage_done`) |
+| 1 | `pytest -q tests/test/test_project_memory.py tests/test/test_memory_zero_leak.py tests/test/test_memory_migration_v9.py` (`services/agent-orchestrator`) | exit 0; **37 passed, 37 total** (`37 passed in 30.60s`) | `run_call_00_pagNPTjQ6TFYOeTWEHC53094` |
+| 2 | `pytest -q tests/test/test_storage_indexes.py tests/test/test_migration_ladder_projects.py tests/test/test_usage_migration_v8.py tests/test/test_scan_scope_opt_in.py tests/test/test_target_adapter_core.py tests/test/test_target_mobile_evidence.py tests/test/test_vision_policy_budget.py tests/test/test_vision_grounding_guard.py tests/test/test_agent_profiles.py tests/test/test_active_scan_adapter.py tests/test/test_mcp_policy.py tests/test/test_prompt_templates.py` (`services/agent-orchestrator`) | exit 0; **86 passed, 86 total** (`86 passed in 40.38s`) | `run_call_00_WZG0GVqanVIDbIEoFa0x2798` |
+| 3 | `pytest -q tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py tests/test/test_settings_api.py tests/test/test_settings_registry.py` (`services/agent-orchestrator`) | exit 0; **60 passed, 60 total** (`60 passed in 29.21s`) | `run_call_01_mxQoeQu4uzAKRtk2oRiK7175` |
+| 4 | `python -m ruff check app tests` (`services/agent-orchestrator`) | exit 0; `All checks passed!` | tool receipt (`lint`, no violations) |
+| 5 | `python scripts/check_layers.py` (workspace root) | exit 0; `check_layers: OK` — `202 file(s) scanned, imports clean` | tool receipt (`build`, exit 0) |
 
-Test-file inventory: 31 `def test_` functions across the two oracle files (26 in
-`tests/test/test_context_compression.py`, 5 in `tests/test/test_compression_zero_leak.py`);
-the two AC-5 fallback/invalid-output functions are parametrized ×2, giving **33 executed
-cases**. No `skip`, `xfail`, `TODO` or `FIXME` markers. `qa/acceptance-map.json` now holds
-**32 rows** across all 7 AC ids, every row `status: "pass"`, every mapped `test_name` present
-as a `def test_` in its declared file.
+Batch 2 was re-run fresh by this seat even though the backend-developer's identical run
+4 minutes earlier matched, so the 86-passed row carries this attempt's own receipt.
+Batch 1 is the oracle trio: the 34 F-081 criterion→test rows in
+`qa/acceptance-map.json` expand to 37 pytest cases because the AC-2 invalid-kind test is
+parametrized over 4 inputs (missing, note, empty, null) and all 37 execute and pass.
 
-Design-plan verify gate 1 and 2 are both also declared for M-023 in
-`docs/intel/_gates.json` (added by the fix commit), so the orchestrator's `sdlc_stage_done`
-runs the same two commands.
+## AC → test coverage (F-081-AC-1..AC-11, all Must)
 
-## Added permanent negative controls (this wave)
+| AC | Tests |
+|---|---|
+| F-081-AC-1 | `test_project_memory.py::test_f081_ac1_duplicate_post_returns_same_row_200_one_active_row_and_one_fts_doc`, `::test_f081_ac1_same_content_in_two_projects_is_isolated` |
+| F-081-AC-2 | `test_project_memory.py::test_f081_ac2_all_six_kinds_are_accepted_and_stored`, `::test_f081_ac2_missing_or_unknown_kind_is_422_invalid_args_with_zero_rows` (4 parametrized cases) |
+| F-081-AC-3 | `test_project_memory.py::test_f081_ac3_past_expiry_becomes_expired_row_kept_and_excluded_from_recall`, `::test_f081_ac3_lazy_sweep_on_get_and_recall_marks_due_rows_expired` |
+| F-081-AC-4 | `test_project_memory.py::test_f081_ac4_supersede_keeps_old_row_marks_superseded_and_recall_returns_new`, `::test_f081_ac4_supersedes_bad_target_is_404_or_409_with_zero_row_changes`, `::test_f081_ac4_reposting_superseded_content_creates_new_active_row` |
+| F-081-AC-5 | `test_memory_zero_leak.py::test_f081_ac5_post_get_recall_mask_content_provenance_before_store_and_fts`, `::test_f081_ac5_masked_content_fingerprint_dedupes_two_different_raw_secrets`, `::test_f081_ac5_provenance_only_secret_is_masked_and_never_echoed`, `::test_f081_ac5_error_responses_never_echo_raw_secrets` |
+| F-081-AC-6 | `test_project_memory.py::test_f081_ac6_default_app_registers_no_memory_keys_and_routes_refuse_403`, `::test_f081_ac6_shipped_schema_declares_memory_keys_and_defaults`, `::test_f081_ac6_off_by_default_blocks_routes_and_recall_until_enabled` |
+| F-081-AC-7 | `test_project_memory.py::test_f081_ac7_post_returns_full_row_provenance_fingerprint_and_defaults`, `::test_f081_ac7_get_list_filters_kind_and_q_and_keeps_statuses`, `::test_f081_ac7_delete_removes_row_and_fts_doc_and_second_delete_is_404`, `::test_f081_ac7_error_matrix_401_404_422_413_leaves_zero_rows_changed` |
+| F-081-AC-8 | `test_project_memory.py::test_f081_ac8_recall_top_k_returns_at_most_k_full_items`, `::test_f081_ac8_recall_token_ceiling_drops_whole_items_and_respects_max_tokens_arg`, `::test_f081_ac8_equal_relevance_orders_by_confidence_then_updated_at_desc`, `::test_f081_ac8_no_match_empty_store_and_recall_does_not_write` |
+| F-081-AC-9 | `test_project_memory.py::test_f081_ac9_feedback_helpful_raises_confidence_use_count_and_last_used`, `::test_f081_ac9_feedback_unhelpful_lowers_confidence_clamped_and_keeps_use_count`, `::test_f081_ac9_higher_confidence_ranks_first_in_recall_when_relevance_equal`, `::test_f081_ac9_feedback_errors_404_422_403_zero_row_changes` |
+| F-081-AC-10 | `test_memory_migration_v9.py::test_f081_ac10_fresh_db_reaches_v9_with_full_shape_constraints_and_indexes`, `::test_f081_ac10_v8_fixture_converges_with_fresh_schema_and_keeps_legacy_row`, `::test_f081_ac10_migrate_is_idempotent_no_ddl_and_one_fts_doc_per_memory`, `::test_f081_ac10_step_nine_failure_rolls_back_to_v8_and_retry_succeeds`, `::test_f081_ac10_ux_pm_active_partial_unique_cascade_and_fks` |
+| F-081-AC-11 | `test_project_memory.py::test_f081_ac11_f080_defaults_shipped_composition_and_no_ml_dependencies` |
 
-Four QA-owned tests added to `services/agent-orchestrator/tests/test/test_context_compression.py`;
-each asserts its preconditions so it is a discriminating oracle, not a tautology.
+**Result:** 34 criterion→test rows = 37 pytest cases, **37 passed / 0 failed / 0 skipped**
+on `484e4a39c`. `qa/acceptance-map.json` now records all 34 F-081 rows as `pass` with
+the `run_call_00_pagNPTjQ6TFYOeTWEHC53094` receipt; the 32 F-080 rows are unchanged.
 
-1. `test_f080_ac5_verify_rejects_mask_unstable_output` — direct pin of the
-   `SR2_VERIFY_MASK_STABILITY` / B1 fix (`context_compression.py:46, :271-276`).
-   With `S = " abcdefghijklmnopqrstuvwxyz0123456789"` (leading space on purpose), the input
-   `user = S + "postgres://" + S` is mask-stable, while the candidate
-   `S + "postgres://[[CTX:B:0:37]]"` is otherwise valid: `restore(candidate) == original`,
-   `len(candidate) <= len(original)`, equal placeholder counts — yet
-   `mask(candidate) != candidate` (the masker rewrites `postgres://[[CTX:B:0:37]]`). Asserts
-   `verify(original_system, original_user, original_system, candidate) is False`, then drives
-   the runtime under `mode=lossless` with `compress_pair` patched to return that candidate:
-   step succeeds, adapter payload is the masked originals byte-for-byte, trace has
-   `event == "compression.failed"`, `outcome == "fallback"`, `tokens_before == tokens_after ==
-   baseline`, `tokens_saved == 0`, and `runtime.tokens_used == StepRecord.tokens_charged ==
-   baseline`.
-2. `test_f080_ac5_restore_rejects_out_of_range_and_huge_expansion` — direct pin of the
-   `SR4_RESTORE_BOUNDS` fix (`context_compression.py:47-50, :188-189, :210-221`).
-   Asserts `restore("a[[CTX:B:0:999999999]]")` and `restore("ab[[CTX:B:0:50]]")` each raise
-   `ValueError` immediately (no expansion, no hang); asserts `verify(...) is False` for both
-   hostile candidates (lengths keep them past the length gate so the exception guard in
-   `verify` is what rejects them: `context_compression.py:282-283`); then runs the runtime with
-   `compress_pair` patched to return the huge-expansion candidate and asserts fallback trace
-   (`compression.failed`, `outcome=fallback`, baseline `tokens_before`/`tokens_after`,
-   `tokens_saved == 0`) plus baseline `tokens_charged`, with the adapter receiving the masked
-   original.
-3. `test_f080_ac5_restore_mismatch_equal_length_tamper_falls_back` (reviewer R3) — isolates the
-   round-trip branch `context_compression.py:277-281`: equal-length, equal-placeholder-count,
-   mask-stable candidate that restores to different text; `verify(...) is False`; runtime
-   fallback trace + baseline `tokens_charged`.
-4. `test_f080_ac1_read_mode_bogus_value_and_raising_resolve_return_off` (reviewer R4) — pins
-   `read_mode` fail-safe (`context_compression.py:286-320`): `settings=None`, a stored
-   out-of-enum value (`"gzip"`, `source={"scope": "global"}`) and a `resolve` that raises
-   `RuntimeError` all resolve to `"off"`.
+## Regression and unchanged-behaviour evidence
 
-## Criterion grading — 7/7 Pass (all 32 map rows green on `20ef33b74`)
+- **12-file pin regression row (86 passed):** the v8→v9 migration step shifted
+  `SCHEMA_VERSION` 8→9, so `test_storage_indexes.py`,
+  `test_migration_ladder_projects.py`, `test_usage_migration_v8.py`,
+  `test_scan_scope_opt_in.py`, `test_target_adapter_core.py`,
+  `test_target_mobile_evidence.py`, `test_vision_policy_budget.py`,
+  `test_vision_grounding_guard.py`, `test_agent_profiles.py`,
+  `test_active_scan_adapter.py`, `test_mcp_policy.py`, `test_prompt_templates.py` were
+  re-pinned; all 86 tests pass on `484e4a39c` with no further edits.
+- **F-080 / settings batch (60 passed):** `test_context_compression.py`,
+  `test_compression_zero_leak.py`, `test_settings_api.py`, `test_settings_registry.py`
+  all pass. `test_compression_zero_leak.py` was not modified by F-081;
+  `test_context_compression.py` changed only to add `MEMORY_SETTING_KEYS` to the shipped
+  catalog composition expectation (see rework note below).
+- **Lint / layering:** ruff clean (`All checks passed!`) and `check_layers.py` clean
+  (202 files scanned, imports clean).
 
-| AC | Verdict | Mapped tests (all pass on `20ef33b74`) | Key evidence on this revision |
-|---|---|---|---|
-| F-080-AC-1 | Pass | `test_f080_ac1_mode_off_sends_masked_bytes_and_reports_zero_delta`, `test_f080_ac1_default_off_without_row_is_zero_delta` (unit + API), `test_f080_ac1_unregistered_key_and_empty_catalog_are_zero_delta`, `test_f080_ac1_read_mode_bogus_value_and_raising_resolve_return_off`, `test_f080_ac1_mode_off_retry_attempts_match_baseline_and_zero_delta` | `mode=off` delta 0: adapter payload equals masked original byte-for-byte, `tokens_before == tokens_after`, `tokens_saved == 0`, retry attempts equal pre-feature baseline; absent / empty-catalog / bogus stored value / raising resolve all resolve to `"off"` |
-| F-080-AC-2 | Pass | `test_f080_ac2_repeated_log_json_fixture_reduces_at_least_20_percent_with_three_metric_numbers`, `test_f080_ac2_compression_trace_type_exposes_required_fields_and_alias`, `test_f080_ac2_retry_records_one_metric_trace_per_attempt`, `test_f080_ac2_non_repetitive_prompt_is_not_changed_or_inflated` | Repeated-log fixture reduces ≥20% with three metric numbers; trace type/alias exposes required fields; one trace per attempt; non-repetitive prompt never inflated |
-| F-080-AC-3 | Pass | `test_f080_ac3_roundtrip_restores_masked_text_byte_for_byte`, `test_f080_ac3_compression_is_deterministic`, `test_f080_ac3_marker_like_literals_and_repeat_boundaries_roundtrip_unchanged` | Lossless round-trip byte-for-byte; deterministic across two runs; marker-like literals, escape and repeat boundaries unchanged; non-overlap bound (`:148`) keeps restore valid |
-| F-080-AC-4 | Pass | `test_f080_ac4_all_five_placeholder_types_preserved_byte_for_byte_and_count_exact`, `test_f080_ac4_repeated_placeholder_only_text_keeps_exact_placeholder_counts`, `test_f080_ac4_leak_scan_compressed_output_has_zero_raw_secrets_and_is_mask_stable`, `test_f080_ac4_outbound_llm_payload_in_lossless_mode_carries_placeholders_and_zero_raw_secret`, `test_f080_ac4_fallback_payload_and_compression_trace_remain_leak_free` | All five placeholder types preserved with exact counts; zero raw secret in compressed output, outbound payload, fallback payload and trace; compressed output is mask-stable |
-| F-080-AC-5 | Pass | `test_f080_ac5_compressor_exception_falls_back_to_masked_original_with_trace_and_baseline_charge` (×2: `compress_pair`, `compress`), `test_f080_ac5_invalid_compressed_output_falls_back_when_placeholder_or_roundtrip_check_fails` (×2: `placeholder_count`, `roundtrip`), `test_f080_ac5_verify_rejects_mask_unstable_output`, `test_f080_ac5_restore_rejects_out_of_range_and_huge_expansion`, `test_f080_ac5_restore_mismatch_equal_length_tamper_falls_back` | Every fallback path emits `compression.failed` with `outcome=fallback`, sends masked original and charges baseline `tokens_charged`; now also mask-unstable output, restore out-of-range/huge-expansion markers and equal-length restore-mismatch tamper (see above) |
-| F-080-AC-6 | Pass | `test_f080_ac6_compressor_receives_only_masked_text_never_raw_secret`, `test_f080_ac6_budget_gate_and_charge_use_post_compression_tokens`, `test_f080_ac6_adapter_receives_exact_compressed_text`, `test_f080_ac6_mode_off_preserves_m017_level_effort_charge_and_trail` | Compressor receives only masked text; budget/charge use post-compression tokens; adapter receives exact compressed text; M-017 level/effort/charge/trail unchanged under off |
-| F-080-AC-7 | Pass | `test_f080_ac7_schema_declares_context_compression_mode_enum_off_lossless_default_off`, `test_f080_ac7_put_lossless_persists_and_invalid_value_is_422_enum_violation_with_zero_rows`, `test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression`, `test_f080_ac7_default_catalog_empty_bare_app_boots_and_runs_mode_off`, `test_f080_ac7_http_write_of_lossless_takes_effect_for_next_run_step` | Registry enum `off|lossless`, default `off`; invalid PUT → 422 `enum_violation` with zero stored rows; shipped composition adds only `context_compression.mode`; empty-catalog boot runs mode off; HTTP PUT lossless takes effect on next step |
+## Locked wave-1 report and the four test-defect rework fixes
 
-## Constraints verified against Oracle + read source (`20ef33b74`)
+`docs/modules/M-023-context-memory/qa/07-qa-report-w1.md` is auto-locked as signed QA
+evidence in `docs/intel/_meta.json` (`signed_stage: engineering-qa-engineer-wave-1`,
+`locked_fields: ["content_hash"]`, `content_hash:
+sha256:0bc893e655fedfa40a3cc093a73f3f4caf60babd51b9622db273d25b6316ce84`,
+`signed_blob: 628f5cdc56cca5168a55635c32a17776d50ae59d`). It is left untouched; the
+four test-defect rework fixes made after it was signed are recorded here:
 
-- **Order `mask → compress → verify → budget → adapter`:** `runtime.py:680-681` masks before
-  compression; `:751-784` compress/verify/fallback block sits before `attempt_charge` at `:787`
-  and the extension gate; `:806-811` budget check; `:825-846` adapter call receives the
-  compressed (or fallback masked) text. Covered by AC-6 order/budget/adapter tests and the
-  mode-off baseline tests.
-- **Placeholder counts / round-trip / mask stability:** `context_compression.py:240-284` —
-  ordered redacted-tag equality and `mask(out) == out` for both sides at `:271-276`, then
-  `restore` equality at `:277-280`; any exception → `False` at `:282-283`.
-- **Restore bounds:** `context_compression.py:47-50` cap and `:188-189, :210-221` immediate
-  `ValueError` on out-of-range length before appending; non-overlapping match limit at `:148`.
-- **Zero raw secret outbound:** AC-4 leak-scan, outbound-payload and fallback tests on
-  `test_compression_zero_leak.py`; compressor receives only masked text (AC-6).
-- **Fallback trace:** `compression.failed` with baseline `tokens_before == tokens_after`,
-  `tokens_saved == 0`, `StepRecord.tokens_charged == baseline` asserted in all AC-5 paths
-  including the three new negative controls.
-- **Settings key:** `context_compression.mode`, enum `off|lossless`, default `off`
-  (`context_compression.py:30-32`, `:286-320`; registry enum AC-7 tests).
+1. `services/agent-orchestrator/tests/test/test_memory_zero_leak.py` — the recall probe
+   queries `"auth"` (`_recall(conn, app.state.settings, PROJECT_ID, "auth")`, line 472)
+   so FTS targets the secret-bearing content row instead of a non-matching term.
+2. `services/agent-orchestrator/tests/test/test_memory_migration_v9.py` — `active-3`
+   fixture in `test_f081_ac10_ux_pm_active_partial_unique_cascade_and_fks` (lines
+   466-481): after deleting `active-1`, a `superseded` row with the same fingerprint and
+   then `active-3` as `active` are inserted; proves `ux_pm_active` is partial
+   (`WHERE status = 'active'`) and 5 rows coexist before the cascade check.
+3. `services/agent-orchestrator/tests/test/test_context_compression.py` — imports
+   `MEMORY_SETTING_KEYS` from `app.memory` (line 960) and composes it into the shipped
+   key list (`*MEMORY_SETTING_KEYS`, line 987) for F-080-AC-7.
+4. `services/agent-orchestrator/tests/test/test_account_lease.py` — the newer-database
+   refusal test now sets `PRAGMA user_version = {migrations.SCHEMA_VERSION + 1}` (line
+   429) instead of the hard-coded `9`, so it stays ahead of the ladder at v9.
 
-## Scope / invariants
+## Boundary statement
 
-- **No migration, no new table:** `SCHEMA_VERSION = 6` unchanged
-  (`app/storage/migrations.py:36`); `migrations.py` not in `git diff --name-only
-  03b07b0f5..HEAD`; no storage module touched at all.
-- **Forbidden paths untouched:** `git diff --name-only 03b07b0f5..HEAD --` for
-  `app/storage/migrations.py`, `app/agents/complexity.py`, `app/agents/reasoning_settings.py`,
-  `app/cli`, `app/ingestion`, `app/extensions/skills`, `app/evidence/report.py`,
-  `app/evidence/campaign_report.py`, `app/api/events.py` → **empty output** (exit 0).
-  `WS_EVENT_NAMES` in `app/api/events.py:31-40` unchanged (8 frozen names).
-- **Changed paths `03b07b0f5..HEAD` (19):** ADR-020; M-023 docs (`_state.md`, BA lean spec,
-  design plan, threat model, security review, reviewer report, dev report, QA w1/w2 reports,
-  acceptance map, F-080/F-081 briefs); `docs/intel/_gates.json` (fix commit adds the M-023
-  declared suite entry — gate declaration, no product behaviour); product
-  `app/agents/context_compression.py`, `app/agents/runtime.py`, `app/api/server.py`; tests
-  `test_context_compression.py`, `test_compression_zero_leak.py`.
-- **F-081 out of scope:** `_features/F-081-project-memory/feature-brief.md:6` still
-  `status: proposed`; no design/code rows for F-081.
-- **No `knowledges/` dependency:** `context_compression.py` imports only `re`, `typing`,
-  `app.security.secret_masker` and `app.settings.registry`; `check_layers.py` clean (138 files).
-- **Test seat boundary:** QA modified only the QA-owned oracle test file and QA docs; product
-  source was read, never edited (`git status --porcelain -- services/agent-orchestrator/app`
-  empty).
+Files written by this wave-2 seat: `qa/07-qa-report-w2.md` (new) and
+`qa/acceptance-map.json` (34 F-081 rows `red`→`pass`, F-080 rows preserved). No source
+code, tests, `_state.md`, `docs/intel/**`, `_features/F-081-project-memory/feature-brief.md`
+(remains `status: proposed`), release note, wave-1 report or `.archive/` files were
+modified by this seat.
 
-## Findings, notes, residual risk
+## Gaps
 
-- **No blocking defect** on `20ef33b74`. Both security-review closure oracles
-  (`SR2_VERIFY_MASK_STABILITY`, `SR4_RESTORE_BOUNDS`) now have permanent, executed negative
-  controls, and every F-080 AC-1..AC-7 has a green mapped test.
-- `note:` the two `tests_call_production` gate advisories (the oracle imports production
-  modules by design) are advisory only; `secret_scan` 0, `no_tautological_acceptance` 0,
-  `report_counts_match_map` 0.
-- `risk:` R1 (LLM answer quality when repeated content is back-referenced) and R3 (no ms-latency
-  target fixed by the analyst) remain design-plan product risks outside this gate; no
-  regression observed in the 7-file slice.
-- `note:` the two new AC-5 runtime fallback tests and the restore-bound test assert their
-  preconditions (`restore(candidate) == original`, `mask(candidate) != candidate`, etc.) so
-  they fail red if either fix is reverted.
+- None blocking. Non-blocking observation carried forward: `qa/acceptance-map.json` is
+  written by the QA seat at wave-2 (not by the test runner), so the settled stage gate
+  should treat this report plus the receipts above as the wave-2 proof.

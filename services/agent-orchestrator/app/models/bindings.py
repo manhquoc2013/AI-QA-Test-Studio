@@ -13,18 +13,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from app.agents.catalog import ROLES
 from app.models.model_keys import BINDINGS_KEY, PROVIDERS_KEY
 from app.models.providers import refuse, refuse_if_literal
 
-#: F-059: exactly the five agent roles (``app/agents/*.py``; ADR-017 names
-#: ``optimizer`` where ``runtime.py`` still says "BrowserCoder").
-ROLES: tuple[str, ...] = (
-    "test_architect",
-    "analyzer",
-    "optimizer",
-    "runner_healer",
-    "orchestrator",
-)
+#: F-059: exactly the five agent roles, re-exported from the single catalog
+#: (M-028 / F-094: :mod:`app.agents.catalog` owns the vocabulary and its one
+#: alias ``browser_coder`` -> ``optimizer``; the map keeps the 5 canonical keys).
 MAX_TOKENS_RANGE: tuple[int, int] = (1, 32768)
 BINDING_FIELDS: frozenset[str] = frozenset({"provider_id", "model", "max_tokens", "fallback"})
 FALLBACK_FIELDS: frozenset[str] = frozenset({"provider_id", "model"})

@@ -1,0 +1,219 @@
+{
+  "request_id": "ses_d69e0d5b1ffehi0jad7gFI32W7/msg_2978b24800017Fvcckq82Iurms/call_00_zDXoTo3y7UZZXdIiI2Vq8825",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 10,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "schema",
+        "api"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797838809414-6c2b",
+  "created_at": 1797838809732,
+  "request_summary": "Chạy module pipeline M-031 System Hardening & Resource Hygiene — 3 feature F-102..F-104 (Verification Gate Parity & PR CI, Evidence & Storage Retention, Residual & Readiness Hardening), từ stage hiện tại engineering-business-analyst tới release",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      ".github",
+      "docs/intel/_gates.json",
+      "docs/modules/M-031-system-hardening/_features/F-102-gate-parity-pr-ci/feature-brief.md",
+      "docs/modules/M-031-system-hardening/_features/F-103-evidence-storage-retention/feature-brief.md",
+      "docs/modules/M-031-system-hardening/_features/F-104-residual-readiness-hardening/feature-brief.md",
+      "docs/modules/M-031-system-hardening/_state.md",
+      "docs/modules/M-031-system-hardening/module-brief.md",
+      "scripts",
+      "services/agent-orchestrator/app",
+      "services/agent-orchestrator/tests"
+    ],
+    "impact_files": [
+      ".github",
+      "docs/intel/_gates.json",
+      "docs/modules/M-031-system-hardening/_features/F-102-gate-parity-pr-ci/feature-brief.md",
+      "docs/modules/M-031-system-hardening/_features/F-103-evidence-storage-retention/feature-brief.md",
+      "docs/modules/M-031-system-hardening/_features/F-104-residual-readiness-hardening/feature-brief.md",
+      "docs/modules/M-031-system-hardening/_state.md",
+      "docs/modules/M-031-system-hardening/module-brief.md",
+      "scripts",
+      "services/agent-orchestrator/app",
+      "services/agent-orchestrator/tests"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [
+      {
+        "group": "schema",
+        "path": "declared:persistent_schema"
+      },
+      {
+        "group": "api",
+        "path": "declared:public_api"
+      }
+    ],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 384,
+      "areas": 2,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": ".github",
+        "files": [
+          ".github"
+        ]
+      },
+      {
+        "root": "docs/intel",
+        "files": [
+          "docs/intel/_gates.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-031-system-hardening/_features/F-102-gate-parity-pr-ci",
+        "files": [
+          "docs/modules/M-031-system-hardening/_features/F-102-gate-parity-pr-ci/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-031-system-hardening/_features/F-103-evidence-storage-retention",
+        "files": [
+          "docs/modules/M-031-system-hardening/_features/F-103-evidence-storage-retention/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-031-system-hardening/_features/F-104-residual-readiness-hardening",
+        "files": [
+          "docs/modules/M-031-system-hardening/_features/F-104-residual-readiness-hardening/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-031-system-hardening/_state.md",
+        "files": [
+          "docs/modules/M-031-system-hardening/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-031-system-hardening/module-brief.md",
+        "files": [
+          "docs/modules/M-031-system-hardening/module-brief.md"
+        ]
+      },
+      {
+        "root": "scripts",
+        "files": [
+          "scripts"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app",
+        "files": [
+          "services/agent-orchestrator/app"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests",
+        "files": [
+          "services/agent-orchestrator/tests"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: schema:declared:persistent_schema — irreversible at any size; floors at C3 regardless of footprint; pipeline reach: no pipeline seat may edit docs/intel/_gates.json — the root session that ran this triage makes those edits itself (or the operator, for any its own grants refuse) and the pipeline brief must exclude them; the rest of the footprint routes as classified (10 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "scripts/test-all.ps1 + .github CI, CLI qa-studio maintenance prune + index idx_runs_case_created, residual hardening (write_atomic TOCTOU, sha256, /healthz)",
+  "blast_radius": 10,
+  "done_oracle": "M-031 chạy đủ chuỗi stage SDLC từ BA tới release; F-102..F-104 verdict Pass với gate white-box xanh (có white_box_scopes.M-031 trong docs/intel/_gates.json); module-snapshot M-031 verified/released; prune mặc định 0=off, không xoá campaign RUNNING/latest PASS",
+  "verification_commands": [
+    {
+      "command": "python -m ruff check app tests",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 120000
+    },
+    {
+      "command": "python scripts/check_layers.py",
+      "cwd": ".",
+      "timeout_ms": 120000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: .github, docs/intel/_gates.json, docs/modules/M-031-system-hardening/_features/F-102-gate-parity-pr-ci/feature-brief.md, docs/modules/M-031-system-hardening/_features/F-103-evidence-storage-retention/feature-brief.md, docs/modules/M-031-system-hardening/_features/F-104-residual-readiness-hardening/feature-brief.md, docs/modules/M-031-system-hardening/_state.md, docs/modules/M-031-system-hardening/module-brief.md, scripts, services/agent-orchestrator/app, services/agent-orchestrator/tests",
+    "groups": []
+  },
+  "change_type": "scope_expansion",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "docs/modules/M-031-system-hardening/_state.md",
+      "line": 10,
+      "quote": "current-stage: engineering-business-analyst",
+      "source_hash": "a226fb27764572e80ed2edc27a297e157a139b7de4a0626765eb3dd71e803391",
+      "quote_hash": "b00e620b974a7ac1925c73ab6f83ef2c6615c58ab22a9a6624253e4da67ec455"
+    },
+    {
+      "file": "docs/modules/M-031-system-hardening/_state.md",
+      "line": 5,
+      "quote": "status: in-progress",
+      "source_hash": "a226fb27764572e80ed2edc27a297e157a139b7de4a0626765eb3dd71e803391",
+      "quote_hash": "d0dcf1e24e88a20d79fb642be70d87cda28b0ff74b927f255e3eca8941432e5a"
+    },
+    {
+      "file": "docs/modules/M-031-system-hardening/module-brief.md",
+      "line": 23,
+      "quote": "Tối ưu hệ thống & tài nguyên: test-all.ps1 thêm cargo fmt --check/clippy/node --test, CI chạy trên pull_request + push nhánh (giữ tag job, cancel PR); retention evidence/DB qua CLI qa-studio maintenance prune --dry-run/--apply (mặc định 0=off, không xoá campaign RUNNING/latest PASS) + index idx_runs_case_created; đóng residual R-1 TOCTOU write_atomic, S-1 sha256 provision, /healthz đúng khi provider xoá/disable, M-019 R-I/R-J. H-10 ngoài scope tới khi người dùng duyệt.",
+      "source_hash": "93127b89210d27cd916ee89a7a4f2b906ae3769caa792c92063466abfef15991",
+      "quote_hash": "ec47294117656e2239df5961b1cbd95aaebfb0807f459e9b047acedfd2058780"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "5ddca12ebfc90df79510387671f57279e3d32106",
+    "dirty": true,
+    "captured_at": 1797838809847
+  },
+  "target_module": "M-031",
+  "pipeline_unreachable": [
+    "docs/intel/_gates.json"
+  ],
+  "budget": {
+    "wall_clock_ms": 15660000,
+    "turns": 942,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "public_api",
+    "persistent_schema"
+  ],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}

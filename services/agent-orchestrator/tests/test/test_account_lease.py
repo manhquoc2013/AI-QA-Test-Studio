@@ -426,7 +426,7 @@ def test_migration_three_extends_the_ladder_without_if_not_exists(tmp_path):
     # (d) a newer database is refused, not silently downgraded
     newer = db.open_connection(tmp_path / "newer.sqlite")
     db.initialize_schema(newer)
-    newer.execute("PRAGMA user_version = 9")
+    newer.execute(f"PRAGMA user_version = {migrations.SCHEMA_VERSION + 1}")
     newer.commit()
     with pytest.raises(RuntimeError):
         migrate(newer)

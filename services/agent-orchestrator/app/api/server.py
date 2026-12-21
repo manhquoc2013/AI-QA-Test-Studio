@@ -55,9 +55,18 @@ from app.api.settings_router import router as settings_router
 from app.api.skills_router import router as skills_router
 from app.api.ingestion_router import router as ingestion_router
 from app.api.skills_catalog_router import router as skills_catalog_router
+from app.api.agents_router import router as agents_router
+from app.api.usage_router import router as usage_router
+from app.api.memory_router import router as memory_router
+from app.agents.profiles import AGENT_SETTING_KEYS
+from app.api.eval_router import router as eval_router
+from app.api.scorecard_router import router as scorecard_router
 from app.api.targets_router import router as targets_router
+from app.security_scan.router import router as security_scan_router
+from app.security_scan.settings import SECURITY_SETTING_KEYS
 from app.llm.factory import LLMFactory
 from app.agents.context_compression import CONTEXT_COMPRESSION_SETTING_KEYS
+from app.memory.settings import MEMORY_SETTING_KEYS
 from app.agents.reasoning_settings import REASONING_SETTING_KEYS, ReasoningSettingsStore
 from app.models.model_keys import MODEL_SETTING_KEYS
 from app.mcp.connection_keys import MCP_SETTING_KEYS
@@ -72,11 +81,14 @@ from app.mcp.lifecycle import McpLifecycle
 from app.settings.registry import (
     DEFAULT_SETTING_KEYS,
     SKILL_SETTING_KEYS,
+    STORAGE_SETTING_KEYS,
     TARGET_SETTING_KEYS,
     UI_SETTING_KEYS,
+    USAGE_SETTING_KEYS,
     RegistryCatalog,
     SettingKey,
 )
+from app.vision.settings import VISION_SETTING_KEYS
 from app.storage import initialize_schema, open_connection
 from app.storage.migrations import SCHEMA_VERSION, migrate
 from fastapi.middleware.cors import CORSMiddleware
@@ -124,6 +136,18 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + CONTEXT_COMPRESSION_SETTING_KEYS
     # M-021/F-074: ``targets.enabled`` — external adapters opt-in, default off.
     + TARGET_SETTING_KEYS
+    # M-024/F-082: ``security.scan.*`` — DAST keys, default off, non-secret.
+    + SECURITY_SETTING_KEYS
+    # M-025/F-086: ``vision.*`` — locator fallback keys, default off, non-secret.
+    + VISION_SETTING_KEYS
+    # M-028/F-093+F-095: ``agents.profiles`` and ``agents.prompts`` (object, {}).
+    + AGENT_SETTING_KEYS
+    # M-029/F-097+F-098: the run budget limits and the provider cooldown seconds.
+    + USAGE_SETTING_KEYS
+    # M-031/F-103: ``storage.retention.*`` — evidence prune thresholds, default 0 (off).
+    + STORAGE_SETTING_KEYS
+    # M-023/F-081: ``memory.*`` — project memory opt-in + recall caps, default off.
+    + MEMORY_SETTING_KEYS
 )
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.
@@ -415,6 +439,17 @@ def create_app(    *,
     app.include_router(skills_catalog_router, dependencies=[Depends(_require_settings_token)])
     # M-021: /targets/profiles|snapshot|act behind the same single gate (TM-1).
     app.include_router(targets_router, dependencies=[Depends(_require_settings_token)])
+    # M-024: /security/scopes|scans|findings behind the same single gate (TM-1).
+    app.include_router(security_scan_router, dependencies=[Depends(_require_settings_token)])
+    # M-028: /agents/roles (catalog) behind the same single gate; 503 until its
+    # keys are shipped so the default app (DEFAULT_SETTING_KEYS = ()) boots.
+    app.include_router(agents_router, dependencies=[Depends(_require_settings_token)])
+    # M-029: /usage/summary and /usage/budget behind the same single gate; 503
+    # until the usage keys are shipped so the default app boots unchanged.
+    app.include_router(usage_router, dependencies=[Depends(_require_settings_token)])
+    # M-023/F-081: /projects/{id}/memories and /memories/{id}[/feedback] behind
+    # the same single gate; fail closed (403 MEMORY_DISABLED) until opted in.
+    app.include_router(memory_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
@@ -463,6 +498,10 @@ def create_app(    *,
     # catalogue a person opts into, read behind the same gate. Nothing here
     # spawns or installs anything when it is read.
     app.include_router(catalog_router, dependencies=[Depends(_require_settings_token)])
+    # M-030 / F-099 + F-100: /eval/* and /campaigns/{id}/scorecard behind the
+    # same single gate, mounted exactly once each (SEC-M030-01).
+    app.include_router(eval_router, dependencies=[Depends(_require_settings_token)])
+    app.include_router(scorecard_router, dependencies=[Depends(_require_settings_token)])
 
     @app.websocket("/ws")
     async def ws_bridge(websocket: WebSocket) -> None:

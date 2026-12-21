@@ -1,0 +1,44 @@
+---
+feature-id: M-028
+stage: utility-security-auditor-design
+agent: security-auditor
+verdict: Pass
+last-updated: 2026-12-21
+---
+# Threat Model — M-028 Agent Profiles & Role Catalog
+
+## Scope
+- **Surface:** backend settings/profile/prompt config + agent-role wiring, `services/agent-orchestrator/app` (F-093/F-094/F-095). **Baseline:** OWASP ASVS 5.0 **Level 2** on touched chapters V2 Authentication, V4 Access Control, V5 Validation/Sanitization, V7 Logging, V8 Data Protection; OWASP Top 10:2025 as coverage check (A01/A03/A05/A06/A07/A09/A10). **Model surface:** OWASP GenAI LLM Top 10 **2026** (https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) — categories reached: prompt injection, sensitive-information disclosure, improper output handling, excessive agency, system-prompt leakage, unbounded consumption; no new dependency/build step (supply chain N/A).
+- **Assets:** `agents.profiles`/`agents.prompts` rows + `app_settings_audit`; `QA_ORCH_TOKEN` (TM-1); rendered system prompt outbound to LLM; role→MCP-policy identity; readiness/roles API; step trail/checkpoint (`StepRecord`, `task_steps.checkpoint`).
+- **Trust boundaries and paths traced (STRIDE):** B1 HTTP client → token gate → `/agents/*`, `/settings/*` (`server.py:227-247,433`; `agents_router.py:144-166`; `settings_router.py:35-143,322-403`); B2 body → typed validator → `SettingsStore.put` (`profiles.py:204-287`; `prompts.py:184-275`; `store.py:196-257`, `registry.py:141-249`); B3 stored config → runtime resolve → `mask()` → adapter (`runtime.py:348-410,797-833,1016-1035`; `prompts.py:160-181,373-423`; `adapter.py:291-296`); B4 role → MCP policy/spawn gate (`catalog.py:44-58`; `policy.py:36-47,101-113,178-198`; `mcp/runtime.py:58-67,95-107`; `mcp_policy_router.py:42-54`); B5 runtime → trail/checkpoint (`runtime.py:805-813,983-994,1069-1089`; `orchestrator.py:185-208,260-310`); B6 unauthenticated `/healthz` → readiness (`server.py:250-270`; `factory.py:348-386`).
+- **Out of scope:** M-029/M-030/M-031 and migration v7→v8 (F-096); desktop UI; M-023/024/025 code; pre-existing TM-1 token transport; git-history secret scan (no shell). Evidence is delivered source + docs, nothing executed — confidence est. **medium**; closure oracles are for the owner to run.
+
+## Findings
+| ID | Boundary | Finding (CWE) | CVSS v4.0 vector and severity | Path, preconditions and compensating controls | Remediation | Owner |
+|---|---|---|---|---|---|---|
+| SEC-M028-01 | B2 | `temperature` accepts non-finite JSON numbers (`NaN`), bypassing the `[0.0,2.0]` domain (CWE-20) | `CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:N/VI:L/VA:L/SC:N/SI:N/SA:N` — **Low** (PR:H = Bearer token; AV:L = loopback) | `PUT /agents/profiles` or `/settings/agents.profiles`: `read_body`→`json.loads` (stdlib accepts `NaN`/`Infinity`), `_is_number`+`float(v)<0.0 or >2.0` both False for `NaN` (`profiles.py:92-93,124-134`); `canonical_json` writes bare `NaN` (`registry.py:119-138`). Precondition: valid token. Compensating: loopback + token; runtime gates `if step_temperature > 0.0` (False for NaN, `runtime.py:1018-1020`) so nothing reaches the LLM; recoverable via `DELETE /settings/agents.profiles`. `Infinity`/`-Infinity` are refused by the range comparison. | Reject non-finite floats (`math.isfinite`) in the temperature/number check; keep `invalid_type`/`out_of_range`; `JSONResponse` (`allow_nan=False`) then cannot 500 on read/write | engineering-backend-developer |
+
+## Dismissed candidates
+| Candidate | Why it is not a finding | Evidence |
+|---|---|---|
+| Secret stored/echoed via profile or prompt override | Whole-map SEC-first `contains_secret_literal` (masker + credential-shape regex, incl. dict keys) executes before any role/field echo; closed 9-field schema has no secret field; generic `/settings/{key}` and `/agents/profiles` share the validator, store `_refuse_literal` re-masks, 422 `as_dict` carries no value; tests leak-scan response/audit/checkpoint | `profiles.py:204-214,275-283`; `prompts.py:81-106,237-244`; `settings_router.py:109-143`; `registry.py:233-249`; `test_agent_profiles.py` AC-3, `test_prompt_templates.py` AC-15 |
+| Code execution / template injection in prompt rendering | `render` is single-pass `re.sub` over `{ident}`; allowance empty for both defaults, replacement never rescanned; write validator refuses any non-allowlisted/`{x.__class__}`/unbalanced brace; 0 eval/exec/compile/import/subprocess; no new deps | `prompts.py:77-79,160-181,207-225`; design OD-4; `test_prompt_templates.py` AC-17 |
+| MCP role alias normalisation widens permission | Only declared alias `browser_coder→optimizer`; canonicalisation identical on policy write, rule match, run bind, spawn gate; unknown role strings pass through unchanged and can only match nothing; no other role gains a rule; default-deny/deny precedence unchanged; wire `role` still needs a bound run | `catalog.py:44-58`; `policy.py:36-47,101-113,178-198`; `mcp/runtime.py:58-67,95-107`; `mcp_policy_router.py:42-54`; `test_role_catalog.py` AC-10 |
+| `mcp_policy_role` in profile can name another catalog role | Closed to catalog roles + alias, canonicalised at validate and on read; accepted contract (`BR-2`, `AC-11`); the profile writer is the same token principal who can already write `mcp.policy`; no cross-role profile/prompt application | `profiles.py:179-192,290-302`; `runtime.py:814-820`; `test_role_catalog.py` AC-11 |
+| AC-18 "0 prompt body in DB" violated by override row/audit | AC-18/BR-9 target rendered prompt and LLM response in trail/checkpoint; the override is the `agents.prompts` setting value by design (OD-1) and its M-015 write audit is required; non-secret, ≤8000 chars/override, 64 KiB canonical cap; trail/checkpoint carry only `prompt_id`/`prompt_version`, fallback audit carries ids+reason only | `prompts.py:348-370`; `store.py:239-252`; `runtime.py:1070-1077`; `orchestrator.py:300-310`; `test_prompt_templates.py` AC-18 |
+| 401 must precede body/read; unauthenticated 503 leak | Router mounted with `_require_settings_token` only; dependency runs before endpoint, constant-time compare, fail-closed without token; body is streamed inside the handler after the gate; 503 is post-auth only; `/healthz` keeps TM-4 (counts/role names, no secret opened) | `server.py:227-247,433,250-270`; `agents_router.py:45-52,144-149`; `test_agent_profiles_api.py` AC-4; `test_role_catalog.py` AC-7/AC-12 |
+
+## Must-fix items
+| ID | Owner | Closure oracle |
+|---|---|---|
+| SEC-M028-01 — **should-fix, non-blocking** (Low) | engineering-backend-developer | Add to `tests/test/test_agent_profiles.py` (AC-2) raw-JSON write `{"profiles":{"test_architect":{"temperature":NaN}},"if_revision":0}` (and `Infinity`) → 422 `invalid_type`/`out_of_range`, 0 `app_settings` + 0 audit rows; run `python -m pytest tests/test/test_agent_profiles.py tests/test/test_agent_profiles_api.py -q` (cwd `services/agent-orchestrator`) |
+| **Release-blocking items** | — | **None.** No Critical/High; every in-scope boundary (B1–B6) carries a proven control; all 5 QA oracle files (`test_agent_profiles.py`, `test_agent_profiles_api.py`, `test_role_catalog.py`, `test_role_readiness.py`, `test_prompt_templates.py`) + the 3 updated readiness tests are the closure gate for AC-1..AC-18 |
+| Residual acceptances R1–R5 | product owner | Record disposition in module release note; each is accepted as designed with the listed compensating control, none changes a client-observable contract |
+
+## Residual risks (accepted / owner)
+- **R1 — pattern-based secret detection can miss an unshaped credential** in a profile/override (`BR-3`/`AC-3`/`AC-15`, CWE-20): outbound `SecretMasker` still runs on `system`/`user` pre-call (`runtime.py:831-832`, ADR-006), writer is the local token principal; owner: product owner — accepted.
+- **R2 — override text is persisted in `app_settings` and copied into `app_settings_audit` old/new values** (OD-1; readable only behind the same token via `/settings*`), never in trail/checkpoint; owner: product owner — accepted.
+- **R3 — fallback audit is fail-open** (`_record_fallback` swallows store exceptions, `prompts.py:368-370`): a DB write fault loses the BR-9/NFR-4 audit row rather than failing the step; trade-off chosen for AC-16 "step does not crash"; owner: product owner/BA — accepted; recommend an operator log line if the sink errors.
+- **R4 — profile `mcp_policy_role` can route an LLM role to any catalog role's policy** (BR-2/AC-11): same-principal as `mcp.policy`; owner: product owner — accepted least-privilege note.
+- **R5 — prompt override can steer agent behaviour / prompt the model** (LLM01/LLM05): data-only, audited, output schema-validated, no code execution; owner: product owner — accepted.
+- **R6 — `QA_ORCH_TOKEN` is shared with the whole local UI/process tree** (pre-existing TM-1, not introduced by this diff): out of M-028 scope; no change required.

@@ -3,6 +3,9 @@
 # Sở hữu: phiên gốc (root session). Intake record
 # docs/intel/_intake/TRI-1795865834963-fe86.json cấm seat pipeline sửa tệp này;
 # record TRI-1795867269352-49d9 giao việc viết tệp cho phiên gốc.
+# M-031/F-102 (P8) sửa bởi root session theo ủy quyền TRI-1797838809414-6c2b:
+# thêm trigger pull_request + push nhánh main, path filter 7 mục, concurrency PR-only,
+# desktop-ui node 24 + step `node --test`.
 #
 # Trạng thái: ĐỎ CÓ CHỦ ĐÍCH cho tới khi skeleton M-001 được triển khai —
 # mỗi job dưới đây chính là cổng nghiệm thu F-001/F-002/F-003.
@@ -12,20 +15,38 @@
 
 name: ci
 
-# Chỉ chạy khi phát hành phiên bản: push tag SemVer dạng `v1.2.3` (cú pháp lọc
-# `v[0-9]+.[0-9]+.[0-9]+` của GitHub Actions).
-# Không chạy trên push nhánh hay pull_request — build/test ma trận chỉ tiêu tốn
-# phút Actions ở thời điểm release. `workflow_dispatch` để chạy tay khi cần.
+# M-031 F-102 (OD-1): chạy khi phát hành (push tag SemVer `v1.2.3`), khi push
+# nhánh `main` và trên mọi pull_request vào `main`, lọc theo 7 path code/build/
+# workflow (docs-only không kích hoạt). `workflow_dispatch` để chạy tay khi cần.
 on:
   push:
+    branches: [main]
+    paths:
+      - crates/**
+      - services/**
+      - apps/**
+      - scripts/**
+      - Cargo.toml
+      - Cargo.lock
+      - .github/workflows/**
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
+  pull_request:
+    branches: [main]
+    paths:
+      - crates/**
+      - services/**
+      - apps/**
+      - scripts/**
+      - Cargo.toml
+      - Cargo.lock
+      - .github/workflows/**
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
-  # Không huỷ giữa chừng: một lượt build release đang chạy không được phép bị bỏ dở.
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  # Chỉ huỷ lượt cũ khi event là pull_request; push nhánh/tag không bị huỷ.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -84,13 +105,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: npm
           cache-dependency-path: apps/desktop-ui/package-lock.json
       - name: npm ci
         run: npm ci --prefix apps/desktop-ui
       - name: typecheck
         run: npm run typecheck --prefix apps/desktop-ui
+      - name: node --test (UI tests)
+        run: node --test "apps/desktop-ui/tests/**/*.test.ts"
       # Build thật (Vite) — M-007 F-023: `src-tauri` là shell Tauri v2, bundle UI
       # vào `dist` rồi nhúng vào app. Đóng gói installer (NSIS) là bước riêng,
       # chạy cục bộ bằng `npm run tauri build` vì cần sidecar orchestrator.exe.

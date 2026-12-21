@@ -29,6 +29,7 @@ from typing import Any, Protocol
 
 from pydantic import BaseModel, Field
 
+from app.agents.prompts import get_template as _get_prompt_template
 from app.agents.runtime import AgentRuntime, StepFailed
 from app.browser.a11y_snapshot import DEFAULT_MAX_NODES, flatten_snapshot, render_compact
 from app.browser.pom_codegen import (
@@ -54,15 +55,8 @@ _HTML_TAG = re.compile(r"</?[A-Za-z!/][^<>]*>")
 #: the four node keys ``render_compact`` reads — every node arrives with them.
 _RENDER_KEYS = ("ref", "role", "name", "value")
 
-SYSTEM_PROMPT = (
-    "You are the BrowserCoder of an AI test studio. You receive the accessibility "
-    "tree of one page (compact form, stable refs like [e1]) and the steps of one "
-    "test case. Return JSON only: for every step, the ref of the element it acts "
-    "on, that element's role and name copied from the tree, and the locator to "
-    "use, chosen by priority role > test_id > label > placeholder. Put a step in "
-    "\"missing\" when no element in the tree can carry it. Never invent a ref that "
-    "is not in the tree, never write HTML."
-)
+#: M-028 / F-095: default prompt from the registry (byte-identical text).
+SYSTEM_PROMPT = _get_prompt_template("optimizer", "1").text
 
 
 class ElementLocator(BaseModel):
@@ -227,6 +221,7 @@ class BrowserCoderAgent:
                 mcp_registry=self._mcp_registry,
                 mcp_rules=self._mcp_rules(),
                 mcp_role="browser_coder",
+                role="optimizer",
             )
         except StepFailed as exc:
             return BindingPlan(missing=[f"llm step failed: {exc}"])
