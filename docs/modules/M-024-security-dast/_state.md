@@ -11,7 +11,7 @@ depends-on:
   - M-003
 blocked-by: []
 created: 2026-12-19T02:49:19Z
-last-updated: 2026-12-21T01:54:58Z
+last-updated: 2026-12-21T01:56:54Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:49:19Z
@@ -66,9 +66,9 @@ completed-stages:
     artifact: docs/modules/M-024-security-dast/dev/05-dev-w1-security-dast.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-21T01:54:57Z
+    completed-at: 2026-12-21T01:56:53Z
 kpi:
-  tokens-total: 28302618
+  tokens-total: 36937019
   cycle-time-start: 2026-12-19T02:49:19Z
   tokens-by-stage:
     engineering-business-analyst: 3008282
@@ -87,7 +87,7 @@ kpi:
     utility-security-auditor-design: 0.0231
     engineering-qa-engineer-wave-1: 0.1855
     engineering-backend-developer-wave-1: 0.1644
-  cost-usd: 0.7003
+  cost-usd: 0.8647
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash

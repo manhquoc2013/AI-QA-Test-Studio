@@ -428,6 +428,23 @@
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 1
     },
+    "docs/modules/M-024-security-dast/_state.md": {
+      "content_hash": "sha256:9047b7e8e83ab779db77b97698e1a4684abfbc7fefdd81e261d399ead4134fe7",
+      "last_modified": "2026-12-21T01:39:56Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 1
+    },
+    "docs/modules/M-024-security-dast/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:96ccab2126d284218c4f1d67791f828b378ffc7d6c9e396d518cbbcdf7e2fa8d",
+      "last_modified": "2026-12-21T01:41:45Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "843c9dcdda366b91df37621b9e561fef8b49ceb9",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 2
+    },
     "docs/modules/M-026-headless-ci-ingestion/_state.md": {
       "content_hash": "sha256:23b7cc63e92010f8b4eac07559f245fd2cdf30a93c0509c7baf3f28596c7ca68",
       "last_modified": "2026-12-19T03:55:59Z",

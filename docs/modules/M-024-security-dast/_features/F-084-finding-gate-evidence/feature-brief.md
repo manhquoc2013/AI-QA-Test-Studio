@@ -17,6 +17,8 @@ source-paths:
   - services/agent-orchestrator/app/campaigns/service.py
   - services/agent-orchestrator/app/storage/migrations.py
   - services/agent-orchestrator/tests/test/test_finding_gate_evidence.py
+  - docs/intel/_gates.json
+  - docs/intel/_meta.json
 ---
 # Feature: Finding Gate & Evidence
 
