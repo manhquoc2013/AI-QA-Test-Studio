@@ -2,7 +2,7 @@
 feature-id: M-031
 feature-name: System Hardening & Resource Hygiene
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on:
   - M-001
   - M-009
@@ -10,8 +10,8 @@ depends-on:
   - M-014
 blocked-by: []
 created: 2026-12-19T02:56:53Z
-last-updated: 2026-12-21T08:11:00Z
-current-stage: engineering-code-reviewer
+last-updated: 2026-12-21T08:17:32Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:56:53Z
   engineering-solution-designer: 2026-12-21T07:45:40Z
@@ -25,9 +25,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-031-system-hardening
 intel-path: docs/intel
-stages-queue:
-  - engineering-code-reviewer
-  - engineering-qa-engineer-wave-2
+stages-queue: []
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -58,33 +56,15 @@ completed-stages:
     completed-at: 2026-12-21T08:10:57Z
     handoff-checkpoint: msg_297a73ff7001Y13OI8sADH5VzG
   engineering-code-reviewer:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-031-system-hardening/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: RUNNING_CAMPAIGN_GUARD_FAILS_OPEN
-        description: 'services/agent-orchestrator/app/evidence/store.py:483 — `_running_campaign_ids()` swallows every exception (not just a lazy/absent `campaigns` table) and returns an empty set, so a campaigns read error (e.g. `no such column: status`, malformed image, I/O error) disables the `running_campaign` protection and `maintenance prune --apply` irreversibly deletes evidence of a running campaign. Fix: catch `sqlite3.OperationalError` only, return `set()` solely when `"no such table"` is in the message and re-raise otherwise (matching `app/api/skills_router.py:150-156`) so `maintenance_run._run` emits typed `maintenance_error` exit 2 before any deletion; add an oracle case for an unreadable `campaigns` definition.'
-        request_ref: AC-6
-        check: "python C:\\Users\\quoctm\\AppData\\Local\\Temp\\ai-studio\\sessions\\dcfd0c490813639b016f8a350614913b17a69440b33e61b73d4e1e3bc814ddce\\repro_running_campaign_guard.py (cwd services/agent-orchestrator) — returns candidates=[{'project_id':'PROJ-1','run_id':'RUN-1','bytes':15}], skipped=[] when the campaigns SELECT raises sqlite3.OperationalError('no such column: status')"
-        task_id: ses_0f9b58fca47fe3a9813e0a95494a988b554ece47c692cb5707aee36cd6ff1af9
-    completed-at: 2026-12-21T08:09:24Z
-    rework-receipt:
-      checkpoint: msg_297a5ee32001AVwrWlmfOD9aTy
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated:
-        - engineering-qa-engineer-wave-2
-      round: 1
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-21T08:17:19Z
     validation-receipt:
       candidate:
-        revision: ebff1cd37896e80a58f2e1247ddb281e50a84c06
-        tree: beccb6ce0a9346b1a0e8bbba7d66dc03647dd3c8f2350d668355424810441167
+        revision: 9cbbaa6ffca1d365eb60bfeacee70a3706bebdbc
+        tree: 12a4e6f8c9255992ac13c154b2e1bce894a425af06ac63168b15770a9deaed1b
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 375817d37cf5f51588901bf847014fa36964e0a584ae6585dea812807816a8b1
         inputs: 572fdc773052a94cf73d1b8252517e5ca281eaebcc7bdd3389ee0f65521ebe80
@@ -93,16 +73,34 @@ completed-stages:
       session: ses_0f9b58fca47fe3a9813e0a95494a988b554ece47c692cb5707aee36cd6ff1af9
       seat: code-reviewer
       artifact: docs/modules/M-031-system-hardening/reviewer/08-review-report.md
+  engineering-qa-engineer-wave-2:
+    verdict: Pass
+    artifact: docs/modules/M-031-system-hardening/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-21T08:17:26Z
+    validation-receipt:
+      candidate:
+        revision: 9cbbaa6ffca1d365eb60bfeacee70a3706bebdbc
+        tree: 12a4e6f8c9255992ac13c154b2e1bce894a425af06ac63168b15770a9deaed1b
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 375817d37cf5f51588901bf847014fa36964e0a584ae6585dea812807816a8b1
+        inputs: 572fdc773052a94cf73d1b8252517e5ca281eaebcc7bdd3389ee0f65521ebe80
+        lane: M-031
+      stage: engineering-qa-engineer-wave-2
+      session: ses_e09164a20c2425792f6ddee5ecb61fc23a5dcd21038b9f0ea00b5088e9f3aa85
+      seat: qa-engineer
+      artifact: docs/modules/M-031-system-hardening/qa/07-qa-report-w2.md
 kpi:
-  tokens-total: 45644707
+  tokens-total: 55612569
   cycle-time-start: 2026-12-19T02:56:53Z
   tokens-by-stage:
     engineering-business-analyst: 4200975
     engineering-solution-designer: 4034826
     engineering-qa-engineer-wave-1: 7972547
     engineering-backend-developer-wave-1: 8931626
-    engineering-qa-engineer-wave-2: 1634103
-    engineering-code-reviewer: 2362769
+    engineering-qa-engineer-wave-2: 5636532
+    engineering-code-reviewer: 4331330
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -113,9 +111,9 @@ kpi:
     engineering-solution-designer: 0.0915
     engineering-qa-engineer-wave-1: 0.1657
     engineering-backend-developer-wave-1: 0.1494
-    engineering-qa-engineer-wave-2: 0.0412
-    engineering-code-reviewer: 0.0645
-  cost-usd: 0.9112999999999999
+    engineering-qa-engineer-wave-2: 0.1104
+    engineering-code-reviewer: 0.0989
+  cost-usd: 1.1206
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -157,6 +155,43 @@ review-rounds:
   engineering-code-reviewer: 1
 requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-21T08:09:24.170Z
+release-revision: 9cbbaa6ffca1d365eb60bfeacee70a3706bebdbc
+release-close-records:
+  docs/intel/knowledge/lesson/m-031-rework.md:
+    sha256: 160c16fe326d06734b99af1700c925fdd5da4dbc48d772fc2fd2d099585dc282
+    shared: false
+  docs/intel/knowledge/retro/recurring-themes.md:
+    sha256: 7c89566dca5691de06086fab64ae135a9ed6e03a397d43dd1dccf7e9419f445b
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-031--d24869.md:
+    sha256: 8e501eee275e3930b07d11c7f2c06da66e2bb0ed14498ecab8db977b04a108e9
+    shared: false
+  docs/modules/M-031-system-hardening/release/10-release-note.md:
+    sha256: 10077beaf6228900afdb2ea62529b44bfde6a9a119d209cfcf9bf761d13e69b0
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_gate_parity.py services/agent-orchestrator/tests/test/test_residual_register.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_retention_prune.py services/agent-orchestrator/tests/test/test_storage_indexes.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_healthz_provider_state.py services/agent-orchestrator/tests/test/test_provision_hash.py
+        ok: true
+        exit_code: 0
+      - command: cargo test -p qa-workspace-mcp --test write_atomic_toctou
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_provision_cli.py services/agent-orchestrator/tests/test/test_provision_integrity.py
+        ok: true
+        exit_code: 0
+contract-closure: "ticket closure for M-031: 0 accepted / 1 cancelled / 1 failed of 8 work item(s), plus 5 certified by this release record; 1 orchestrator run contract(s) of the releasing session deferred (tct_26a434d3-c998-432e-bdfe-406972f2cfdf) — they settle when that run ends and are certified by this release record on the next closure"
 ---
 # Pipeline State: System Hardening & Resource Hygiene
 
@@ -171,18 +206,18 @@ Tối ưu hệ thống & tài nguyên: test-all.ps1 thêm cargo fmt --check/clip
 - engineering-solution-designer: Pass (2026-12-21)
 - engineering-qa-engineer-wave-1: Pass (2026-12-21)
 - engineering-backend-developer-wave-1: Pass (2026-12-21)
-- engineering-code-reviewer: Changes-requested (2026-12-21)
-- engineering-qa-engineer-wave-2: running (started 2026-12-21 08:05Z)
+- engineering-code-reviewer: Pass (2026-12-21)
+- engineering-qa-engineer-wave-2: Pass (2026-12-21)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-code-reviewer** — Ready to start. Input: `docs/modules/M-031-system-hardening/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
