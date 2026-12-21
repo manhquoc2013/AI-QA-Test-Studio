@@ -1,0 +1,182 @@
+{
+  "request_id": "ses_d69e0d5b1ffehi0jad7gFI32W7/msg_2965d8212001WrzKZsqgSfSeLR/call_00_bcmh7AHc1sXUmxisubAc9006",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 7,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "schema",
+        "api"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797819041548-ff35",
+  "created_at": 1797819042142,
+  "request_summary": "Chạy module pipeline M-025 Vision Locator Fallback — 3 feature F-086..F-088 (Vision Policy & Budget, Redacted Capture & Multimodal Adapter, Vision Grounding Guard), từ stage hiện tại engineering-business-analyst tới release (sau khi M-024 đã release và merge main)",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-025-vision-fallback/_features/F-086-vision-policy-budget/feature-brief.md",
+      "docs/modules/M-025-vision-fallback/_features/F-087-redacted-capture-multimodal/feature-brief.md",
+      "docs/modules/M-025-vision-fallback/_features/F-088-vision-grounding-guard/feature-brief.md",
+      "docs/modules/M-025-vision-fallback/_state.md",
+      "docs/modules/M-025-vision-fallback/module-brief.md",
+      "services/agent-orchestrator/app",
+      "services/agent-orchestrator/tests"
+    ],
+    "impact_files": [
+      "docs/modules/M-025-vision-fallback/_features/F-086-vision-policy-budget/feature-brief.md",
+      "docs/modules/M-025-vision-fallback/_features/F-087-redacted-capture-multimodal/feature-brief.md",
+      "docs/modules/M-025-vision-fallback/_features/F-088-vision-grounding-guard/feature-brief.md",
+      "docs/modules/M-025-vision-fallback/_state.md",
+      "docs/modules/M-025-vision-fallback/module-brief.md",
+      "services/agent-orchestrator/app",
+      "services/agent-orchestrator/tests"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [
+      {
+        "group": "schema",
+        "path": "declared:persistent_schema"
+      },
+      {
+        "group": "api",
+        "path": "declared:public_api"
+      }
+    ],
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-025-vision-fallback/_features/F-086-vision-policy-budget",
+        "files": [
+          "docs/modules/M-025-vision-fallback/_features/F-086-vision-policy-budget/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-025-vision-fallback/_features/F-087-redacted-capture-multimodal",
+        "files": [
+          "docs/modules/M-025-vision-fallback/_features/F-087-redacted-capture-multimodal/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-025-vision-fallback/_features/F-088-vision-grounding-guard",
+        "files": [
+          "docs/modules/M-025-vision-fallback/_features/F-088-vision-grounding-guard/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-025-vision-fallback/_state.md",
+        "files": [
+          "docs/modules/M-025-vision-fallback/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-025-vision-fallback/module-brief.md",
+        "files": [
+          "docs/modules/M-025-vision-fallback/module-brief.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app",
+        "files": [
+          "services/agent-orchestrator/app"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests",
+        "files": [
+          "services/agent-orchestrator/tests"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: schema:declared:persistent_schema — irreversible at any size; floors at C3 regardless of footprint (7 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "services/agent-orchestrator (vision policy/kill switch/budget, redacted capture + multimodal adapter, grounding guard)",
+  "blast_radius": 7,
+  "done_oracle": "M-025 chạy đủ chuỗi stage SDLC từ BA tới release; F-086..F-088 đạt verdict Pass với gate white-box xanh; module-snapshot M-025 verified/released; mặc định vision.enabled=false, không tạo healing_patches từ ảnh",
+  "verification_commands": [
+    {
+      "command": "python -m ruff check app tests",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 120000
+    },
+    {
+      "command": "python scripts/check_layers.py",
+      "cwd": ".",
+      "timeout_ms": 120000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-025-vision-fallback/_features/F-086-vision-policy-budget/feature-brief.md, docs/modules/M-025-vision-fallback/_features/F-087-redacted-capture-multimodal/feature-brief.md, docs/modules/M-025-vision-fallback/_features/F-088-vision-grounding-guard/feature-brief.md, docs/modules/M-025-vision-fallback/_state.md, docs/modules/M-025-vision-fallback/module-brief.md, services/agent-orchestrator/app, services/agent-orchestrator/tests",
+    "groups": []
+  },
+  "change_type": "scope_expansion",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "docs/modules/M-025-vision-fallback/_state.md",
+      "line": 10,
+      "quote": "current-stage: engineering-business-analyst",
+      "source_hash": "35337155884b42f65411c616165e16ec26db2720147d1648208a7af79b4d30d2",
+      "quote_hash": "b00e620b974a7ac1925c73ab6f83ef2c6615c58ab22a9a6624253e4da67ec455"
+    },
+    {
+      "file": "docs/modules/M-025-vision-fallback/_state.md",
+      "line": 5,
+      "quote": "status: in-progress",
+      "source_hash": "35337155884b42f65411c616165e16ec26db2720147d1648208a7af79b4d30d2",
+      "quote_hash": "d0dcf1e24e88a20d79fb642be70d87cda28b0ff74b927f255e3eca8941432e5a"
+    },
+    {
+      "file": "docs/modules/M-025-vision-fallback/module-brief.md",
+      "line": 23,
+      "quote": "Fallback định vị phần tử bằng thị giác: policy + kill switch + trần gọi (vision.enabled=false mặc định, max_calls_per_run/step), chụp ảnh đã redact + adapter multimodal (content-list [text,image_url], downscale/bytes cap), guard bbox → hit-test → element → selector qua selector_matches; sai kỳ vọng REJECTED, không tạo healing_patches từ ảnh. Không thay a11y, không persist diff từ ảnh; ngoại lệ ADR-003 có kiểm soát.",
+      "source_hash": "c159346280fd9b8ec6ccbb5f02715d15898e77cb9980885771f6acf90e6e6ac1",
+      "quote_hash": "b1dcb6248fe859a3ef36ed85226aff24f51ea2235d2df03c1a9f7091ca05f85e"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "5ddca12ebfc90df79510387671f57279e3d32106",
+    "dirty": true,
+    "captured_at": 1797819042354
+  },
+  "target_module": "M-025",
+  "budget": {
+    "wall_clock_ms": 15480000,
+    "turns": 936,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "public_api",
+    "persistent_schema"
+  ],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}
