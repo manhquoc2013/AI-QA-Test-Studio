@@ -1,0 +1,60 @@
+{
+  "route_id": "LANE-1797851874643-27d2",
+  "intent": {
+    "artifact": "pipeline_board",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1797851874652,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Tiếp tục pipeline SDLC M-022 Desktop App Target từ blocker minted-record (đã khôi phục 4/5 file trong worktree dự án, còn thiếu _state.md) qua các stage BA → design → QA → dev → review → release.",
+  "reason": "Resume software-project-manager đang giữ claim M-022; record mint cb12610b6 đã có trong worktree dự án (4 file), chỉ thiếu _state.md cần seat scaffold reconcile-add với allow-inline-class/lane; các stage sau cần PM điều phối.",
+  "signals": [
+    "blocker MINTED_RECORD_UNWRITABLE: M-022 folder now exists in s-7445b0112471 with module-brief.md + implementations.yaml x3 + BA artifacts",
+    "_state.md still missing (CLI-owned)",
+    "ai-kit scaffold reconcile-add path + allow-inline-class / managed LANE record",
+    "claim M-022 held by software-project-manager in shared ledger"
+  ],
+  "deliverable_kind": "pipeline_board",
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "program",
+    "targets": [
+      "docs/modules/M-022-desktop-target/_state.md",
+      "docs/modules/M-022-desktop-target/ba/00-lean-spec.md",
+      "docs/modules/M-022-desktop-target/design/00-design-plan.md",
+      "docs/modules/M-022-desktop-target/_features/F-078-desktop-target-adapter/feature-brief.md",
+      "docs/modules/M-022-desktop-target/_features/F-079-desktop-evidence-checks/feature-brief.md",
+      "services/agent-orchestrator/app/targets/desktop.py",
+      "services/agent-orchestrator/app/evidence/store.py",
+      "services/agent-orchestrator/app/campaigns/service.py",
+      "services/agent-orchestrator/tests/test/test_target_desktop.py",
+      "services/agent-orchestrator/tests/test/test_target_desktop_evidence.py",
+      "docs/JOURNAL.md",
+      "docs/MODULE_PLAN.md"
+    ],
+    "estimated_lines": 2200,
+    "tier": "S3"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}
