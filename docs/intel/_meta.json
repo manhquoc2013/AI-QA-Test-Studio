@@ -584,6 +584,34 @@
       "signed_blob": "77211ebfcb2f53d967d46ebf9f49d5eadbeed74f",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 2
+    },
+    "docs/modules/M-029-model-usage/_state.md": {
+      "content_hash": "sha256:84a9a14608eed2525f9ecfee61d519cd5f9ab194097cf0acdaefb1d721f650aa",
+      "last_modified": "2026-12-21T06:33:44Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 1
+    },
+    "docs/modules/M-029-model-usage/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:b15ba261e132f8eac0c9968a00485b936c6b76be8b2b977f5bad835bb8a4b61a",
+      "last_modified": "2026-12-21T06:05:53Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "fa66a570b122d07bf044c38c5c2a972f809ee9f7",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 3
+    },
+    "docs/modules/M-029-model-usage/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:5770662cd27cc07cf42a8b089b9fb536eb751daaabbcea9ef97f848a57973441",
+      "last_modified": "2026-12-21T06:42:24Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "d5b9d261a81133cf28cc7bc73b6f2791a6cfc655",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 2
     }
   },
   "audit_log": [

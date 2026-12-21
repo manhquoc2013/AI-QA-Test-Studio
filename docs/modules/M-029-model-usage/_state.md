@@ -2,7 +2,7 @@
 feature-id: M-029
 feature-name: Model Usage & Cost Control
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on:
   - M-004
   - M-009
@@ -11,8 +11,8 @@ depends-on:
   - M-017
 blocked-by: []
 created: 2026-12-19T02:56:17Z
-last-updated: 2026-12-21T06:39:07Z
-current-stage: utility-evidence-auditor
+last-updated: 2026-12-21T06:45:27Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:56:17Z
   engineering-solution-designer: 2026-12-21T05:28:55Z
@@ -29,8 +29,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-029-model-usage
 intel-path: docs/intel
-stages-queue:
-  - utility-evidence-auditor
+stages-queue: []
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -72,11 +71,12 @@ completed-stages:
     artifact: docs/modules/M-029-model-usage/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-21T06:35:22Z
+    completed-at: 2026-12-21T06:42:20Z
+    handoff-checkpoint: msg_297555e8e001IY778C6CUAgTDJ
     validation-receipt:
       candidate:
-        revision: cd7dfff2fddf88606a6387a8b752bb15ee9bf1c2
-        tree: 60cf97e7a57afbb2a8b606072573cc022aaa39c01f93bf3e040e4ef74ec44ee2
+        revision: 4d927f5480d40ba8a60fb7c63844bdc2121c9df5
+        tree: 5bdb95d9013656073592b65d5bcc1477349a0bced1f37e41fdb1c9b86d36e3ba
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: abf6a552e25c706f76269f1516c2382ed62ec5128c3086531590fdf2456caf92
         inputs: 8c02f937f52f9ac2d4d0660921572eaf84250d63cf7c9ebb7c0596a659318278
@@ -85,84 +85,17 @@ completed-stages:
       session: ses_39a6a0ae5b64478aad23eb4d6448cd03486a4004bd6dbae3d5f06c45fb775715
       seat: qa-engineer
       artifact: docs/modules/M-029-model-usage/qa/07-qa-report-w2.md
-  utility-security-auditor-review:
-    verdict: Pass
-    artifact: docs/modules/M-029-model-usage/security/06-security-review.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-21T06:35:52Z
-    validation-receipt:
-      candidate:
-        revision: cd7dfff2fddf88606a6387a8b752bb15ee9bf1c2
-        tree: 60cf97e7a57afbb2a8b606072573cc022aaa39c01f93bf3e040e4ef74ec44ee2
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: abf6a552e25c706f76269f1516c2382ed62ec5128c3086531590fdf2456caf92
-        inputs: 8c02f937f52f9ac2d4d0660921572eaf84250d63cf7c9ebb7c0596a659318278
-        lane: M-029
-      stage: utility-security-auditor-review
-      session: ses_2ebaee280c72958dd83f3f7d8938b5c012e395f2231a5fd4a10f47328bc92809
-      seat: security-auditor
-      artifact: docs/modules/M-029-model-usage/security/06-security-review.md
-  engineering-code-reviewer:
-    verdict: Pass
-    artifact: docs/modules/M-029-model-usage/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-21T06:36:03Z
-    validation-receipt:
-      candidate:
-        revision: cd7dfff2fddf88606a6387a8b752bb15ee9bf1c2
-        tree: 60cf97e7a57afbb2a8b606072573cc022aaa39c01f93bf3e040e4ef74ec44ee2
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: abf6a552e25c706f76269f1516c2382ed62ec5128c3086531590fdf2456caf92
-        inputs: 8c02f937f52f9ac2d4d0660921572eaf84250d63cf7c9ebb7c0596a659318278
-        lane: M-029
-      stage: engineering-code-reviewer
-      session: ses_96ba1ae592fb6b12c7505c3802b42b5a79080f65085d38f0b80d1190665f771d
-      seat: code-reviewer
-      artifact: docs/modules/M-029-model-usage/reviewer/08-review-report.md
   utility-evidence-auditor:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-029-model-usage/evidence-audit/09-evidence-audit-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: UNSUPPORTED_EVIDENCE
-        description: "SEC-M029-C2 closure (\"aggregate overflow — PASS, two INT64_MAX rows\") has no committed or gate-manifest oracle: QA's `test_w2_repro.py` is in session scratch. QA must commit the test into tests/test/test_usage_ledger.py and re-run `pytest services/agent-orchestrator/tests/test/test_usage_migration_v8.py services/agent-orchestrator/tests/test/test_usage_ledger.py` in cwd services/agent-orchestrator."
-        check: test_c2_two_int64_clamped_rows_keep_summary_budget_200_and_guard_blocks (absent from repository)
-        task_id: ses_e12b516e787f2c85cf1f072d5c81543301877f054ee72b3c976ae49ffa54263c
-      - code: UNSUPPORTED_EVIDENCE
-        description: B1/SEC-M029-C3 closure ("project-scope budget cap enforced by runtime") has no committed or gate-manifest oracle; the AC-11 oracle pins only the settings store ladder. QA must commit the runtime-scope enforcement test into tests/test/test_budget_guard.py and re-run `pytest services/agent-orchestrator/tests/test/test_pricing_catalog.py services/agent-orchestrator/tests/test/test_budget_guard.py`.
-        request_ref: AC-11
-        check: test_b1_project_scope_cap_is_enforced_by_runtime (absent from repository)
-        task_id: ses_e12b516e787f2c85cf1f072d5c81543301877f054ee72b3c976ae49ffa54263c
-      - code: UNSUPPORTED_EVIDENCE
-        description: B3/B4 closure (mixed priced/unpriced spent sums priced rows; /usage/budget without run_id returns spent/remaining null) has no committed or gate-manifest oracle; test_ac11 lines 473-476 cover only a nonexistent run_id. QA must commit both tests into tests/test/test_usage_ledger.py / tests/test/test_budget_guard.py and re-run the declared M-029 white-box commands.
-        request_ref: AC-12
-        check: test_b3_priced_rows_sum_when_unpriced_row_also_present, test_b4_budget_route_contract_without_run_and_unpriced_cost (absent from repository)
-        task_id: ses_e12b516e787f2c85cf1f072d5c81543301877f054ee72b3c976ae49ffa54263c
-    completed-at: 2026-12-21T06:39:06Z
-    rework-receipt:
-      checkpoint: msg_29753435d001za0vhMdVwe1wJN
-      targets:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-      invalidated: []
-      round: 1
-      upstream:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-21T06:44:32Z
+    handoff-checkpoint: msg_2975829160012BsT1Z7l9Lfs3R
     validation-receipt:
       candidate:
-        revision: cd7dfff2fddf88606a6387a8b752bb15ee9bf1c2
-        tree: 60cf97e7a57afbb2a8b606072573cc022aaa39c01f93bf3e040e4ef74ec44ee2
+        revision: 4d927f5480d40ba8a60fb7c63844bdc2121c9df5
+        tree: 5bdb95d9013656073592b65d5bcc1477349a0bced1f37e41fdb1c9b86d36e3ba
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: abf6a552e25c706f76269f1516c2382ed62ec5128c3086531590fdf2456caf92
         inputs: 8c02f937f52f9ac2d4d0660921572eaf84250d63cf7c9ebb7c0596a659318278
@@ -171,8 +104,44 @@ completed-stages:
       session: ses_e12b516e787f2c85cf1f072d5c81543301877f054ee72b3c976ae49ffa54263c
       seat: evidence-auditor
       artifact: docs/modules/M-029-model-usage/evidence-audit/09-evidence-audit-report.md
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-029-model-usage/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-21T06:43:34Z
+    validation-receipt:
+      candidate:
+        revision: 4d927f5480d40ba8a60fb7c63844bdc2121c9df5
+        tree: 5bdb95d9013656073592b65d5bcc1477349a0bced1f37e41fdb1c9b86d36e3ba
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: abf6a552e25c706f76269f1516c2382ed62ec5128c3086531590fdf2456caf92
+        inputs: 8c02f937f52f9ac2d4d0660921572eaf84250d63cf7c9ebb7c0596a659318278
+        lane: M-029
+      stage: engineering-code-reviewer
+      session: ses_96ba1ae592fb6b12c7505c3802b42b5a79080f65085d38f0b80d1190665f771d
+      seat: code-reviewer
+      artifact: docs/modules/M-029-model-usage/reviewer/08-review-report.md
+  utility-security-auditor-review:
+    verdict: Pass
+    artifact: docs/modules/M-029-model-usage/security/06-security-review.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-21T06:43:39Z
+    validation-receipt:
+      candidate:
+        revision: 4d927f5480d40ba8a60fb7c63844bdc2121c9df5
+        tree: 5bdb95d9013656073592b65d5bcc1477349a0bced1f37e41fdb1c9b86d36e3ba
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: abf6a552e25c706f76269f1516c2382ed62ec5128c3086531590fdf2456caf92
+        inputs: 8c02f937f52f9ac2d4d0660921572eaf84250d63cf7c9ebb7c0596a659318278
+        lane: M-029
+      stage: utility-security-auditor-review
+      session: ses_2ebaee280c72958dd83f3f7d8938b5c012e395f2231a5fd4a10f47328bc92809
+      seat: security-auditor
+      artifact: docs/modules/M-029-model-usage/security/06-security-review.md
 kpi:
-  tokens-total: 203430556
+  tokens-total: 229970327
   cycle-time-start: 2026-12-19T02:56:17Z
   tokens-by-stage:
     engineering-business-analyst: 3693593
@@ -180,10 +149,10 @@ kpi:
     engineering-qa-engineer-wave-1: 16664707
     utility-security-auditor-design: 662826
     engineering-backend-developer-wave-1: 34309822
-    engineering-qa-engineer-wave-2: 10404724
-    engineering-code-reviewer: 5289223
-    utility-security-auditor-review: 2968151
-    utility-evidence-auditor: 1592042
+    engineering-qa-engineer-wave-2: 12516785
+    engineering-code-reviewer: 5795972
+    utility-security-auditor-review: 3386144
+    utility-evidence-auditor: 2420435
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -195,11 +164,11 @@ kpi:
     engineering-qa-engineer-wave-1: 0.2932
     utility-security-auditor-design: 0.0267
     engineering-backend-developer-wave-1: 0.3957
-    engineering-qa-engineer-wave-2: 0.1478
-    engineering-code-reviewer: 0.1056
-    utility-security-auditor-review: 0.0772
-    utility-evidence-auditor: 0.0379
-  cost-usd: 3.0842
+    engineering-qa-engineer-wave-2: 0.1654
+    engineering-code-reviewer: 0.1101
+    utility-security-auditor-review: 0.0959
+    utility-evidence-auditor: 0.0511
+  cost-usd: 3.5578
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -228,6 +197,8 @@ escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
   engineering-qa-engineer-wave-2: 1
+  engineering-code-reviewer: 1
+  utility-security-auditor-review: 1
 locked-fields: []
 version: 1
 finalizers: []
@@ -249,7 +220,42 @@ review-rounds:
   utility-evidence-auditor: 1
 requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-21T06:33:44.866Z
-  engineering-code-reviewer: 2026-12-21T06:33:44.866Z
+  engineering-code-reviewer: 2026-12-21T06:42:24.102Z
+  utility-security-auditor-review: 2026-12-21T06:42:24.102Z
+release-revision: 4d927f5480d40ba8a60fb7c63844bdc2121c9df5
+release-close-records:
+  docs/intel/knowledge/lesson/m-029-rework.md:
+    sha256: 854387e93bc463fedfd05050dbf59287d142b7a37301c88697b729d9f08d7fa0
+    shared: false
+  docs/intel/knowledge/retro/recurring-themes.md:
+    sha256: de26d2d22e8b44639cbedacdd8cb279bb32fb7849d8607f2843ea94d4df5dd25
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-029--6dc824.md:
+    sha256: dcec7e158ad0f07cbbf5f6f81bf77c5264c3c1b64153038f14c27af983614f2c
+    shared: false
+  docs/modules/M-029-model-usage/release/10-release-note.md:
+    sha256: e271ab5f3e753f04c290b1590d88d165b16b46edf139e40d3347fb118de21907
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_usage_migration_v8.py services/agent-orchestrator/tests/test/test_usage_ledger.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_pricing_catalog.py services/agent-orchestrator/tests/test/test_budget_guard.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_provider_circuit.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_resolve.py services/agent-orchestrator/tests/test/test_llm_factory.py services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_migration_ladder_projects.py services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_prompt_templates.py services/agent-orchestrator/tests/test/test_mcp_policy.py services/agent-orchestrator/tests/test/test_active_scan_adapter.py services/agent-orchestrator/tests/test/test_scan_scope_opt_in.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py services/agent-orchestrator/tests/test/test_vision_grounding_guard.py services/agent-orchestrator/tests/test/test_vision_policy_budget.py
+        ok: true
+        exit_code: 0
+contract-closure: "ticket closure for M-029: 0 accepted / 0 cancelled / 1 failed of 10 work item(s), plus 8 certified by this release record; 1 orchestrator run contract(s) of the releasing session deferred (tct_a50690fe-0e84-4a3d-80b0-29ce400aa0d0) — they settle when that run ends and are certified by this release record on the next closure"
 ---
 # Pipeline State: Model Usage & Cost Control
 
@@ -266,19 +272,19 @@ Sử dụng model & tài nguyên LLM: adapter đọc usage của provider hoặc
 - utility-security-auditor-design: Pass (2026-12-21)
 - engineering-backend-developer-wave-1: Pass (2026-12-21)
 - engineering-qa-engineer-wave-2: Pass (2026-12-21)
-- utility-security-auditor-review: Pass (2026-12-21)
+- utility-evidence-auditor: Pass (2026-12-21)
 - engineering-code-reviewer: Pass (2026-12-21)
-- utility-evidence-auditor: Changes-requested (2026-12-21)
+- utility-security-auditor-review: Pass (2026-12-21)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-evidence-auditor** — Ready to start. Input: `docs/modules/M-029-model-usage/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
