@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-19T06:38:08.177Z",
+  "last_modified_at": "2026-12-21T02:06:23.551Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -453,22 +453,22 @@
         "M-015"
       ],
       "topo_level": 3,
-      "status": "orphaned",
-      "claimed_by": null,
-      "claimed_at": "2026-12-19T03:14:37.542Z",
-      "heartbeat_at": "2026-12-19T04:09:37.983Z",
+      "status": "failed",
+      "claimed_by": "tab-8ceb9e07e810eba2",
+      "claimed_at": "2026-12-21T01:57:54.250Z",
+      "heartbeat_at": "2026-12-21T01:59:39.361Z",
       "current_stage": null,
       "started_at": "2026-12-19T03:14:37.542Z",
-      "completed_at": null,
+      "completed_at": "2026-12-21T01:59:39.361Z",
       "auto_pass_count": 0,
-      "attempt": 1,
+      "attempt": 5,
       "name": "Context Compression & Project Memory",
       "slug": "context-memory",
       "risk_path": "M",
       "claimed_pid": null,
       "claimed_host": null,
       "claimed_host_id": null,
-      "previous_claimed_by": "tab-5a6d791d31cc89bc"
+      "previous_claimed_by": "tab-c0d3f02d185af07b"
     },
     "M-024": {
       "depends_on": [
@@ -479,18 +479,21 @@
         "M-003"
       ],
       "topo_level": 6,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-a4c3d7f4c730507c",
+      "claimed_at": "2026-12-21T01:12:11.757Z",
+      "heartbeat_at": "2026-12-21T02:06:23.549Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T01:12:11.757Z",
+      "completed_at": "2026-12-21T02:06:23.549Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Web Security Testing (DAST)",
       "slug": "security-dast",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-025": {
       "depends_on": [
@@ -927,7 +930,55 @@
       ],
       "failed_modules": [],
       "skipped_modules": []
+    },
+    "tab-b8acf7e9fd67f344": {
+      "started_at": "2026-12-19T08:34:53.351Z",
+      "last_seen": "2026-12-19T08:38:11.518Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [
+        "M-023"
+      ],
+      "skipped_modules": []
+    },
+    "tab-c0d3f02d185af07b": {
+      "started_at": "2026-12-19T08:40:05.797Z",
+      "last_seen": "2026-12-19T09:24:57.688Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-a4c3d7f4c730507c": {
+      "started_at": "2026-12-21T01:12:11.757Z",
+      "last_seen": "2026-12-21T02:06:23.549Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-024"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-f45c3886f996c004": {
+      "started_at": "2026-12-21T01:13:52.326Z",
+      "last_seen": "2026-12-21T01:14:48.560Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [
+        "M-023"
+      ],
+      "skipped_modules": []
+    },
+    "tab-8ceb9e07e810eba2": {
+      "started_at": "2026-12-21T01:57:54.250Z",
+      "last_seen": "2026-12-21T01:59:39.361Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [
+        "M-023"
+      ],
+      "skipped_modules": []
     }
   },
-  "version": 1707
+  "version": 1772
 }

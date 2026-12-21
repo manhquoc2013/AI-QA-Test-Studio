@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1797668860171,
+  "triage_id": "TRI-1797668220035-8f75",
+  "task_id": "ses_3aa286956298594f257b0d191fe3cf0d18fbc63527cd6c6c2bfcccf78c835d36",
+  "seat": "backend-developer",
+  "verdict": "Blocked",
+  "attribution": "brief"
+}
