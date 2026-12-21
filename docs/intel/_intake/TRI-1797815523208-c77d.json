@@ -1,0 +1,196 @@
+{
+  "request_id": "ses_d69e0d5b1ffehi0jad7gFI32W7/msg_29627cc76001nzgw7cO8Ow8jtU/call_00_zG8wcoPCZy6URAutbKTR5994",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 8,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "security",
+        "schema",
+        "api"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797815523208-c77d",
+  "created_at": 1797815523541,
+  "request_summary": "Khởi động module M-024 Web Security Testing (DAST) — 4 feature F-082..F-085 (Scan Scope & Opt-in, Passive Finding Engine, Finding Gate & Evidence, Active Scan Adapter), chạy pipeline SDLC từ stage hiện tại engineering-business-analyst tới release",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-024-security-dast/_features/F-082-scan-scope-opt-in/feature-brief.md",
+      "docs/modules/M-024-security-dast/_features/F-083-passive-finding-engine/feature-brief.md",
+      "docs/modules/M-024-security-dast/_features/F-084-finding-gate-evidence/feature-brief.md",
+      "docs/modules/M-024-security-dast/_features/F-085-active-scan-adapter/feature-brief.md",
+      "docs/modules/M-024-security-dast/_state.md",
+      "docs/modules/M-024-security-dast/module-brief.md",
+      "services/agent-orchestrator/app",
+      "services/agent-orchestrator/tests"
+    ],
+    "impact_files": [
+      "docs/modules/M-024-security-dast/_features/F-082-scan-scope-opt-in/feature-brief.md",
+      "docs/modules/M-024-security-dast/_features/F-083-passive-finding-engine/feature-brief.md",
+      "docs/modules/M-024-security-dast/_features/F-084-finding-gate-evidence/feature-brief.md",
+      "docs/modules/M-024-security-dast/_features/F-085-active-scan-adapter/feature-brief.md",
+      "docs/modules/M-024-security-dast/_state.md",
+      "docs/modules/M-024-security-dast/module-brief.md",
+      "services/agent-orchestrator/app",
+      "services/agent-orchestrator/tests"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [
+      {
+        "group": "security",
+        "path": "declared:credentials"
+      },
+      {
+        "group": "schema",
+        "path": "declared:persistent_schema"
+      },
+      {
+        "group": "api",
+        "path": "declared:public_api"
+      }
+    ],
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-024-security-dast/_features/F-082-scan-scope-opt-in",
+        "files": [
+          "docs/modules/M-024-security-dast/_features/F-082-scan-scope-opt-in/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-024-security-dast/_features/F-083-passive-finding-engine",
+        "files": [
+          "docs/modules/M-024-security-dast/_features/F-083-passive-finding-engine/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-024-security-dast/_features/F-084-finding-gate-evidence",
+        "files": [
+          "docs/modules/M-024-security-dast/_features/F-084-finding-gate-evidence/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-024-security-dast/_features/F-085-active-scan-adapter",
+        "files": [
+          "docs/modules/M-024-security-dast/_features/F-085-active-scan-adapter/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-024-security-dast/_state.md",
+        "files": [
+          "docs/modules/M-024-security-dast/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-024-security-dast/module-brief.md",
+        "files": [
+          "docs/modules/M-024-security-dast/module-brief.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app",
+        "files": [
+          "services/agent-orchestrator/app"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests",
+        "files": [
+          "services/agent-orchestrator/tests"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: security:declared:credentials, schema:declared:persistent_schema — irreversible at any size; floors at C3 regardless of footprint (8 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "services/agent-orchestrator (scan scopes/settings, finding engine, verdict gate, scan_report evidence, active adapter)",
+  "blast_radius": 8,
+  "done_oracle": "M-024 chạy đủ chuỗi stage SDLC từ BA tới release; mọi feature F-082..F-085 đạt verdict Pass với gate white-box xanh; white-box gate ghi nhận xanh; module-snapshot M-024 là verified/released; mặc định security.scan.enabled=false, security.scan.active_enabled=false",
+  "verification_commands": [
+    {
+      "command": "python -m ruff check app tests",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 120000
+    },
+    {
+      "command": "python scripts/check_layers.py",
+      "cwd": ".",
+      "timeout_ms": 120000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-024-security-dast/_features/F-082-scan-scope-opt-in/feature-brief.md, docs/modules/M-024-security-dast/_features/F-083-passive-finding-engine/feature-brief.md, docs/modules/M-024-security-dast/_features/F-084-finding-gate-evidence/feature-brief.md, docs/modules/M-024-security-dast/_features/F-085-active-scan-adapter/feature-brief.md, docs/modules/M-024-security-dast/_state.md, docs/modules/M-024-security-dast/module-brief.md, services/agent-orchestrator/app, services/agent-orchestrator/tests",
+    "groups": []
+  },
+  "change_type": "scope_expansion",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "docs/modules/M-024-security-dast/_state.md",
+      "line": 10,
+      "quote": "current-stage: engineering-business-analyst",
+      "source_hash": "964524e66a995ce19ba2798754c466c8dc0bedadc384c4726a754d19a83528b9",
+      "quote_hash": "b00e620b974a7ac1925c73ab6f83ef2c6615c58ab22a9a6624253e4da67ec455"
+    },
+    {
+      "file": "docs/modules/M-024-security-dast/_state.md",
+      "line": 5,
+      "quote": "status: in-progress",
+      "source_hash": "964524e66a995ce19ba2798754c466c8dc0bedadc384c4726a754d19a83528b9",
+      "quote_hash": "d0dcf1e24e88a20d79fb642be70d87cda28b0ff74b927f255e3eca8941432e5a"
+    },
+    {
+      "file": "docs/modules/M-024-security-dast/module-brief.md",
+      "line": 23,
+      "quote": "Kiểm thử bảo mật web (DAST) thụ động trước: scan scopes include/exclude + opt-in, engine finding thụ động trên api_ops/network (severity × confidence, dedupe), cổng verdict theo fail_on + evidence scan_report, adapter active opt-in kép khoá tới P7.4. Không nhúng proxy MITM/engine, không copy Open Suite (AGPL — chỉ học mẫu D-10); mặc định security.scan.enabled=false, security.scan.active_enabled=false.",
+      "source_hash": "a32fdc4b3a694e4155937eade34ce4566a32ab211b1291302de5eba9f81de721",
+      "quote_hash": "e13acd56058a5227e42a978bf3449a6843f3004246bc1676c408e9e9222c7044"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "95bc30eb5ccd9c1b63a908a720d85353b88af8f1",
+    "dirty": true,
+    "captured_at": 1797815523656
+  },
+  "target_module": "M-024",
+  "budget": {
+    "wall_clock_ms": 15780000,
+    "turns": 946,
+    "turns_used": 0
+  },
+  "risk_facts": [
+    "public_api",
+    "credentials",
+    "persistent_schema"
+  ],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}
