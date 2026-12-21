@@ -11,7 +11,7 @@ depends-on:
   - M-018
 blocked-by: []
 created: 2026-12-19T02:56:05Z
-last-updated: 2026-12-21T04:05:49Z
+last-updated: 2026-12-21T04:33:06Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:56:05Z
@@ -28,7 +28,6 @@ docs-path: docs/modules/M-028-agent-profiles
 intel-path: docs/intel
 stages-queue:
   - engineering-qa-engineer-wave-2
-  - engineering-code-reviewer
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -58,14 +57,33 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-21T04:05:47Z
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-028-agent-profiles/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-21T04:33:00Z
+    validation-receipt:
+      candidate:
+        revision: 671cf17d40d825bff1143255b7950563b542bb80
+        tree: bc7afdaad28ba8663fd721c72f76ecc9547c38b1282fa7265ce45ecbd8f06c04
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 722a1447d6de385277646bc555ca610cfeac2009e96d1fe4ab113d8a35b077b5
+        inputs: 32bd10d1fbf231081cde85cf09b0856e407d5c0c9519997e34dedf68fafa98d8
+        lane: M-028
+      stage: engineering-code-reviewer
+      session: ses_3649466906aba4a36d499b6c276539fe4189928b37dff2fba2f81c78c4c04124
+      seat: code-reviewer
+      artifact: docs/modules/M-028-agent-profiles/reviewer/08-review-report.md
 kpi:
-  tokens-total: 100838379
+  tokens-total: 105705284
   cycle-time-start: 2026-12-19T02:56:05Z
   tokens-by-stage:
     engineering-business-analyst: 3905096
     engineering-solution-designer: 5067342
     engineering-qa-engineer-wave-1: 12256347
     engineering-backend-developer-wave-1: 26099941
+    engineering-code-reviewer: 4866905
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -76,17 +94,20 @@ kpi:
     engineering-solution-designer: 0.1286
     engineering-qa-engineer-wave-1: 0.2213
     engineering-backend-developer-wave-1: 0.2981
-  cost-usd: 1.5857
+    engineering-code-reviewer: 0.1126
+  cost-usd: 1.6983000000000001
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
     engineering-backend-developer-wave-1: etc-ai/deepseek-flash
+    engineering-code-reviewer: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
     engineering-qa-engineer-wave-1: 2
     engineering-backend-developer-wave-1: 1
+    engineering-code-reviewer: 2
   first-code-at: 2026-12-21T03:38:50.776Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/agent_profile_oracle_support.py
@@ -127,8 +148,8 @@ Cấu hình agent & các tác nhân: profile theo vai trò trong settings có ki
 - engineering-solution-designer: Pass (2026-12-21)
 - engineering-qa-engineer-wave-1: Pass (2026-12-21)
 - engineering-backend-developer-wave-1: Pass (2026-12-21)
+- engineering-code-reviewer: Pass (2026-12-21)
 - engineering-qa-engineer-wave-2: running (started 2026-12-21 04:05Z)
-- engineering-code-reviewer: running (started 2026-12-21 04:05Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 

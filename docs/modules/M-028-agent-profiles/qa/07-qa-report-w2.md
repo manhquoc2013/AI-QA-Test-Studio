@@ -4,7 +4,7 @@ feature-name: Agent Profiles & Role Catalog
 stage: engineering-qa-engineer-wave-2
 verdict: Pass
 date: 2026-12-21
-revision: 27a252709b291b1f93c2012d83746771011b580b
+revision: 671cf17d40d825bff1143255b7950563b542bb80
 criteria: 18
 passed: 18
 failed: 0
@@ -15,19 +15,23 @@ failed: 0
 ## Verdict
 
 **Pass.** All 18 acceptance criteria (F-093-AC-1..AC-6, F-094-AC-7..AC-12,
-F-095-AC-13..AC-18) are green on delivered revision
-`27a252709b291b1f93c2012d83746771011b580b` (HEAD, implementation commit for
-F-093..F-095 on top of candidate `260a4a629`). The exact 8-file QA oracle set ran
-68 passed / 68 total (exit 0), the broader MCP/runtime and released-module
-regression batteries are green, `ruff` and `check_layers` exit 0.
+F-095-AC-13..AC-18) are green on rework revision
+`671cf17d40d825bff1143255b7950563b542bb80` (HEAD: `fix(M-028): reviewer blockers
+B1/B2 and QA wave-2 evidence (F-093..F-095)` on top of `27a252709`). The exact 8-file
+QA oracle set ran 68 passed / 68 total (exit 0), the broader MCP/runtime and
+released-module regression batteries are green, `ruff` and `check_layers` exit 0,
+and both code-reviewer blockers (B1 `F094_ROLE_WIRING_MISSING`, B2
+`F095_FAILED_PROMPT_REF_MISSING`) are verified resolved by the rework probe below.
 
-Two non-product findings were raised and resolved/classified during this battery:
+Prior revision `27a252709b291b1f93c2012d83746771011b580b` carried two resolved
+non-product findings (kept for traceability):
 
 - **B-1 (environment, resolved by rebuild)** — `test_f045_runner_healer.py` failed
-  9/65 because the cached `qa-runner-mcp` binary in `D:\Cache\cargo-target\debug`
-  (built 09:44, before HEAD 11:06) had a compile-time schema path baked from the
-  deleted M-025 lane worktree. `cargo build -p qa-runner-mcp` rebuilt it from the
-  current checkout; the same 8-file M-025 battery then passed 65/65.
+  9/65 on 27a252709 because the cached `qa-runner-mcp` binary in
+  `D:\Cache\cargo-target\debug` (built 09:44, before HEAD 11:06) had a compile-time
+  schema path baked from the deleted M-025 lane worktree. `cargo build -p qa-runner-mcp`
+  rebuilt it from the current checkout; the M-025 battery has been green since
+  (65/65 again on 671cf17d4).
 - **B-2 (`M023_ORACLE_RED_ON_MERGE`, reconciled additively)** —
   `test_context_compression.py::test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression`
   hard-coded the pre-M-028 key union and failed on the two new shipped keys
@@ -35,17 +39,18 @@ Two non-product findings were raised and resolved/classified during this battery
   (import `AGENT_SETTING_KEYS` from `app.agents.profiles`, append
   `*AGENT_SETTING_KEYS`), mirroring M-024 (`SECURITY_SETTING_KEYS`) and M-025
   (`VISION_SETTING_KEYS`, commit `7b14f5be2`); the equality assertion is intact.
-  Production source untouched. M-023 battery then 109/109.
+  Reconciliation is in `671cf17d4`; production source was not touched by it.
 
 ## Environment and runner versions
 
+- Revision: `671cf17d40d825bff1143255b7950563b542bb80` (clean tree for all QA/test files)
 - Python 3.12.3 (`python --version`)
 - pytest 9.2.0 (`python -m pip show pytest`)
 - ruff 0.17.6 (`python -m ruff --version`)
 - Working directory for Python tests/lint: `services/agent-orchestrator`
 - Working directory for `check_layers.py`: `.` (workspace root)
 
-## Executed commands and results (all on revision 27a252709 + 2-line oracle reconciliation)
+## Executed commands and results (all on revision 671cf17d4)
 
 ### 1. Exact 8-file QA oracle set (18 AC oracles + supporting oracles)
 
@@ -55,12 +60,8 @@ python -m pytest tests/test/test_agent_profiles.py tests/test/test_agent_profile
   tests/test/test_model_bindings.py tests/test/test_llm_factory.py tests/test/test_review_llm_agent_fixes.py -q
 ```
 
-- Receipt `run_call_00_nZsrdXm8ugJ8ZFxyIc1i5549` (test_runner, post-reconciliation):
-  **68 passed, 68 total, exit 0** (8.44s).
-- Same command re-run directly with `python -m pytest ... -q` (post-reconciliation):
-  **68 passed in 8.32s, exit 0**.
-- Pre-reconciliation fresh run receipt `run_call_00_RtuVgsUp37jDWBRSgK4s8750`:
-  68 passed / 68 total, exit 0.
+- Receipt `run_call_00_hKXMmH2dtwuLEaenmDQA0337` (test_runner, fresh, cwd
+  `services/agent-orchestrator`): **68 passed, 68 total, exit 0** (8.67s).
 - All 18 AC oracle test functions verified present by name and passing:
   - `test_agent_profiles.py`: AC-1, AC-2, AC-3, AC-5, AC-6
   - `test_agent_profiles_api.py`: AC-4
@@ -75,7 +76,7 @@ pytest tests/test/test_mcp_policy.py tests/test/test_mcp_lifecycle.py \
   tests/test/test_mcp_connections.py tests/test/test_mcp_binding.py -q
 ```
 
-- Receipt `run_call_00_7raH1P6yj8jX0kAI3Ebf0129`: **68 passed, 68 total, exit 0** (161.92s).
+- Receipt `run_call_01_AOwKZGevxjffoXNdhH9t9620`: **68 passed, 68 total, exit 0** (170.66s).
 
 ### 3. Runtime / agent / settings regression (9 exact files)
 
@@ -87,9 +88,9 @@ pytest tests/test_test_architect.py tests/test/test_agent_runtime_contracts.py \
   tests/test/test_migration_ladder_projects.py -q
 ```
 
-- Receipt `run_call_01_zuAFF019D4QgfnFzZEyA4498`: **116 passed, 116 total, exit 0** (5.97s).
+- Receipt `run_call_02_vK0uUD3LdDglhIQR59MT5189`: **116 passed, 116 total, exit 0** (5.99s).
 
-### 4. M-023 released-module battery (9 exact files, after B-2 reconciliation)
+### 4. M-023 released-module battery (9 exact files)
 
 ```text
 pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py \
@@ -99,13 +100,7 @@ pytest tests/test/test_context_compression.py tests/test/test_compression_zero_l
   tests/test/test_settings_ui_theme.py -q
 ```
 
-- Pre-reconciliation run `run_call_02_JS9SG1AZ092AJ37j5xlm0768`: 77 passed, 1 failed
-  (78 total) — only `test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression`
-  (extra items `agents.profiles`, `agents.prompts`).
-- Post-reconciliation receipt `run_call_01_CR91GiGxUbM6TZoGfXtI9718`:
-  **109 passed, 109 total, exit 0** (19.46s).
-- Focused re-run `pytest "tests/test/test_context_compression.py::test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression" -q`:
-  **1 passed in 1.40s, exit 0**.
+- Receipt `run_call_03_B9o5HVe8MHlFczGb87cm2924`: **109 passed, 109 total, exit 0** (24.93s).
 
 ### 5. M-024 released-module battery (8 exact files)
 
@@ -116,7 +111,7 @@ pytest tests/test/test_scan_scope_opt_in.py tests/test/test_passive_finding_engi
   tests/test/test_campaign_evidence_root_binding.py tests/test/test_f047_evidence_v2.py -q
 ```
 
-- Receipt `run_call_01_mlU1Gv1D77dr9y79tYHd2834`: **70 passed, 70 total, exit 0** (6.65s).
+- Receipt `run_call_04_bquG9xqbNUcl0A3uKEfS1851`: **70 passed, 70 total, exit 0** (8.14s).
 
 ### 6. M-025 released-module battery (8 exact files)
 
@@ -127,24 +122,65 @@ pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_c
   tests/test_self_healing.py tests/test_healing_patch_persistence.py -q
 ```
 
-- First run `run_call_01_3R9ZxjppXzfMLXKPPosE2551`: 56 passed, 9 failed, 65 total —
-  all 9 failures in `test_f045_runner_healer.py` with
-  `schema unavailable: read C:\Users\quoctm\.local\share\ai-studio\turn-worktree\65f58541eaa7\l-3b49fc-mxwn1jfg\crates\qa-runner-mcp/../qa-core-py/contracts/ipc.schema.json: The system cannot find the path specified.`
-  Root cause: stale cached binary from the merged M-025 lane worktree (mtime 09:44,
-  before HEAD commit 11:06), not M-028 code. `cargo build -p qa-runner-mcp` (exit 0,
-  2.6s) refreshed `D:\Cache\cargo-target\debug\qa-runner-mcp.exe` from the current
-  checkout.
-- Post-rebuild receipt `run_call_00_133KdtZ7DvVqlf7KBc5k3763`: **65 passed, 65 total, exit 0** (8.83s).
+- Receipt `run_call_05_YH6jy7sOnhJyRUSX2pBF3377`: **65 passed, 65 total, exit 0** (9.74s).
 
 ### 7. Lint and invariant checks
 
 - `python -m ruff check app tests` (cwd `services/agent-orchestrator`): **exit 0**, "All checks passed!"
 - `python scripts/check_layers.py` (cwd `.`): **exit 0**, `check_layers: OK — 182 file(s) scanned, imports clean`
 
+## Rework re-verification — reviewer blockers B1 / B2 on 671cf17d4
+
+The code reviewer's two blocking findings from `08-review-report.md` were re-checked
+by source inspection and by an independent scratch probe
+(`w2_rework_probe.py`, cwd `services/agent-orchestrator`, exit 0, **15/15 checks
+PASS / ALL_OK**):
+
+### B1 `F094_ROLE_WIRING_MISSING` — run_step accepts `role`+`prompt_values`; callers pass `role`
+
+- `AgentRuntime.run_step` signature (`app/agents/runtime.py:746-764`) includes `role`
+  and `prompt_values` — probe B1a PASS.
+- Call sites pass `role` at every `run_step` call:
+  `app/agents/test_architect.py` (2 call sites) pass `role="test_architect"`;
+  `app/browser/browser_coder.py` (1 call site) passes `role="optimizer"` — probe B1b PASS
+  (AST check).
+- Behavioural probe (runtime constructed with no instance role):
+  - `run_step(..., role="test_architect", prompt_values={"name": "QA"})` against a
+    temporary v-probe template `"Hi {name}"` selected through a profile
+    `prompt_version="vp"` sent system `"Hi QA"`, temperature `0.3`, and
+    `last_prompt_ref == {"step_key": "probe-pv", "prompt_id": "test_architect", "prompt_version": "vp"}` — probes B1c–B1f PASS.
+  - Real `TestArchitect.generate_from_chat` on a runtime with `role=None` sent the
+    golden `test_architect` prompt, used profile temperature `0.3`, and recorded
+    `prompt_id="test_architect"` — probes B1g–B1i PASS.
+  - Real `BrowserCoderAgent._plan` passed `role="optimizer"` + `mcp_role="browser_coder"`
+    to `run_step` (spy runtime) — probe B1j PASS.
+
+### B2 `F095_FAILED_PROMPT_REF_MISSING` — FAILED checkpoint carries prompt_id/prompt_version
+
+- `AgentRuntime` FAILED `StepRecord` (budget-exceeded path, `token_budget=1`,
+  `role="test_architect"`): status `FAILED` with `prompt_id="test_architect"`,
+  `prompt_version="1"` — probe B2a PASS.
+- `Orchestrator` FAILED step whose action ran `run_step` with the step key the
+  orchestrator supplied (`R-PROBE-FAIL:00`, matching `last_prompt_ref.step_key`):
+  `task_steps.state = FAILED`, checkpoint JSON
+  `{"error": "RuntimeError: boom", "prompt_id": "test_architect", "prompt_version": "1"}`
+  — probe B2b PASS.
+- A later FAILED step that did not run its own LLM call does not inherit the earlier
+  step's prompt ref: step 0 DONE checkpoint carries `prompt_id`, step 1 FAILED
+  checkpoint is `{"error": "RuntimeError: no llm in this step"}` with no `prompt_id`
+  — probe B2c PASS.
+
+Note: the committed oracle files do not pin the real `TestArchitect`/`BrowserCoderAgent`
+role wiring or the FAILED-checkpoint prompt ref end-to-end (AC-18 oracle covers only
+the DONE checkpoint); the scratch probe above covers both. This QA seat's boundary
+forbids editing oracle tests, so the recommendation to add a permanent oracle for
+real-agent wiring and FAILED checkpoints is recorded for the oracle owner rather than
+applied.
+
 ## Black-box / observable behaviour verification
 
 - **HTTP routes via FastAPI test client** (oracle tests, receipt
-  `run_call_00_nZsrdXm8ugJ8ZFxyIc1i5549`):
+  `run_call_00_hKXMmH2dtwuLEaenmDQA0337`):
   - 401 token gate on `/agents/roles`, `/agents/profiles`, `/mcp/policy/simulate`
     (`test_role_catalog.py` lines 89-90, 252; `test_agent_profiles_api.py` 173-174).
   - 422 typed validation with zero rows on invalid profiles and prompt overrides
@@ -153,9 +189,9 @@ pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_c
   - 409 stale revision on PUT `/agents/profiles` (`test_agent_profiles_api.py` 130).
   - 503 `not_registered` on a bare app for `/agents/roles` and `GET/PUT /agents/profiles`,
     with 401/403 token gate checked before key logic (`test_role_catalog.py` 440-454).
-- **Default prompt SHA-256 golden** (independent wave-2 script, cwd
-  `services/agent-orchestrator`, exit 0): shipped defaults are byte-identical to the
-  pre-M-028 golden literals —
+- **Default prompt SHA-256 golden** (independent wave-2 script re-run on 671cf17d4,
+  cwd `services/agent-orchestrator`, exit 0, `ALL_OK`): shipped defaults are
+  byte-identical to the pre-M-028 golden literals —
   `test_architect` `8001bc152dc4231c503c753792572ac649b45f9307d9b087dd00af1be8539597`,
   `optimizer` `22d5025c880aedf7536e1d911e2a77681681376ab02e1c7f07b22f651f6a98b7`.
   Oracle AC-13 also asserts rendered default == golden and the step payload carries
@@ -180,15 +216,17 @@ tests from candidate `260a4a629` all match this 2-LLM-role contract and passed i
 
 `docs/modules/M-028-agent-profiles/qa/acceptance-map.json` carries all 18 rows with
 `status: "pass"` and wave-2 receipt evidence from
-`run_call_00_nZsrdXm8ugJ8ZFxyIc1i5549` plus the independent checks above.
+`run_call_00_hKXMmH2dtwuLEaenmDQA0337` (revision 671cf17d4) plus the independent
+checks above.
 
 ## Notes for the orchestrator
 
-- Two files changed outside `qa/**` for the verification battery: the 2-line additive
-  oracle reconciliation in `services/agent-orchestrator/tests/test/test_context_compression.py`
-  (B-2; no production source, no assertion weakened). The stale `qa-runner-mcp` binary
-  is a gitignored build artifact under `D:\Cache\cargo-target`.
-- Suggested journal line: M-028 wave 2 validated revision `27a252709`: 8-file oracle set
-  68/68; MCP 68/68; runtime/settings 116/116; M-023 109/109 (after enabling
-  `AGENT_SETTING_KEYS` in the M-023 shipped-composition oracle); M-024 70/70; M-025
-  65/65 (after rebuilding stale qa-runner-mcp); ruff and check_layers exit 0.
+- Both reviewer blockers (B1, B2) are verified resolved on 671cf17d4; no product
+  defect found in the rework.
+- Non-blocking oracle gap for the oracle owner: add permanent oracle assertions for
+  real `TestArchitect`/`BrowserCoderAgent` role wiring and FAILED-checkpoint
+  `prompt_id`/`prompt_version` (currently covered only by the QA scratch probe).
+- Suggested journal line: M-028 wave 2 re-validated rework revision `671cf17d4`:
+  8-file oracle set 68/68; MCP 68/68; runtime/settings 116/116; M-023 109/109;
+  M-024 70/70; M-025 65/65; ruff and check_layers exit 0; reviewer blockers B1/B2
+  verified by probe (15/15).

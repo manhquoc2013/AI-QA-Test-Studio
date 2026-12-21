@@ -20,3 +20,4 @@ verdict: Pass
 - Design plan seams + OD-1..OD-6; reviewer B1/B2/S1–S4 applied with no public shape breaks.
 ## Open risks with an owner
 - QA may add an oracle covering real `TestArchitect`/`BrowserCoderAgent` role wiring end-to-end (review B1 root) → `qa-engineer`; no blocking risk.
+- `docs/intel/_gates.json` needs `white_box_scopes.M-028` (4 bounded pytest command groups per the work order) so the M-028 `sdlc_stage_done` preflight stops falling back to the global list containing `tsc --noEmit -p apps/desktop-ui/tsconfig.json`. This seat's dispatch denies edits under `docs/intel/**` (edit refused: `docs/intel/_gates.json`); file left unchanged (no `M-028` key present). → owner: `engineering-project-manager` / whoever holds the `docs/intel/_gates.json` grant.
