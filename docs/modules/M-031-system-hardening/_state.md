@@ -10,7 +10,7 @@ depends-on:
   - M-014
 blocked-by: []
 created: 2026-12-19T02:56:53Z
-last-updated: 2026-12-21T08:10:54Z
+last-updated: 2026-12-21T08:11:00Z
 current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:56:53Z
@@ -55,7 +55,8 @@ completed-stages:
     artifact: docs/modules/M-031-system-hardening/dev/05-dev-w1-system-hardening.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-21T08:10:53Z
+    completed-at: 2026-12-21T08:10:57Z
+    handoff-checkpoint: msg_297a73ff7001Y13OI8sADH5VzG
   engineering-code-reviewer:
     verdict: Changes-requested
     artifact: docs/modules/M-031-system-hardening/reviewer/08-review-report.md
@@ -93,13 +94,13 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-031-system-hardening/reviewer/08-review-report.md
 kpi:
-  tokens-total: 27781455
+  tokens-total: 45644707
   cycle-time-start: 2026-12-19T02:56:53Z
   tokens-by-stage:
     engineering-business-analyst: 4200975
     engineering-solution-designer: 4034826
     engineering-qa-engineer-wave-1: 7972547
-    engineering-backend-developer-wave-1: 7576235
+    engineering-backend-developer-wave-1: 8931626
     engineering-qa-engineer-wave-2: 1634103
     engineering-code-reviewer: 2362769
   tokens-by-feature: {}
@@ -111,10 +112,10 @@ kpi:
     engineering-business-analyst: 0.1121
     engineering-solution-designer: 0.0915
     engineering-qa-engineer-wave-1: 0.1657
-    engineering-backend-developer-wave-1: 0.1375
+    engineering-backend-developer-wave-1: 0.1494
     engineering-qa-engineer-wave-2: 0.0412
     engineering-code-reviewer: 0.0645
-  cost-usd: 0.6124999999999999
+  cost-usd: 0.9112999999999999
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash

@@ -14,8 +14,10 @@ Pinned seams (OD-2/OD-3, to be aligned by the design plan):
 - JSON keys: ``mode``, ``days``, ``max_bundles_per_project``, ``candidates``,
   ``deleted`` (int count), ``bytes_freed`` (int), ``skipped`` (list of
   ``{project_id, run_id, reason}``); reasons ``running_campaign``,
-  ``latest_pass``, ``no_run_record``; usage errors typed as
-  ``{"error": {"code", "message"}}`` with exit 2;
+  ``latest_pass``, ``no_run_record``, ``invalid_layout``, ``invalid_timestamp``;
+  usage errors typed as ``{"error": {"code", "message"}}`` with exit 2, and a
+  campaigns read error other than "no such table" refuses prune (exit 2
+  ``maintenance_error``) before any deletion (fail-closed, R1/B1);
 - opt-in ``--vacuum`` runs ``VACUUM`` then ``ANALYZE`` only with ``--apply``.
 
 Deterministic and offline: temp SQLite + temp evidence trees, stdlib + pytest,
@@ -25,6 +27,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 import re
 import runpy
 import sqlite3
@@ -963,3 +966,220 @@ def test_f103_ac9_vacuum_analyze_only_with_apply_flag_and_dry_run_writes_nothing
     assert any(name.startswith("sqlite_stat") for name in stats), (
         f"ANALYZE left no sqlite_stat table; sqlite_master stats={stats}"
     )
+
+
+# ------------------------------------------ AC-6 R1: fail-closed + safe skips
+
+
+def _make_dir_link(link: Path, target: Path) -> bool:
+    """Create a directory link (symlink or NTFS junction); True on success."""
+    try:
+        os.symlink(target, link, target_is_directory=True)
+        return True
+    except (OSError, NotImplementedError):
+        pass
+    if os.name == "nt":
+        try:
+            import _winapi
+
+            create_junction = getattr(_winapi, "CreateJunction", None)
+            if create_junction is not None:
+                create_junction(str(target), str(link))
+                return True
+        except (ImportError, AttributeError, OSError):
+            pass
+    return False
+
+
+def _remove_dir_link(link: Path) -> None:
+    if not os.path.lexists(link):
+        return
+    try:
+        if os.name == "nt":
+            os.rmdir(link)
+        else:
+            os.unlink(link)
+    except OSError:
+        pass
+
+
+def _seed_run_raw_timestamp(
+    conn: sqlite3.Connection, run_id: str, *, created_at: str, case_id: str, verdict: str = "FAIL"
+) -> None:
+    _seed_case(conn, case_id)
+    conn.execute(
+        "INSERT INTO execution_runs (id, project_id, case_id, runner_type, status, exit_code,"
+        " duration_ms, created_at, campaign_id, verdict) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (run_id, PROJECT_ID, case_id, "playwright", verdict, 1, 10, created_at, None, verdict),
+    )
+    conn.commit()
+
+
+def test_f103_ac6_campaigns_read_error_fails_closed_before_deletion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """B1: a campaigns read error other than 'no such table' must refuse prune (exit 2)."""
+    from app.evidence.store import EvidenceError, prune_evidence
+
+    db_path = _make_db(tmp_path)
+    evidence_root = tmp_path / "evidence"
+    conn = _connect(db_path)
+    try:
+        _seed_project(conn)
+        _seed_campaign(conn, "CAMP-RUNNING", "running")
+        _seed_run(
+            conn, "RUN-CAMP", case_id="TC-FC1", ago_days=30, verdict="FAIL",
+            campaign_id="CAMP-RUNNING",
+        )
+        _seed_run(conn, "RUN-FREE", case_id="TC-FC2", ago_days=30, verdict="FAIL")
+        conn.commit()
+        _set_retention(conn, 7, 0)
+    finally:
+        conn.close()
+
+    camp_dir = _write_evidence(evidence_root, "RUN-CAMP", {"manifest.json": b"{}"})
+    free_dir = _write_evidence(evidence_root, "RUN-FREE", {"manifest.json": b"{}"})
+    before_rows = _run_ids(db_path)
+
+    # Healthy schema baseline: RUN-CAMP is protected, RUN-FREE is the only candidate.
+    code, out, err = _run_cli(
+        ["maintenance", "prune", "--dry-run", "--json"],
+        db_path=db_path,
+        evidence_root=evidence_root,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+    )
+    assert code == 0, f"dry-run must exit 0; rc={code} out={out!r} err={err!r}"
+    baseline = _json_stdout(out)
+    assert _candidate_ids(baseline) == ["RUN-FREE"], baseline
+    assert "running_campaign" in _skipped_reasons(baseline, "RUN-CAMP"), baseline
+
+    # Break the schema: campaigns exists but has no status column -> OperationalError
+    # "no such column: status" (not the tolerated "no such table").
+    broken = _connect(db_path)
+    try:
+        broken.execute("PRAGMA foreign_keys = OFF")
+        broken.execute("DROP TABLE campaigns")
+        broken.execute("CREATE TABLE campaigns (id TEXT PRIMARY KEY)")
+        broken.commit()
+    finally:
+        broken.close()
+
+    # Direct seam: prune_evidence refuses with EvidenceError and deletes nothing.
+    direct = _connect(db_path)
+    try:
+        with pytest.raises(EvidenceError):
+            prune_evidence(direct, evidence_root, days=7, apply=True)
+    finally:
+        direct.close()
+    assert camp_dir.exists() and free_dir.exists(), (
+        "prune deleted evidence despite a campaigns read error"
+    )
+
+    # CLI seam: typed maintenance_error, exit 2, directories and DB rows intact.
+    code, out, err = _run_cli(
+        ["maintenance", "prune", "--apply", "--json"],
+        db_path=db_path,
+        evidence_root=evidence_root,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+    )
+    assert code == 2, (
+        f"campaigns read error must exit 2 (fail closed); rc={code} out={out!r} err={err!r}"
+    )
+    payload = _json_stdout(out)
+    error = payload.get("error")
+    assert isinstance(error, dict), f"exit-2 payload must carry a typed error: {payload!r}"
+    assert error.get("code") == "maintenance_error", f"expected maintenance_error; got {error!r}"
+    assert str(error.get("message", "")).strip(), f"typed error lacks a message: {error!r}"
+    assert "Traceback" not in out + err
+    assert camp_dir.exists() and free_dir.exists(), (
+        "prune deleted evidence despite a campaigns read error"
+    )
+    assert _run_ids(db_path) == before_rows, "prune must never delete execution_runs rows"
+
+
+def test_f103_ac6_skips_link_layouts_and_invalid_timestamps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """R1: link-like layouts and unparsable created_at are skipped without deletion."""
+    db_path = _make_db(tmp_path)
+    evidence_root = tmp_path / "evidence"
+    conn = _connect(db_path)
+    try:
+        _seed_project(conn)
+        _seed_run(conn, "RUN-CONTROL", case_id="TC-L0", ago_days=20, verdict="FAIL")
+        _seed_run(conn, "RUN-NESTED-LINK", case_id="TC-L1", ago_days=20, verdict="FAIL")
+        _seed_run(conn, "RUN-DIR-LINK", case_id="TC-L2", ago_days=20, verdict="FAIL")
+        _seed_run_raw_timestamp(
+            conn, "RUN-INVALID-TS", created_at="not-a-timestamp", case_id="TC-L3"
+        )
+        _seed_run_raw_timestamp(conn, "RUN-EMPTY-TS", created_at="", case_id="TC-L4")
+        conn.commit()
+        _set_retention(conn, 7, 0)
+    finally:
+        conn.close()
+
+    control_dir = _write_evidence(evidence_root, "RUN-CONTROL", {"manifest.json": b"{}"})
+    nested_dir = _write_evidence(evidence_root, "RUN-NESTED-LINK", {"manifest.json": b"{}"})
+    outside_target = tmp_path / "outside-target"
+    outside_target.mkdir()
+    (outside_target / "precious.txt").write_bytes(b"keep")
+    nested_link = nested_dir / "linked"
+    if not _make_dir_link(nested_link, outside_target):
+        pytest.skip("platform cannot create directory links")
+
+    run_link_target = tmp_path / "outside-run"
+    run_link_target.mkdir()
+    (run_link_target / "manifest.json").write_bytes(b"keep")
+    run_dir_link = evidence_root / PROJECT_ID / "RUN-DIR-LINK"
+    (evidence_root / PROJECT_ID).mkdir(parents=True, exist_ok=True)
+    if not _make_dir_link(run_dir_link, run_link_target):
+        _remove_dir_link(nested_link)
+        pytest.skip("platform cannot create directory links")
+
+    invalid_ts_dir = _write_evidence(evidence_root, "RUN-INVALID-TS", {"manifest.json": b"{}"})
+    empty_ts_dir = _write_evidence(evidence_root, "RUN-EMPTY-TS", {"manifest.json": b"{}"})
+    before_rows = _run_ids(db_path)
+    try:
+        code, out, err = _run_cli(
+            ["maintenance", "prune", "--apply", "--json"],
+            db_path=db_path,
+            evidence_root=evidence_root,
+            monkeypatch=monkeypatch,
+            capsys=capsys,
+        )
+        assert code == 0, f"apply must exit 0; rc={code} out={out!r} err={err!r}"
+        payload = _json_stdout(out)
+        _assert_payload_shape(payload)
+
+        # Control: a normal expired run is still deleted, so prune really ran.
+        assert not control_dir.exists(), "prune failed to delete the eligible control run"
+        assert _candidate_ids(payload) == ["RUN-CONTROL"], payload
+        assert payload["deleted"] == 1, payload
+
+        # Nested link-like entry: whole run dir skipped invalid_layout, target intact.
+        assert nested_dir.exists(), "prune touched a run dir containing a link-like entry"
+        assert os.path.lexists(nested_link), "prune removed the nested link entry"
+        assert (outside_target / "precious.txt").read_bytes() == b"keep"
+        assert "RUN-NESTED-LINK" not in _candidate_ids(payload), payload
+        assert "invalid_layout" in _skipped_reasons(payload, "RUN-NESTED-LINK"), payload
+
+        # Link-like run dir itself: never followed, never a candidate, never deleted.
+        assert os.path.lexists(run_dir_link), "prune removed a link-like run dir"
+        assert (run_link_target / "manifest.json").read_bytes() == b"keep"
+        assert "RUN-DIR-LINK" not in _candidate_ids(payload), payload
+
+        # Unparsable / empty created_at: skipped invalid_timestamp, dirs intact.
+        for run_id, directory in (
+            ("RUN-INVALID-TS", invalid_ts_dir),
+            ("RUN-EMPTY-TS", empty_ts_dir),
+        ):
+            assert directory.exists(), f"prune deleted run dir with invalid timestamp {run_id}"
+            assert run_id not in _candidate_ids(payload), payload
+            assert "invalid_timestamp" in _skipped_reasons(payload, run_id), payload
+
+        assert _run_ids(db_path) == before_rows, "prune must never delete execution_runs rows"
+    finally:
+        _remove_dir_link(nested_link)
+        _remove_dir_link(run_dir_link)
