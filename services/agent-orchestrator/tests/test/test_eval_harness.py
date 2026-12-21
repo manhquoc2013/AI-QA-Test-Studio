@@ -183,6 +183,32 @@ def test_f099_ac2_replay_byte_identical_and_compare_scorecards_deltas(
     assert len(rows) == 2, f"each run writes one row (AC-1): {len(rows)}"
     left, right = rows[0], rows[1]
     assert left["id"] != right["id"], "two runs are two distinct rows"
+    raw_fixture_data = info.get("data")
+    fixture_meta = raw_fixture_data if isinstance(raw_fixture_data, dict) else {}
+    expected_prompt = fixture_meta.get("prompt_version")
+    expected_model = fixture_meta.get("model_key")
+    assert isinstance(expected_prompt, str) and expected_prompt, (
+        f"the fixture suite must declare prompt_version: {expected_prompt!r}"
+    )
+    assert isinstance(expected_model, str) and expected_model, (
+        f"the fixture suite must declare model_key: {expected_model!r}"
+    )
+    for row in (left, right):
+        assert row["suite"] == suite, row
+        assert row["variant"] == "replay", row
+        assert row["prompt_version"] == expected_prompt, (
+            f"AC-2: the stored row must record the suite prompt_version "
+            f"{expected_prompt!r}, got {row['prompt_version']!r}"
+        )
+        assert row["model_key"] == expected_model, (
+            f"AC-2: the stored row must record the suite model_key "
+            f"{expected_model!r}, got {row['model_key']!r}"
+        )
+        assert row["policy_version"] == "m017.2", (
+            f"AC-2: the stored row must record policy_version 'm017.2', "
+            f"got {row['policy_version']!r}"
+        )
+        assert row["created_at"], "created_at must be recorded"
     assert _stable_row(left) == _stable_row(right), (
         "replaying the same suite + fixture must be byte-identical except id/created_at"
     )

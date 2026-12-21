@@ -1,0 +1,110 @@
+{
+  "white_box": false,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "ran": true,
+      "pass": false,
+      "summaries": [
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_eval_harness.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 6,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1917
+          },
+          "at": "2026-12-21T07:27:36.792Z",
+          "input_revision": "inputs-git:fb1f33230e6f40eb460c99d183cf5d8622e23452e688881ea7534715ecf0d14f"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_work_scorecard.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 5,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1999
+          },
+          "at": "2026-12-21T07:27:42.396Z",
+          "input_revision": "inputs-git:fb1f33230e6f40eb460c99d183cf5d8622e23452e688881ea7534715ecf0d14f"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_reasoning_policy_v2.py services/agent-orchestrator/tests/test/test_reasoning_compat.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 6,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 1942
+          },
+          "at": "2026-12-21T07:27:48.330Z",
+          "input_revision": "inputs-git:fb1f33230e6f40eb460c99d183cf5d8622e23452e688881ea7534715ecf0d14f"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_reasoning_signals.py services/agent-orchestrator/tests/test/test_reasoning_complexity.py services/agent-orchestrator/tests/test/test_campaign_report.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_resolve.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 93,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 4672
+          },
+          "at": "2026-12-21T07:27:56.481Z",
+          "input_revision": "inputs-git:fb1f33230e6f40eb460c99d183cf5d8622e23452e688881ea7534715ecf0d14f"
+        }
+      ],
+      "commands": 4,
+      "failed": [],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": false,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_eval_harness.py": {
+          "at": "2026-12-21T07:27:36.792Z",
+          "input_revision": "inputs-git:fb1f33230e6f40eb460c99d183cf5d8622e23452e688881ea7534715ecf0d14f",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_work_scorecard.py": {
+          "at": "2026-12-21T07:27:42.396Z",
+          "input_revision": "inputs-git:fb1f33230e6f40eb460c99d183cf5d8622e23452e688881ea7534715ecf0d14f",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_reasoning_policy_v2.py services/agent-orchestrator/tests/test/test_reasoning_compat.py": {
+          "at": "2026-12-21T07:27:48.330Z",
+          "input_revision": "inputs-git:fb1f33230e6f40eb460c99d183cf5d8622e23452e688881ea7534715ecf0d14f",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_reasoning_signals.py services/agent-orchestrator/tests/test/test_reasoning_complexity.py services/agent-orchestrator/tests/test/test_campaign_report.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_resolve.py": {
+          "at": "2026-12-21T07:27:56.481Z",
+          "input_revision": "inputs-git:fb1f33230e6f40eb460c99d183cf5d8622e23452e688881ea7534715ecf0d14f",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
+    }
+  },
+  "at": "2026-12-21T07:27:36.792Z",
+  "merged_at": "2026-12-21T07:27:56.481Z"
+}

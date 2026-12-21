@@ -270,7 +270,9 @@ def test_f101_ac11_profile_bounds_clamp_effort_and_reason_profile_clamp(
 def test_f101_ac13_calibrated_true_deterministic_offline_and_fallback_without_eval_data(
     tmp_path, monkeypatch
 ):
-    """AC-13/BR-10: calibrated=true is offline + deterministic; no eval data -> default policy."""
+    """AC-13/BR-10: calibrated=true bands from the reasoning_policy scorecard, offline + deterministic; no eval data -> default policy."""
+    from app.agents import complexity
+    from app.agents.reasoning_calibration import CALIBRATION_SUITE, thresholds_for_score
     from app.agents.runtime import AgentRuntime
 
     monkeypatch.delenv("QA_REASONING_DISABLED", raising=False)
@@ -289,10 +291,19 @@ def test_f101_ac13_calibrated_true_deterministic_offline_and_fallback_without_ev
             llm,
             settings=app.state.settings,
             project_id=PROJECT_ID,
-            role="test_architect",
             base_max_tokens=2048,
         )
-        runtime.run_step("analysis.design", system="x" * 1600, user="u", schema=_Out)
+        # Roleless step: prompt 1601 chars = 4, analysis = 10, context_items=1 = 3,
+        # so the step score is 17: "low" under the default bands (15, 35, 60) but
+        # "minimal" under the score-0.8 calibrated bands (20, 46, 78), which
+        # discriminates the calibrated decision from the default one.
+        runtime.run_step(
+            "analysis.design",
+            system="x" * 1600,
+            user="u",
+            schema=_Out,
+            context_items=1,
+        )
         return _trace(runtime)
 
     default_record = run_step()
@@ -307,19 +318,48 @@ def test_f101_ac13_calibrated_true_deterministic_offline_and_fallback_without_ev
     assert fallback.level == default_record.level and fallback.effort == default_record.effort
     assert fallback.policy_version == "m017.2", fallback
 
-    # seed one eval scorecard row -> calibrated path is deterministic and offline
+    # seed one reasoning_policy eval scorecard -> calibrated thresholds must apply
+    assert CALIBRATION_SUITE == "reasoning_policy", CALIBRATION_SUITE
+    calibrated_thresholds = thresholds_for_score(0.8)
+    assert calibrated_thresholds != complexity.BAND_THRESHOLDS, (
+        f"seed score 0.8 must move the bands: {calibrated_thresholds} vs "
+        f"{complexity.BAND_THRESHOLDS}"
+    )
     conn.execute(
         "INSERT INTO eval_scorecards (id, suite, variant, prompt_version, model_key,"
         " policy_version, score, passed, total, details_json, created_at)"
-        " VALUES ('EV-CAL-1', 'agent-baseline', 'baseline', NULL, NULL, 'm017.2',"
+        " VALUES ('EV-CAL-1', ?, 'baseline', NULL, NULL, 'm017.2',"
         " 0.8, 8, 10, ?, '2026-12-21T00:00:00Z')",
-        ('{"cases": []}',),
+        (CALIBRATION_SUITE, '{"cases": []}'),
     )
     conn.commit()
     first = run_step()
     second = run_step()
-    assert first.score == second.score, "calibrated decision must be deterministic"
+    assert first.score == second.score == default_record.score, (
+        "calibration changes banding, not the deterministic score"
+    )
     assert first.level == second.level and first.effort == second.effort
     assert first.policy_version == "m017.2"
     assert 0 <= first.score <= 100, first.score
+    default_level = complexity.level_for_score(first.score)
+    expected_level = complexity.level_for_score(
+        first.score, thresholds=calibrated_thresholds
+    )
+    assert expected_level != default_level, (
+        f"score {first.score} must fall between default {complexity.BAND_THRESHOLDS} "
+        f"and calibrated {calibrated_thresholds}"
+    )
+    assert fallback.level == default_level, (
+        f"without the reasoning_policy row the default bands must apply: "
+        f"{fallback.level!r} vs {default_level!r}"
+    )
+    assert first.level == expected_level, (
+        "calibrated=true must band by the reasoning_policy scorecard: "
+        f"level={first.level!r} expected={expected_level!r} score={first.score} "
+        f"thresholds={calibrated_thresholds}"
+    )
+    assert first.level != fallback.level and first.effort != fallback.effort, (
+        f"calibrated decision must differ from the default decision: "
+        f"{first.level!r} vs {fallback.level!r}"
+    )
     assert attempts == [], f"calibration attempted network: {attempts}"
