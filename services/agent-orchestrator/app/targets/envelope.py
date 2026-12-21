@@ -73,6 +73,12 @@ def sanitize_node(node: dict[str, Any]) -> dict[str, Any]:
     out["depth"] = int(out.get("depth", 0))
     parent = out.get("parent_ref")
     out["parent_ref"] = str(parent) if parent is not None else None
+    # SEC-R-3: every extra scalar (e.g. Android resource_id/class_name) is masked
+    # and markup-stripped like the named fields — no raw device text leaves here.
+    for key in list(out):
+        if key in {"ref", "role", "name", "value", "depth", "parent_ref"}:
+            continue
+        out[key] = clean_scalar(out[key])
     return out
 
 

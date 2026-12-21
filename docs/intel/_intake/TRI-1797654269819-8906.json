@@ -1,0 +1,872 @@
+{
+  "request_id": "ses_d73bad7f5ffeFHHgmwL41FbkEO/msg_28c8b16e7001uIaPevSfP8eByr/call_00_nBckzp4RaBVsRqsUaXca5961",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 95,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "security"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797654269819-8906",
+  "created_at": 1797654270633,
+  "request_summary": "Gỡ kẹt lần merge lane M-023 (l-322bb0) vào main: giải quyết conflict docs/JOURNAL.md, docs/intel/_gates.json, docs/intel/_meta.json; khôi phục toàn bộ _evidence.json của M-001..M-020 về bản main (loại thay đổi white_box:false do evidence-auditor quét nhầm); bỏ tệp ADR-020 trùng số của lane",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "docs/adr/ADR-020-context-compression-order.md",
+      "docs/intel/_gates.json",
+      "docs/intel/_meta.json",
+      "docs/modules/M-001-foundation/_evidence.json",
+      "docs/modules/M-001-foundation/_features/F-001-spec-rename/_evidence.json",
+      "docs/modules/M-001-foundation/_features/F-002-adr-records/_evidence.json",
+      "docs/modules/M-001-foundation/_features/F-003-check-layers-invariant/_evidence.json",
+      "docs/modules/M-001-foundation/_features/F-004-monorepo-skeleton/_evidence.json",
+      "docs/modules/M-002-core-storage/_evidence.json",
+      "docs/modules/M-002-core-storage/_features/F-005-single-writer-queue/_evidence.json",
+      "docs/modules/M-002-core-storage/_features/F-006-sqlite-schema/_evidence.json",
+      "docs/modules/M-002-core-storage/_features/F-007-repository-sop-models/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_features/F-008-secret-masker/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_features/F-009-intent-router/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_features/F-010-chunker-auto-continuation/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_features/F-011-document-parsers/_evidence.json",
+      "docs/modules/M-004-agent-runtime/_evidence.json",
+      "docs/modules/M-004-agent-runtime/_features/F-012-agent-runtime-hooks/_evidence.json",
+      "docs/modules/M-004-agent-runtime/_features/F-013-idempotency-keys/_evidence.json",
+      "docs/modules/M-004-agent-runtime/_features/F-014-llm-adapter/_evidence.json",
+      "docs/modules/M-004-agent-runtime/_features/F-015-test-architect-agent/_evidence.json",
+      "docs/modules/M-005-rust-mcp-servers/_evidence.json",
+      "docs/modules/M-005-rust-mcp-servers/_features/F-016-shared-ipc-contract/_evidence.json",
+      "docs/modules/M-005-rust-mcp-servers/_features/F-017-qa-runner-mcp/_evidence.json",
+      "docs/modules/M-005-rust-mcp-servers/_features/F-018-qa-workspace-mcp/_evidence.json",
+      "docs/modules/M-006-browser-self-healing/_evidence.json",
+      "docs/modules/M-006-browser-self-healing/_features/F-019-a11y-snapshot/_evidence.json",
+      "docs/modules/M-006-browser-self-healing/_features/F-020-browser-coder-pom/_evidence.json",
+      "docs/modules/M-006-browser-self-healing/_features/F-021-dual-loop-self-healing/_evidence.json",
+      "docs/modules/M-006-browser-self-healing/_features/F-022-evidence-store/_evidence.json",
+      "docs/modules/M-007-tauri-desktop-ui/_evidence.json",
+      "docs/modules/M-007-tauri-desktop-ui/_features/F-023-three-pane-layout/_evidence.json",
+      "docs/modules/M-007-tauri-desktop-ui/_features/F-024-supervisor-rs/_evidence.json",
+      "docs/modules/M-007-tauri-desktop-ui/_features/F-025-react-components-hooks/_evidence.json",
+      "docs/modules/M-009-runtime-platform/_evidence.json",
+      "docs/modules/M-009-runtime-platform/_features/F-026-ws-bridge/_evidence.json",
+      "docs/modules/M-009-runtime-platform/_features/F-027-project-lifecycle/_evidence.json",
+      "docs/modules/M-009-runtime-platform/_features/F-028-orchestrator-dag/_evidence.json",
+      "docs/modules/M-009-runtime-platform/_features/F-029-snapshot-tool/_evidence.json",
+      "docs/modules/M-010-page-analysis/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-030-playwright-mcp-adapter/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-031-crawler-inventory/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-032-element-form-model/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-033-api-capture/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-034-flow-graph/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-035-site-model-store/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_features/F-036-coverage-matrix/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_features/F-037-scenario-generator/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_features/F-038-case-generator/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_features/F-039-script-codegen-v2/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_features/F-040-api-test-traceability/_evidence.json",
+      "docs/modules/M-012-account-test-data/_evidence.json",
+      "docs/modules/M-012-account-test-data/_features/F-041-data-contract-persona/_evidence.json",
+      "docs/modules/M-012-account-test-data/_features/F-042-data-providers/_evidence.json",
+      "docs/modules/M-012-account-test-data/_features/F-043-account-lease/_evidence.json",
+      "docs/modules/M-012-account-test-data/_features/F-044-secret-ref-scan/_evidence.json",
+      "docs/modules/M-013-execution-healing/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-046-analyzer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/_evidence.json",
+      "docs/modules/M-014-extension-platform/_evidence.json",
+      "docs/modules/M-014-extension-platform/_features/F-048-rule-engine/_evidence.json",
+      "docs/modules/M-014-extension-platform/_features/F-049-skill-registry/_evidence.json",
+      "docs/modules/M-014-extension-platform/_features/F-050-mcp-registry/_evidence.json",
+      "docs/modules/M-014-extension-platform/_features/F-051-permissions-audit/_evidence.json",
+      "docs/modules/M-015-configuration-core/_evidence.json",
+      "docs/modules/M-015-configuration-core/_features/F-054-typed-settings-registry/_evidence.json",
+      "docs/modules/M-015-configuration-core/_features/F-055-scope-precedence/_evidence.json",
+      "docs/modules/M-015-configuration-core/_features/F-056-settings-api-audit/_evidence.json",
+      "docs/modules/M-016-model-connections/_evidence.json",
+      "docs/modules/M-016-model-connections/_features/F-057-provider-records/_evidence.json",
+      "docs/modules/M-016-model-connections/_features/F-058-secrets-connection-test/_evidence.json",
+      "docs/modules/M-016-model-connections/_features/F-059-role-model-bindings/_evidence.json",
+      "docs/modules/M-016-model-connections/_features/F-060-runtime-wiring-factory/_evidence.json",
+      "docs/modules/M-017-adaptive-reasoning/_evidence.json",
+      "docs/modules/M-017-adaptive-reasoning/_features/F-061-complexity-signals/_evidence.json",
+      "docs/modules/M-017-adaptive-reasoning/_features/F-062-effort-policy/_evidence.json",
+      "docs/modules/M-017-adaptive-reasoning/_features/F-063-reasoning-enforcement/_evidence.json",
+      "docs/modules/M-018-mcp-connections-policies/_evidence.json",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-064-mcp-connection-management/_evidence.json",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-065-mcp-usage-policy/_evidence.json",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-066-mcp-lifecycle-health/_evidence.json",
+      "docs/modules/M-019-skill-packages/_evidence.json",
+      "docs/modules/M-019-skill-packages/_features/F-067-skill-install-validate/_evidence.json",
+      "docs/modules/M-019-skill-packages/_features/F-068-skill-scope-version/_evidence.json",
+      "docs/modules/M-019-skill-packages/_features/F-069-skill-execution-conditions/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_features/F-070-design-tokens-primitives/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/_evidence.json"
+    ],
+    "impact_files": [
+      "docs/adr/ADR-020-context-compression-order.md",
+      "docs/intel/_gates.json",
+      "docs/intel/_meta.json",
+      "docs/modules/M-001-foundation/_evidence.json",
+      "docs/modules/M-001-foundation/_features/F-001-spec-rename/_evidence.json",
+      "docs/modules/M-001-foundation/_features/F-002-adr-records/_evidence.json",
+      "docs/modules/M-001-foundation/_features/F-003-check-layers-invariant/_evidence.json",
+      "docs/modules/M-001-foundation/_features/F-004-monorepo-skeleton/_evidence.json",
+      "docs/modules/M-002-core-storage/_evidence.json",
+      "docs/modules/M-002-core-storage/_features/F-005-single-writer-queue/_evidence.json",
+      "docs/modules/M-002-core-storage/_features/F-006-sqlite-schema/_evidence.json",
+      "docs/modules/M-002-core-storage/_features/F-007-repository-sop-models/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_features/F-008-secret-masker/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_features/F-009-intent-router/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_features/F-010-chunker-auto-continuation/_evidence.json",
+      "docs/modules/M-003-security-ingestion/_features/F-011-document-parsers/_evidence.json",
+      "docs/modules/M-004-agent-runtime/_evidence.json",
+      "docs/modules/M-004-agent-runtime/_features/F-012-agent-runtime-hooks/_evidence.json",
+      "docs/modules/M-004-agent-runtime/_features/F-013-idempotency-keys/_evidence.json",
+      "docs/modules/M-004-agent-runtime/_features/F-014-llm-adapter/_evidence.json",
+      "docs/modules/M-004-agent-runtime/_features/F-015-test-architect-agent/_evidence.json",
+      "docs/modules/M-005-rust-mcp-servers/_evidence.json",
+      "docs/modules/M-005-rust-mcp-servers/_features/F-016-shared-ipc-contract/_evidence.json",
+      "docs/modules/M-005-rust-mcp-servers/_features/F-017-qa-runner-mcp/_evidence.json",
+      "docs/modules/M-005-rust-mcp-servers/_features/F-018-qa-workspace-mcp/_evidence.json",
+      "docs/modules/M-006-browser-self-healing/_evidence.json",
+      "docs/modules/M-006-browser-self-healing/_features/F-019-a11y-snapshot/_evidence.json",
+      "docs/modules/M-006-browser-self-healing/_features/F-020-browser-coder-pom/_evidence.json",
+      "docs/modules/M-006-browser-self-healing/_features/F-021-dual-loop-self-healing/_evidence.json",
+      "docs/modules/M-006-browser-self-healing/_features/F-022-evidence-store/_evidence.json",
+      "docs/modules/M-007-tauri-desktop-ui/_evidence.json",
+      "docs/modules/M-007-tauri-desktop-ui/_features/F-023-three-pane-layout/_evidence.json",
+      "docs/modules/M-007-tauri-desktop-ui/_features/F-024-supervisor-rs/_evidence.json",
+      "docs/modules/M-007-tauri-desktop-ui/_features/F-025-react-components-hooks/_evidence.json",
+      "docs/modules/M-009-runtime-platform/_evidence.json",
+      "docs/modules/M-009-runtime-platform/_features/F-026-ws-bridge/_evidence.json",
+      "docs/modules/M-009-runtime-platform/_features/F-027-project-lifecycle/_evidence.json",
+      "docs/modules/M-009-runtime-platform/_features/F-028-orchestrator-dag/_evidence.json",
+      "docs/modules/M-009-runtime-platform/_features/F-029-snapshot-tool/_evidence.json",
+      "docs/modules/M-010-page-analysis/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-030-playwright-mcp-adapter/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-031-crawler-inventory/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-032-element-form-model/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-033-api-capture/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-034-flow-graph/_evidence.json",
+      "docs/modules/M-010-page-analysis/_features/F-035-site-model-store/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_features/F-036-coverage-matrix/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_features/F-037-scenario-generator/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_features/F-038-case-generator/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_features/F-039-script-codegen-v2/_evidence.json",
+      "docs/modules/M-011-artifact-generation/_features/F-040-api-test-traceability/_evidence.json",
+      "docs/modules/M-012-account-test-data/_evidence.json",
+      "docs/modules/M-012-account-test-data/_features/F-041-data-contract-persona/_evidence.json",
+      "docs/modules/M-012-account-test-data/_features/F-042-data-providers/_evidence.json",
+      "docs/modules/M-012-account-test-data/_features/F-043-account-lease/_evidence.json",
+      "docs/modules/M-012-account-test-data/_features/F-044-secret-ref-scan/_evidence.json",
+      "docs/modules/M-013-execution-healing/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-046-analyzer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/_evidence.json",
+      "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/_evidence.json",
+      "docs/modules/M-014-extension-platform/_evidence.json",
+      "docs/modules/M-014-extension-platform/_features/F-048-rule-engine/_evidence.json",
+      "docs/modules/M-014-extension-platform/_features/F-049-skill-registry/_evidence.json",
+      "docs/modules/M-014-extension-platform/_features/F-050-mcp-registry/_evidence.json",
+      "docs/modules/M-014-extension-platform/_features/F-051-permissions-audit/_evidence.json",
+      "docs/modules/M-015-configuration-core/_evidence.json",
+      "docs/modules/M-015-configuration-core/_features/F-054-typed-settings-registry/_evidence.json",
+      "docs/modules/M-015-configuration-core/_features/F-055-scope-precedence/_evidence.json",
+      "docs/modules/M-015-configuration-core/_features/F-056-settings-api-audit/_evidence.json",
+      "docs/modules/M-016-model-connections/_evidence.json",
+      "docs/modules/M-016-model-connections/_features/F-057-provider-records/_evidence.json",
+      "docs/modules/M-016-model-connections/_features/F-058-secrets-connection-test/_evidence.json",
+      "docs/modules/M-016-model-connections/_features/F-059-role-model-bindings/_evidence.json",
+      "docs/modules/M-016-model-connections/_features/F-060-runtime-wiring-factory/_evidence.json",
+      "docs/modules/M-017-adaptive-reasoning/_evidence.json",
+      "docs/modules/M-017-adaptive-reasoning/_features/F-061-complexity-signals/_evidence.json",
+      "docs/modules/M-017-adaptive-reasoning/_features/F-062-effort-policy/_evidence.json",
+      "docs/modules/M-017-adaptive-reasoning/_features/F-063-reasoning-enforcement/_evidence.json",
+      "docs/modules/M-018-mcp-connections-policies/_evidence.json",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-064-mcp-connection-management/_evidence.json",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-065-mcp-usage-policy/_evidence.json",
+      "docs/modules/M-018-mcp-connections-policies/_features/F-066-mcp-lifecycle-health/_evidence.json",
+      "docs/modules/M-019-skill-packages/_evidence.json",
+      "docs/modules/M-019-skill-packages/_features/F-067-skill-install-validate/_evidence.json",
+      "docs/modules/M-019-skill-packages/_features/F-068-skill-scope-version/_evidence.json",
+      "docs/modules/M-019-skill-packages/_features/F-069-skill-execution-conditions/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_features/F-070-design-tokens-primitives/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/_evidence.json",
+      "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/_evidence.json"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [
+      {
+        "group": "security",
+        "path": "docs/modules/M-003-security-ingestion/_features/F-008-secret-masker/_evidence.json"
+      },
+      {
+        "group": "security",
+        "path": "docs/modules/M-012-account-test-data/_features/F-044-secret-ref-scan/_evidence.json"
+      },
+      {
+        "group": "security",
+        "path": "docs/modules/M-016-model-connections/_features/F-058-secrets-connection-test/_evidence.json"
+      }
+    ],
+    "dev_footprint": "frontend",
+    "write_parts": [
+      {
+        "root": "docs/adr",
+        "files": [
+          "docs/adr/ADR-020-context-compression-order.md"
+        ]
+      },
+      {
+        "root": "docs/intel/_gates.json",
+        "files": [
+          "docs/intel/_gates.json"
+        ]
+      },
+      {
+        "root": "docs/intel/_meta.json",
+        "files": [
+          "docs/intel/_meta.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-001-foundation",
+        "files": [
+          "docs/modules/M-001-foundation/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-001-foundation/_features/F-001-spec-rename",
+        "files": [
+          "docs/modules/M-001-foundation/_features/F-001-spec-rename/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-001-foundation/_features/F-002-adr-records",
+        "files": [
+          "docs/modules/M-001-foundation/_features/F-002-adr-records/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-001-foundation/_features/F-003-check-layers-invariant",
+        "files": [
+          "docs/modules/M-001-foundation/_features/F-003-check-layers-invariant/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-001-foundation/_features/F-004-monorepo-skeleton",
+        "files": [
+          "docs/modules/M-001-foundation/_features/F-004-monorepo-skeleton/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-002-core-storage",
+        "files": [
+          "docs/modules/M-002-core-storage/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-002-core-storage/_features/F-005-single-writer-queue",
+        "files": [
+          "docs/modules/M-002-core-storage/_features/F-005-single-writer-queue/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-002-core-storage/_features/F-006-sqlite-schema",
+        "files": [
+          "docs/modules/M-002-core-storage/_features/F-006-sqlite-schema/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-002-core-storage/_features/F-007-repository-sop-models",
+        "files": [
+          "docs/modules/M-002-core-storage/_features/F-007-repository-sop-models/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-003-security-ingestion",
+        "files": [
+          "docs/modules/M-003-security-ingestion/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-003-security-ingestion/_features/F-008-secret-masker",
+        "files": [
+          "docs/modules/M-003-security-ingestion/_features/F-008-secret-masker/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-003-security-ingestion/_features/F-009-intent-router",
+        "files": [
+          "docs/modules/M-003-security-ingestion/_features/F-009-intent-router/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-003-security-ingestion/_features/F-010-chunker-auto-continuation",
+        "files": [
+          "docs/modules/M-003-security-ingestion/_features/F-010-chunker-auto-continuation/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-003-security-ingestion/_features/F-011-document-parsers",
+        "files": [
+          "docs/modules/M-003-security-ingestion/_features/F-011-document-parsers/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-004-agent-runtime",
+        "files": [
+          "docs/modules/M-004-agent-runtime/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-004-agent-runtime/_features/F-012-agent-runtime-hooks",
+        "files": [
+          "docs/modules/M-004-agent-runtime/_features/F-012-agent-runtime-hooks/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-004-agent-runtime/_features/F-013-idempotency-keys",
+        "files": [
+          "docs/modules/M-004-agent-runtime/_features/F-013-idempotency-keys/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-004-agent-runtime/_features/F-014-llm-adapter",
+        "files": [
+          "docs/modules/M-004-agent-runtime/_features/F-014-llm-adapter/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-004-agent-runtime/_features/F-015-test-architect-agent",
+        "files": [
+          "docs/modules/M-004-agent-runtime/_features/F-015-test-architect-agent/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-005-rust-mcp-servers",
+        "files": [
+          "docs/modules/M-005-rust-mcp-servers/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-005-rust-mcp-servers/_features/F-016-shared-ipc-contract",
+        "files": [
+          "docs/modules/M-005-rust-mcp-servers/_features/F-016-shared-ipc-contract/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-005-rust-mcp-servers/_features/F-017-qa-runner-mcp",
+        "files": [
+          "docs/modules/M-005-rust-mcp-servers/_features/F-017-qa-runner-mcp/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-005-rust-mcp-servers/_features/F-018-qa-workspace-mcp",
+        "files": [
+          "docs/modules/M-005-rust-mcp-servers/_features/F-018-qa-workspace-mcp/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-006-browser-self-healing",
+        "files": [
+          "docs/modules/M-006-browser-self-healing/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-006-browser-self-healing/_features/F-019-a11y-snapshot",
+        "files": [
+          "docs/modules/M-006-browser-self-healing/_features/F-019-a11y-snapshot/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-006-browser-self-healing/_features/F-020-browser-coder-pom",
+        "files": [
+          "docs/modules/M-006-browser-self-healing/_features/F-020-browser-coder-pom/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-006-browser-self-healing/_features/F-021-dual-loop-self-healing",
+        "files": [
+          "docs/modules/M-006-browser-self-healing/_features/F-021-dual-loop-self-healing/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-006-browser-self-healing/_features/F-022-evidence-store",
+        "files": [
+          "docs/modules/M-006-browser-self-healing/_features/F-022-evidence-store/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-007-tauri-desktop-ui",
+        "files": [
+          "docs/modules/M-007-tauri-desktop-ui/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-007-tauri-desktop-ui/_features/F-023-three-pane-layout",
+        "files": [
+          "docs/modules/M-007-tauri-desktop-ui/_features/F-023-three-pane-layout/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-007-tauri-desktop-ui/_features/F-024-supervisor-rs",
+        "files": [
+          "docs/modules/M-007-tauri-desktop-ui/_features/F-024-supervisor-rs/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-007-tauri-desktop-ui/_features/F-025-react-components-hooks",
+        "files": [
+          "docs/modules/M-007-tauri-desktop-ui/_features/F-025-react-components-hooks/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-009-runtime-platform",
+        "files": [
+          "docs/modules/M-009-runtime-platform/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-009-runtime-platform/_features/F-026-ws-bridge",
+        "files": [
+          "docs/modules/M-009-runtime-platform/_features/F-026-ws-bridge/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-009-runtime-platform/_features/F-027-project-lifecycle",
+        "files": [
+          "docs/modules/M-009-runtime-platform/_features/F-027-project-lifecycle/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-009-runtime-platform/_features/F-028-orchestrator-dag",
+        "files": [
+          "docs/modules/M-009-runtime-platform/_features/F-028-orchestrator-dag/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-009-runtime-platform/_features/F-029-snapshot-tool",
+        "files": [
+          "docs/modules/M-009-runtime-platform/_features/F-029-snapshot-tool/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-010-page-analysis",
+        "files": [
+          "docs/modules/M-010-page-analysis/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-010-page-analysis/_features/F-030-playwright-mcp-adapter",
+        "files": [
+          "docs/modules/M-010-page-analysis/_features/F-030-playwright-mcp-adapter/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-010-page-analysis/_features/F-031-crawler-inventory",
+        "files": [
+          "docs/modules/M-010-page-analysis/_features/F-031-crawler-inventory/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-010-page-analysis/_features/F-032-element-form-model",
+        "files": [
+          "docs/modules/M-010-page-analysis/_features/F-032-element-form-model/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-010-page-analysis/_features/F-033-api-capture",
+        "files": [
+          "docs/modules/M-010-page-analysis/_features/F-033-api-capture/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-010-page-analysis/_features/F-034-flow-graph",
+        "files": [
+          "docs/modules/M-010-page-analysis/_features/F-034-flow-graph/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-010-page-analysis/_features/F-035-site-model-store",
+        "files": [
+          "docs/modules/M-010-page-analysis/_features/F-035-site-model-store/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-011-artifact-generation",
+        "files": [
+          "docs/modules/M-011-artifact-generation/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-011-artifact-generation/_features/F-036-coverage-matrix",
+        "files": [
+          "docs/modules/M-011-artifact-generation/_features/F-036-coverage-matrix/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-011-artifact-generation/_features/F-037-scenario-generator",
+        "files": [
+          "docs/modules/M-011-artifact-generation/_features/F-037-scenario-generator/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-011-artifact-generation/_features/F-038-case-generator",
+        "files": [
+          "docs/modules/M-011-artifact-generation/_features/F-038-case-generator/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-011-artifact-generation/_features/F-039-script-codegen-v2",
+        "files": [
+          "docs/modules/M-011-artifact-generation/_features/F-039-script-codegen-v2/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-011-artifact-generation/_features/F-040-api-test-traceability",
+        "files": [
+          "docs/modules/M-011-artifact-generation/_features/F-040-api-test-traceability/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-012-account-test-data",
+        "files": [
+          "docs/modules/M-012-account-test-data/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-012-account-test-data/_features/F-041-data-contract-persona",
+        "files": [
+          "docs/modules/M-012-account-test-data/_features/F-041-data-contract-persona/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-012-account-test-data/_features/F-042-data-providers",
+        "files": [
+          "docs/modules/M-012-account-test-data/_features/F-042-data-providers/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-012-account-test-data/_features/F-043-account-lease",
+        "files": [
+          "docs/modules/M-012-account-test-data/_features/F-043-account-lease/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-012-account-test-data/_features/F-044-secret-ref-scan",
+        "files": [
+          "docs/modules/M-012-account-test-data/_features/F-044-secret-ref-scan/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing",
+        "files": [
+          "docs/modules/M-013-execution-healing/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-045-runner-healer",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-045-runner-healer/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-046-analyzer",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-046-analyzer/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks",
+        "files": [
+          "docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-014-extension-platform",
+        "files": [
+          "docs/modules/M-014-extension-platform/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-014-extension-platform/_features/F-048-rule-engine",
+        "files": [
+          "docs/modules/M-014-extension-platform/_features/F-048-rule-engine/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-014-extension-platform/_features/F-049-skill-registry",
+        "files": [
+          "docs/modules/M-014-extension-platform/_features/F-049-skill-registry/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-014-extension-platform/_features/F-050-mcp-registry",
+        "files": [
+          "docs/modules/M-014-extension-platform/_features/F-050-mcp-registry/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-014-extension-platform/_features/F-051-permissions-audit",
+        "files": [
+          "docs/modules/M-014-extension-platform/_features/F-051-permissions-audit/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-015-configuration-core",
+        "files": [
+          "docs/modules/M-015-configuration-core/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-015-configuration-core/_features/F-054-typed-settings-registry",
+        "files": [
+          "docs/modules/M-015-configuration-core/_features/F-054-typed-settings-registry/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-015-configuration-core/_features/F-055-scope-precedence",
+        "files": [
+          "docs/modules/M-015-configuration-core/_features/F-055-scope-precedence/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-015-configuration-core/_features/F-056-settings-api-audit",
+        "files": [
+          "docs/modules/M-015-configuration-core/_features/F-056-settings-api-audit/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-016-model-connections",
+        "files": [
+          "docs/modules/M-016-model-connections/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-016-model-connections/_features/F-057-provider-records",
+        "files": [
+          "docs/modules/M-016-model-connections/_features/F-057-provider-records/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-016-model-connections/_features/F-058-secrets-connection-test",
+        "files": [
+          "docs/modules/M-016-model-connections/_features/F-058-secrets-connection-test/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-016-model-connections/_features/F-059-role-model-bindings",
+        "files": [
+          "docs/modules/M-016-model-connections/_features/F-059-role-model-bindings/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-016-model-connections/_features/F-060-runtime-wiring-factory",
+        "files": [
+          "docs/modules/M-016-model-connections/_features/F-060-runtime-wiring-factory/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-017-adaptive-reasoning",
+        "files": [
+          "docs/modules/M-017-adaptive-reasoning/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-017-adaptive-reasoning/_features/F-061-complexity-signals",
+        "files": [
+          "docs/modules/M-017-adaptive-reasoning/_features/F-061-complexity-signals/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-017-adaptive-reasoning/_features/F-062-effort-policy",
+        "files": [
+          "docs/modules/M-017-adaptive-reasoning/_features/F-062-effort-policy/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-017-adaptive-reasoning/_features/F-063-reasoning-enforcement",
+        "files": [
+          "docs/modules/M-017-adaptive-reasoning/_features/F-063-reasoning-enforcement/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-018-mcp-connections-policies",
+        "files": [
+          "docs/modules/M-018-mcp-connections-policies/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-018-mcp-connections-policies/_features/F-064-mcp-connection-management",
+        "files": [
+          "docs/modules/M-018-mcp-connections-policies/_features/F-064-mcp-connection-management/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-018-mcp-connections-policies/_features/F-065-mcp-usage-policy",
+        "files": [
+          "docs/modules/M-018-mcp-connections-policies/_features/F-065-mcp-usage-policy/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-018-mcp-connections-policies/_features/F-066-mcp-lifecycle-health",
+        "files": [
+          "docs/modules/M-018-mcp-connections-policies/_features/F-066-mcp-lifecycle-health/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-019-skill-packages",
+        "files": [
+          "docs/modules/M-019-skill-packages/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-019-skill-packages/_features/F-067-skill-install-validate",
+        "files": [
+          "docs/modules/M-019-skill-packages/_features/F-067-skill-install-validate/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-019-skill-packages/_features/F-068-skill-scope-version",
+        "files": [
+          "docs/modules/M-019-skill-packages/_features/F-068-skill-scope-version/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-019-skill-packages/_features/F-069-skill-execution-conditions",
+        "files": [
+          "docs/modules/M-019-skill-packages/_features/F-069-skill-execution-conditions/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-020-workbench-ux",
+        "files": [
+          "docs/modules/M-020-workbench-ux/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-020-workbench-ux/_features/F-070-design-tokens-primitives",
+        "files": [
+          "docs/modules/M-020-workbench-ux/_features/F-070-design-tokens-primitives/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation",
+        "files": [
+          "docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center",
+        "files": [
+          "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/_evidence.json"
+        ]
+      },
+      {
+        "root": "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics",
+        "files": [
+          "docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/_evidence.json"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: security:docs/modules/M-003-security-ingestion/_features/F-008-secret-masker/_evidence.json, security:docs/modules/M-012-account-test-data/_features/F-044-secret-ref-scan/_evidence.json, security:docs/modules/M-016-model-connections/_features/F-058-secrets-connection-test/_evidence.json — irreversible at any size; floors at C3 regardless of footprint; pipeline reach: no pipeline seat may edit docs/intel/_gates.json, docs/intel/_meta.json — the root session that ran this triage makes those edits itself (or the operator, for any its own grants refuse) and the pipeline brief must exclude them; the rest of the footprint routes as classified (95 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "lane worktree l-322bb0-mxtufkce / nhánh ai-studio/lane/TRI-1797650030486-a282-mxtufkce; sau đó session action=merge_lane vào main",
+  "blast_radius": 95,
+  "done_oracle": "Trong lane l-322bb0: merge main hoàn tất (không còn conflict), `_evidence.json` của M-001..M-020 giống hệt main, không còn docs/adr/ADR-020-context-compression-order.md trùng (hoặc đã hợp nhất), commit kết quả trên nhánh lane; `git status` sạch; sẵn sàng cho merge_lane lần nữa.",
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/adr/ADR-020-context-compression-order.md, docs/intel/_gates.json, docs/intel/_meta.json, docs/modules/M-001-foundation/_evidence.json, docs/modules/M-001-foundation/_features/F-001-spec-rename/_evidence.json, docs/modules/M-001-foundation/_features/F-002-adr-records/_evidence.json, docs/modules/M-001-foundation/_features/F-003-check-layers-invariant/_evidence.json, docs/modules/M-001-foundation/_features/F-004-monorepo-skeleton/_evidence.json, docs/modules/M-002-core-storage/_evidence.json, docs/modules/M-002-core-storage/_features/F-005-single-writer-queue/_evidence.json, docs/modules/M-002-core-storage/_features/F-006-sqlite-schema/_evidence.json, docs/modules/M-002-core-storage/_features/F-007-repository-sop-models/_evidence.json, docs/modules/M-003-security-ingestion/_evidence.json, docs/modules/M-003-security-ingestion/_features/F-008-secret-masker/_evidence.json, docs/modules/M-003-security-ingestion/_features/F-009-intent-router/_evidence.json, docs/modules/M-003-security-ingestion/_features/F-010-chunker-auto-continuation/_evidence.json, docs/modules/M-003-security-ingestion/_features/F-011-document-parsers/_evidence.json, docs/modules/M-004-agent-runtime/_evidence.json, docs/modules/M-004-agent-runtime/_features/F-012-agent-runtime-hooks/_evidence.json, docs/modules/M-004-agent-runtime/_features/F-013-idempotency-keys/_evidence.json, docs/modules/M-004-agent-runtime/_features/F-014-llm-adapter/_evidence.json, docs/modules/M-004-agent-runtime/_features/F-015-test-architect-agent/_evidence.json, docs/modules/M-005-rust-mcp-servers/_evidence.json, docs/modules/M-005-rust-mcp-servers/_features/F-016-shared-ipc-contract/_evidence.json, docs/modules/M-005-rust-mcp-servers/_features/F-017-qa-runner-mcp/_evidence.json, docs/modules/M-005-rust-mcp-servers/_features/F-018-qa-workspace-mcp/_evidence.json, docs/modules/M-006-browser-self-healing/_evidence.json, docs/modules/M-006-browser-self-healing/_features/F-019-a11y-snapshot/_evidence.json, docs/modules/M-006-browser-self-healing/_features/F-020-browser-coder-pom/_evidence.json, docs/modules/M-006-browser-self-healing/_features/F-021-dual-loop-self-healing/_evidence.json, docs/modules/M-006-browser-self-healing/_features/F-022-evidence-store/_evidence.json, docs/modules/M-007-tauri-desktop-ui/_evidence.json, docs/modules/M-007-tauri-desktop-ui/_features/F-023-three-pane-layout/_evidence.json, docs/modules/M-007-tauri-desktop-ui/_features/F-024-supervisor-rs/_evidence.json, docs/modules/M-007-tauri-desktop-ui/_features/F-025-react-components-hooks/_evidence.json, docs/modules/M-009-runtime-platform/_evidence.json, docs/modules/M-009-runtime-platform/_features/F-026-ws-bridge/_evidence.json, docs/modules/M-009-runtime-platform/_features/F-027-project-lifecycle/_evidence.json, docs/modules/M-009-runtime-platform/_features/F-028-orchestrator-dag/_evidence.json, docs/modules/M-009-runtime-platform/_features/F-029-snapshot-tool/_evidence.json, docs/modules/M-010-page-analysis/_evidence.json, docs/modules/M-010-page-analysis/_features/F-030-playwright-mcp-adapter/_evidence.json, docs/modules/M-010-page-analysis/_features/F-031-crawler-inventory/_evidence.json, docs/modules/M-010-page-analysis/_features/F-032-element-form-model/_evidence.json, docs/modules/M-010-page-analysis/_features/F-033-api-capture/_evidence.json, docs/modules/M-010-page-analysis/_features/F-034-flow-graph/_evidence.json, docs/modules/M-010-page-analysis/_features/F-035-site-model-store/_evidence.json, docs/modules/M-011-artifact-generation/_evidence.json, docs/modules/M-011-artifact-generation/_features/F-036-coverage-matrix/_evidence.json, docs/modules/M-011-artifact-generation/_features/F-037-scenario-generator/_evidence.json, docs/modules/M-011-artifact-generation/_features/F-038-case-generator/_evidence.json, docs/modules/M-011-artifact-generation/_features/F-039-script-codegen-v2/_evidence.json, docs/modules/M-011-artifact-generation/_features/F-040-api-test-traceability/_evidence.json, docs/modules/M-012-account-test-data/_evidence.json, docs/modules/M-012-account-test-data/_features/F-041-data-contract-persona/_evidence.json, docs/modules/M-012-account-test-data/_features/F-042-data-providers/_evidence.json, docs/modules/M-012-account-test-data/_features/F-043-account-lease/_evidence.json, docs/modules/M-012-account-test-data/_features/F-044-secret-ref-scan/_evidence.json, docs/modules/M-013-execution-healing/_evidence.json, docs/modules/M-013-execution-healing/_features/F-045-runner-healer/_evidence.json, docs/modules/M-013-execution-healing/_features/F-046-analyzer/_evidence.json, docs/modules/M-013-execution-healing/_features/F-047-evidence-v2-optimizer/_evidence.json, docs/modules/M-013-execution-healing/_features/F-052-campaign-lifecycle/_evidence.json, docs/modules/M-013-execution-healing/_features/F-053-verdict-machine-checks/_evidence.json, docs/modules/M-014-extension-platform/_evidence.json, docs/modules/M-014-extension-platform/_features/F-048-rule-engine/_evidence.json, docs/modules/M-014-extension-platform/_features/F-049-skill-registry/_evidence.json, docs/modules/M-014-extension-platform/_features/F-050-mcp-registry/_evidence.json, docs/modules/M-014-extension-platform/_features/F-051-permissions-audit/_evidence.json, docs/modules/M-015-configuration-core/_evidence.json, docs/modules/M-015-configuration-core/_features/F-054-typed-settings-registry/_evidence.json, docs/modules/M-015-configuration-core/_features/F-055-scope-precedence/_evidence.json, docs/modules/M-015-configuration-core/_features/F-056-settings-api-audit/_evidence.json, docs/modules/M-016-model-connections/_evidence.json, docs/modules/M-016-model-connections/_features/F-057-provider-records/_evidence.json, docs/modules/M-016-model-connections/_features/F-058-secrets-connection-test/_evidence.json, docs/modules/M-016-model-connections/_features/F-059-role-model-bindings/_evidence.json, docs/modules/M-016-model-connections/_features/F-060-runtime-wiring-factory/_evidence.json, docs/modules/M-017-adaptive-reasoning/_evidence.json, docs/modules/M-017-adaptive-reasoning/_features/F-061-complexity-signals/_evidence.json, docs/modules/M-017-adaptive-reasoning/_features/F-062-effort-policy/_evidence.json, docs/modules/M-017-adaptive-reasoning/_features/F-063-reasoning-enforcement/_evidence.json, docs/modules/M-018-mcp-connections-policies/_evidence.json, docs/modules/M-018-mcp-connections-policies/_features/F-064-mcp-connection-management/_evidence.json, docs/modules/M-018-mcp-connections-policies/_features/F-065-mcp-usage-policy/_evidence.json, docs/modules/M-018-mcp-connections-policies/_features/F-066-mcp-lifecycle-health/_evidence.json, docs/modules/M-019-skill-packages/_evidence.json, docs/modules/M-019-skill-packages/_features/F-067-skill-install-validate/_evidence.json, docs/modules/M-019-skill-packages/_features/F-068-skill-scope-version/_evidence.json, docs/modules/M-019-skill-packages/_features/F-069-skill-execution-conditions/_evidence.json, docs/modules/M-020-workbench-ux/_evidence.json, docs/modules/M-020-workbench-ux/_features/F-070-design-tokens-primitives/_evidence.json, docs/modules/M-020-workbench-ux/_features/F-071-app-shell-navigation/_evidence.json, docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/_evidence.json, docs/modules/M-020-workbench-ux/_features/F-073-states-a11y-metrics/_evidence.json",
+    "groups": []
+  },
+  "change_type": "hotfix",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "docs/modules/M-001-foundation/_evidence.json",
+      "line": 2,
+      "quote": "  \"white_box\": true,",
+      "source_hash": "679157fb276cf628898d14bf54e5487e29793cab729e16043ae1e7455474798f",
+      "quote_hash": "de3de7224bd6fcb09c69272cff0ff2b1ea15e0dcfb39c4418c291b358284bba7"
+    },
+    {
+      "file": "docs/modules/M-023-context-memory/_state.md",
+      "line": 10,
+      "quote": "current-stage: engineering-business-analyst",
+      "source_hash": "98aca0e71ab23cde18bebbbc9389968023b880b1ffd2149fe3d11b2cb0e05cbc",
+      "quote_hash": "b00e620b974a7ac1925c73ab6f83ef2c6615c58ab22a9a6624253e4da67ec455"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "f40379d163aa24a85e1c4a53b2475dac6b8c541a",
+    "dirty": true,
+    "captured_at": 1797654270800
+  },
+  "target_module": "M-023",
+  "pipeline_unreachable": [
+    "docs/intel/_gates.json",
+    "docs/intel/_meta.json"
+  ],
+  "budget": {
+    "wall_clock_ms": 21000000,
+    "turns": 1120,
+    "turns_used": 0
+  },
+  "no_single_gate_reason": "Chỉ giải quyết conflict merge tài liệu/JSON evidence và khôi phục tệp từ main trong nhánh lane; không đổi mã nguồn nên không có test chạy được (kiểm chứng bằng git status/diff sau merge).",
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}

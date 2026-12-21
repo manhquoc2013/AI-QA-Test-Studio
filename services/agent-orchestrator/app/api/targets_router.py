@@ -13,6 +13,7 @@ from typing import Any
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from app.targets.core import TargetCore, is_targets_enabled  # noqa: F401 (re-export)
 from app.targets.errors import TargetError, status_for
@@ -117,7 +118,9 @@ async def create_target_profile(request: Request) -> Any:
 async def take_target_snapshot(request: Request) -> Any:
     try:
         body = await _read_json(request, MAX_SNAPSHOT_BODY_BYTES)
-        snapshot = _core(request).snapshot(
+        # SEC-R-1: the sync adapter call runs in a worker thread, never on the loop.
+        snapshot = await run_in_threadpool(
+            _core(request).snapshot,
             body.get("project_id"),
             target_kind=body.get("target_kind"),
             raw_tree=body.get("raw_tree"),
@@ -137,7 +140,8 @@ async def take_target_snapshot(request: Request) -> Any:
 async def act_on_target(request: Request) -> Any:
     try:
         body = await _read_json(request, MAX_ACT_BODY_BYTES)
-        result = _core(request).act(
+        result = await run_in_threadpool(
+            _core(request).act,
             body.get("snapshot_id"),
             body.get("ref"),
             body.get("action"),

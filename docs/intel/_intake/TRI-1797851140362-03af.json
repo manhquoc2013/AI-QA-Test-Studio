@@ -1,0 +1,138 @@
+{
+  "request_id": "ses_d67c608f7ffe6uvodIPyN7OJfh/msg_298474916001v08CnybqwpWOQ2/call_00_ET_oYKG8vwUVoCrFxQHrLmw9743",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 5,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797851140362-03af",
+  "created_at": 1797851140703,
+  "request_summary": "Close M-021 security residuals SEC-R-1 (targets snapshot/act run off the event loop), SEC-R-2 (project_id required/bound on act; CLI passes its --project), SEC-R-3 (sanitize all Android node extras through clean_scalar), with issues register entry.",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-021-mobile-target-core/issues/RESIDUAL-p7-debt.md",
+      "services/agent-orchestrator/app/api/targets_router.py",
+      "services/agent-orchestrator/app/targets/cli.py",
+      "services/agent-orchestrator/app/targets/core.py",
+      "services/agent-orchestrator/app/targets/envelope.py"
+    ],
+    "impact_files": [
+      "docs/modules/M-021-mobile-target-core/issues/RESIDUAL-p7-debt.md",
+      "services/agent-orchestrator/app/api/targets_router.py",
+      "services/agent-orchestrator/app/targets/cli.py",
+      "services/agent-orchestrator/app/targets/core.py",
+      "services/agent-orchestrator/app/targets/envelope.py"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 434,
+      "areas": 2,
+      "judged_pairs": 0,
+      "novel_pair_count": 0,
+      "novel_pairs": [],
+      "min_confidence": 0.05,
+      "risk_score": 0
+    },
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-021-mobile-target-core/issues",
+        "files": [
+          "docs/modules/M-021-mobile-target-core/issues/RESIDUAL-p7-debt.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/api",
+        "files": [
+          "services/agent-orchestrator/app/api/targets_router.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/targets/cli.py",
+        "files": [
+          "services/agent-orchestrator/app/targets/cli.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/targets/core.py",
+        "files": [
+          "services/agent-orchestrator/app/targets/core.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/targets/envelope.py",
+        "files": [
+          "services/agent-orchestrator/app/targets/envelope.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: brownfield-extend of a released module — A32 reconcile-add path; never re-scaffold (5 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change risk 0 (0/0 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "services/agent-orchestrator/app/api/targets_router.py /targets/snapshot and /targets/act; app/targets/core.py TargetCore.act",
+  "blast_radius": 5,
+  "done_oracle": "/targets/act without project_id on a project snapshot is refused (INVALID_ARGS) and CLI passes --project; snapshot/act adapter calls run in a worker thread; Android extras resource_id/class_name are masked and markup-stripped; M-021 target tests stay green.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest tests/test/test_target_adapter_core.py tests/test/test_target_android.py tests/test/test_target_ios.py tests/test/test_target_mobile_evidence.py -q",
+      "cwd": "C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\s-461ac66a0255\\services\\agent-orchestrator",
+      "timeout_ms": 600000
+    },
+    {
+      "command": "python -m ruff check app/api/targets_router.py app/targets/core.py app/targets/envelope.py app/targets/cli.py",
+      "cwd": "C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\s-461ac66a0255\\services\\agent-orchestrator",
+      "timeout_ms": 300000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-021-mobile-target-core/issues/RESIDUAL-p7-debt.md, services/agent-orchestrator/app/api/targets_router.py, services/agent-orchestrator/app/targets/cli.py, services/agent-orchestrator/app/targets/core.py, services/agent-orchestrator/app/targets/envelope.py",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "declared_write_scope": [
+    "docs/modules/M-021-mobile-target-core/issues/RESIDUAL-p7-debt.md",
+    "services/agent-orchestrator/app/api/targets_router.py",
+    "services/agent-orchestrator/app/targets/cli.py",
+    "services/agent-orchestrator/app/targets/core.py",
+    "services/agent-orchestrator/app/targets/envelope.py"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "b4279678818d489aa5ccfd62c2554fdac8d8f70e",
+    "dirty": true,
+    "captured_at": 1797851140830
+  },
+  "budget": {
+    "wall_clock_ms": 5880000,
+    "turns": 336,
+    "turns_used": 0
+  },
+  "risk_facts_source": "unassessed",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}

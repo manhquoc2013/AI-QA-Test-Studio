@@ -271,9 +271,16 @@ class TargetCore:
         if entry is None:
             raise TargetError("STALE_REF", "snapshot is unknown or has been replaced")
         owner = entry.get("project_id")
-        if project_id is not None and owner is not None and owner != project_id:
-            # TM-5/TM-8: a snapshot never crosses its project boundary.
-            raise TargetError("STALE_REF", "snapshot is unknown or has been replaced")
+        if owner is not None:
+            # TM-5/TM-8 + SEC-R-2: a project-scoped snapshot requires an explicit
+            # matching project_id; omitting it never skips the boundary check.
+            if project_id is None:
+                raise TargetError(
+                    "INVALID_ARGS",
+                    "project_id is required to act on a project snapshot",
+                )
+            if owner != project_id:
+                raise TargetError("STALE_REF", "snapshot is unknown or has been replaced")
         if ref_snapshot != snapshot_id:
             raise TargetError("STALE_REF", "ref belongs to another snapshot")
         if entry["kind"] == "web":

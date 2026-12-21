@@ -62,7 +62,7 @@ async def _read_json(request: Request, cap: int) -> dict[str, Any]:
         return {}
     try:
         parsed = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
+    except (UnicodeDecodeError, ValueError, RecursionError):
         raise MemoryError("INVALID_ARGS") from None
     if not isinstance(parsed, dict):
         raise MemoryError("INVALID_ARGS")
@@ -81,6 +81,15 @@ def _store(request: Request) -> MemoryStore:
 def _require_enabled(request: Request, project_id: str | None = None) -> None:
     if not read_enabled(request.app.state.settings, project_id=project_id):
         raise MemoryError("MEMORY_DISABLED")
+
+
+def _memory_project(store: MemoryStore, memory_id: str) -> str | None:
+    """Project that owns ``memory_id``; an absent row resolves to the global layer."""
+    row = store.get(memory_id)
+    if row is None:
+        return None
+    project_id = row.get("project_id")
+    return project_id if isinstance(project_id, str) and project_id else None
 
 
 @router.post("/projects/{project_id}/memories")
@@ -128,8 +137,9 @@ async def list_memories(
 @router.delete("/memories/{memory_id}")
 async def delete_memory(memory_id: str, request: Request) -> Any:
     try:
-        _require_enabled(request)
-        result = _store(request).delete(memory_id)
+        store = _store(request)
+        _require_enabled(request, _memory_project(store, memory_id))
+        result = store.delete(memory_id)
     except MemoryError as exc:
         return _error(exc)
     return JSONResponse(status_code=200, content=result)
@@ -138,9 +148,10 @@ async def delete_memory(memory_id: str, request: Request) -> Any:
 @router.post("/memories/{memory_id}/feedback")
 async def feedback_memory(memory_id: str, request: Request) -> Any:
     try:
-        _require_enabled(request)
+        store = _store(request)
+        _require_enabled(request, _memory_project(store, memory_id))
         body = await _read_json(request, MAX_MEMORY_BODY_BYTES)
-        row = _store(request).feedback(memory_id, body.get("helpful"))
+        row = store.feedback(memory_id, body.get("helpful"))
     except _PayloadTooLarge:
         return _too_large()
     except MemoryError as exc:

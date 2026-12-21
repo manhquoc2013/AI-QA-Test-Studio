@@ -1,0 +1,131 @@
+{
+  "request_id": "ses_d73bad7f5ffeFHHgmwL41FbkEO/msg_28d969b3e001mpoQErXC0lD0mY/call_00_rEKFZ437uv5oXNBQdQ7z8414",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 5,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797671788625-539f",
+  "created_at": 1797671788916,
+  "request_summary": "Khôi phục 5 tài liệu docs M-023 còn thiếu vào main từ commit ab06267fa (dev/05-dev-w1-context-memory.md, evidence-audit/09-evidence-audit-report.md, release/10-release-note.md, reviewer/08-review-report.md, security/06-security-review.md) rồi hoàn tất release _state.md M-023 bằng state tooling",
+  "change_class": "C1",
+  "handling": "inline_declared_scope",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md",
+      "docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md",
+      "docs/modules/M-023-context-memory/release/10-release-note.md",
+      "docs/modules/M-023-context-memory/reviewer/08-review-report.md",
+      "docs/modules/M-023-context-memory/security/06-security-review.md"
+    ],
+    "impact_files": [
+      "docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md",
+      "docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md",
+      "docs/modules/M-023-context-memory/release/10-release-note.md",
+      "docs/modules/M-023-context-memory/reviewer/08-review-report.md",
+      "docs/modules/M-023-context-memory/security/06-security-review.md"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "dev_footprint": "unknown",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-023-context-memory/dev",
+        "files": [
+          "docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/evidence-audit",
+        "files": [
+          "docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/release",
+        "files": [
+          "docs/modules/M-023-context-memory/release/10-release-note.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/reviewer",
+        "files": [
+          "docs/modules/M-023-context-memory/reviewer/08-review-report.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-023-context-memory/security",
+        "files": [
+          "docs/modules/M-023-context-memory/security/06-security-review.md"
+        ]
+      }
+    ]
+  },
+  "rationale": "C1: 5 edit-target files in one package, no one-way door — pre-declared write scope required (5 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "main working copy D:\\Works\\Tools\\AI-QA-Test-Studio (HEAD da55a7a48); docs/modules/M-023-context-memory/**",
+  "blast_radius": 5,
+  "done_oracle": "5 tài liệu docs M-023 có trong main byte-identical ab06267fa (git diff ab06267fa -- 5 paths rỗng) và commit trên main; 3 work item tct restore Blocked được cancel có lý do; `ai-kit-state-recover op=released kind=module id=M-023` + `sdlc_release done` không còn bị chặn; query M-023 = verified; the exact-file test command, ruff + check_layers xanh.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py -q",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 300000
+    },
+    {
+      "command": "python scripts/check_layers.py",
+      "cwd": ".",
+      "timeout_ms": 120000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md, docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md, docs/modules/M-023-context-memory/release/10-release-note.md, docs/modules/M-023-context-memory/reviewer/08-review-report.md, docs/modules/M-023-context-memory/security/06-security-review.md",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "declared_write_scope": [
+    "docs/modules/M-023-context-memory/dev/05-dev-w1-context-memory.md",
+    "docs/modules/M-023-context-memory/evidence-audit/09-evidence-audit-report.md",
+    "docs/modules/M-023-context-memory/release/10-release-note.md",
+    "docs/modules/M-023-context-memory/reviewer/08-review-report.md",
+    "docs/modules/M-023-context-memory/security/06-security-review.md"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "57562535970069100729bbf6e5c0ca0cbf509d33",
+    "dirty": false,
+    "captured_at": 1797671789029
+  },
+  "target_module": "M-023",
+  "budget": {
+    "wall_clock_ms": 2280000,
+    "turns": 96,
+    "turns_used": 0
+  },
+  "no_runtime_reason": "Phục hồi tài liệu docs đã kiểm chứng từ commit ab06267fa + release state bằng state tooling; kiểm chứng bằng pytest F-080 (33 passed), ruff và check_layers.",
+  "risk_facts": [],
+  "risk_facts_source": "declared",
+  "route": "inline",
+  "route_reason": "C1 with no identified one-way-door risk, inside this session's scope budget"
+}

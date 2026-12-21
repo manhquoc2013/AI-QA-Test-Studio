@@ -83,7 +83,10 @@ def main(argv: list[str] | None = None) -> int:
             )
         else:
             payload = core.act(
-                args.snapshot_id, args.ref, json.loads(args.action)
+                args.snapshot_id,
+                args.ref,
+                json.loads(args.action),
+                project_id=args.project,
             )
         print(json.dumps(payload, ensure_ascii=False))
         return 0
