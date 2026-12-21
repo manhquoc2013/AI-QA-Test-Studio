@@ -1,57 +1,14 @@
 {
-  "white_box": false,
+  "white_box": true,
   "black_box": false,
   "gates": {},
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-21T05:14:45.921Z",
+      "at": "2026-12-14T04:07:21.557Z",
       "ran": true,
-      "pass": false,
-      "commands": 33,
-      "failed": [
-        {
-          "command": "npx tsc --noEmit -p apps/desktop-ui/tsconfig.json",
-          "exit_code": 1,
-          "output_tail": "\u001b[41m                                                                               \u001b[0m\n\u001b[41m\u001b[37m                This is not the tsc command you are looking for                \u001b[0m\n\u001b[41m                                                                               \u001b[0m\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages",
-          "failed_tests": [],
-          "summary": {
-            "runner": "unparsed",
-            "files": null,
-            "pass": null,
-            "fail": null,
-            "skip": null,
-            "todo": null,
-            "duration_ms": 1736
-          },
-          "expected_red": {
-            "status": "refused",
-            "why": "owner-unknown",
-            "owner_inferred": false
-          },
-          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_model_providers.py services/agent-orchestrator/tests/test/test_model_connection_test.py services/agent-orchestrator/tests/test/test_model_bindings.py services/agent-orchestrator/tests/test/test_llm_factory.py services/agent-orchestrator/tests/test/test_settings_api.py",
-          "exit_code": 1,
-          "output_tail": "============================= test session starts =============================\nplatform win32 -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: d:\\Works\\Tools\\AI-QA-Test-Studio\\services\\agent-orchestrator\nconfigfile: pyproject.toml\nplugins: anyio-4.15.1, platformdirs-4.12.4\ncollected 78 items\n\nservices\\agent-orchestrator\\tests\\test\\test_model_providers.py ......... [ 11%]\n.................                                                        [ 33%]\nservices\\agent-orchestrator\\tests\\test\\test_model_connection_test.py ... [ 37%]\n......",
-          "failed_tests": [],
-          "summary": {
-            "runner": "unparsed",
-            "files": null,
-            "pass": null,
-            "fail": null,
-            "skip": null,
-            "todo": null,
-            "duration_ms": 11272
-          },
-          "expected_red": {
-            "status": "refused",
-            "why": "owner-unknown",
-            "owner_inferred": false
-          },
-          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
-        }
-      ],
+      "pass": true,
+      "commands": 14,
+      "failed": [],
       "summaries": [
         {
           "command": "cargo check --workspace --all-targets",
@@ -64,7 +21,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 193
+            "duration_ms": 58684
           }
         },
         {
@@ -78,7 +35,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 5872
+            "duration_ms": 8756
           }
         },
         {
@@ -92,7 +49,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1303
+            "duration_ms": 2535
           }
         },
         {
@@ -106,7 +63,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1378
+            "duration_ms": 2473
           }
         },
         {
@@ -116,11 +73,11 @@
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 46,
+            "pass": 14,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 807
+            "duration_ms": 903
           }
         },
         {
@@ -130,11 +87,11 @@
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 137,
+            "pass": 105,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1217
+            "duration_ms": 1285
           }
         },
         {
@@ -148,7 +105,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 3677
+            "duration_ms": 3058
           }
         },
         {
@@ -162,7 +119,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1532
+            "duration_ms": 1767
           }
         },
         {
@@ -176,7 +133,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 5467
+            "duration_ms": 6099
           }
         },
         {
@@ -190,7 +147,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1156
+            "duration_ms": 2996
           }
         },
         {
@@ -204,7 +161,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 4292
+            "duration_ms": 5384
           }
         },
         {
@@ -214,11 +171,11 @@
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 47,
+            "pass": 44,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 11006
+            "duration_ms": 6578
           }
         },
         {
@@ -232,39 +189,11 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 378
+            "duration_ms": 335
           }
         },
         {
-          "command": "npx tsc --noEmit -p apps/desktop-ui/tsconfig.json",
-          "ok": false,
-          "exit_code": 1,
-          "summary": {
-            "runner": "unparsed",
-            "files": null,
-            "pass": null,
-            "fail": null,
-            "skip": null,
-            "todo": null,
-            "duration_ms": 1736
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test_ipc_contract.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 1,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 624
-          }
-        },
-        {
-          "command": "cargo test -p qa-runner-mcp --test tools_contract",
+          "command": "tsc --noEmit -p apps/desktop-ui/tsconfig.json",
           "ok": true,
           "exit_code": 0,
           "summary": {
@@ -274,250 +203,12 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 3966
-          }
-        },
-        {
-          "command": "cargo test -p qa-runner-mcp --test tools_list",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "unparsed",
-            "files": null,
-            "pass": null,
-            "fail": null,
-            "skip": null,
-            "todo": null,
-            "duration_ms": 680
-          }
-        },
-        {
-          "command": "cargo test -p qa-core-py --test contract_shape",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "unparsed",
-            "files": null,
-            "pass": null,
-            "fail": null,
-            "skip": null,
-            "todo": null,
-            "duration_ms": 221
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/api/test_ws_bridge.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 10,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 2239
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/api/test_f026_hardening.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 5,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 1808
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/api/test_f026_oracle_gaps.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 3,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 1748
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/acceptance/test_f027_project_lifecycle.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 5,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 1021
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/acceptance/test_f027_migration_rollback.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 3,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 865
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_orchestrator_resume.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 8,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 1137
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_mcp_runner_client_snapshot.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 9,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 773
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_generator_canonical.py services/agent-orchestrator/tests/test/test_generator_coverage.py services/agent-orchestrator/tests/test/test_generator_scenario.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test/test_generator_hook.py services/agent-orchestrator/tests/test/test_generator_module_gate.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 50,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 17407
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_ext_manifest.py services/agent-orchestrator/tests/test/test_ext_loader.py services/agent-orchestrator/tests/test/test_ext_permissions.py services/agent-orchestrator/tests/test/test_ext_audit.py services/agent-orchestrator/tests/test/test_ext_migration_v4.py services/agent-orchestrator/tests/test/test_ext_rule_engine.py services/agent-orchestrator/tests/test/test_ext_skill_registry.py services/agent-orchestrator/tests/test/test_ext_mcp_registry.py services/agent-orchestrator/tests/test/test_ext_hooks.py services/agent-orchestrator/tests/test/test_ext_builtin_samples.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 61,
-            "fail": 0,
-            "skip": 2,
-            "todo": 0,
-            "duration_ms": 14702
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_f045_runner_healer.py services/agent-orchestrator/tests/test/test_f046_analyzer.py services/agent-orchestrator/tests/test/test_f047_optimizer.py services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py services/agent-orchestrator/tests/test/test_f053_verdict_rules.py services/agent-orchestrator/tests/test/test_f053_frozen_oracle.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 83,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 12245
-          }
-        },
-        {
-          "command": "cargo test -p qa-runner-mcp --test checks_http_response",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "unparsed",
-            "files": null,
-            "pass": null,
-            "fail": null,
-            "skip": null,
-            "todo": null,
-            "duration_ms": 570
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_resolve.py services/agent-orchestrator/tests/test/test_settings_api.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 35,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 3779
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_ext_migration_v4.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 5,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 1267
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_migration_ladder_projects.py",
-          "ok": true,
-          "exit_code": 0,
-          "summary": {
-            "runner": "pytest",
-            "files": null,
-            "pass": 5,
-            "fail": 0,
-            "skip": 0,
-            "todo": 0,
-            "duration_ms": 1365
-          }
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_model_providers.py services/agent-orchestrator/tests/test/test_model_connection_test.py services/agent-orchestrator/tests/test/test_model_bindings.py services/agent-orchestrator/tests/test/test_llm_factory.py services/agent-orchestrator/tests/test/test_settings_api.py",
-          "ok": false,
-          "exit_code": 1,
-          "summary": {
-            "runner": "unparsed",
-            "files": null,
-            "pass": null,
-            "fail": null,
-            "skip": null,
-            "todo": null,
-            "duration_ms": 11272
+            "duration_ms": 4201
           }
         }
       ],
       "stale_expected_red": []
     }
   },
-  "at": "2026-12-21T05:14:46.179Z"
+  "at": "2026-12-14T04:07:21.667Z"
 }
