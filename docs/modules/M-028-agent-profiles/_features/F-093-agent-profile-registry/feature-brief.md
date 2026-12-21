@@ -7,7 +7,7 @@ status: proposed
 classification: local
 priority: high
 created: 2026-12-19T02:56:11Z
-last-updated: 2026-12-21T00:00:00Z
+last-updated: 2026-12-21T04:06:25Z
 locked-fields: []
 version: 2
 consumed_by_modules: []
@@ -16,6 +16,7 @@ source-paths:
   - services/agent-orchestrator/app/agents/runtime.py
   - services/agent-orchestrator/app/llm/adapter.py
   - services/agent-orchestrator/app/settings/registry.py
+  - services/agent-orchestrator/app/settings/store.py
   - services/agent-orchestrator/app/api/settings_router.py
   - services/agent-orchestrator/app/api/agents_router.py
   - services/agent-orchestrator/app/api/server.py

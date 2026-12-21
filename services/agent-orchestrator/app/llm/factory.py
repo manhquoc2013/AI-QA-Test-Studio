@@ -122,6 +122,7 @@ class FallbackClient:
         model: str | None = None,
         max_tokens: int | None = None,
         reasoning_effort: str | None = None,
+        temperature: float | None = None,
     ) -> str:
         try:
             return _complete(
@@ -131,6 +132,7 @@ class FallbackClient:
                 model=model,
                 max_tokens=max_tokens,
                 reasoning_effort=reasoning_effort,
+                temperature=temperature,
             )
         except LLMTimeoutError:
             return _complete(
@@ -140,6 +142,7 @@ class FallbackClient:
                 model=model,
                 max_tokens=max_tokens,
                 reasoning_effort=reasoning_effort,
+                temperature=temperature,
             )
         except LLMHTTPError as exc:
             if _fallback_eligible(exc.status_code):
@@ -150,6 +153,7 @@ class FallbackClient:
                     model=model,
                     max_tokens=max_tokens,
                     reasoning_effort=reasoning_effort,
+                    temperature=temperature,
                 )
             raise
 
@@ -161,6 +165,7 @@ class FallbackClient:
         model: str | None = None,
         max_tokens: int | None = None,
         reasoning_effort: str | None = None,
+        temperature: float | None = None,
     ) -> LLMReply:
         """The tool-aware turn, with the same one-step fallback as ``complete``.
 
@@ -174,6 +179,7 @@ class FallbackClient:
             "model": model,
             "max_tokens": max_tokens,
             "reasoning_effort": reasoning_effort,
+            "temperature": temperature,
         }
         try:
             return _chat(self._primary, **attempt)
@@ -193,6 +199,7 @@ def _complete(
     model: str | None,
     max_tokens: int | None,
     reasoning_effort: str | None,
+    temperature: float | None = None,
 ) -> str:
     kwargs: dict[str, Any] = {
         "system": system,
@@ -201,6 +208,8 @@ def _complete(
     }
     if model is not None:
         kwargs["model"] = model
+    if temperature is not None:
+        kwargs["temperature"] = temperature
     if reasoning_effort is not None and getattr(client, "supports_reasoning_effort", False):
         kwargs["reasoning_effort"] = reasoning_effort
         return getattr(client, "complete")(**kwargs)
@@ -215,6 +224,7 @@ def _chat(
     model: str | None,
     max_tokens: int | None,
     reasoning_effort: str | None,
+    temperature: float | None = None,
 ) -> LLMReply:
     """One tool-aware turn; a client without ``chat`` fails loudly, never silently."""
     method = getattr(client, "chat", None)
@@ -227,6 +237,8 @@ def _chat(
     }
     if model is not None:
         kwargs["model"] = model
+    if temperature is not None:
+        kwargs["temperature"] = temperature
     if reasoning_effort is not None and getattr(client, "supports_reasoning_effort", False):
         kwargs["reasoning_effort"] = reasoning_effort
     return cast("LLMReply", method(**kwargs))

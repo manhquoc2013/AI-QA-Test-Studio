@@ -106,6 +106,42 @@ def _validate_records(
                 )
         return
 
+    if key == "agents.profiles":
+        if not isinstance(value, dict):
+            return
+        from app.agents.profiles import validate_profile_map
+
+        try:
+            validate_profile_map(value)
+        except SettingValueError as exc:
+            raise SettingValueError(
+                exc.code,
+                f"agents.profiles: {exc}",
+                key=key,
+                field=exc.field,
+                expected=exc.expected,
+                allowed=exc.allowed,
+            ) from None
+        return
+
+    if key == "agents.prompts":
+        if not isinstance(value, dict):
+            return
+        from app.agents.prompts import validate_prompts_map
+
+        try:
+            validate_prompts_map(value)
+        except SettingValueError as exc:
+            raise SettingValueError(
+                exc.code,
+                f"agents.prompts: {exc}",
+                key=key,
+                field=exc.field,
+                expected=exc.expected,
+                allowed=exc.allowed,
+            ) from None
+        return
+
     if key == "models.bindings":
         if not isinstance(value, dict):
             return

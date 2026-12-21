@@ -17,6 +17,7 @@ from __future__ import annotations
 from typing import Any, Callable, Iterable
 
 from app.agents import keys
+from app.agents.prompts import get_template as _get_prompt_template
 from app.agents.runtime import AgentRuntime
 from app.repository.repo import Repository
 from app.schemas.sop_models import SopArtifact, TestCase
@@ -27,19 +28,9 @@ BATCH_MAX = 25
 DEFAULT_BATCH_TARGET = 20  # inside the Q-03 15–25 band
 MAX_BATCHES = 100  # hard ceiling so a stuck model can never loop forever
 
-_SYSTEM_PROMPT = (
-    "You are TestArchitectAgent: an ISO/IEEE 29119 test designer. Respond with "
-    "ONLY one JSON object matching the SOP artifact schema: "
-    '{"sop_version": str, "project_id": str, "stories": [{"story_id": str, '
-    '"title": str, "description": str|null, "scenarios": [{"scenario_id": str, '
-    '"title": str, "description": str|null, "test_cases": [{"case_id": str, '
-    '"title": str, "objective": str, "test_type": "functional"|"negative"|'
-    '"boundary"|"security"|"integration"|"regression", "priority": '
-    '"Critical"|"High"|"Medium"|"Low", "preconditions": [str], "test_data": {}, '
-    '"steps": [{"step_no": int, "action": str, "input_data": any, '
-    '"expected_result": str}], "postconditions": [str]}]}]}]}. Every case_id '
-    "must be unique. No prose outside the JSON."
-)
+#: M-028 / F-095: the default prompt now lives in the prompt registry
+#: (byte-identical text); the runtime applies profile/override selection.
+_SYSTEM_PROMPT = _get_prompt_template("test_architect", "1").text
 
 
 def _iter_cases(artifact: SopArtifact) -> Iterable[TestCase]:

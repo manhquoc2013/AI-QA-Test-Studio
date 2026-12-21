@@ -137,6 +137,7 @@ class LLMClient(Protocol):
         user: str,
         model: str | None = None,
         max_tokens: int | None = None,
+        temperature: float | None = None,
     ) -> str:
         """Return the assistant text for one completion call."""
         ...
@@ -164,6 +165,7 @@ class ScriptedLLM:
         model: str | None = None,
         max_tokens: int | None = None,
         reasoning_effort: str | None = None,
+        temperature: float | None = None,
     ) -> LLMReply:
         """Pop the next scripted turn; a bare string is a plain text turn."""
         if not self._responses:
@@ -194,6 +196,7 @@ class ScriptedLLM:
         user: str,
         model: str | None = None,
         max_tokens: int | None = None,
+        temperature: float | None = None,
     ) -> str:
         reply = self.chat(
             messages=[
@@ -202,6 +205,7 @@ class ScriptedLLM:
             ],
             model=model,
             max_tokens=max_tokens,
+            temperature=temperature,
         )
         return reply.content
 
@@ -250,6 +254,7 @@ class OpenAICompatibleClient:
         model: str | None = None,
         max_tokens: int | None = None,
         reasoning_effort: str | None = None,
+        temperature: float | None = None,
     ) -> str:
         """Text-only completion: the surface every pre-tool caller already uses."""
         return self.chat(
@@ -260,6 +265,7 @@ class OpenAICompatibleClient:
             model=model,
             max_tokens=max_tokens,
             reasoning_effort=reasoning_effort,
+            temperature=temperature,
         ).content
 
     def chat(
@@ -270,6 +276,7 @@ class OpenAICompatibleClient:
         model: str | None = None,
         max_tokens: int | None = None,
         reasoning_effort: str | None = None,
+        temperature: float | None = None,
     ) -> LLMReply:
         """One chat completion, optionally offering tool definitions.
 
@@ -283,7 +290,9 @@ class OpenAICompatibleClient:
         payload: dict[str, Any] = {
             "model": resolved_model,
             "messages": mask_messages([dict(row) for row in messages]),
-            "temperature": 0.0,
+            # M-028 / F-093: the profile temperature reaches the wire; absent
+            # keeps the long-standing 0.0 default.
+            "temperature": 0.0 if temperature is None else float(temperature),
         }
         if max_tokens is not None:
             payload["max_tokens"] = max_tokens

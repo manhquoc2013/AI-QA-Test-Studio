@@ -167,8 +167,8 @@ def test_f095_ac13_default_prompts_byte_identical_to_golden(
         assert tuple(tpl.placeholders) == (), f"{role} default template declares placeholders"
         rendered = _render(role, "1")
         assert rendered == golden
-        # the JSON braces inside the prompt survive literal rendering untouched
-        assert '{"sop_version"' in rendered or "{" in rendered
+    # the JSON braces inside the test_architect prompt survive literal rendering untouched
+    assert '{"sop_version"' in _render("test_architect", "1")
     assert GOLDEN_TEST_ARCHITECT_PROMPT != GOLDEN_OPTIMIZER_PROMPT
 
     monkeypatch.setenv("QA_STUDIO_M028", RAW_SECRET)
@@ -321,6 +321,9 @@ def test_f095_ac15_override_validation_ladder_audit_and_selection(
     )
     assert boundary.status_code == 200, boundary.text[:300]
     assert _run(app, "optimizer", step_key="m028-ac15-max", system="__caller__")["system"] == boundary_text
+    # restore a short global override for the ladder assertions below (CAS via tracked rev)
+    restore_global = settings_put.put(PROMPTS_KEY, {"optimizer": {"1": global_text}}, scope="global", scope_id="")
+    assert restore_global.status_code == 200, restore_global.text[:300]
 
     # workspace layer supersedes global
     workspace_text = "You are the workspace overridden optimizer."

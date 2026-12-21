@@ -271,8 +271,15 @@ class Orchestrator:
                     executed=tuple(executed),
                     skipped=tuple(skipped),
                 )
+            checkpoint = {"result": result}
+            # M-028 / F-095: additive prompt ref keys on the existing checkpoint
+            # (no schema change); only present when the runtime ran role-bound.
+            prompt_ref = getattr(self._runtime, "last_prompt_ref", None)
+            if isinstance(prompt_ref, (tuple, list)) and len(prompt_ref) == 2:
+                checkpoint["prompt_id"] = prompt_ref[0]
+                checkpoint["prompt_version"] = prompt_ref[1]
             self._repository.set_task_step_state(
-                run_id, index, state=DONE, checkpoint={"result": result}
+                run_id, index, state=DONE, checkpoint=checkpoint
             )
             executed.append(index)
             self._emit(

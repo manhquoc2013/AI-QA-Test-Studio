@@ -1,13 +1,13 @@
 ---
 id: F-095
-name: "Prompt Template Registry & Versioning"
+name: Prompt Template Registry & Versioning
 slug: prompt-template-registry
 module-id: M-028
 status: proposed
 classification: local
 priority: medium
-created: "2026-12-19T02:56:12Z"
-last-updated: "2026-12-21T00:00:00Z"
+created: 2026-12-19T02:56:12Z
+last-updated: 2026-12-21T04:06:26Z
 locked-fields: []
 version: 2
 consumed_by_modules: []
@@ -18,10 +18,10 @@ source-paths:
   - services/agent-orchestrator/app/agents/runtime.py
   - services/agent-orchestrator/app/agents/orchestrator.py
   - services/agent-orchestrator/app/settings/registry.py
+  - services/agent-orchestrator/app/settings/store.py
   - services/agent-orchestrator/app/api/agents_router.py
   - services/agent-orchestrator/tests/test/test_prompt_templates.py
 ---
-
 # Feature: Prompt Template Registry & Versioning
 
 ## Description

@@ -25,7 +25,14 @@ from typing import Any, NamedTuple, TypeVar, cast
 
 from pydantic import BaseModel, ValidationError
 
-from app.agents import context_compression
+from app.agents import catalog, context_compression
+from app.agents.profiles import read_profile
+from app.agents.prompts import (
+    DEFAULT_PROMPT_VERSION,
+    ResolvedPrompt,
+    get_template,
+    resolve_prompt,
+)
 from app.agents.complexity import (
     LEVEL_ORDER,
     LEVELS,
@@ -95,6 +102,9 @@ class StepRecord:
     status: str  # "SUCCEEDED" | "FAILED"
     attempts: int
     tokens_charged: int  # cumulative runtime total at this step's end
+    #: M-028 / F-095: the prompt ref the step ran with (``None`` when roleless).
+    prompt_id: str | None = None
+    prompt_version: str | None = None
 
 
 def estimate_tokens(*texts: str) -> int:
@@ -170,6 +180,7 @@ class AgentRuntime:
         selection_trail: Any = None,
         selection_app: Any = None,
         skill_pins: Any = None,
+        role: str | None = None,
     ) -> None:
         if max_retries < 0:
             raise ValueError(f"max_retries must be >= 0, got {max_retries}")
@@ -178,6 +189,10 @@ class AgentRuntime:
         self._max_retries = max_retries
         self._tokens_used = 0
         self._replay: dict[str, BaseModel] = {}
+        # M-028 / F-093: the canonical catalog role this runtime speaks for; the
+        # alias ``browser_coder`` resolves to ``optimizer``. ``None`` = baseline.
+        self._role: str | None = catalog.normalize_role(role) if role is not None else None
+        self._last_prompt_ref: tuple[str, str] | None = None
         # M-017: the override ladder and the two scope ids it resolves against.
         self._settings = settings
         self._project_id = project_id
@@ -295,6 +310,80 @@ class AgentRuntime:
         if project_id is None and workspace_id is None:
             project_id, workspace_id = active_scope_ids(_scope_connection(self._settings))
         return governing_pins(self._settings, project_id=project_id, workspace_id=workspace_id)
+
+    # -- M-028: role, profile and prompt refs -------------------------------
+
+    @property
+    def role(self) -> str | None:
+        """The canonical catalog role this runtime speaks for (``None`` = baseline)."""
+        return self._role
+
+    @property
+    def last_prompt_ref(self) -> tuple[str, str] | None:
+        """The ``(prompt_id, prompt_version)`` the last step ran with."""
+        return self._last_prompt_ref
+
+    def _scope_ids(self) -> tuple[str | None, str | None]:
+        project_id, workspace_id = self._project_id, self._workspace_id
+        if project_id is None and workspace_id is None:
+            try:
+                project_id, workspace_id = active_scope_ids(_scope_connection(self._settings))
+            except Exception:
+                project_id, workspace_id = None, None
+        if project_id is not None and workspace_id is None:
+            # A project-only runtime still obeys its workspace layer: derive the
+            # workspace the project lives in (M-028 ladder global>workspace>project).
+            try:
+                from app.settings.resolve import check_scope
+
+                workspace_id = check_scope(
+                    _scope_connection(self._settings), "project", project_id
+                ).workspace_id
+            except Exception:
+                pass
+        return project_id, workspace_id
+
+    def _profile_for_step(self) -> dict[str, Any] | None:
+        """The effective profile of this runtime's role; deterministic roles read none."""
+        role = self._role
+        if role is None or role not in catalog.LLM_ROLES or self._settings is None:
+            return None
+        project_id, workspace_id = self._scope_ids()
+        try:
+            profile = read_profile(
+                self._settings, role, project_id=project_id, workspace_id=workspace_id
+            )
+        except Exception:
+            return None
+        return profile if isinstance(profile, dict) and profile else None
+
+    def _resolve_step_prompt(
+        self, profile: dict[str, Any] | None
+    ) -> tuple[str, tuple[str, str]]:
+        """The system text for a role-bound LLM step plus its ``(id, version)`` ref."""
+        role = self._role
+        assert role is not None
+        prompt_id = str((profile or {}).get("prompt_id") or role)
+        prompt_version = str(
+            (profile or {}).get("prompt_version") or DEFAULT_PROMPT_VERSION
+        )
+        project_id, workspace_id = self._scope_ids()
+        try:
+            resolved = resolve_prompt(
+                self._settings,
+                prompt_id,
+                prompt_version,
+                project_id=project_id,
+                workspace_id=workspace_id,
+            )
+        except Exception:
+            resolved = ResolvedPrompt(
+                text=get_template(role, DEFAULT_PROMPT_VERSION).text,
+                prompt_id=role,
+                prompt_version=DEFAULT_PROMPT_VERSION,
+                source="default",
+            )
+        return resolved.text, (resolved.prompt_id, resolved.prompt_version)
 
     def preview(
         self,
@@ -673,14 +762,42 @@ class AgentRuntime:
             return cast("SchemaT", replayed)
         self._invocation_seq += 1
         invocation_key = f"{step_key}#{self._invocation_seq}"
+        # M-028 / F-093 + F-095: a role-bound LLM runtime reads its role's profile
+        # once per step and sends the selected prompt text (profile ref -> override
+        # -> default). A roleless runtime keeps the caller's system byte-for-byte.
+        profile = self._profile_for_step()
+        prompt_ref: tuple[str, str] | None = None
+        if self._role is not None and self._role in catalog.LLM_ROLES:
+            system, prompt_ref = self._resolve_step_prompt(profile)
+            self._last_prompt_ref = prompt_ref
+        effective_role = (
+            str(profile["mcp_policy_role"])
+            if profile is not None and profile.get("mcp_policy_role")
+            else mcp_role
+        )
+        if effective_role is None and self._role is not None:
+            effective_role = catalog.mcp_policy_role(self._role)
+        step_budget = self._budget
+        profile_budget = (profile or {}).get("budget_tokens")
+        if isinstance(profile_budget, int) and not isinstance(profile_budget, bool):
+            step_budget = (
+                profile_budget if step_budget is None else min(step_budget, profile_budget)
+            )
         pins = skill_pins if skill_pins is not None else self._skill_pins
         if pins is None:
             pins = self.governing_pins()
         # pre-call hook (D-05): mask both sides, then gate on the token budget
         masked_system = mask(system)
         masked_user = mask(user)
+        allowlist = (profile or {}).get("skill_allowlist")
+        declared_skills: Any = skills
+        if isinstance(allowlist, list):
+            allowed_ids = {str(item) for item in allowlist}
+            declared_skills = tuple(
+                str(item) for item in (skills or ()) if str(item) in allowed_ids
+            )
         selection = self._select_skills(
-            step_key, skills, context, mcp_states, masked_system, masked_user, max_tokens, pins
+            step_key, declared_skills, context, mcp_states, masked_system, masked_user, max_tokens, pins
         )
         if selection is not None and selection.prompt:
             masked_system = self._augment(masked_system, selection.prompt)
@@ -692,7 +809,7 @@ class AgentRuntime:
             from app.mcp.tool_calling import tool_definitions
 
             tool_defs = tool_definitions(
-                mcp_registry, servers, rules=tuple(mcp_rules or ()), role=mcp_role
+                mcp_registry, servers, rules=tuple(mcp_rules or ()), role=effective_role
             )
         # M-017: the override is read once per step, so all attempts agree (F-062-AC-2).
         override = self.reasoning_override()
@@ -743,6 +860,10 @@ class AgentRuntime:
                 if explicit
                 else (ceiling_for(base, level, explicit=False) if base else None)
             )
+            # M-028 / F-093: ``max_tokens_cap`` caps the computed ceiling, never raises it.
+            profile_cap = (profile or {}).get("max_tokens_cap")
+            if profile_cap is not None and wire_max_tokens is not None:
+                wire_max_tokens = min(wire_max_tokens, int(profile_cap))
             # M-023/F-080 (ADR-020): mask -> compress -> budget -> adapter. The
             # compressor only sees the masked pair; M-017 signals above read the
             # pre-compression length, so level/effort/charge stay identical to
@@ -806,7 +927,7 @@ class AgentRuntime:
                     StepRecord(step_key, "FAILED", attempts, self._tokens_used)
                 )
                 raise
-            if self._budget is not None and self._tokens_used + charge > self._budget:
+            if step_budget is not None and self._tokens_used + charge > step_budget:
                 self.records.append(
                     StepRecord(step_key, "FAILED", attempts, self._tokens_used)
                 )
@@ -832,6 +953,11 @@ class AgentRuntime:
             }
             if effort_sent is not None:
                 call_kwargs["reasoning_effort"] = effort_sent
+            # M-028 / F-093: the profile temperature reaches the adapter only when
+            # non-zero, so a default/roleless step keeps its pre-M-028 payload.
+            step_temperature = float((profile or {}).get("temperature") or 0.0)
+            if step_temperature > 0.0:
+                call_kwargs["temperature"] = step_temperature
             try:
                 if tool_defs:
                     raw = self._complete_with_tools(
@@ -840,7 +966,7 @@ class AgentRuntime:
                         step_key,
                         mcp_registry,
                         tuple(mcp_rules or ()),
-                        mcp_role,
+                        effective_role,
                         max_tool_rounds,
                         attempt_no,
                         invocation_key=invocation_key,
@@ -856,6 +982,9 @@ class AgentRuntime:
                 # DD-3: mask at collection, not only on the way out to the LLM
                 errors.append(mask(f"llm transport error: {exc}"))
                 continue
+            if not isinstance(raw, str):
+                # Some clients return an LLMReply for complete(); parse its text.
+                raw = getattr(raw, "content", None) or ""
             try:
                 payload = json.loads(raw)
             except json.JSONDecodeError as exc:
@@ -871,8 +1000,24 @@ class AgentRuntime:
                 continue
             self._replay[step_key] = model
             self.records.append(
-                StepRecord(step_key, "SUCCEEDED", attempts, self._tokens_used)
+                StepRecord(
+                    step_key,
+                    "SUCCEEDED",
+                    attempts,
+                    self._tokens_used,
+                    prompt_ref[0] if prompt_ref else None,
+                    prompt_ref[1] if prompt_ref else None,
+                )
             )
             return model
-        self.records.append(StepRecord(step_key, "FAILED", attempts, self._tokens_used))
+        self.records.append(
+                    StepRecord(
+                        step_key,
+                        "FAILED",
+                        attempts,
+                        self._tokens_used,
+                        prompt_ref[0] if prompt_ref else None,
+                        prompt_ref[1] if prompt_ref else None,
+                    )
+                )
         raise StepFailed(step_key, "retries_exhausted", attempts, tuple(errors))

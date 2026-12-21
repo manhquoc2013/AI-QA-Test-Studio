@@ -148,7 +148,9 @@ def test_f093_ac4_scope_ladder_whole_map_audit_and_cas(tmp_path: Path) -> None:
     assert fresh_body["revision"] == 2
     assert fresh_body["etag"] != etag_before
     assert fresh_body["profiles"]["optimizer"]["temperature"] == 0.6
-    assert row_counts(conn) == (counts_before_read[0] + 1, counts_before_read[1] + 1)
+    # an UPDATE of the layer row rewrites the same app_settings row (no new row) and
+    # appends exactly one audit row
+    assert row_counts(conn) == (counts_before_read[0], counts_before_read[1] + 1)
 
     # audit records one row per accepted write (4 accepted writes so far)
     audit_rows = conn.execute("SELECT COUNT(*) FROM app_settings_audit WHERE key = ?", (PROFILES_KEY,)).fetchone()[0]

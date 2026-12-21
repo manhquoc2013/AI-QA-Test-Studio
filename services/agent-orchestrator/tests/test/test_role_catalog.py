@@ -111,7 +111,7 @@ def test_f094_ac7_roles_route_catalog_shape_token_gate_and_bindings_preserved(tm
             assert not row.get("prompt_version"), f"deterministic role exposes a prompt version: {row}"
 
     # binding state reflects the effective models.bindings map
-    assert put_provider(client, "p1", if_revision=0).status_code == 200
+    # seed_llm writes provider p1 (if_revision=0) once, then the 5 bindings
     seed_llm(client, roles=ALL_ROLES, max_tokens=2048)
     bound = {row["role"]: row for row in client.get("/agents/roles").json()["roles"]}
     for role in ALL_ROLES:
@@ -286,12 +286,19 @@ def test_f094_ac11_role_attribution_no_cross_apply_and_policy_role_override(
         if_revision=0,
     )
     assert put_ta.status_code == 200, put_ta.text[:400]
+    rev = revision_of(get_profiles(client, scope="project", scope_id=PROJECT_ID).json())
+    # whole-map PUT at the project layer: keep the test_architect entry in the same map
     put_opt = put_profiles(
         client,
-        {"optimizer": profile_entry("optimizer", temperature=0.7)},
+        {
+            "test_architect": profile_entry(
+                "test_architect", temperature=0.3, mcp_policy_role="optimizer"
+            ),
+            "optimizer": profile_entry("optimizer", temperature=0.7),
+        },
         scope="project",
         scope_id=PROJECT_ID,
-        if_revision=0,
+        if_revision=rev,
     )
     assert put_opt.status_code == 200, put_opt.text[:400]
 

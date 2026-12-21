@@ -139,6 +139,70 @@ seam `urllib.request.urlopen` is replaced by a recording fake in AC-5).
   baseline (`run_call_00_bL2H9Gb7swIDSQGXZwrn0605`, 48 passed / 20 failed) is
   unchanged in outcome because the edit is a fixture-string construction only.
 
+## Oracle correction — F-094-AC-7 duplicate provider seed
+
+- Defect reported by the developer wave: `test_role_catalog.py::test_f094_ac7_roles_route_catalog_shape_token_gate_and_bindings_preserved`
+  called `put_provider(client, "p1", if_revision=0)` and then `seed_llm(...)`, which
+  itself PUTs provider `p1` at `if_revision=0` on the same fresh DB → the second PUT
+  returned 409 `stale_revision` before the binding-state assertions (oracle setup
+  defect, not a product failure).
+- Fix: the explicit `put_provider` call was dropped; `seed_llm(client, roles=ALL_ROLES,
+  max_tokens=2048)` seeds provider `p1` + the five bindings once. Same test name, same
+  AC row, no assertion weakened. No other M-028 oracle file had the duplicate pattern.
+- Receipt `run_call_00_LE54HkenRepLDkkER8hP9314` (`pytest tests/test/test_role_catalog.py`):
+  2 passed / 3 failed — AC-7 and AC-10 green on the wave-1 implementation; the 3 reds
+  were not-yet-implemented parts (AC-8 `app.agents.prompts`, AC-11 `app.agents.profiles`,
+  AC-12 `GET /agents/profiles` 404).
+
+## Developer review rework — 5 QA oracle defects fixed (engineering-backend-developer-wave-1)
+
+Developer review of the consolidated implementation (`run_call_00_seTNMKpLoas7TPgW1spk6078`,
+63 passed / 5 failed of 68) found the 5 remaining reds were test-side assertions, not
+product behaviour. All 5 were corrected in the QA oracle files; no production source
+was touched; no assertion was weakened (some were made stricter/clearer against the
+whole-map and CAS contract):
+
+1. `test_agent_profiles.py` AC-5 (`test_f093_ac5_profile_applied_to_step_boundaries_and_baseline`):
+   step-6 project PUT sent `if_revision=0` while the project revision was 3, and wrote
+   a map with only `optimizer` — a layer PUT is whole-map, so the `test_architect`
+   project entry was dropped and the cross-check saw temperature 0.0. Fixed: read the
+   current revision (`revision_of(get_profiles(...))`) and write both LLM roles in the
+   whole map (`test_architect` temperature 0.3 + allowlist + budget 200000,
+   `optimizer` temperature 0.7).
+2. `test_agent_profiles_api.py` AC-4 (`test_f093_ac4_scope_ladder_whole_map_audit_and_cas`):
+   expected `app_settings` rows to grow by 1 on an UPDATE of the same layer row.
+   Fixed: an update rewrites the same row (settings count unchanged, `(3, 4)` vs
+   `(4, 4)`) and appends exactly one audit row — assertion now
+   `(counts_before_read[0], counts_before_read[1] + 1)`.
+3. `test_role_catalog.py` AC-11 (`test_f094_ac11_role_attribution_no_cross_apply_and_policy_role_override`):
+   second project PUT sent `if_revision=0` at revision 1 and dropped the
+   `test_architect` entry from the whole map. Fixed: current CAS revision, map carries
+   both roles (`test_architect` temperature 0.3 + `mcp_policy_role=optimizer`,
+   `optimizer` temperature 0.7).
+4. `test_prompt_templates.py` AC-13 (`test_f095_ac13_default_prompts_byte_identical_to_golden`):
+   the literal-brace assertion ran for both goldens, but only the `test_architect`
+   prompt contains JSON braces. Fixed: byte-equality kept for both; brace assertion
+   scoped to `test_architect`.
+5. `test_prompt_templates.py` AC-15 (`test_f095_ac15_override_validation_ladder_audit_and_selection`):
+   the 8000-char boundary write on the global layer overwrote `global_text`, so the
+   final "other project sees the global layer" assertion compared against stale text.
+   Fixed: restore the short `global_text` override on the global layer (CAS via the
+   tracked revision) before the workspace/project ladder assertions.
+
+Mid-rework run `run_call_00_2PhBthkieVTWitoL0rxs6932`: 66 passed / 2 failed (the two
+whole-map map-composition misses in items 1 and 3, caught and fixed before the final run).
+
+### Final re-run (receipt)
+
+- Receipt `run_call_00_ET_ZXnAwieLiSNkFAm5ki8k6014` — `pytest` over the 8-file QA oracle
+  set (`test_agent_profiles.py`, `test_agent_profiles_api.py`, `test_role_catalog.py`,
+  `test_role_readiness.py`, `test_prompt_templates.py`, `test_model_bindings.py`,
+  `test_llm_factory.py`, `test_review_llm_agent_fixes.py`), cwd
+  `services/agent-orchestrator`, pytest 9.2.0 / Python 3.12.3, **exit code 0**:
+  **68 passed, 68 total** (18/18 AC oracle tests green + 50 existing/updated tests green).
+- `docs/modules/M-028-agent-profiles/qa/acceptance-map.json` updated to status `pass`
+  for all 18 rows with the final receipt and the per-AC oracle-correction notes.
+
 ## Existing tests updated per AC-9 (spec Testing Strategy)
 
 - `services/agent-orchestrator/tests/test/test_model_bindings.py`

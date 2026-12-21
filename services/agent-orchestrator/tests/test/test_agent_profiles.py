@@ -510,13 +510,23 @@ def test_f093_ac5_profile_applied_to_step_boundaries_and_baseline(
     )
     assert temperature_of(opt_llm.calls[0]) == 0.0
 
-    # 6) optimizer profile applies to its own role only
+    # 6) optimizer profile applies to its own role only (whole-map PUT keeps the
+    # test_architect entry at the same project layer, CAS: current project revision)
+    rev = revision_of(get_profiles(client, scope="project", scope_id=PROJECT_ID).json())
     put_opt = put_profiles(
         client,
-        {"optimizer": profile_entry("optimizer", temperature=0.7)},
+        {
+            "test_architect": profile_entry(
+                "test_architect",
+                temperature=0.3,
+                skill_allowlist=["S-EVIDENCE-FIRST"],
+                budget_tokens=200000,
+            ),
+            "optimizer": profile_entry("optimizer", temperature=0.7),
+        },
         scope="project",
         scope_id=PROJECT_ID,
-        if_revision=0,
+        if_revision=rev,
     )
     assert put_opt.status_code == 200, put_opt.text[:400]
     opt_llm2 = RecordingLLM('{"ok": true}')

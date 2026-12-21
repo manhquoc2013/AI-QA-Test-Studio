@@ -151,6 +151,48 @@ class SettingsStore:
 
     # -- writes (one transaction each, on the writer thread) ----------------
 
+    def record_audit(
+        self,
+        *,
+        key: str,
+        scope: str,
+        scope_id: str = "",
+        revision: int = 0,
+        old_value: Any = None,
+        new_value: Any = None,
+        actor: str = "system:prompt-registry",
+    ) -> None:
+        """Append one ``app_settings_audit`` row only (M-028 / F-095 fallback).
+
+        No ``app_settings`` row is written, no revision moves and no
+        ``settings.changed`` event is published — the key must still be declared
+        in the catalog.
+        """
+        self._catalog.get(key)
+
+        def _tx(conn: Any) -> None:
+            ctx = check_scope(conn, scope, scope_id)
+            conn.execute(
+                "INSERT INTO app_settings_audit"
+                " (key, scope, scope_id, revision, old_value_json, new_value_json, actor)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    key,
+                    ctx.scope,
+                    ctx.scope_id,
+                    int(revision or 0),
+                    None
+                    if old_value is None
+                    else json.dumps(old_value, sort_keys=True, separators=(",", ":"), ensure_ascii=False),
+                    None
+                    if new_value is None
+                    else json.dumps(new_value, sort_keys=True, separators=(",", ":"), ensure_ascii=False),
+                    actor,
+                ),
+            )
+
+        self._repository.write_tx(_tx)
+
     def put(
         self,
         *,

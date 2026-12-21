@@ -56,6 +56,7 @@ from app.api.skills_router import router as skills_router
 from app.api.ingestion_router import router as ingestion_router
 from app.api.skills_catalog_router import router as skills_catalog_router
 from app.api.agents_router import router as agents_router
+from app.agents.profiles import AGENT_SETTING_KEYS
 from app.api.targets_router import router as targets_router
 from app.security_scan.router import router as security_scan_router
 from app.security_scan.settings import SECURITY_SETTING_KEYS
@@ -132,6 +133,8 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + SECURITY_SETTING_KEYS
     # M-025/F-086: ``vision.*`` — locator fallback keys, default off, non-secret.
     + VISION_SETTING_KEYS
+    # M-028/F-093+F-095: ``agents.profiles`` and ``agents.prompts`` (object, {}).
+    + AGENT_SETTING_KEYS
 )
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.
