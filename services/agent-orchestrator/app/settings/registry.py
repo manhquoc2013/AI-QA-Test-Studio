@@ -456,6 +456,35 @@ USAGE_SETTING_KEYS: tuple[SettingKey, ...] = (
     ),
 )
 
+#: M-031 / F-103 (OD-2, OD-3): evidence/DB retention thresholds for the
+#: ``qa-studio maintenance prune`` command. Both are int >= 0, default ``0``
+#: (= disabled, so a database with no settings row is a strict no-op), and
+#: non-secret. Writable at every scope (global -> workspace -> project).
+STORAGE_SETTING_KEYS: tuple[SettingKey, ...] = (
+    SettingKey(
+        key="storage.retention.days",
+        type="int",
+        default=0,
+        minimum=0,
+        secret=False,
+        restart=False,
+        description=(
+            "Xoá evidence của các run cũ hơn N ngày (0 = tắt; mặc định không xoá)."
+        ),
+    ),
+    SettingKey(
+        key="storage.retention.max_bundles_per_project",
+        type="int",
+        default=0,
+        minimum=0,
+        secret=False,
+        restart=False,
+        description=(
+            "Giữ tối đa N bundle evidence mới nhất mỗi project (0 = tắt; mặc định không xoá)."
+        ),
+    ),
+)
+
 #: M-030 / F-101 (AC-13): opt-in calibration of the reasoning band thresholds
 #: from the latest eval scorecard. Default false; not secret; not restart-bound.
 CALIBRATED_SETTING_KEY: SettingKey = SettingKey(

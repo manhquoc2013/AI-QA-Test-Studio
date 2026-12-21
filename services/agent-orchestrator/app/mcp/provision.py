@@ -219,6 +219,11 @@ def _chromium_artifact(root: Path) -> Optional[dict[str, Any]]:
     return None
 
 
+#: S-1 / F-104 AC-13: a pin is exactly 64 hex characters; anything else is a
+#: configuration bug refused before any network call or ``.part`` file exists.
+_SHA256_PIN = re.compile(r"^[0-9a-fA-F]{64}$")
+
+
 def _download(
     url: str,
     target: Path,
@@ -227,11 +232,19 @@ def _download(
     expected_sha256: str,
 ) -> None:
     """Fetch ``url`` to ``target``, reporting (done, total) as it goes."""
+    if not isinstance(expected_sha256, str) or not _SHA256_PIN.match(expected_sha256):
+        raise ProvisionError(
+            "mã băm SHA-256 pin không hợp lệ: cần đúng 64 ký tự hex"
+        )
     attempts = 3
     for attempt in range(1, attempts + 1):
         try:
             _download_once(url, target, progress, expected_sha256)
             return
+        except ProvisionError:
+            # A bad digest (or an invalid archive) is deterministic — retrying
+            # the same bytes cannot fix it and would only hide the refusal.
+            raise
         except Exception:
             if attempt == attempts:
                 raise
@@ -248,27 +261,32 @@ def _download_once(
 ) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(target.suffix + ".part")
-    with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 - pinned https
-        total = int(response.headers.get("Content-Length") or 0)
-        done = 0
-        with partial.open("wb") as handle:
-            while True:
-                chunk = response.read(262_144)
-                if not chunk:
-                    break
-                handle.write(chunk)
-                done += len(chunk)
-                progress(done, total)
-    # Verify the finished bytes before the rename: a mismatched download never
-    # becomes the artifact we later extract and execute.
-    actual = _sha256(partial)
-    if actual.lower() != expected_sha256.lower():
+    try:
+        with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 - pinned https
+            total = int(response.headers.get("Content-Length") or 0)
+            done = 0
+            with partial.open("wb") as handle:
+                while True:
+                    chunk = response.read(262_144)
+                    if not chunk:
+                        break
+                    handle.write(chunk)
+                    done += len(chunk)
+                    progress(done, total)
+        # Verify the finished bytes before the rename: a mismatched download never
+        # becomes the artifact we later extract and execute.
+        actual = _sha256(partial)
+        if actual.lower() != expected_sha256.lower():
+            raise ProvisionError(
+                "tệp tải về không khớp mã băm SHA-256 "
+                f"(mong {expected_sha256[:12]}…, nhận {actual[:12]}…) — đã xoá"
+            )
+        partial.replace(target)
+    except BaseException:
+        # Any failure — dropped link, digest mismatch, replace error — removes
+        # the ``.part`` stub so a later attempt never resumes a corrupt stub.
         partial.unlink(missing_ok=True)
-        raise ProvisionError(
-            "tệp tải về không khớp mã băm SHA-256 "
-            f"(mong {expected_sha256[:12]}…, nhận {actual[:12]}…) — đã xoá"
-        )
-    partial.replace(target)
+        raise
 
 
 def _checked_member_target(destination: Path, name: str) -> Path:

@@ -79,6 +79,7 @@ from app.mcp.lifecycle import McpLifecycle
 from app.settings.registry import (
     DEFAULT_SETTING_KEYS,
     SKILL_SETTING_KEYS,
+    STORAGE_SETTING_KEYS,
     TARGET_SETTING_KEYS,
     UI_SETTING_KEYS,
     USAGE_SETTING_KEYS,
@@ -141,6 +142,8 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + AGENT_SETTING_KEYS
     # M-029/F-097+F-098: the run budget limits and the provider cooldown seconds.
     + USAGE_SETTING_KEYS
+    # M-031/F-103: ``storage.retention.*`` — evidence prune thresholds, default 0 (off).
+    + STORAGE_SETTING_KEYS
 )
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.

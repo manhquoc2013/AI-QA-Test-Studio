@@ -1,14 +1,17 @@
 # Chay TOAN BO test cua he thong bang mot lenh, roi in bang tong ket.
 #
-# Nam tang (dung cac lenh trong AGENTS.md, gop lai):
+# Tam tang (dung cac lenh trong AGENTS.md, gop lai) — 8 dong trong bang TONG KET:
 #   1. Python service  : pytest tren services/agent-orchestrator/tests (moi thu muc con)
 #   2. Python lint     : ruff theo ruleset pin trong pyproject.toml
 #   3. Bat bien tang   : scripts/check_layers.py
-#   4. Rust workspace  : cargo test --workspace (bon crate)
-#   5. Desktop UI      : node --test (tests/**/*.test.ts) + tsc --noEmit
+#   4. Rust fmt        : cargo fmt --all -- --check
+#   5. Rust clippy     : cargo clippy --workspace --all-targets -- -D warnings
+#   6. Rust workspace  : cargo test --workspace (bon crate)
+#   7. Desktop UI      : node --test (tests/**/*.test.ts)
+#   8. Desktop UI type : tsc --noEmit
 #
 # Dung:
-#   powershell -NoProfile -File scripts/test-all.ps1              # du nam tang
+#   powershell -NoProfile -File scripts/test-all.ps1              # du tam tang
 #   powershell -NoProfile -File scripts/test-all.ps1 -SkipRust    # bo tang Rust
 #   powershell -NoProfile -File scripts/test-all.ps1 -WithBuild   # them npm run build (tokens + vite)
 #
@@ -137,13 +140,17 @@ if (-not $SkipPython) {
         -Command '& python scripts/check_layers.py' -Pattern { param($t) $m = [regex]::Match($t, 'check_layers: (OK|FAIL)\D+(\d+) file'); if ($m.Success) { "{0} / {1} file" -f $m.Groups[1].Value, $m.Groups[2].Value } else { "xem log" } }
 }
 
-# --- 4: Rust workspace ------------------------------------------------------
+# --- 4..6: Rust workspace ---------------------------------------------------
 if (-not $SkipRust) {
+    Invoke-Gate -Name "rust: cargo fmt" -WorkDir $root `
+        -Command '& cargo fmt --all -- --check' -Pattern { param($t) if ($t -match 'Diff in|could not') { "xem log" } else { "format OK" } }
+    Invoke-Gate -Name "rust: clippy" -WorkDir $root `
+        -Command '& cargo clippy --workspace --all-targets -- -D warnings' -Pattern { param($t) if ($t -match 'warning:|error') { "xem log" } else { "no warnings" } }
     Invoke-Gate -Name "rust: cargo test --workspace" -WorkDir $root `
         -Command '& cargo test --workspace' -Pattern ${function:Format-Cargo}
 }
 
-# --- 5: Desktop UI ----------------------------------------------------------
+# --- 7..8: Desktop UI -------------------------------------------------------
 if (-not $SkipUi) {
     $uiTests = Get-ChildItem -Path (Join-Path $ui "tests") -Recurse -Filter *.test.ts |
         Sort-Object FullName |
@@ -172,7 +179,7 @@ foreach ($r in $results) {
 Write-Host ("  log: {0}" -f $logDir) -ForegroundColor DarkGray
 
 if ($bad -gt 0) {
-    Write-Host ("`n{0} tang DO - xem log o tren." -f $bad) -ForegroundColor Red
+    Write-Host ("`n" + $bad + " tang DO - xem log o tren.") -ForegroundColor Red
     exit 1
 }
 Write-Host "`nMoi tang xanh." -ForegroundColor Green

@@ -80,8 +80,15 @@ struct Server {
     stderr_log: PathBuf,
 }
 
+const RACE_ENV: &str = "QA_WORKSPACE_TEST_RACE_WRITE";
+
 impl Server {
     fn start(workspace_root: &Path) -> Server {
+        Server::start_with_race(workspace_root, None)
+    }
+
+    /// F-104 AC-11: `race_content` arms the debug-only `write_atomic` seam.
+    fn start_with_race(workspace_root: &Path, race_content: Option<&str>) -> Server {
         // The diagnostic stderr log lives OUTSIDE the workspace root so the
         // root listing (AC-17) sees only fixture entries.
         let log_path = workspace_root
@@ -100,6 +107,10 @@ impl Server {
             .stdout(Stdio::piped())
             .stderr(Stdio::from(log_file));
         cmd.env("QA_WORKSPACE_ROOT", workspace_root);
+        cmd.env_remove(RACE_ENV);
+        if let Some(content) = race_content {
+            cmd.env(RACE_ENV, content);
+        }
         let mut child = cmd.spawn().expect("qa-workspace-mcp must start");
         let stdin = child.stdin.take().unwrap();
         let stdout = child.stdout.take().unwrap();
@@ -937,5 +948,48 @@ fn multi_file_patch_is_still_refused() {
         std::fs::read_to_string(root.path().join(path)).unwrap(),
         original
     );
+    s.shutdown();
+}
+
+#[cfg(debug_assertions)]
+#[test]
+fn write_atomic_race_seam_returns_checksum_mismatch_without_overwrite() {
+    // F-104 AC-11 / OD-6: with QA_WORKSPACE_TEST_RACE_WRITE armed, the simulated
+    // concurrent writer lands between the temp write and the re-check, so the
+    // patch must fail CHECKSUM_MISMATCH, keep the concurrent writer's bytes,
+    // and leave no temp file behind.
+    let root = fixture("race_seam");
+    let path = "top.txt";
+    let original = std::fs::read_to_string(root.path().join(path)).unwrap();
+    let sha = sha256_hex(original.as_bytes());
+    let concurrent = "line1\nCONCURRENT-WRITER\n";
+    let patch = "@@ -1,2 +1,2 @@\n line1\n-line2\n+LINE2X\n";
+    let mut s = Server::start_with_race(root.path(), Some(concurrent));
+
+    let r = s.request(&rpc(
+        "tools/call",
+        1,
+        Some(call_params(
+            "apply_patch",
+            vec![
+                ("path", strv(path)),
+                ("patch", strv(patch)),
+                ("expected_sha256", strv(&sha)),
+            ],
+        )),
+    ));
+    assert_eq!(get(get(&r, "result"), "is_error"), &JsonValue::Bool(true));
+    assert_eq!(tool_code(&r), "CHECKSUM_MISMATCH");
+    assert_eq!(
+        std::fs::read_to_string(root.path().join(path)).unwrap(),
+        concurrent,
+        "target must keep the concurrent writer's bytes"
+    );
+    let mut names: Vec<String> = std::fs::read_dir(root.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    assert_eq!(names, vec!["dir_a", "sub", "top.txt"], "no temp file left");
     s.shutdown();
 }

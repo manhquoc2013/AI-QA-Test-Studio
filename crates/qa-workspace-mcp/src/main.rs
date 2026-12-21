@@ -1057,6 +1057,18 @@ fn write_atomic(target: &Resolved, bytes: &[u8], expected_current: &[u8]) -> Res
         .map_err(|error| io_error("sync", &target.rel, &error))?;
     drop(temp_file);
 
+    // F-104 AC-11 (OD-6): deterministic test seam. In debug builds only, the
+    // env var QA_WORKSPACE_TEST_RACE_WRITE simulates a concurrent local writer
+    // after the temp write + fsync and before the re-check below, so the
+    // CHECKSUM_MISMATCH branch is exercised without timing luck. Compiled out
+    // of release builds.
+    #[cfg(debug_assertions)]
+    {
+        if let Ok(concurrent) = std::env::var("QA_WORKSPACE_TEST_RACE_WRITE") {
+            let _ = std::fs::write(&target.full, concurrent.as_bytes());
+        }
+    }
+
     // TOCTOU close: the hash-check/read happened before the temp write, so
     // another writer could have changed the target since. Re-open the target
     // by path (no-follow) and confirm its bytes still equal the bytes the patch

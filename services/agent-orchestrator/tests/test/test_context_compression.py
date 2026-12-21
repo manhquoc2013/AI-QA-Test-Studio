@@ -961,6 +961,7 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
     from app.security_scan.settings import SECURITY_SETTING_KEYS
     from app.settings.registry import (
         SKILL_SETTING_KEYS,
+        STORAGE_SETTING_KEYS,
         TARGET_SETTING_KEYS,
         UI_SETTING_KEYS,
         USAGE_SETTING_KEYS,
@@ -979,6 +980,8 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
         *VISION_SETTING_KEYS,
         *AGENT_SETTING_KEYS,
         *USAGE_SETTING_KEYS,
+        # M-031 / F-103: storage.retention.* merged into the shipped catalog.
+        *STORAGE_SETTING_KEYS,
     ]
     keys = [spec.key for spec in SHIPPED_SETTING_KEYS]
     assert keys.count(MODE_KEY) == 1, keys
