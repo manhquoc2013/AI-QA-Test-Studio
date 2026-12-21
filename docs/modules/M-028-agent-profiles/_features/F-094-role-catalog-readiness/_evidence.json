@@ -1,0 +1,135 @@
+{
+  "white_box": false,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "ran": true,
+      "pass": false,
+      "summaries": [
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py services/agent-orchestrator/tests/test/test_mcp_connections.py",
+          "ok": false,
+          "exit_code": 1,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 118439
+          },
+          "at": "2026-12-21T04:49:00.459Z",
+          "input_revision": "inputs-git:f3ff402f790d46691ee57537ab0261c829f1fe83ed355c829137b0992f4a7aca"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_agent_profiles_api.py services/agent-orchestrator/tests/test/test_role_catalog.py services/agent-orchestrator/tests/test/test_role_readiness.py services/agent-orchestrator/tests/test/test_prompt_templates.py services/agent-orchestrator/tests/test/test_model_bindings.py services/agent-orchestrator/tests/test/test_llm_factory.py services/agent-orchestrator/tests/test/test_review_llm_agent_fixes.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 68,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 10224
+          },
+          "at": "2026-12-21T04:52:19.886Z",
+          "input_revision": "inputs-git:3c7251ef687333a3a977e1f4555406ebb08a1cf46b4c246dc0bd6f9b0561e9f0"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py",
+          "ok": false,
+          "exit_code": 1,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 118415
+          },
+          "at": "2026-12-21T04:54:23.107Z",
+          "input_revision": "inputs-git:3c7251ef687333a3a977e1f4555406ebb08a1cf46b4c246dc0bd6f9b0561e9f0"
+        }
+      ],
+      "commands": 3,
+      "failed": [
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py services/agent-orchestrator/tests/test/test_mcp_connections.py",
+          "exit_code": 1,
+          "output_tail": "============================= test session starts =============================\nplatform win32 -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: d:\\Works\\Tools\\AI-QA-Test-Studio\\services\\agent-orchestrator\nconfigfile: pyproject.toml\nplugins: anyio-4.15.1, platformdirs-4.12.4\ncollected 61 items\n\nservices\\agent-orchestrator\\tests\\test\\test_mcp_lifecycle.py ........... [ 18%]\n....                                                                     [ 24%]\nservices\\agent-orchestrator\\tests\\test\\test_mcp_policy.py .............. [ 47%]\n........                                                                 [ 60%]\nservices\\agent-orchestrator\\tests\\test\\test_mcp_connections.py ....",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 118439
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass.",
+          "at": "2026-12-21T04:49:00.459Z",
+          "input_revision": "inputs-git:f3ff402f790d46691ee57537ab0261c829f1fe83ed355c829137b0992f4a7aca"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py",
+          "exit_code": 1,
+          "output_tail": "============================= test session starts =============================\nplatform win32 -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: d:\\Works\\Tools\\AI-QA-Test-Studio\\services\\agent-orchestrator\nconfigfile: pyproject.toml\nplugins: anyio-4.15.1, platformdirs-4.12.4\ncollected 37 items\n\nservices\\agent-orchestrator\\tests\\test\\test_mcp_lifecycle.py ........... [ 29%]\n....                                                                     [ 40%]\nservices\\agent-orchestrator\\tests\\test\\test_mcp_policy.py ......",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 118415
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass.",
+          "at": "2026-12-21T04:54:23.107Z",
+          "input_revision": "inputs-git:3c7251ef687333a3a977e1f4555406ebb08a1cf46b4c246dc0bd6f9b0561e9f0"
+        }
+      ],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": false,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py services/agent-orchestrator/tests/test/test_mcp_connections.py": {
+          "at": "2026-12-21T04:49:00.459Z",
+          "input_revision": "inputs-git:f3ff402f790d46691ee57537ab0261c829f1fe83ed355c829137b0992f4a7aca",
+          "ok": false,
+          "exit_code": 1
+        },
+        "pytest services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_agent_profiles_api.py services/agent-orchestrator/tests/test/test_role_catalog.py services/agent-orchestrator/tests/test/test_role_readiness.py services/agent-orchestrator/tests/test/test_prompt_templates.py services/agent-orchestrator/tests/test/test_model_bindings.py services/agent-orchestrator/tests/test/test_llm_factory.py services/agent-orchestrator/tests/test/test_review_llm_agent_fixes.py": {
+          "at": "2026-12-21T04:52:19.886Z",
+          "input_revision": "inputs-git:3c7251ef687333a3a977e1f4555406ebb08a1cf46b4c246dc0bd6f9b0561e9f0",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_mcp_lifecycle.py services/agent-orchestrator/tests/test/test_mcp_policy.py": {
+          "at": "2026-12-21T04:54:23.107Z",
+          "input_revision": "inputs-git:3c7251ef687333a3a977e1f4555406ebb08a1cf46b4c246dc0bd6f9b0561e9f0",
+          "ok": false,
+          "exit_code": 1
+        }
+      }
+    }
+  },
+  "at": "2026-12-21T04:49:00.459Z",
+  "merged_at": "2026-12-21T04:54:23.107Z"
+}

@@ -556,6 +556,34 @@
       "signed_blob": "68411d50ea2be2cf452e7f84913843d2ea8e0440",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 1
+    },
+    "docs/modules/M-028-agent-profiles/_state.md": {
+      "content_hash": "sha256:bf5157c20e4f7daf6c4a74dbbe35dabb316abcba99b52ef0f01bd7c156b2f84b",
+      "last_modified": "2026-12-21T03:55:38Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 1
+    },
+    "docs/modules/M-028-agent-profiles/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:149b77ac9cc5ccf24fbcd3f9f395db019dff3034f6dd2144c2c2fa78aa2e83a9",
+      "last_modified": "2026-12-21T04:05:14Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "68222819146b75fbd714675a5a65b1d929030a95",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 3
+    },
+    "docs/modules/M-028-agent-profiles/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:04587870007e6fae405e1919f4898b6034e02677b042461b90de6af2c9361ff2",
+      "last_modified": "2026-12-21T04:58:10Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "394b8143d65f300695eeb64108b5967f5bc251b5",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
     }
   },
   "audit_log": [

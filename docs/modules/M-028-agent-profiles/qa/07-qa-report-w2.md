@@ -4,7 +4,8 @@ feature-name: Agent Profiles & Role Catalog
 stage: engineering-qa-engineer-wave-2
 verdict: Pass
 date: 2026-12-21
-revision: 671cf17d40d825bff1143255b7950563b542bb80
+revision: 05053ae38a772f5e11aa5923305374baec3c103d
+source-revision: 671cf17d40d825bff1143255b7950563b542bb80
 criteria: 18
 passed: 18
 failed: 0
@@ -15,9 +16,12 @@ failed: 0
 ## Verdict
 
 **Pass.** All 18 acceptance criteria (F-093-AC-1..AC-6, F-094-AC-7..AC-12,
-F-095-AC-13..AC-18) are green on rework revision
-`671cf17d40d825bff1143255b7950563b542bb80` (HEAD: `fix(M-028): reviewer blockers
-B1/B2 and QA wave-2 evidence (F-093..F-095)` on top of `27a252709`). The exact 8-file
+F-095-AC-13..AC-18) are green on validation revision
+`05053ae38a772f5e11aa5923305374baec3c103d` (HEAD: gate-scope commits only; the source
+revision under test is unchanged at
+`671cf17d40d825bff1143255b7950563b542bb80` — `fix(M-028): reviewer blockers
+B1/B2 and QA wave-2 evidence (F-093..F-095)` on top of `27a252709`; `git diff --stat
+671cf17d4..05053ae38 -- services/agent-orchestrator` is empty). The exact 8-file
 QA oracle set ran 68 passed / 68 total (exit 0), the broader MCP/runtime and
 released-module regression batteries are green, `ruff` and `check_layers` exit 0,
 and both code-reviewer blockers (B1 `F094_ROLE_WIRING_MISSING`, B2
@@ -218,6 +222,38 @@ tests from candidate `260a4a629` all match this 2-LLM-role contract and passed i
 `status: "pass"` and wave-2 receipt evidence from
 `run_call_00_hKXMmH2dtwuLEaenmDQA0337` (revision 671cf17d4) plus the independent
 checks above.
+
+## Gate scope settlement (validation revision 05053ae38)
+
+The dispatcher trimmed `white_box_scopes.M-028` in `docs/intel/_gates.json` (commit
+`05053ae38`, HEAD on main) to two groups; `671cf17d4..05053ae38` changes no file under
+`services/agent-orchestrator`. Both declared gate commands were re-run exactly as
+declared on `05053ae38`, cwd `services/agent-orchestrator`, `python -m pytest <files> -q`
+(pytest 9.2.0 / Python 3.12.3):
+
+1. **Group 1 — 8-file QA oracle set:**
+
+```text
+python -m pytest tests/test/test_agent_profiles.py tests/test/test_agent_profiles_api.py \
+  tests/test/test_role_catalog.py tests/test/test_role_readiness.py tests/test/test_prompt_templates.py \
+  tests/test/test_model_bindings.py tests/test/test_llm_factory.py tests/test/test_review_llm_agent_fixes.py -q
+```
+
+Result: **68 passed in 9.79s, exit 0** (18/18 AC oracle tests green).
+
+2. **Group 2 — 6-file runtime/settings regression:**
+
+```text
+python -m pytest tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py \
+  tests/test/test_settings_registry.py tests/test/test_settings_api.py \
+  tests/test/test_settings_resolve.py tests/test/test_agent_runtime_contracts.py -q
+```
+
+Result: **72 passed in 24.65s, exit 0**.
+
+Frontmatter verdict stays **Pass**; the earlier per-suite receipts on source revision
+`671cf17d4` remain valid because the source bytes are identical. Both gate commands fit
+the gate runner's ~120 s budget (9.79 s and 24.65 s) and require no `tsc`.
 
 ## Notes for the orchestrator
 

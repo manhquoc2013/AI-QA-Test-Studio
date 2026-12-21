@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-21T02:55:29.146Z",
+  "last_modified_at": "2026-12-21T04:58:15.775Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -574,18 +574,21 @@
         "M-018"
       ],
       "topo_level": 8,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "done",
+      "claimed_by": "tab-cdae1e8cfaf3c679",
+      "claimed_at": "2026-12-21T03:25:41.892Z",
+      "heartbeat_at": "2026-12-21T04:58:15.773Z",
       "current_stage": null,
-      "started_at": null,
-      "completed_at": null,
+      "started_at": "2026-12-21T03:25:41.892Z",
+      "completed_at": "2026-12-21T04:58:15.773Z",
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Agent Profiles & Role Catalog",
       "slug": "agent-profiles",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null
     },
     "M-029": {
       "depends_on": [
@@ -1003,7 +1006,17 @@
         "M-023"
       ],
       "skipped_modules": []
+    },
+    "tab-cdae1e8cfaf3c679": {
+      "started_at": "2026-12-21T03:25:41.892Z",
+      "last_seen": "2026-12-21T04:58:15.773Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-028"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
     }
   },
-  "version": 1834
+  "version": 1876
 }
