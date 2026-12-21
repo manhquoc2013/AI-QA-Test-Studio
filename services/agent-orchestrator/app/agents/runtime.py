@@ -38,23 +38,23 @@ from app.agents.prompts import (
 from app.agents.complexity import (
     LEVEL_ORDER,
     LEVELS,
-    AMBIGUITY_MARKERS,
     MAX_TOKENS_MULTIPLIER,
     POLICY_VERSION,
     TaskSignals,
     ceiling_for,
+    clamp_level,
+    count_ambiguity_markers,
     decide_effort,
     declared_efforts,
     factor_breakdown,
     remap_effort,
 )
-from app.agents.reasoning_calibration import calibration_from_connection
+from app.agents.reasoning_calibration import calibration_for
 from app.agents.reasoning_settings import (
     OverrideRead,
     ReasoningReason,
     active_scope_ids,
     parse_reason,
-    read_calibrated,
     read_override,
 )
 from app.llm.adapter import LLMClient, LLMError, ProviderUnavailable
@@ -205,23 +205,6 @@ def _scope_connection(settings: Any) -> Any:
         if candidate is not None:
             return candidate
     return None
-
-
-def _profile_effort_bounds(profile: Any) -> tuple[str, str] | None:
-    """The ``[effort_min, effort_max]`` clamp declared by one role profile."""
-    if not isinstance(profile, dict):
-        return None
-    low = profile.get("effort_min")
-    high = profile.get("effort_max")
-    low = low if isinstance(low, str) and low in LEVEL_ORDER else None
-    high = high if isinstance(high, str) and high in LEVEL_ORDER else None
-    if low is None and high is None:
-        return None
-    low = low or LEVELS[0]
-    high = high or LEVELS[-1]
-    if LEVEL_ORDER[low] > LEVEL_ORDER[high]:
-        return None
-    return low, high
 
 
 class AgentRuntime:
@@ -999,7 +982,6 @@ class AgentRuntime:
         step_role = catalog.normalize_role(role) if role is not None else self._role
         profile = self._profile_for_step(step_role)
         prompt_ref: tuple[str, str] | None = None
-        caller_masked_system = mask(system)
         if step_role is not None and step_role in catalog.LLM_ROLES:
             system, prompt_ref = self._resolve_step_prompt(
                 profile, role=step_role, prompt_values=prompt_values
@@ -1058,18 +1040,22 @@ class AgentRuntime:
         calibration_thresholds: tuple[int, int, int] | None = None
         if self._settings is not None:
             cal_project, cal_workspace = self._project_id, self._workspace_id
-            if cal_project is None and cal_workspace is None:
-                cal_project, cal_workspace = active_scope_ids(
+            if cal_project is None or cal_workspace is None:
+                active_project, active_workspace = active_scope_ids(
                     _scope_connection(self._settings)
                 )
-            if read_calibrated(
-                self._settings, project_id=cal_project, workspace_id=cal_workspace
-            ):
-                calibration = calibration_from_connection(
-                    _scope_connection(self._settings)
+                cal_project = cal_project if cal_project is not None else active_project
+                cal_workspace = (
+                    cal_workspace if cal_workspace is not None else active_workspace
                 )
-                if calibration.score is not None:
-                    calibration_thresholds = calibration.thresholds
+            calibration = calibration_for(
+                self._settings,
+                _scope_connection(self._settings),
+                project_id=cal_project,
+                workspace_id=cal_workspace,
+            )
+            if calibration.score is not None:
+                calibration_thresholds = calibration.thresholds
         errors: list[str] = []
         attempts = 0
         for attempt_no in range(1, self._max_retries + 2):  # initial + retries
@@ -1079,12 +1065,11 @@ class AgentRuntime:
                 # the retry suffix carries error text, so it is masked too:
                 # everything sent to the LLM passes the masker, no exception
                 prompt_user = mask(masked_user + _retry_suffix(errors))
-            prompt_chars = max(len(masked_system), len(caller_masked_system)) + len(
-                prompt_user
-            )
+            prompt_chars = len(masked_system) + len(prompt_user)
             task_class = step_key.split(".", 1)[0]
-            masked_pair = f"{masked_system}\n{prompt_user}".lower()
-            derived_ambiguity = sum(masked_pair.count(marker) for marker in AMBIGUITY_MARKERS)
+            derived_ambiguity = count_ambiguity_markers(
+                masked_system + "\n" + prompt_user
+            )
             if context_items is not None:
                 effective_context = context_items
             elif selection is not None:
@@ -1130,17 +1115,13 @@ class AgentRuntime:
                 reason = ReasoningReason.RETRY_ESCALATION.value
             # M-030 / F-101 (AC-11): a role profile's effort floor/ceiling clamps
             # the chosen band; a changed band names profile_clamp as its reason.
-            bounds = _profile_effort_bounds(profile)
-            if bounds is not None:
-                low_effort, high_effort = bounds
-                clamped = level
-                if LEVEL_ORDER[clamped] < LEVEL_ORDER[low_effort]:
-                    clamped = low_effort
-                elif LEVEL_ORDER[clamped] > LEVEL_ORDER[high_effort]:
-                    clamped = high_effort
-                if clamped != level:
-                    level = clamped
-                    reason = ReasoningReason.PROFILE_CLAMP.value
+            level, clamped = clamp_level(
+                level,
+                (profile or {}).get("effort_min"),
+                (profile or {}).get("effort_max"),
+            )
+            if clamped:
+                reason = ReasoningReason.PROFILE_CLAMP.value
             effort = remap_effort(level, declared)
             if kill:
                 reason = ReasoningReason.KILL_SWITCH.value

@@ -18,24 +18,23 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.agents.complexity import (
-    LEVEL_ORDER,
     MAX_TOKENS_MULTIPLIER,
     POLICY_VERSION,
     SUPPORTED_EFFORTS,
     TaskSignals,
+    clamp_level,
     decide_effort,
     declared_efforts,
     factor_rows,
     remap_effort,
 )
 from app.agents.profiles import read_profile
-from app.agents.reasoning_calibration import calibration_from_connection
+from app.agents.reasoning_calibration import calibration_for
 from app.agents.reasoning_settings import (
     ReasoningReason,
     UnknownReasonError,
     active_scope_ids,
     parse_reason,
-    read_calibrated,
     read_override,
 )
 from app.agents.runtime import kill_switch_enabled
@@ -93,22 +92,6 @@ class PreviewRequest(BaseModel):
     signals: PreviewSignals | None = None
 
 
-def _profile_bounds(profile: Any) -> tuple[str, str] | None:
-    if not isinstance(profile, dict):
-        return None
-    low = profile.get("effort_min")
-    high = profile.get("effort_max")
-    low = low if isinstance(low, str) and low in LEVEL_ORDER else None
-    high = high if isinstance(high, str) and high in LEVEL_ORDER else None
-    if low is None and high is None:
-        return None
-    low = low or "minimal"
-    high = high or "high"
-    if LEVEL_ORDER[low] > LEVEL_ORDER[high]:
-        return None
-    return low, high
-
-
 @router.post("/preview")
 def preview(
     body: PreviewRequest,
@@ -142,13 +125,26 @@ def preview(
         workspace_id=workspace_id,
     )
     nested = body.signals
-    context_items = body.context_items or (nested.context_items if nested else 0)
-    required_tools = body.required_tools or (nested.required_tools if nested else 0)
-    ambiguity_markers = body.ambiguity_markers or (
-        nested.ambiguity_markers if nested else 0
+    explicit = body.model_fields_set
+
+    def _pick(name: str, nested_value: Any, default: Any = 0) -> Any:
+        # An explicitly sent flat field wins over the nested spelling; otherwise
+        # the nested value applies when present, then the flat default.
+        if name in explicit or nested is None:
+            return getattr(body, name)
+        return nested_value
+
+    context_items = _pick(
+        "context_items", nested.context_items if nested else 0
     )
-    retry_count = body.retry_count or (nested.retry_count if nested else 0)
-    artifact_kind = body.artifact_kind or (nested.artifact_kind if nested else "")
+    required_tools = _pick(
+        "required_tools", nested.required_tools if nested else 0
+    )
+    ambiguity_markers = _pick(
+        "ambiguity_markers", nested.ambiguity_markers if nested else 0
+    )
+    retry_count = _pick("retry_count", nested.retry_count if nested else 0)
+    artifact_kind = _pick("artifact_kind", nested.artifact_kind if nested else "", "")
     signals = TaskSignals(
         prompt_chars=len(mask(body.text)),
         context_items=int(context_items),
@@ -165,14 +161,11 @@ def preview(
     client = getattr(state, "llm_client", None)
     declared = declared_efforts(client) if client is not None else SUPPORTED_EFFORTS
     thresholds: tuple[int, int, int] | None = None
-    if (
-        settings is not None
-        and connection is not None
-        and read_calibrated(settings, project_id=project_id, workspace_id=workspace_id)
-    ):
-        calibration = calibration_from_connection(connection)
-        if calibration.score is not None:
-            thresholds = calibration.thresholds
+    calibration = calibration_for(
+        settings, connection, project_id=project_id, workspace_id=workspace_id
+    )
+    if calibration.score is not None:
+        thresholds = calibration.thresholds
     decision = decide_effort(
         task_signals=signals, supported=declared, band_thresholds=thresholds
     )
@@ -186,17 +179,13 @@ def preview(
         profile = read_profile(
             settings, body.role, project_id=project_id, workspace_id=workspace_id
         )
-        bounds = _profile_bounds(profile)
-        if bounds is not None:
-            low_effort, high_effort = bounds
-            clamped = level
-            if LEVEL_ORDER[clamped] < LEVEL_ORDER[low_effort]:
-                clamped = low_effort
-            elif LEVEL_ORDER[clamped] > LEVEL_ORDER[high_effort]:
-                clamped = high_effort
-            if clamped != level:
-                level = clamped
-                reason = ReasoningReason.PROFILE_CLAMP.value
+        level, clamped = clamp_level(
+            level,
+            (profile or {}).get("effort_min"),
+            (profile or {}).get("effort_max"),
+        )
+        if clamped:
+            reason = ReasoningReason.PROFILE_CLAMP.value
     effort = remap_effort(level, declared)
     kill = kill_switch_enabled()
     if kill:

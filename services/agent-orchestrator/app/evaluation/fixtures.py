@@ -156,12 +156,18 @@ def load_suite(name: str, root: Path | None = None) -> Suite:
     cases = tuple(_validate_case(name, index, case) for index, case in enumerate(raw_cases))
     prompt_version = data.get("prompt_version")
     model_key = data.get("model_key")
+    raw_version = data.get("version", 1)
+    if isinstance(raw_version, bool) or not isinstance(raw_version, int) or raw_version < 1:
+        raise FixtureError(
+            "fixture_invalid",
+            f"invalid fixture suite {name!r}: version must be a positive integer",
+        )
     return Suite(
         name=name,
         cases=cases,
         prompt_version=prompt_version if isinstance(prompt_version, str) else None,
         model_key=model_key if isinstance(model_key, str) else None,
-        version=int(data.get("version") or 1) if isinstance(data.get("version"), int) else 1,
+        version=raw_version,
     )
 
 

@@ -176,7 +176,7 @@ def test_f101_ac11_profile_bounds_clamp_effort_and_reason_profile_clamp(
         f"a refused profile PUT must not touch app_settings/audit: {row_counts(conn)}"
     )
 
-    def run(step_key: str, *, system: str, user: str = "u", **signals):
+    def run(step_key: str, *, system: str = "s", user: str = "u", **signals):
         llm = ScriptedLLM(['{"answer": "ok"}'], supports=True)
         runtime = AgentRuntime(
             llm,
@@ -203,7 +203,10 @@ def test_f101_ac11_profile_bounds_clamp_effort_and_reason_profile_clamp(
     assert row_counts(conn) == (1, 2), (
         f"updating the same project layer keeps one app_settings row and audits the write: {row_counts(conn)}"
     )
-    record, llm = run("healing.fix", system="x" * 12000)
+    # The large text sits in `user` (what the model receives for a role-bound
+    # step): the role template replaces the caller `system`, so text sent is
+    # high-band under both the restored prompt_chars formula and the old one.
+    record, llm = run("healing.fix", user="x" * 12000)
     assert record.score >= 35, f"fixture must score above the low band: {record!r}"
     assert record.effort == "low", record
     assert record.effort_sent == "low", record
@@ -215,7 +218,7 @@ def test_f101_ac11_profile_bounds_clamp_effort_and_reason_profile_clamp(
         client, {"test_architect": {"effort_min": "low", "effort_max": "high"}}, if_revision=2
     )
     assert put3.status_code == 200, f"PUT /agents/profiles (3) -> {put3.status_code}: {put3.text[:400]}"
-    record, _ = run("healing.fix", system="x" * 12000)
+    record, _ = run("healing.fix", user="x" * 12000)
     assert record.effort == "medium", record
     assert record.reason == "auto_complexity", f"no clamp keeps the reason: {record!r}"
 
@@ -239,6 +242,25 @@ def test_f101_ac11_profile_bounds_clamp_effort_and_reason_profile_clamp(
     assert record.effort == "high", record
     assert str(record.reason).startswith("override"), (
         f"an in-bounds override keeps its override_* reason: {record!r}"
+    )
+
+    # kill-switch still wins last, over both the override and the profile clamp
+    monkeypatch.setenv("QA_REASONING_DISABLED", "1")
+    killed_llm = ScriptedLLM(['{"answer": "ok"}'], supports=True)
+    killed_runtime = AgentRuntime(
+        killed_llm,
+        settings=app.state.settings,
+        project_id=PROJECT_ID,
+        role="test_architect",
+        base_max_tokens=2048,
+    )
+    killed_runtime.run_step("quick.answer", system="s", user="u", schema=_Out)
+    killed = _trace(killed_runtime)
+    assert killed.reason == "kill_switch", f"kill-switch must win: {killed!r}"
+    assert killed.effort_sent is None, killed
+    assert "reasoning_effort" not in killed_llm.calls[0], killed_llm.calls[0]
+    assert killed.effort == "high", (
+        f"the in-bounds override level stays computed for explainability: {killed!r}"
     )
 
 

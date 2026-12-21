@@ -116,15 +116,14 @@ def _retry_escalation_block(latest: dict[str, dict[str, Any]]) -> dict[str, int]
 
 
 def _usage_blocks(
-    connection: Any, run_ids: list[str]
+    connection: Any, campaign_id: str
 ) -> tuple[dict[str, int] | None, float | None, dict[str, float | None] | None]:
-    if not run_ids:
-        return None, None, None
-    placeholders = ",".join("?" for _ in run_ids)
+    # Subquery instead of one bound parameter per run id: a campaign with more
+    # than SQLite's variable limit (~999) runs still computes.
     cursor = connection.execute(
-        f"SELECT model, tokens_in, tokens_out, latency_ms FROM llm_usage"
-        f" WHERE run_id IN ({placeholders})",
-        tuple(run_ids),
+        "SELECT model, tokens_in, tokens_out, latency_ms FROM llm_usage"
+        " WHERE run_id IN (SELECT id FROM execution_runs WHERE campaign_id = ?)",
+        (campaign_id,),
     )
     rows = cursor.fetchall()
     if not rows:
@@ -186,13 +185,7 @@ def compute_scorecard(connection: Any, campaign_id: str) -> dict[str, Any]:
     total = sum(counts.values())
     pass_rate = (counts["pass"] / total) if total else None
     latest = _latest_runs(connection, campaign_id)
-    run_ids = [
-        run_id
-        for (run_id,) in connection.execute(
-            "SELECT id FROM execution_runs WHERE campaign_id = ?", (campaign_id,)
-        ).fetchall()
-    ]
-    tokens, cost_usd, latency_ms = _usage_blocks(connection, run_ids)
+    tokens, cost_usd, latency_ms = _usage_blocks(connection, campaign_id)
     return {
         "verdict": status["verdict"],
         "counts": counts,
