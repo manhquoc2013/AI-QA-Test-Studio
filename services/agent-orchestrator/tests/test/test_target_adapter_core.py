@@ -385,9 +385,9 @@ def _fresh_db_and_project(tmp_path: Path) -> sqlite3.Connection:
 
 # --------------------------------------------------------------------- AC-4
 def test_ac4_v6_to_v7_single_step_creates_all_eight_tables(tmp_path):
-    assert migrations.SCHEMA_VERSION == 8, "schema head must be v8"
+    assert migrations.SCHEMA_VERSION == 9, "schema head must be v9"
     assert callable(migrations._LADDER.get(7)), "one ladder entry 7 is required"
-    assert [k for k in migrations._LADDER if k >= 7] == [7, 8], "v7 and v8 steps"
+    assert [k for k in migrations._LADDER if k >= 7] == [7, 8, 9], "v7, v8 and v9 steps"
 
     conn = open_connection(tmp_path / "v6.db")
     try:
@@ -399,8 +399,8 @@ def test_ac4_v6_to_v7_single_step_creates_all_eight_tables(tmp_path):
                 " WHERE name NOT LIKE 'sqlite_%'"
             )
         }
-        assert migrations.migrate(conn) == 8
-        assert migrations.current_version(conn) == 8
+        assert migrations.migrate(conn) == 9
+        assert migrations.current_version(conn) == 9
 
         for table in V7_TABLES:
             assert _table_exists(conn, table), f"v7 table {table} missing"
@@ -555,7 +555,7 @@ class _FailingConnection:
 
 
 def test_ac4_migration_rollback_and_rerun_noop(tmp_path):
-    assert migrations.SCHEMA_VERSION == 8
+    assert migrations.SCHEMA_VERSION == 9
     conn = open_connection(tmp_path / "rollback.db")
     try:
         assert _walk_to(conn, 6) == 6
@@ -566,14 +566,14 @@ def test_ac4_migration_rollback_and_rerun_noop(tmp_path):
         for table in V7_TABLES:
             assert not _table_exists(conn, table), f"{table} leaked after rollback"
 
-        assert migrations.migrate(conn) == 8
+        assert migrations.migrate(conn) == 9
         tables_once = {
             row["name"]
             for row in conn.execute(
                 "SELECT name FROM sqlite_master WHERE type = 'table'"
             )
         }
-        assert migrations.migrate(conn) == 8, "re-run at v8 must be a no-op"
+        assert migrations.migrate(conn) == 9, "re-run at v9 must be a no-op"
         if conn.in_transaction:
             conn.commit()
         migrations._LADDER[7](conn)
@@ -586,7 +586,7 @@ def test_ac4_migration_rollback_and_rerun_noop(tmp_path):
             )
         }
         assert tables_twice == tables_once
-        assert migrations.current_version(conn) == 8
+        assert migrations.current_version(conn) == 9
     finally:
         conn.close()
 

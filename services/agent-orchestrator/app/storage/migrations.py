@@ -33,7 +33,7 @@ import sqlite3
 from typing import Callable
 
 #: Highest version this build knows how to reach.
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 # Brief DDL plus two integrity clauses the ladder needs: NOT NULL on the keys a
 # step row is meaningless without, and ON DELETE CASCADE so dropping a project
@@ -567,6 +567,89 @@ def _v8_usage_and_scorecards(conn: sqlite3.Connection) -> None:
         conn.execute(statement)
 
 
+# M-023 / F-081 AC-10: the single additive v8→v9 step for project memory.
+# ``project_memories`` (v7) has 9 columns; v9 adds 7 more in AC-10 order so old
+# 9-column INSERTs keep working (every new column has a DEFAULT or is nullable),
+# rebuilds the FTS5 index with Vietnamese diacritic folding and adds the two
+# indexes the store relies on. Every action is guarded so the step is re-entrant.
+_V9_PROJECT_MEMORY_CREATE = (
+    "CREATE TABLE IF NOT EXISTS project_memories ("
+    " id TEXT PRIMARY KEY,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " kind TEXT NOT NULL,"
+    " content TEXT NOT NULL,"
+    " fingerprint TEXT NOT NULL,"
+    " source_kind TEXT NOT NULL DEFAULT 'manual',"
+    " provenance_json TEXT NOT NULL DEFAULT '{}',"
+    " created_at TEXT NOT NULL,"
+    " updated_at TEXT NOT NULL)"
+)
+
+_V9_PROJECT_MEMORY_COLUMNS: tuple[tuple[str, str], ...] = (
+    (
+        "status",
+        "status TEXT NOT NULL DEFAULT 'active'"
+        " CHECK(status IN ('active','superseded','expired'))",
+    ),
+    (
+        "superseded_by",
+        "superseded_by TEXT REFERENCES project_memories(id) ON DELETE SET NULL",
+    ),
+    ("expires_at", "expires_at TEXT"),
+    (
+        "confidence",
+        "confidence INTEGER NOT NULL DEFAULT 5 CHECK(confidence BETWEEN 1 AND 10)",
+    ),
+    ("source_id", "source_id TEXT"),
+    ("use_count", "use_count INTEGER NOT NULL DEFAULT 0"),
+    ("last_used_at", "last_used_at TEXT"),
+)
+
+_V9_PROJECT_MEMORY_FTS = (
+    "CREATE VIRTUAL TABLE project_memories_fts USING fts5("
+    " memory_id UNINDEXED, project_id UNINDEXED, content,"
+    " tokenize='unicode61 remove_diacritics 2')"
+)
+
+
+def _v9_project_memory(conn: sqlite3.Connection) -> None:
+    """M-023 / F-081: additive v8→v9 step for the project memory store.
+
+    Runs inside ``migrate()``'s ``BEGIN IMMEDIATE`` transaction: a failure rolls
+    back the columns, the FTS rebuild and both indexes and leaves ``user_version``
+    at 8. Each piece is guarded (table, column, tokenizer, ``IF NOT EXISTS``) so
+    a retry after a partial manual state converges instead of duplicating rows.
+    """
+    exists = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='project_memories'"
+    ).fetchone()
+    if exists is None:
+        conn.execute(_V9_PROJECT_MEMORY_CREATE)
+    present = set(_column_names(conn, "project_memories"))
+    for name, ddl in _V9_PROJECT_MEMORY_COLUMNS:
+        if name not in present:
+            conn.execute(f"ALTER TABLE project_memories ADD COLUMN {ddl}")
+    fts = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='project_memories_fts'"
+    ).fetchone()
+    fts_sql = str(fts[0] or "").lower() if fts is not None else ""
+    if "remove_diacritics" not in fts_sql:
+        conn.execute("DROP TABLE IF EXISTS project_memories_fts")
+        conn.execute(_V9_PROJECT_MEMORY_FTS)
+        conn.execute(
+            "INSERT INTO project_memories_fts (memory_id, project_id, content)"
+            " SELECT id, project_id, content FROM project_memories"
+        )
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS ux_pm_active"
+        " ON project_memories(project_id, fingerprint) WHERE status = 'active'"
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS ix_pm_scope"
+        " ON project_memories(project_id, status, kind)"
+    )
+
+
 _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _v1_task_steps,
     2: _v2_site_model,
@@ -576,6 +659,7 @@ _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     6: _v6_app_settings,
     7: _v7_targets_and_p7_tables,
     8: _v8_usage_and_scorecards,
+    9: _v9_project_memory,
 }
 
 

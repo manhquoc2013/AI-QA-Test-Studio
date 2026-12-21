@@ -530,8 +530,8 @@ def test_f086_ac6_trace_contract_closed_outcomes_cascade_and_frozen_schema(
     # Frozen schema ladder: no migration added by M-025.
     from app.storage import migrations
 
-    assert migrations.SCHEMA_VERSION == 8
-    assert set(migrations._LADDER) == {1, 2, 3, 4, 5, 6, 7, 8}
+    assert migrations.SCHEMA_VERSION == 9
+    assert set(migrations._LADDER) == {1, 2, 3, 4, 5, 6, 7, 8, 9}
 
     # Frozen evidence kinds and IPC contract.
     from app.evidence.store import PROCESS_EVIDENCE_KINDS, V2_KINDS

@@ -501,4 +501,4 @@ def test_f088_ac20_end_to_end_trace_contract_and_frozen_surfaces(tmp_path: Path)
 
     assert V2_KINDS == ("screenshot", "trace", "video", "log")
     assert PROCESS_EVIDENCE_KINDS == ("log",)
-    assert migrations.SCHEMA_VERSION == 8
+    assert migrations.SCHEMA_VERSION == 9

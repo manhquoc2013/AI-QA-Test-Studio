@@ -70,7 +70,7 @@ def _seed_case(
         (case_id, case_id, json.dumps(payload or {}), "2026-01-01T00:00:00Z"),
     )
     if mobile:
-        assert migrations.current_version(conn) == 8, "target_bindings requires schema v8"
+        assert migrations.current_version(conn) == 9, "target_bindings requires schema v9"
         conn.execute(
             "INSERT INTO target_bindings (case_id, step_no, target_kind, role, name,"
             " locator_json, updated_at) VALUES (?, 1, 'android', 'button', 'Login',"
@@ -174,8 +174,8 @@ def test_ac20_mobile_target_kinds_constant_and_legacy_profiles_unchanged():
         "role_state",
         "app_running",
     )
-    assert migrations.SCHEMA_VERSION == 8, "F-077 adds no new migration step"
-    assert [k for k in migrations._LADDER if k >= 9] == []
+    assert migrations.SCHEMA_VERSION == 9, "F-077 adds no new migration step"
+    assert [k for k in migrations._LADDER if k >= 10] == []
 
 
 # --------------------------------------------------------------------- AC-21
@@ -460,7 +460,7 @@ def test_ac25_evidence_profile_mobile_vs_web_vs_process_and_non_goals(tmp_path):
     service_mod = _need("app.campaigns.service")
     repository_mod = _need("app.repository.repository")
     conn = _fresh_db(tmp_path)
-    assert migrations.current_version(conn) == 8
+    assert migrations.current_version(conn) == 9
 
     _seed_case(conn, "case-mobile", payload={"machine_checks": []}, mobile=True)
     _seed_case(

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[4]
 MIGRATIONS = ROOT / "services" / "agent-orchestrator" / "app" / "storage" / "migrations.py"
 
 #: Git blob identity of app/storage/migrations.py at M-031 baseline (0 diff, AC-10).
-PINNED_MIGRATIONS_BLOB = "928161a3d7899aded40ae1e9f4cb60a043191abf"
+PINNED_MIGRATIONS_BLOB = "d6a7119f3935986e93ff897aa829a2e587a93a2d"
 
 INDEX_NAME = "idx_runs_case_created"
 
@@ -67,8 +67,8 @@ def test_f103_ac10_idx_runs_case_created_exists_and_serves_case_time_query(
     from app.storage import migrations as migrations_module
     from app.storage.migrations import SCHEMA_VERSION, migrate
 
-    assert SCHEMA_VERSION == 8, (
-        f"M-031 F-103 must leave SCHEMA_VERSION at 8; got {SCHEMA_VERSION}"
+    assert SCHEMA_VERSION == 9, (
+        f"M-031 F-103 must leave SCHEMA_VERSION at 9 (M-023 head); got {SCHEMA_VERSION}"
     )
 
     # (a) fresh file database: initialize + migrate to head.
@@ -99,8 +99,8 @@ def test_f103_ac10_idx_runs_case_created_exists_and_serves_case_time_query(
         legacy.execute("PRAGMA user_version = 7")
         legacy.commit()
         assert INDEX_NAME not in _index_names(legacy)
-        assert migrate(legacy) == 8
-        assert int(legacy.execute("PRAGMA user_version").fetchone()[0]) == 8
+        assert migrate(legacy) == 9
+        assert int(legacy.execute("PRAGMA user_version").fetchone()[0]) == 9
         _assert_index_contract(legacy, "v7->v8")
     finally:
         legacy.close()
@@ -108,6 +108,6 @@ def test_f103_ac10_idx_runs_case_created_exists_and_serves_case_time_query(
     # migrations.py itself still declares the index once and stays at v8 (std-only).
     source = MIGRATIONS.read_text(encoding="utf-8")
     assert source.count(INDEX_NAME) >= 1, "migrations.py no longer declares the index"
-    assert "SCHEMA_VERSION = 8" in source, "migrations.py SCHEMA_VERSION is no longer 8"
+    assert "SCHEMA_VERSION = 9" in source, "migrations.py SCHEMA_VERSION is no longer 9"
     assert sqlite3.sqlite_version  # SQLite available, no stub
-    assert migrations_module.SCHEMA_VERSION == 8
+    assert migrations_module.SCHEMA_VERSION == 9

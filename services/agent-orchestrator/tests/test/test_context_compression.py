@@ -957,6 +957,7 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
     from app.agents.reasoning_settings import REASONING_SETTING_KEYS
     from app.api.server import SHIPPED_SETTING_KEYS
     from app.mcp.connection_keys import MCP_SETTING_KEYS
+    from app.memory import MEMORY_SETTING_KEYS
     from app.models.model_keys import MODEL_SETTING_KEYS
     from app.security_scan.settings import SECURITY_SETTING_KEYS
     from app.settings.registry import (
@@ -982,6 +983,8 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
         *USAGE_SETTING_KEYS,
         # M-031 / F-103: storage.retention.* merged into the shipped catalog.
         *STORAGE_SETTING_KEYS,
+        # M-023 / F-081: memory.* merged into the shipped catalog.
+        *MEMORY_SETTING_KEYS,
     ]
     keys = [spec.key for spec in SHIPPED_SETTING_KEYS]
     assert keys.count(MODE_KEY) == 1, keys

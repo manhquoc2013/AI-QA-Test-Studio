@@ -34,8 +34,8 @@ _V8_OBJECTS = {
 
 
 def _require_head() -> None:
-    assert migrations.SCHEMA_VERSION == 8, (
-        "F-096 AC-1 requires SCHEMA_VERSION == 8, got "
+    assert migrations.SCHEMA_VERSION == 9, (
+        "F-096 AC-1 needs SCHEMA_VERSION >= 8; M-023 pins the head at 9, got "
         f"{migrations.SCHEMA_VERSION}"
     )
 
@@ -65,9 +65,9 @@ def _v7_db(tmp_path: Any) -> sqlite3.Connection:
 def test_ac1_schema_version_is_eight_and_fresh_db_lands_on_eight(tmp_path: Any) -> None:
     _require_head()
     conn = open_db(tmp_path)
-    assert migrations.current_version(conn) == 8
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 8
-    assert migrations.migrate(conn) == 8
+    assert migrations.current_version(conn) == 9
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == 9
+    assert migrations.migrate(conn) == 9
 
 
 def test_ac1_v8_llm_usage_shape_constraints_and_indexes_match_supplement_e(
@@ -214,10 +214,11 @@ def test_ac1_v7_to_v8_is_one_immediate_step_preserving_v7_data_and_objects(
         version = migrations.migrate(conn)
     finally:
         conn.set_trace_callback(None)
-    assert version == 8
-    assert migrations.current_version(conn) == 8
+    assert version == 9
+    assert migrations.current_version(conn) == 9
     immediate = [e for e in events if "BEGIN IMMEDIATE" in e.upper()]
-    assert len(immediate) == 1, events
+    # v7 -> head runs one explicit transaction per step: v8 then v9 (M-023).
+    assert len(immediate) == 2, events
     assert "COMMIT" in " ".join(events).upper()
 
     after = schema_objects(conn)
@@ -234,12 +235,12 @@ def test_ac1_v8_migration_is_idempotent_and_rolls_back_on_broken_v7_fixture(
 ) -> None:
     _require_head()
     conn = _v7_db(tmp_path)
-    assert migrations.migrate(conn) == 8
+    assert migrations.migrate(conn) == 9
 
     events: list[str] = []
     conn.set_trace_callback(events.append)
     try:
-        assert migrations.migrate(conn) == 8
+        assert migrations.migrate(conn) == 9
     finally:
         conn.set_trace_callback(None)
     assert not [e for e in events if "BEGIN IMMEDIATE" in e.upper()], events

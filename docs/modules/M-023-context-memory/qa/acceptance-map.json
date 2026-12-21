@@ -254,5 +254,277 @@
     "layer": "API",
     "status": "pass",
     "evidence": "before PUT, next step runs off (payload equals masked, saved 0); after PUT lossless 200, next runtime step sends shorter payload, records mode lossless and tokens_saved > 0"
+  },
+  {
+    "ac_id": "F-081-AC-1",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac1_duplicate_post_returns_same_row_200_one_active_row_and_one_fts_doc",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (memory settings key not registered, routes not mounted); expected: second identical POST is 200 with same id, one active row, one FTS doc; padded equivalent dedupes on trimmed sha256 fingerprint"
+  },
+  {
+    "ac_id": "F-081-AC-1",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac1_same_content_in_two_projects_is_isolated",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: same content in two projects gets distinct rows and is invisible across project GET list and recall"
+  },
+  {
+    "ac_id": "F-081-AC-2",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac2_all_six_kinds_are_accepted_and_stored",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: fact/convention/flaky/timing/selector/decision all accepted 201 and stored with their kind"
+  },
+  {
+    "ac_id": "F-081-AC-2",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac2_missing_or_unknown_kind_is_422_invalid_args_with_zero_rows",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); 4 parametrized cases (missing, note, empty, null): 422 INVALID_ARGS, zero rows, zero FTS docs"
+  },
+  {
+    "ac_id": "F-081-AC-3",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac3_past_expiry_becomes_expired_row_kept_and_excluded_from_recall",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: sweep marks due row expired, row kept, recall excludes it while no-expiry/future rows stay active"
+  },
+  {
+    "ac_id": "F-081-AC-3",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac3_lazy_sweep_on_get_and_recall_marks_due_rows_expired",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: GET list and recall each lazily sweep due rows to expired before answering"
+  },
+  {
+    "ac_id": "F-081-AC-4",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac4_supersede_keeps_old_row_marks_superseded_and_recall_returns_new",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: old row status superseded with superseded_by=new.id and kept; recall returns new only; GET keeps both statuses"
+  },
+  {
+    "ac_id": "F-081-AC-4",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac4_supersedes_bad_target_is_404_or_409_with_zero_row_changes",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: unknown/foreign supersedes target 404 NOT_FOUND, superseded or expired target 409 CONFLICT, zero row changes"
+  },
+  {
+    "ac_id": "F-081-AC-4",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac4_reposting_superseded_content_creates_new_active_row",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: re-posting superseded content creates a new active row because the partial unique index ignores superseded rows"
+  },
+  {
+    "ac_id": "F-081-AC-5",
+    "file": "services/agent-orchestrator/tests/test/test_memory_zero_leak.py",
+    "test_name": "test_f081_ac5_post_get_recall_mask_content_provenance_before_store_and_fts",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature; masker fixture precondition verified green); expected: POST/GET/recall payloads, project_memories, project_memories_fts and SQLite/WAL bytes carry placeholders only, mask-stable, fingerprint over masked trimmed content"
+  },
+  {
+    "ac_id": "F-081-AC-5",
+    "file": "services/agent-orchestrator/tests/test/test_memory_zero_leak.py",
+    "test_name": "test_f081_ac5_masked_content_fingerprint_dedupes_two_different_raw_secrets",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: two different raw API keys masking to the same content share the fingerprint, second POST 200 same row, one row and one FTS doc, no raw key stored"
+  },
+  {
+    "ac_id": "F-081-AC-5",
+    "file": "services/agent-orchestrator/tests/test/test_memory_zero_leak.py",
+    "test_name": "test_f081_ac5_provenance_only_secret_is_masked_and_never_echoed",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: secrets only in provenance are masked before storage, response and recall carry no raw literal, FTS content stays clean"
+  },
+  {
+    "ac_id": "F-081-AC-5",
+    "file": "services/agent-orchestrator/tests/test/test_memory_zero_leak.py",
+    "test_name": "test_f081_ac5_error_responses_never_echo_raw_secrets",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: 422/404 detail bodies never echo raw secrets and write zero rows"
+  },
+  {
+    "ac_id": "F-081-AC-6",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac6_default_app_registers_no_memory_keys_and_routes_refuse_403",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (routes not mounted: 404 instead of 403); expected: default app registers no memory.* keys, all four routes 403 MEMORY_DISABLED, zero rows, recall returns [] without reading DB"
+  },
+  {
+    "ac_id": "F-081-AC-6",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac6_shipped_schema_declares_memory_keys_and_defaults",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (app.memory missing); expected: three memory keys shipped with bool/int defaults false/5/800, secret=false, recall_max_tokens minimum 1, PUT 0 422"
+  },
+  {
+    "ac_id": "F-081-AC-6",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac6_off_by_default_blocks_routes_and_recall_until_enabled",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (routes not mounted: 404 instead of 403); expected: default false gates all routes 403 and recall [] with zero DB read; PUT true enables next request; PUT false gates again"
+  },
+  {
+    "ac_id": "F-081-AC-7",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac7_post_returns_full_row_provenance_fingerprint_and_defaults",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: POST returns full 16-field row with sha256 fingerprint and manual/default provenance/confidence/use_count/last_used_at"
+  },
+  {
+    "ac_id": "F-081-AC-7",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac7_get_list_filters_kind_and_q_and_keeps_statuses",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: GET lists only this project's rows, filters by kind and FTS q, malformed q never 500s (200 safe result or 422 INVALID_ARGS)"
+  },
+  {
+    "ac_id": "F-081-AC-7",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac7_delete_removes_row_and_fts_doc_and_second_delete_is_404",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: DELETE removes row and FTS doc, recall no longer returns it, second DELETE 404 NOT_FOUND"
+  },
+  {
+    "ac_id": "F-081-AC-7",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac7_error_matrix_401_404_422_413_leaves_zero_rows_changed",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: 401 before body parse, 404 NOT_FOUND unknown project/memory, 422 INVALID_ARGS for invalid bodies, 413 PAYLOAD_TOO_LARGE for 2MB body, zero rows changed"
+  },
+  {
+    "ac_id": "F-081-AC-8",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac8_recall_top_k_returns_at_most_k_full_items",
+    "layer": "unit",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: recall returns at most memory.recall_top_k whole items of the right project, confidence-9 rows first"
+  },
+  {
+    "ac_id": "F-081-AC-8",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac8_recall_token_ceiling_drops_whole_items_and_respects_max_tokens_arg",
+    "layer": "unit",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: effective ceiling min(max_tokens, setting) drops whole items (1 item at 340, 0 at 50, 2 at 560 with 800-char items), returned content never sliced"
+  },
+  {
+    "ac_id": "F-081-AC-8",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac8_equal_relevance_orders_by_confidence_then_updated_at_desc",
+    "layer": "unit",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: equal relevance orders confidence DESC, then updated_at DESC"
+  },
+  {
+    "ac_id": "F-081-AC-8",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac8_no_match_empty_store_and_recall_does_not_write",
+    "layer": "unit",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: empty store and no match return [], recall never mutates use_count or last_used_at"
+  },
+  {
+    "ac_id": "F-081-AC-9",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac9_feedback_helpful_raises_confidence_use_count_and_last_used",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: helpful increments confidence clamped at 10, increments use_count, sets last_used_at"
+  },
+  {
+    "ac_id": "F-081-AC-9",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac9_feedback_unhelpful_lowers_confidence_clamped_and_keeps_use_count",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: unhelpful decrements confidence clamped at 1 and leaves use_count unchanged"
+  },
+  {
+    "ac_id": "F-081-AC-9",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac9_higher_confidence_ranks_first_in_recall_when_relevance_equal",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: equal-relevance recall ranks the higher confidence row first"
+  },
+  {
+    "ac_id": "F-081-AC-9",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac9_feedback_errors_404_422_403_zero_row_changes",
+    "layer": "API",
+    "status": "red",
+    "evidence": "wave-1 expected red (missing feature); expected: unknown mid 404 NOT_FOUND, non-bool/missing helpful 422 INVALID_ARGS, disabled 403 MEMORY_DISABLED, rows unchanged"
+  },
+  {
+    "ac_id": "F-081-AC-10",
+    "file": "services/agent-orchestrator/tests/test/test_memory_migration_v9.py",
+    "test_name": "test_f081_ac10_fresh_db_reaches_v9_with_full_shape_constraints_and_indexes",
+    "layer": "unit",
+    "status": "red",
+    "evidence": "wave-1 expected red (SCHEMA_VERSION is 8, expected 9); expected: fresh DB at v9 with 16 columns, defaults, CHECKs, ux_pm_active partial unique, ix_pm_scope, FTS unicode61 remove_diacritics 2 matching unaccented Vietnamese"
+  },
+  {
+    "ac_id": "F-081-AC-10",
+    "file": "services/agent-orchestrator/tests/test/test_memory_migration_v9.py",
+    "test_name": "test_f081_ac10_v8_fixture_converges_with_fresh_schema_and_keeps_legacy_row",
+    "layer": "unit",
+    "status": "red",
+    "evidence": "wave-1 expected red (SCHEMA_VERSION is 8); expected: real v8 fixture migrates to fresh v9 schema signature, legacy v7 row intact with active/5/0 defaults and repopulated FTS, 9-column INSERT still works"
+  },
+  {
+    "ac_id": "F-081-AC-10",
+    "file": "services/agent-orchestrator/tests/test/test_memory_migration_v9.py",
+    "test_name": "test_f081_ac10_migrate_is_idempotent_no_ddl_and_one_fts_doc_per_memory",
+    "layer": "unit",
+    "status": "red",
+    "evidence": "wave-1 expected red (SCHEMA_VERSION is 8); expected: second migrate runs no BEGIN/CREATE/ALTER/DROP on the trace and keeps one FTS doc per memory"
+  },
+  {
+    "ac_id": "F-081-AC-10",
+    "file": "services/agent-orchestrator/tests/test/test_memory_migration_v9.py",
+    "test_name": "test_f081_ac10_step_nine_failure_rolls_back_to_v8_and_retry_succeeds",
+    "layer": "unit",
+    "status": "red",
+    "evidence": "wave-1 expected red (SCHEMA_VERSION is 8); expected: authorizer-denied CREATE INDEX inside step 9 raises, rolls back to user_version 8 with every v8 schema object restored and ROLLBACK traced, retry succeeds"
+  },
+  {
+    "ac_id": "F-081-AC-10",
+    "file": "services/agent-orchestrator/tests/test/test_memory_migration_v9.py",
+    "test_name": "test_f081_ac10_ux_pm_active_partial_unique_cascade_and_fks",
+    "layer": "unit",
+    "status": "red",
+    "evidence": "wave-1 expected red (SCHEMA_VERSION is 8); expected: one active row per (project, fingerprint), superseded/expired/other project coexist, project delete cascades rows, projects and superseded_by FKs present"
+  },
+  {
+    "ac_id": "F-081-AC-11",
+    "file": "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "test_name": "test_f081_ac11_f080_defaults_shipped_composition_and_no_ml_dependencies",
+    "layer": "unit",
+    "status": "red",
+    "evidence": "wave-1 expected red (app.memory missing); expected: DEFAULT_SETTING_KEYS == (), SHIPPED_SETTING_KEYS composes F-080 and memory keys without duplicates, context_compression.mode default off, bare app boots, runtime deps unchanged, no vector/embedding schema objects"
   }
 ]

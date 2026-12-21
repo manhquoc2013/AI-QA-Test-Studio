@@ -57,6 +57,7 @@ from app.api.ingestion_router import router as ingestion_router
 from app.api.skills_catalog_router import router as skills_catalog_router
 from app.api.agents_router import router as agents_router
 from app.api.usage_router import router as usage_router
+from app.api.memory_router import router as memory_router
 from app.agents.profiles import AGENT_SETTING_KEYS
 from app.api.eval_router import router as eval_router
 from app.api.scorecard_router import router as scorecard_router
@@ -65,6 +66,7 @@ from app.security_scan.router import router as security_scan_router
 from app.security_scan.settings import SECURITY_SETTING_KEYS
 from app.llm.factory import LLMFactory
 from app.agents.context_compression import CONTEXT_COMPRESSION_SETTING_KEYS
+from app.memory.settings import MEMORY_SETTING_KEYS
 from app.agents.reasoning_settings import REASONING_SETTING_KEYS, ReasoningSettingsStore
 from app.models.model_keys import MODEL_SETTING_KEYS
 from app.mcp.connection_keys import MCP_SETTING_KEYS
@@ -144,6 +146,8 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + USAGE_SETTING_KEYS
     # M-031/F-103: ``storage.retention.*`` — evidence prune thresholds, default 0 (off).
     + STORAGE_SETTING_KEYS
+    # M-023/F-081: ``memory.*`` — project memory opt-in + recall caps, default off.
+    + MEMORY_SETTING_KEYS
 )
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.
@@ -443,6 +447,9 @@ def create_app(    *,
     # M-029: /usage/summary and /usage/budget behind the same single gate; 503
     # until the usage keys are shipped so the default app boots unchanged.
     app.include_router(usage_router, dependencies=[Depends(_require_settings_token)])
+    # M-023/F-081: /projects/{id}/memories and /memories/{id}[/feedback] behind
+    # the same single gate; fail closed (403 MEMORY_DISABLED) until opted in.
+    app.include_router(memory_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
