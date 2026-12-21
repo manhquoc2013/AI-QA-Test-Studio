@@ -1,0 +1,128 @@
+{
+  "request_id": "ses_d67c608f7ffe6uvodIPyN7OJfh/msg_2984026ef001AY5B6S5s00rRe6/call_00_YdlKuV2qmuEZwPKP6YG86130",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 5,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797850672752-8edf",
+  "created_at": 1797850673033,
+  "request_summary": "Mint and deliver M-022 Desktop App Target (F-078 Desktop Target Adapter, F-079 Desktop Evidence & Checks) through the full SDLC module pipeline to release",
+  "change_class": "C2",
+  "handling": "solo_lane",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-022-desktop-target/_features/F-078-desktop-target-adapter/feature-brief.md",
+      "docs/modules/M-022-desktop-target/_features/F-079-desktop-evidence-checks/feature-brief.md",
+      "docs/modules/M-022-desktop-target/_state.md",
+      "services/agent-orchestrator/app/targets/desktop.py",
+      "services/agent-orchestrator/tests/test/test_target_desktop.py"
+    ],
+    "impact_files": [
+      "docs/modules/M-022-desktop-target/_features/F-078-desktop-target-adapter/feature-brief.md",
+      "docs/modules/M-022-desktop-target/_features/F-079-desktop-evidence-checks/feature-brief.md",
+      "docs/modules/M-022-desktop-target/_state.md",
+      "services/agent-orchestrator/app/targets/desktop.py",
+      "services/agent-orchestrator/tests/test/test_target_desktop.py"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": true,
+    "one_way_door_hits": [],
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-022-desktop-target",
+        "files": [
+          "docs/modules/M-022-desktop-target/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-022-desktop-target/_features/F-078-desktop-target-adapter",
+        "files": [
+          "docs/modules/M-022-desktop-target/_features/F-078-desktop-target-adapter/feature-brief.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-022-desktop-target/_features/F-079-desktop-evidence-checks",
+        "files": [
+          "docs/modules/M-022-desktop-target/_features/F-079-desktop-evidence-checks/feature-brief.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/targets",
+        "files": [
+          "services/agent-orchestrator/app/targets/desktop.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_target_desktop.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C2: brownfield-extend of a released module — A32 reconcile-add path; never re-scaffold (5 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "SDLC module records under docs/modules/M-022-desktop-target and the product target adapter under services/agent-orchestrator/app/targets/",
+  "blast_radius": 5,
+  "done_oracle": "M-022 exists as a module record with F-078 and F-079, all pipeline stages Pass, module released (status done/current-stage closed), white-box gate green, and a release note present",
+  "verification_commands": [
+    {
+      "command": "python -m pytest services/agent-orchestrator/tests/test/test_target_desktop.py services/agent-orchestrator/tests/test/test_target_desktop_evidence.py -q",
+      "cwd": "C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\s-7445b0112471",
+      "timeout_ms": 600000
+    },
+    {
+      "command": "python -m ruff check services/agent-orchestrator/app/targets services/agent-orchestrator/tests/test",
+      "cwd": "C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\s-7445b0112471",
+      "timeout_ms": 300000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-022-desktop-target/_features/F-078-desktop-target-adapter/feature-brief.md, docs/modules/M-022-desktop-target/_features/F-079-desktop-evidence-checks/feature-brief.md, docs/modules/M-022-desktop-target/_state.md, services/agent-orchestrator/app/targets/desktop.py, services/agent-orchestrator/tests/test/test_target_desktop.py",
+    "groups": []
+  },
+  "change_type": "scope_expansion",
+  "declared_write_scope": [
+    "docs/modules/M-022-desktop-target/_features/F-078-desktop-target-adapter/feature-brief.md",
+    "docs/modules/M-022-desktop-target/_features/F-079-desktop-evidence-checks/feature-brief.md",
+    "docs/modules/M-022-desktop-target/_state.md",
+    "services/agent-orchestrator/app/targets/desktop.py",
+    "services/agent-orchestrator/tests/test/test_target_desktop.py"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "b4279678818d489aa5ccfd62c2554fdac8d8f70e",
+    "dirty": true,
+    "captured_at": 1797850673146
+  },
+  "budget": {
+    "wall_clock_ms": 5880000,
+    "turns": 336,
+    "turns_used": 0
+  },
+  "risk_facts_source": "unassessed",
+  "route": "owner-parts",
+  "route_reason": "no identified one-way-door risk, so this session owns the change and may hand file-disjoint parts to professional writers"
+}
