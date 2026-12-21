@@ -7,51 +7,6 @@
       "at": "2026-12-21T05:14:45.921Z",
       "ran": true,
       "pass": false,
-      "commands": 33,
-      "failed": [
-        {
-          "command": "npx tsc --noEmit -p apps/desktop-ui/tsconfig.json",
-          "exit_code": 1,
-          "output_tail": "\u001b[41m                                                                               \u001b[0m\n\u001b[41m\u001b[37m                This is not the tsc command you are looking for                \u001b[0m\n\u001b[41m                                                                               \u001b[0m\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages",
-          "failed_tests": [],
-          "summary": {
-            "runner": "unparsed",
-            "files": null,
-            "pass": null,
-            "fail": null,
-            "skip": null,
-            "todo": null,
-            "duration_ms": 1736
-          },
-          "expected_red": {
-            "status": "refused",
-            "why": "owner-unknown",
-            "owner_inferred": false
-          },
-          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
-        },
-        {
-          "command": "pytest services/agent-orchestrator/tests/test/test_model_providers.py services/agent-orchestrator/tests/test/test_model_connection_test.py services/agent-orchestrator/tests/test/test_model_bindings.py services/agent-orchestrator/tests/test/test_llm_factory.py services/agent-orchestrator/tests/test/test_settings_api.py",
-          "exit_code": 1,
-          "output_tail": "============================= test session starts =============================\nplatform win32 -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: d:\\Works\\Tools\\AI-QA-Test-Studio\\services\\agent-orchestrator\nconfigfile: pyproject.toml\nplugins: anyio-4.15.1, platformdirs-4.12.4\ncollected 78 items\n\nservices\\agent-orchestrator\\tests\\test\\test_model_providers.py ......... [ 11%]\n.................                                                        [ 33%]\nservices\\agent-orchestrator\\tests\\test\\test_model_connection_test.py ... [ 37%]\n......",
-          "failed_tests": [],
-          "summary": {
-            "runner": "unparsed",
-            "files": null,
-            "pass": null,
-            "fail": null,
-            "skip": null,
-            "todo": null,
-            "duration_ms": 11272
-          },
-          "expected_red": {
-            "status": "refused",
-            "why": "owner-unknown",
-            "owner_inferred": false
-          },
-          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
-        }
-      ],
       "summaries": [
         {
           "command": "cargo check --workspace --all-targets",
@@ -514,10 +469,148 @@
             "todo": null,
             "duration_ms": 11272
           }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_project_memory.py services/agent-orchestrator/tests/test/test_memory_zero_leak.py services/agent-orchestrator/tests/test/test_memory_migration_v9.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 37,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 28519
+          },
+          "at": "2026-12-21T09:25:52.473Z",
+          "input_revision": "inputs-git:5bcaf65f495284cad2196c891a2319ca837aaf920a0da529fdbbd1a44ede4e37"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_storage_indexes.py services/agent-orchestrator/tests/test/test_migration_ladder_projects.py services/agent-orchestrator/tests/test/test_usage_migration_v8.py services/agent-orchestrator/tests/test/test_scan_scope_opt_in.py services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py services/agent-orchestrator/tests/test/test_vision_policy_budget.py services/agent-orchestrator/tests/test/test_vision_grounding_guard.py services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_active_scan_adapter.py services/agent-orchestrator/tests/test/test_mcp_policy.py services/agent-orchestrator/tests/test/test_prompt_templates.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 86,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 26376
+          },
+          "at": "2026-12-21T09:22:11.289Z",
+          "input_revision": "inputs-git:5bcaf65f495284cad2196c891a2319ca837aaf920a0da529fdbbd1a44ede4e37"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 33,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 20184
+          },
+          "at": "2026-12-21T09:22:47.886Z",
+          "input_revision": "inputs-git:5bcaf65f495284cad2196c891a2319ca837aaf920a0da529fdbbd1a44ede4e37"
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_gap_runtime_skill_mask.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py services/agent-orchestrator/tests/test/test_settings_ui_theme.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 76,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 6418
+          },
+          "at": "2026-12-21T09:23:19.271Z",
+          "input_revision": "inputs-git:5bcaf65f495284cad2196c891a2319ca837aaf920a0da529fdbbd1a44ede4e37"
         }
       ],
-      "stale_expected_red": []
+      "commands": 37,
+      "failed": [
+        {
+          "command": "npx tsc --noEmit -p apps/desktop-ui/tsconfig.json",
+          "exit_code": 1,
+          "output_tail": "\u001b[41m                                                                               \u001b[0m\n\u001b[41m\u001b[37m                This is not the tsc command you are looking for                \u001b[0m\n\u001b[41m                                                                               \u001b[0m\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 1736
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_model_providers.py services/agent-orchestrator/tests/test/test_model_connection_test.py services/agent-orchestrator/tests/test/test_model_bindings.py services/agent-orchestrator/tests/test/test_llm_factory.py services/agent-orchestrator/tests/test/test_settings_api.py",
+          "exit_code": 1,
+          "output_tail": "============================= test session starts =============================\nplatform win32 -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: d:\\Works\\Tools\\AI-QA-Test-Studio\\services\\agent-orchestrator\nconfigfile: pyproject.toml\nplugins: anyio-4.15.1, platformdirs-4.12.4\ncollected 78 items\n\nservices\\agent-orchestrator\\tests\\test\\test_model_providers.py ......... [ 11%]\n.................                                                        [ 33%]\nservices\\agent-orchestrator\\tests\\test\\test_model_connection_test.py ... [ 37%]\n......",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 11272
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+        }
+      ],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": true,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_project_memory.py services/agent-orchestrator/tests/test/test_memory_zero_leak.py services/agent-orchestrator/tests/test/test_memory_migration_v9.py": {
+          "at": "2026-12-21T09:25:52.473Z",
+          "input_revision": "inputs-git:5bcaf65f495284cad2196c891a2319ca837aaf920a0da529fdbbd1a44ede4e37",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_storage_indexes.py services/agent-orchestrator/tests/test/test_migration_ladder_projects.py services/agent-orchestrator/tests/test/test_usage_migration_v8.py services/agent-orchestrator/tests/test/test_scan_scope_opt_in.py services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py services/agent-orchestrator/tests/test/test_vision_policy_budget.py services/agent-orchestrator/tests/test/test_vision_grounding_guard.py services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_active_scan_adapter.py services/agent-orchestrator/tests/test/test_mcp_policy.py services/agent-orchestrator/tests/test/test_prompt_templates.py": {
+          "at": "2026-12-21T09:22:11.289Z",
+          "input_revision": "inputs-git:5bcaf65f495284cad2196c891a2319ca837aaf920a0da529fdbbd1a44ede4e37",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_compression_zero_leak.py": {
+          "at": "2026-12-21T09:22:47.886Z",
+          "input_revision": "inputs-git:5bcaf65f495284cad2196c891a2319ca837aaf920a0da529fdbbd1a44ede4e37",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_gap_runtime_skill_mask.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py services/agent-orchestrator/tests/test/test_settings_ui_theme.py": {
+          "at": "2026-12-21T09:23:19.271Z",
+          "input_revision": "inputs-git:5bcaf65f495284cad2196c891a2319ca837aaf920a0da529fdbbd1a44ede4e37",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
     }
   },
-  "at": "2026-12-21T05:14:46.505Z"
+  "at": "2026-12-21T05:14:46.505Z",
+  "merged_at": "2026-12-21T09:25:52.473Z"
 }

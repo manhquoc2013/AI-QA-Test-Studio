@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-21T08:17:34.091Z",
+  "last_modified_at": "2026-12-21T09:26:29.057Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -454,12 +454,12 @@
       ],
       "topo_level": 3,
       "status": "done",
-      "claimed_by": "tab-f4d5df392479f0f6",
-      "claimed_at": "2026-12-21T02:15:40.792Z",
-      "heartbeat_at": "2026-12-21T02:26:43.916Z",
+      "claimed_by": "tab-d2a3a4cefcb268b1",
+      "claimed_at": "2026-12-21T08:38:58.051Z",
+      "heartbeat_at": "2026-12-21T09:26:29.056Z",
       "current_stage": null,
       "started_at": "2026-12-19T03:14:37.542Z",
-      "completed_at": "2026-12-21T02:26:43.916Z",
+      "completed_at": "2026-12-21T09:26:29.056Z",
       "auto_pass_count": 0,
       "attempt": 7,
       "name": "Context Compression & Project Memory",
@@ -468,7 +468,9 @@
       "claimed_pid": null,
       "claimed_host": null,
       "claimed_host_id": null,
-      "previous_claimed_by": "tab-c0d3f02d185af07b"
+      "previous_claimed_by": "tab-c0d3f02d185af07b",
+      "reopened_at": "2026-12-21T08:38:54.498Z",
+      "reopened_reason": "reopen via update_state"
     },
     "M-024": {
       "depends_on": [
@@ -1058,7 +1060,17 @@
       ],
       "failed_modules": [],
       "skipped_modules": []
+    },
+    "tab-d2a3a4cefcb268b1": {
+      "started_at": "2026-12-21T08:38:58.051Z",
+      "last_seen": "2026-12-21T09:26:29.056Z",
+      "claimed_modules": [],
+      "completed_modules": [
+        "M-023"
+      ],
+      "failed_modules": [],
+      "skipped_modules": []
     }
   },
-  "version": 2036
+  "version": 2067
 }
