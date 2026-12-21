@@ -1,6 +1,6 @@
 # Chay TOAN BO test cua he thong bang mot lenh, roi in bang tong ket.
 #
-# Tam tang (dung cac lenh trong AGENTS.md, gop lai) — 8 dong trong bang TONG KET:
+# Tam tang (dung cac lenh trong AGENTS.md, gop lai) - 8 dong trong bang TONG KET:
 #   1. Python service  : pytest tren services/agent-orchestrator/tests (moi thu muc con)
 #   2. Python lint     : ruff theo ruleset pin trong pyproject.toml
 #   3. Bat bien tang   : scripts/check_layers.py

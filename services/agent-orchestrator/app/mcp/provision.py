@@ -221,7 +221,7 @@ def _chromium_artifact(root: Path) -> Optional[dict[str, Any]]:
 
 #: S-1 / F-104 AC-13: a pin is exactly 64 hex characters; anything else is a
 #: configuration bug refused before any network call or ``.part`` file exists.
-_SHA256_PIN = re.compile(r"^[0-9a-fA-F]{64}$")
+_SHA256_PIN = re.compile(r"[0-9a-fA-F]{64}")
 
 
 def _download(
@@ -232,7 +232,7 @@ def _download(
     expected_sha256: str,
 ) -> None:
     """Fetch ``url`` to ``target``, reporting (done, total) as it goes."""
-    if not isinstance(expected_sha256, str) or not _SHA256_PIN.match(expected_sha256):
+    if not isinstance(expected_sha256, str) or not _SHA256_PIN.fullmatch(expected_sha256):
         raise ProvisionError(
             "mã băm SHA-256 pin không hợp lệ: cần đúng 64 ký tự hex"
         )

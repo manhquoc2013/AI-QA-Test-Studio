@@ -18,6 +18,7 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import stat
 import threading
 from dataclasses import dataclass
@@ -476,11 +477,23 @@ def _run_records(connection: Any) -> dict[tuple[str, str], dict[str, Any]]:
 
 
 def _running_campaign_ids(connection: Any) -> set[str]:
+    """Ids of campaigns with ``status='running'``; fails closed on read errors.
+
+    Only a lazy/absent ``campaigns`` table means "no running campaign" (same
+    rule as ``app/api/skills_router.py:_registered_roots``). Any other read
+    error (bad column, corrupt image, IO) raises so ``prune_evidence`` refuses
+    before the deletion loop instead of silently dropping the running-campaign
+    protection.
+    """
     try:
         rows = connection.execute(
             "SELECT id FROM campaigns WHERE status = 'running'"
         ).fetchall()
-    except Exception:  # campaigns table is lazy; an absent table protects nothing
+    except sqlite3.OperationalError as exc:
+        if "no such table" not in str(exc).lower():
+            raise EvidenceError(
+                f"campaigns is unreadable; refusing to prune: {exc}"
+            ) from None
         return set()
     return {str(row[0]) for row in rows}
 
