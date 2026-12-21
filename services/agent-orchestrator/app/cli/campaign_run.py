@@ -290,7 +290,11 @@ def _run(project_id: str, campaign_id: str, max_parallel: int) -> dict[str, Any]
 def _emit(payload: dict[str, Any]) -> None:
     """The single stdout choke point: mask recursively, then one JSON write."""
     masked = mask_value(payload)
-    sys.stdout.write(json.dumps(masked, ensure_ascii=False) + "\n")
+    try:
+        sys.stdout.write(json.dumps(masked, ensure_ascii=False) + "\n")
+    except UnicodeEncodeError:
+        # A non-UTF-8 stdout pipe (e.g. cp1252 on Windows) still gets valid JSON.
+        sys.stdout.write(json.dumps(masked, ensure_ascii=True) + "\n")
 
 
 def _exit_code(verdict: Any) -> int:

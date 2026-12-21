@@ -20,6 +20,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 
+from app.extensions.loader import MAX_MANIFEST_BYTES, _read_manifest_bytes
 from app.extensions.manifest import (
     ManifestInvalid,
     SkillManifest,
@@ -59,7 +60,7 @@ def _builtin_entries(directory: Path) -> list[CatalogEntry]:
     entries: list[CatalogEntry] = []
     for path in sorted(directory.glob("*.json")):
         try:
-            manifest = parse_manifest(path.read_bytes(), suffix=path.suffix)
+            manifest = parse_manifest(_read_manifest_bytes(path), suffix=path.suffix)
         except (OSError, ManifestInvalid):
             continue
         if isinstance(manifest, SkillManifest):
@@ -74,8 +75,21 @@ def _mapping_entries(directory: Path) -> list[CatalogEntry]:
     entries: list[CatalogEntry] = []
     for path in sorted(directory.glob("*.json")):
         try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            raw = _read_manifest_bytes(path)
+        except ManifestInvalid:
+            raise
+        except OSError:
+            raise ManifestInvalid(
+                "malformed_json", f"mapping {path.name} is not valid JSON"
+            ) from None
+        if len(raw) > MAX_MANIFEST_BYTES:
+            raise ManifestInvalid(
+                "file_too_large",
+                f"mapping {path.name} exceeds the {MAX_MANIFEST_BYTES}-byte ceiling",
+            )
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
             raise ManifestInvalid(
                 "malformed_json", f"mapping {path.name} is not valid JSON"
             ) from None
@@ -101,8 +115,14 @@ def load_catalog_entries(
     merged: dict[str, CatalogEntry] = {}
     for entry in _builtin_entries(builtin_dir or BUILTIN_SKILLS_DIR):
         merged.setdefault(entry.id, entry)
+    builtin_ids = set(merged)
     if mappings_dir is not None:
         for entry in _mapping_entries(mappings_dir):
+            if entry.id in builtin_ids:
+                raise ManifestInvalid(
+                    "schema_invalid",
+                    f"mapping skill id {entry.id!r} collides with a builtin skill",
+                )
             merged[entry.id] = entry
     return tuple(sorted(merged.values(), key=lambda entry: entry.id))
 

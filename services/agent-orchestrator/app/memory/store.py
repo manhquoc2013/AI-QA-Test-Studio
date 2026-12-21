@@ -163,7 +163,10 @@ class MemoryStore:
             return self._repository.write_tx(fn)
         conn = self._conn
         if conn.in_transaction:
-            conn.rollback()
+            raise RuntimeError(
+                "MemoryStore requires an idle caller connection; "
+                "commit or roll back the open transaction first"
+            )
         conn.execute("BEGIN IMMEDIATE")
         try:
             result = fn(conn)
@@ -368,6 +371,15 @@ class MemoryStore:
         return [mask_value(_as_row(row)) for row in rows]
 
     # -- delete (AC-7) ----------------------------------------------------
+
+    def get(self, memory_id: str) -> dict[str, Any] | None:
+        """Return one memory row (masked) or ``None``; read-only, no sweep."""
+        if not isinstance(memory_id, str) or not memory_id:
+            raise MemoryError("INVALID_ARGS")
+        row = self._conn.execute(
+            "SELECT * FROM project_memories WHERE id = ?", (memory_id,)
+        ).fetchone()
+        return None if row is None else mask_value(_as_row(row))
 
     def delete(self, memory_id: str, project_id: str | None = None) -> dict[str, Any]:
         if not isinstance(memory_id, str) or not memory_id:

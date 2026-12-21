@@ -62,7 +62,7 @@ def _v7_db(tmp_path: Any) -> sqlite3.Connection:
     return conn
 
 
-def test_ac1_schema_version_is_eight_and_fresh_db_lands_on_eight(tmp_path: Any) -> None:
+def test_ac1_schema_version_is_nine_and_fresh_db_lands_on_nine(tmp_path: Any) -> None:
     _require_head()
     conn = open_db(tmp_path)
     assert migrations.current_version(conn) == 9

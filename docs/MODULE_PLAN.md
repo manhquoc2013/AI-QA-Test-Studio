@@ -2,8 +2,10 @@
 
 > Kế hoạch triển khai: ánh xạ 7 module / 25 feature MVP (GĐ0–GĐ4) về 4 giai đoạn của đặc tả,
 > thứ tự phụ thuộc, và chỉ mục tiêu chí nghiệm thu; §1.1 ghi lộ trình tiếp nối P0–P5 (M-008..M-014),
-> §1.2 ghi lộ trình P6 (M-015..M-020, đăng ký 2026-12-10; v1.1.0 đã đóng cả 6 module);
-> §1.3 ghi lộ trình P7 (M-021..M-027, đăng ký 2026-12-19, nâng cấp từ kho tri thức KB-101..KB-136).
+> §1.2 ghi lộ trình P6 (M-015..M-020, đăng ký 2026-12-10; đã released cả 6 module);
+> §1.3 ghi lộ trình P7 (M-021..M-027, đăng ký 2026-12-19, nâng cấp từ kho tri thức KB-101..KB-136);
+> §1.4 ghi lộ trình P8 (M-028..M-031, đăng ký 2026-12-19, tối ưu hệ thống). Trạng thái cập nhật
+> 2026-12-21: **29 module đã `released`, 0 module `in-progress`/`proposed`** (trừ M-022 đang chạy pipeline).
 > **Nguồn uy quyền:** `docs/MASTER_SPECIFICATION.md` (v2.0.0-DETAILED — §4 schema, §5 agent,
 > §6 self-healing, §7 bảo mật, §8 UI, §9 cấu trúc repo, §10 giao thức, §11 lộ trình,
 > §12 checklist, §13 nhật ký quyết định).
@@ -59,16 +61,20 @@ Sáu tính năng được yêu cầu ngày 2026-12-10 tách thành 6 module `M-0
 `F-054..F-073`, chạy 5 đợt theo file-disjoint. Kế hoạch chi tiết:
 `reports/s-8fe2ad1ed3fc-272443114a54/ke-hoach-sdlc-p6-cau-hinh-va-ux.md`; đăng ký feature, schema v6,
 hợp đồng API và acceptance seed: `reports/s-8fe2ad1ed3fc-272443114a54/phu-luc-p6-dang-ky-module-feature.md`.
-Trạng thái đo tại projection 2026-12-10 (14 module verified / 5 proposed, 56 feature verified / 17 proposed).
+Trạng thái đo tại projection 2026-12-10 (14 module verified / 5 proposed, 56 feature verified / 17 proposed) — chốt lịch sử; xem cập nhật 2026-12-21 cuối bảng.
 
 | Module | Tên | Feature | Đợt | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|
 | M-015 | Configuration Core | F-054..F-056 | P6.1 | M-002, M-009 | **released** `90cd51d0e` (2026-12-10) — 10 stage Pass, white-box gate xanh, không có known defect |
-| M-016 | Model Connections | F-057..F-060 | P6.2 | M-015, M-004 | proposed — record đã mint, chưa chạy stage nào |
-| M-017 | Adaptive Reasoning | F-061..F-063 | P6.3 | M-016, M-004 | proposed — chưa chạy stage nào |
-| M-018 | MCP Connections & Policies | F-064..F-066 | P6.2 | M-015, M-014 | proposed — chưa chạy stage nào |
-| M-019 | Skill Packages | F-067..F-069 | P6.3 | M-015, M-014, M-018 | proposed — chưa chạy stage nào |
-| M-020 | Workbench UX & Configuration Center | F-070..F-073 | P6.1–P6.4 | M-007, M-015..M-019 | proposed — record đã mint; code P6.0 đã land trước pipeline (xem đối chiếu bên dưới) |
+| M-016 | Model Connections | F-057..F-060 | P6.2 | M-015, M-004 | **released** `0cbd5d694` |
+| M-017 | Adaptive Reasoning | F-061..F-063 | P6.3 | M-016, M-004 | **released** `e5c19ab83` |
+| M-018 | MCP Connections & Policies | F-064..F-066 | P6.2 | M-015, M-014 | **released** `7caab3035` |
+| M-019 | Skill Packages | F-067..F-069 | P6.3 | M-015, M-014, M-018 | **released** `a5a4c2763` |
+| M-020 | Workbench UX & Configuration Center | F-070..F-073 | P6.1–P6.4 | M-007, M-015..M-019 | **released** `dbb75a547` |
+
+**Cập nhật 2026-12-21:** P6 đã đóng — M-016..M-020 đều `status: done` / `current-stage: closed`; nợ
+kỹ thuật còn lại của M-019 nằm ở `docs/modules/M-019-skill-packages/issues/` (S-1 theo amendment A-1,
+R-I/R-J là khoảng trống bằng chứng đã ghi trong register M-031).
 
 Nguyên tắc: một settings store có kiểu (`app_settings`, ladder v6 — bước migration duy nhất của P6) làm
 nền chung; secret chỉ là tham chiếu `$secret` (`keyring://`, `env://`); provider/binding/policy là giá trị
@@ -114,13 +120,15 @@ schema v7, settings/API, acceptance seed, thứ tự scaffold:
 
 | Module | Tên | Feature | Đợt | Phụ thuộc | Cỡ |
 |---|---|---|---|---|---|
-| M-021 | Mobile & Target Core | F-074..F-077 | P7.2-P7.3 | M-006, M-005, M-010, M-013, M-015 | L |
-| M-022 | Desktop App Target | F-078..F-079 | P7.3 | M-021, M-006, M-013, M-015 | M-L |
-| M-023 | Context Compression & Project Memory | F-080..F-081 | P7.1-P7.2 | M-002, M-003, M-004, M-015 | L |
-| M-024 | Web Security Testing (DAST) | F-082..F-085 | P7.3-P7.4 | M-010, M-013, M-015, M-009, M-003 | M (+L) |
-| M-025 | Vision Locator Fallback | F-086..F-088 | P7.2 | M-006, M-003, M-004, M-013, M-015 | M |
-| M-026 | Headless CI & Multi-format Ingestion | F-089..F-090 | P7.1 | M-011, M-013, M-003, M-009 | M |
-| M-027 | Skill Catalog & Evidence Diagrams | F-091..F-092 | P7.1 | M-019, M-014, M-015, M-003 | S |
+| Module | Tên | Feature | Đợt | Phụ thuộc | Cỡ | Trạng thái (2026-12-21) |
+|---|---|---|---|---|---|---|
+| M-021 | Mobile & Target Core | F-074..F-077 | P7.2-P7.3 | M-006, M-005, M-010, M-013, M-015 | L | **released** `81b4c40f0` |
+| M-022 | Desktop App Target | F-078..F-079 | P7.3 | M-021, M-006, M-013, M-015 | M-L | **in-progress** — mint lại 2026-12-21, pipeline đang chạy |
+| M-023 | Context Compression & Project Memory | F-080..F-081 | P7.1-P7.2 | M-002, M-003, M-004, M-015 | L | **released** `484e4a39c` |
+| M-024 | Web Security Testing (DAST) | F-082..F-085 | P7.3-P7.4 | M-010, M-013, M-015, M-009, M-003 | M (+L) | **released** `0ea35fa68` |
+| M-025 | Vision Locator Fallback | F-086..F-088 | P7.2 | M-006, M-003, M-004, M-013, M-015 | M | **released** `09ba79541` |
+| M-026 | Headless CI & Multi-format Ingestion | F-089..F-090 | P7.1 | M-011, M-013, M-003, M-009 | M | **released** `f5207d79b` |
+| M-027 | Skill Catalog & Evidence Diagrams | F-091..F-092 | P7.1 | M-019, M-014, M-015, M-003 | S | **released** `b9b52f392` |
 
 Nguyên tắc P7: **một bước migration `v6→v7` duy nhất** (bảng target/memory/security/vision) do
 F-074 land trước; mọi khả năng mới **opt-in mặc định tắt** (`targets.enabled`, `vision.enabled`,
@@ -137,12 +145,12 @@ Bổ sung sau P7, từ việc quét lại resource + kho tri thức và các mod
 `reports/AI-QA-Test-Studio-6748236e4895/bo-sung-P8-toi-uu-he-thong-agent-model-eval.md`; phụ lục
 đăng ký (schema v8, settings/API, acceptance seed): `reports/AI-QA-Test-Studio-6748236e4895/phu-luc-P8-dang-ky-module-feature.md`.
 
-| Module | Tên | Feature | Đợt | Phụ thuộc | Cỡ |
-|---|---|---|---|---|---|
-| M-028 | Agent Profiles & Role Catalog | F-093..F-095 | P8.1 | M-004, M-014, M-015, M-016, M-018 | M |
-| M-029 | Model Usage & Cost Control | F-096..F-098 | P8.2 | M-004, M-009, M-015, M-016, M-017 | M-L |
-| M-030 | Work Evaluation & Reasoning Policy | F-099..F-101 | P8.3 | M-004, M-011, M-013, M-015, M-017, M-029 | M-L |
-| M-031 | System Hardening & Resource Hygiene | F-102..F-104 | P8.1-P8.2 | M-001, M-009, M-013, M-014 | S-M |
+| Module | Tên | Feature | Đợt | Phụ thuộc | Cỡ | Trạng thái (2026-12-21) |
+|---|---|---|---|---|---|---|
+| M-028 | Agent Profiles & Role Catalog | F-093..F-095 | P8.1 | M-004, M-014, M-015, M-016, M-018 | M | **released** `928919f99` |
+| M-029 | Model Usage & Cost Control | F-096..F-098 | P8.2 | M-004, M-009, M-015, M-016, M-017 | M-L | **released** `4d927f548` |
+| M-030 | Work Evaluation & Reasoning Policy | F-099..F-101 | P8.3 | M-004, M-011, M-013, M-015, M-017, M-029 | M-L | **released** `9bb0d36df` |
+| M-031 | System Hardening & Resource Hygiene | F-102..F-104 | P8.1-P8.2 | M-001, M-009, M-013, M-014 | S-M | **released** `9cbbaa6ff` |
 
 Nguyên tắc P8: một bước migration `v7→v8` duy nhất (F-096); tương thích ngược bắt buộc (không có
 settings row P8 ⇒ hành vi/prompt/payload y hệt hiện tại); không lưu prompt/response trong ledger;
@@ -220,11 +228,13 @@ diễn, không tự đặt nội dung** — cần người quyết định bổ 
 
 ## 6. Việc còn thiếu để "thiết lập SDLC" khép kín
 
+Cập nhật 2026-12-21 — các hạng mục ban đầu đã khép kín:
+
 | Hạng mục | Trạng thái | Owner |
 |---|---|---|
-| 25 `feature-brief.md` (đang là placeholder `[CẦN BỔ SUNG]`) | Chờ stage Business Analyst điền | `engineering-business-analyst` (trong pipeline từng module) |
-| `docs/intel/_meta.json` + `inheritance-policy.json` | Thiếu — cần `ai-kit sdlc scaffold workspace` (chỉ có ở CLI/seat giữ tool scaffold) | `pmo-software-project-manager` / CLI `ai-kit` |
-| Projection drift (`docs/intel` so với `docs/modules`) | Cần rebuild projection sau khi scaffold | `ai-kit` (query/projection) |
-| `docs/SDLC_WORKSPACE.md` (AGENTS.md tham chiếu) | Chưa tạo | lane document/SDLC |
-| `docs/adr/ADR-007-no-autogen.md` (AGENTS.md tham chiếu) | Đang được tạo trong M-001/F-002 (wave-1, WO-F002) — có mặt trên đĩa trước khi M-001 đóng stage | M-001 |
-| `scripts/check_layers.py` (AGENTS.md tham chiếu) | Đã có — `scripts/check_layers.py` (M-001/F-003; verify-only, chạy `python scripts/check_layers.py`) | M-001 |
+| 25 `feature-brief.md` placeholder `[CẦN BỔ SUNG]` | Đã điền đủ bởi các stage Business Analyst (29 module / mọi feature đã released) | `engineering-business-analyst` |
+| `docs/intel/_meta.json` + projection | Đã có; rebuild bằng `scripts/rebuild-projection.ps1` | `ai-kit` |
+| `docs/SDLC_WORKSPACE.md` (AGENTS.md tham chiếu) | Không còn tồn tại theo quyết định (xoá ở `8f6a7f5`, 2026-11-30; AGENTS.md đã ghi rõ) — không tạo lại | — |
+| `docs/adr/ADR-007-no-autogen.md` | Đã có (Accepted) | M-001 |
+| `scripts/check_layers.py` | Đã có (M-001/F-003; verify-only) | M-001 |
+| Nợ kỹ thuật không chặn | Theo dõi trong `docs/modules/*/issues/`; các khoản P7/P8 vừa đóng ghi ở `issues/RESIDUAL-p7-debt.md` từng module | owner từng module |

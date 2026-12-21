@@ -152,7 +152,7 @@ def _parse_csv(source_type: str, text: str) -> str:
     if text.startswith("\ufeff"):
         text = text[1:]
     # Input is already capped at MAX_SOURCE_BYTES, so one field can reach the cap.
-    csv.field_size_limit(MAX_SOURCE_BYTES)
+    previous_limit = csv.field_size_limit(MAX_SOURCE_BYTES)
     rows: list[str] = []
     try:
         reader = csv.reader(io.StringIO(text, newline=""), strict=True)
@@ -162,6 +162,8 @@ def _parse_csv(source_type: str, text: str) -> str:
             rows.append(" | ".join(row))
     except csv.Error as exc:
         raise MalformedSourceError(source_type, f"invalid csv: {exc}") from exc
+    finally:
+        csv.field_size_limit(previous_limit)
     return "\n".join(rows)
 
 
@@ -479,9 +481,13 @@ def _zip_data(source_type: str, data: bytes) -> zipfile.ZipFile:
     except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, ValueError, EOFError) as exc:
         raise MalformedSourceError(source_type, f"not a valid zip container: {exc}") from exc
     try:
+        total = 0
         for info in archive.infolist():
             if info.file_size > MAX_SOURCE_BYTES:
                 raise SourceTooLargeError(source_type, info.file_size, MAX_SOURCE_BYTES)
+            total += info.file_size
+            if total > MAX_SOURCE_BYTES:
+                raise SourceTooLargeError(source_type, total, MAX_SOURCE_BYTES)
     except BaseException:
         archive.close()
         raise
@@ -725,7 +731,32 @@ def _parse_xlsx(source_type: str, data: bytes) -> str:
 
 # -- pdf ---------------------------------------------------------------------
 
-_PDF_STREAM_RE = re.compile(rb"stream\r?\n(.*?)endstream", re.DOTALL)
+def _pdf_streams(data: bytes):
+    """Yield ``(start, body_start, stop)`` for each ``stream...endstream`` in linear time.
+
+    A single forward scan replaces the former non-greedy regex, which was quadratic
+    on a crafted PDF carrying ``stream`` markers without a matching ``endstream``.
+    """
+    pos = 0
+    while True:
+        start = data.find(b"stream", pos)
+        if start == -1:
+            return
+        body_start = start + len(b"stream")
+        if data[body_start:body_start + 2] == b"\r\n":
+            body_start += 2
+        elif data[body_start:body_start + 1] == b"\n":
+            body_start += 1
+        else:
+            pos = start + len(b"stream")
+            continue
+        stop = data.find(b"endstream", body_start)
+        if stop == -1:
+            return
+        yield start, body_start, stop
+        pos = stop + len(b"endstream")
+
+
 _PDF_ESCAPES = {
     "n": "\n",
     "r": "\r",
@@ -870,9 +901,9 @@ def _parse_pdf(source_type: str, data: bytes) -> str:
     if not data.startswith(b"%PDF-"):
         raise MalformedSourceError(source_type, "missing %PDF- header")
     pieces: list[str] = []
-    for match in _PDF_STREAM_RE.finditer(data):
-        raw = match.group(1)
-        header_window = data[max(0, match.start() - 400):match.start()]
+    for start, body_start, stop in _pdf_streams(data):
+        raw = data[body_start:stop]
+        header_window = data[max(0, start - 400):start]
         if b"FlateDecode" in header_window:
             stream = _bounded_inflate(source_type, raw)
         elif raw[:1] == b"\x78":
