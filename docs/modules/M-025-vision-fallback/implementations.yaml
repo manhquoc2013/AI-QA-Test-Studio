@@ -19,3 +19,75 @@ stakeholders:
 
 # Cross-references
 depends_on: ["M-006","M-003","M-004","M-013","M-015"]
+
+# Work orders from design/00-design-plan.md (engineering-backend-developer-wave-1).
+# Each entry names the exact production source files and test files for one feature
+# so the developer wave can derive feature source-paths without guessing paths.
+work_orders:
+  - id: WO-vision-policy
+    owner: engineering-backend-developer-wave-1
+    feature_id: F-086
+    title: Vision policy, settings keys, budget, circuit breaker and vision_traces writer
+    source_files:
+      - services/agent-orchestrator/app/vision/__init__.py
+      - services/agent-orchestrator/app/vision/outcomes.py
+      - services/agent-orchestrator/app/vision/settings.py
+      - services/agent-orchestrator/app/vision/policy.py
+      - services/agent-orchestrator/app/settings/registry.py
+      - services/agent-orchestrator/app/api/server.py
+    test_files:
+      - services/agent-orchestrator/tests/test/test_vision_policy_budget.py
+    acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7]
+  - id: WO-vision-capture
+    owner: engineering-backend-developer-wave-1
+    feature_id: F-087
+    title: Redacted PNG capture pipeline, deterministic downscale and multimodal adapter content-list
+    source_files:
+      - services/agent-orchestrator/app/vision/png_codec.py
+      - services/agent-orchestrator/app/vision/redact.py
+      - services/agent-orchestrator/app/vision/capture.py
+      - services/agent-orchestrator/app/llm/adapter.py
+    test_files:
+      - services/agent-orchestrator/tests/test/test_vision_redacted_capture.py
+      - services/agent-orchestrator/tests/test/test_vision_zero_leak.py
+    acceptance_criteria: [AC-8, AC-9, AC-10, AC-11, AC-12, AC-13]
+  - id: WO-vision-guard
+    owner: engineering-backend-developer-wave-1
+    feature_id: F-088
+    title: Grounding guard (bbox_norm to selector_matches), VisionFallback orchestrator and locator-failure hook
+    source_files:
+      - services/agent-orchestrator/app/vision/grounding.py
+      - services/agent-orchestrator/app/vision/fallback.py
+      - services/agent-orchestrator/app/agents/runner_healer.py
+    test_files:
+      - services/agent-orchestrator/tests/test/test_vision_grounding_guard.py
+    acceptance_criteria: [AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20]
+
+# Feature → physical paths (derived from work_orders; consumed by the developer wave).
+features:
+  F-086:
+    source_files:
+      - services/agent-orchestrator/app/vision/__init__.py
+      - services/agent-orchestrator/app/vision/outcomes.py
+      - services/agent-orchestrator/app/vision/settings.py
+      - services/agent-orchestrator/app/vision/policy.py
+      - services/agent-orchestrator/app/settings/registry.py
+      - services/agent-orchestrator/app/api/server.py
+    test_files:
+      - services/agent-orchestrator/tests/test/test_vision_policy_budget.py
+  F-087:
+    source_files:
+      - services/agent-orchestrator/app/vision/png_codec.py
+      - services/agent-orchestrator/app/vision/redact.py
+      - services/agent-orchestrator/app/vision/capture.py
+      - services/agent-orchestrator/app/llm/adapter.py
+    test_files:
+      - services/agent-orchestrator/tests/test/test_vision_redacted_capture.py
+      - services/agent-orchestrator/tests/test/test_vision_zero_leak.py
+  F-088:
+    source_files:
+      - services/agent-orchestrator/app/vision/grounding.py
+      - services/agent-orchestrator/app/vision/fallback.py
+      - services/agent-orchestrator/app/agents/runner_healer.py
+    test_files:
+      - services/agent-orchestrator/tests/test/test_vision_grounding_guard.py
