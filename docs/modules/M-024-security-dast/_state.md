@@ -2,7 +2,7 @@
 feature-id: M-024
 feature-name: Web Security Testing (DAST)
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on:
   - M-010
   - M-013
@@ -11,7 +11,7 @@ depends-on:
   - M-003
 blocked-by: []
 created: 2026-12-19T02:49:19Z
-last-updated: 2026-12-21T02:05:58Z
+last-updated: 2026-12-21T02:06:17Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:49:19Z
@@ -209,6 +209,34 @@ feature-req: |
 clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-21T01:39:56.165Z
+release-revision: 0ea35fa684ffe01adabad1f704adbce6fbc482bc
+release-close-records:
+  docs/intel/knowledge/lesson/m-024-rework.md:
+    sha256: fe238d9b39db50d65314728274f58b2d04498ee241f65098eb5d581c1a84818c
+    shared: false
+  docs/intel/knowledge/retro/recurring-themes.md:
+    sha256: abbc2fbcab8854fabd2e900c3cc4c75a5ab7bb415817047b400b05d3594f7117
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-024--fe2ba4.md:
+    sha256: c4a3f42021db6dfdd4d49926a2e2c485a44a3367327932efbd270d4f7d846a00
+    shared: false
+  docs/modules/M-024-security-dast/release/10-release-note.md:
+    sha256: 0356617c6f1657dcda834968dafcf34fbce638c2782794fecec55d165d4a8f05
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_scan_scope_opt_in.py services/agent-orchestrator/tests/test/test_passive_finding_engine.py services/agent-orchestrator/tests/test/test_finding_gate_evidence.py services/agent-orchestrator/tests/test/test_active_scan_adapter.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_migration_ladder_projects.py services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py services/agent-orchestrator/tests/test/test_campaign_evidence_root_binding.py services/agent-orchestrator/tests/test/test_f047_evidence_v2.py
+        ok: true
+        exit_code: 0
+contract-closure: "ticket closure for M-024: 2 accepted / 1 cancelled / 1 failed of 11 work item(s), plus 6 certified by this release record; 1 orchestrator run contract(s) of the releasing session deferred (tct_8fd49dda-1fff-4661-80a1-e85823bf5802) — they settle when that run ends and are certified by this release record on the next closure"
 ---
 # Pipeline State: Web Security Testing (DAST)
 
@@ -237,7 +265,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=M-024`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
