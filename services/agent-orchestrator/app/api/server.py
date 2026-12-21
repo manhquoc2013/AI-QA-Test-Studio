@@ -56,6 +56,7 @@ from app.api.skills_router import router as skills_router
 from app.api.ingestion_router import router as ingestion_router
 from app.api.skills_catalog_router import router as skills_catalog_router
 from app.api.agents_router import router as agents_router
+from app.api.usage_router import router as usage_router
 from app.agents.profiles import AGENT_SETTING_KEYS
 from app.api.targets_router import router as targets_router
 from app.security_scan.router import router as security_scan_router
@@ -78,6 +79,7 @@ from app.settings.registry import (
     SKILL_SETTING_KEYS,
     TARGET_SETTING_KEYS,
     UI_SETTING_KEYS,
+    USAGE_SETTING_KEYS,
     RegistryCatalog,
     SettingKey,
 )
@@ -135,6 +137,8 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + VISION_SETTING_KEYS
     # M-028/F-093+F-095: ``agents.profiles`` and ``agents.prompts`` (object, {}).
     + AGENT_SETTING_KEYS
+    # M-029/F-097+F-098: the run budget limits and the provider cooldown seconds.
+    + USAGE_SETTING_KEYS
 )
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.
@@ -431,6 +435,9 @@ def create_app(    *,
     # M-028: /agents/roles (catalog) behind the same single gate; 503 until its
     # keys are shipped so the default app (DEFAULT_SETTING_KEYS = ()) boots.
     app.include_router(agents_router, dependencies=[Depends(_require_settings_token)])
+    # M-029: /usage/summary and /usage/budget behind the same single gate; 503
+    # until the usage keys are shipped so the default app boots unchanged.
+    app.include_router(usage_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:

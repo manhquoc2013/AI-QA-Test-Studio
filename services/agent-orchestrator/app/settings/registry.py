@@ -9,6 +9,8 @@ import it, never the reverse.
 """
 from __future__ import annotations
 
+import math
+
 import json
 from dataclasses import dataclass
 from typing import Any, Iterable, Iterator
@@ -177,6 +179,9 @@ def validate(spec: SettingKey, value: Any) -> Any:
 
 def _coerce(spec: SettingKey, value: Any) -> Any:
     kind = spec.type
+    # M-029 / F-097: a nullable numeric key (``default=None``) accepts null.
+    if value is None and spec.default is None and kind in ("int", "number"):
+        return None
     if kind == "string":
         return value if isinstance(value, str) else _mismatch(spec, value, "string")
     if kind == "int":
@@ -194,6 +199,23 @@ def _coerce(spec: SettingKey, value: Any) -> Any:
     if kind == "number":
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise _mismatch(spec, value, "number")
+        # M-029 / F-097 AC-11: NaN/inf never pass validation.
+        if not math.isfinite(float(value)):
+            raise SettingValueError(
+                "not_finite",
+                f"{spec.key}: expected a finite number, got {value!r}",
+                key=spec.key,
+                field="value",
+                expected="finite number",
+            )
+        if spec.minimum is not None and value < spec.minimum:
+            raise SettingValueError(
+                "out_of_range",
+                f"{spec.key}: expected >= {spec.minimum}, got {value}",
+                key=spec.key,
+                field="value",
+                expected=f">= {spec.minimum}",
+            )
         return value
     if kind == "bool":
         return value if isinstance(value, bool) else _mismatch(spec, value, "bool")
@@ -403,5 +425,33 @@ TARGET_SETTING_KEYS: tuple[SettingKey, ...] = (
         type="bool",
         default=False,
         description="Cho phép adapter target ngoài (Android/iOS) chạy — mặc định tắt.",
+    ),
+)
+
+
+#: M-029 / F-097 + F-098: the three budget/cooldown keys (non-secret, global ->
+#: workspace -> project). Limits default to ``null`` (unlimited); the cooldown
+#: defaults to 60 seconds and never takes a negative value.
+USAGE_SETTING_KEYS: tuple[SettingKey, ...] = (
+    SettingKey(
+        key="usage.budget.max_tokens_per_run",
+        type="int",
+        default=None,
+        minimum=0,
+        description="Ngân sách token tối đa cho mỗi run (null = không giới hạn).",
+    ),
+    SettingKey(
+        key="usage.budget.max_cost_usd_per_run",
+        type="number",
+        default=None,
+        minimum=0,
+        description="Ngân sách chi phí USD tối đa cho mỗi run (null = không giới hạn).",
+    ),
+    SettingKey(
+        key="models.cooldown_seconds",
+        type="int",
+        default=60,
+        minimum=0,
+        description="Thời gian cooldown của nhà cung cấp sau khi circuit breaker mở (giây).",
     ),
 )

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import base64
 import socket
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -46,6 +47,57 @@ class LLMTransportError(LLMError):
         super().__init__(f"chat completions request failed: {reason}")
 
 
+class ProviderUnavailable(LLMError):
+    """M-029 / F-098: no provider may serve this call (breaker open, no fallback).
+
+    The runtime maps it to ``StepFailed(reason="provider_unavailable")`` with no
+    retry, so a step never burns requests against a provider that is cooling down.
+    """
+
+    reason = "provider_unavailable"
+
+
+@dataclass(frozen=True)
+class LLMUsage:
+    """M-029 / F-096: the provider's own token counts for one call.
+
+    ``None`` on a reply means the provider did not report usage; the ledger then
+    estimates from the prompt length (AC-2) and marks the row ``tokens_estimated``.
+    """
+
+    prompt_tokens: int
+    completion_tokens: int
+
+
+#: The usage field names gateways actually use; both spellings are accepted.
+_USAGE_IN_FIELDS = ("prompt_tokens", "input_tokens", "tokens_in")
+_USAGE_OUT_FIELDS = ("completion_tokens", "output_tokens", "tokens_out")
+
+
+def _usage_int(payload: Any, names: Sequence[str]) -> int | None:
+    """One non-negative int count; bool, str, float and negatives are refused."""
+    if not isinstance(payload, dict):
+        return None
+    for name in names:
+        value = payload.get(name)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            continue
+        return value
+    return None
+
+
+def parse_usage(payload: Any) -> LLMUsage | None:
+    """The ``usage`` object of a chat completion, or ``None`` when absent/unusable."""
+    if not isinstance(payload, dict):
+        return None
+    raw = payload.get("usage")
+    prompt = _usage_int(raw, _USAGE_IN_FIELDS)
+    completion = _usage_int(raw, _USAGE_OUT_FIELDS)
+    if prompt is None or completion is None:
+        return None
+    return LLMUsage(prompt_tokens=prompt, completion_tokens=completion)
+
+
 @dataclass(frozen=True)
 class ToolCall:
     """One function the model asked for; ``arguments`` is already parsed JSON."""
@@ -57,10 +109,16 @@ class ToolCall:
 
 @dataclass(frozen=True)
 class LLMReply:
-    """One assistant turn: text, and any tool calls the model requested."""
+    """One assistant turn: text, tool calls, and (M-029) usage + latency.
+
+    ``usage`` and ``latency_ms`` are optional so every pre-M-029 constructor call
+    stays valid; ``None`` usage means the provider reported no counts.
+    """
 
     content: str = ""
     tool_calls: tuple[ToolCall, ...] = ()
+    usage: LLMUsage | None = None
+    latency_ms: int | None = None
 
 
 def _parse_tool_calls(raw: Any) -> tuple[ToolCall, ...]:
@@ -150,8 +208,17 @@ class ScriptedLLM:
     fails loudly instead of looping or returning garbage.
     """
 
-    def __init__(self, responses: Sequence[str | LLMReply]) -> None:
+    def __init__(
+        self,
+        responses: Sequence[str | LLMReply],
+        *,
+        usage: LLMUsage | None = None,
+    ) -> None:
         self._responses = list(responses)
+        #: M-029 / F-096: a default usage stamped on replies that carry none, so
+        #: a fixture can script token counts without spelling an LLMReply.
+        self._usage = usage
+        self.last_reply: LLMReply | None = None
         self.calls: list[dict[str, Any]] = []
         #: The tool-aware record (messages + offered tools); ``calls`` keeps its
         #: long-standing four-key shape so older contracts still pin it.
@@ -187,7 +254,19 @@ class ScriptedLLM:
             }
         )
         item = self._responses.pop(0)
-        return item if isinstance(item, LLMReply) else LLMReply(content=str(item))
+        if isinstance(item, LLMReply):
+            if self._usage is not None and item.usage is None:
+                item = LLMReply(
+                    content=item.content,
+                    tool_calls=item.tool_calls,
+                    usage=self._usage,
+                    latency_ms=item.latency_ms,
+                )
+            reply = item
+        else:
+            reply = LLMReply(content=str(item), usage=self._usage)
+        self.last_reply = reply
+        return reply
 
     def complete(
         self,
@@ -238,6 +317,7 @@ class OpenAICompatibleClient:
         model: str | None = None,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         opener: Any = None,
+        provider_id: str = "",
     ) -> None:
         self._url = f"{base_url.rstrip('/')}/chat/completions"
         #: An injected transport (``opener.open(request, timeout=...)``) wins.
@@ -245,6 +325,14 @@ class OpenAICompatibleClient:
         self._api_key = api_key
         self._model = model
         self._timeout = timeout
+        #: M-029 / F-096: which provider record this client belongs to, so the
+        #: usage ledger can attribute a row without re-reading the binding.
+        self.provider_id = provider_id
+
+    @property
+    def model(self) -> str | None:
+        """The configured model id (M-029 ledger attribution)."""
+        return self._model
 
     def complete(
         self,
@@ -310,6 +398,7 @@ class OpenAICompatibleClient:
             },
             method="POST",
         )
+        started = time.monotonic()
         try:
             with self._transport().open(request, timeout=self._timeout) as response:
                 body = response.read().decode("utf-8")
@@ -333,6 +422,8 @@ class OpenAICompatibleClient:
             ) from exc
         except ConnectionError as exc:
             raise LLMTransportError(exc) from exc
+        # M-029 / F-096: latency is measured around the one outbound call only.
+        latency_ms = max(0, int(round((time.monotonic() - started) * 1000)))
         try:
             data = json.loads(body)
             message = data["choices"][0]["message"]
@@ -350,7 +441,14 @@ class OpenAICompatibleClient:
             # AC-14: a 200 with neither text nor a tool call is malformed, not an
             # empty answer — returning "" here would silently succeed an empty step.
             raise LLMError("chat completion has neither content nor tool calls")
-        return LLMReply(content=content, tool_calls=calls)
+        reply = LLMReply(
+            content=content,
+            tool_calls=calls,
+            usage=parse_usage(data),
+            latency_ms=latency_ms,
+        )
+        self.last_reply = reply
+        return reply
 
 
 def mask_messages(messages: Sequence[Any]) -> list[Any]:

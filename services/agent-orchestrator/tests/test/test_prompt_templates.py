@@ -555,8 +555,8 @@ def test_f095_ac18_step_trail_checkpoint_and_no_prompt_body_in_db(
         assert needle not in settings_blob
 
     # no migration introduced by M-028
-    assert migrations.SCHEMA_VERSION == 7
-    assert set(migrations._LADDER) == set(range(1, 8))
+    assert migrations.SCHEMA_VERSION == 8
+    assert set(migrations._LADDER) == set(range(1, 9))
     # a new runtime/step call after a profile write still records the selected prompt ref
     rev = revision_of(get_profiles(client, scope="global").json()) if get_profiles(client, scope="global").status_code == 200 else 0
     assert rev >= 0

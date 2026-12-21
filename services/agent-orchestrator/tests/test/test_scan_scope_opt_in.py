@@ -605,10 +605,10 @@ def test_f082_ac5_opt_in_gate_creates_scan_run_and_cascades(tmp_path):
 def test_f082_ac6_schema_ipc_and_evidence_kinds_unchanged(tmp_path):
     from app.evidence.store import MOBILE_TARGET_KINDS, PROCESS_EVIDENCE_KINDS, V2_KINDS
 
-    assert migrations.SCHEMA_VERSION == 7, "M-024 must not add a migration"
+    assert migrations.SCHEMA_VERSION == 8, "M-024 must not add a migration"
     ladder_keys = sorted(migrations._LADDER.keys())
-    assert ladder_keys == [1, 2, 3, 4, 5, 6, 7], f"unexpected ladder entries: {ladder_keys}"
-    assert [k for k in migrations._LADDER if k >= 8] == []
+    assert ladder_keys == [1, 2, 3, 4, 5, 6, 7, 8], f"unexpected ladder entries: {ladder_keys}"
+    assert [k for k in migrations._LADDER if k >= 9] == []
 
     assert V2_KINDS == ("screenshot", "trace", "video", "log")
     assert PROCESS_EVIDENCE_KINDS == ("log",)

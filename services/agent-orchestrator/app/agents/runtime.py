@@ -54,7 +54,16 @@ from app.agents.reasoning_settings import (
     parse_reason,
     read_override,
 )
-from app.llm.adapter import LLMClient, LLMError
+from app.llm.adapter import LLMClient, LLMError, ProviderUnavailable
+from app.llm.usage import (
+    CallContext,
+    LedgeredClient,
+    UsageLedger,
+    connection_for,
+    estimate_cost,
+    read_usage_settings,
+    spent_totals,
+)
 from app.mcp.policy import Ledger as McpLedger
 from app.security.secret_masker import mask, mask_value
 
@@ -94,6 +103,33 @@ class StepFailed(RuntimeError):
         if errors:
             message += f" — last error: {errors[-1][:_MAX_ERROR_LEN]}"
         super().__init__(message)
+
+
+class BudgetExceeded(StepFailed):
+    """M-029 / F-097: the run-level usage budget refused the step before any call.
+
+    ``reason`` stays ``"budget_exceeded"`` (OD-1) and the numbers are carried as
+    attributes so an operator sees what limit was hit and by how much.
+    """
+
+    def __init__(
+        self,
+        step_key: str,
+        limit_kind: str,
+        limit: Any,
+        spent: Any,
+        estimated: Any,
+        attempts: int = 0,
+        errors: tuple[str, ...] = (),
+    ) -> None:
+        self.limit_kind = limit_kind
+        self.limit = limit
+        self.spent = spent
+        self.estimated = estimated
+        detail = (
+            f"{limit_kind} budget exceeded: spent {spent} + estimated {estimated} > limit {limit}"
+        )
+        super().__init__(step_key, "budget_exceeded", attempts, (*errors, detail))
 
 
 @dataclass(frozen=True)
@@ -183,6 +219,7 @@ class AgentRuntime:
         selection_app: Any = None,
         skill_pins: Any = None,
         role: str | None = None,
+        run_id: str | None = None,
     ) -> None:
         if max_retries < 0:
             raise ValueError(f"max_retries must be >= 0, got {max_retries}")
@@ -191,6 +228,13 @@ class AgentRuntime:
         self._max_retries = max_retries
         self._tokens_used = 0
         self._replay: dict[str, BaseModel] = {}
+        # M-029 / F-096: the run this runtime speaks for, so every ledger row and
+        # the budget guard can sum by run. ``None`` = outside any run.
+        self._run_id = run_id
+        # M-029 / F-096: a runtime with a settings store ledgeres every call. A
+        # client that already carries a ledger (built by LLMFactory) is used as-is,
+        # so a row is never written twice for one provider call.
+        self._ledgered = self._ledger_wrap(llm, settings)
         # M-028 / F-093: the canonical catalog role this runtime speaks for; the
         # alias ``browser_coder`` resolves to ``optimizer``. ``None`` = baseline.
         self._role: str | None = catalog.normalize_role(role) if role is not None else None
@@ -453,15 +497,82 @@ class AgentRuntime:
     def tokens_used(self) -> int:
         return self._tokens_used
 
+    @staticmethod
+    def _ledger_wrap(llm: Any, settings: Any) -> Any:
+        """Wrap a non-ledgered client when a settings store is present (AC-2/AC-3)."""
+        if settings is None or callable(getattr(llm, "bind_context", None)):
+            return llm
+        return LedgeredClient(
+            llm,
+            provider_id=str(getattr(llm, "provider_id", "") or "unassigned"),
+            model=str(getattr(llm, "model", "") or "unassigned"),
+            ledger=UsageLedger(connection_for(settings)),
+        )
+
+    # -- M-029 / F-097: run-level usage budget ------------------------------
+
+    def _usage_spent(self) -> tuple[int, Any]:
+        """``(tokens, cost)`` already spent in this run (ledger when known)."""
+        connection = connection_for(self._settings)
+        if self._run_id is not None and connection is not None:
+            try:
+                return spent_totals(connection, run_id=self._run_id)
+            except Exception:  # noqa: BLE001 - an unreadable ledger falls back
+                pass
+        from decimal import Decimal
+
+        return self._tokens_used, Decimal(0)
+
+    def _bound_model(self) -> str | None:
+        client = getattr(self._llm, "inner", self._llm)
+        model = getattr(client, "model", None)
+        return model if isinstance(model, str) and model else None
+
+    def _check_usage_budget(
+        self, step_key: str, charge: int, attempts: int, errors: tuple[str, ...]
+    ) -> None:
+        """Refuse a call that would exceed the run's token or cost limit (OD-1)."""
+        if self._settings is None:
+            return
+        max_tokens, max_cost, _ = read_usage_settings(self._settings, scope="global", scope_id="")
+        if max_tokens is None and max_cost is None:
+            return
+        spent_tokens, spent_cost = self._usage_spent()
+        if max_tokens is not None and spent_tokens + charge > max_tokens:
+            self._raise_budget(step_key, "tokens", max_tokens, spent_tokens, charge, attempts, errors)
+        if max_cost is not None:
+            from decimal import Decimal
+
+            estimate = estimate_cost(charge, self._bound_model())
+            if estimate is not None and Decimal(str(spent_cost)) + estimate > max_cost:
+                self._raise_budget(
+                    step_key, "cost", max_cost, spent_cost, estimate, attempts, errors
+                )
+
+    def _raise_budget(
+        self,
+        step_key: str,
+        kind: str,
+        limit: Any,
+        spent: Any,
+        estimated: Any,
+        attempts: int,
+        errors: tuple[str, ...],
+    ) -> None:
+        self.records.append(
+            StepRecord(step_key, "FAILED", attempts, self._tokens_used, None, None)
+        )
+        raise BudgetExceeded(step_key, kind, limit, spent, estimated, attempts, errors)
+
     @property
     def llm(self) -> LLMClient:
         """The client this runtime drives (M-016/F-060: inspectable binding seam)."""
-        return self._llm
+        return getattr(self._llm, "inner", self._llm)
 
     @property
     def client(self) -> LLMClient:
         """Alias kept for callers that name the model backend ``client``."""
-        return self._llm
+        return getattr(self._llm, "inner", self._llm)
 
     @property
     def remaining_budget(self) -> int | None:
@@ -616,7 +727,7 @@ class AgentRuntime:
         from app.llm.adapter import LLMReply
         from app.mcp.tool_calling import execute as run_tool
 
-        chat = getattr(self._llm, "chat", None)
+        chat = getattr(self._ledgered, "chat", None)
         if not callable(chat):
             raise LLMError("the configured client cannot call tools")
         reply_with = cast("Any", chat)
@@ -992,6 +1103,8 @@ class AgentRuntime:
                     )
                 )
                 raise StepFailed(step_key, "budget_exceeded", attempts, tuple(errors))
+            # M-029 / F-097: the run-level token/cost budget, before any call.
+            self._check_usage_budget(step_key, charge, attempts, tuple(errors))
             self._tokens_used += charge
             self.reasoning_decisions.append(
                 ReasoningTrace(
@@ -1018,6 +1131,19 @@ class AgentRuntime:
             step_temperature = float((profile or {}).get("temperature") or 0.0)
             if step_temperature > 0.0:
                 call_kwargs["temperature"] = step_temperature
+            # M-029 / F-096: tell a ledgered client which step/run this call is, so
+            # the row it writes carries the right run, role and prompt ref.
+            binder = getattr(self._ledgered, "bind_context", None)
+            if callable(binder):
+                binder(
+                    CallContext(
+                        run_id=self._run_id,
+                        step_key=step_key,
+                        role=self._role,
+                        prompt_id=prompt_ref[0] if prompt_ref else None,
+                        prompt_version=prompt_ref[1] if prompt_ref else None,
+                    )
+                )
             try:
                 if tool_defs:
                     raw = self._complete_with_tools(
@@ -1028,11 +1154,11 @@ class AgentRuntime:
                         tuple(mcp_rules or ()),
                         effective_role,
                         max_tool_rounds,
-                        attempt_no,
+                        attempts,
                         invocation_key=invocation_key,
                     )
                 else:
-                    raw = self._llm.complete(**call_kwargs)
+                    raw = self._ledgered.complete(**call_kwargs)
             except StepFailed:
                 self.records.append(
                     StepRecord(
@@ -1045,6 +1171,22 @@ class AgentRuntime:
                     )
                 )
                 raise
+            except ProviderUnavailable as exc:
+                # M-029 / F-098: a breaker refusal fails the step once — no retry
+                # and no provider request (AC-14).
+                self.records.append(
+                    StepRecord(
+                        step_key,
+                        "FAILED",
+                        attempts,
+                        self._tokens_used,
+                        prompt_ref[0] if prompt_ref else None,
+                        prompt_ref[1] if prompt_ref else None,
+                    )
+                )
+                raise StepFailed(
+                    step_key, "provider_unavailable", attempts, (mask(str(exc)),)
+                ) from exc
             except LLMError as exc:
                 # DD-3: mask at collection, not only on the way out to the LLM
                 errors.append(mask(f"llm transport error: {exc}"))

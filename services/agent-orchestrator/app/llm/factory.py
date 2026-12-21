@@ -13,6 +13,7 @@ a second provider will not fix it.
 """
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping
 from typing import Any, cast
 
@@ -27,12 +28,20 @@ from app.llm.adapter import (
     LLMReply,
     LLMTimeoutError,
     OpenAICompatibleClient,
+    ProviderUnavailable,
 )
 from app.llm.binding_resolver import (
     ModelNotConfigured,
     ResolvedBinding,
     resolve_binding,
 )
+from app.llm.circuit_breaker import (
+    DEFAULT_COOLDOWN_SECONDS,
+    ProviderBreaker,
+    clamp_cooldown,
+    qualifying,
+)
+from app.llm.usage import CallContext, LedgeredClient, UsageLedger, connection_for
 from app.models.bindings import read_bindings, read_providers
 from app.security.secrets import UnresolvableSecretRefError, parse_secret_ref, resolve_secret
 
@@ -82,11 +91,83 @@ def binding_usable(entry: Any, providers_by_id: Mapping[Any, Any]) -> bool:
 
 
 class FallbackClient:
-    """Primary client, with one fallback on 5xx/timeout/quota exhaustion."""
+    """Primary client, with one fallback on 5xx/timeout/quota exhaustion.
 
-    def __init__(self, primary: LLMClient, fallback: LLMClient) -> None:
+    M-029 / F-098: when a breaker is present, an open primary makes **zero**
+    primary requests — the call goes to the fallback when it is bound and allowed
+    (``fallback_used=1``), otherwise :class:`ProviderUnavailable` is raised with no
+    request and no ledger row. ``breaker=None`` keeps the F-060 path unchanged.
+    """
+
+    def __init__(
+        self,
+        primary: LLMClient,
+        fallback: LLMClient | None = None,
+        *,
+        breaker: ProviderBreaker | None = None,
+        primary_provider_id: str = "",
+        fallback_provider_id: str = "",
+        cooldown_provider: Any = None,
+    ) -> None:
         self._primary = primary
         self._fallback = fallback
+        self._breaker = breaker
+        self._primary_provider_id = primary_provider_id
+        self._fallback_provider_id = fallback_provider_id
+        self._cooldown_provider = cooldown_provider
+
+    # -- M-029 / F-098 ------------------------------------------------------
+
+    @property
+    def inner(self) -> LLMClient:
+        """The client a caller would have driven before the breaker existed."""
+        return getattr(self._primary, "inner", self._primary)
+
+    def bind_context(self, context: CallContext) -> None:
+        """Hand the call context to whichever ledgered client will serve it."""
+        for client in (self._primary, self._fallback):
+            binder = getattr(client, "bind_context", None)
+            if callable(binder):
+                binder(context)
+
+    def _cooldown(self) -> int:
+        if self._cooldown_provider is None:
+            return DEFAULT_COOLDOWN_SECONDS
+        try:
+            return clamp_cooldown(self._cooldown_provider())
+        except Exception:  # noqa: BLE001 - a settings fault never blocks a call
+            return DEFAULT_COOLDOWN_SECONDS
+
+    def _allowed(self, provider_id: str, cooldown: int) -> bool:
+        if self._breaker is None:
+            return True
+        return self._breaker.allow(provider_id, cooldown)
+
+    def _note(self, provider_id: str, exc: BaseException | None, cooldown: int) -> None:
+        if self._breaker is None:
+            return
+        if exc is None:
+            self._breaker.record_success(provider_id)
+        elif qualifying(exc):
+            self._breaker.record_failure(provider_id, cooldown)
+
+    def _fallback_call(self, kind: str, attempt: dict[str, Any], cooldown: int) -> Any:
+        if self._fallback is None:
+            raise ProviderUnavailable(
+                "no fallback provider is bound for this role"
+            )
+        if not self._allowed(self._fallback_provider_id, cooldown):
+            raise ProviderUnavailable(
+                f"the fallback provider {self._fallback_provider_id or 'unknown'} is cooling down"
+            )
+        call = _complete if kind == "complete" else _chat
+        try:
+            result = call(self._fallback, **attempt)
+        except BaseException as exc:  # noqa: BLE001 - a failing fallback also counts
+            self._note(self._fallback_provider_id, exc, cooldown)
+            raise
+        self._note(self._fallback_provider_id, None, cooldown)
+        return result
 
     @property
     def supports_reasoning_effort(self) -> bool:
@@ -116,38 +197,29 @@ class FallbackClient:
         reasoning_effort: str | None = None,
         temperature: float | None = None,
     ) -> str:
+        cooldown = self._cooldown()
+        attempt: dict[str, Any] = {
+            "system": system,
+            "user": user,
+            "model": model,
+            "max_tokens": max_tokens,
+            "reasoning_effort": reasoning_effort,
+            "temperature": temperature,
+        }
+        if not self._allowed(self._primary_provider_id, cooldown):
+            return cast("str", self._fallback_call("complete", attempt, cooldown))
         try:
-            return _complete(
-                self._primary,
-                system=system,
-                user=user,
-                model=model,
-                max_tokens=max_tokens,
-                reasoning_effort=reasoning_effort,
-                temperature=temperature,
-            )
-        except LLMTimeoutError:
-            return _complete(
-                self._fallback,
-                system=system,
-                user=user,
-                model=model,
-                max_tokens=max_tokens,
-                reasoning_effort=reasoning_effort,
-                temperature=temperature,
-            )
+            result = _complete(self._primary, **attempt)
+        except LLMTimeoutError as exc:
+            self._note(self._primary_provider_id, exc, cooldown)
+            return cast("str", self._fallback_call("complete", attempt, cooldown))
         except LLMHTTPError as exc:
+            self._note(self._primary_provider_id, exc, cooldown)
             if _fallback_eligible(exc.status_code):
-                return _complete(
-                    self._fallback,
-                    system=system,
-                    user=user,
-                    model=model,
-                    max_tokens=max_tokens,
-                    reasoning_effort=reasoning_effort,
-                    temperature=temperature,
-                )
+                return cast("str", self._fallback_call("complete", attempt, cooldown))
             raise
+        self._note(self._primary_provider_id, None, cooldown)
+        return result
 
     def chat(
         self,
@@ -165,7 +237,8 @@ class FallbackClient:
         already carry the earlier tool results, so the second provider sees the
         same conversation instead of restarting it.
         """
-        attempt = {
+        cooldown = self._cooldown()
+        attempt: dict[str, Any] = {
             "messages": messages,
             "tools": tools,
             "model": model,
@@ -173,14 +246,20 @@ class FallbackClient:
             "reasoning_effort": reasoning_effort,
             "temperature": temperature,
         }
+        if not self._allowed(self._primary_provider_id, cooldown):
+            return cast("LLMReply", self._fallback_call("chat", attempt, cooldown))
         try:
-            return _chat(self._primary, **attempt)
-        except LLMTimeoutError:
-            return _chat(self._fallback, **attempt)
+            reply = _chat(self._primary, **attempt)
+        except LLMTimeoutError as exc:
+            self._note(self._primary_provider_id, exc, cooldown)
+            return cast("LLMReply", self._fallback_call("chat", attempt, cooldown))
         except LLMHTTPError as exc:
+            self._note(self._primary_provider_id, exc, cooldown)
             if _fallback_eligible(exc.status_code):
-                return _chat(self._fallback, **attempt)
+                return cast("LLMReply", self._fallback_call("chat", attempt, cooldown))
             raise
+        self._note(self._primary_provider_id, None, cooldown)
+        return reply
 
 
 def _complete(
@@ -252,6 +331,8 @@ class LLMFactory:
         probe_cache: Any = None,
         selection_trail: Any = None,
         selection_app: Any = None,
+        clock: Any = None,
+        breaker: ProviderBreaker | None = None,
     ) -> None:
         self._settings = settings
         self._scope = scope
@@ -262,18 +343,51 @@ class LLMFactory:
         # trail of the app that owns it instead of whatever app booted last.
         self._selection_trail = selection_trail
         self._selection_app = selection_app
+        # M-029 / F-096+F-098: one clock for latency and breaker deadlines (tests
+        # inject a fake), one breaker shared by every client this factory builds.
+        self._clock = clock if clock is not None else time.monotonic
+        self._breaker = breaker if breaker is not None else ProviderBreaker(clock=self._clock)
+        self._ledger = UsageLedger(connection_for(settings), clock=time.time)
 
     # -- bindings ----------------------------------------------------------
 
     def resolve_binding(self, role: str) -> ResolvedBinding:
         return resolve_binding(self._settings, role, scope=self._scope, scope_id=self._scope_id)
 
+    def _cooldown_provider(self) -> int:
+        """``models.cooldown_seconds`` read per call, so a settings write applies."""
+        from app.llm.usage import read_usage_settings
+
+        _, _, cooldown = read_usage_settings(
+            self._settings, scope=self._scope, scope_id=self._scope_id
+        )
+        return cooldown
+
     def client_for(self, role: str) -> LLMClient:
         binding = self.resolve_binding(role)
         primary = self._client(binding, role)
-        if binding.fallback is None:
-            return primary
-        return FallbackClient(primary, self._client(binding.fallback, role))
+        # The breaker applies to a lone provider too: an open primary with no
+        # fallback must answer ProviderUnavailable (AC-14), not hit the provider.
+        return self._pair(primary, binding, binding.fallback, role)
+
+    def _pair(
+        self,
+        primary: LLMClient,
+        binding: ResolvedBinding,
+        fallback: ResolvedBinding | None,
+        role: str,
+    ) -> FallbackClient:
+        fallback_client = (
+            self._client(fallback, role, fallback_used=True) if fallback is not None else None
+        )
+        return FallbackClient(
+            primary,
+            fallback_client,
+            breaker=self._breaker,
+            primary_provider_id=binding.provider_id,
+            fallback_provider_id=fallback.provider_id if fallback is not None else "",
+            cooldown_provider=self._cooldown_provider,
+        )
 
     def runtime_for(
         self,
@@ -282,6 +396,8 @@ class LLMFactory:
         skill_pins: Any = None,
         project_id: str | None = None,
         workspace_id: str | None = None,
+        run_id: str | None = None,
+        max_retries: int | None = None,
     ) -> AgentRuntime:
         # M-017: the runtime reads the reasoning override ladder over the same
         # store the client was resolved from (F-062-AC-2), and the M-016 binding's
@@ -292,8 +408,7 @@ class LLMFactory:
         # most recently updated project, so a caller that knows its scope passes it.
         binding = self.resolve_binding(role)
         client = self._client(binding, role)
-        if binding.fallback is not None:
-            client = FallbackClient(client, self._client(binding.fallback, role))
+        client = self._pair(client, binding, binding.fallback, role)
         kwargs: dict[str, Any] = {
             "settings": self._settings,
             "project_id": project_id,
@@ -302,7 +417,12 @@ class LLMFactory:
             "selection_trail": self._selection_trail,
             "selection_app": self._selection_app,
             "skill_pins": skill_pins,
+            # M-029 / F-096: the run this step belongs to, so every ledger row
+            # carries it and the budget guard can sum by run.
+            "run_id": run_id,
         }
+        if max_retries is not None:
+            kwargs["max_retries"] = max_retries
         # M-028 / F-094: the runtime learns its canonical catalog role (alias
         # normalised, e.g. ``browser_coder`` -> ``optimizer``); the factory is
         # the one seam that maps it.
@@ -388,10 +508,25 @@ class LLMFactory:
 
     # -- internals ---------------------------------------------------------
 
-    def _client(self, binding: ResolvedBinding, role: str) -> OpenAICompatibleClient:
+    def _client(self, binding: ResolvedBinding, role: str, *, fallback_used: bool = False) -> LLMClient:
         api_key = self._open_secret(binding, role)
-        return OpenAICompatibleClient(
-            binding.base_url, api_key, binding.model, timeout=binding.timeout
+        concrete = OpenAICompatibleClient(
+            binding.base_url,
+            api_key,
+            binding.model,
+            timeout=binding.timeout,
+            provider_id=binding.provider_id,
+        )
+        # M-029 / F-096: every concrete client is ledgered here, so a row exists
+        # for a call that never reaches a runtime (AC-2) and never for one that
+        # does not happen.
+        return LedgeredClient(
+            concrete,
+            provider_id=binding.provider_id,
+            model=binding.model or "",
+            ledger=self._ledger,
+            fallback_used=fallback_used,
+            clock=self._clock,
         )
 
     def _open_secret(self, binding: ResolvedBinding, role: str) -> str:

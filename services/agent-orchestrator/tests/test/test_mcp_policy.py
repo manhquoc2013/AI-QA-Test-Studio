@@ -104,7 +104,7 @@ def test_policy_roundtrip_and_ladder(client: TestClient) -> None:
     assert fetched.json()["revision"] == body["revision"]
 
     version = getattr(client.app, "state").connection.execute("PRAGMA user_version").fetchone()[0]
-    assert version == SCHEMA_VERSION == 7, version
+    assert version == SCHEMA_VERSION == 8, version
 
 
 @pytest.mark.parametrize(

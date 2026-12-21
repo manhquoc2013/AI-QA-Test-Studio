@@ -33,7 +33,7 @@ import sqlite3
 from typing import Callable
 
 #: Highest version this build knows how to reach.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 # Brief DDL plus two integrity clauses the ladder needs: NOT NULL on the keys a
 # step row is meaningless without, and ON DELETE CASCADE so dropping a project
@@ -504,6 +504,69 @@ def _v7_targets_and_p7_tables(conn: sqlite3.Connection) -> None:
         conn.execute(statement)
 
 
+# M-029 / F-096 AC-1: the single v7→v8 step, DDL verbatim from phu-luc-P8 §E.
+# Three tables (``llm_usage``, ``eval_scorecards``, ``campaign_scorecards``) and
+# one index (``idx_runs_case_created``); no v1..v7 table is altered.
+_V8_DDL: tuple[str, ...] = (
+    "CREATE TABLE llm_usage ("
+    " id TEXT PRIMARY KEY,"
+    " run_id TEXT,"
+    " step_key TEXT NOT NULL,"
+    " role TEXT NOT NULL,"
+    " provider_id TEXT NOT NULL,"
+    " model TEXT NOT NULL,"
+    " prompt_id TEXT,"
+    " prompt_version TEXT,"
+    " tokens_in INTEGER NOT NULL DEFAULT 0,"
+    " tokens_out INTEGER NOT NULL DEFAULT 0,"
+    " tokens_estimated INTEGER NOT NULL DEFAULT 0 CHECK(tokens_estimated IN (0,1)),"
+    " latency_ms INTEGER,"
+    " fallback_used INTEGER NOT NULL DEFAULT 0 CHECK(fallback_used IN (0,1)),"
+    " status TEXT NOT NULL CHECK(status IN ('OK','FAILED')),"
+    " created_at TEXT NOT NULL)",
+    "CREATE INDEX idx_llm_usage_run ON llm_usage(run_id)",
+    "CREATE INDEX idx_llm_usage_role_created ON llm_usage(role, created_at)",
+    "CREATE TABLE eval_scorecards ("
+    " id TEXT PRIMARY KEY,"
+    " suite TEXT NOT NULL,"
+    " variant TEXT NOT NULL,"
+    " prompt_version TEXT,"
+    " model_key TEXT,"
+    " policy_version TEXT,"
+    " score REAL NOT NULL,"
+    " passed INTEGER NOT NULL,"
+    " total INTEGER NOT NULL,"
+    " details_json TEXT NOT NULL,"
+    " created_at TEXT NOT NULL)",
+    "CREATE INDEX idx_eval_suite_created ON eval_scorecards(suite, created_at)",
+    "CREATE TABLE campaign_scorecards ("
+    " campaign_id TEXT PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE,"
+    " summary_json TEXT NOT NULL,"
+    " computed_at TEXT NOT NULL)",
+    "CREATE INDEX IF NOT EXISTS idx_runs_case_created ON execution_runs(case_id, created_at)",
+)
+
+
+def _v8_usage_and_scorecards(conn: sqlite3.Connection) -> None:
+    """M-029 / F-096: one additive v7→v8 step for the usage ledger + scorecards.
+
+    The whole step runs inside the ladder's ``BEGIN IMMEDIATE`` transaction, so a
+    failure on the first statement (a pre-existing broken object) rolls back every
+    object created here and leaves ``user_version`` at 7.
+    """
+    for statement in _V8_DDL:
+        if "idx_runs_case_created" in statement:
+            # §E adds an index on a base table; a ladder-only database (one that
+            # never ran ``initialize_schema``) has no ``execution_runs`` yet, so the
+            # index is skipped there instead of failing the whole v8 step.
+            exists = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='execution_runs'"
+            ).fetchone()
+            if exists is None:
+                continue
+        conn.execute(statement)
+
+
 _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _v1_task_steps,
     2: _v2_site_model,
@@ -512,6 +575,7 @@ _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     5: _v5_plugin_audit,
     6: _v6_app_settings,
     7: _v7_targets_and_p7_tables,
+    8: _v8_usage_and_scorecards,
 }
 
 
