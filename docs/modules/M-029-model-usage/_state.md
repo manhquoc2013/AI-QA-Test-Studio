@@ -11,7 +11,7 @@ depends-on:
   - M-017
 blocked-by: []
 created: 2026-12-19T02:56:17Z
-last-updated: 2026-12-21T06:21:39Z
+last-updated: 2026-12-21T06:30:57Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:56:17Z
@@ -31,7 +31,6 @@ intel-path: docs/intel
 stages-queue:
   - engineering-qa-engineer-wave-2
   - utility-security-auditor-review
-  - engineering-code-reviewer
   - utility-evidence-auditor
 completed-stages:
   consulting-intelligence-extractor:
@@ -93,8 +92,26 @@ completed-stages:
         - utility-security-auditor-design
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-029-model-usage/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-21T06:30:55Z
+    validation-receipt:
+      candidate:
+        revision: d455041a9562c86b846fbcc193aa569dd5ba8d3e
+        tree: 60cf97e7a57afbb2a8b606072573cc022aaa39c01f93bf3e040e4ef74ec44ee2
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: a98fcc7a469c0bf63c6c731b69407ee5be4c323eae3fc0928d0a417dcf57a138
+        inputs: cbe1a30d3c47009260fabc7511b04f16721c5ac5d4283c605227feb666df4532
+        lane: M-029
+      stage: engineering-code-reviewer
+      session: ses_96ba1ae592fb6b12c7505c3802b42b5a79080f65085d38f0b80d1190665f771d
+      seat: code-reviewer
+      artifact: docs/modules/M-029-model-usage/reviewer/08-review-report.md
 kpi:
-  tokens-total: 178505199
+  tokens-total: 183176416
   cycle-time-start: 2026-12-19T02:56:17Z
   tokens-by-stage:
     engineering-business-analyst: 3693593
@@ -103,6 +120,7 @@ kpi:
     utility-security-auditor-design: 662826
     engineering-backend-developer-wave-1: 34309822
     engineering-qa-engineer-wave-2: 6412177
+    engineering-code-reviewer: 4671217
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -115,7 +133,8 @@ kpi:
     utility-security-auditor-design: 0.0267
     engineering-backend-developer-wave-1: 0.3957
     engineering-qa-engineer-wave-2: 0.1097
-  cost-usd: 2.6215
+    engineering-code-reviewer: 0.0942
+  cost-usd: 2.7157
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -123,6 +142,7 @@ kpi:
     utility-security-auditor-design: etc-ai/deepseek-flash
     engineering-backend-developer-wave-1: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-2: etc-ai/deepseek-flash
+    engineering-code-reviewer: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
@@ -130,6 +150,7 @@ kpi:
     utility-security-auditor-design: 1
     engineering-backend-developer-wave-1: 2
     engineering-qa-engineer-wave-2: 3
+    engineering-code-reviewer: 3
   first-code-at: 2026-12-21T05:35:55.352Z
   first-code-latency-ms: 182378352
   first-code-seat: qa-engineer
@@ -171,8 +192,8 @@ Sử dụng model & tài nguyên LLM: adapter đọc usage của provider hoặc
 - utility-security-auditor-design: Pass (2026-12-21)
 - engineering-backend-developer-wave-1: Pass (2026-12-21)
 - engineering-qa-engineer-wave-2: Changes-requested (2026-12-21)
+- engineering-code-reviewer: Pass (2026-12-21)
 - utility-security-auditor-review: running (started 2026-12-21 06:07Z)
-- engineering-code-reviewer: running (started 2026-12-21 06:07Z)
 - utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
