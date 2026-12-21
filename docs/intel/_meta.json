@@ -558,10 +558,10 @@
       "version": 1
     },
     "docs/modules/M-028-agent-profiles/_state.md": {
-      "content_hash": "sha256:bf5157c20e4f7daf6c4a74dbbe35dabb316abcba99b52ef0f01bd7c156b2f84b",
-      "last_modified": "2026-12-21T03:55:38Z",
-      "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "content_hash": "sha256:a3d11dfb1956b40b267a2cc70aa1a5a82933c79c450d6e6dfcba791a14fc72b6",
+      "last_modified": "2026-12-21T05:00:04Z",
+      "last_producer": "ai-kit/update_state(raise_risk)",
+      "version": 3
     },
     "docs/modules/M-028-agent-profiles/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:149b77ac9cc5ccf24fbcd3f9f395db019dff3034f6dd2144c2c2fa78aa2e83a9",
@@ -575,15 +575,15 @@
       "version": 3
     },
     "docs/modules/M-028-agent-profiles/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:04587870007e6fae405e1919f4898b6034e02677b042461b90de6af2c9361ff2",
-      "last_modified": "2026-12-21T04:58:10Z",
+      "content_hash": "sha256:a33260b8728f0de8ee909f461f215fdb16b07f325e306e66b44ef9a1e1fae5e2",
+      "last_modified": "2026-12-21T05:12:15Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "394b8143d65f300695eeb64108b5967f5bc251b5",
+      "signed_blob": "77211ebfcb2f53d967d46ebf9f49d5eadbeed74f",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 1
+      "version": 2
     }
   },
   "audit_log": [
