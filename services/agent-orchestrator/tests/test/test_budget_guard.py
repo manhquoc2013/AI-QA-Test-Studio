@@ -638,3 +638,64 @@ def test_sec_m029_c1_cost_cap_blocks_final_chat_after_tool_rounds(h: Harness) ->
         )
     assert h.net.count("pa.m029.test") == 1, "the final chat must not reach the provider"
     assert len(h.usage_rows("run_id = ?", ("RC2",))) == 1
+
+
+# -- B1 / SEC-M029-C3: project-scoped cap enforced by the runtime --------------
+
+
+def test_sec_m029_c3_project_scope_cap_is_enforced_by_runtime(h: Harness) -> None:
+    """Closure oracle B1/SEC-M029-C3: a project-scoped cap blocks the runtime."""
+    _, budget_exc = _prereqs(h)
+
+    h.seed_provider("pa")
+    h.bind_all("pa", "gpt-4o-mini")
+    insert_project(h.conn, "P95")
+    insert_run(h.conn, "R95", "P95")
+    put = h.set_setting(TOKENS_KEY, 0, scope="project", scope_id="P95")
+    assert put.status_code == 200, put.text
+    rt = _roleless_runtime(h, run_id="R95", project_id="P95")
+    with pytest.raises(budget_exc):
+        rt.run_step(
+            "b1.step", system="SYS!", user="USR!", schema=_Out, max_tokens=10, skill_pins={}
+        )
+    assert h.net.count("pa.m029.test") == 0
+    assert h.usage_rows("run_id = ?", ("R95",)) == []
+    b = h.get("/usage/budget", params={"run_id": "R95"})
+    assert b.status_code == 200, b.text
+    assert b.json()["limits"]["max_tokens_per_run"] == 0
+
+
+# -- B4: /usage/budget without run_id and with unknown cost --------------------
+
+
+def test_ac11_budget_route_without_run_id_and_with_unpriced_cost(h: Harness) -> None:
+    """B4 closure: no run_id returns null spent/remaining; unknown cost is null."""
+    need_module("app.api.usage_router")
+    require_v8(h.conn)
+    require_setting_keys(TOKENS_KEY, COST_KEY)
+    insert_project(h.conn, "P97")
+    insert_run(h.conn, "R98", "P97")
+    insert_usage(
+        h.conn,
+        row_id="p2",
+        run_id="R98",
+        model=support.UNKNOWN_MODEL,
+        tokens_in=40,
+        tokens_out=10,
+    )
+    assert h.set_setting(TOKENS_KEY, 1000).status_code == 200
+    assert h.set_setting(COST_KEY, 5).status_code == 200
+
+    no_run = h.get("/usage/budget")
+    assert no_run.status_code == 200, no_run.text
+    body = no_run.json()
+    assert body["limits"] == {"max_tokens_per_run": 1000, "max_cost_usd_per_run": 5}
+    assert body["spent"] is None and body["remaining"] is None
+
+    unpriced = h.get("/usage/budget", params={"run_id": "R98"})
+    assert unpriced.status_code == 200, unpriced.text
+    b = unpriced.json()
+    assert b["spent"]["tokens"] == 50
+    assert b["spent"]["cost_usd"] is None
+    assert b["remaining"]["tokens"] == 950
+    assert b["remaining"]["cost_usd"] is None

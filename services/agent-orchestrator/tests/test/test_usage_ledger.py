@@ -802,3 +802,94 @@ def test_sec_m029_01_oversized_provider_usage_is_clamped_and_cap_does_not_fail_o
         )
     assert h.net.count("pa.m029.test") == 1, "the cap must not fail open after a clamped row"
     assert len(h.usage_rows("run_id = ?", ("RS1",))) == 1
+
+
+# -- SEC-M029-C2: aggregate overflow over two clamped rows ---------------------
+
+
+def test_sec_m029_c2_two_int64_clamped_rows_keep_summary_budget_200_and_guard_blocks(
+    h: Harness,
+) -> None:
+    """Closure oracle SEC-M029-C2 (threat model B4->B3/B5).
+
+    Two provider calls reporting ``2**63`` write two ``INT64_MAX`` rows; the summary
+    and budget routes must still answer 200 with Python-int aggregates, and the run
+    token cap must still block the next call (0 requests, 0 new rows).
+    """
+    _runtime_prereqs(h)
+    from app.agents.runtime import BudgetExceeded
+    from app.llm.usage import INT64_MAX
+
+    h.seed_provider("pa")
+    h.bind_all("pa", "gpt-4o-mini")
+    insert_project(h.conn, "P92")
+    insert_run(h.conn, "RS2", "P92")
+    huge = 2**63
+    h.net.queue(
+        "pa.m029.test",
+        {"content": '{"ok": true}', "usage": {"prompt_tokens": huge, "completion_tokens": 1}},
+        {"content": '{"ok": true}', "usage": {"prompt_tokens": huge, "completion_tokens": 1}},
+    )
+    for i in range(2):
+        rt = runtime_with_client(
+            make_factory(h.store).client_for("test_architect"),
+            h.store,
+            role=None,
+            run_id="RS2",
+            project_id="P92",
+        )
+        rt.run_step(
+            f"c2.{i}", system="SYS!", user="USR!", schema=_Out, max_tokens=10, skill_pins={}
+        )
+    rows = h.usage_rows("run_id = ?", ("RS2",))
+    assert len(rows) == 2
+    for row in rows:
+        assert row["tokens_in"] == INT64_MAX
+        assert row["tokens_out"] == 1
+    s = h.get("/usage/summary", params={"run_id": "RS2"})
+    assert s.status_code == 200, s.text
+    assert s.json()["tokens_in"] == 2 * INT64_MAX
+    b = h.get("/usage/budget", params={"run_id": "RS2"})
+    assert b.status_code == 200, b.text
+    assert b.json()["spent"]["tokens"] == 2 * (INT64_MAX + 1)
+    assert h.set_setting(TOKENS_KEY, 1000).status_code == 200
+    b2 = h.get("/usage/budget", params={"run_id": "RS2"})
+    assert b2.status_code == 200, b2.text
+    assert b2.json()["remaining"]["tokens"] == 0
+    rt3 = runtime_with_client(
+        make_factory(h.store).client_for("test_architect"),
+        h.store,
+        role=None,
+        run_id="RS2",
+        project_id="P92",
+    )
+    with pytest.raises(BudgetExceeded):
+        rt3.run_step(
+            "c2.blocked", system="SYS!", user="USR!", schema=_Out, max_tokens=10, skill_pins={}
+        )
+    assert h.net.count("pa.m029.test") == 2, "no request may leave after the cap is exceeded"
+    assert len(h.usage_rows("run_id = ?", ("RS2",))) == 2
+
+
+# -- B3: spent cost sums priced rows even when an unpriced row is present -------
+
+
+def test_ac10_spent_cost_sums_priced_rows_when_an_unpriced_row_is_present(h: Harness) -> None:
+    """B3 closure: a mixed priced + unpriced run reports the priced-row sum."""
+    _runtime_prereqs(h)
+    from app.llm.usage import spent_totals
+
+    model_id, p_in, p_out = pick_priced_model()
+    insert_project(h.conn, "P96")
+    insert_run(h.conn, "R96", "P96")
+    insert_usage(h.conn, row_id="u1", run_id="R96", model=model_id, tokens_in=100, tokens_out=50)
+    insert_usage(
+        h.conn, row_id="u2", run_id="R96", model=UNKNOWN_MODEL, tokens_in=40, tokens_out=10
+    )
+    spent_tokens, spent_cost = spent_totals(h.conn, run_id="R96")
+    assert spent_tokens == 200
+    expected = (Decimal(100) * p_in + Decimal(50) * p_out) / Decimal(1_000_000)
+    assert spent_cost == expected, f"priced rows must be summed, got {spent_cost}"
+    route = h.get("/usage/budget", params={"run_id": "R96"})
+    assert route.status_code == 200, route.text
+    assert decimal_of(route.json()["spent"]["cost_usd"]) == expected
