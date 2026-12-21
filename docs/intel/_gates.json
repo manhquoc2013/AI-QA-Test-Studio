@@ -119,6 +119,13 @@
       "pytest services/agent-orchestrator/tests/test/test_work_scorecard.py",
       "pytest services/agent-orchestrator/tests/test/test_reasoning_policy_v2.py services/agent-orchestrator/tests/test/test_reasoning_compat.py",
       "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_reasoning_signals.py services/agent-orchestrator/tests/test/test_reasoning_complexity.py services/agent-orchestrator/tests/test/test_campaign_report.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_resolve.py"
+    ],
+    "M-031": [
+      "pytest services/agent-orchestrator/tests/test/test_gate_parity.py services/agent-orchestrator/tests/test/test_residual_register.py",
+      "pytest services/agent-orchestrator/tests/test/test_retention_prune.py services/agent-orchestrator/tests/test/test_storage_indexes.py",
+      "pytest services/agent-orchestrator/tests/test/test_healthz_provider_state.py services/agent-orchestrator/tests/test/test_provision_hash.py",
+      "cargo test -p qa-workspace-mcp --test write_atomic_toctou",
+      "pytest services/agent-orchestrator/tests/test/test_provision_cli.py services/agent-orchestrator/tests/test/test_provision_integrity.py"
     ]
   },
   "retired": [
