@@ -29,6 +29,7 @@ import json
 import os
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 
 import pytest
@@ -380,7 +381,7 @@ def test_f1_canary_env_var_never_reaches_the_spawned_child(env, monkeypatch):
             command=sys.executable,
             args=["-c", "import os; print(';'.join(sorted(os.environ)))"],
             timeout_sec=60,
-            run_id="RUN-CANARY",
+            run_id=f"RUN-CANARY-{uuid.uuid4().hex[:10]}",
             project_id=PROJECT_ID,
             case_id="TC-CANARY",
         )

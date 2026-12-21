@@ -97,6 +97,12 @@
     "M-024": [
       "pytest services/agent-orchestrator/tests/test/test_scan_scope_opt_in.py services/agent-orchestrator/tests/test/test_passive_finding_engine.py services/agent-orchestrator/tests/test/test_finding_gate_evidence.py services/agent-orchestrator/tests/test/test_active_scan_adapter.py",
       "pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_migration_ladder_projects.py services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py services/agent-orchestrator/tests/test/test_campaign_evidence_root_binding.py services/agent-orchestrator/tests/test/test_f047_evidence_v2.py"
+    ],
+    "M-025": [
+      "pytest services/agent-orchestrator/tests/test/test_vision_policy_budget.py services/agent-orchestrator/tests/test/test_vision_redacted_capture.py services/agent-orchestrator/tests/test/test_vision_zero_leak.py services/agent-orchestrator/tests/test/test_vision_grounding_guard.py",
+      "pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_compression_zero_leak.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_resolve.py",
+      "pytest services/agent-orchestrator/tests/test_self_healing.py services/agent-orchestrator/tests/test_healing_patch_persistence.py services/agent-orchestrator/tests/test/test_f045_runner_healer.py services/agent-orchestrator/tests/test/test_llm_factory.py services/agent-orchestrator/tests/test/test_mcp_tool_calling.py services/agent-orchestrator/tests/test/test_tool_call_wiring.py",
+      "pytest services/agent-orchestrator/tests/test/test_runner_healer_vision_hook.py services/agent-orchestrator/tests/test/test_f045_runner_healer.py"
     ]
   },
   "retired": [

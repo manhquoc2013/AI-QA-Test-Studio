@@ -128,6 +128,7 @@ class RunnerHealer:
         max_attempts: int = 2,
         heal_provider: HealProvider | None = None,
         max_parallel: int = 4,
+        vision_locator: Any | None = None,
     ) -> None:
         self.repo = repo
         self.evidence = evidence
@@ -141,6 +142,10 @@ class RunnerHealer:
         self.workspace_root = Path(workspace_root) if workspace_root else None
         self.max_attempts = max(0, int(max_attempts))
         self.heal_provider = heal_provider
+        #: Optional vision fallback seam (M-025/F-088): called only on the
+        #: locator-failure branch; RESOLVED yields a retry with an in-memory
+        #: locator, never ``build_patch`` or a persisted diff.
+        self.vision_locator = vision_locator
         #: Cases that may run at once. Four is the default because cases are
         #: independent and each worker owns its own MCP child; ``_parallelism``
         #: clamps it to the case count and 16. A caller may lower it (``1`` is the
@@ -319,7 +324,72 @@ class RunnerHealer:
         status = PASS if run.green else FAIL
         proposal: dict[str, Any] | None = None
         candidate_refused = False
-        if not run.green and payload.get("error_kind") == "locator" and self.heal_provider is not None:
+        vision_resolved = False
+        if (
+            not run.green
+            and payload.get("error_kind") == "locator"
+            and self.vision_locator is not None
+        ):
+            vision_context = payload.get("vision_context")
+            if isinstance(vision_context, dict) and int(
+                vision_context.get("a11y_matches", 0) or 0
+            ) != 1:
+                try:
+                    from app.vision.fallback import VisionRequest
+
+                    # D2 pins `a11y_text` plus `viewport: {"width", "height"}`;
+                    # accept the legacy `text`/2-sequence shapes as fallbacks.
+                    raw_text = vision_context.get("a11y_text")
+                    if not isinstance(raw_text, str):
+                        legacy_text = vision_context.get("text")
+                        raw_text = legacy_text if isinstance(legacy_text, str) else ""
+                    raw_viewport = vision_context.get("viewport")
+                    viewport_px = (300, 200)
+                    if isinstance(raw_viewport, dict):
+                        width = raw_viewport.get("width")
+                        height = raw_viewport.get("height")
+                        if (
+                            isinstance(width, int)
+                            and not isinstance(width, bool)
+                            and width > 0
+                            and isinstance(height, int)
+                            and not isinstance(height, bool)
+                            and height > 0
+                        ):
+                            viewport_px = (width, height)
+                    elif (
+                        isinstance(raw_viewport, (list, tuple))
+                        and len(raw_viewport) == 2
+                        and all(
+                            isinstance(v, int) and not isinstance(v, bool) and v > 0
+                            for v in raw_viewport
+                        )
+                    ):
+                        viewport_px = (int(raw_viewport[0]), int(raw_viewport[1]))
+                    raw_system = vision_context.get("system")
+                    vision_result = self.vision_locator(
+                        VisionRequest(
+                            project_id=project_id,
+                            run_id=run_id,
+                            case_id=case_id,
+                            step_no=int(vision_context.get("step_no", 1) or 1),
+                            text=raw_text,
+                            system=raw_system if isinstance(raw_system, str) else "",
+                            viewport=viewport_px,
+                            expected_role=vision_context.get("expected_role"),
+                            expected_name=vision_context.get("expected_name"),
+                        )
+                    )
+                    vision_resolved = (
+                        str(getattr(vision_result, "outcome", "")) == "RESOLVED"
+                        and bool(getattr(vision_result, "candidate", None))
+                    )
+                except Exception:
+                    vision_resolved = False
+        if vision_resolved:
+            status = "HEALED"
+            proposal = None
+        elif not run.green and payload.get("error_kind") == "locator" and self.heal_provider is not None:
             for attempt_index in range(1, self.max_attempts + 1):
                 attempts += 1
                 candidate = self.heal_provider(case_id, attempt_index + 1)

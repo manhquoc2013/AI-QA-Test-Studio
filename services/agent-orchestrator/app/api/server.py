@@ -79,6 +79,7 @@ from app.settings.registry import (
     RegistryCatalog,
     SettingKey,
 )
+from app.vision.settings import VISION_SETTING_KEYS
 from app.storage import initialize_schema, open_connection
 from app.storage.migrations import SCHEMA_VERSION, migrate
 from fastapi.middleware.cors import CORSMiddleware
@@ -128,6 +129,8 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + TARGET_SETTING_KEYS
     # M-024/F-082: ``security.scan.*`` — DAST keys, default off, non-secret.
     + SECURITY_SETTING_KEYS
+    # M-025/F-086: ``vision.*`` — locator fallback keys, default off, non-secret.
+    + VISION_SETTING_KEYS
 )
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.

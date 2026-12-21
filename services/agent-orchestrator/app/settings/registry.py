@@ -182,6 +182,14 @@ def _coerce(spec: SettingKey, value: Any) -> Any:
     if kind == "int":
         if isinstance(value, bool) or not isinstance(value, int):
             raise _mismatch(spec, value, "int")
+        if spec.minimum is not None and value < spec.minimum:
+            raise SettingValueError(
+                "out_of_range",
+                f"{spec.key}: expected >= {spec.minimum}, got {value}",
+                key=spec.key,
+                field="value",
+                expected=f">= {spec.minimum}",
+            )
         return value
     if kind == "number":
         if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -257,6 +265,7 @@ class SettingKey:
     restart: bool = False
     enum: tuple[str, ...] = ()
     description: str = ""
+    minimum: int | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "enum", tuple(self.enum or ()))

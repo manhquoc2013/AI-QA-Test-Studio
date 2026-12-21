@@ -10,13 +10,14 @@
 from __future__ import annotations
 
 import json
+import base64
 import socket
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from typing import Any, Protocol, Sequence
 
-from app.security.secret_masker import mask_value
+from app.security.secret_masker import mask, mask_value
 
 DEFAULT_TIMEOUT_SECONDS = 60.0
 
@@ -281,7 +282,7 @@ class OpenAICompatibleClient:
             raise LLMError("no model configured (Q-03: model comes from config)")
         payload: dict[str, Any] = {
             "model": resolved_model,
-            "messages": mask_value([dict(row) for row in messages]),
+            "messages": mask_messages([dict(row) for row in messages]),
             "temperature": 0.0,
         }
         if max_tokens is not None:
@@ -341,3 +342,95 @@ class OpenAICompatibleClient:
             # empty answer — returning "" here would silently succeed an empty step.
             raise LLMError("chat completion has neither content nor tool calls")
         return LLMReply(content=content, tool_calls=calls)
+
+
+def mask_messages(messages: Sequence[Any]) -> list[Any]:
+    """Mask text content while keeping multimodal image data URIs verbatim.
+
+    Text-only callers keep the exact ``mask_value`` shape. For a content list,
+    every text part is masked; an ``image_url`` data URI is verified to be
+    unmaskable (a match refuses the call) and forwarded byte-for-byte.
+    """
+    out: list[Any] = []
+    for row in messages:
+        if not isinstance(row, dict):
+            out.append(mask_value(row))
+            continue
+        new_row: dict[str, Any] = {}
+        for key, value in row.items():
+            if key != "content":
+                placeholder_checked = mask_value({key: value})
+                new_row[key] = placeholder_checked.get(key) if isinstance(placeholder_checked, dict) else value
+                continue
+            if isinstance(value, str):
+                new_row[key] = mask(value)
+            elif isinstance(value, list):
+                parts: list[Any] = []
+                for part in value:
+                    if isinstance(part, dict) and part.get("type") == "image_url":
+                        image_obj = part.get("image_url")
+                        url = image_obj.get("url") if isinstance(image_obj, dict) else None
+                        if isinstance(url, str) and url.lower().startswith("data:image/"):
+                            if mask(url) != url:
+                                raise LLMError(
+                                    "vision image data URI contains a maskable pattern"
+                                )
+                            parts.append(dict(part))
+                            continue
+                    if isinstance(part, dict) and part.get("type") == "text":
+                        new_part = dict(part)
+                        if isinstance(part.get("text"), str):
+                            new_part["text"] = mask(part["text"])
+                        parts.append(new_part)
+                        continue
+                    parts.append(mask_value(part))
+                new_row[key] = parts
+            elif value is None:
+                new_row[key] = None
+            else:
+                new_row[key] = mask_value(value)
+        out.append(new_row)
+    return out
+
+
+def build_vision_messages(
+    *,
+    text: str,
+    image: bytes | bytearray | memoryview | str,
+    system: str = "",
+    mime: str = "image/png",
+) -> list[dict[str, Any]]:
+    """Build the OpenAI-style multimodal content-list messages (D4).
+
+    Raw DOM markup is stripped and secrets/PII are masked before the payload is
+    built; the image travels as a base64 data URI.
+    """
+    from app.vision.redact import mask_vision_text
+
+    if isinstance(image, (bytes, bytearray, memoryview)):
+        data_uri = f"data:{mime};base64," + base64.b64encode(bytes(image)).decode("ascii")
+    else:
+        data_uri = str(image)
+    content: list[dict[str, Any]] = [
+        {"type": "text", "text": mask_vision_text(text)},
+        {"type": "image_url", "image_url": {"url": data_uri}},
+    ]
+    messages: list[dict[str, Any]] = []
+    if system:
+        messages.append({"role": "system", "content": mask_vision_text(system)})
+    messages.append({"role": "user", "content": content})
+    return messages
+
+
+def chat_vision(
+    client: Any,
+    *,
+    system: str,
+    text: str,
+    image_data_uri: str,
+    model: str,
+    max_tokens: int | None = None,
+) -> LLMReply:
+    """Single multimodal chat helper over the shared adapter surface."""
+    messages = build_vision_messages(text=text, image=image_data_uri, system=system)
+    return client.chat(messages=messages, model=model, max_tokens=max_tokens, tools=[])
