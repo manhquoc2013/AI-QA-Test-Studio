@@ -13,8 +13,12 @@ a second provider will not fix it.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
+from functools import lru_cache
+from inspect import signature
 from typing import Any, cast
 
+from app.agents.catalog import LLM_ROLES, normalize_role
 from app.agents.complexity import _DECLARED_ATTRIBUTES, declared_efforts
 from app.agents.runtime import AgentRuntime
 from app.data.secrets import default_store
@@ -31,7 +35,7 @@ from app.llm.binding_resolver import (
     ResolvedBinding,
     resolve_binding,
 )
-from app.models.bindings import ROLES, read_bindings, read_providers
+from app.models.bindings import read_bindings, read_providers
 from app.security.secrets import UnresolvableSecretRefError, parse_secret_ref, resolve_secret
 
 
@@ -44,6 +48,45 @@ QUOTA_STATUS_CODES: frozenset[int] = frozenset({402, 429})
 def _fallback_eligible(status_code: int) -> bool:
     """Whether an HTTP refusal should move the call to the fallback provider."""
     return status_code >= 500 or status_code in QUOTA_STATUS_CODES
+
+
+@lru_cache(maxsize=1)
+def _runtime_accepts_role() -> bool:
+    """True once :class:`AgentRuntime` takes ``role`` (M-028 role attribution)."""
+    return "role" in signature(AgentRuntime.__init__).parameters
+
+
+def _secret_ref_structurally_ok(provider: Mapping[str, Any]) -> bool:
+    # Structural check only: /healthz must not open a secret (TM-4), but a
+    # malformed ref makes runtime_for raise ModelNotConfigured.
+    try:
+        parse_secret_ref(provider.get("secret_ref"))
+    except Exception:  # noqa: BLE001 - any invalid shape is unusable
+        return False
+    return True
+
+
+def _provider_usable(provider: Any, model: Any) -> bool:
+    if not isinstance(provider, Mapping) or provider.get("enabled") is not True:
+        return False
+    if not isinstance(model, str) or not model.strip():
+        return False
+    return _secret_ref_structurally_ok(provider)
+
+
+def binding_usable(entry: Any, providers_by_id: Mapping[Any, Any]) -> bool:
+    """A binding (and its fallback, when present) resolves to an enabled provider."""
+    if not isinstance(entry, Mapping):
+        return False
+    if not _provider_usable(providers_by_id.get(entry.get("provider_id")), entry.get("model")):
+        return False
+    fallback = entry.get("fallback")
+    if isinstance(fallback, Mapping):
+        if not _provider_usable(
+            providers_by_id.get(fallback.get("provider_id")), fallback.get("model")
+        ):
+            return False
+    return True
 
 
 class FallbackClient:
@@ -247,16 +290,21 @@ class LLMFactory:
         client = self._client(binding, role)
         if binding.fallback is not None:
             client = FallbackClient(client, self._client(binding.fallback, role))
-        return AgentRuntime(
-            client,
-            settings=self._settings,
-            project_id=project_id,
-            workspace_id=workspace_id,
-            base_max_tokens=binding.max_tokens,
-            selection_trail=self._selection_trail,
-            selection_app=self._selection_app,
-            skill_pins=skill_pins,
-        )
+        kwargs: dict[str, Any] = {
+            "settings": self._settings,
+            "project_id": project_id,
+            "workspace_id": workspace_id,
+            "base_max_tokens": binding.max_tokens,
+            "selection_trail": self._selection_trail,
+            "selection_app": self._selection_app,
+            "skill_pins": skill_pins,
+        }
+        # M-028 / F-094: the runtime learns its canonical catalog role (alias
+        # normalised, e.g. ``browser_coder`` -> ``optimizer``) once its
+        # constructor accepts ``role``; the factory is the one seam that maps it.
+        if _runtime_accepts_role():
+            kwargs["role"] = normalize_role(role)
+        return AgentRuntime(client, **kwargs)
 
     # -- probe (design seam: ``model_factory.probe(provider_id)``) ----------
 
@@ -305,37 +353,9 @@ class LLMFactory:
         by_id = {
             item.get("id"): item for item in providers if isinstance(item, dict)
         }
-
-        def _secret_ref_ok(provider: dict[str, Any]) -> bool:
-            # Structural check only: /healthz must not open a secret (TM-4),
-            # but a malformed ref makes runtime_for raise ModelNotConfigured.
-            try:
-                parse_secret_ref(provider.get("secret_ref"))
-            except Exception:  # noqa: BLE001 - any invalid shape is unusable
-                return False
-            return True
-
-        def _provider_ok(provider_id: Any, model: Any) -> bool:
-            provider = by_id.get(provider_id)
-            if not isinstance(provider, dict) or provider.get("enabled") is not True:
-                return False
-            if not isinstance(model, str) or not model.strip():
-                return False
-            return _secret_ref_ok(provider)
-
-        def _usable(role: str) -> bool:
-            entry = bindings.get(role)
-            if not isinstance(entry, dict):
-                return False
-            if not _provider_ok(entry.get("provider_id"), entry.get("model")):
-                return False
-            fallback = entry.get("fallback")
-            if isinstance(fallback, dict):
-                if not _provider_ok(fallback.get("provider_id"), fallback.get("model")):
-                    return False
-            return True
-
-        missing = [role for role in ROLES if not _usable(role)]
+        # M-028 / F-094-AC-9: readiness gates only the catalog roles that call an
+        # LLM (uses_llm); deterministic roles keep their map key, never gate.
+        missing = [role for role in LLM_ROLES if not binding_usable(bindings.get(role), by_id)]
         if not providers:
             return {
                 "status": "unconfigured",
@@ -352,15 +372,15 @@ class LLMFactory:
                 "missing_roles": missing,
                 "providers": len(providers),
                 "message": (
-                    f"{len(missing)} of 5 roles have no usable provider and model bound: "
-                    + ", ".join(missing)
+                    f"{len(missing)} of {len(LLM_ROLES)} LLM roles have no usable "
+                    "provider and model bound: " + ", ".join(missing)
                 ),
             }
         return {
             "status": "ready",
             "missing_roles": [],
             "providers": len(providers),
-            "message": "every role resolves to an enabled provider",
+            "message": "every LLM role resolves to an enabled provider",
         }
 
     # -- internals ---------------------------------------------------------

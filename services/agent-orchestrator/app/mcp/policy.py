@@ -11,6 +11,7 @@ from __future__ import annotations
 import threading
 from typing import Any, Iterable, Mapping, Sequence
 
+from app.agents.catalog import normalize_role
 from app.mcp.connection_keys import McpRefusal
 from app.mcp.globs import is_valid_glob, is_valid_rule_id, is_valid_tool_name, join_target, match
 
@@ -30,6 +31,20 @@ DECISIONS: tuple[str, ...] = (DECISION_ALLOW, DECISION_DENY)
 
 def _refuse(code: str, field: str, expected: Any = None) -> McpRefusal:
     return McpRefusal(code, field=field, expected=expected)
+
+
+def _canonical_role(value: Any) -> Any:
+    """A declared alias (``browser_coder``) as its catalog role; anything else stays."""
+    return (normalize_role(value) or value) if isinstance(value, str) else value
+
+
+def _canonical_role_list(values: Iterable[Any]) -> list[Any]:
+    out: list[Any] = []
+    for value in values:
+        name = _canonical_role(value)
+        if name not in out:
+            out.append(name)
+    return out
 
 
 def _string_list(value: Any, field: str) -> list[str]:
@@ -83,11 +98,17 @@ def _validate_rule(rule: Any, index: int, seen: set[str]) -> dict[str, Any]:
     if max_calls is not None:
         if isinstance(max_calls, bool) or not isinstance(max_calls, int) or max_calls < 1:
             raise _refuse("invalid_max_calls", f"{label}.max_calls", expected="integer >= 1")
+    stored_when = dict(when) if when else {}
+    if "role" in stored_when:
+        # M-028 / F-094: a legacy alias (``browser_coder``) is stored as its
+        # canonical role (``optimizer``); an unknown name is kept as-is so it
+        # can only ever match nothing, never be silently widened.
+        stored_when["role"] = _canonical_role_list(stored_when["role"])
     return {
         "id": rule_id,
         "then": then,
         "tools": list(tools),
-        "when": dict(when) if when else {},
+        "when": stored_when,
         "max_calls": max_calls,
     }
 
@@ -158,7 +179,11 @@ def _when_holds(rule: Mapping[str, Any], *, connection: str, role: str | None) -
     when = rule.get("when") or {}
     allowed_roles = when.get("role")
     if allowed_roles is not None:
-        if role is None or role not in allowed_roles:
+        # M-028 / F-094: both sides resolve through the catalog, so an alias
+        # (``browser_coder``) and its canonical role (``optimizer``) match the
+        # same rule — including rules stored before the catalog existed.
+        actor = _canonical_role(role) if role is not None else None
+        if actor is None or actor not in _canonical_role_list(allowed_roles):
             return False
     allowed_connections = when.get("connection")
     # One reader for "may cover": the spawn gate treats ``*`` as "any connection"

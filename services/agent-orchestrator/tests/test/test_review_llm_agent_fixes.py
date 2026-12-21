@@ -89,7 +89,7 @@ def _provider(ident: str, *, enabled: bool = True, secret_ref: str = "env://QA_S
     }
 
 
-def _bindings(fallback: dict | None, *, role: str = "analyzer") -> dict[str, Any]:
+def _bindings(fallback: dict | None, *, role: str = "test_architect") -> dict[str, Any]:
     out: dict[str, Any] = {}
     for name in ROLES:
         entry: dict[str, Any] = {"provider_id": "p1", "model": "m1"}
@@ -127,7 +127,7 @@ def test_m01_status_rejects_invalid_fallback(providers: list[dict], fallback: di
     store = _Store({PROVIDERS_KEY: providers, BINDINGS_KEY: _bindings(fallback)})
     status = LLMFactory(store).status()
     assert status["status"] == "degraded", status
-    assert "analyzer" in status["missing_roles"], status
+    assert "test_architect" in status["missing_roles"], status
 
 
 def test_m01_status_rejects_malformed_primary_secret_ref() -> None:
@@ -139,7 +139,7 @@ def test_m01_status_rejects_malformed_primary_secret_ref() -> None:
     )
     status = LLMFactory(store).status()
     assert status["status"] == "degraded"
-    assert "analyzer" in status["missing_roles"]
+    assert "test_architect" in status["missing_roles"]
 
 
 # -- M-02: FallbackClient forwards model override ----------------------------

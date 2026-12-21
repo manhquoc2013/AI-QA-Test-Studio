@@ -55,6 +55,7 @@ from app.api.settings_router import router as settings_router
 from app.api.skills_router import router as skills_router
 from app.api.ingestion_router import router as ingestion_router
 from app.api.skills_catalog_router import router as skills_catalog_router
+from app.api.agents_router import router as agents_router
 from app.api.targets_router import router as targets_router
 from app.security_scan.router import router as security_scan_router
 from app.security_scan.settings import SECURITY_SETTING_KEYS
@@ -424,6 +425,9 @@ def create_app(    *,
     app.include_router(targets_router, dependencies=[Depends(_require_settings_token)])
     # M-024: /security/scopes|scans|findings behind the same single gate (TM-1).
     app.include_router(security_scan_router, dependencies=[Depends(_require_settings_token)])
+    # M-028: /agents/roles (catalog) behind the same single gate; 503 until its
+    # keys are shipped so the default app (DEFAULT_SETTING_KEYS = ()) boots.
+    app.include_router(agents_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
