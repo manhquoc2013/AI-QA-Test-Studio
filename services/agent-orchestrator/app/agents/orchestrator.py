@@ -182,6 +182,24 @@ class Orchestrator:
         return RunReport(run_id=run_id, status=CANCELLED, executed=executed)
 
     # -- execution ---------------------------------------------------------
+    def _prompt_ref(self) -> Optional[dict]:
+        """The runtime's ``last_prompt_ref`` as ``{step_key, prompt_id, prompt_version}``."""
+        ref = getattr(self._runtime, "last_prompt_ref", None)
+        if isinstance(ref, dict) and ref.get("prompt_id"):
+            return ref
+        if isinstance(ref, (tuple, list)) and len(ref) == 2:
+            return {"prompt_id": ref[0], "prompt_version": ref[1]}
+        return None
+
+    def _step_prompt_ref(self, before: Optional[dict]) -> Optional[dict]:
+        """The ref a just-finished step recorded (``None`` when nothing changed)."""
+        after = self._prompt_ref()
+        if after is None or after == before:
+            return None
+        if not after.get("step_key"):
+            return None
+        return after
+
     def _execute(self, run_id: str, plan: tuple[DagStep, ...]) -> RunReport:
         executed: list[int] = []
         skipped: list[int] = []
@@ -230,6 +248,7 @@ class Orchestrator:
                     "attempt": attempt,
                 },
             )
+            prompt_before = self._prompt_ref()
             try:
                 result = step.action(key)
             except Exception as exc:  # a crashed step is durable, not fatal to the process
@@ -241,8 +260,15 @@ class Orchestrator:
                         skipped=tuple(skipped),
                     )
                 message = f"{type(exc).__name__}: {exc}"
+                failed_checkpoint = {"error": message}
+                # M-028 / F-095-AC-18: a failed LLM step keeps its prompt ref
+                # (only when this step's action actually recorded one).
+                failed_ref = self._step_prompt_ref(prompt_before)
+                if failed_ref is not None:
+                    failed_checkpoint["prompt_id"] = failed_ref["prompt_id"]
+                    failed_checkpoint["prompt_version"] = failed_ref["prompt_version"]
                 self._repository.set_task_step_state(
-                    run_id, index, state=FAILED, checkpoint={"error": message}
+                    run_id, index, state=FAILED, checkpoint=failed_checkpoint
                 )
                 self._repository.update_execution_run(run_id, status=FAILED)
                 self._emit(
@@ -273,11 +299,12 @@ class Orchestrator:
                 )
             checkpoint = {"result": result}
             # M-028 / F-095: additive prompt ref keys on the existing checkpoint
-            # (no schema change); only present when the runtime ran role-bound.
-            prompt_ref = getattr(self._runtime, "last_prompt_ref", None)
-            if isinstance(prompt_ref, (tuple, list)) and len(prompt_ref) == 2:
-                checkpoint["prompt_id"] = prompt_ref[0]
-                checkpoint["prompt_version"] = prompt_ref[1]
+            # (no schema change); attached only when this step's action recorded
+            # the ref, so a non-LLM step never inherits a sibling's ref.
+            step_ref = self._step_prompt_ref(prompt_before)
+            if step_ref is not None:
+                checkpoint["prompt_id"] = step_ref["prompt_id"]
+                checkpoint["prompt_version"] = step_ref["prompt_version"]
             self._repository.set_task_step_state(
                 run_id, index, state=DONE, checkpoint=checkpoint
             )

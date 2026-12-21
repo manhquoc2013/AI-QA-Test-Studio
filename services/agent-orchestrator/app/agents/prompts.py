@@ -234,6 +234,14 @@ def validate_prompts_map(value: Any) -> dict[str, dict[str, str]]:
             field="value",
             expected="object",
         )
+    # SEC-first across the whole map: never echo a secret-shaped key (review S2).
+    if contains_secret_literal(value):
+        raise _refuse(
+            "secret_literal",
+            "a credential literal is refused: keep secrets out of prompt overrides",
+            field="value",
+            expected="data without credential literals",
+        )
     out: dict[str, dict[str, str]] = {}
     for prompt_id, versions_map in value.items():
         prompt_field = f"value.{prompt_id}" if isinstance(prompt_id, str) else "value"

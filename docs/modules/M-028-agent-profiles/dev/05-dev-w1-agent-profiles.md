@@ -5,19 +5,18 @@ wave: 1
 verdict: Pass
 ---
 ## Work orders delivered
-- WO-m028-remaining-agent-profiles → implemented: F-095 prompt registry (AC-13..AC-18), F-093 profile registry (AC-1..AC-6), remaining F-094 slices (AC-7/8/10/11/12); AC-9 tests unchanged and green.
+- WO-m028-remaining-agent-profiles → implemented (F-093, F-094, F-095) + review rework B1/B2 and suggestions S1–S4 applied.
 ## Files changed
-- NEW `app/agents/prompts.py`: `PromptTemplate`, byte-identical `DEFAULT_PROMPTS`, `get_template`/`versions`/`default_version`, single-pass `render`, `validate_override_text` (type/size/allowlisted placeholders/secret shapes), `validate_prompts_map`, ladder `resolve_prompt` + one-row fallback audit (`event=prompt_fallback`), `PROMPTS_SETTING_KEY`; stdlib+app only.
-- NEW `app/agents/profiles.py`: `agents.profiles` key, closed 9-field schema, `validate_profile_map`/`validate_role_profile`, `default_profile`, `effective_profiles`, `read_profile`, `AGENT_SETTING_KEYS`.
-- `app/agents/runtime.py`: `role` param (catalog-normalised), per-step profile read (LLM roles only), prompt resolution replaces caller system, temperature (non-zero only), `max_tokens_cap` cap-only, `budget_tokens`, `skill_allowlist` pre-filter, profile `mcp_policy_role`, `StepRecord.prompt_id/version`, `last_prompt_ref`, unwraps `LLMReply` from `complete()`, derives workspace from project for the ladder.
-- `app/agents/orchestrator.py`: additive checkpoint keys `prompt_id`/`prompt_version`; `test_architect.py` + `browser_coder.py`: default prompts from registry; `app/llm/adapter.py` + `factory.py`: optional `temperature` (wire default 0.0); `app/settings/store.py`: `record_audit`; `app/api/settings_router.py`: `_validate_records` branches for both keys; `app/api/agents_router.py`: `GET/PUT /agents/profiles`, `/agents/roles` prompt/policy refs; `app/api/server.py`: `+ AGENT_SETTING_KEYS`.
-## Tests owed / receipts
-- Oracle run `run_call_00_BNEBJ1qb2fXDPafGyquB9836` (8 QA oracle files, cwd `services/agent-orchestrator`): **68 passed, 68 total, exit 0** after QA's oracle corrections (the five previously reported test-side defects are fixed in QA's tests; no production change needed).
-- MCP regression `run_call_01_PZoL3rqTnWEW86Vtf7os2696` (`test_mcp_policy.py`, `test_mcp_lifecycle.py`, `test_mcp_connections.py`, `test_mcp_binding.py`): 68 passed, exit 0; production bytes unchanged since.
+- NEW `app/agents/prompts.py` (byte-identical `DEFAULT_PROMPTS`, `render`, `validate_override_text`, `validate_prompts_map`, `resolve_prompt` + fallback audit) and `app/agents/profiles.py` (`agents.profiles` 9-field schema, `validate_profile_map`, `default_profile`, `effective_profiles`, `read_profile`, `AGENT_SETTING_KEYS`).
+- `app/agents/runtime.py`: `role` ctor param + per-step `run_step(role=..., prompt_values=...)`, profile/prompt resolution, temperature, `max_tokens_cap` (cap or alone when no wire ceiling), `budget_tokens`, `skill_allowlist`, profile `mcp_policy_role`, `StepRecord.prompt_id/version` on SUCCEEDED and every FAILED exit, `last_prompt_ref == {step_key, prompt_id, prompt_version}` (set on replay + every exit).
+- `app/agents/orchestrator.py`: DONE and FAILED checkpoints carry `prompt_id`/`prompt_version` only when this step's action recorded a ref (before/after delta); `test_architect.py:96,163` `role="test_architect"`, `browser_coder.py:212` `role="optimizer"` (keeps `mcp_role="browser_coder"`); `app/llm/adapter.py`+`factory.py` optional `temperature`, direct `role=` pass; `app/settings/store.py` `record_audit`; `settings_router.py` `_validate_records` branches; `agents_router.py` `/agents/profiles`, `/agents/roles` (requires `models.bindings` + `agents.profiles`), SEC-first secret scan in both validators.
+## Tests owed / receipts (rework)
+- 8-file QA oracle set `run_call_01_ija9M5aLvwQMBOwp7S3p4676` (cwd `services/agent-orchestrator`): **68 passed, 68 total, exit 0**.
+- Runtime/agent/settings regressions `run_call_00_5B1FreOgtGQcmRfZ17Nf2447` (8 files incl. `test_agent_runtime_contracts`, `test_orchestrator_resume`, `test_reasoning_runtime`, `test_settings_api`, `test_settings_resolve`, `test_mcp_policy`, `test_test_architect`): 121 passed, exit 0. Browser `run_call_00_ET_OWWZ1BSCCZ9UYBZjZNI18172`: 17 passed, exit 0. Prior MCP 4-file battery 68/68 (production bytes changed only in runtime/orchestrator/core files above; covered by re-run 121-file battery).
 - `python -m ruff check app tests` (cwd `services/agent-orchestrator`): All checks passed, exit 0. `python scripts/check_layers.py` (cwd `.`): OK, 182 files, exit 0.
 ## Data and contract changes
-- No schema migration (`SCHEMA_VERSION=7`), `models.bindings` 5 keys / 4 fields unchanged, default prompts byte-identical, no new deps. New keys `agents.profiles`/`agents.prompts` (object, `{}`); additive `StepRecord` fields and checkpoint JSON keys. Rollback: drop `AGENT_SETTING_KEYS` from `SHIPPED_SETTING_KEYS` (or delete their rows) restores defaults.
+- No schema migration (`SCHEMA_VERSION=7`), `models.bindings` 5 keys/4 fields unchanged, default prompts byte-identical, no new deps. Additive: `run_step(role, prompt_values)`, `last_prompt_ref` dict, `StepRecord.prompt_*`, checkpoint prompt keys, `agents.profiles`/`agents.prompts` keys. Rollback: drop `AGENT_SETTING_KEYS` from `SHIPPED_SETTING_KEYS`.
 ## Method
-- Design plan seams and OD-1..OD-6 followed; pure inert rendering; minimal-code ladder.
+- Design plan seams + OD-1..OD-6; reviewer B1/B2/S1–S4 applied with no public shape breaks.
 ## Open risks with an owner
-- None blocking. Note: `/agents/roles` prompt/policy refs reflect `agents.profiles` only when the key is registered (defaults otherwise) — owner `qa-engineer` for release verification.
+- QA may add an oracle covering real `TestArchitect`/`BrowserCoderAgent` role wiring end-to-end (review B1 root) → `qa-engineer`; no blocking risk.

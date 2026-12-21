@@ -14,8 +14,6 @@ a second provider will not fix it.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from functools import lru_cache
-from inspect import signature
 from typing import Any, cast
 
 from app.agents.catalog import LLM_ROLES, normalize_role
@@ -48,12 +46,6 @@ QUOTA_STATUS_CODES: frozenset[int] = frozenset({402, 429})
 def _fallback_eligible(status_code: int) -> bool:
     """Whether an HTTP refusal should move the call to the fallback provider."""
     return status_code >= 500 or status_code in QUOTA_STATUS_CODES
-
-
-@lru_cache(maxsize=1)
-def _runtime_accepts_role() -> bool:
-    """True once :class:`AgentRuntime` takes ``role`` (M-028 role attribution)."""
-    return "role" in signature(AgentRuntime.__init__).parameters
 
 
 def _secret_ref_structurally_ok(provider: Mapping[str, Any]) -> bool:
@@ -312,10 +304,9 @@ class LLMFactory:
             "skill_pins": skill_pins,
         }
         # M-028 / F-094: the runtime learns its canonical catalog role (alias
-        # normalised, e.g. ``browser_coder`` -> ``optimizer``) once its
-        # constructor accepts ``role``; the factory is the one seam that maps it.
-        if _runtime_accepts_role():
-            kwargs["role"] = normalize_role(role)
+        # normalised, e.g. ``browser_coder`` -> ``optimizer``); the factory is
+        # the one seam that maps it.
+        kwargs["role"] = normalize_role(role)
         return AgentRuntime(client, **kwargs)
 
     # -- probe (design seam: ``model_factory.probe(provider_id)``) ----------

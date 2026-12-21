@@ -67,6 +67,7 @@ def _binding_view(bindings: dict[str, Any], by_id: dict[Any, Any], role: str) ->
 def list_roles(request: Request) -> JSONResponse:
     """F-094-AC-7: the 5-role catalog, its LLM readiness and its binding state."""
     store = _require_key(request, BINDINGS_KEY)
+    _require_key(request, PROFILES_KEY)
     ctx = resolve_scope(request, {})
     bindings, _ = read_bindings(store, scope=ctx.scope, scope_id=ctx.scope_id)
     providers, _ = read_providers(store, scope=ctx.scope, scope_id=ctx.scope_id)

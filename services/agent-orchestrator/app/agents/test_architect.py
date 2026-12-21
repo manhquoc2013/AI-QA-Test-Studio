@@ -96,6 +96,7 @@ class TestArchitect:
         artifact = self._runtime.run_step(
             step_key, system=_SYSTEM_PROMPT, user=user, schema=SopArtifact,
             skills=("S-EVIDENCE-FIRST",),
+            role="test_architect",
         )
         # pin the tenant boundary — never trust a project_id the model invented
         artifact.project_id = project_id
@@ -170,6 +171,7 @@ class TestArchitect:
                 mcp_registry=self._mcp_registry,
                 mcp_rules=self._mcp_rules(),
                 mcp_role="test_architect",
+                role="test_architect",
             )
             artifact.project_id = project_id
             kept = self._keep_new_cases(artifact, generated)

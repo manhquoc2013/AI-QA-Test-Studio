@@ -221,6 +221,7 @@ class BrowserCoderAgent:
                 mcp_registry=self._mcp_registry,
                 mcp_rules=self._mcp_rules(),
                 mcp_role="browser_coder",
+                role="optimizer",
             )
         except StepFailed as exc:
             return BindingPlan(missing=[f"llm step failed: {exc}"])

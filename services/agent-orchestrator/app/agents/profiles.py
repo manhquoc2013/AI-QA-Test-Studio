@@ -203,6 +203,15 @@ def _validate_field(role: str, name: str, value: Any) -> Any:
 
 def validate_role_profile(role: Any, raw: Any) -> dict[str, Any]:
     """Validate one role's partial profile; returns the stored (canonical) record."""
+    # SEC-first: scan for credential literals before any caller-supplied key or
+    # value can be echoed in a typed refusal (review S2).
+    if contains_secret_literal(raw):
+        raise _refuse(
+            "secret_literal",
+            "a credential literal is refused: keep secrets out of agent profiles",
+            field="value",
+            expected="data without credential literals",
+        )
     if not isinstance(role, str) or role not in LLM_ROLES:
         raise _refuse(
             "unknown_role",
@@ -223,13 +232,6 @@ def validate_role_profile(role: Any, raw: Any) -> dict[str, Any]:
             "unknown_field",
             f"unknown profile field {unknown[0]!r}",
             field=_label(role, unknown[0]),
-        )
-    if contains_secret_literal(raw):
-        raise _refuse(
-            "secret_literal",
-            "a credential literal is refused: keep secrets out of agent profiles",
-            field=_label(role),
-            expected="data without credential literals",
         )
     cleaned: dict[str, Any] = {}
     for name, value in raw.items():
@@ -269,6 +271,15 @@ def validate_profile_map(value: Any) -> dict[str, dict[str, Any]]:
             "agents.profiles must be a map {role: {field: value}}",
             field="value",
             expected="object",
+        )
+    # SEC-first across the whole map: a secret-shaped key or value is refused
+    # before any role/field name could be echoed back in the 422 (review S2).
+    if contains_secret_literal(value):
+        raise _refuse(
+            "secret_literal",
+            "a credential literal is refused: keep secrets out of agent profiles",
+            field="value",
+            expected="data without credential literals",
         )
     out: dict[str, dict[str, Any]] = {}
     for role, raw in value.items():

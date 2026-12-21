@@ -953,6 +953,7 @@ def test_f080_ac7_put_lossless_persists_and_invalid_value_is_422_enum_violation_
 
 def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression() -> None:
     """F-080-AC-7: SHIPPED_SETTING_KEYS adds the mode key without dropping module keys."""
+    from app.agents.profiles import AGENT_SETTING_KEYS
     from app.agents.reasoning_settings import REASONING_SETTING_KEYS
     from app.api.server import SHIPPED_SETTING_KEYS
     from app.mcp.connection_keys import MCP_SETTING_KEYS
@@ -971,6 +972,7 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
         *TARGET_SETTING_KEYS,
         *SECURITY_SETTING_KEYS,
         *VISION_SETTING_KEYS,
+        *AGENT_SETTING_KEYS,
     ]
     keys = [spec.key for spec in SHIPPED_SETTING_KEYS]
     assert keys.count(MODE_KEY) == 1, keys
