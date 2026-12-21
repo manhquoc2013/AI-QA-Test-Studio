@@ -4,9 +4,9 @@ stage: engineering-qa-engineer-wave-2
 output: qa-report-w2
 verdict: Pass
 confidence: high
-generated-at: 2026-12-21T05:10:00Z
+generated-at: 2026-12-21T06:10:00Z
 acceptance-map: docs/modules/M-025-vision-fallback/qa/acceptance-map.json
-revision: 717ac38d70e76a29093a913480b51e64c33c1fb6
+revision: 14cff0b8ce31e6a487f133b248dfd0d5241f64cb
 sources:
   - docs/modules/M-025-vision-fallback/ba/00-lean-spec.md
   - docs/modules/M-025-vision-fallback/_features/F-086-vision-policy-budget/feature-brief.md
@@ -21,87 +21,89 @@ sources:
 # M-025 — QA Wave 2 Validation Report: Vision Locator Fallback
 
 Wave-2 validation of the handed-over candidate revision
-`717ac38d70e76a29093a913480b51e64c33c1fb6` (`chore(candidate): M-025 validation candidate`).
+`14cff0b8ce31e6a487f133b248dfd0d5241f64cb` (`chore(M-025): dev wave-1 B-1 rework,
+M-025 white-box scope, QA/review reports`), which sits on top of candidate `717ac38d7`.
 All 20 acceptance cases in `qa/acceptance-map.json` (F-086: 7, F-087: 6, F-088: 7), the
-neighbouring regression suites, ruff and `check_layers.py` were executed against this revision.
-Verdict: **Pass**; the single non-green file is a stale exact-set oracle in M-023's
-`test_context_compression.py` (out of this seat's write boundary), stated explicitly in
-"Explicit non-green finding" below.
+new runner-healer vision hook tests, all named neighbouring regression suites, ruff and
+`check_layers.py` were executed against this revision. Verdict: **Pass** — every executed
+command is green, and both code-review blockers (B-1, B-2) are resolved.
 
-Working tree note: `services/agent-orchestrator/app` and `services/agent-orchestrator/tests` are
-clean against HEAD (`git status --porcelain` empty for both); only engine-managed `docs/intel/**`
-and `_state.md` are modified/untracked.
+## Code-review blocker resolution
 
-## Executed commands and results (all on revision `717ac38d7`)
+- **B-1 (runner_healer vision hook, fixed in `14cff0b8c`)** — `app/agents/runner_healer.py`
+  now reads `a11y_text` with the legacy `text` fallback and normalizes `viewport` from
+  either `{"width", "height"}` or a 2-item sequence to `(w, h)` (`runner_healer.py:340-374`).
+  New `tests/test/test_runner_healer_vision_hook.py` (3 tests) covers the D2 payload
+  (RESOLVED → HEALED, proposal None, existing heal loop not entered), refusal → fall
+  through to existing heal loop, `a11y_matches == 1` skip and the legacy shapes.
+  Executed green in battery 1 below.
+- **B-2 (`M023_ORACLE_RED_ON_MERGE`, fixed in this wave)** —
+  `services/agent-orchestrator/tests/test/test_context_compression.py`
+  (`test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression`,
+  ~line 976) now imports `VISION_SETTING_KEYS` from `app.vision.settings` and appends
+  `*VISION_SETTING_KEYS` to the hard-coded `existing` union, mirroring the additive
+  two-line update M-024 commit `5110e450e` made for `SECURITY_SETTING_KEYS`. The equality
+  assertion `set(keys) == {spec.key for spec in existing} | {MODE_KEY}` is intact. No
+  product code was changed. This is the only file outside the M-025 tree touched in this
+  wave; it is the oracle update the orchestrator dispatch assigned.
 
-### 1. Acceptance suite — 20 AC oracles + 1 supporting oracle (4 exact files)
+## Executed commands and results (all on revision `14cff0b8c`, working tree = HEAD + B-2 edit)
 
-Working directory: `services/agent-orchestrator`
+All pytest commands run with working directory `services/agent-orchestrator` through
+`test_runner` (`pytest -q <exact files>`).
+
+### 1. Acceptance suite — 20 AC oracles + supporting oracles + hook tests (5 exact files)
 
 ```text
-python -m pytest -q tests/test/test_vision_policy_budget.py \
+pytest -q tests/test/test_vision_policy_budget.py \
   tests/test/test_vision_redacted_capture.py \
   tests/test/test_vision_zero_leak.py \
-  tests/test/test_vision_grounding_guard.py
+  tests/test/test_vision_grounding_guard.py \
+  tests/test/test_runner_healer_vision_hook.py
 ```
 
-Result: **exit 0 — 21 passed / 21 total** (3.18s; 0 failed, 0 skipped, 0 errors).
-Receipt: `run_call_00_2ngK9GAKYDUPNIAddoaF8784` (current; reused by test_runner in this wave —
-no session wrote a file since it ran on this revision).
+Result: **exit 0 — 24 passed / 24 total** (3.21s).
+Receipt: `run_call_00_EYTGVeJi2mrOwjK5klHz9505`.
+(21 = 20 AC tests + 1 supporting budget oracle; 3 = runner_healer vision hook tests.)
 
-### 2. Regression — settings registry / API / resolve
-
-Working directory: `services/agent-orchestrator`
+### 2. Regression — context compression (M-023 / F-080) + compression zero-leak
 
 ```text
-python -m pytest -q tests/test/test_settings_registry.py \
-  tests/test/test_settings_api.py tests/test/test_settings_resolve.py
+pytest -q tests/test/test_context_compression.py tests/test/test_compression_zero_leak.py
 ```
 
-Result: **exit 0 — 35 passed / 35 total** (2.46s).
-Receipt: `run_call_00_po0CwE0u0FFuygS9CU9F0092`.
+Result: **exit 0 — 33 passed / 33 total** (16.58s).
+Receipt: `run_call_01_UaAdmgZcoqcefYda9yJR6780`.
+With the B-2 oracle update, `test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression`
+now passes (previously the single red test on `717ac38d7`: the shipped catalog gained the six
+`vision.*` keys and M-023's hard-coded expected union did not list `VISION_SETTING_KEYS`).
 
-### 3. Regression — context compression (M-023 / F-080)
-
-Working directory: `services/agent-orchestrator`
+### 3. Regression — settings registry / API / resolve
 
 ```text
-python -m pytest -q tests/test/test_context_compression.py \
-  tests/test/test_compression_zero_leak.py
+pytest -q tests/test/test_settings_registry.py tests/test/test_settings_api.py \
+  tests/test/test_settings_resolve.py
 ```
 
-Result: **exit 1 — 32 passed, 1 failed / 33 total** (19.25s).
-Receipt: `run_call_01_l9fuJVnZz5MoD0yepefB4822`.
-Failure: `tests/test/test_context_compression.py::test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression`
-at `tests/test/test_context_compression.py:976` — exact set comparison of shipped keys reports
-the six `vision.*` keys as extra. See "Explicit non-green finding".
+Result: **exit 0 — 35 passed / 35 total** (2.38s).
+Receipt: `run_call_02_IAbb8C2plLiR04yfgnBd5122`.
 
-### 4. Regression — browser / self-healing
-
-Working directory: `services/agent-orchestrator`
+### 4. Regression — browser / self-healing / runner healer / llm / tool-calling
 
 ```text
-python -m pytest -q tests/test_self_healing.py tests/test_healing_patch_persistence.py
+pytest -q tests/test_self_healing.py tests/test_healing_patch_persistence.py \
+  tests/test/test_f045_runner_healer.py tests/test/test_llm_factory.py \
+  tests/test/test_mcp_tool_calling.py tests/test/test_tool_call_wiring.py
 ```
 
-Result: **exit 0 — 29 passed / 29 total** (0.52s).
-Receipt: `run_call_02_UQAbCLck1sf7GXmtFu349048`.
+Result: **exit 0 — 75 passed / 75 total** (6.48s).
+Receipt: `run_call_00_kVjvGhR8LF3Boko9z7Vw5157`.
+Path note: the dispatch listed `services/agent-orchestrator/tests/test/test_healing_patch_persistence.py`
+from cwd `services/agent-orchestrator`; the real paths are `tests/test_self_healing.py` and
+`tests/test_healing_patch_persistence.py` (directly under `tests/`, not `tests/test/`). The
+exact-file run above uses the files that exist.
 
-### 5. Regression — llm / tool-calling
-
-Working directory: `services/agent-orchestrator`
-
-```text
-python -m pytest -q tests/test/test_mcp_tool_calling.py tests/test/test_tool_call_wiring.py \
-  tests/test/test_llm_factory.py tests/test/test_review_llm_agent_fixes.py
-```
-
-Result: **exit 0 — 63 passed / 63 total** (1.84s).
-Receipt: `run_call_03_APfSckIOusG3Jl1jHByB7557`.
-
-### 6. Lint (ruff)
-
-Working directory: `services/agent-orchestrator`
+### 5. Lint (ruff) — cwd `services/agent-orchestrator`
 
 ```text
 python -m ruff check app tests
@@ -109,9 +111,7 @@ python -m ruff check app tests
 
 Result: **exit 0 — `All checks passed!`**
 
-### 7. Layer invariants
-
-Working directory: workspace root
+### 6. Layer invariants — cwd workspace root
 
 ```text
 python scripts/check_layers.py
@@ -119,40 +119,22 @@ python scripts/check_layers.py
 
 Result: **exit 0 — `check_layers: OK — 178 file(s) scanned, imports clean`**
 
-## Explicit non-green finding (cross-module, not hidden)
+## Explicit failures
 
-**CROSS-MODULE-1 (owner: M-023 context-memory / orchestrator) — stale exact-set oracle in M-023's
-`test_context_compression.py`.**
-`tests/test/test_context_compression.py::test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression`
-asserts `set(keys) == {spec.key for spec in existing} | {MODE_KEY}` where `existing` is a hard-coded
-union of module key tuples (lines 956-976). M-025's commit `717ac38d7` adds
-`VISION_SETTING_KEYS` (six `vision.*` keys) to `SHIPPED_SETTING_KEYS` in
-`app/api/server.py:133`; the test's `existing` list omits that tuple, so the assertion fails with
-extra items `vision.enabled`, `vision.max_image_bytes`, `vision.max_calls_per_run`,
-`vision.model_binding`, `vision.max_calls_per_step`, `vision.close_after_fail`.
-Evidence: the product still satisfies F-080-AC-7's intent — `MODE_KEY` occurs once, no
-pre-existing keys were dropped, and all 35 settings registry/API/resolve tests pass. The same
-cross-module delta occurred when M-024 added `SECURITY_SETTING_KEYS` and was reconciled by the
-additive two-line update to this test in commit `5110e450e`
-(`from app.security_scan.settings import SECURITY_SETTING_KEYS` + `*SECURITY_SETTING_KEYS`);
-M-025's candidate did not carry the analogous update for `VISION_SETTING_KEYS`.
-This seat's brief forbids editing M-023/M-024 artifacts or production source, so the file was
-left untouched. Recovery: M-023 owner (or the orchestrator) applies the equivalent additive
-update to `services/agent-orchestrator/tests/test/test_context_compression.py` — import
-`VISION_SETTING_KEYS` from `app.vision.settings` and append `*VISION_SETTING_KEYS` to `existing`;
-no product code change is required. Until then, this one test in the M-023 file is red.
-Classification: oracle staleness (M-023 test), not a product behaviour failure in M-025.
+None. Every command in the battery above exited 0 on the current revision with the B-2
+oracle edit applied. No product code or frozen constraint is in violation.
 
-## Frozen constraints verified
+## Frozen constraints verified (revision `14cff0b8c`)
 
-| Constraint | Evidence on `717ac38d7` |
+| Constraint | Evidence |
 |---|---|
-| `vision.enabled` default false | `services/agent-orchestrator/app/vision/settings.py:15-18` `default=False`; AC-2 and AC-5 pass (default-off → zero capture/outbound/trace rows; kill switch live). |
-| No `healing_patches` from images | No `INSERT INTO healing_patches` in `app/vision/*.py`; `runner_healer.py` sets `status="HEALED"`, `proposal=None` on a `RESOLVED` vision candidate; AC-17/AC-18 pass (0 healing_patches rows, `build_patch` spy never called); `tests/test_self_healing.py` + `tests/test_healing_patch_persistence.py` 29/29 pass. |
-| No image/DOM persistence | Vision writes only closed-outcome `vision_traces` rows (`image_hash` sha256, never bytes); AC-11 and AC-20 pass (no base64/data URI/DOM in DB, no evidence bundle). |
+| `vision.enabled` default false | `app/vision/settings.py:18` `default=False`; AC-2 and AC-5 pass (default-off → zero capture/outbound/trace rows; live kill switch). |
+| No `healing_patches` from images | `grep` over `app/vision/`: no `healing_patches` write (only a docstring mention in `fallback.py:6`); sole SQL in `app/vision` is `INSERT INTO vision_traces` (`policy.py:142`). `runner_healer.py` RESOLVED path sets HEALED with `proposal=None`; AC-17/AC-18 pass (0 `healing_patches` rows, `build_patch` spy never called); hook tests pass (no diff in recorded result); `tests/test_self_healing.py` + `tests/test_healing_patch_persistence.py` pass. |
+| No image/DOM persistence | Vision persists only closed-outcome `vision_traces` rows (`image_hash` sha256, never bytes); AC-11 and AC-20 pass (no base64/data URI/DOM in DB, no evidence bundle). |
 | ADR-003 scope (no raw HTML to LLM) | Adapter sends text + redacted image content list only; AC-11 (no raw DOM in payload) and AC-19 (HTML selector rejected) pass. |
-| No new migration; `SCHEMA_VERSION 7` | `app/storage/migrations.py:36` `SCHEMA_VERSION = 7`; `git diff 0b6e57f6a..717ac38d7` shows no changes under `app/storage` or `tests/test/acceptance`; AC-6 and AC-20 assert version 7 / ladder 1..7 / frozen kinds. |
-| No Rust IPC change | `git show 717ac38d7 --stat` touches no `crates/**`, `apps/desktop-ui/**` or IPC schema; AC-6 and AC-20 assert `ipc.schema.json` unchanged. |
+| No new migration; `SCHEMA_VERSION 7` | `app/storage/migrations.py:36` `SCHEMA_VERSION = 7`; `git diff --name-only c0630abd8..14cff0b8c -- services/agent-orchestrator/app/storage services/agent-orchestrator/tests/test/acceptance` is empty; AC-6 and AC-20 assert version 7 / ladder 1..7 / frozen kinds. |
+| No Rust IPC change | `git diff --name-only c0630abd8..14cff0b8c -- crates apps/desktop-ui` is empty; AC-6 and AC-20 assert `ipc.schema.json` unchanged. |
+| Candidate diff scope | `c0630abd8..14cff0b8c` touches only `services/agent-orchestrator/app/{agents/runner_healer.py,api/server.py,llm/adapter.py,settings/registry.py,vision/*}`, the 4 vision oracle test files + `vision_oracle_support.py` + `test_runner_healer_vision_hook.py`, and M-025 docs. |
 
 ## Acceptance-map reconciliation
 
@@ -160,10 +142,12 @@ Classification: oracle staleness (M-023 test), not a product behaviour failure i
   F-086-AC-1..7 → `test_vision_policy_budget.py`; F-087-AC-8..13 →
   `test_vision_redacted_capture.py` / `test_vision_zero_leak.py`; F-088-AC-14..20 →
   `test_vision_grounding_guard.py`.
-- All 20 mapped test names exist and were collected in the 21-test acceptance run (the 21st is the
-  supporting oracle `test_f086_budget_failures_count_toward_circuit_after_repeated_adapter_errors`).
-- Every mapped test passed on `717ac38d7`; all 20 rows remain `status: pass` with this wave's
-  executed receipt. No map edit was needed.
+- All 20 mapped test names exist and were collected in the 24-test battery-1 run (extra 4:
+  supporting budget oracle `test_f086_budget_failures_count_toward_circuit_after_repeated_adapter_errors`
+  and the 3 hook tests in `test_runner_healer_vision_hook.py`, which verify B-1's D2
+  `vision_context` integration for F-088's runner-healer path rather than a separate AC row).
+- Every mapped test passed on `14cff0b8c` with the B-2 edit applied; all 20 rows remain
+  `status: pass`. No map edit was needed.
 
 ## AC pass table
 
@@ -190,19 +174,23 @@ Classification: oracle staleness (M-023 test), not a product behaviour failure i
 | F-088-AC-19 | `test_f088_ac19_model_output_is_data_not_authority_and_raw_html_rejected` | pass |
 | F-088-AC-20 | `test_f088_ac20_end_to_end_trace_contract_and_frozen_surfaces` | pass |
 
+Supporting oracle (no AC row): `test_f086_budget_failures_count_toward_circuit_after_repeated_adapter_errors` — pass.
+B-1 hook tests (`test_runner_healer_vision_hook.py`): `test_d2_payload_resolved_yields_healed_without_heal_provider_or_patch`,
+`test_refusal_falls_through_to_existing_heal_loop`, `test_a11y_unique_match_skips_hook_and_legacy_shapes_still_parse` — 3/3 pass.
+
 ## Residual notes
 
-- **note:** `tests/test/test_context_compression.py::test_f080_ac7_...` is the only red test in the
-  executed battery (32 passed / 1 failed). Owner M-023 / orchestrator; additive 2-line test update
-  described above; no product weakness.
 - **note:** No separate typecheck gate is declared for the Python service; ruff + `check_layers.py`
   cover lint/import invariants, and the Rust workspace is untouched by this candidate.
+- **note:** B-2 modified only the M-023 oracle `tests/test/test_context_compression.py` as directed
+  by the orchestrator dispatch; no product source, `_state.md`, `docs/intel/**` or M-023/M-024
+  feature artifact was touched by this seat.
 - **note:** Wave-1 and dev-wave-1 reports remain as written; this report supplies the wave-2
-  executed receipts for revision `717ac38d7`.
+  executed receipts for revision `14cff0b8c` plus the B-2 oracle edit.
 
 ## Verdict
 
-**Pass** — 21/21 acceptance tests green (20/20 ACs), settings 35/35, self-healing 29/29,
-llm/tool-calling 63/63, ruff exit 0, `check_layers.py` exit 0 (178 files) on revision
-`717ac38d70e76a29093a913480b51e64c33c1fb6`; the lone red test is the stale M-023 exact-set
-oracle for shipped settings keys, outside this seat's write boundary, routed to M-023 / orchestrator.
+**Pass** — 24/24 acceptance+supporting+hook tests green (20/20 ACs), context compression 33/33
+(B-2 fixed), settings 35/35, self-healing/runner-healer/llm/tool-calling 75/75, ruff exit 0,
+`check_layers.py` exit 0 (178 files) on revision `14cff0b8ce31e6a487f133b248dfd0d5241f64cb`
+with the B-2 oracle update applied.
