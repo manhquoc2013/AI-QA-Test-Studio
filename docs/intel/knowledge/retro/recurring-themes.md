@@ -5,8 +5,8 @@ topic: cross-module-recurring-friction
 tags: ["retro","friction","cross-module","sprint"]
 ---
 
-Cross-module retro — recurring friction across 19 modules with recorded friction:
-- Stage `engineering-qa-engineer-wave-2` needed rework in 15 modules (M-002, M-003, M-007, M-009, M-010, M-012, M-013, M-014, M-016, M-017, M-018, M-019, M-020, M-021, M-026) — a recurring bottleneck, not a one-off; look at that stage's brief or gate, not just each module.
+Cross-module retro — recurring friction across 20 modules with recorded friction:
+- Stage `engineering-qa-engineer-wave-2` needed rework in 16 modules (M-002, M-003, M-007, M-009, M-010, M-012, M-013, M-014, M-016, M-017, M-018, M-019, M-020, M-021, M-023, M-026) — a recurring bottleneck, not a one-off; look at that stage's brief or gate, not just each module.
 - Stage `utility-security-auditor-review` needed rework in 11 modules (M-003, M-010, M-012, M-013, M-015, M-016, M-017, M-018, M-019, M-020, M-021) — a recurring bottleneck, not a one-off; look at that stage's brief or gate, not just each module.
 - Stage `engineering-code-reviewer` needed rework in 9 modules (M-002, M-003, M-006, M-010, M-015, M-017, M-018, M-019, M-020) — a recurring bottleneck, not a one-off; look at that stage's brief or gate, not just each module.
 - Stage `engineering-qa-engineer-wave-1` needed rework in 7 modules (M-002, M-003, M-009, M-013, M-015, M-021, M-024) — a recurring bottleneck, not a one-off; look at that stage's brief or gate, not just each module.
