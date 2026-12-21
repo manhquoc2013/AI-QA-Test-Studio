@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from typing import Any, Mapping
 
 from .dedupe import canonical_target
@@ -12,7 +13,7 @@ from .engine import (
     mask_target_url,
 )
 from .errors import ScanError
-from .scope import ScopeFilter
+from .scope import ScopeFilter, canonicalize_url_path
 from .settings import EXCLUDE_KEY, INCLUDE_KEY, read_patterns
 from .store import (
     DEFAULT_SCAN_BUDGET,
@@ -123,6 +124,15 @@ def canonical_sort_key(obs: CandidateObservation) -> tuple[str, str, str, str]:
     )
 
 
+def _canonical_observation(obs: CandidateObservation) -> CandidateObservation:
+    if not obs.url:
+        return obs
+    canonical = canonicalize_url_path(obs.url)
+    if canonical == obs.url:
+        return obs
+    return replace(obs, url=canonical)
+
+
 def run_passive_scan(
     conn: Any,
     scan_run_id: str,
@@ -152,7 +162,9 @@ def run_passive_scan(
         network_entries=network_entries,
     )
     in_scope = [
-        obs for obs in observations if obs.url and scope_filter.matches_url(obs.url)
+        _canonical_observation(obs)
+        for obs in observations
+        if obs.url and scope_filter.matches_url(obs.url)
     ]
     in_scope.sort(key=canonical_sort_key)
     budget_value = int(run["budget"] or 0)

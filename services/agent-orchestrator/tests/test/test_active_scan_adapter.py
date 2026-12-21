@@ -539,6 +539,54 @@ def test_f085_ac4_active_flow_reuses_scope_budget_dedupe_gate_report(tmp_path):
     assert verdict_row["verdict"] == "FAIL"
     assert "ACT-GATE" in " ".join(str(v) for v in tuple(verdict_row))
 
+    # canonical exclusion (MF-4 / F-R1) in the active path: traversal,
+    # percent-encoded and duplicate-slash variants never reach the adapter,
+    # and /api/%2e%2e/orders reaches it canonicalised as /orders
+    conn_c = _fresh_db(tmp_path / "canonical-active")
+    app_c, client_c = _app(conn_c)
+    assert _put(client_c, "security.scan.enabled", True).status_code == 200
+    assert _put(client_c, "security.scan.active_enabled", True).status_code == 200
+    assert (
+        _put(client_c, "security.scan.include", ["/api/*", "/admin/*", "/orders"]).status_code
+        == 200
+    )
+    assert _put(client_c, "security.scan.exclude", ["/admin/*"]).status_code == 200
+    canonical_excluded = [
+        f"{ORIGIN}/api/%2e%2e/admin/users",
+        f"{ORIGIN}/api/../admin/users",
+        f"{ORIGIN}//admin/users",
+        f"{ORIGIN}/api/%2e%2e%2fadmin/users",
+    ]
+    canonical_adapter = _FakeAdapter(
+        findings_factory=lambda cands: [_finding_for(getattr(c, "url", "")) for c in cands]
+    )
+    canonical_service = _service(
+        conn_c, app_c, tmp_path / "canonical-active", adapter=canonical_adapter, approval=approval
+    )
+    canonical_scope = canonical_service.create_scope(PROJECT_ID, ORIGIN, opt_in=1)
+    canonical_run = canonical_service.begin_scan(
+        PROJECT_ID, canonical_scope["id"], mode="active", budget=10
+    )
+    active_mod.run_active_scan(
+        conn_c,
+        canonical_run["id"],
+        settings=app_c.state.settings,
+        adapter=canonical_adapter,
+        approval=approval,
+        network_entries=[_entry(url) for url in canonical_excluded]
+        + [_entry(f"{ORIGIN}/api/%2e%2e/orders")],
+    )
+    got_canonical = [item["url"] for batch in canonical_adapter.received for item in batch]
+    assert got_canonical == [f"{ORIGIN}/orders"], got_canonical
+    assert all("/admin" not in str(url) for url in got_canonical)
+    canonical_rows = conn_c.execute(
+        "SELECT target_url FROM security_findings WHERE scan_run_id = ?",
+        (canonical_run["id"],),
+    ).fetchall()
+    assert len(canonical_rows) == 1, "excluded paths must yield zero findings"
+    assert str(canonical_rows[0]["target_url"]).endswith("/orders")
+    assert all("/admin" not in str(row["target_url"]) for row in canonical_rows)
+
     # engine exception / timeout -> run failed, no retry, no PASS
     boom_adapter = _FakeAdapter(exc=RuntimeError("engine blew up"))
     timeout_adapter = _FakeAdapter(exc=TimeoutError("engine timed out"))

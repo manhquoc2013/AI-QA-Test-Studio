@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import fnmatch
 from typing import Any, Iterable
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from .errors import ScanError
 
 _ALLOWED_SCHEMES = ("http", "https")
 _DEFAULT_PORTS = {"http": 80, "https": 443}
+_MAX_DECODE_ROUNDS = 8
 
 
 def _origin_from_parts(parts: Any) -> str:
@@ -64,6 +65,56 @@ def _check_patterns(patterns: Iterable[Any], label: str) -> tuple[str, ...]:
     return tuple(checked)
 
 
+def canonicalize_path(path: Any) -> str:
+    """Canonical path for scope matching (F-R1 / MF-4).
+
+    Percent-encoding is decoded (repeatedly until stable, bounded), backslashes
+    are treated as separators, duplicate slashes are collapsed and ``.``/``..``
+    segments are resolved, clamped at the root. The result never carries a
+    dot-segment residue, so glob patterns cannot be bypassed by traversal or
+    encoded variants such as ``%2e%2e``.
+    """
+    if not isinstance(path, str) or not path:
+        return "/"
+    text = path
+    for _ in range(_MAX_DECODE_ROUNDS):
+        decoded = unquote(text, errors="replace").replace("\\", "/")
+        if decoded == text:
+            break
+        text = decoded
+    text = text.replace("\\", "/")
+    if not text.startswith("/"):
+        text = "/" + text
+    trailing_slash = text.endswith("/")
+    segments: list[str] = []
+    for segment in text.split("/"):
+        if segment in ("", "."):
+            continue
+        if segment == "..":
+            if segments:
+                segments.pop()
+            continue
+        segments.append(segment)
+    canonical = "/" + "/".join(segments)
+    if trailing_slash and canonical != "/":
+        canonical += "/"
+    return canonical
+
+
+def canonicalize_url_path(url: Any) -> str:
+    """Return ``url`` with its path canonicalised; query/fragment untouched."""
+    if not isinstance(url, str) or not url:
+        return url if isinstance(url, str) else ""
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return url
+    if not parts.scheme or not parts.netloc:
+        return url
+    path = canonicalize_path(parts.path or "/")
+    return urlunsplit((parts.scheme, parts.netloc, path, parts.query, parts.fragment))
+
+
 class ScopeFilter:
     """Match candidate URLs against one scope origin plus include/exclude globs."""
 
@@ -97,7 +148,7 @@ class ScopeFilter:
                 return False
         except ValueError:
             return False
-        path = parts.path or "/"
+        path = canonicalize_path(parts.path or "/")
         if self.include and not any(
             fnmatch.fnmatchcase(path, pattern) for pattern in self.include
         ):

@@ -502,10 +502,15 @@ def test_f082_ac4_include_exclude_filter_and_invalid_pattern(tmp_path):
 
 # --------------------------------------------------------------------- AC-5
 def test_f082_ac5_opt_in_gate_creates_scan_run_and_cascades(tmp_path):
+    from app.evidence.store import EvidenceStore
+
     _sec()
     conn = _fresh_db(tmp_path)
     _seed_project(conn, OTHER_PROJECT)
-    _app_obj, client = _app(conn, "shipped")
+    app, client = _app(conn, "shipped")
+    # pin the evidence root to tmp_path so the HTTP scan's scan_report does not
+    # land under the home evidence directory
+    app.state.evidence_store = EvidenceStore(tmp_path / "evidence")
     assert _put(client, "security.scan.enabled", True).status_code == 200
 
     pending = _create_scope(client, "https://pending.example.test", opt_in=0)

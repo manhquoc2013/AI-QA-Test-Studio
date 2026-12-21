@@ -482,7 +482,7 @@ def test_f084_ac5_missing_scan_or_report_unknown_preserves_fail_blocked(tmp_path
 
 
 # --------------------------------------------------------------------- AC-6
-def test_f084_ac6_latest_project_scan_verified_findings_closed_vocab(tmp_path):
+def test_f084_ac6_latest_project_scan_verified_findings_closed_vocab(tmp_path, monkeypatch):
     from app.campaigns import verdict as verdict_mod
 
     vocab = getattr(verdict_mod, "VERDICTS", None)
@@ -606,6 +606,69 @@ def test_f084_ac6_latest_project_scan_verified_findings_closed_vocab(tmp_path):
     )
     assert getattr(first, "verdict_override", None) == getattr(second, "verdict_override", "x")
     assert getattr(first, "verdict_override", None) == "UNKNOWN"
+
+    # gate exception fail-closed (MF-6): active gate + raising evaluator ->
+    # recorded verdict UNKNOWN, and status() fences an already stored PASS
+    ctx_exc = _scenario(
+        tmp_path / "gate-exc", enabled=True, fail_on="high", findings=[]
+    )
+    assert _record_pass(ctx_exc)["verdict"] == "PASS"
+    gate_mod_exc = _module("gate")
+
+    def _raising_gate(*args, **kwargs):
+        raise RuntimeError("gate evaluation exploded")
+
+    monkeypatch.setattr(gate_mod_exc, "evaluate_project_scan_gate", _raising_gate)
+    fenced = ctx_exc["service"].status(ctx_exc["campaign_id"])
+    assert fenced["counts"]["unknown"] == 1 and fenced["counts"]["pass"] == 0, fenced
+    assert fenced["verdict"] == "UNKNOWN"
+    exc_row = _record_pass(ctx_exc)
+    assert exc_row["verdict"] == "UNKNOWN", "gate exception must never record PASS"
+
+    # HTTP oracle: POST /security/scans (enabled=true, scope opt_in=1) -> the
+    # completed run writes a verifiable scan_report and a clean gate override
+    # is None (B1: report recorded from the HTTP scan path)
+    http_dir = tmp_path / "http-scan"
+    http_conn = _fresh_db(http_dir)
+    http_app, http_client = _app(http_conn)
+    assert _put(http_client, "security.scan.enabled", True).status_code == 200
+    assert _put(http_client, "security.scan.fail_on", "high").status_code == 200
+    http_root = http_dir / "evidence"
+    http_app.state.evidence_store = EvidenceStore(http_root)
+    scope_resp = http_client.post(
+        "/security/scopes",
+        headers=HEADERS,
+        json={"project_id": PROJECT_ID, "origin": ORIGIN, "opt_in": 1},
+    )
+    assert scope_resp.status_code == 201, scope_resp.text
+    scope_body = scope_resp.json()
+    http_scope = scope_body.get("scope", scope_body)
+    scan_resp = http_client.post(
+        "/security/scans",
+        headers=HEADERS,
+        json={
+            "project_id": PROJECT_ID,
+            "scope_id": http_scope["id"],
+            "mode": "passive",
+            "budget": 10,
+        },
+    )
+    assert scan_resp.status_code == 201, scan_resp.text
+    http_run = scan_resp.json().get("run", scan_resp.json())
+    http_run_id = http_run["id"]
+    report_mod = _module("report")
+    report, reason = report_mod.verify_scan_report(http_root, PROJECT_ID, http_run_id)
+    assert report is not None and reason is None, (
+        "HTTP scan run must leave a verifiable scan_report",
+        reason,
+    )
+    decision = evaluate(
+        http_conn,
+        PROJECT_ID,
+        settings=http_app.state.settings,
+        evidence_root=http_root,
+    )
+    assert getattr(decision, "verdict_override", None) is None
 
 
 # --------------------------------------------------------------------- AC-7

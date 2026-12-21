@@ -318,6 +318,28 @@ def test_f083_ac3_scope_filter_include_exclude_origin_opt_in(tmp_path):
     urls = " ".join(str(_get(f, "target_url") or "") for f in findings)
     assert "/api/orders" in urls
 
+    # canonical exclusion (MF-4 / F-R1): traversal, percent-encoded and
+    # duplicate-slash variants resolve to /admin/users and must stay excluded
+    canonical_excluded = [
+        f"{ORIGIN}/api/%2e%2e/admin/users",
+        f"{ORIGIN}/api/../admin/users",
+        f"{ORIGIN}//admin/users",
+        f"{ORIGIN}/api/%2e%2e%2fadmin/users",
+    ]
+    exclude_only = scope_cls(ORIGIN, [], exclude)
+    for url in canonical_excluded:
+        assert not exclude_only.matches_url(url), f"canonical exclude bypass: {url}"
+    conn_c, app_c, client_c, service_c, scope_c = _setup(tmp_path / "canonical")
+    assert _put(client_c, "security.scan.exclude", exclude).status_code == 200
+    run_c = _begin(service_c, scope_c["id"], budget=10)
+    _run_passive(conn_c, app_c, run_c, [_bad(url) for url in canonical_excluded])
+    assert (
+        conn_c.execute(
+            "SELECT COUNT(*) FROM security_findings WHERE scan_run_id = ?", (run_c,)
+        ).fetchone()[0]
+        == 0
+    ), "canonically excluded URLs must yield zero findings"
+
     # opt_in=0 scope is refused before any finding is written
     conn, app, _client, service, scope = _setup(tmp_path, opt_in=0)
     with pytest.raises(Exception) as exc_info:

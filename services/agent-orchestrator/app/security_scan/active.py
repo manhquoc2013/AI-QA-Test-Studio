@@ -18,7 +18,7 @@ from .engine import CandidateObservation, Finding, mask_target_url
 from .errors import ScanError
 from .matrix import tier_for
 from .passive import canonical_sort_key, collect_candidates
-from .scope import ScopeFilter
+from .scope import ScopeFilter, canonicalize_path, canonicalize_url_path
 from .settings import (
     EXCLUDE_KEY,
     INCLUDE_KEY,
@@ -154,11 +154,11 @@ def _mask_observation(obs: CandidateObservation) -> CandidateObservation:
     cookies = tuple(mask(str(cookie)) for cookie in (obs.set_cookies or ()))
     path_template = obs.path_template
     if path_template is not None:
-        path_template = mask(str(path_template))
+        path_template = mask(canonicalize_path(str(path_template)))
     return CandidateObservation(
         source=obs.source,
         method=obs.method or "GET",
-        url=mask_target_url(obs.url or ""),
+        url=mask_target_url(canonicalize_url_path(obs.url or "")),
         path_template=path_template,
         status=obs.status,
         resource_type=obs.resource_type,

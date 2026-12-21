@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import subprocess
 from datetime import datetime, timezone
@@ -45,6 +46,8 @@ from app.evidence.store import PROCESS_EVIDENCE_KINDS, V2_KINDS, verify_bundle_d
 from app.storage.db import ensure_campaign_schema
 
 __all__ = ["CampaignService", "case_set_hash", "ensure_campaign_schema"]
+
+_LOGGER = logging.getLogger(__name__)
 
 r"""Version component of the canonical case key (F-9).
 
@@ -401,20 +404,51 @@ class CampaignService:
 
         Lazy import keeps M-013 independent of the scan package; with no
         settings (or the scan keys unregistered/disabled/``off``) the gate is
-        inert and returns ``None`` with zero behavioral delta.
+        inert and returns ``None`` with zero behavioral delta. Any exception
+        while the gate is active fails closed to ``UNKNOWN``: never ``PASS``
+        and never an exception escaping ``_gate_pass``/``status``.
         """
         if self._settings is None:
             return None
         try:
-            from app.security_scan.gate import evaluate_project_scan_gate
+            from app.security_scan.gate import (
+                FindingGateDecision,
+                evaluate_project_scan_gate,
+                is_gate_active,
+            )
         except ImportError:
             return None
-        return evaluate_project_scan_gate(
-            conn,
-            project_id,
-            settings=self._settings,
-            evidence_root=self._evidence_root,
-        )
+        try:
+            active, _fail_on = is_gate_active(self._settings, project_id)
+        except Exception:  # noqa: BLE001 - fail closed when gate state is unknown
+            _LOGGER.exception(
+                "security scan gate state check failed: project_id=%s", project_id
+            )
+            return FindingGateDecision(
+                "UNKNOWN",
+                "security scan gate: gate state could not be evaluated",
+                (),
+                (),
+            )
+        if not active:
+            return None
+        try:
+            return evaluate_project_scan_gate(
+                conn,
+                project_id,
+                settings=self._settings,
+                evidence_root=self._evidence_root,
+            )
+        except Exception:  # noqa: BLE001 - gate errors map to UNKNOWN, never PASS
+            _LOGGER.exception(
+                "security scan gate evaluation failed: project_id=%s", project_id
+            )
+            return FindingGateDecision(
+                "UNKNOWN",
+                "security scan gate: evaluation failed (fail closed)",
+                (),
+                (),
+            )
 
     def _evidence_dir_bound(
         self,

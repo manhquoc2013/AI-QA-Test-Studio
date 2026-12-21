@@ -123,6 +123,10 @@ class SecurityScanService:
             raise ScanError("SCOPE_NOT_OPTED_IN", "scan scope is not opted in")
         if isinstance(budget, bool) or not isinstance(budget, int) or budget < 0:
             raise ScanError("INVALID_ARGS", "budget must be a non-negative integer")
+        # R1: validate include/exclude patterns before inserting the row so a
+        # 422 never leaves a permanent ``running`` run behind.
+        scan_settings.read_patterns(self._settings, pid, scan_settings.INCLUDE_KEY)
+        scan_settings.read_patterns(self._settings, pid, scan_settings.EXCLUDE_KEY)
         return store.insert_run(conn, pid, scope_id, mode, budget)
 
     def run_scan(
@@ -132,30 +136,61 @@ class SecurityScanService:
         candidates: Any = None,
         network_entries: Any = None,
     ) -> dict[str, Any]:
-        """Execute an existing run row through its mode's runner."""
+        """Execute an existing ``running`` run row and record its report."""
         run = store.get_run(self._conn, scan_run_id)
         if run is None:
             raise ScanError("NOT_FOUND", f"unknown scan run {scan_run_id!r}")
-        if run["mode"] == "passive":
-            from .passive import run_passive_scan
+        if run["status"] != "running":
+            raise ScanError("INVALID_ARGS", "scan run is not running")
+        try:
+            if run["mode"] == "passive":
+                from .passive import run_passive_scan
 
-            return run_passive_scan(
+                result = run_passive_scan(
+                    self._conn,
+                    scan_run_id,
+                    settings=self._settings,
+                    candidates=candidates,
+                    network_entries=network_entries,
+                )
+            else:
+                from .active import run_active_scan
+
+                result = run_active_scan(
+                    self._conn,
+                    scan_run_id,
+                    settings=self._settings,
+                    adapter=self._active_adapter,
+                    approval=self._active_approval,
+                    network_entries=network_entries,
+                )
+        except Exception:
+            current = store.get_run(self._conn, scan_run_id)
+            if current is not None and current.get("status") == "running":
+                try:
+                    self._conn.rollback()
+                except Exception:
+                    pass
+                store.update_run(
+                    self._conn,
+                    scan_run_id,
+                    "failed",
+                    finished_at=store.now_iso(),
+                    commit=True,
+                )
+            raise
+        # F-084 AC-1 / review B1: every completed run (passive + active, HTTP or
+        # service) must record its verifiable scan_report evidence.
+        if result.get("status") in store.COMPLETED_STATUSES:
+            from .report import record_scan_report
+
+            record_scan_report(
                 self._conn,
                 scan_run_id,
+                evidence_store=self._evidence_store,
                 settings=self._settings,
-                candidates=candidates,
-                network_entries=network_entries,
             )
-        from .active import run_active_scan
-
-        return run_active_scan(
-            self._conn,
-            scan_run_id,
-            settings=self._settings,
-            adapter=self._active_adapter,
-            approval=self._active_approval,
-            network_entries=network_entries,
-        )
+        return result
 
     def run_passive_scan(
         self,
@@ -165,16 +200,6 @@ class SecurityScanService:
         candidates: Any = None,
         budget: int = 0,
     ) -> dict[str, Any]:
-        """Convenience: begin a passive run, execute it and record its report."""
+        """Convenience: begin a passive run and execute it via ``run_scan``."""
         run = self.begin_scan(project_id, scope_id, mode="passive", budget=budget)
-        result = self.run_scan(run["id"], candidates=candidates)
-        if result.get("status") in store.COMPLETED_STATUSES:
-            from .report import record_scan_report
-
-            record_scan_report(
-                self._conn,
-                run["id"],
-                evidence_store=self._evidence_store,
-                settings=self._settings,
-            )
-        return result
+        return self.run_scan(run["id"], candidates=candidates)
