@@ -11,7 +11,7 @@ depends-on:
   - M-015
 blocked-by: []
 created: 2026-12-19T02:49:27Z
-last-updated: 2026-12-21T02:38:00Z
+last-updated: 2026-12-21T02:38:02Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:49:27Z
@@ -58,12 +58,13 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-21T02:37:59Z
 kpi:
-  tokens-total: 15753403
+  tokens-total: 28828530
   cycle-time-start: 2026-12-19T02:49:27Z
   tokens-by-stage:
     engineering-business-analyst: 1883402
     engineering-solution-designer: 3942898
     engineering-qa-engineer-wave-1: 5746708
+    engineering-backend-developer-wave-1: 13075127
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -73,15 +74,18 @@ kpi:
     engineering-business-analyst: 0.0734
     engineering-solution-designer: 0.0965
     engineering-qa-engineer-wave-1: 0.1673
-  cost-usd: 0.48660000000000003
+    engineering-backend-developer-wave-1: 0.2281
+  cost-usd: 0.7147
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
+    engineering-backend-developer-wave-1: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 3
     engineering-qa-engineer-wave-1: 3
+    engineering-backend-developer-wave-1: 1
   first-code-at: 2026-12-21T02:22:32.840Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/vision_oracle_support.py

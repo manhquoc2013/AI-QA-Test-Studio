@@ -337,15 +337,45 @@ class RunnerHealer:
                 try:
                     from app.vision.fallback import VisionRequest
 
+                    # D2 pins `a11y_text` plus `viewport: {"width", "height"}`;
+                    # accept the legacy `text`/2-sequence shapes as fallbacks.
+                    raw_text = vision_context.get("a11y_text")
+                    if not isinstance(raw_text, str):
+                        legacy_text = vision_context.get("text")
+                        raw_text = legacy_text if isinstance(legacy_text, str) else ""
+                    raw_viewport = vision_context.get("viewport")
+                    viewport_px = (300, 200)
+                    if isinstance(raw_viewport, dict):
+                        width = raw_viewport.get("width")
+                        height = raw_viewport.get("height")
+                        if (
+                            isinstance(width, int)
+                            and not isinstance(width, bool)
+                            and width > 0
+                            and isinstance(height, int)
+                            and not isinstance(height, bool)
+                            and height > 0
+                        ):
+                            viewport_px = (width, height)
+                    elif (
+                        isinstance(raw_viewport, (list, tuple))
+                        and len(raw_viewport) == 2
+                        and all(
+                            isinstance(v, int) and not isinstance(v, bool) and v > 0
+                            for v in raw_viewport
+                        )
+                    ):
+                        viewport_px = (int(raw_viewport[0]), int(raw_viewport[1]))
+                    raw_system = vision_context.get("system")
                     vision_result = self.vision_locator(
                         VisionRequest(
                             project_id=project_id,
                             run_id=run_id,
                             case_id=case_id,
                             step_no=int(vision_context.get("step_no", 1) or 1),
-                            text=str(vision_context.get("text", "") or ""),
-                            system=str(vision_context.get("system", "") or ""),
-                            viewport=tuple(vision_context.get("viewport", (300, 200))),
+                            text=raw_text,
+                            system=raw_system if isinstance(raw_system, str) else "",
+                            viewport=viewport_px,
                             expected_role=vision_context.get("expected_role"),
                             expected_name=vision_context.get("expected_name"),
                         )
