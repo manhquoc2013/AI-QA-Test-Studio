@@ -114,9 +114,16 @@ class CampaignService:
     """Campaign lifecycle over a :class:`Repository`."""
 
     def __init__(
-        self, repo: Any, evidence_root: Optional[str | Path] = None
+        self,
+        repo: Any,
+        evidence_root: Optional[str | Path] = None,
+        *,
+        settings: Any = None,
     ) -> None:
         self.repo = repo
+        # M-024/F-084: optional settings surface for the security finding gate;
+        # ``None`` (or an empty catalog) keeps the gate inert.
+        self._settings = settings
         # Optional binding to the real EvidenceStore root; validated in
         # addition to the project's configured evidence_root_dir when set.
         # Callers that do not inject the store root still bind to the process's
@@ -381,8 +388,33 @@ class CampaignService:
             if bundle["status"] != "complete":
                 reason = f"evidence incomplete: missing {bundle['missing']}"
         if reason is None:
+            decision = self._scan_gate_decision(conn, campaign["project_id"])
+            override = decision.verdict_override if decision is not None else None
+            if override:
+                gate_reason = decision.reason if decision is not None else ""
+                return override, f"{gate_reason} | {summary_text or ''}", evidence_dir
             return PASS, summary_text, evidence_dir
         return UNKNOWN, f"{reason} | {summary_text or ''}", evidence_dir
+
+    def _scan_gate_decision(self, conn: Any, project_id: str) -> Any:
+        """M-024/F-084: evaluate the project security gate when it is active.
+
+        Lazy import keeps M-013 independent of the scan package; with no
+        settings (or the scan keys unregistered/disabled/``off``) the gate is
+        inert and returns ``None`` with zero behavioral delta.
+        """
+        if self._settings is None:
+            return None
+        try:
+            from app.security_scan.gate import evaluate_project_scan_gate
+        except ImportError:
+            return None
+        return evaluate_project_scan_gate(
+            conn,
+            project_id,
+            settings=self._settings,
+            evidence_root=self._evidence_root,
+        )
 
     def _evidence_dir_bound(
         self,
@@ -521,6 +553,8 @@ class CampaignService:
             "missing": 0,
         }
         present: list[str] = []
+        decision = self._scan_gate_decision(self.repo._conn, campaign["project_id"])
+        override = decision.verdict_override if decision is not None else None
         for case_id in case_ids:
             verdict = latest.get(case_id)
             if verdict is None:
@@ -528,6 +562,9 @@ class CampaignService:
                 continue
             if verdict not in VERDICTS:
                 verdict = UNKNOWN
+            # M-024/F-084: a stored PASS passes through the same gate decision.
+            if override and verdict == PASS:
+                verdict = override
             counts[_COUNT_KEYS.get(verdict, "unknown")] += 1
             # A PASS on a build that is not git-resolved is stale, never reusable
             # (AC-34: the stale counter increments while the campaign verdict

@@ -56,6 +56,8 @@ from app.api.skills_router import router as skills_router
 from app.api.ingestion_router import router as ingestion_router
 from app.api.skills_catalog_router import router as skills_catalog_router
 from app.api.targets_router import router as targets_router
+from app.security_scan.router import router as security_scan_router
+from app.security_scan.settings import SECURITY_SETTING_KEYS
 from app.llm.factory import LLMFactory
 from app.agents.context_compression import CONTEXT_COMPRESSION_SETTING_KEYS
 from app.agents.reasoning_settings import REASONING_SETTING_KEYS, ReasoningSettingsStore
@@ -124,6 +126,8 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + CONTEXT_COMPRESSION_SETTING_KEYS
     # M-021/F-074: ``targets.enabled`` — external adapters opt-in, default off.
     + TARGET_SETTING_KEYS
+    # M-024/F-082: ``security.scan.*`` — DAST keys, default off, non-secret.
+    + SECURITY_SETTING_KEYS
 )
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.
@@ -415,6 +419,8 @@ def create_app(    *,
     app.include_router(skills_catalog_router, dependencies=[Depends(_require_settings_token)])
     # M-021: /targets/profiles|snapshot|act behind the same single gate (TM-1).
     app.include_router(targets_router, dependencies=[Depends(_require_settings_token)])
+    # M-024: /security/scopes|scans|findings behind the same single gate (TM-1).
+    app.include_router(security_scan_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
