@@ -1,0 +1,131 @@
+{
+  "request_id": "ses_d67c608f7ffe6uvodIPyN7OJfh/msg_29845b3fa001CcqJ3Y4P6FMkC1/call_00_nzxPPnNJVXQIhGp65I0u7691",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 5,
+      "packages": 0,
+      "write_regions": 1
+    },
+    "risk": {
+      "status": "unassessed",
+      "groups": []
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": true,
+      "basis": "scope_envelope",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797851037485-842e",
+  "created_at": 1797851037912,
+  "request_summary": "Add regression tests for the M-023 residual fixes (deep-JSON 422, project-scope delete/feedback gating, open-transaction refusal) and M-027 residual fixes (symlinked/oversized mapping refusal, builtin-id collision rejection) plus the v8 test title fix.",
+  "change_class": "C1",
+  "handling": "inline_declared_scope",
+  "evidence": {
+    "edit_target_files": [
+      "services/agent-orchestrator/tests/test/test_memory_residuals.py",
+      "services/agent-orchestrator/tests/test/test_project_memory.py",
+      "services/agent-orchestrator/tests/test/test_skill_catalog_budget.py",
+      "services/agent-orchestrator/tests/test/test_skill_catalog_residuals.py",
+      "services/agent-orchestrator/tests/test/test_usage_migration_v8.py"
+    ],
+    "impact_files": [
+      "services/agent-orchestrator/tests/test/test_memory_residuals.py",
+      "services/agent-orchestrator/tests/test/test_project_memory.py",
+      "services/agent-orchestrator/tests/test/test_skill_catalog_budget.py",
+      "services/agent-orchestrator/tests/test/test_skill_catalog_residuals.py",
+      "services/agent-orchestrator/tests/test/test_usage_migration_v8.py"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 1,
+    "brownfield_extend": false,
+    "one_way_door_hits": [],
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "services/agent-orchestrator/tests/test/test_memory_residuals.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_memory_residuals.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_project_memory.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_project_memory.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_skill_catalog_budget.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_skill_catalog_budget.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_skill_catalog_residuals.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_skill_catalog_residuals.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/tests/test/test_usage_migration_v8.py",
+        "files": [
+          "services/agent-orchestrator/tests/test/test_usage_migration_v8.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C1: 5 edit-target files in one package, no one-way door — pre-declared write scope required (5 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 1 write-scope clusters / co-change unassessed / shape=scaffolded)",
+  "entry_point": "services/agent-orchestrator/tests/test (the exact-file test command and M-027 F-091)",
+  "blast_radius": 5,
+  "done_oracle": "New regression tests fail against the old behaviour and pass with the fixed code; the full M-023 and M-027 oracle suites stay green.",
+  "verification_commands": [
+    {
+      "command": "python -m pytest tests/test/test_project_memory.py tests/test/test_memory_residuals.py tests/test/test_usage_migration_v8.py tests/test/test_skill_catalog_budget.py tests/test/test_skill_catalog_residuals.py -q",
+      "cwd": "C:\\Users\\quoctm\\.local\\share\\ai-studio\\turn-worktree\\65f58541eaa7\\s-461ac66a0255\\services\\agent-orchestrator",
+      "timeout_ms": 600000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: services/agent-orchestrator/tests/test/test_memory_residuals.py, services/agent-orchestrator/tests/test/test_project_memory.py, services/agent-orchestrator/tests/test/test_skill_catalog_budget.py, services/agent-orchestrator/tests/test/test_skill_catalog_residuals.py, services/agent-orchestrator/tests/test/test_usage_migration_v8.py",
+    "groups": []
+  },
+  "change_type": "implementation",
+  "declared_write_scope": [
+    "services/agent-orchestrator/tests/test/test_memory_residuals.py",
+    "services/agent-orchestrator/tests/test/test_project_memory.py",
+    "services/agent-orchestrator/tests/test/test_skill_catalog_budget.py",
+    "services/agent-orchestrator/tests/test/test_skill_catalog_residuals.py",
+    "services/agent-orchestrator/tests/test/test_usage_migration_v8.py"
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "b4279678818d489aa5ccfd62c2554fdac8d8f70e",
+    "dirty": true,
+    "captured_at": 1797851038033
+  },
+  "owner_candidates": [
+    {
+      "module_id": "M-027",
+      "slug": "skill-catalog-diagrams",
+      "overlap": 1,
+      "total": 5
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 2280000,
+    "turns": 96,
+    "turns_used": 0
+  },
+  "risk_facts_source": "unassessed",
+  "route": "inline",
+  "route_reason": "C1 with no identified one-way-door risk, inside this session's scope budget"
+}
