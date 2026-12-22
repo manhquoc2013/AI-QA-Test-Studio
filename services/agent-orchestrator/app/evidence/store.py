@@ -146,6 +146,10 @@ def _extension_entry(item: Any) -> dict[str, Any]:
 #: V2_KINDS is unchanged for browser cases.
 MOBILE_TARGET_KINDS: tuple[str, ...] = ("screenshot", "log", "ui_tree")
 
+#: M-022 / F-079: a desktop target case owes screenshot + log + ui_tree too;
+#: V2_KINDS / PROCESS_EVIDENCE_KINDS / MOBILE_TARGET_KINDS stay unchanged.
+DESKTOP_TARGET_KINDS: tuple[str, ...] = ("screenshot", "log", "ui_tree")
+
 
 class EvidenceStore:
     def __init__(self, root: Path | str) -> None:

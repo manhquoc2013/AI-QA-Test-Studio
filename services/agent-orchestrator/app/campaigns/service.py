@@ -27,6 +27,7 @@ import hashlib
 import json
 import logging
 import os
+import sqlite3
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -42,7 +43,13 @@ from app.campaigns.verdict import (
     aggregate_verdict,
     derive_verdict,
 )
-from app.evidence.store import PROCESS_EVIDENCE_KINDS, V2_KINDS, verify_bundle_dir
+from app.evidence.store import (
+    DESKTOP_TARGET_KINDS,
+    MOBILE_TARGET_KINDS,
+    PROCESS_EVIDENCE_KINDS,
+    V2_KINDS,
+    verify_bundle_dir,
+)
 from app.storage.db import ensure_campaign_schema
 
 __all__ = ["CampaignService", "case_set_hash", "ensure_campaign_schema"]
@@ -504,9 +511,15 @@ class CampaignService:
 
     # -- resume ---------------------------------------------------------------
     def _evidence_profile(self, conn: Any, case_id: str) -> tuple[str, ...]:
-        """The evidence kinds this case owes (SCR-2): a case with a runnable
-        ``command`` payload is a process case and owes its log only; a browser
-        case owes the full v2 set."""
+        """The evidence kinds this case owes (SCR-2, M-021 D-5, M-022 F-079).
+
+        A ``target_bindings`` row decides first: ``desktop`` owes
+        :data:`DESKTOP_TARGET_KINDS`, ``android``/``ios`` owe
+        :data:`MOBILE_TARGET_KINDS`. Any other or absent binding keeps the
+        legacy rule: a case with a runnable ``command`` payload is a process
+        case and owes its log only; a browser case owes the full v2 set. A
+        pre-migration DB without ``target_bindings`` is treated as "no row".
+        """
         row = conn.execute(
             "SELECT payload_json FROM test_cases WHERE id = ?", (case_id,)
         ).fetchone()
@@ -518,15 +531,19 @@ class CampaignService:
                 payload = {}
         try:
             binding = conn.execute(
-                "SELECT 1 FROM target_bindings WHERE case_id = ? LIMIT 1", (case_id,)
+                "SELECT target_kind FROM target_bindings"
+                " WHERE case_id = ? ORDER BY step_no LIMIT 1",
+                (case_id,),
             ).fetchone()
-        except Exception as exc:
-            if type(exc).__name__ != "OperationalError":
-                raise
+        except sqlite3.OperationalError:
+            # Pre-migration DB: `target_bindings` does not exist yet -> no row.
             binding = None
-        if binding is not None:
-            from app.evidence.store import MOBILE_TARGET_KINDS
-
+        target_kind = (
+            str(binding[0]) if binding is not None and binding[0] is not None else ""
+        )
+        if target_kind == "desktop":
+            return DESKTOP_TARGET_KINDS
+        if target_kind in ("android", "ios"):
             return MOBILE_TARGET_KINDS
         if isinstance(payload, dict) and "command" in payload:
             return PROCESS_EVIDENCE_KINDS

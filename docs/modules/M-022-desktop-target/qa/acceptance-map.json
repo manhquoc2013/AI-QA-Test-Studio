@@ -1,0 +1,130 @@
+[
+  {
+    "ac_id": "F-078-AC-1",
+    "feature": "F-078",
+    "ac": "AC-1",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop.py",
+    "test_name": "test_ac1_opt_in_default_false_target_disabled_403_zero_spawn",
+    "extra_tests": ["test_ac1_core_act_refuses_when_targets_enabled_revoked_zero_spawn"],
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "targets.enabled default false; TARGET_DISABLED 403 on snapshot/act before spawn; revoked opt-in refuses act with zero spawn."
+  },
+  {
+    "ac_id": "F-078-AC-2",
+    "feature": "F-078",
+    "ac": "AC-2",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop.py",
+    "test_name": "test_ac2_missing_binary_tool_unavailable_503_zero_spawn",
+    "extra_tests": [
+      "test_ac2_probed_missing_or_non_executable_path_tool_unavailable_503",
+      "test_ac2_act_missing_binary_tool_unavailable_503_zero_spawn",
+      "test_ac2_spawn_oserror_maps_to_tool_unavailable_503"
+    ],
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "Missing/non-runnable binary and Popen OSError map to TOOL_UNAVAILABLE 503 with zero spawn on snapshot and act; no fallback."
+  },
+  {
+    "ac_id": "F-078-AC-3",
+    "feature": "F-078",
+    "ac": "AC-3",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop.py",
+    "test_name": "test_ac3_fixture_envelope_snapshot_id_flags_refs_and_150_cap",
+    "extra_tests": ["test_ac3_live_snapshot_runs_agent_desktop_once"],
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "target-snapshot/1 via build_envelope; fixture snapshot_id/flags kept; refs @<sid>:eN; 150-node cap -> truncated/complete; one agent-desktop call."
+  },
+  {
+    "ac_id": "F-078-AC-4",
+    "feature": "F-078",
+    "ac": "AC-4",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop.py",
+    "test_name": "test_ac4_typed_error_passthrough_single_call_no_retry_no_leak",
+    "extra_tests": ["test_ac4_nonzero_stderr_typed_code_passthrough_single_spawn"],
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "STALE_REF/AMBIGUOUS_TARGET pass through (409), exactly one _run_allowlisted call, no retry, masked message without raw tree."
+  },
+  {
+    "ac_id": "F-078-AC-5",
+    "feature": "F-078",
+    "ac": "AC-5",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop.py",
+    "test_name": "test_ac5_three_windows_ambiguous_target_candidates_409",
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "Three windows -> AMBIGUOUS_TARGET 409 with details.candidates = 3 stable ids; no auto-selection."
+  },
+  {
+    "ac_id": "F-078-AC-6",
+    "feature": "F-078",
+    "ac": "AC-6",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop.py",
+    "test_name": "test_ac6_ref_snapshot_project_boundaries_and_bad_args_zero_spawn",
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "Wrong sid/unknown snapshot/other-project -> STALE_REF 409; bad ref/action/args -> INVALID_ARGS 422; zero spawn; project boundary enforced."
+  },
+  {
+    "ac_id": "F-078-AC-7",
+    "feature": "F-078",
+    "ac": "AC-7",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop.py",
+    "test_name": "test_ac7_adapter_for_desktop_persistence_and_safe_logging",
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "TargetCore loads DesktopTargetAdapter; snapshot persisted; metadata-only logging; secret masking; no Rust/ipc/dependency/vision changes."
+  },
+  {
+    "ac_id": "F-079-AC-8",
+    "feature": "F-079",
+    "ac": "AC-8",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop_evidence.py",
+    "test_name": "test_ac8_desktop_target_kinds_constant_and_legacy_profiles_unchanged",
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "DESKTOP_TARGET_KINDS == MOBILE_TARGET_KINDS == ('screenshot','log','ui_tree'); V2_KINDS/PROCESS_EVIDENCE_KINDS unchanged; no ladder step >= 8 (repo schema v9; AC-8 literal v7 wording is non-blocking drift)."
+  },
+  {
+    "ac_id": "F-079-AC-9",
+    "feature": "F-079",
+    "ac": "AC-9",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop_evidence.py",
+    "test_name": "test_ac9_evidence_profile_target_kind_mapping_and_pre_migration_db",
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "_evidence_profile maps desktop -> DESKTOP_TARGET_KINDS, android/ios -> MOBILE_TARGET_KINDS, command -> PROCESS_EVIDENCE_KINDS, else V2_KINDS; missing target_bindings table -> V2_KINDS without crash."
+  },
+  {
+    "ac_id": "F-079-AC-10",
+    "feature": "F-079",
+    "ac": "AC-10",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop_evidence.py",
+    "test_name": "test_ac10_desktop_machine_checks_pass_fail_and_negative_control",
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "role_state/ui_contains/ui_not_contains/app_running via evaluate_machine_checks; fail overrides exit-code-0 PASS to FAIL; check_results_json persisted; no machine_checks -> None."
+  },
+  {
+    "ac_id": "F-079-AC-11",
+    "feature": "F-079",
+    "ac": "AC-11",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop_evidence.py",
+    "test_name": "test_ac11_desktop_log_and_evidence_stay_clean_and_inside_root",
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "App logs carry metadata only (snapshot_id, node count, flags, error code); secrets masked with REDACTED placeholders; ui_tree.json stays under evidence root via EvidenceStore."
+  },
+  {
+    "ac_id": "F-079-AC-12",
+    "feature": "F-079",
+    "ac": "AC-12",
+    "file": "services/agent-orchestrator/tests/test/test_target_desktop_evidence.py",
+    "test_name": "test_ac12_desktop_bundle_verify_sha256_and_incomplete_never_pass",
+    "status": "pass",
+    "revision": "1da95b660b65388a506c4fac1d0d3411bb3af38f",
+    "note": "Desktop bundle verify with required=DESKTOP_TARGET_KINDS: complete when all three kinds hash-match; missing ui_tree or tampered hash -> incomplete and never PASS; no new dependency."
+  }
+]

@@ -123,7 +123,7 @@ schema v7, settings/API, acceptance seed, thứ tự scaffold:
 | Module | Tên | Feature | Đợt | Phụ thuộc | Cỡ | Trạng thái (2026-12-21) |
 |---|---|---|---|---|---|---|
 | M-021 | Mobile & Target Core | F-074..F-077 | P7.2-P7.3 | M-006, M-005, M-010, M-013, M-015 | L | **released** `81b4c40f0` |
-| M-022 | Desktop App Target | F-078..F-079 | P7.3 | M-021, M-006, M-013, M-015 | M-L | **blocked** — record khôi phục 2026-12-21 (`241ad9b8f` BA Pass, `c4da69263` module-brief/implementations); thiếu `_state.md`: `ai-kit-scaffold` MCP không có field `repair`, cần operator chạy `ai-kit sdlc scaffold module --repair --id M-022 …` |
+| M-022 | Desktop App Target | F-078..F-079 | P7.3 | M-021, M-006, M-013, M-015 | M-L | **released** `1da95b660` |
 | M-023 | Context Compression & Project Memory | F-080..F-081 | P7.1-P7.2 | M-002, M-003, M-004, M-015 | L | **released** `484e4a39c` |
 | M-024 | Web Security Testing (DAST) | F-082..F-085 | P7.3-P7.4 | M-010, M-013, M-015, M-009, M-003 | M (+L) | **released** `0ea35fa68` |
 | M-025 | Vision Locator Fallback | F-086..F-088 | P7.2 | M-006, M-003, M-004, M-013, M-015 | M | **released** `09ba79541` |

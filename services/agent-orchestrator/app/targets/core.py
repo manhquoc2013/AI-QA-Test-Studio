@@ -57,7 +57,7 @@ def _safe_path_segment(value: Any) -> bool:
 
 
 class TargetCore:
-    """One seam over web/android/ios adapters, the v7 store and the profile API."""
+    """One seam over web/android/ios/desktop adapters, the v7 store and the profile API."""
 
     def __init__(
         self,
@@ -113,7 +113,13 @@ class TargetCore:
                 raise TargetError("UNSUPPORTED_PLATFORM", "ios adapter is not installed") from None
             return ios_mod.IosTargetAdapter()
         if kind == "desktop":
-            raise TargetError("UNSUPPORTED_PLATFORM", "desktop adapter is not installed")
+            try:
+                from app.targets import desktop as desktop_mod
+            except ImportError:
+                raise TargetError(
+                    "UNSUPPORTED_PLATFORM", "desktop adapter is not installed"
+                ) from None
+            return desktop_mod.DesktopTargetAdapter(max_nodes=self._max_nodes)
         raise TargetError("INVALID_ARGS", f"unknown target kind {kind!r}")
 
     def snapshot(
@@ -146,7 +152,7 @@ class TargetCore:
                 raise TargetError("INVALID_ARGS", "web snapshot requires raw_tree")
             adapter = self._adapter_for("web")
             env = adapter.snapshot(raw_tree)
-        elif kind in ("android", "ios"):
+        elif kind in ("android", "ios", "desktop"):
             if not self._enabled_reader(project_id):
                 raise TargetError(
                     "TARGET_DISABLED",
@@ -163,10 +169,12 @@ class TargetCore:
                 }
             if kind == "android":
                 env = adapter.snapshot(profile, fixture_xml=raw_tree, enabled=True)
-            else:
+            elif kind == "ios":
                 env = adapter.snapshot(
                     profile, fixture_json=raw_tree, enabled=True, platform=None
                 )
+            else:
+                env = adapter.snapshot(profile, fixture_json=raw_tree, enabled=True)
         else:
             self._raise_unsupported(kind)
 
@@ -206,8 +214,6 @@ class TargetCore:
 
     @staticmethod
     def _raise_unsupported(kind: str) -> Any:
-        if kind == "desktop":
-            raise TargetError("UNSUPPORTED_PLATFORM", "desktop adapter is not installed")
         raise TargetError("INVALID_ARGS", f"unknown target kind {kind!r}")
 
     @staticmethod
@@ -285,6 +291,15 @@ class TargetCore:
             raise TargetError("STALE_REF", "ref belongs to another snapshot")
         if entry["kind"] == "web":
             raise TargetError("INVALID_ARGS", "web snapshot adapter does not support act")
+        if (
+            entry["kind"] in ("android", "ios", "desktop")
+            and entry.get("project_id") is not None
+            and not self._enabled_reader(entry["project_id"])
+        ):
+            raise TargetError(
+                "TARGET_DISABLED",
+                "targets.enabled is false for this project (opt-in required)",
+            )
         try:
             self._snapshots.move_to_end(snapshot_id)
         except AttributeError:

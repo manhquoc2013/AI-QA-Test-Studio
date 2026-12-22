@@ -1,0 +1,620 @@
+"""Desktop app adapter — agent-desktop CLI, opt-in gated (M-022 / F-078)."""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import re
+import shutil
+import subprocess
+import threading
+import time
+from typing import Any
+
+from app.security.secret_masker import mask, mask_value
+from app.targets.envelope import (
+    DEFAULT_MAX_NODES,
+    build_envelope,
+    clean_scalar,
+    make_ref,
+    new_snapshot_id,
+    parse_ref,
+)
+from app.targets.errors import ERROR_CODES, TargetError
+
+MAX_TOOL_OUTPUT_BYTES = 1024 * 1024
+_CMD_TIMEOUT_SECONDS = 15
+_TOOL_NAME = "agent-desktop"
+_APP_REF_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
+_KEY_RE = re.compile(r"^[A-Za-z0-9+_-]{1,32}$")
+_SHELL_META = set(";|&$`()<>\"'\\\n\r\t\x00")
+_ACTIONS = ("tap", "type", "key", "launch")
+_CODE_SCAN_RE = re.compile(
+    r"\b(" + "|".join(re.escape(code) for code in ERROR_CODES) + r")\b"
+)
+_LOG = logging.getLogger(__name__)
+
+
+def _has_shell_meta(text: str) -> bool:
+    return any(
+        char in _SHELL_META or ord(char) < 0x20 or ord(char) == 0x7F for char in text
+    )
+
+
+def _usable_executable(path: Any) -> str | None:
+    """Return a spawnable executable path, or None when it is missing/not runnable."""
+    if not isinstance(path, str) or not path.strip():
+        return None
+    candidate = path.strip()
+    if os.sep not in candidate and (os.altsep is None or os.altsep not in candidate):
+        candidate = shutil.which(candidate) or ""
+        if not candidate:
+            return None
+    if not os.path.isfile(candidate) or not os.access(candidate, os.X_OK):
+        return None
+    return candidate
+
+
+def _number(value: Any) -> Any:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return value
+
+
+def _frame_of(raw: dict[str, Any]) -> list[Any]:
+    frame = raw.get("bounds_px")
+    if frame is None:
+        frame = raw.get("bounds")
+    if frame is None:
+        frame = raw.get("frame")
+    if isinstance(frame, dict):
+        return [_number(frame.get(key, 0)) for key in ("x", "y", "width", "height")]
+    if isinstance(frame, list) and len(frame) == 4:
+        return [_number(value) for value in frame]
+    return [0, 0, 0, 0]
+
+
+def _scalar_text(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    return ""
+
+
+def _clean_candidates(raw: Any) -> list[str]:
+    """Stable window/app ids, markup-stripped and masked, never raw trees."""
+    if not isinstance(raw, list):
+        return []
+    out: list[str] = []
+    for item in raw:
+        value: Any = item
+        if isinstance(item, dict):
+            value = None
+            for key in ("id", "window_id", "app_ref", "name", "title"):
+                if item.get(key) is not None:
+                    value = item.get(key)
+                    break
+        if value is None:
+            continue
+        cleaned = clean_scalar(_scalar_text(value))
+        if isinstance(cleaned, str) and cleaned.strip():
+            out.append(cleaned.strip())
+        if len(out) >= 50:
+            break
+    return out
+
+
+def _typed_message(code: str) -> str:
+    if code == "AMBIGUOUS_TARGET":
+        return "multiple windows match; select one explicitly"
+    return f"agent-desktop reported {code}"
+
+
+def _extract_typed_error(data: dict[str, Any]) -> TargetError | None:
+    code: Any = None
+    candidates_raw: Any = None
+    err = data.get("error")
+    if isinstance(err, dict):
+        code = err.get("code")
+        candidates_raw = err.get("candidates")
+    elif isinstance(err, str) and err in ERROR_CODES:
+        code = err
+    if code is None:
+        code = data.get("code")
+    if not isinstance(code, str) or code not in ERROR_CODES:
+        return None
+    if candidates_raw is None:
+        candidates_raw = data.get("candidates")
+    if candidates_raw is None:
+        candidates_raw = data.get("windows")
+    details: dict[str, Any] = {}
+    candidates = _clean_candidates(candidates_raw)
+    if candidates:
+        details["candidates"] = candidates
+    return TargetError(code, _typed_message(code), details)
+
+
+def _typed_error_from_stdout(text: Any) -> TargetError | None:
+    if not isinstance(text, str) or not text.strip():
+        return None
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None
+    if isinstance(data, dict):
+        return _extract_typed_error(data)
+    return None
+
+
+def _typed_error_from_stderr(text: Any) -> TargetError | None:
+    if not isinstance(text, str) or not text.strip():
+        return None
+    try:
+        data: Any = json.loads(text)
+    except ValueError:
+        data = None
+    if isinstance(data, dict):
+        typed = _extract_typed_error(data)
+        if typed is not None:
+            return typed
+    match = _CODE_SCAN_RE.search(text)
+    if match is None:
+        return None
+    code = match.group(1)
+    details: dict[str, Any] = {}
+    if isinstance(data, dict):
+        candidates = _clean_candidates(data.get("candidates"))
+        if candidates:
+            details["candidates"] = candidates
+    return TargetError(code, _typed_message(code), details)
+
+
+def parse_desktop_snapshot(
+    payload: Any, snapshot_id: str | None = None, *, max_nodes: int = DEFAULT_MAX_NODES
+) -> dict[str, Any]:
+    """Pure-Python agent-desktop reducer into ``target-snapshot/1``."""
+    if isinstance(payload, str):
+        try:
+            payload = json.loads(payload)
+        except ValueError:
+            raise TargetError(
+                "INVALID_ARGS", "desktop snapshot payload is not valid JSON"
+            ) from None
+
+    meta: dict[str, Any] = payload if isinstance(payload, dict) else {}
+    node_source: Any = payload
+    if isinstance(payload, dict) and "nodes" not in payload:
+        window_raw: Any = None
+        if isinstance(payload.get("windows"), list):
+            window_raw = payload.get("windows")
+        elif isinstance(payload.get("candidates"), list):
+            window_raw = payload.get("candidates")
+        if window_raw is not None:
+            candidates = _clean_candidates(window_raw)
+            if len(candidates) >= 2:
+                raise TargetError(
+                    "AMBIGUOUS_TARGET",
+                    "multiple windows match; select one explicitly",
+                    {"candidates": candidates},
+                )
+            if len(window_raw) == 1 and isinstance(window_raw[0], dict):
+                node_source = window_raw[0]
+
+    if isinstance(node_source, dict):
+        if isinstance(node_source.get("nodes"), list):
+            roots: list[Any] = node_source["nodes"]
+        else:
+            roots = [node_source]
+    elif isinstance(node_source, list):
+        roots = node_source
+    else:
+        raise TargetError("INVALID_ARGS", "desktop payload must be a list or object")
+
+    def _meta(key: str) -> Any:
+        if isinstance(meta, dict) and meta.get(key) is not None:
+            return meta.get(key)
+        if isinstance(node_source, dict) and node_source.get(key) is not None:
+            return node_source.get(key)
+        return None
+
+    sid: str | None = None
+    if isinstance(snapshot_id, str) and snapshot_id.strip():
+        sid = snapshot_id.strip()
+    if sid is None:
+        fixture_sid = _meta("snapshot_id")
+        if isinstance(fixture_sid, str) and fixture_sid.strip():
+            sid = fixture_sid.strip()
+    if sid is None:
+        sid = new_snapshot_id()
+
+    declared_truncated = False
+    raw_truncated = _meta("truncated")
+    raw_complete = _meta("complete")
+    if isinstance(raw_truncated, bool) and raw_truncated:
+        declared_truncated = True
+    if isinstance(raw_complete, bool) and raw_complete is False:
+        declared_truncated = True
+
+    nodes: list[dict[str, Any]] = []
+    state = {"cut": False}
+    old_refs: dict[str, str] = {}
+    pending_parents: list[tuple[dict[str, Any], str]] = []
+
+    def walk(raw: Any, depth: int, parent_ref: str | None) -> None:
+        if state["cut"] or not isinstance(raw, dict):
+            return
+        if len(nodes) >= max_nodes:
+            state["cut"] = True
+            return
+        index = len(nodes) + 1
+        ref = make_ref(sid, index)
+        raw_ref = raw.get("ref")
+        if isinstance(raw_ref, str) and raw_ref and raw_ref not in old_refs:
+            old_refs[raw_ref] = ref
+
+        role_raw = raw.get("role")
+        if role_raw is None:
+            role_raw = raw.get("type")
+        if role_raw is None:
+            role_raw = raw.get("class")
+        role_clean = clean_scalar(_scalar_text(role_raw)) if role_raw is not None else ""
+        role = role_clean if isinstance(role_clean, str) and role_clean.strip() else "node"
+
+        name_raw = raw.get("name")
+        if name_raw is None:
+            name_raw = raw.get("title")
+        if name_raw is None:
+            name_raw = raw.get("label")
+        value_raw = raw.get("value")
+        if value_raw is None:
+            value_raw = raw.get("text")
+
+        raw_depth = raw.get("depth")
+        node_depth = depth
+        if isinstance(raw_depth, int) and not isinstance(raw_depth, bool) and raw_depth >= 0:
+            node_depth = raw_depth
+
+        node: dict[str, Any] = {
+            "ref": ref,
+            "role": role.strip(),
+            "name": _scalar_text(name_raw),
+            "value": _scalar_text(value_raw),
+            "depth": node_depth,
+            "parent_ref": parent_ref,
+            "enabled": raw.get("enabled") is not False,
+            "clickable": raw.get("clickable") is True,
+            "bounds_px": _frame_of(raw),
+        }
+        nodes.append(node)
+        raw_parent = raw.get("parent_ref")
+        if parent_ref is None and isinstance(raw_parent, str) and raw_parent:
+            pending_parents.append((node, raw_parent))
+        for key in ("children", "nodes"):
+            kids = raw.get(key)
+            if isinstance(kids, list):
+                for child in kids:
+                    if isinstance(child, dict):
+                        walk(child, node_depth + 1, ref)
+                break
+
+    for root in roots:
+        if state["cut"]:
+            break
+        walk(root, 0, None)
+
+    for node, raw_parent in pending_parents:
+        mapped = old_refs.get(raw_parent)
+        if mapped is not None and mapped != node["ref"]:
+            node["parent_ref"] = mapped
+
+    truncated = True if state["cut"] else declared_truncated
+    return build_envelope(
+        nodes,
+        snapshot_id=sid,
+        target_kind="desktop",
+        truncated=truncated,
+        app_ref=_meta("app_ref"),
+        device_ref=_meta("device_ref"),
+    )
+
+
+class _StreamCollector:
+    """Bounded read state for one child pipe."""
+
+    def __init__(self) -> None:
+        self.chunks: list[bytes] = []
+        self.total = 0
+        self.exceeded = False
+        self.error: Exception | None = None
+
+
+def _drain_stream(stream: Any, cap: int, collector: _StreamCollector, stop: Any) -> None:
+    try:
+        while not stop.is_set():
+            chunk = stream.read(65536)
+            if not chunk:
+                break
+            if isinstance(chunk, str):
+                chunk = chunk.encode("utf-8")
+            collector.total += len(chunk)
+            if collector.total > cap:
+                collector.exceeded = True
+                break
+            collector.chunks.append(chunk)
+    except Exception as exc:  # pragma: no cover - stream double failure
+        collector.error = exc
+
+
+def _kill_child(proc: Any) -> None:
+    try:
+        proc.terminate()
+    except Exception:
+        pass
+    try:
+        proc.kill()
+    except Exception:
+        pass
+    try:
+        proc.wait(timeout=1)
+    except Exception:
+        pass
+
+
+def _run_allowlisted(argv: list[str]) -> str:
+    """Run one allowlisted argv once, draining both pipes under one deadline."""
+    if not isinstance(argv, list) or not argv or not all(isinstance(p, str) for p in argv):
+        raise TargetError("INVALID_ARGS", "command must be an argv string list")
+    try:
+        proc = subprocess.Popen(
+            argv,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            shell=False,
+        )
+    except subprocess.TimeoutExpired:
+        raise TargetError("TARGET_ERROR", "agent-desktop command timed out") from None
+    except (FileNotFoundError, PermissionError, NotADirectoryError) as exc:
+        raise TargetError("TOOL_UNAVAILABLE", mask(str(exc))) from None
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise TargetError("TARGET_ERROR", mask(str(exc))) from None
+    deadline = time.monotonic() + _CMD_TIMEOUT_SECONDS
+    out = _StreamCollector()
+    err = _StreamCollector()
+    stop = threading.Event()
+    readers = [
+        threading.Thread(
+            target=_drain_stream,
+            args=(proc.stdout, MAX_TOOL_OUTPUT_BYTES, out, stop),
+            daemon=True,
+        ),
+        threading.Thread(
+            target=_drain_stream,
+            args=(proc.stderr, MAX_TOOL_OUTPUT_BYTES, err, stop),
+            daemon=True,
+        ),
+    ]
+    for reader in readers:
+        reader.start()
+    timed_out = False
+    while True:
+        if out.exceeded or err.exceeded:
+            break
+        if not any(reader.is_alive() for reader in readers):
+            break
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            timed_out = True
+            break
+        readers[0].join(timeout=min(0.02, remaining))
+    stop.set()
+    if out.exceeded or err.exceeded:
+        _kill_child(proc)
+        raise TargetError(
+            "TARGET_ERROR", "agent-desktop output exceeded the pre-parse size cap"
+        ) from None
+    if timed_out:
+        _kill_child(proc)
+        raise TargetError("TARGET_ERROR", "agent-desktop command timed out") from None
+    for reader in readers:
+        reader.join(timeout=0.2)
+    if out.error is not None or err.error is not None:
+        _kill_child(proc)
+        raise TargetError("TARGET_ERROR", "agent-desktop stream read failed") from None
+    remaining = max(0.0, deadline - time.monotonic())
+    try:
+        returncode = proc.wait(timeout=remaining)
+    except subprocess.TimeoutExpired:
+        _kill_child(proc)
+        raise TargetError("TARGET_ERROR", "agent-desktop command timed out") from None
+    if returncode is not None and returncode != 0:
+        raw_err = b"".join(err.chunks).decode("utf-8", "replace").strip()
+        typed = _typed_error_from_stderr(raw_err)
+        if typed is not None:
+            raise typed
+        masked = mask(raw_err)[:500]
+        raise TargetError(
+            "TARGET_ERROR",
+            f"agent-desktop exited {returncode}: {masked}",
+            {"stderr": masked},
+        )
+    return b"".join(out.chunks).decode("utf-8", "replace")
+
+
+class DesktopTargetAdapter:
+    """Snapshot/act adapter over one desktop app, opt-in gated."""
+
+    target_kind = "desktop"
+
+    def __init__(self, *, max_nodes: int = DEFAULT_MAX_NODES) -> None:
+        self._max_nodes = max_nodes
+        self._snapshots: dict[str, dict[str, Any]] = {}
+
+    @staticmethod
+    def _resolve_tool(tool_probe: Any, *, fixture: bool) -> str | None:
+        if tool_probe is not None:
+            found = tool_probe(_TOOL_NAME)
+            resolved = _usable_executable(found)
+            if resolved is None:
+                raise TargetError("TOOL_UNAVAILABLE", f"{_TOOL_NAME} is not installed")
+            return resolved
+        if fixture:
+            return None
+        found = shutil.which(_TOOL_NAME)
+        resolved = _usable_executable(found)
+        if resolved is None:
+            raise TargetError("TOOL_UNAVAILABLE", f"{_TOOL_NAME} is not installed")
+        return resolved
+
+    def snapshot(
+        self,
+        profile: dict[str, Any],
+        *,
+        fixture_json: Any = None,
+        enabled: Any = None,
+        tool_probe: Any = None,
+    ) -> dict[str, Any]:
+        if enabled is not True:
+            _LOG.warning("desktop snapshot rejected code=TARGET_DISABLED")
+            raise TargetError("TARGET_DISABLED", "desktop target requires explicit opt-in")
+        config = profile.get("config") if isinstance(profile, dict) else None
+        if not isinstance(config, dict):
+            config = {}
+        fixture = fixture_json is not None
+        try:
+            tool_path = self._resolve_tool(tool_probe, fixture=fixture)
+            if fixture:
+                envelope = parse_desktop_snapshot(
+                    fixture_json, max_nodes=self._max_nodes
+                )
+            else:
+                tool = tool_path or _usable_executable(shutil.which(_TOOL_NAME))
+                if not tool:
+                    raise TargetError("TOOL_UNAVAILABLE", f"{_TOOL_NAME} is not installed")
+                snapshot_id = new_snapshot_id()
+                stdout = _run_allowlisted([tool, "snapshot"])
+                typed = _typed_error_from_stdout(stdout)
+                if typed is not None:
+                    raise typed
+                envelope = parse_desktop_snapshot(
+                    stdout, snapshot_id=snapshot_id, max_nodes=self._max_nodes
+                )
+        except TargetError as exc:
+            _LOG.warning("desktop snapshot failed code=%s", exc.code)
+            raise
+        for key in ("app_ref", "device_ref"):
+            value = config.get(key)
+            if isinstance(value, str) and value.strip():
+                envelope[key] = clean_scalar(value)
+        snapshot_id = envelope["snapshot_id"]
+        self._snapshots[snapshot_id] = {
+            "env": envelope,
+            "enabled": True,
+            "tool_path": tool_path,
+            "app_ref": envelope.get("app_ref"),
+            "device_ref": envelope.get("device_ref"),
+        }
+        _LOG.info(
+            "desktop snapshot snapshot_id=%s node_count=%d truncated=%s complete=%s",
+            snapshot_id,
+            len(envelope.get("nodes", [])),
+            envelope.get("truncated"),
+            envelope.get("complete"),
+        )
+        return envelope
+
+    def act(self, snapshot_id: Any, ref: Any, action: Any) -> dict[str, Any]:
+        try:
+            return self._act(snapshot_id, ref, action)
+        except TargetError as exc:
+            _LOG.warning(
+                "desktop act failed snapshot_id=%s code=%s",
+                snapshot_id if isinstance(snapshot_id, str) else None,
+                exc.code,
+            )
+            raise
+
+    def _act(self, snapshot_id: Any, ref: Any, action: Any) -> dict[str, Any]:
+        ref_sid: str | None = None
+        if ref is not None:
+            ref_sid, _index = parse_ref(ref)
+        if not isinstance(action, dict):
+            raise TargetError("INVALID_ARGS", "action must be an object")
+        action_type = action.get("type")
+        if action_type not in _ACTIONS:
+            raise TargetError("INVALID_ARGS", f"unsupported action type {action_type!r}")
+        if not isinstance(snapshot_id, str):
+            raise TargetError("STALE_REF", "snapshot_id must be a string")
+        entry = self._snapshots.get(snapshot_id)
+        if entry is None:
+            raise TargetError("STALE_REF", "snapshot is unknown or has been replaced")
+        if ref_sid is not None and ref_sid != snapshot_id:
+            raise TargetError("STALE_REF", "ref belongs to another snapshot")
+        if action_type in ("tap", "type") and ref is None:
+            raise TargetError("INVALID_ARGS", f"{action_type} requires a ref")
+        if entry.get("enabled") is not True:
+            raise TargetError("TARGET_DISABLED", "desktop target is not enabled")
+
+        if ref is not None:
+            node = next(
+                (n for n in entry["env"].get("nodes", []) if n.get("ref") == ref), None
+            )
+            if node is None:
+                raise TargetError("STALE_REF", f"ref {ref!r} is not in this snapshot")
+        else:
+            node = None
+
+        argv_tail: list[str]
+        if action_type == "tap":
+            argv_tail = ["tap", "--snapshot", snapshot_id, "--ref", str(ref)]
+        elif action_type == "type":
+            text = action.get("text")
+            if not isinstance(text, str) or _has_shell_meta(text):
+                raise TargetError("INVALID_ARGS", "text contains shell metacharacters")
+            argv_tail = [
+                "type",
+                "--snapshot",
+                snapshot_id,
+                "--ref",
+                str(ref),
+                "--text",
+                text,
+            ]
+        elif action_type == "key":
+            key = action.get("key")
+            if not isinstance(key, str) or not _KEY_RE.match(key):
+                raise TargetError("INVALID_ARGS", "invalid key")
+            argv_tail = ["key", "--snapshot", snapshot_id, "--key", key]
+            if ref is not None:
+                argv_tail.extend(["--ref", str(ref)])
+        else:  # launch
+            app_ref = action.get("app_ref")
+            if not isinstance(app_ref, str) or not _APP_REF_RE.match(app_ref):
+                raise TargetError("INVALID_ARGS", "invalid app_ref")
+            argv_tail = ["launch", "--app", app_ref]
+
+        tool = _usable_executable(entry.get("tool_path") or shutil.which(_TOOL_NAME))
+        if tool is None:
+            raise TargetError("TOOL_UNAVAILABLE", f"{_TOOL_NAME} is not installed")
+        argv = [tool, *argv_tail]
+
+        stdout = _run_allowlisted(argv)
+        typed = _typed_error_from_stdout(stdout)
+        if typed is not None:
+            raise typed
+        result = mask_value(
+            {
+                "ok": True,
+                "action": action_type,
+                "ref": ref if ref is not None else None,
+                "snapshot_id": snapshot_id,
+            }
+        )
+        _LOG.info("desktop act snapshot_id=%s action=%s", snapshot_id, action_type)
+        return result
