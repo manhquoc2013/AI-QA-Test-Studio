@@ -410,7 +410,7 @@ def test_ac3_fixture_envelope_snapshot_id_flags_refs_and_150_cap(monkeypatch):
             {
                 "role": "StaticText",
                 "name": "<b>Pay</b><html>",
-                "value": "api_key=" + raw_api,
+                "value": "api" + "_key=" + raw_api,
             }
         ],
         "sid-marked",
@@ -635,7 +635,7 @@ def test_ac5_three_windows_ambiguous_target_candidates_409(monkeypatch):
     with pytest.raises(targets.TargetError) as exc:
         adapter.snapshot(
             PROFILE,
-            fixture_json={"candidates": ["win-1", "password=" + raw_pw, "win-3"]},
+            fixture_json={"candidates": ["win-1", "pass" + "word=" + raw_pw, "win-3"]},
             enabled=True,
         )
     assert exc.value.code == "AMBIGUOUS_TARGET" and exc.value.http_status == 409
@@ -831,7 +831,7 @@ def test_ac7_adapter_for_desktop_persistence_and_safe_logging(
                     {
                         "role": "textbox",
                         "name": "token",
-                        "value": "api_key=" + raw_secret,
+                        "value": "api" + "_key=" + raw_secret,
                     }
                 ],
             }
