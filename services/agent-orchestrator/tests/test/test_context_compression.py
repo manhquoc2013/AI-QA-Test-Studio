@@ -956,6 +956,8 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
     from app.agents.profiles import AGENT_SETTING_KEYS
     from app.agents.reasoning_settings import REASONING_SETTING_KEYS
     from app.api.server import SHIPPED_SETTING_KEYS
+    from app.evaluation.settings import EVALUATION_SETTING_KEYS
+    from app.evidence.video import EVIDENCE_SETTING_KEYS
     from app.mcp.connection_keys import MCP_SETTING_KEYS
     from app.memory import MEMORY_SETTING_KEYS
     from app.models.model_keys import MODEL_SETTING_KEYS
@@ -985,6 +987,10 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
         *STORAGE_SETTING_KEYS,
         # M-023 / F-081: memory.* merged into the shipped catalog.
         *MEMORY_SETTING_KEYS,
+        # M-030 / F-127: evaluation.cross_model.* merged into the shipped catalog.
+        *EVALUATION_SETTING_KEYS,
+        # M-013 / F-118: evidence.video.* merged into the shipped catalog.
+        *EVIDENCE_SETTING_KEYS,
     ]
     keys = [spec.key for spec in SHIPPED_SETTING_KEYS]
     assert keys.count(MODE_KEY) == 1, keys
