@@ -7,10 +7,21 @@ dev/05-dev-w1-core-storage.md.
 from app.schemas.sop_models import (  # noqa: F401
     AutomationRef,
     Scenario,
+    SuiteCase,
     SopArtifact,
     Story,
     TestCase,
+    TestSuite,
     TestStep,
 )
 
-__all__ = ["AutomationRef", "SopArtifact", "Story", "Scenario", "TestCase", "TestStep"]
+__all__ = [
+    "AutomationRef",
+    "SopArtifact",
+    "Story",
+    "Scenario",
+    "TestCase",
+    "TestStep",
+    "TestSuite",
+    "SuiteCase",
+]

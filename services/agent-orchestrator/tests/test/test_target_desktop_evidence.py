@@ -65,7 +65,7 @@ def _seed_case(
         (case_id, case_id, json.dumps(payload or {}), "2026-01-01T00:00:00Z"),
     )
     if target_kind is not None:
-        assert migrations.current_version(conn) == 9, "target_bindings requires schema v9"
+        assert migrations.current_version(conn) == 10, "target_bindings requires schema v9+"
         conn.execute(
             "INSERT INTO target_bindings (case_id, step_no, target_kind, role, name,"
             " locator_json, updated_at) VALUES (?, 1, ?, 'button', 'Login', '{}', ?)",
@@ -181,8 +181,8 @@ def test_ac8_desktop_target_kinds_constant_and_legacy_profiles_unchanged():
     # The brief literal says SCHEMA_VERSION == 7 / no _LADDER entry >= 8, written
     # before M-021 raised the schema head to v9. The operative invariant of F-079
     # is "adds no migration", so assert today's head and no step above it.
-    assert migrations.SCHEMA_VERSION == 9, "F-079 adds no new migration step"
-    assert [key for key in migrations._LADDER if key >= 10] == []
+    assert migrations.SCHEMA_VERSION == 10, "F-079 adds no new migration step"
+    assert [key for key in migrations._LADDER if key >= 11] == []
 
 
 # --------------------------------------------------------------------- AC-9
@@ -191,7 +191,7 @@ def test_ac9_evidence_profile_target_kind_mapping_and_pre_migration_db(tmp_path)
     from app.repository.repository import Repository
 
     conn = _fresh_db(tmp_path)
-    assert migrations.current_version(conn) == 9
+    assert migrations.current_version(conn) == 10
     _seed_case(conn, "case-desktop", payload={}, target_kind="desktop")
     _seed_case(conn, "case-android", payload={}, target_kind="android")
     _seed_case(conn, "case-ios", payload={}, target_kind="ios")

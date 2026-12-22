@@ -14,8 +14,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[4]
 MIGRATIONS = ROOT / "services" / "agent-orchestrator" / "app" / "storage" / "migrations.py"
 
-#: Git blob identity of app/storage/migrations.py at M-031 baseline (0 diff, AC-10).
-PINNED_MIGRATIONS_BLOB = "d6a7119f3935986e93ff897aa829a2e587a93a2d"
+#: Git blob identity of app/storage/migrations.py at the v10 head (F-106 AC-24
+#: re-pin; the index itself is unchanged since the v8 step).
+PINNED_MIGRATIONS_BLOB = "c889adefcae0e24d559a753ab8d9c6b7f7681728"
 
 INDEX_NAME = "idx_runs_case_created"
 
@@ -67,8 +68,8 @@ def test_f103_ac10_idx_runs_case_created_exists_and_serves_case_time_query(
     from app.storage import migrations as migrations_module
     from app.storage.migrations import SCHEMA_VERSION, migrate
 
-    assert SCHEMA_VERSION == 9, (
-        f"M-031 F-103 must leave SCHEMA_VERSION at 9 (M-023 head); got {SCHEMA_VERSION}"
+    assert SCHEMA_VERSION == 10, (
+        f"F-106 raises the schema head to 10; got {SCHEMA_VERSION}"
     )
 
     # (a) fresh file database: initialize + migrate to head.
@@ -99,8 +100,8 @@ def test_f103_ac10_idx_runs_case_created_exists_and_serves_case_time_query(
         legacy.execute("PRAGMA user_version = 7")
         legacy.commit()
         assert INDEX_NAME not in _index_names(legacy)
-        assert migrate(legacy) == 9
-        assert int(legacy.execute("PRAGMA user_version").fetchone()[0]) == 9
+        assert migrate(legacy) == 10
+        assert int(legacy.execute("PRAGMA user_version").fetchone()[0]) == 10
         _assert_index_contract(legacy, "v7->v8")
     finally:
         legacy.close()
@@ -108,6 +109,6 @@ def test_f103_ac10_idx_runs_case_created_exists_and_serves_case_time_query(
     # migrations.py itself still declares the index once and stays at v8 (std-only).
     source = MIGRATIONS.read_text(encoding="utf-8")
     assert source.count(INDEX_NAME) >= 1, "migrations.py no longer declares the index"
-    assert "SCHEMA_VERSION = 9" in source, "migrations.py SCHEMA_VERSION is no longer 9"
+    assert "SCHEMA_VERSION = 10" in source, "migrations.py SCHEMA_VERSION is no longer 10"
     assert sqlite3.sqlite_version  # SQLite available, no stub
-    assert migrations_module.SCHEMA_VERSION == 9
+    assert migrations_module.SCHEMA_VERSION == 10

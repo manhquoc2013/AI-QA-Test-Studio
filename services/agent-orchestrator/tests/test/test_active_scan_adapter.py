@@ -689,8 +689,8 @@ def test_f085_ac6_p7_locked_defaults_schema_and_v2_kinds_unchanged(tmp_path):
     assert by_key["security.scan.active_enabled"].default is False
     assert all(spec.secret is False for spec in keys)
 
-    assert migrations.SCHEMA_VERSION == 9
-    assert sorted(migrations._LADDER.keys()) == [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    assert migrations.SCHEMA_VERSION == 10
+    assert sorted(migrations._LADDER.keys()) == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     assert V2_KINDS == ("screenshot", "trace", "video", "log")
     assert PROCESS_EVIDENCE_KINDS == ("log",)
     assert MOBILE_TARGET_KINDS == ("screenshot", "log", "ui_tree")

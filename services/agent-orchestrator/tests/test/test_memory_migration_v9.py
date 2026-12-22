@@ -57,8 +57,8 @@ LEGACY_FINGERPRINT = "a" * 64
 
 
 def _require_v9() -> None:
-    assert migrations.SCHEMA_VERSION == 9, (
-        "F-081 AC-10 requires SCHEMA_VERSION == 9, got "
+    assert migrations.SCHEMA_VERSION >= 9, (
+        "F-081 AC-10 requires SCHEMA_VERSION >= 9, got "
         f"{migrations.SCHEMA_VERSION}"
     )
     assert 9 in getattr(migrations, "_LADDER", {}), "migration ladder has no step 9"
@@ -100,7 +100,7 @@ def _seed_project(conn: sqlite3.Connection, project_id: str) -> None:
 def _fresh_v9(tmp_path: Path, name: str = "fresh.db") -> sqlite3.Connection:
     _require_v9()
     conn = _new_base(tmp_path, name)
-    assert migrations.migrate(conn) == 9
+    assert migrations.migrate(conn) == migrations.SCHEMA_VERSION
     _seed_project(conn, PROJECT_ID)
     _seed_project(conn, OTHER_PROJECT)
     return conn
@@ -218,8 +218,8 @@ def test_f081_ac10_fresh_db_reaches_v9_with_full_shape_constraints_and_indexes(
     """F-081-AC-10: fresh DB at v9 has 16 columns, defaults, CHECKs, indexes, FTS option."""
     _require_v9()
     conn = _fresh_v9(tmp_path)
-    assert migrations.current_version(conn) == 9
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 9
+    assert migrations.current_version(conn) == migrations.SCHEMA_VERSION
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == migrations.SCHEMA_VERSION
 
     columns = _columns(conn, "project_memories")
     assert set(columns) == set(V7_COLUMNS) | V9_ADDED_COLUMNS, columns
@@ -307,9 +307,9 @@ def test_f081_ac10_v8_fixture_converges_with_fresh_schema_and_keeps_legacy_row(
     before = _schema_objects(fixture)
     assert "ux_pm_active" not in before and "ix_pm_scope" not in before
 
-    assert migrations.migrate(fixture) == 9
-    assert migrations.current_version(fixture) == 9
-    assert fixture.execute("PRAGMA user_version").fetchone()[0] == 9
+    assert migrations.migrate(fixture) == migrations.SCHEMA_VERSION
+    assert migrations.current_version(fixture) == migrations.SCHEMA_VERSION
+    assert fixture.execute("PRAGMA user_version").fetchone()[0] == migrations.SCHEMA_VERSION
 
     assert _schema_signature(fixture) == _schema_signature(fresh), (
         "v8→v9 migrated shape must match the fresh v9 shape"
@@ -378,7 +378,7 @@ def test_f081_ac10_migrate_is_idempotent_no_ddl_and_one_fts_doc_per_memory(
     """F-081-AC-10: a second migrate() runs no DDL and duplicates no FTS doc."""
     _require_v9()
     fixture = _v8_fixture(tmp_path, "idem.db")
-    assert migrations.migrate(fixture) == 9
+    assert migrations.migrate(fixture) == migrations.SCHEMA_VERSION
     objects_after_first = _schema_objects(fixture)
     assert fixture.execute(
         "SELECT COUNT(*) FROM project_memories_fts WHERE memory_id = ?", (LEGACY_ID,)
@@ -387,7 +387,7 @@ def test_f081_ac10_migrate_is_idempotent_no_ddl_and_one_fts_doc_per_memory(
     events: list[str] = []
     fixture.set_trace_callback(events.append)
     try:
-        assert migrations.migrate(fixture) == 9
+        assert migrations.migrate(fixture) == migrations.SCHEMA_VERSION
     finally:
         fixture.set_trace_callback(None)
     joined = " ".join(str(event) for event in events).upper()
@@ -442,8 +442,8 @@ def test_f081_ac10_step_nine_failure_rolls_back_to_v8_and_retry_succeeds(
     ).fetchone()[0] == 1
 
     # recovery: clearing the fault lets the same step finish cleanly
-    assert migrations.migrate(broken) == 9
-    assert migrations.current_version(broken) == 9
+    assert migrations.migrate(broken) == migrations.SCHEMA_VERSION
+    assert migrations.current_version(broken) == migrations.SCHEMA_VERSION
     assert broken.execute(
         "SELECT content, status, confidence FROM project_memories WHERE id = ?",
         (LEGACY_ID,),
