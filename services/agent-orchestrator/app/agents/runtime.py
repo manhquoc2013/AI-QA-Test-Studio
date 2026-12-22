@@ -614,6 +614,26 @@ class AgentRuntime:
         """Alias kept for callers that name the model backend ``client``."""
         return getattr(self._llm, "inner", self._llm)
 
+    def complete(
+        self,
+        *,
+        system: str,
+        user: str,
+        model: str | None = None,
+        max_tokens: int | None = None,
+        reasoning_effort: str | None = None,
+        temperature: float | None = None,
+    ) -> str:
+        """Plain completion through the driven client, binding fallback included."""
+        return self._ledgered.complete(
+            system=system,
+            user=user,
+            model=model,
+            max_tokens=max_tokens,
+            reasoning_effort=reasoning_effort,
+            temperature=temperature,
+        )
+
     @property
     def remaining_budget(self) -> int | None:
         """Budget left for the next attempt; ``None`` when the runtime is unbounded."""
