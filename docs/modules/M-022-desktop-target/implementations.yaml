@@ -1,0 +1,21 @@
+module_id: M-022
+module_name: "Desktop App Target"
+type: bounded-context
+slug: desktop-target
+
+# Map logical module → physical implementations across apps/services/libs.
+# Updated by `from-code` Phase 5 (auto-detect) or `dev` agent (manual).
+implementations:
+  apps: []
+  services: ["services/agent-orchestrator"]
+  libs: []
+  packages: []
+
+# Stakeholder roster (BA fills business-owner; tech-lead fills tech-lead)
+stakeholders:
+  business-owner: ""
+  tech-lead: ""
+  qa-lead: ""
+
+# Cross-references
+depends_on: ["M-021","M-006","M-013","M-015"]
