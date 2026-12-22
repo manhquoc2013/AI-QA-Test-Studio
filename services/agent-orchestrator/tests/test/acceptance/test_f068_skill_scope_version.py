@@ -1409,7 +1409,9 @@ def test_ac17_two_apps_keep_separate_selection_trails(tmp_path: Path, monkeypatc
     try:
         def runtime_of(app: Any) -> Any:
             factory = app.state.llm_factory
-            factory.resolve_binding = lambda role: SimpleNamespace(fallback=None, max_tokens=None)
+            factory.resolve_binding = lambda role: SimpleNamespace(
+                fallback=None, max_tokens=None, provider_id="test-provider"
+            )
             factory._client = lambda binding, role: object()
             return factory.runtime_for("architect")
 
