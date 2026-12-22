@@ -1,6 +1,7 @@
 """Agent profile registry (M-028 / F-093): ``agents.profiles`` over the M-015 ladder.
 
-A profile is a closed 9-field record per LLM role, stored as one whole map
+A profile is a closed 10-field record per LLM role (F-125 adds the optional
+``tier`` pin, 1..4 or null), stored as one whole map
 ``{role: {field: value}}`` at any scope (deepest layer wins; absent roles take
 the catalog defaults). Every write goes through :func:`validate_profile_map`
 (also from the generic ``/settings/{key}`` path), so an unknown role/field, a
@@ -31,7 +32,7 @@ PROFILES_SETTING_KEY = SettingKey(
     type="object",
     default={},
     secret=False,
-    description="Per-LLM-role agent profiles {role: {field: value}} (closed 9-field schema).",
+    description="Per-LLM-role agent profiles {role: {field: value}} (closed 10-field schema; tier additive).",
 )
 
 #: Both M-028 keys in one tuple ``app.api.server`` merges into SHIPPED_SETTING_KEYS.
@@ -47,12 +48,15 @@ PROFILE_FIELDS: tuple[str, ...] = (
     "skill_allowlist",
     "mcp_policy_role",
     "budget_tokens",
+    "tier",
 )
 _FIELD_SET = frozenset(PROFILE_FIELDS)
 
 MAX_TOKENS_CAP_MAX = 32768
 TEMPERATURE_MIN = 0.0
 TEMPERATURE_MAX = 2.0
+TIER_MIN = 1
+TIER_MAX = 4
 
 
 def _refuse(
@@ -75,6 +79,7 @@ def default_profile(role: str) -> dict[str, Any]:
         "skill_allowlist": None,
         "mcp_policy_role": role,
         "budget_tokens": None,
+        "tier": None,
     }
 
 
@@ -197,6 +202,19 @@ def _validate_field(role: str, name: str, value: Any) -> Any:
             raise _refuse("invalid_type", "budget_tokens must be an integer", field=field, expected="integer")
         if value < 1:
             raise _refuse("out_of_range", "budget_tokens must be >= 1", field=field, expected=">= 1")
+        return value
+    if name == "tier":
+        if value is None:
+            return None
+        if not _is_int(value):
+            raise _refuse("invalid_type", "tier must be an integer", field=field, expected="integer")
+        if value < TIER_MIN or value > TIER_MAX:
+            raise _refuse(
+                "out_of_range",
+                f"tier must be within {TIER_MIN}..{TIER_MAX}",
+                field=field,
+                expected=f"{TIER_MIN}..{TIER_MAX}",
+            )
         return value
     raise _refuse("unknown_field", f"unknown profile field {name!r}", field=field)
 
