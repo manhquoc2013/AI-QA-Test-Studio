@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sqlite3
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable, Mapping, Optional, Sequence
 
+from app.agents.recurrent_healer import ENVELOPE_PREFIX, KINDS as REPEAT_PATCH_KINDS
 from app.campaigns.verdict import VERDICTS
 from app.repository.fts import quote_match_query
 from app.repository.queue import SingleWriterQueue
@@ -62,6 +64,10 @@ _RUN_SELECT: str = (
 _HEALING_KEYS: tuple[str, ...] = (
     "patch_id", "run_id", "case_id", "confidence", "loop_tier", "old_selector",
     "new_selector", "unified_diff", "approval_status", "created_at")
+# M-013/F-119 — recurrent healing rides the existing healing_patches columns
+# (OD-2, 0 DDL): new_selector = ENVELOPE_PREFIX + canonical JSON envelope.
+_REPEAT_STEP_TARGET = re.compile(r"step:[0-9]+")
+_REPEAT_DATA_TARGET_PREFIX = "test_data:"
 _RUN_KEYS: tuple[str, ...] = (
     "run_id", "project_id", "case_id", "runner_type", "status", "exit_code",
     "duration_ms", "summary_text", "evidence_dir", "created_at")
@@ -118,6 +124,51 @@ def _score(value: Any, label: str = "confidence") -> float:
     if not 0.0 <= float(value) <= 1.0:
         raise ValueError(f"{label} must be within [0, 1], got {value!r}")
     return float(value)
+
+
+def _encode_repeat_envelope(
+    patch_kind: str, signature: str, evidence_refs: list[Any]
+) -> str:
+    """Canonical ``repeat:v1:`` envelope stored in ``healing_patches.new_selector``."""
+    payload = json.dumps(
+        {"kind": patch_kind, "signature": signature, "evidence_refs": evidence_refs},
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    return ENVELOPE_PREFIX + payload
+
+
+def _decode_healing_patch(row: Mapping[str, Any]) -> dict[str, Any]:
+    """Add the four repeat-healing keys to a row carrying the ``repeat:v1:`` envelope.
+
+    Legacy rows (no envelope prefix, or an unreadable one) come back as exactly
+    the ``_HEALING_KEYS`` dict — the 10-key shape is never widened.
+    """
+    decoded = dict(row)
+    selector = decoded.get("new_selector")
+    if not isinstance(selector, str) or not selector.startswith(ENVELOPE_PREFIX):
+        return decoded
+    try:
+        envelope = json.loads(selector[len(ENVELOPE_PREFIX):])
+    except (TypeError, ValueError):
+        return decoded
+    if not isinstance(envelope, Mapping):
+        return decoded
+    kind = envelope.get("kind")
+    signature = envelope.get("signature")
+    evidence_refs = envelope.get("evidence_refs")
+    if (
+        kind not in REPEAT_PATCH_KINDS
+        or not isinstance(signature, str)
+        or not isinstance(evidence_refs, list)
+    ):
+        return decoded
+    decoded["patch_kind"] = kind
+    decoded["target"] = decoded.get("old_selector")
+    decoded["failure_signature"] = signature
+    decoded["evidence_refs"] = evidence_refs
+    return decoded
 
 
 def _project_name(value: Any) -> str:
@@ -442,7 +493,7 @@ class Repository:
             sql += " WHERE " + " AND ".join(clauses)
         sql += " ORDER BY created_at, id"
         rows = self._conn.execute(sql, tuple(params)).fetchall()
-        return [_row(_HEALING_KEYS, row) for row in rows]
+        return [_decode_healing_patch(_row(_HEALING_KEYS, row)) for row in rows]
 
     def set_healing_patch_status(self, patch_id: str, status: str) -> dict[str, Any]:
         """Move one patch between approval states; nothing is applied implicitly.
@@ -473,7 +524,139 @@ class Repository:
             conn.rollback()
             raise
         conn.commit()
-        return _row(_HEALING_KEYS, row)
+        return _decode_healing_patch(_row(_HEALING_KEYS, row))
+
+    def list_case_runs(
+        self, project_id: str, case_id: str, limit: int = 3
+    ) -> list[dict[str, Any]]:
+        """Latest ``limit`` execution runs of one case, returned oldest→newest.
+
+        Read on the caller's connection (never queued); rows keep the
+        ``_RUN_KEYS_V2`` shape so ``verdict`` / ``campaign_id`` are present.
+        """
+        size = int(limit)
+        if size < 1:
+            return []
+        rows = self._conn.execute(
+            f"SELECT {_RUN_SELECT_V2} FROM execution_runs"
+            " WHERE project_id = ? AND case_id = ?"
+            " ORDER BY created_at DESC, rowid DESC LIMIT ?",
+            (project_id, case_id, size),
+        ).fetchall()
+        return [_row(_RUN_KEYS_V2, row) for row in reversed(rows)]
+
+    def insert_repeat_healing_patch(
+        self,
+        *,
+        run_id: str,
+        case_id: str,
+        confidence: float,
+        patch_kind: str,
+        target: str,
+        failure_signature: str,
+        evidence_refs: Sequence[Mapping[str, Any]],
+        unified_diff: str,
+        project_id: Optional[str] = None,
+        patch_id: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Persist one F-119 recurrent proposal as PENDING_APPROVAL (0 DDL).
+
+        The proposal rides the existing ``healing_patches`` columns inside the
+        ``repeat:v1:`` envelope. It is idempotent per case: an existing
+        ``PENDING_APPROVAL`` row with the same ``(patch_kind, failure_signature)``
+        comes back with ``deduplicated=True`` and nothing is written.
+        """
+        kind = str(getattr(patch_kind, "value", patch_kind))
+        if kind not in REPEAT_PATCH_KINDS:
+            raise ValueError(
+                f"patch_kind must be one of {REPEAT_PATCH_KINDS}, got {patch_kind!r}"
+            )
+        name = target if isinstance(target, str) else ""
+        if kind == "logic":
+            target_ok = _REPEAT_STEP_TARGET.fullmatch(name) is not None
+        else:
+            target_ok = name.startswith(_REPEAT_DATA_TARGET_PREFIX) and bool(
+                name[len(_REPEAT_DATA_TARGET_PREFIX):].strip()
+            )
+        if not target_ok:
+            raise ValueError(f"repeat patch target is not valid for {kind}: {target!r}")
+        signature = failure_signature if isinstance(failure_signature, str) else ""
+        signature = signature.strip()
+        if not signature:
+            raise ValueError("failure_signature must not be empty")
+        if not isinstance(evidence_refs, (list, tuple)):
+            raise ValueError("evidence_refs must be a list of evidence references")
+        refs = list(evidence_refs)
+        score = _score(confidence)
+        diff = unified_diff if isinstance(unified_diff, str) else ""
+        if not diff.strip():
+            raise ValueError("unified_diff must not be empty")
+        envelope = _encode_repeat_envelope(kind, signature, refs)
+        new_id = patch_id or _new_id("HP")
+        return self._queue.submit(
+            self._insert_repeat_healing_patch_tx,
+            new_id, run_id, case_id, score, kind, name, signature, refs,
+            envelope, diff, project_id,
+        )
+
+    def _insert_repeat_healing_patch_tx(
+        self,
+        patch_id: str,
+        run_id: str,
+        case_id: str,
+        confidence: float,
+        patch_kind: str,
+        target: str,
+        signature: str,
+        refs: list[Any],
+        envelope: str,
+        unified_diff: str,
+        project_id: Optional[str] = None,
+    ) -> dict[str, Any]:
+        conn = self._conn
+        try:
+            owner = conn.execute(
+                "SELECT project_id, campaign_id, case_id FROM execution_runs WHERE id = ?",
+                (run_id,),
+            ).fetchone()
+            if owner is None:
+                raise KeyError(f"unknown run_id {run_id!r}")
+            if owner[2] is not None and owner[2] != case_id:
+                raise ValueError(f"run {run_id!r} belongs to another case")
+            if project_id is None:
+                if owner[1] is not None:
+                    raise ValueError(
+                        f"insert_repeat_healing_patch requires project_id for campaign run {run_id!r}"
+                    )
+            elif owner[0] != project_id:
+                raise ValueError(f"run {run_id!r} belongs to another project")
+            existing = conn.execute(
+                f"SELECT {_HEALING_SELECT} FROM healing_patches"
+                " WHERE case_id = ? AND approval_status = ?",
+                (case_id, PENDING_APPROVAL),
+            ).fetchall()
+            for row in existing:
+                candidate = _decode_healing_patch(_row(_HEALING_KEYS, row))
+                if candidate.get("patch_kind") == patch_kind and (
+                    candidate.get("failure_signature") == signature
+                ):
+                    conn.rollback()  # read-only dedupe hit: nothing to commit
+                    return {**candidate, "deduplicated": True}
+            conn.execute(
+                f"INSERT INTO healing_patches ({_HEALING_SELECT})"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (patch_id, run_id, case_id, confidence, "PERSIST_DIFF_085", target,
+                 envelope, unified_diff, PENDING_APPROVAL, _utcnow()),
+            )
+            row = conn.execute(
+                f"SELECT {_HEALING_SELECT} FROM healing_patches WHERE id = ?", (patch_id,)
+            ).fetchone()
+            stored = _decode_healing_patch(_row(_HEALING_KEYS, row))
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return {**stored, "deduplicated": False}
 
     def record_execution_run(
         self,

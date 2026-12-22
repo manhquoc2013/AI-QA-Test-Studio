@@ -401,6 +401,146 @@
       "execution": "pipeline",
       "file": "services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py",
       "test_name": "test_ac19_binding_status_and_review_flag_enums_and_defaults"
+    },
+    {
+      "ac_id": "AC-20",
+      "feature": "F-106",
+      "layer": "gray-box",
+      "title": "AC-20 — v9→v10 migration step creates test_suites/suite_cases/index; fresh và v9 hội tụ; lỗi rollback",
+      "priority": "Critical",
+      "preconditions": "Python của services/agent-orchestrator có app/storage/db.py + migrations.py; một DB fresh (initialize_schema) và một fixture DB dừng ở user_version=9.",
+      "given": "Given một DB fresh (chạy initialize_schema() rồi migrate()) và một fixture DB ở user_version=9 (đã đi hết ladder v1..v9)",
+      "when": [
+        "Chạy migrate() tới head trên cả hai DB.",
+        "Chạy migrate() lần thứ hai (idempotent).",
+        "(failure path) Đặt một bảng test_suites sai shape trên fixture v9 rồi chạy migrate()."
+      ],
+      "then": [
+        "AC-20 Then (verbatim): migrations.SCHEMA_VERSION == 10, _LADDER[10] tồn tại, cả hai DB hội tụ cùng schema: test_suites có các cột id, project_id, name, description, criteria_json, created_at, updated_at; suite_cases có các cột suite_id, case_id, order_no; current_version(conn) == 10 và PRAGMA user_version == 10; gọi migrate() lần thứ hai là no-op (vẫn 10, không lỗi); khi bước 10 ném lỗi giữa chừng (ví dụ object test_suites sai shape chặn CREATE), then rollback nguyên khối, user_version giữ 9 và không còn bảng/index nào của bước 10. Machine check: test_ac20_head_is_v10_and_a_rerun_is_a_noop + test_ac20_fresh_and_v9_databases_converge_on_the_v10_schema + test_ac20_failed_step10_rolls_back_to_v9_with_no_v10_object_left."
+      ],
+      "execution": "pipeline",
+      "file": "services/agent-orchestrator/tests/test/test_suite_migration_v10.py",
+      "test_name": "test_ac20_fresh_and_v9_databases_converge_on_the_v10_schema"
+    },
+    {
+      "ac_id": "AC-21",
+      "feature": "F-106",
+      "layer": "gray-box",
+      "title": "AC-21 — test_suites columns, UNIQUE(project_id, name), FK cascade, criteria_json default '{}'",
+      "priority": "Critical",
+      "preconditions": "DB SQLite đã migrate tới v10; project P và Q tồn tại; case C1..C3 thuộc P, D1 thuộc Q.",
+      "given": "Given DB đã ở v10 và project P tồn tại",
+      "when": [
+        "Chèn/đọc test_suites qua Repository.create_suite/get_suite/list_suites và raw SQL.",
+        "Chèn hai suite cùng project_id trùng name và một suite với project không tồn tại.",
+        "Xoá project P và kiểm tra suite + membership của P so với Q."
+      ],
+      "then": [
+        "AC-21 Then (verbatim): row có id khóa chính, project_id NOT NULL FK→projects(id) ON DELETE CASCADE, name NOT NULL, description nullable, criteria_json NOT NULL DEFAULT '{}', created_at/updated_at NOT NULL; hai suite cùng project_id trùng name bị từ chối (UNIQUE); xoá project P cascade xoá toàn bộ suite của P cùng membership của chúng, còn suite của project khác nguyên vẹn. Machine check: test_ac21_test_suites_table_shape_constraints_and_cascade + test_ac21_create_and_list_suites_round_trip_and_errors (list_suites cô lập project, lỗi ⇒ 0 row đổi)."
+      ],
+      "execution": "pipeline",
+      "file": "services/agent-orchestrator/tests/test/test_suite_storage.py",
+      "test_name": "test_ac21_create_and_list_suites_round_trip_and_errors"
+    },
+    {
+      "ac_id": "AC-22",
+      "feature": "F-106",
+      "layer": "gray-box",
+      "title": "AC-22 — suite_cases PK (suite_id, case_id), FK CASCADE hai chiều, order_no default 0, index (suite_id, order_no)",
+      "priority": "Critical",
+      "preconditions": "DB đã migrate tới v10; project P có case C1, C2; suite S thuộc P.",
+      "given": "Given DB ở v10 với suite S của project P và các case C1, C2 thuộc P",
+      "when": [
+        "Ghi suite_cases qua raw SQL và Repository.add_suite_case/list_suite_cases.",
+        "Thêm cùng case C1 hai lần vào S; kiểm tra EXPLAIN QUERY PLAN cho truy vấn lọc suite_id và ORDER BY order_no.",
+        "Xoá case C1 và sau đó xoá suite S, kiểm tra cascade."
+      ],
+      "then": [
+        "AC-22 Then (verbatim): khóa chính là (suite_id, case_id), suite_id FK→test_suites(id) ON DELETE CASCADE, case_id FK→test_cases(id) ON DELETE CASCADE, order_no INTEGER NOT NULL DEFAULT 0; thêm cùng case C1 hai lần vào S bị từ chối (IntegrityError); đọc case của S trả đúng thứ tự order_no tăng dần (có index (suite_id, order_no)); xoá suite S cascade gỡ mọi membership của S; xoá case C1 cascade gỡ mọi membership chứa C1. Machine check: test_ac22_suite_cases_table_shape_pk_fks_and_index."
+      ],
+      "execution": "pipeline",
+      "file": "services/agent-orchestrator/tests/test/test_suite_storage.py",
+      "test_name": "test_ac22_suite_cases_table_shape_pk_fks_and_index"
+    },
+    {
+      "ac_id": "AC-23",
+      "feature": "F-106",
+      "layer": "gray-box",
+      "title": "AC-23 — Repository suite CRUD/membership qua single-writer queue, lỗi typed 0 row đổi, model TestSuite/SuiteCase",
+      "priority": "Critical",
+      "preconditions": "DB đã migrate tới v10; project P có case C1, C2, C3, project Q có case D1; Repository dùng single-writer queue.",
+      "given": "Given lớp repository ở M-002 và project P có các case C1, C2, C3 đã lưu",
+      "when": [
+        "Gọi tạo suite, đọc 1 suite, liệt kê suite của project, sửa name/description/criteria_json, xoá suite, thêm/gỡ case, đổi thứ tự case.",
+        "Gọi các thao tác với suite không tồn tại, case không tồn tại, case thuộc project khác, project_id sai và field không hợp lệ.",
+        "Validate TestSuite/SuiteCase bằng Pydantic và round-trip SopArtifact; đếm submit() qua queue."
+      ],
+      "then": [
+        "AC-23 Then (verbatim): đọc lại suite thấy đúng tập case và thứ tự order_no mới; mọi lệnh ghi đi qua single-writer queue, một transaction mỗi lệnh (lỗi ⇒ 0 row đổi); thao tác với suite không tồn tại, case không tồn tại hoặc case thuộc project khác ⇒ lỗi typed và 0 row đổi; model Pydantic TestSuite/SuiteCase validate trường bắt buộc, từ chối thiếu project_id/name, round-trip lossless; model có tên bắt đầu bằng Test đặt __test__ = False để pytest không thu nhầm, và round-trip của SopArtifact hiện có không đổi. Machine check: test_ac23_suite_lifecycle_create_get_update_delete_with_errors + test_ac23_membership_add_list_remove_and_typed_errors + test_ac23_writes_go_through_single_writer_queue + test_ac23_pydantic_models_validate_and_round_trip."
+      ],
+      "execution": "pipeline",
+      "file": "services/agent-orchestrator/tests/test/test_suite_storage.py",
+      "test_name": "test_ac23_suite_lifecycle_create_get_update_delete_with_errors"
+    },
+    {
+      "ac_id": "AC-24",
+      "feature": "F-106",
+      "layer": "gray-box",
+      "title": "AC-24 — mọi pin head 9 (14 file) và blob pin migrations.py cập nhật thành 10; oracle mới; gate xanh",
+      "priority": "Critical",
+      "preconditions": "Nhánh mã nguồn của F-106 đã có bước v9→v10 và các file pin head được cập nhật trong cùng thay đổi.",
+      "given": "Given nhánh mã nguồn của F-106",
+      "when": [
+        "Quét toàn bộ services/agent-orchestrator/tests/**/*.py tìm pin SCHEMA_VERSION = 9 / SCHEMA_VERSION == 9 (ngoài comment).",
+        "So PINNED_MIGRATIONS_BLOB trong test_storage_indexes.py với git-blob sha1 của migrations.py.",
+        "Chạy pytest trên các file liên quan, ruff check app tests và scripts/check_layers.py (gate wave 2)."
+      ],
+      "then": [
+        "AC-24 Then (verbatim): mọi pin head 9 được cập nhật thành 10 trong cùng thay đổi — gồm ít nhất 14 file nêu trong brief (không còn assertion SCHEMA_VERSION == 9, chuỗi nguồn \"SCHEMA_VERSION = 9\", danh sách _LADDER head cũ, và các pin blob sha1 của migrations.py được cập nhật theo head v10); có oracle mới cho bước v9→v10; python -m pytest trên các file liên quan, python -m ruff check app tests và python scripts/check_layers.py đều xanh. Machine check: test_ac24_head_pins_updated_and_migrations_blob_repinned; các _LADDER-head pin còn lại được phủ bởi chính 14 file pin khi wave 2 chạy pytest (lệnh ghi trong 07-qa-report-w1.md)."
+      ],
+      "execution": "pipeline",
+      "file": "services/agent-orchestrator/tests/test/test_suite_migration_v10.py",
+      "test_name": "test_ac24_head_pins_updated_and_migrations_blob_repinned"
+    },
+    {
+      "ac_id": "AC-25",
+      "feature": "F-106",
+      "layer": "gray-box",
+      "title": "AC-25 — v10 additive-only (v1..v9 nguyên vẹn), message newer-than-build đúng nguyên văn, không thêm P9 khác",
+      "priority": "Critical",
+      "preconditions": "Một DB dừng ở v9 có dữ liệu projects/test_cases/project_memories; một DB fresh v10 đổi user_version=11.",
+      "given": "Given một DB v9 có dữ liệu cũ (projects, test_cases, project_memories…) và một DB fresh",
+      "when": [
+        "Capture object schema + row counts của DB v9, chạy migrate() lên v10, so sánh diff object và dữ liệu, rồi mở lại bằng kết nối thứ hai.",
+        "Chạy migrate() trên DB có user_version=11.",
+        "Kiểm tra diff thay đổi không chạm app/schemas/test_artifact.py, generator, assertion, LLM, UI, campaign service hay route /suites (wave 2)."
+      ],
+      "then": [
+        "AC-25 Then (verbatim): định nghĩa object schema của các bước v1..v9 giữ nguyên (không ALTER/DROP bảng cũ, không đổi DDL bước 1..9) và dữ liệu cũ còn nguyên sau migrate; migrate() trên DB user_version=11 ném RuntimeError \"database schema v11 is newer than this build (v10)\"; v10 chỉ tạo đúng test_suites, suite_cases và index của chúng — không tạo bảng/cột P9 nào khác, không thêm route API /suites, không đổi app/schemas/test_artifact.py, generator, assertion, LLM, UI hay campaign service; DB v10 vẫn mở được bởi code không dùng bảng mới. Machine check: test_ac25_v10_is_additive_only_and_keeps_v1_to_v9_rows + test_ac25_migrate_refuses_v11_with_exact_message; ràng buộc frozen-file kiểm bằng git diff ở wave 2."
+      ],
+      "execution": "pipeline",
+      "file": "services/agent-orchestrator/tests/test/test_suite_migration_v10.py",
+      "test_name": "test_ac25_v10_is_additive_only_and_keeps_v1_to_v9_rows"
+    },
+    {
+      "ac_id": "AC-26",
+      "feature": "F-106",
+      "layer": "gray-box",
+      "title": "AC-26 — reorder chuẩn hoá order_no, criteria_json mặc định {}, round-trip object lồng nhau, cô lập project",
+      "priority": "Major",
+      "preconditions": "DB đã migrate tới v10; project P có case C1, C2, C3; project Q có case D1.",
+      "given": "Given suite S và các case C1, C2, C3 của project P",
+      "when": [
+        "Thêm C1, C2, C3 rồi gọi reorder_suite_cases(S, ['C3', 'C1', 'C2']); thử các tập lỗi (trùng, thiếu, case project khác).",
+        "Tạo suite không truyền criteria_json; update criteria_json object lồng nhau có tiếng Việt rồi đọc lại qua kết nối mới.",
+        "Liệt kê suite của P và Q, và đọc suite của Q với project_id=P."
+      ],
+      "then": [
+        "AC-26 Then (verbatim): đọc suite trả danh sách case đúng thứ tự mới với order_no chuẩn hoá duy nhất tăng dần; khi tạo suite không truyền criteria_json, then lưu và trả về {} (JSON object) và round-trip object lồng nhau nguyên vẹn; khi liệt kê suite của project Q, then không thấy suite của P. Machine check: test_ac26_reorder_normalises_order_and_rejects_bad_membership + test_ac26_criteria_json_defaults_and_nested_round_trip_after_reopen + test_ac26_project_isolation_for_suites_and_membership."
+      ],
+      "execution": "pipeline",
+      "file": "services/agent-orchestrator/tests/test/test_suite_storage.py",
+      "test_name": "test_ac26_reorder_normalises_order_and_rejects_bad_membership"
     }
   ]
 }
