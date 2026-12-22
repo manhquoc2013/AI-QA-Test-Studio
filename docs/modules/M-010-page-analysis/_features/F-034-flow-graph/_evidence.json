@@ -1,14 +1,12 @@
 {
-  "white_box": true,
+  "white_box": false,
   "black_box": false,
   "gates": {},
   "diagnostics": {
     "white_box": {
       "at": "2026-12-14T04:07:46.386Z",
       "ran": true,
-      "pass": true,
-      "commands": 14,
-      "failed": [],
+      "pass": false,
       "summaries": [
         {
           "command": "cargo check --workspace --all-targets",
@@ -205,10 +203,63 @@
             "todo": null,
             "duration_ms": 4201
           }
+        },
+        {
+          "command": "npx tsc --noEmit -p apps/desktop-ui/tsconfig.json",
+          "ok": false,
+          "exit_code": 1,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 1251
+          },
+          "at": "2026-12-22T03:45:50.888Z",
+          "input_revision": "inputs-git:c966d6b5276d53bab8bcbc077be2f1822ffb5c9a5d7e8f43e2b286cade9a91f7"
         }
       ],
-      "stale_expected_red": []
+      "commands": 15,
+      "failed": [
+        {
+          "command": "npx tsc --noEmit -p apps/desktop-ui/tsconfig.json",
+          "exit_code": 1,
+          "output_tail": "\u001b[41m                                                                               \u001b[0m\n\u001b[41m\u001b[37m                This is not the tsc command you are looking for                \u001b[0m\n\u001b[41m                                                                               \u001b[0m\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 1251
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass.",
+          "at": "2026-12-22T03:45:50.888Z",
+          "input_revision": "inputs-git:c966d6b5276d53bab8bcbc077be2f1822ffb5c9a5d7e8f43e2b286cade9a91f7"
+        }
+      ],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": true,
+      "merged_commands": {
+        "npx tsc --noEmit -p apps/desktop-ui/tsconfig.json": {
+          "at": "2026-12-22T03:45:50.888Z",
+          "input_revision": "inputs-git:c966d6b5276d53bab8bcbc077be2f1822ffb5c9a5d7e8f43e2b286cade9a91f7",
+          "ok": false,
+          "exit_code": 1
+        }
+      }
     }
   },
-  "at": "2026-12-14T04:07:46.511Z"
+  "at": "2026-12-14T04:07:46.511Z",
+  "merged_at": "2026-12-22T03:45:50.888Z"
 }
