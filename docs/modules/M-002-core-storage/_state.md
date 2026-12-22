@@ -6,7 +6,7 @@ status: done
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-22T10:34:05Z
+last-updated: 2026-12-22T10:44:31Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
@@ -86,13 +86,13 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-002-core-storage/reviewer/08-review-report.md
 kpi:
-  tokens-total: 44036265
+  tokens-total: 48636480
   cycle-time-start: 2026-11-30T03:08:43Z
   tokens-by-stage:
     engineering-business-analyst: 5598797
     engineering-solution-designer: 1580173
     engineering-qa-engineer-wave-1: 493156
-    engineering-backend-developer-wave-1: 1089652
+    engineering-backend-developer-wave-1: 4600215
     engineering-qa-engineer-wave-2: 2669671
     engineering-code-reviewer: 444345
     utility-security-auditor-design: 453866
@@ -105,16 +105,16 @@ kpi:
     engineering-business-analyst: 0.1372
     engineering-solution-designer: 0.0604
     engineering-qa-engineer-wave-1: 0.0106
-    engineering-backend-developer-wave-1: 0.0001
+    engineering-backend-developer-wave-1: 0.0794
     engineering-qa-engineer-wave-2: 0.3195
     engineering-code-reviewer: 0.1005
     utility-security-auditor-design: 0.016
-  cost-usd: 2.7963
+  cost-usd: 2.8757
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
-    engineering-backend-developer-wave-1: etc-ai/ETC AI
+    engineering-backend-developer-wave-1: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-2: etc-ai/deepseek-v4-pro
     engineering-code-reviewer: etc-ai/deepseek-v4-pro
     utility-security-auditor-design: etc-ai/deepseek-flash
@@ -122,7 +122,7 @@ kpi:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
     engineering-qa-engineer-wave-1: 1
-    engineering-backend-developer-wave-1: 1
+    engineering-backend-developer-wave-1: 2
     engineering-qa-engineer-wave-2: 1
     engineering-code-reviewer: 1
     utility-security-auditor-design: 1

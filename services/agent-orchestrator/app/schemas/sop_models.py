@@ -72,3 +72,22 @@ class SopArtifact(BaseModel):
     sop_version: str
     project_id: str
     stories: list[Story] = Field(default_factory=list)
+
+
+class TestSuite(BaseModel):
+    # Domain name starts with "Test": keep pytest from probing it as a test class.
+    __test__ = False
+
+    id: str
+    project_id: str
+    name: str
+    description: str | None = None
+    criteria_json: dict[str, Any] = Field(default_factory=dict)
+    created_at: str
+    updated_at: str
+
+
+class SuiteCase(BaseModel):
+    suite_id: str
+    case_id: str
+    order_no: int = 0

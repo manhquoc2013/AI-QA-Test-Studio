@@ -640,8 +640,8 @@ def test_f093_ac6_security_dependencies_schema_and_frozen_contracts(tmp_path: Pa
     ], f"pyproject dependencies changed: {deps}"
 
     # --- schema v7 and the migration ladder are untouched by M-028
-    assert migrations.SCHEMA_VERSION == 9
-    assert set(migrations._LADDER) == set(range(1, 10))
+    assert migrations.SCHEMA_VERSION == 10
+    assert set(migrations._LADDER) == set(range(1, 11))
     migration_src = Path(migrations.__file__).read_text(encoding="utf-8")
     for needle in ("agents.profiles", "agents.prompts", "agent_profiles", "prompt_templates"):
         assert needle not in migration_src, f"M-028 touched migrations.py ({needle})"

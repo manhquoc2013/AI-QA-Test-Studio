@@ -24,6 +24,9 @@ Ladder:
 - v4 → v5: ``plugin_audit``, the append-only plugin event log (F-051 / ADR-011).
   Additive only — no reader of the new table exists yet, so there is no
   expand/migrate/contract phase. UPDATE and DELETE are refused by triggers.
+- v9 → v10: ``test_suites``, ``suite_cases`` and ``idx_suite_cases_order``
+  (M-002 / F-106). Additive only, plain ``CREATE`` (no ``IF NOT EXISTS``), so a
+  wrong-shaped pre-existing object fails the step and rolls back to v9.
 
 ``migrate`` is idempotent and additive: running it at the head version does nothing.
 """
@@ -33,7 +36,7 @@ import sqlite3
 from typing import Callable
 
 #: Highest version this build knows how to reach.
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 
 # Brief DDL plus two integrity clauses the ladder needs: NOT NULL on the keys a
 # step row is meaningless without, and ON DELETE CASCADE so dropping a project
@@ -650,6 +653,39 @@ def _v9_project_memory(conn: sqlite3.Connection) -> None:
     )
 
 
+# M-002 / F-106: the single additive v9→v10 step for TestSuite storage.
+# Plain ``CREATE TABLE`` on purpose (no ``IF NOT EXISTS``): a wrong-shaped
+# pre-existing object must fail the step and roll the whole step back to v9.
+_V10_DDL: tuple[str, ...] = (
+    "CREATE TABLE test_suites ("
+    " id TEXT PRIMARY KEY,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " name TEXT NOT NULL,"
+    " description TEXT,"
+    " criteria_json TEXT NOT NULL DEFAULT '{}',"
+    " created_at TEXT NOT NULL,"
+    " updated_at TEXT NOT NULL,"
+    " UNIQUE(project_id, name))",
+    "CREATE TABLE suite_cases ("
+    " suite_id TEXT NOT NULL REFERENCES test_suites(id) ON DELETE CASCADE,"
+    " case_id TEXT NOT NULL REFERENCES test_cases(id) ON DELETE CASCADE,"
+    " order_no INTEGER NOT NULL DEFAULT 0,"
+    " PRIMARY KEY(suite_id, case_id))",
+    "CREATE INDEX idx_suite_cases_order ON suite_cases(suite_id, order_no)",
+)
+
+
+def _v10_test_suites(conn: sqlite3.Connection) -> None:
+    """M-002 / F-106: additive v9→v10 step for TestSuite storage.
+
+    Runs inside ``migrate()``'s ``BEGIN IMMEDIATE`` transaction: a failure rolls
+    back every v10 object and leaves ``user_version`` at 9. No inner BEGIN (the
+    caller owns it, same as v8).
+    """
+    for statement in _V10_DDL:
+        conn.execute(statement)
+
+
 _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     1: _v1_task_steps,
     2: _v2_site_model,
@@ -660,6 +696,7 @@ _LADDER: dict[int, Callable[[sqlite3.Connection], None]] = {
     7: _v7_targets_and_p7_tables,
     8: _v8_usage_and_scorecards,
     9: _v9_project_memory,
+    10: _v10_test_suites,
 }
 
 

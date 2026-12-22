@@ -34,14 +34,14 @@ _V8_OBJECTS = {
 
 
 def _require_head() -> None:
-    assert migrations.SCHEMA_VERSION == 9, (
-        "F-096 AC-1 needs SCHEMA_VERSION >= 8; M-023 pins the head at 9, got "
+    assert migrations.SCHEMA_VERSION == 10, (
+        "F-096 AC-1 needs SCHEMA_VERSION >= 8; F-106 pins the head at 10, got "
         f"{migrations.SCHEMA_VERSION}"
     )
 
 
 def _downgrade_to_v7(conn: sqlite3.Connection) -> None:
-    """Turn a fresh migrated DB into the exact v7 surface (drop only v8 objects)."""
+    """Turn a fresh migrated DB into the exact v7 surface (drop v8..v10 objects)."""
     for index in (
         "idx_llm_usage_run",
         "idx_llm_usage_role_created",
@@ -51,6 +51,10 @@ def _downgrade_to_v7(conn: sqlite3.Connection) -> None:
         conn.execute(f"DROP INDEX IF EXISTS {index}")
     for table in ("llm_usage", "eval_scorecards", "campaign_scorecards"):
         conn.execute(f"DROP TABLE IF EXISTS {table}")
+    # v10 objects are plain CREATE (no IF NOT EXISTS), so an exact v7 fixture
+    # must drop them too; v9 (project_memories) is IF NOT EXISTS and idempotent.
+    conn.execute("DROP TABLE IF EXISTS suite_cases")
+    conn.execute("DROP TABLE IF EXISTS test_suites")
     conn.execute("PRAGMA user_version = 7")
     conn.commit()
 
@@ -62,12 +66,12 @@ def _v7_db(tmp_path: Any) -> sqlite3.Connection:
     return conn
 
 
-def test_ac1_schema_version_is_nine_and_fresh_db_lands_on_nine(tmp_path: Any) -> None:
+def test_ac1_schema_version_is_ten_and_fresh_db_lands_on_ten(tmp_path: Any) -> None:
     _require_head()
     conn = open_db(tmp_path)
-    assert migrations.current_version(conn) == 9
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 9
-    assert migrations.migrate(conn) == 9
+    assert migrations.current_version(conn) == 10
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == 10
+    assert migrations.migrate(conn) == 10
 
 
 def test_ac1_v8_llm_usage_shape_constraints_and_indexes_match_supplement_e(
@@ -196,7 +200,7 @@ def test_ac1_v8_summary_tables_indexes_and_cascade_match_supplement_e(tmp_path: 
 
 
 def test_ac1_v7_to_v8_is_one_immediate_step_preserving_v7_data_and_objects(
-    tmp_path: Any,
+    tmp_path: Any, monkeypatch: Any,
 ) -> None:
     _require_head()
     conn = _v7_db(tmp_path)
@@ -211,14 +215,16 @@ def test_ac1_v7_to_v8_is_one_immediate_step_preserving_v7_data_and_objects(
     events: list[str] = []
     conn.set_trace_callback(events.append)
     try:
+        # Drive step 8 alone: v9/v10 are later additive steps with their own oracles.
+        monkeypatch.setattr(migrations, "SCHEMA_VERSION", 8)
         version = migrations.migrate(conn)
     finally:
         conn.set_trace_callback(None)
-    assert version == 9
-    assert migrations.current_version(conn) == 9
+    assert version == 8
+    assert migrations.current_version(conn) == 8
     immediate = [e for e in events if "BEGIN IMMEDIATE" in e.upper()]
-    # v7 -> head runs one explicit transaction per step: v8 then v9 (M-023).
-    assert len(immediate) == 2, events
+    # v7 -> v8 runs exactly one explicit transaction (the single v8 step).
+    assert len(immediate) == 1, events
     assert "COMMIT" in " ".join(events).upper()
 
     after = schema_objects(conn)
@@ -235,12 +241,12 @@ def test_ac1_v8_migration_is_idempotent_and_rolls_back_on_broken_v7_fixture(
 ) -> None:
     _require_head()
     conn = _v7_db(tmp_path)
-    assert migrations.migrate(conn) == 9
+    assert migrations.migrate(conn) == 10
 
     events: list[str] = []
     conn.set_trace_callback(events.append)
     try:
-        assert migrations.migrate(conn) == 9
+        assert migrations.migrate(conn) == 10
     finally:
         conn.set_trace_callback(None)
     assert not [e for e in events if "BEGIN IMMEDIATE" in e.upper()], events

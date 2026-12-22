@@ -106,6 +106,18 @@ _TASK_STEP_KEYS: tuple[str, ...] = (
     "run_id", "step_index", "step_name", "state", "attempt", "checkpoint", "updated_at")
 TASK_STEP_STATES: tuple[str, ...] = ("PENDING", "RUNNING", "DONE", "FAILED", "CANCELLED")
 
+# M-002/F-106 — TestSuite storage (schema v10, migrations.py step 10). Suite
+# writes go through the single-writer queue; reads use ``self._conn`` directly.
+_SUITE_SELECT: str = (
+    "id, project_id, name, description, criteria_json, created_at, updated_at"
+)
+_SUITE_KEYS: tuple[str, ...] = (
+    "id", "project_id", "name", "description", "criteria_json", "created_at",
+    "updated_at",
+)
+_SUITE_CASE_KEYS: tuple[str, ...] = ("suite_id", "case_id", "order_no")
+_SUITE_MUTABLE_FIELDS: tuple[str, ...] = ("name", "description", "criteria_json")
+
 
 def _new_id(prefix: str) -> str:
     return f"{prefix}-{uuid.uuid4().hex}"
@@ -212,6 +224,45 @@ def _checkpoint_text(checkpoint: Any) -> Optional[str]:
     if checkpoint is None or isinstance(checkpoint, str):
         return checkpoint
     return json.dumps(checkpoint, sort_keys=True, ensure_ascii=False)
+
+
+def _suite_name(value: Any) -> str:
+    """A suite name is a non-empty string; surrounding blanks are trimmed."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"suite name must be a non-empty string, got {value!r}")
+    return value.strip()
+
+
+def _suite_details(description: Any, criteria_json: Any) -> tuple[Optional[str], str]:
+    """Validate the optional suite columns; criteria is stored as canonical JSON."""
+    if description is not None and not isinstance(description, str):
+        raise ValueError(f"suite description must be a string or None, got {description!r}")
+    if criteria_json is None:
+        criteria: dict[str, Any] = {}
+    elif isinstance(criteria_json, Mapping):
+        criteria = dict(criteria_json)
+    else:
+        raise ValueError(
+            f"criteria_json must be a JSON object (Mapping) or None, got {criteria_json!r}"
+        )
+    try:
+        return description, json.dumps(criteria, sort_keys=True, ensure_ascii=False)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"criteria_json is not JSON-serialisable: {exc}") from exc
+
+
+def _suite_row(row: Optional[sqlite3.Row]) -> dict[str, Any]:
+    """Suite row dict with ``criteria_json`` decoded back into a JSON object."""
+    if row is None:
+        return {}
+    suite = _row(_SUITE_KEYS, row)
+    raw = suite.get("criteria_json")
+    try:
+        decoded = json.loads(raw) if isinstance(raw, str) and raw else {}
+    except (TypeError, ValueError):
+        decoded = {}
+    suite["criteria_json"] = decoded if isinstance(decoded, dict) else {}
+    return suite
 
 
 class Repository:
@@ -1461,6 +1512,293 @@ class Repository:
             raise
         conn.commit()
         return cursor.rowcount
+
+    # ------------------------------------------------------------------
+    # M-002/F-106 — TestSuite storage (schema v10).
+    # Writes go through the single-writer queue (one transaction per op);
+    # reads use ``self._conn`` and are never queued. ``project_id`` is an
+    # optional ownership guard on reads/mutations; ``add_suite_case`` resolves
+    # the suite and case projects inside the transaction instead of trusting
+    # caller ids (BR-3).
+    # ------------------------------------------------------------------
+
+    def create_suite(
+        self,
+        *,
+        project_id: str,
+        name: str,
+        description: Optional[str] = None,
+        criteria_json: Optional[Mapping[str, Any]] = None,
+        suite_id: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Insert one suite; id defaults to ``SUITE-<uuid4 hex>``."""
+        if not isinstance(project_id, str) or not project_id.strip():
+            raise ValueError("project_id must be a non-empty string")
+        clean_name = _suite_name(name)
+        clean_description, criteria_text = _suite_details(description, criteria_json)
+        identifier = suite_id if suite_id is not None else _new_id("SUITE")
+        if not isinstance(identifier, str) or not identifier.strip():
+            raise ValueError(f"suite_id must be a trimmed non-empty string, got {suite_id!r}")
+        return self._queue.submit(
+            self._create_suite_tx,
+            identifier,
+            project_id,
+            clean_name,
+            clean_description,
+            criteria_text,
+        )
+
+    def _create_suite_tx(
+        self,
+        suite_id: str,
+        project_id: str,
+        name: str,
+        description: Optional[str],
+        criteria_text: str,
+    ) -> dict[str, Any]:
+        conn = self._conn
+        now = _utcnow()
+        try:
+            conn.execute(
+                "INSERT INTO test_suites (id, project_id, name, description,"
+                " criteria_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (suite_id, project_id, name, description, criteria_text, now, now),
+            )
+            row = conn.execute(
+                f"SELECT {_SUITE_SELECT} FROM test_suites WHERE id = ?", (suite_id,)
+            ).fetchone()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return _suite_row(row)
+
+    def get_suite(
+        self, suite_id: str, *, project_id: Optional[str] = None
+    ) -> dict[str, Any]:
+        """One suite with its ordered ``cases``; unknown or foreign → KeyError."""
+        row = self._conn.execute(
+            f"SELECT {_SUITE_SELECT} FROM test_suites WHERE id = ?", (suite_id,)
+        ).fetchone()
+        suite = _suite_row(row)
+        if not suite or (project_id is not None and suite["project_id"] != project_id):
+            raise KeyError(f"unknown suite {suite_id!r}")
+        suite["cases"] = self.list_suite_cases(suite_id)
+        return suite
+
+    def list_suites(self, project_id: str) -> list[dict[str, Any]]:
+        """Suites of one project ordered by ``created_at, id``, each with ``cases``."""
+        rows = self._conn.execute(
+            f"SELECT {_SUITE_SELECT} FROM test_suites WHERE project_id = ?"
+            " ORDER BY created_at, id",
+            (project_id,),
+        ).fetchall()
+        suites: list[dict[str, Any]] = []
+        for row in rows:
+            suite = _suite_row(row)
+            suite["cases"] = self.list_suite_cases(suite["id"])
+            suites.append(suite)
+        return suites
+
+    def list_suite_cases(self, suite_id: str) -> list[dict[str, Any]]:
+        """Membership rows of one suite ordered by ``order_no, case_id``."""
+        conn = self._conn
+        exists = conn.execute(
+            "SELECT 1 FROM test_suites WHERE id = ?", (suite_id,)
+        ).fetchone()
+        if exists is None:
+            raise KeyError(f"unknown suite {suite_id!r}")
+        rows = conn.execute(
+            "SELECT suite_id, case_id, order_no FROM suite_cases"
+            " WHERE suite_id = ? ORDER BY order_no, case_id",
+            (suite_id,),
+        ).fetchall()
+        return [_row(_SUITE_CASE_KEYS, row) for row in rows]
+
+    def update_suite(
+        self, suite_id: str, *, project_id: Optional[str] = None, **fields: Any
+    ) -> dict[str, Any]:
+        """Patch ``name``/``description``/``criteria_json`` and bump ``updated_at``."""
+        unknown = set(fields) - set(_SUITE_MUTABLE_FIELDS)
+        if unknown:
+            raise ValueError(f"unknown suite fields: {sorted(unknown)}")
+        if not fields:
+            raise ValueError("update_suite needs at least one field")
+        values: dict[str, Any] = {}
+        if "name" in fields:
+            values["name"] = _suite_name(fields["name"])
+        current_description = fields.get("description")
+        if "description" in fields or "criteria_json" in fields:
+            description, criteria_text = _suite_details(
+                current_description, fields.get("criteria_json")
+            )
+            if "description" in fields:
+                values["description"] = description
+            if "criteria_json" in fields:
+                values["criteria_json"] = criteria_text
+        return self._queue.submit(self._update_suite_tx, suite_id, project_id, values)
+
+    def _update_suite_tx(
+        self, suite_id: str, project_id: Optional[str], values: dict[str, Any]
+    ) -> dict[str, Any]:
+        conn = self._conn
+        columns = ", ".join(f"{key} = ?" for key in values)
+        params: list[Any] = list(values.values()) + [_utcnow(), suite_id]
+        sql = f"UPDATE test_suites SET {columns}, updated_at = ? WHERE id = ?"
+        if project_id is not None:
+            sql += " AND project_id = ?"
+            params.append(project_id)
+        try:
+            cursor = conn.execute(sql, params)
+            if cursor.rowcount == 0:
+                raise KeyError(f"unknown suite {suite_id!r}")
+            row = conn.execute(
+                f"SELECT {_SUITE_SELECT} FROM test_suites WHERE id = ?", (suite_id,)
+            ).fetchone()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return _suite_row(row)
+
+    def delete_suite(self, suite_id: str, *, project_id: Optional[str] = None) -> bool:
+        """Delete one suite; FK CASCADE removes its ``suite_cases`` memberships."""
+        return self._queue.submit(self._delete_suite_tx, suite_id, project_id)
+
+    def _delete_suite_tx(self, suite_id: str, project_id: Optional[str]) -> bool:
+        conn = self._conn
+        sql = "DELETE FROM test_suites WHERE id = ?"
+        params: list[Any] = [suite_id]
+        if project_id is not None:
+            sql += " AND project_id = ?"
+            params.append(project_id)
+        try:
+            cursor = conn.execute(sql, params)
+            if cursor.rowcount == 0:
+                raise KeyError(f"unknown suite {suite_id!r}")
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return True
+
+    def add_suite_case(
+        self, suite_id: str, case_id: str, *, order_no: Optional[int] = None
+    ) -> dict[str, Any]:
+        """Add a same-project case to a suite; ``order_no`` defaults to max+1."""
+        if order_no is not None and (
+            isinstance(order_no, bool) or not isinstance(order_no, int) or order_no < 0
+        ):
+            raise ValueError(
+                f"order_no must be a non-negative integer or None, got {order_no!r}"
+            )
+        return self._queue.submit(self._add_suite_case_tx, suite_id, case_id, order_no)
+
+    def _add_suite_case_tx(
+        self, suite_id: str, case_id: str, order_no: Optional[int]
+    ) -> dict[str, Any]:
+        conn = self._conn
+        try:
+            suite = conn.execute(
+                "SELECT project_id FROM test_suites WHERE id = ?", (suite_id,)
+            ).fetchone()
+            if suite is None:
+                raise KeyError(f"unknown suite {suite_id!r}")
+            suite_project = str(suite[0])
+            case = conn.execute(
+                "SELECT st.project_id FROM test_cases tc"
+                " JOIN test_scenarios sc ON sc.id = tc.scenario_id"
+                " JOIN test_stories st ON st.id = sc.story_id"
+                " WHERE tc.id = ?",
+                (case_id,),
+            ).fetchone()
+            if case is None or str(case[0]) != suite_project:
+                raise KeyError(
+                    f"case {case_id!r} is not a case of project {suite_project!r}"
+                )
+            if order_no is None:
+                row = conn.execute(
+                    "SELECT COALESCE(MAX(order_no), -1) + 1 FROM suite_cases"
+                    " WHERE suite_id = ?",
+                    (suite_id,),
+                ).fetchone()
+                next_order = int(row[0])
+            else:
+                next_order = order_no
+            conn.execute(
+                "INSERT INTO suite_cases (suite_id, case_id, order_no) VALUES (?, ?, ?)",
+                (suite_id, case_id, next_order),
+            )
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return {"suite_id": suite_id, "case_id": case_id, "order_no": next_order}
+
+    def remove_suite_case(self, suite_id: str, case_id: str) -> bool:
+        """Remove one membership; unknown suite/case/membership → KeyError."""
+        return self._queue.submit(self._remove_suite_case_tx, suite_id, case_id)
+
+    def _remove_suite_case_tx(self, suite_id: str, case_id: str) -> bool:
+        conn = self._conn
+        try:
+            cursor = conn.execute(
+                "DELETE FROM suite_cases WHERE suite_id = ? AND case_id = ?",
+                (suite_id, case_id),
+            )
+            if cursor.rowcount == 0:
+                raise KeyError(f"unknown membership ({suite_id!r}, {case_id!r})")
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return True
+
+    def reorder_suite_cases(
+        self, suite_id: str, case_ids: Sequence[str]
+    ) -> list[dict[str, Any]]:
+        """Rewrite ``order_no`` to 0..n-1 for exactly the current membership."""
+        ordered = list(case_ids)
+        return self._queue.submit(self._reorder_suite_cases_tx, suite_id, ordered)
+
+    def _reorder_suite_cases_tx(
+        self, suite_id: str, case_ids: list[Any]
+    ) -> list[dict[str, Any]]:
+        conn = self._conn
+        try:
+            exists = conn.execute(
+                "SELECT 1 FROM test_suites WHERE id = ?", (suite_id,)
+            ).fetchone()
+            if exists is None:
+                raise KeyError(f"unknown suite {suite_id!r}")
+            if any(not isinstance(case_id, str) for case_id in case_ids):
+                raise ValueError("case_ids must be strings")
+            current = {
+                str(row[0])
+                for row in conn.execute(
+                    "SELECT case_id FROM suite_cases WHERE suite_id = ?", (suite_id,)
+                ).fetchall()
+            }
+            if len(case_ids) != len(set(case_ids)) or set(case_ids) != current:
+                raise ValueError(
+                    "case_ids must list every current suite case exactly once"
+                )
+            for index, case_id in enumerate(case_ids):
+                conn.execute(
+                    "UPDATE suite_cases SET order_no = ?"
+                    " WHERE suite_id = ? AND case_id = ?",
+                    (index, suite_id, case_id),
+                )
+            rows = conn.execute(
+                "SELECT suite_id, case_id, order_no FROM suite_cases"
+                " WHERE suite_id = ? ORDER BY order_no, case_id",
+                (suite_id,),
+            ).fetchall()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return [_row(_SUITE_CASE_KEYS, row) for row in rows]
 
     def close(self) -> None:
         self._queue.close()
