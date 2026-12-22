@@ -1,11 +1,14 @@
 {
-  "white_box": false,
+  "white_box": true,
   "black_box": false,
   "gates": {},
   "diagnostics": {
     "white_box": {
+      "at": "2026-12-22T03:14:42.294Z",
       "ran": true,
-      "pass": false,
+      "pass": true,
+      "commands": 4,
+      "failed": [],
       "summaries": [
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_eval_harness.py",
@@ -18,10 +21,8 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1791
-          },
-          "at": "2026-12-21T07:36:25.476Z",
-          "input_revision": "inputs-git:acb5692c797a78fd2d2a00325c318c8a4c9717885d1d36a005aa26885f160d9a"
+            "duration_ms": 1835
+          }
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_work_scorecard.py",
@@ -34,10 +35,8 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1863
-          },
-          "at": "2026-12-21T07:36:30.185Z",
-          "input_revision": "inputs-git:acb5692c797a78fd2d2a00325c318c8a4c9717885d1d36a005aa26885f160d9a"
+            "duration_ms": 1875
+          }
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_reasoning_policy_v2.py services/agent-orchestrator/tests/test/test_reasoning_compat.py",
@@ -50,10 +49,8 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 2002
-          },
-          "at": "2026-12-21T07:36:35.230Z",
-          "input_revision": "inputs-git:acb5692c797a78fd2d2a00325c318c8a4c9717885d1d36a005aa26885f160d9a"
+            "duration_ms": 2032
+          }
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_reasoning_signals.py services/agent-orchestrator/tests/test/test_reasoning_complexity.py services/agent-orchestrator/tests/test/test_campaign_report.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_resolve.py",
@@ -66,45 +63,12 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 4594
-          },
-          "at": "2026-12-21T07:36:43.039Z",
-          "input_revision": "inputs-git:acb5692c797a78fd2d2a00325c318c8a4c9717885d1d36a005aa26885f160d9a"
+            "duration_ms": 4698
+          }
         }
       ],
-      "commands": 4,
-      "failed": [],
-      "stale_expected_red": [],
-      "partial": true,
-      "full_run": false,
-      "merged_commands": {
-        "pytest services/agent-orchestrator/tests/test/test_eval_harness.py": {
-          "at": "2026-12-21T07:36:25.476Z",
-          "input_revision": "inputs-git:acb5692c797a78fd2d2a00325c318c8a4c9717885d1d36a005aa26885f160d9a",
-          "ok": true,
-          "exit_code": 0
-        },
-        "pytest services/agent-orchestrator/tests/test/test_work_scorecard.py": {
-          "at": "2026-12-21T07:36:30.185Z",
-          "input_revision": "inputs-git:acb5692c797a78fd2d2a00325c318c8a4c9717885d1d36a005aa26885f160d9a",
-          "ok": true,
-          "exit_code": 0
-        },
-        "pytest services/agent-orchestrator/tests/test/test_reasoning_policy_v2.py services/agent-orchestrator/tests/test/test_reasoning_compat.py": {
-          "at": "2026-12-21T07:36:35.230Z",
-          "input_revision": "inputs-git:acb5692c797a78fd2d2a00325c318c8a4c9717885d1d36a005aa26885f160d9a",
-          "ok": true,
-          "exit_code": 0
-        },
-        "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_reasoning_signals.py services/agent-orchestrator/tests/test/test_reasoning_complexity.py services/agent-orchestrator/tests/test/test_campaign_report.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_resolve.py": {
-          "at": "2026-12-21T07:36:43.039Z",
-          "input_revision": "inputs-git:acb5692c797a78fd2d2a00325c318c8a4c9717885d1d36a005aa26885f160d9a",
-          "ok": true,
-          "exit_code": 0
-        }
-      }
+      "stale_expected_red": []
     }
   },
-  "at": "2026-12-21T07:27:36.792Z",
-  "merged_at": "2026-12-21T07:36:43.039Z"
+  "at": "2026-12-22T03:14:42.436Z"
 }
