@@ -12,14 +12,24 @@ here (BR-13/BR-14).
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
+import shutil
+import tempfile
 import uuid
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
 
+from app.agents.analyzer import Analyzer
+from app.agents.recurrent_healer import (
+    STREAK_THRESHOLD,
+    build_repeat_patch,
+    classify,
+    detect_recurrent,
+)
 from app.browser.playwright_binding import McpRunnerClient, RunResult
 from app.browser.self_healing import (
     PERSIST_DIFF_THRESHOLD,
@@ -34,9 +44,18 @@ from app.campaigns.verdict import (
     UNKNOWN,
     derive_verdict,
 )
+from app.evidence.video import (
+    VIDEO_FILENAME,
+    VIDEO_KIND,
+    is_browser_case,
+    read_video_enabled,
+    video_args,
+)
 from app.security.secret_masker import mask
 
 HealProvider = Callable[[str, int], Optional[dict[str, Any]]]
+
+_LOGGER = logging.getLogger(__name__)
 
 #: A patch may add no code that reaches the shell, filesystem or process model.
 _FORBIDDEN_CALL = re.compile(
@@ -129,14 +148,18 @@ class RunnerHealer:
         heal_provider: HealProvider | None = None,
         max_parallel: int = 4,
         vision_locator: Any | None = None,
+        settings: Any | None = None,
     ) -> None:
         self.repo = repo
         self.evidence = evidence
         #: PASS results go through the campaign lifecycle's gated record path
         #: (bundle re-verification, pinned-case-set re-check, evidence-root
         #: binding inside the write transaction), never the bare repository call.
+        self._settings = settings
         self._campaigns = CampaignService(
-            repo, evidence_root=getattr(evidence, "root", None)
+            repo,
+            evidence_root=getattr(evidence, "root", None),
+            settings=settings,
         )
         self.runner_binary = runner_binary
         self.workspace_root = Path(workspace_root) if workspace_root else None
@@ -309,16 +332,44 @@ class RunnerHealer:
         project_id = campaign["project_id"]
         payload = self._payload(case_id)
         run_id = f"RUN-{uuid.uuid4().hex[:16]}"
-        run = client.run_tests(
-            command=str(payload["command"]),
-            args=[str(a) for a in payload.get("args", [])],
-            cwd=payload.get("cwd") or (str(self.workspace_root) if self.workspace_root else None),
-            timeout_sec=int(payload.get("timeout_sec", 60)),
-            run_id=run_id,
-            project_id=project_id,
-            case_id=case_id,
+        # F-118: video capture is opt-in per project and only for browser cases.
+        video_enabled = read_video_enabled(self._settings, project_id) and is_browser_case(
+            payload, self._target_kind(case_id)
         )
-        evidence_dir = self._record_evidence(project_id, run, case_id)
+        base_args = [str(a) for a in payload.get("args", [])]
+        video_dir: str | None = None
+        video_note: str | None = None
+        try:
+            if video_enabled:
+                try:
+                    video_dir = tempfile.mkdtemp(prefix="qa-video-")
+                except OSError as exc:
+                    video_note = mask(
+                        f"video: absent (temp dir unavailable: {type(exc).__name__}: {exc})"
+                    )[:300]
+                    _LOGGER.warning("video evidence %s: %s", run_id, video_note)
+            args = (
+                video_args(base_args, video_dir)
+                if video_dir is not None
+                else base_args
+            )
+            run = client.run_tests(
+                command=str(payload["command"]),
+                args=args,
+                cwd=payload.get("cwd") or (str(self.workspace_root) if self.workspace_root else None),
+                timeout_sec=int(payload.get("timeout_sec", 60)),
+                run_id=run_id,
+                project_id=project_id,
+                case_id=case_id,
+            )
+            if video_dir is not None:
+                video_note = self._record_video(project_id, run, case_id, video_dir)
+            evidence_dir = self._record_evidence(
+                project_id, run, case_id, video_note=video_note
+            )
+        finally:
+            if video_dir is not None:
+                shutil.rmtree(video_dir, ignore_errors=True)
 
         attempts = 1
         status = PASS if run.green else FAIL
@@ -469,15 +520,104 @@ class RunnerHealer:
             elif proposal is None and candidate_refused:
                 status = "patch_refused"
                 recorded = record(status)
-            return {
+            # F-119: recurrent healing only on a recorded FAIL, never on HEALED;
+            # the hook is advisory (NFR-7) and never changes the verdict.
+            recurrent = None
+            if recorded.get("verdict") == FAIL and status != "HEALED":
+                recurrent = self._maybe_recurrent_heal(
+                    project_id, case_id, recorded["run_id"], payload
+                )
+            result = {
                 "attempts": attempts,
                 "status": status,
                 "run_id": recorded["run_id"],
                 "duration_ms": run.duration_ms,
                 "evidence_dir": str(evidence_dir),
             }
+            if recurrent is not None:
+                result["recurrent_healing"] = recurrent
+            return result
         except Exception as exc:
             raise _ResultPersisted(recorded, exc) from exc
+
+    def _maybe_recurrent_heal(
+        self,
+        project_id: str,
+        case_id: str,
+        run_id: str,
+        payload: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        """Classify a 3-FAIL identical streak; never raises (AC-61..AC-67).
+
+        The case's latest ``STREAK_THRESHOLD`` runs must all be FAIL and carry
+        one identical signature. ``locator`` delegates to the F-045/F-046 path
+        unchanged; ``logic``/``data`` ask ``heal_provider(case_id, 1)`` once and
+        persist the validated proposal idempotently under the ``repeat:v1:``
+        envelope. Any exception yields ``insufficient_evidence`` (AC-66).
+        """
+        try:
+            rows = self.repo.list_case_runs(project_id, case_id, limit=STREAK_THRESHOLD)
+            if len(rows) < STREAK_THRESHOLD:
+                return None
+            if any(str(row.get("verdict") or row.get("status")) != FAIL for row in rows):
+                return None
+            analyzer = Analyzer(self.evidence)
+            analyses = [
+                analyzer.analyze(project_id, str(row["run_id"]), case_id)
+                for row in rows
+            ]
+            detected = detect_recurrent(analyses, payload)
+            if detected is None:
+                return None
+            signature = detected["signature"]
+            analysis = {**analyses[-1], "signature": signature}
+            outcome: dict[str, Any] = {
+                "status": "no_proposal",
+                "label": None,
+                "signature": signature,
+                "evidence_refs": detected["evidence_refs"],
+                "target": None,
+                "patch_id": None,
+            }
+            kind = classify(detected["label"], analysis, payload)
+            if kind == "locator":
+                outcome.update(label="locator", status="delegated")
+                return outcome
+            outcome["label"] = kind
+            if self.heal_provider is None:
+                return outcome
+            candidate = self.heal_provider(case_id, 1)
+            if not candidate:
+                return outcome
+            patch = build_repeat_patch(case_id, kind, payload, analysis, candidate)
+            if patch is None:
+                return outcome
+            stored = self.repo.insert_repeat_healing_patch(
+                run_id=run_id,
+                case_id=case_id,
+                confidence=patch["confidence"],
+                patch_kind=patch["patch_kind"],
+                target=patch["target"],
+                failure_signature=patch["failure_signature"],
+                evidence_refs=patch["evidence_refs"],
+                unified_diff=patch["unified_diff"],
+                project_id=project_id,
+            )
+            outcome["target"] = stored.get("target") or patch["target"]
+            outcome["patch_id"] = stored.get("patch_id")
+            outcome["status"] = (
+                "patch_deduplicated" if stored.get("deduplicated") else "patch_persisted"
+            )
+            return outcome
+        except Exception:  # noqa: BLE001 - recurrent analysis is advisory, never fatal
+            return {
+                "status": "insufficient_evidence",
+                "label": None,
+                "signature": None,
+                "evidence_refs": None,
+                "target": None,
+                "patch_id": None,
+            }
 
     # -- helpers --------------------------------------------------------------
     @staticmethod
@@ -545,19 +685,83 @@ class RunnerHealer:
             raise ValueError(f"case {case_id!r} has no runnable command payload")
         return payload
 
-    def _record_evidence(self, project_id: str, run: RunResult, case_id: str) -> Path:
-        log = "\n".join(
+    def _target_kind(self, case_id: str) -> str:
+        try:
+            row = self.repo._conn.execute(
+                "SELECT target_kind FROM target_bindings"
+                " WHERE case_id = ? ORDER BY step_no LIMIT 1",
+                (case_id,),
+            ).fetchone()
+        except Exception:  # noqa: BLE001 - pre-migration DB / no bindings table
+            return ""
+        if row is None or row[0] is None:
+            return ""
+        return str(row[0])
+
+    def _record_video(
+        self, project_id: str, run: RunResult, case_id: str, output_dir: str | Path
+    ) -> str:
+        """Copy the Playwright ``.webm`` into the bundle; never raises (AC-60)."""
+        try:
+            webm_files = sorted(
+                (p for p in Path(output_dir).rglob("*.webm") if p.is_file()),
+                key=lambda p: str(p),
+            )
+            if not webm_files:
+                note = "video: absent (Playwright produced no .webm file)"
+                _LOGGER.warning("video evidence %s: %s", run.run_id, note)
+                return note
+            try:
+                data = webm_files[0].read_bytes()
+            except OSError as exc:
+                note = mask(
+                    f"video: absent (could not read .webm: {type(exc).__name__}: {exc})"
+                )[:300]
+                _LOGGER.warning("video evidence %s: %s", run.run_id, note)
+                return note
+            if not data:
+                note = "video: empty (.webm file size is 0; refused)"
+                _LOGGER.warning("video evidence %s: %s", run.run_id, note)
+                return note
+            self.evidence.record(
+                kind=VIDEO_KIND,
+                filename=VIDEO_FILENAME,
+                data=data,
+                project_id=project_id,
+                run_id=run.run_id,
+                case_id=case_id,
+            )
+            return f"video: captured {VIDEO_FILENAME} ({len(data)} bytes)"
+        except Exception as exc:  # noqa: BLE001 - capture failure never fails the run
+            note = mask(f"video: refused ({type(exc).__name__}: {exc})")[:300]
+            _LOGGER.warning("video evidence %s: %s", run.run_id, note)
+            return note
+
+    def _record_evidence(
+        self,
+        project_id: str,
+        run: RunResult,
+        case_id: str,
+        *,
+        video_note: str | None = None,
+    ) -> Path:
+        lines = [
+            f"run_id={run.run_id}",
+            f"case_id={case_id}",
+            f"exit_code={run.exit_code}",
+            f"timed_out={run.timed_out}",
+        ]
+        if video_note:
+            lines.append(video_note)
+        lines.extend(
             [
-                f"run_id={run.run_id}",
-                f"case_id={case_id}",
-                f"exit_code={run.exit_code}",
-                f"timed_out={run.timed_out}",
                 "--- stdout_tail ---",
                 run.stdout_tail,
                 "--- stderr_tail ---",
                 run.stderr_tail,
             ]
         )
+        log = "\n".join(lines)
         self.evidence.record_text(
             kind="log",
             filename="runner_log.txt",

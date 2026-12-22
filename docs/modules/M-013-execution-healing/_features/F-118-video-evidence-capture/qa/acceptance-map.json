@@ -1,0 +1,18 @@
+[
+  {"ac_id": "AC-55", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac55_catalog_declares_video_flag_bool_default_false_non_secret_project_scoped"},
+  {"ac_id": "AC-55", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac55_project_scope_write_true_reads_true_and_fail_closed_on_bad_values"},
+  {"ac_id": "AC-56", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac56_browser_case_recognition_truth_table"},
+  {"ac_id": "AC-56", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac56_flag_off_browser_run_has_no_video_args_entry_and_keeps_payload_and_verdict"},
+  {"ac_id": "AC-56", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac56_flag_off_profile_mapping_preserves_legacy_profiles"},
+  {"ac_id": "AC-57", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac57_flag_on_browser_run_passes_video_flags_records_webm_and_cleans_temp"},
+  {"ac_id": "AC-57", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac57_fail_run_with_flag_on_still_records_video_evidence"},
+  {"ac_id": "AC-57", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac57_video_args_appends_once_and_keeps_existing_flags"},
+  {"ac_id": "AC-58", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac58_flag_on_browser_profile_is_v2_kinds_plus_video"},
+  {"ac_id": "AC-58", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac58_flag_on_browser_pass_without_video_is_unknown_and_with_video_passes"},
+  {"ac_id": "AC-58", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac58_flag_on_zero_byte_video_pass_is_demoted_to_unknown"},
+  {"ac_id": "AC-58", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac58_flag_on_tampered_video_is_incomplete_and_unknown"},
+  {"ac_id": "AC-59", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac59_flag_on_non_browser_targets_keep_profiles_and_never_record_video"},
+  {"ac_id": "AC-60", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac60_flag_on_capture_failure_keeps_fail_logs_reason_and_demotes_pass"},
+  {"ac_id": "AC-60", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac60_flag_on_empty_webm_capture_failure_keeps_fail_and_demotes_pass"},
+  {"ac_id": "AC-60", "file": "services/agent-orchestrator/tests/test/test_f118_video_evidence.py", "test_name": "test_ac60_unsafe_store_write_does_not_crash_and_verdict_is_not_inverted"}
+]

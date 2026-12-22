@@ -215,7 +215,10 @@ def _run(project_id: str, campaign_id: str, max_parallel: int) -> dict[str, Any]
     from app.agents.runner_healer import RunnerHealer
     from app.campaigns.service import CampaignService
     from app.evidence import campaign_report
+    from app.evidence.video import EVIDENCE_SETTING_KEYS
     from app.repository.repository import Repository
+    from app.settings.registry import RegistryCatalog
+    from app.settings.store import SettingsStore
     from app.storage import initialize_schema, open_connection
     from app.storage.migrations import migrate
 
@@ -249,12 +252,14 @@ def _run(project_id: str, campaign_id: str, max_parallel: int) -> dict[str, Any]
             ) from exc
 
         store = EvidenceStore(evidence_root)
+        settings = SettingsStore(repo, RegistryCatalog(EVIDENCE_SETTING_KEYS))
         healer = RunnerHealer(
             repo,
             store,
             runner_binary=binary,
             workspace_root=project.get("workspace_path") or None,
             max_parallel=max_parallel,
+            settings=settings,
         )
         try:
             healer.run_campaign(campaign_id, max_parallel=max_parallel)
@@ -263,7 +268,7 @@ def _run(project_id: str, campaign_id: str, max_parallel: int) -> dict[str, Any]
                 "config_error", mask(f"{type(exc).__name__}: {exc}")[:300]
             ) from exc
 
-        service = CampaignService(repo, evidence_root=store.root)
+        service = CampaignService(repo, evidence_root=store.root, settings=settings)
         status = service.status(campaign_id)
         counts = dict(status["counts"])
         verdict = status["verdict"]
