@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-009"]
 metrics:
-  features-in-scope: 6
+  features-in-scope: 7
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -74,6 +74,7 @@ P1 tồn tại vì SiteModel là **source of truth** cho P2–P5: M-011 chỉ si
 | F-033 | API Capture | planned |
 | F-034 | Flow Graph | planned |
 | F-035 | SiteModel Store | planned |
+| F-105 | Context-aware Crawler & Generated Test Suite | planned |
 
 ## Business Rules (scoped)
 

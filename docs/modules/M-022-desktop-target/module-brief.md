@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-021","M-006","M-013","M-015"]
 metrics:
-  features-in-scope: 2
+  features-in-scope: 3
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -38,6 +38,7 @@ Kiểm thử ứng dụng desktop (Windows/macOS/Linux) qua Accessibility Tree b
 |---|---|---|
 | F-078 | Desktop Target Adapter | planned |
 | F-079 | Desktop Evidence & Checks | planned |
+| F-123 | Desktop Accessibility Scan & Suite | planned |
 
 ## Business Rules (scoped)
 

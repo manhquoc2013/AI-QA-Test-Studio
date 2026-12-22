@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-004","M-014","M-015","M-016","M-018"]
 metrics:
-  features-in-scope: 3
+  features-in-scope: 4
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -39,6 +39,7 @@ Cấu hình agent & các tác nhân: profile theo vai trò trong settings có ki
 | F-093 | Agent Profile Registry | planned |
 | F-094 | Role Catalog & Readiness Alignment | planned |
 | F-095 | Prompt Template Registry & Versioning | planned |
+| F-125 | Role Catalog Tier & Complexity Inputs | planned |
 
 ## Business Rules (scoped)
 

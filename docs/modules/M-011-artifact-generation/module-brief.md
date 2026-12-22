@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-010"]
 metrics:
-  features-in-scope: 5
+  features-in-scope: 6
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -41,6 +41,7 @@ Từ SiteModel + tài liệu sinh bộ artifact kiểm thử chạy được: co
 | F-038 | Case Generator | planned |
 | F-039 | Script Codegen v2 | planned |
 | F-040 | API Test &amp; Traceability | planned |
+| F-107 | Coverage Oracle Constrained Generation | planned |
 
 ## Business Rules (scoped)
 

@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-002","M-003"]
 metrics:
-  features-in-scope: 4
+  features-in-scope: 5
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -40,6 +40,7 @@ Multi-agent runtime nội bộ (không AutoGen): AgentRuntime với pre/post-cal
 | F-013 | Batch/Step Idempotency Keys (D-04) | planned |
 | F-014 | OpenAI-Compatible LLM Adapter (Q-03) | planned |
 | F-015 | TestArchitectAgent (ISO/IEEE 29119) | planned |
+| F-117 | Dynamic Agent Planning (Orchestrator) | planned |
 
 ## Business Rules (scoped)
 

@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: []
 metrics:
-  features-in-scope: 3
+  features-in-scope: 4
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -39,6 +39,7 @@ Lưu trữ SOP & trạng thái dự án trên SQLite WAL + FTS5 (9 bảng §4.1)
 | F-005 | Single-Writer Queue & FTS5 Rebuild Separation | planned |
 | F-006 | SQLite WAL + FTS5 Schema (9 tables) | planned |
 | F-007 | Repository Layer & SOP Pydantic Models | planned |
+| F-106 | TestSuite Storage & Schema v9 | planned |
 
 ## Business Rules (scoped)
 

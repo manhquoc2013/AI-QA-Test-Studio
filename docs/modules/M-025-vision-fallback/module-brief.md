@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-006","M-003","M-004","M-013","M-015"]
 metrics:
-  features-in-scope: 3
+  features-in-scope: 4
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -39,6 +39,7 @@ Fallback định vị phần tử bằng thị giác: policy + kill switch + tr�
 | F-086 | Vision Policy & Budget | planned |
 | F-087 | Redacted Capture & Multimodal Adapter | planned |
 | F-088 | Vision Grounding Guard | planned |
+| F-124 | Vision-Assisted Target Scan | planned |
 
 ## Business Rules (scoped)
 

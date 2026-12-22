@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-007","M-015","M-016","M-017","M-018","M-019"]
 metrics:
-  features-in-scope: 4
+  features-in-scope: 5
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -40,6 +40,7 @@ Workbench d\u00f9ng \u0111\u01b0\u1ee3c th\u1ef1c s\u1ef1: b\u1ed9 design token 
 | F-071 | App Shell \u0026 Navigation | planned |
 | F-072 | Configuration Center | planned |
 | F-073 | States, A11y \u0026 UX Metrics | planned |
+| F-121 | Test Suite & Assertion Workbench UI | planned |
 
 ## Business Rules (scoped)
 

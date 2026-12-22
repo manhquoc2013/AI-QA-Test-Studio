@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-004","M-009","M-015","M-016","M-017"]
 metrics:
-  features-in-scope: 3
+  features-in-scope: 4
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -39,6 +39,7 @@ Sử dụng model & tài nguyên LLM: adapter đọc usage của provider hoặc
 | F-096 | LLM Usage & Latency Ledger | planned |
 | F-097 | Model Pricing Catalog & Budget Guard | planned |
 | F-098 | Provider Cooldown & Quota Circuit Breaker | planned |
+| F-126 | Usage & Cost Ledger by Routing Tier | planned |
 
 ## Business Rules (scoped)
 

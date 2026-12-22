@@ -1,0 +1,13 @@
+feature_id: F-126
+module_id: M-029
+slug: usage-tier-cost-ledger
+
+# Map logical feature → physical code locations.
+# Primary owner = service that implements feature's main flow.
+# Consumers = services/apps that read or invoke this feature.
+implementations:
+  primary: ""
+  consumers: []
+
+# Cross-cutting: features consumed by multiple modules
+consumed_by_modules: []

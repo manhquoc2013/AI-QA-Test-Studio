@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-015","M-004"]
 metrics:
-  features-in-scope: 4
+  features-in-scope: 5
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -40,6 +40,7 @@ Ng\u01b0\u1eddi d\u00f9ng t\u1ef1 c\u1ea5u h\u00ecnh nhi\u1ec1u nh\u00e0 cung c\
 | F-058 | Secrets &amp; Connection Test | planned |
 | F-059 | Role \u2192 Model Bindings | planned |
 | F-060 | Runtime Wiring \u0026 Degrade | planned |
+| F-120 | Tier Routing in LLM Factory | planned |
 
 ## Business Rules (scoped)
 

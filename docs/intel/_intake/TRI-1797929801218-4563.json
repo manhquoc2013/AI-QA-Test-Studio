@@ -1,0 +1,542 @@
+{
+  "request_id": "ses_d63412eb5ffeUpZ6kwBJcnG4af/msg_29cf6939f001AXSoo16nUIKkWS/call_00_Ag1vid8zc5XDtzywRszV4900",
+  "decision_axes": {
+    "version": 1,
+    "scope": {
+      "files": 44,
+      "packages": 0,
+      "write_regions": 6
+    },
+    "risk": {
+      "status": "identified",
+      "groups": [
+        "schema"
+      ]
+    },
+    "complexity": "unassessed",
+    "execution": {
+      "owner": false,
+      "basis": "identified_risk",
+      "parallelism": "not_inferred",
+      "local_batch_files": 8
+    }
+  },
+  "triage_id": "TRI-1797929801218-4563",
+  "created_at": 1797929801715,
+  "request_summary": "Chuyển 6 mục tiêu tối ưu (test suite + assertion, tự quét web/app/mobile, điều phối agent, báo cáo + tài liệu test, provider/model router, harness tự học) thành 4 module mới (M-032..M-035) + mở rộng 13 module hiện có, và triển khai qua module pipeline (software-project-manager).",
+  "change_class": "C3",
+  "handling": "full_pipeline",
+  "evidence": {
+    "edit_target_files": [
+      "docs/modules/M-032-test-suite-assertion/_state.md",
+      "docs/modules/M-033-test-document-export/_state.md",
+      "docs/modules/M-034-model-router/_state.md",
+      "docs/modules/M-035-self-learning/_state.md",
+      "services/agent-orchestrator/app/agents/analyzer.py",
+      "services/agent-orchestrator/app/agents/catalog.py",
+      "services/agent-orchestrator/app/agents/complexity.py",
+      "services/agent-orchestrator/app/agents/orchestrator.py",
+      "services/agent-orchestrator/app/agents/profiles.py",
+      "services/agent-orchestrator/app/agents/prompts.py",
+      "services/agent-orchestrator/app/agents/runtime.py",
+      "services/agent-orchestrator/app/agents/test_architect.py",
+      "services/agent-orchestrator/app/browser/pom_codegen.py",
+      "services/agent-orchestrator/app/campaigns/service.py",
+      "services/agent-orchestrator/app/evaluation/harness.py",
+      "services/agent-orchestrator/app/evaluation/metrics.py",
+      "services/agent-orchestrator/app/evidence/campaign_report.py",
+      "services/agent-orchestrator/app/evidence/report.py",
+      "services/agent-orchestrator/app/evidence/store.py",
+      "services/agent-orchestrator/app/explorer/api_capture.py",
+      "services/agent-orchestrator/app/explorer/crawler.py",
+      "services/agent-orchestrator/app/explorer/element_model.py",
+      "services/agent-orchestrator/app/explorer/flow_graph.py",
+      "services/agent-orchestrator/app/explorer/store.py",
+      "services/agent-orchestrator/app/generator/api_test.py",
+      "services/agent-orchestrator/app/generator/canonical.py",
+      "services/agent-orchestrator/app/generator/case.py",
+      "services/agent-orchestrator/app/generator/coverage.py",
+      "services/agent-orchestrator/app/generator/scenario.py",
+      "services/agent-orchestrator/app/generator/script.py",
+      "services/agent-orchestrator/app/llm/adapter.py",
+      "services/agent-orchestrator/app/llm/binding_resolver.py",
+      "services/agent-orchestrator/app/llm/factory.py",
+      "services/agent-orchestrator/app/llm/usage.py",
+      "services/agent-orchestrator/app/schemas/sop_models.py",
+      "services/agent-orchestrator/app/schemas/test_artifact.py",
+      "services/agent-orchestrator/app/storage/db.py",
+      "services/agent-orchestrator/app/storage/migrations.py",
+      "services/agent-orchestrator/app/targets/android.py",
+      "services/agent-orchestrator/app/targets/core.py",
+      "services/agent-orchestrator/app/targets/desktop.py",
+      "services/agent-orchestrator/app/targets/ios.py",
+      "services/agent-orchestrator/app/targets/mobile_evidence.py",
+      "services/agent-orchestrator/app/targets/web.py"
+    ],
+    "impact_files": [
+      "docs/modules/M-032-test-suite-assertion/_state.md",
+      "docs/modules/M-033-test-document-export/_state.md",
+      "docs/modules/M-034-model-router/_state.md",
+      "docs/modules/M-035-self-learning/_state.md",
+      "services/agent-orchestrator/app/agents/analyzer.py",
+      "services/agent-orchestrator/app/agents/catalog.py",
+      "services/agent-orchestrator/app/agents/complexity.py",
+      "services/agent-orchestrator/app/agents/orchestrator.py",
+      "services/agent-orchestrator/app/agents/profiles.py",
+      "services/agent-orchestrator/app/agents/prompts.py",
+      "services/agent-orchestrator/app/agents/runtime.py",
+      "services/agent-orchestrator/app/agents/test_architect.py",
+      "services/agent-orchestrator/app/browser/pom_codegen.py",
+      "services/agent-orchestrator/app/campaigns/service.py",
+      "services/agent-orchestrator/app/evaluation/harness.py",
+      "services/agent-orchestrator/app/evaluation/metrics.py",
+      "services/agent-orchestrator/app/evidence/campaign_report.py",
+      "services/agent-orchestrator/app/evidence/report.py",
+      "services/agent-orchestrator/app/evidence/store.py",
+      "services/agent-orchestrator/app/explorer/api_capture.py",
+      "services/agent-orchestrator/app/explorer/crawler.py",
+      "services/agent-orchestrator/app/explorer/element_model.py",
+      "services/agent-orchestrator/app/explorer/flow_graph.py",
+      "services/agent-orchestrator/app/explorer/store.py",
+      "services/agent-orchestrator/app/generator/api_test.py",
+      "services/agent-orchestrator/app/generator/canonical.py",
+      "services/agent-orchestrator/app/generator/case.py",
+      "services/agent-orchestrator/app/generator/coverage.py",
+      "services/agent-orchestrator/app/generator/scenario.py",
+      "services/agent-orchestrator/app/generator/script.py",
+      "services/agent-orchestrator/app/llm/adapter.py",
+      "services/agent-orchestrator/app/llm/binding_resolver.py",
+      "services/agent-orchestrator/app/llm/factory.py",
+      "services/agent-orchestrator/app/llm/usage.py",
+      "services/agent-orchestrator/app/schemas/sop_models.py",
+      "services/agent-orchestrator/app/schemas/test_artifact.py",
+      "services/agent-orchestrator/app/storage/db.py",
+      "services/agent-orchestrator/app/storage/migrations.py",
+      "services/agent-orchestrator/app/targets/android.py",
+      "services/agent-orchestrator/app/targets/core.py",
+      "services/agent-orchestrator/app/targets/desktop.py",
+      "services/agent-orchestrator/app/targets/ios.py",
+      "services/agent-orchestrator/app/targets/mobile_evidence.py",
+      "services/agent-orchestrator/app/targets/web.py"
+    ],
+    "packages": [
+      "."
+    ],
+    "shape": "scaffolded",
+    "write_scope_clusters": 6,
+    "brownfield_extend": true,
+    "one_way_door_hits": [
+      {
+        "group": "schema",
+        "path": "services/agent-orchestrator/app/storage/migrations.py"
+      }
+    ],
+    "cochange": {
+      "status": "measured",
+      "window_commits": 453,
+      "areas": 11,
+      "judged_pairs": 28,
+      "novel_pair_count": 8,
+      "novel_pairs": [
+        {
+          "a": "services/agent-orchestrator/app/agents",
+          "b": "services/agent-orchestrator/app/targets",
+          "support": 0,
+          "confidence": 0
+        },
+        {
+          "a": "services/agent-orchestrator/app/browser",
+          "b": "services/agent-orchestrator/app/targets",
+          "support": 0,
+          "confidence": 0
+        },
+        {
+          "a": "services/agent-orchestrator/app/campaigns",
+          "b": "services/agent-orchestrator/app/generator",
+          "support": 0,
+          "confidence": 0
+        },
+        {
+          "a": "services/agent-orchestrator/app/evidence",
+          "b": "services/agent-orchestrator/app/llm",
+          "support": 0,
+          "confidence": 0
+        },
+        {
+          "a": "services/agent-orchestrator/app/generator",
+          "b": "services/agent-orchestrator/app/llm",
+          "support": 0,
+          "confidence": 0
+        },
+        {
+          "a": "services/agent-orchestrator/app/generator",
+          "b": "services/agent-orchestrator/app/storage",
+          "support": 0,
+          "confidence": 0
+        },
+        {
+          "a": "services/agent-orchestrator/app/generator",
+          "b": "services/agent-orchestrator/app/targets",
+          "support": 0,
+          "confidence": 0
+        },
+        {
+          "a": "services/agent-orchestrator/app/llm",
+          "b": "services/agent-orchestrator/app/targets",
+          "support": 0,
+          "confidence": 0
+        }
+      ],
+      "min_confidence": 0.05,
+      "risk_score": 1
+    },
+    "dev_footprint": "backend",
+    "write_parts": [
+      {
+        "root": "docs/modules/M-032-test-suite-assertion",
+        "files": [
+          "docs/modules/M-032-test-suite-assertion/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-033-test-document-export",
+        "files": [
+          "docs/modules/M-033-test-document-export/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-034-model-router",
+        "files": [
+          "docs/modules/M-034-model-router/_state.md"
+        ]
+      },
+      {
+        "root": "docs/modules/M-035-self-learning",
+        "files": [
+          "docs/modules/M-035-self-learning/_state.md"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/analyzer.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/analyzer.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/catalog.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/catalog.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/complexity.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/complexity.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/orchestrator.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/orchestrator.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/profiles.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/profiles.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/prompts.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/prompts.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/runtime.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/runtime.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/agents/test_architect.py",
+        "files": [
+          "services/agent-orchestrator/app/agents/test_architect.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/browser",
+        "files": [
+          "services/agent-orchestrator/app/browser/pom_codegen.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/campaigns",
+        "files": [
+          "services/agent-orchestrator/app/campaigns/service.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/evaluation/harness.py",
+        "files": [
+          "services/agent-orchestrator/app/evaluation/harness.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/evaluation/metrics.py",
+        "files": [
+          "services/agent-orchestrator/app/evaluation/metrics.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/evidence/campaign_report.py",
+        "files": [
+          "services/agent-orchestrator/app/evidence/campaign_report.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/evidence/report.py",
+        "files": [
+          "services/agent-orchestrator/app/evidence/report.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/evidence/store.py",
+        "files": [
+          "services/agent-orchestrator/app/evidence/store.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/explorer/api_capture.py",
+        "files": [
+          "services/agent-orchestrator/app/explorer/api_capture.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/explorer/crawler.py",
+        "files": [
+          "services/agent-orchestrator/app/explorer/crawler.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/explorer/element_model.py",
+        "files": [
+          "services/agent-orchestrator/app/explorer/element_model.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/explorer/flow_graph.py",
+        "files": [
+          "services/agent-orchestrator/app/explorer/flow_graph.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/explorer/store.py",
+        "files": [
+          "services/agent-orchestrator/app/explorer/store.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/generator/api_test.py",
+        "files": [
+          "services/agent-orchestrator/app/generator/api_test.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/generator/canonical.py",
+        "files": [
+          "services/agent-orchestrator/app/generator/canonical.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/generator/case.py",
+        "files": [
+          "services/agent-orchestrator/app/generator/case.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/generator/coverage.py",
+        "files": [
+          "services/agent-orchestrator/app/generator/coverage.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/generator/scenario.py",
+        "files": [
+          "services/agent-orchestrator/app/generator/scenario.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/generator/script.py",
+        "files": [
+          "services/agent-orchestrator/app/generator/script.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/llm/adapter.py",
+        "files": [
+          "services/agent-orchestrator/app/llm/adapter.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/llm/binding_resolver.py",
+        "files": [
+          "services/agent-orchestrator/app/llm/binding_resolver.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/llm/factory.py",
+        "files": [
+          "services/agent-orchestrator/app/llm/factory.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/llm/usage.py",
+        "files": [
+          "services/agent-orchestrator/app/llm/usage.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/schemas/sop_models.py",
+        "files": [
+          "services/agent-orchestrator/app/schemas/sop_models.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/schemas/test_artifact.py",
+        "files": [
+          "services/agent-orchestrator/app/schemas/test_artifact.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/storage/db.py",
+        "files": [
+          "services/agent-orchestrator/app/storage/db.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/storage/migrations.py",
+        "files": [
+          "services/agent-orchestrator/app/storage/migrations.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/targets/android.py",
+        "files": [
+          "services/agent-orchestrator/app/targets/android.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/targets/core.py",
+        "files": [
+          "services/agent-orchestrator/app/targets/core.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/targets/desktop.py",
+        "files": [
+          "services/agent-orchestrator/app/targets/desktop.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/targets/ios.py",
+        "files": [
+          "services/agent-orchestrator/app/targets/ios.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/targets/mobile_evidence.py",
+        "files": [
+          "services/agent-orchestrator/app/targets/mobile_evidence.py"
+        ]
+      },
+      {
+        "root": "services/agent-orchestrator/app/targets/web.py",
+        "files": [
+          "services/agent-orchestrator/app/targets/web.py"
+        ]
+      }
+    ]
+  },
+  "rationale": "C3: one-way door: schema:services/agent-orchestrator/app/storage/migrations.py — irreversible at any size; floors at C3 regardless of footprint (44 edit-target files / 0 package(s) (root pseudo-package excluded, Q1 2026-08-21) / 6 write-scope clusters / co-change risk 1 (8/28 judged pairs novel) / shape=scaffolded)",
+  "entry_point": "SDLC pipeline — đăng ký module/feature mới (ai-kit-scaffold) và chạy qua các stage đến released",
+  "blast_radius": 44,
+  "done_oracle": "Module mới (M-032 test-suite-assertion, M-033 test-document-export, M-034 model-router, M-035 self-learning) và feature mở rộng trên module hiện có đạt current-stage=released; toàn bộ test gate xanh.",
+  "verification_commands": [
+    {
+      "command": "python -m ruff check app tests",
+      "cwd": "services/agent-orchestrator",
+      "timeout_ms": 180000
+    }
+  ],
+  "derived_test_scope": {
+    "source": "affected-tests",
+    "graph_files": 57,
+    "status": "empty",
+    "reason": "no test imports or names these changed files: docs/modules/M-032-test-suite-assertion/_state.md, docs/modules/M-033-test-document-export/_state.md, docs/modules/M-034-model-router/_state.md, docs/modules/M-035-self-learning/_state.md, services/agent-orchestrator/app/agents/analyzer.py, services/agent-orchestrator/app/agents/catalog.py, services/agent-orchestrator/app/agents/complexity.py, services/agent-orchestrator/app/agents/orchestrator.py, services/agent-orchestrator/app/agents/profiles.py, services/agent-orchestrator/app/agents/prompts.py, services/agent-orchestrator/app/agents/runtime.py, services/agent-orchestrator/app/agents/test_architect.py, services/agent-orchestrator/app/browser/pom_codegen.py, services/agent-orchestrator/app/campaigns/service.py, services/agent-orchestrator/app/evaluation/harness.py, services/agent-orchestrator/app/evaluation/metrics.py, services/agent-orchestrator/app/evidence/campaign_report.py, services/agent-orchestrator/app/evidence/report.py, services/agent-orchestrator/app/evidence/store.py, services/agent-orchestrator/app/explorer/api_capture.py, services/agent-orchestrator/app/explorer/crawler.py, services/agent-orchestrator/app/explorer/element_model.py, services/agent-orchestrator/app/explorer/flow_graph.py, services/agent-orchestrator/app/explorer/store.py, services/agent-orchestrator/app/generator/api_test.py, services/agent-orchestrator/app/generator/canonical.py, services/agent-orchestrator/app/generator/case.py, services/agent-orchestrator/app/generator/coverage.py, services/agent-orchestrator/app/generator/scenario.py, services/agent-orchestrator/app/generator/script.py, services/agent-orchestrator/app/llm/adapter.py, services/agent-orchestrator/app/llm/binding_resolver.py, services/agent-orchestrator/app/llm/factory.py, services/agent-orchestrator/app/llm/usage.py, services/agent-orchestrator/app/schemas/sop_models.py, services/agent-orchestrator/app/schemas/test_artifact.py, services/agent-orchestrator/app/storage/db.py, services/agent-orchestrator/app/storage/migrations.py, services/agent-orchestrator/app/targets/android.py, services/agent-orchestrator/app/targets/core.py, services/agent-orchestrator/app/targets/desktop.py, services/agent-orchestrator/app/targets/ios.py, services/agent-orchestrator/app/targets/mobile_evidence.py, services/agent-orchestrator/app/targets/web.py",
+    "groups": []
+  },
+  "change_type": "scope_expansion",
+  "independent_checks": [
+    "software.verification",
+    "software.security",
+    "software.review"
+  ],
+  "seam_claims": [
+    {
+      "file": "services/agent-orchestrator/app/schemas/test_artifact.py",
+      "line": 22,
+      "quote": "AssertionKind = Literal[\"visible\", \"text\", \"url\", \"status\", \"schema\"]",
+      "source_hash": "611a7a1eae02e8b4679b95b96c95e98b8cff06aacabbe51983ab1b19fe52df1b",
+      "quote_hash": "8ca3434e02adf3d1e65c104a5d5cc007c6547ec9200a6b71564ad192f8a6c912"
+    },
+    {
+      "file": "services/agent-orchestrator/app/generator/coverage.py",
+      "line": 31,
+      "quote": "MISSING = \"MISSING\"",
+      "source_hash": "840ea5331a41b3b29cb4b206da7a6b96ea57324e7d3e2d4740763235fff13bfe",
+      "quote_hash": "9a229842e2c7ddffc385bb56defa13b83729fdb97dc0814a39b5dfe1f2aaa5f4"
+    },
+    {
+      "file": "services/agent-orchestrator/app/llm/factory.py",
+      "line": 387,
+      "quote": "            primary_provider_id=binding.provider_id,",
+      "source_hash": "57a3bc427c070fdfda267a3350a26e452874abfa3175c05abc22e823e94acdac",
+      "quote_hash": "757194d9a790cfdf5fbe8a97240c8d16ec4a4a477d9e35ccf1c7af1d25dd2a88"
+    }
+  ],
+  "source_snapshot": {
+    "vcs": "git",
+    "head": "60f3dca9e3e3d38990cefdd259217392ce9bc538",
+    "dirty": true,
+    "captured_at": 1797929802001
+  },
+  "owner_candidates": [
+    {
+      "module_id": "M-027",
+      "slug": "skill-catalog-diagrams",
+      "overlap": 2,
+      "total": 44
+    },
+    {
+      "module_id": "M-002",
+      "slug": "core-storage",
+      "overlap": 1,
+      "total": 44
+    },
+    {
+      "module_id": "M-015",
+      "slug": "configuration-core",
+      "overlap": 1,
+      "total": 44
+    }
+  ],
+  "budget": {
+    "wall_clock_ms": 18360000,
+    "turns": 1032,
+    "turns_used": 0
+  },
+  "risk_facts_source": "unassessed",
+  "route": "direct",
+  "route_reason": "C3 full pipeline: the engine routes no work into a pipeline, so a direct writer makes the change"
+}

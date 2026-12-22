@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-004","M-011","M-013","M-015","M-017","M-029"]
 metrics:
-  features-in-scope: 3
+  features-in-scope: 4
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -39,6 +39,7 @@ metrics:
 | F-099 | Agent Output Evaluation Harness | planned |
 | F-100 | Work Quality Scorecard | planned |
 | F-101 | Reasoning Policy v2 | planned |
+| F-127 | Cross-Model Evaluator for Misunderstanding Detection | planned |
 
 ## Business Rules (scoped)
 

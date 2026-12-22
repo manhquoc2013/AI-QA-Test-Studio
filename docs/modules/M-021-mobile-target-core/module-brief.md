@@ -10,7 +10,7 @@ scope:
   features: []
   depends-on: ["M-006","M-005","M-010","M-013","M-015"]
 metrics:
-  features-in-scope: 4
+  features-in-scope: 5
   primary-service: ""
   total-entities-in-scope: 0
   total-rules-in-scope: 0
@@ -40,6 +40,7 @@ Kiểm thử app di động thật qua Accessibility Tree: port TargetAdapter tr
 | F-075 | Android Device Adapter | planned |
 | F-076 | iOS Simulator Adapter | planned |
 | F-077 | Mobile Evidence & Machine Checks | planned |
+| F-122 | Mobile E2E Context Scan & Suite | planned |
 
 ## Business Rules (scoped)
 
