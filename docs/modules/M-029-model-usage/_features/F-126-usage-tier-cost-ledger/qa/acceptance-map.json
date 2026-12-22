@@ -1,0 +1,40 @@
+[
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac19_normalize_tier_valid_invalid_and_boundaries"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac19_call_context_and_usage_row_tier_is_trailing_optional_none"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac19_ledgered_client_writes_normalized_tier_and_preserves_role"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac19_failed_call_and_ledger_fault_keep_tier_semantics"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac19_runtime_step_without_tier_writes_one_unassigned_row"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_usage_ledger.py", "test_name": "test_ac3_each_retry_attempt_writes_its_own_row"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_usage_ledger.py", "test_name": "test_ac3_failed_provider_call_writes_one_failed_row_and_no_extra_call"},
+
+  {"ac_id": "AC-20", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac20_v10_surface_shape_and_ledger_writes_all_16_columns"},
+  {"ac_id": "AC-20", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac20_v9_surface_writes_15_columns_loses_no_row_and_reads_unassigned"},
+  {"ac_id": "AC-20", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac20_head_migration_rerun_is_noop_and_v8_prefix_intact"},
+  {"ac_id": "AC-20", "file": "services/agent-orchestrator/tests/test/test_usage_migration_v8.py", "test_name": "test_ac1_v8_llm_usage_shape_constraints_and_indexes_match_supplement_e"},
+
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac21_groups_by_role_model_sorted_with_full_entry_shape"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac21_filters_match_summary_semantics_and_never_raise"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac21_python_sums_no_sql_aggregate_and_int64_safe"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac21_empty_table_and_signature_contract"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_usage_ledger.py", "test_name": "test_ac4_summary_filters_aggregates_and_nearest_rank_percentiles"},
+
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac22_cost_exact_decimal_and_json_float"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac22_unpriced_and_zero_token_boundaries"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac22_cost_is_derived_at_read_time_not_persisted"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_pricing_catalog.py", "test_name": "test_ac8_cost_for_is_exact_decimal_with_no_float_drift"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_usage_ledger.py", "test_name": "test_ac4_cost_null_when_any_token_row_unpriced_and_zero_token_rows_cost_zero"},
+
+  {"ac_id": "AC-23", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac23_tiers_breakdown_and_exact_tier_filter"},
+  {"ac_id": "AC-23", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac23_error_rate_is_failed_over_calls"},
+  {"ac_id": "AC-23", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac23_invalid_tier_stored_unassigned_and_no_text_leak"},
+  {"ac_id": "AC-23", "file": "services/agent-orchestrator/tests/test/test_usage_ledger.py", "test_name": "test_ac5_usage_table_and_responses_hold_no_prompt_response_or_secret"},
+
+  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac24_summary_unchanged_with_tier_and_existing_http_contracts_hold"},
+  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac24_caller_without_tier_zero_diff_and_retry_rows"},
+  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_usage_tier_ledger.py", "test_name": "test_ac24_module_exports_and_no_new_third_party_dependency"},
+  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_usage_ledger.py", "test_name": "test_ac6_default_contract_surface_unchanged_and_golden_payload_zero_diff"},
+  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_usage_ledger.py", "test_name": "test_ac4_summary_route_contract_auth_and_bare_app_503"},
+  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_budget_guard.py", "test_name": "test_ac11_budget_route_returns_limits_spent_and_remaining"},
+  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_budget_guard.py", "test_name": "test_ac12_null_budget_defaults_keep_baseline_behaviour_and_add_no_schema"},
+  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_usage_migration_v8.py", "test_name": "test_ac1_schema_version_is_nine_and_fresh_db_lands_on_nine"}
+]

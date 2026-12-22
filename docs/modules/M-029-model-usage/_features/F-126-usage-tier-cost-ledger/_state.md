@@ -1,39 +1,63 @@
 ---
 feature-id: F-126
-feature-name: "Usage & Cost Ledger by Routing Tier"
+feature-name: Usage & Cost Ledger by Routing Tier
 module-id: M-029
 pipeline-type: sdlc
 status: in-progress
 depends-on: []
 blocked-by: []
-created: "2026-12-22T09:02:13Z"
-last-updated: "2026-12-22T09:02:13Z"
-current-stage: engineering-business-analyst
+created: 2026-12-22T09:02:13Z
+last-updated: 2026-12-22T10:32:05Z
+current-stage: engineering-backend-developer-wave-1
 stage-starts:
-  engineering-business-analyst: "2026-12-22T09:02:13Z"
+  engineering-business-analyst: 2026-12-22T09:02:13Z
+  engineering-solution-designer: 2026-12-22T09:19:00Z
+  engineering-qa-engineer-wave-1: 2026-12-22T09:19:00Z
+  engineering-backend-developer-wave-1: 2026-12-22T10:32:05Z
 output-mode: lean
 repo-type: mono
-repo-path: "."
+repo-path: .
 project: ""
 docs-path: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger
 intel-path: docs/intel
-stages-queue: ["engineering-solution-designer","engineering-qa-engineer-wave-1","engineering-backend-developer-wave-1","engineering-qa-engineer-wave-2","engineering-code-reviewer"]
-completed-stages: {}
+stages-queue:
+  - engineering-backend-developer-wave-1
+  - engineering-qa-engineer-wave-2
+  - engineering-code-reviewer
+completed-stages:
+  engineering-business-analyst:
+    verdict: Pass
+    artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/ba/00-lean-spec.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-22T09:18:59Z
+  engineering-solution-designer:
+    verdict: Pass
+    artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/design/00-design-plan.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-22T09:32:32Z
+  engineering-qa-engineer-wave-1:
+    verdict: Pass
+    artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w1.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-22T10:32:04Z
 kpi:
   tokens-total: 0
-  cycle-time-start: "2026-12-22T09:02:13Z"
+  cycle-time-start: 2026-12-22T09:02:13Z
   tokens-by-stage: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
   appetite-shared-by: 17
-  lane-class: "C3"
+  lane-class: C3
 escalated-from-class: ""
 rework-count: {}
 locked-fields: []
 version: 1
 partial-redo: []
 agent-flags: {}
-triage-id: "TRI-1797929801218-4563"
+triage-id: TRI-1797929801218-4563
 feature-req: |
   file:docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/feature-brief.md
   canonical-fallback:docs/modules/M-029-model-usage/module-brief.md
@@ -42,7 +66,6 @@ feature-req: |
   dev-unit: ""
 clarification-notes: ""
 ---
-
 # Pipeline State: Usage & Cost Ledger by Routing Tier
 
 ## Business Goal
@@ -51,21 +74,24 @@ clarification-notes: ""
 
 ## Stage Progress
 
-| # | Stage | Agent | Verdict | Artifact | Date |
-|---|---|---|---|---|---|
-| 1 | engineering-solution-designer | engineering-solution-designer | — | — | — |
-| 2 | engineering-qa-engineer-wave-1 | engineering-qa-engineer-wave-1 | — | — | — |
-| 3 | engineering-backend-developer-wave-1 | engineering-backend-developer-wave-1 | — | — | — |
-| 4 | engineering-qa-engineer-wave-2 | engineering-qa-engineer-wave-2 | — | — | — |
-| 5 | engineering-code-reviewer | engineering-code-reviewer | — | — | — |
+- engineering-business-analyst: Pass (2026-12-22)
+- engineering-solution-designer: Pass (2026-12-22)
+- engineering-qa-engineer-wave-1: Pass (2026-12-22)
+- engineering-backend-developer-wave-1: running (started 2026-12-22 10:32Z)
+- engineering-qa-engineer-wave-2: queued
+- engineering-code-reviewer: queued
+
+Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-business-analyst** — Ready to start. Input: `docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/feature-brief.md`.
+**engineering-backend-developer-wave-1** — Ready to start. Input: `docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/module-brief.md`.
 
 ## Next Action
 
-Run: `/resume-module M-029` và dispatch stage hiện tại của feature F-126.
+⏱ OVER APPETITE — this work item has run 90 min against a triage budget of 18 min (its share of 306 min shared by 17 modules) (5.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+
+Next stage `engineering-backend-developer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
@@ -80,3 +106,7 @@ none
 
 | Date | Item | Decision |
 |---|---|---|
+
+## Delivery Metrics
+
+No first source-file write recorded yet — the lane's first-code stamp (intake → first code) lands here once a seat writes source.
