@@ -943,6 +943,63 @@ class Repository:
         return _row(_CASE_KEYS, row)
 
     # ------------------------------------------------------------------
+    # M-030/F-127 — cross-model review flags (AC-17). One transaction for
+    # the whole batch: an unknown case id rolls every flag back. No DDL.
+    # ------------------------------------------------------------------
+    def flag_cases_for_review(self, project_id: str, case_ids: Sequence[str]) -> int:
+        """Set ``review_flag = ASSUMPTION_NEEDS_REVIEW`` on each project case.
+
+        All-or-nothing inside one ``write_tx``: an id that is not a case of
+        ``project_id`` raises ``KeyError`` and nothing is written. The stored
+        payload's ``review_flag`` is kept in sync; ``updated_at`` and the case
+        text are never touched. Repeating the call is idempotent.
+        """
+        project = str(project_id or "").strip()
+        if not project:
+            raise ValueError("project_id must not be empty")
+        ids = list(dict.fromkeys(str(case_id) for case_id in case_ids))
+        if not ids:
+            return 0
+
+        def _apply(conn: sqlite3.Connection) -> int:
+            updated = 0
+            for case_id in ids:
+                row = conn.execute(
+                    "SELECT c.payload_json FROM test_cases c"
+                    " JOIN test_scenarios s ON s.id = c.scenario_id"
+                    " JOIN test_stories t ON t.id = s.story_id"
+                    " WHERE c.id = ? AND t.project_id = ?",
+                    (case_id, project),
+                ).fetchone()
+                if row is None:
+                    raise KeyError(
+                        f"unknown case_id {case_id!r} in project {project!r}"
+                    )
+                payload: dict[str, Any] = {}
+                raw = row[0]
+                if isinstance(raw, str) and raw.strip():
+                    try:
+                        decoded = json.loads(raw)
+                    except (TypeError, ValueError):
+                        decoded = None
+                    if isinstance(decoded, dict):
+                        payload = decoded
+                payload["review_flag"] = "ASSUMPTION_NEEDS_REVIEW"
+                conn.execute(
+                    "UPDATE test_cases SET review_flag = ?, payload_json = ?"
+                    " WHERE id = ?",
+                    (
+                        "ASSUMPTION_NEEDS_REVIEW",
+                        json.dumps(payload, ensure_ascii=False),
+                        case_id,
+                    ),
+                )
+                updated += 1
+            return updated
+
+        return int(self.write_tx(_apply))
+
+    # ------------------------------------------------------------------
     # M-008/F-027 — project lifecycle (0 DDL: the M-002 `projects` table).
     # Writes go through the single-writer queue; reads use the caller's
     # connection and are never queued (§13, design-plan:11).

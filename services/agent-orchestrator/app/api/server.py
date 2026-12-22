@@ -66,6 +66,7 @@ from app.security_scan.router import router as security_scan_router
 from app.security_scan.settings import SECURITY_SETTING_KEYS
 from app.llm.factory import LLMFactory
 from app.agents.context_compression import CONTEXT_COMPRESSION_SETTING_KEYS
+from app.evaluation.settings import EVALUATION_SETTING_KEYS
 from app.memory.settings import MEMORY_SETTING_KEYS
 from app.agents.reasoning_settings import REASONING_SETTING_KEYS, ReasoningSettingsStore
 from app.models.model_keys import MODEL_SETTING_KEYS
@@ -148,6 +149,8 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + STORAGE_SETTING_KEYS
     # M-023/F-081: ``memory.*`` — project memory opt-in + recall caps, default off.
     + MEMORY_SETTING_KEYS
+    # M-030/F-127: ``evaluation.cross_model.enabled`` — opt-in judge, default off.
+    + EVALUATION_SETTING_KEYS
 )
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.

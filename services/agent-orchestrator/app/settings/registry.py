@@ -498,3 +498,18 @@ CALIBRATED_SETTING_KEY: SettingKey = SettingKey(
         "Mặc định tắt — tắt/thiếu dữ liệu dùng ngưỡng m017."
     ),
 )
+
+#: M-030 / F-127 (AC-18): opt-in cross-model judge. Default false so a
+#: database with no settings row stays disabled; not secret; not restart-bound
+#: — the route resolves it on every call through the scope ladder.
+CROSS_MODEL_EVALUATION_SETTING_KEY: SettingKey = SettingKey(
+    key="evaluation.cross_model.enabled",
+    type="bool",
+    default=False,
+    secret=False,
+    restart=False,
+    description=(
+        "Bật judge cross-model cho evaluation (F-127). "
+        "Mặc định tắt — tắt/thiếu dữ liệu trả status disabled."
+    ),
+)
