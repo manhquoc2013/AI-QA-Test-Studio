@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import APIRouter, Body, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app.evaluation import cross_model as cross_model_service
 from app.evaluation.fixtures import SUITE_NAME_RE, FixtureError
 from app.evaluation.harness import (
     EvalError,
@@ -50,8 +51,25 @@ def _connection(request: Request) -> Any:
     return connection
 
 
+class CrossModelRequest(BaseModel):
+    """The closed body of ``POST /eval/cross-model`` (F-127, AC-14..AC-20)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    project_id: str = Field(min_length=1, max_length=128)
+    case_ids: list[str] = Field(min_length=1, max_length=100)
+    generator_role: str = Field(default="test_architect", min_length=1, max_length=64)
+    generator_model: str | None = Field(default=None, max_length=128)
+    evaluator_role: str | None = Field(default=None, max_length=64)
+    top_k: int = Field(default=5, ge=1, le=20)
+
+
 def _typed(exc: Exception) -> HTTPException:
-    if isinstance(exc, FixtureError):
+    if isinstance(exc, cross_model_service.CrossModelError):
+        status = int(getattr(exc, "status", 502))
+        code = exc.code
+        message = exc.message
+    elif isinstance(exc, FixtureError):
         status = 404 if exc.code == "suite_not_found" else 422
         code = exc.code
         message = exc.message
@@ -97,3 +115,48 @@ def scorecards(request: Request, suite: str | None = None) -> dict[str, Any]:
         )
     items = list_scorecards(connection, suite)
     return {"items": items, "comparison": comparison_for(items)}
+
+
+@router.post("/cross-model")
+def cross_model(request: Request, payload: Any = Body(...)) -> dict[str, Any]:
+    """Judge a case batch under a model different from the generator (F-127)."""
+    if not isinstance(payload, dict):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_request", "message": "body must be a JSON object"},
+        )
+    try:
+        body = CrossModelRequest.model_validate(payload)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "invalid_request",
+                "message": mask(
+                    f"invalid request body ({exc.error_count()} error(s))"
+                )[:300],
+            },
+        ) from None
+    state = request.app.state
+    repository = getattr(state, "repository", None)
+    if repository is None:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "storage_unavailable", "message": "no repository"},
+        )
+    try:
+        result = cross_model_service.evaluate_cases(
+            project_id=body.project_id,
+            case_ids=body.case_ids,
+            settings=getattr(state, "settings", None),
+            repository=repository,
+            llm_factory=None,
+            generator_role=body.generator_role,
+            generator_model=body.generator_model,
+            evaluator_role=body.evaluator_role,
+            top_k=body.top_k,
+            run_id=None,
+        )
+    except cross_model_service.CrossModelError as exc:
+        raise _typed(exc) from None
+    return result

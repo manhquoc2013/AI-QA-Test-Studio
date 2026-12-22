@@ -1,0 +1,9 @@
+[
+  {"ac_id": "AC-14", "file": "services/agent-orchestrator/tests/test/test_cross_model_evaluator.py", "test_name": "test_ac14_evaluator_uses_a_different_model_through_runtime_and_reports_both_models"},
+  {"ac_id": "AC-15", "file": "services/agent-orchestrator/tests/test/test_cross_model_evaluator.py", "test_name": "test_ac15_no_different_model_returns_typed_error_and_changes_no_flag"},
+  {"ac_id": "AC-16", "file": "services/agent-orchestrator/tests/test/test_cross_model_evaluator.py", "test_name": "test_ac16_grounding_is_project_scoped_caps_top_k_and_skips_llm_without_context"},
+  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/test_cross_model_evaluator.py", "test_name": "test_ac17_low_verdict_flags_in_one_transaction_and_high_verdict_never_clears"},
+  {"ac_id": "AC-18", "file": "services/agent-orchestrator/tests/test/test_cross_model_evaluator.py", "test_name": "test_ac18_default_disabled_reports_disabled_and_keeps_the_harness_offline"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_cross_model_evaluator.py", "test_name": "test_ac19_judge_failure_and_unknown_case_leave_db_unchanged"},
+  {"ac_id": "AC-20", "file": "services/agent-orchestrator/tests/test/test_cross_model_evaluator.py", "test_name": "test_ac20_token_gate_masks_secrets_writes_one_usage_row_and_persists_no_text"}
+]
