@@ -85,7 +85,9 @@
     ],
     "M-023": [
       "pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
-      "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_gap_runtime_skill_mask.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py services/agent-orchestrator/tests/test/test_settings_ui_theme.py"
+      "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_gap_runtime_skill_mask.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py services/agent-orchestrator/tests/test/test_settings_ui_theme.py",
+      "pytest services/agent-orchestrator/tests/test/test_project_memory.py services/agent-orchestrator/tests/test/test_memory_zero_leak.py services/agent-orchestrator/tests/test/test_memory_migration_v9.py",
+      "pytest services/agent-orchestrator/tests/test/test_storage_indexes.py services/agent-orchestrator/tests/test/test_migration_ladder_projects.py services/agent-orchestrator/tests/test/test_usage_migration_v8.py services/agent-orchestrator/tests/test/test_scan_scope_opt_in.py services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py services/agent-orchestrator/tests/test/test_vision_policy_budget.py services/agent-orchestrator/tests/test/test_vision_grounding_guard.py services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_active_scan_adapter.py services/agent-orchestrator/tests/test/test_mcp_policy.py services/agent-orchestrator/tests/test/test_prompt_templates.py"
     ],
     "M-027": [
       "pytest services/agent-orchestrator/tests/test/test_skill_catalog_budget.py services/agent-orchestrator/tests/test/test_report_diagram.py",
@@ -93,12 +95,6 @@
     ],
     "M-021": [
       "pytest services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_android.py services/agent-orchestrator/tests/test/test_target_ios.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py"
-    ],
-    "M-023": [
-      "pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_compression_zero_leak.py",
-      "pytest services/agent-orchestrator/tests/test/test_reasoning_runtime.py services/agent-orchestrator/tests/test/test_reasoning_policy.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_gap_runtime_skill_mask.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py services/agent-orchestrator/tests/test/test_settings_ui_theme.py",
-      "pytest services/agent-orchestrator/tests/test/test_project_memory.py services/agent-orchestrator/tests/test/test_memory_zero_leak.py services/agent-orchestrator/tests/test/test_memory_migration_v9.py",
-      "pytest services/agent-orchestrator/tests/test/test_storage_indexes.py services/agent-orchestrator/tests/test/test_migration_ladder_projects.py services/agent-orchestrator/tests/test/test_usage_migration_v8.py services/agent-orchestrator/tests/test/test_scan_scope_opt_in.py services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py services/agent-orchestrator/tests/test/test_vision_policy_budget.py services/agent-orchestrator/tests/test/test_vision_grounding_guard.py services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_active_scan_adapter.py services/agent-orchestrator/tests/test/test_mcp_policy.py services/agent-orchestrator/tests/test/test_prompt_templates.py"
     ],
     "M-024": [
       "pytest services/agent-orchestrator/tests/test/test_scan_scope_opt_in.py services/agent-orchestrator/tests/test/test_passive_finding_engine.py services/agent-orchestrator/tests/test/test_finding_gate_evidence.py services/agent-orchestrator/tests/test/test_active_scan_adapter.py",
@@ -132,6 +128,10 @@
       "pytest services/agent-orchestrator/tests/test/test_healthz_provider_state.py services/agent-orchestrator/tests/test/test_provision_hash.py",
       "cargo test -p qa-workspace-mcp --test write_atomic_toctou",
       "pytest services/agent-orchestrator/tests/test/test_provision_cli.py services/agent-orchestrator/tests/test/test_provision_integrity.py"
+    ],
+    "M-022": [
+      "pytest services/agent-orchestrator/tests/test/test_target_desktop.py services/agent-orchestrator/tests/test/test_target_desktop_evidence.py",
+      "pytest services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py"
     ]
   },
   "retired": [
