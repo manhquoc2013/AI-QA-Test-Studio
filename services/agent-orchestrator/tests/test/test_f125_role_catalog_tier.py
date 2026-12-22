@@ -221,11 +221,14 @@ def test_f125_ac20_offsets_clamp_boundaries_and_no_signal_default() -> None:
     assert effective_tier("test_architect", level="low") == 2
     assert effective_tier("test_architect", level="medium") == 2
 
-    # TaskSignals from M-017 drive the level: empty -> minimal; 4 retries -> score 60 -> high
+    # TaskSignals from M-017 drive the level: empty -> minimal; healing+diff+ambiguity+2 retries
+    # -> score 30+14+10+12 = 66 -> high
     from app.agents.complexity import TaskSignals
 
     minimal_sig = TaskSignals()
-    high_sig = TaskSignals(retry_count=4)
+    high_sig = TaskSignals(
+        retry_count=2, task_class="healing", artifact_kind="diff", ambiguity_markers=3
+    )
     assert effective_tier("test_architect", signals=minimal_sig) == 1
     assert effective_tier("optimizer", signals=minimal_sig) == 2
     assert effective_tier("test_architect", signals=high_sig) == 3
@@ -244,7 +247,9 @@ def test_f125_ac20_deterministic_roles_stay_on_catalog_tier_and_unknown_role_is_
     effective_tier = catalog.effective_tier
     from app.agents.complexity import TaskSignals
 
-    high_sig = TaskSignals(retry_count=4)
+    high_sig = TaskSignals(
+        retry_count=2, task_class="healing", artifact_kind="diff", ambiguity_markers=3
+    )
     minimal_sig = TaskSignals()
     expected = {"analyzer": 0, "orchestrator": 1, "runner_healer": 4}
     assert set(expected) == set(DETERMINISTIC_ROLES)
@@ -283,7 +288,9 @@ def test_f125_ac20_tier_math_reuses_m017_is_deterministic_and_pure(
         complexity.TaskSignals(),  # score 0 -> minimal
         complexity.TaskSignals(retry_count=1),  # score 15 -> low
         complexity.TaskSignals(retry_count=2, artifact_kind="diff"),  # score 40 -> medium
-        complexity.TaskSignals(retry_count=4),  # score 60 -> high
+        complexity.TaskSignals(
+            retry_count=2, task_class="healing", artifact_kind="diff", ambiguity_markers=3
+        ),  # score 66 -> high
     )
     bands: list[tuple[str, int]] = []
     for signals in bundles:
@@ -292,7 +299,7 @@ def test_f125_ac20_tier_math_reuses_m017_is_deterministic_and_pure(
         bands.append((level, total))
         assert effective_tier("test_architect", signals=signals) == adjusted_tier(2, level)
     assert [level for level, _ in bands] == ["minimal", "low", "medium", "high"]
-    assert [total for _, total in bands] == [0, 15, 40, 60]
+    assert [total for _, total in bands] == [0, 15, 40, 66]
 
     # same input => same output
     for _ in range(5):
@@ -596,7 +603,9 @@ def test_f125_ac21_profile_tier_pins_effective_tier_and_null_falls_back(
     arch, opt = view["test_architect"], view["optimizer"]
     assert arch["tier"] is None and opt["tier"] == 1
 
-    high_sig = TaskSignals(retry_count=4)  # M-017 score 60 -> high -> +1
+    high_sig = TaskSignals(
+        retry_count=2, task_class="healing", artifact_kind="diff", ambiguity_markers=3
+    )  # M-017 score 66 -> high -> +1
     minimal_sig = TaskSignals()  # score 0 -> minimal -> -1
 
     # explicit profile tier pins the tier: wins over catalog and ignores complexity
@@ -637,7 +646,7 @@ def test_f125_ac22_shipped_m028_contracts_prompts_bindings_readiness_and_schema_
 ) -> None:
     """AC-22: the shipped M-028 contracts stay unchanged without loosening: 5 roles,
     uses_llm only on test_architect/optimizer, prompt golden SHA-256, /agents/roles,
-    readiness, /models/bindings 5-key shape, schema 9 / deps / no exec path."""
+    readiness, /models/bindings 5-key shape, current schema head / deps / no exec path."""
     catalog = need_module("app.agents.catalog")
     prompts = need_module("app.agents.prompts")
     need_module("app.agents.profiles")
@@ -667,8 +676,10 @@ def test_f125_ac22_shipped_m028_contracts_prompts_bindings_readiness_and_schema_
         assert hashlib.sha256(text.encode("utf-8")).hexdigest() == golden_sha[role]
 
     # --- no migration/DDL/SCHEMA_VERSION change and no new runtime dependency
-    assert migrations.SCHEMA_VERSION == 9
-    assert set(migrations._LADDER) == set(range(1, 10))
+    # F-125 adds no migration: the head stays whatever the latest shipped ladder step is
+    # (v10 = F-106 test_suites) and no ladder step mentions tier.
+    assert migrations.SCHEMA_VERSION == 10
+    assert set(migrations._LADDER) == set(range(1, 11))
     migration_src = Path(migrations.__file__).read_text(encoding="utf-8")
     assert "tier" not in migration_src, "F-125 must not add a tier column/DDL"
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
