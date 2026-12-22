@@ -11,9 +11,10 @@ source: ba/00-lean-spec.md (AC-19..AC-24); feature-brief.md; design/00-design-pl
 # QA Wave-1 Report — F-126 Usage & Cost Ledger by Routing Tier
 
 ## Summary
-- Acceptance map `qa/acceptance-map.json` (AC-19..AC-24; 21 new oracle cases + 11 reused); oracle `services/agent-orchestrator/tests/test/test_usage_tier_ledger.py` (21 tests, test-first).
-- New oracle on this revision: **4 passed, 17 failed** — all 17 are missing F-126 seams (`normalize_tier`/`role_model_stats`, `CallContext`/`UsageRow.tier`, `__all__`), no harness bug; the 4 green are back-compat guards that must stay green.
-- Existing M-029 suites: **57 passed**; `python -m ruff check app tests`: exit 0 `All checks passed!`. Every Then line of AC-19..AC-24 is machine-checkable; gap: none.
+- Acceptance map `qa/acceptance-map.json` (AC-19..AC-24; 21 new oracle cases + 11 reused); oracle `services/agent-orchestrator/tests/test/test_usage_tier_ledger.py` (21 tests, test-first, written against the frozen F-126 brief/lean spec/design).
+- Rework (attempt 2): `test_ac22_unpriced_and_zero_token_boundaries` keyed `role_model_stats` entries by `role` only, collapsing the two models per role ("mixed", "zero", "priced-plus-unpriced-zero"). Fixed to key by `(role, model)` with an explicit ascending `(role, model)` ordering assertion and all 8 per-`(role, model)` entries asserted (mixed priced/unpriced; zero priced/unpriced; unpriced-zero; zero-priced; priced-plus-unpriced-zero priced/unpriced). All other assertions and tests unchanged; no app source or other test file touched.
+- On the delivered implementation `app/llm/usage.py`: **83 passed / 0 failed** across the F-126 oracle plus the existing `test_usage_ledger.py`, `test_budget_guard.py`, `test_usage_migration_v8.py` suites (receipt `run_call_00_7rHkXclvcE222uJALpS20311`). `python -m ruff check app tests`: exit 0 `All checks passed!`.
+- Every Then line of AC-19..AC-24 is machine-checkable; gap: none.
 - Frozen/untouched: `migrations.py` (F-106), `pricing_catalog.py`, `usage_router.py`, `runtime.py`, `factory.py`, existing tests; ticket paths `test_architect.py`, `api_test.py`, `test_artifact.py` not touched.
 - Oracle design: `simulate_v10`/`force_v9_surface` apply/shed the two declared DDL objects (tier DEFAULT `'unassigned'`; `idx_llm_usage_role_model_created`); oracles pin exact Decimal cost, INT64_MAX×2 Python sums + trace with no `SUM(`/`COUNT(`/`GROUP BY`, persisted row + PRAGMA, leak scan (tables/WAL/SHM/logs/HTTP/stats + `scan_db`), keyword-only `role_model_stats` signature, OpenAPI `/usage` route set.
 
@@ -30,14 +31,13 @@ source: ba/00-lean-spec.md (AC-19..AC-24); feature-brief.md; design/00-design-pl
 ## Executed checks (receipts; cwd `services/agent-orchestrator`)
 | Check | Command | Outcome | Receipt |
 |---|---|---|---|
-| New F-126 oracle | `pytest tests/test/test_usage_tier_ledger.py -q` | exit 1: 4 passed, 17 failed (expected red) | `run_call_00_7O8kBneSwkj5uMWwvjgS0505` |
-| Existing M-029 suites | `pytest tests/test/test_usage_ledger.py tests/test/test_budget_guard.py -q` | exit 0: 57 passed | `run_call_01_JXaWMXpF5puJc9P4ubS29305` |
-| Lint | `python -m ruff check app tests` | exit 0: `All checks passed!` | inline lint, 2026-12-22 |
+| F-126 oracle + M-029 suites | `pytest tests/test/test_usage_tier_ledger.py tests/test/test_usage_ledger.py tests/test/test_budget_guard.py tests/test/test_usage_migration_v8.py -q` | exit 0: 83 passed, 0 failed | `run_call_00_7rHkXclvcE222uJALpS20311` |
+| Lint | `python -m ruff check app tests` | exit 0: `All checks passed!` | inline lint, 2026-12-22 (attempt 2) |
 
-Expected-red breakdown: seam missing (12), `CallContext`/`UsageRow` lack `tier` (4), `__all__` lacks exports (1); green now: `test_ac19_runtime_step_without_tier_writes_one_unassigned_row`, `test_ac20_head_migration_rerun_is_noop_and_v8_prefix_intact`, `test_ac24_summary_unchanged_with_tier_and_existing_http_contracts_hold`, `test_ac24_caller_without_tier_zero_diff_and_retry_rows`.
+Attempt-1 baseline (for delta): `pytest tests/test/test_usage_tier_ledger.py -q` -> 4 passed, 17 failed (expected red; receipt `run_call_00_7O8kBneSwkj5uMWwvjgS0505`); `pytest tests/test/test_usage_ledger.py tests/test/test_budget_guard.py -q` -> 57 passed (receipt `run_call_01_JXaWMXpF5puJc9P4ubS29305`). After the developer delivered `app/llm/usage.py`, the 1 remaining failure was the role-keyed dict bug in the AC-22 boundary test, corrected in this attempt. The edited test file is modified in the working tree (not yet committed by this seat).
 
 ## Assumptions / risks / handoff
 - assumption: tier is the opaque S1 label `^[a-z0-9][a-z0-9_-]{0,31}$`; F-125's int tier 0..4 is accepted stringified — M-034/F-112 must pass `str(tier)`. Overturned by: M-028/F-125 + M-034 designer (OD-11).
 - assumption: v10 DDL is exactly the two statements in `simulate_v10` (OD-8); F-106 owns `migrations.py`. Overturned by: M-002/F-106.
 - risk: AC-24 pins the 8-name `WS_EVENT_NAMES` tuple and the three `USAGE_SETTING_KEYS`; another module adding one owns that update. If the developer renames a helper, update `app.llm.usage.__all__` and `test_ac24_module_exports_and_no_new_third_party_dependency` together.
-- Journal line (docs/JOURNAL.md outside grant): "F-126 wave-1 QA: added `tests/test/test_usage_tier_ledger.py` (21 oracles for AC-19..AC-24; 4 green back-compat guards, 17 expected red) + `qa/acceptance-map.json`; M-029 suites 57 passed; ruff clean."
+- Journal line (docs/JOURNAL.md outside grant): "F-126 wave-1 QA rework: fixed `test_ac22_unpriced_and_zero_token_boundaries` to key entries by `(role, model)` (8 entries, sorted); F-126 oracle + M-029 suites 83 passed; ruff clean."
