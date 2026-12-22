@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 import sqlite3
 import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Callable, Iterable, Mapping
+from typing import Any, Callable, Iterable, Mapping, TypedDict
 
 from app.models.pricing_catalog import PRICING_CATALOG, cost_for, lookup
 
@@ -38,6 +39,12 @@ INT64_MAX = 2**63 - 1
 
 STATUS_OK = "OK"
 STATUS_FAILED = "FAILED"
+
+#: F-126: the tier label a row carries when the caller supplies none (AC-19).
+DEFAULT_TIER = "unassigned"
+
+#: F-126 AC-19: a short lower-case label; anything else stores ``unassigned``.
+_TIER_LABEL_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,31}")
 
 
 def estimate_tokens(text: Any) -> int:
@@ -64,6 +71,21 @@ def _utc_now(epoch: float) -> str:
     )
 
 
+def normalize_tier(value: Any) -> str:
+    """F-126 AC-19: a short routing-tier label, or ``unassigned`` when invalid.
+
+    Only a ``str`` is accepted (an int/bool/other is ``unassigned``); the label
+    is trimmed and lower-cased, then must fullmatch ``[a-z0-9][a-z0-9_-]{0,31}``.
+    Idempotent: ``normalize_tier(normalize_tier(v)) == normalize_tier(v)``.
+    """
+    if not isinstance(value, str):
+        return DEFAULT_TIER
+    candidate = value.strip().lower()
+    if not _TIER_LABEL_RE.fullmatch(candidate):
+        return DEFAULT_TIER
+    return candidate
+
+
 @dataclass(frozen=True)
 class UsageRow:
     """One provider call, in the shape the v8 ``llm_usage`` table holds."""
@@ -81,6 +103,7 @@ class UsageRow:
     latency_ms: int | None
     fallback_used: int
     status: str
+    tier: str | None = None
 
 
 @dataclass(frozen=True)
@@ -92,6 +115,27 @@ class CallContext:
     role: str | None = None
     prompt_id: str | None = None
     prompt_version: str | None = None
+    tier: str | None = None
+
+
+def _has_tier_column(conn: Any) -> bool:
+    """Whether ``llm_usage`` carries the v10 ``tier`` column (F-126 AC-20).
+
+    Read per call (no cache) so an in-process v9 -> v10 migration is seen at
+    once; a connection that cannot answer the PRAGMA (test fake, broken link)
+    is treated as the v9 surface instead of raising.
+    """
+    try:
+        rows = conn.execute("PRAGMA table_info(llm_usage)").fetchall()
+    except Exception:  # noqa: BLE001 - a probe fault falls back to the v9 shape
+        return False
+    for row in rows:
+        try:
+            if row[1] == "tier":
+                return True
+        except (IndexError, KeyError, TypeError):
+            continue
+    return False
 
 
 class UsageLedger:
@@ -105,28 +149,36 @@ class UsageLedger:
         if self._connection is None:
             return
         try:
-            self._connection.execute(
-                "INSERT INTO llm_usage (id, run_id, step_key, role, provider_id, model,"
+            values: list[Any] = [
+                uuid.uuid4().hex,
+                row.run_id,
+                row.step_key,
+                row.role or DEFAULT_TIER,
+                row.provider_id,
+                row.model,
+                row.prompt_id,
+                row.prompt_version,
+                _bound_int(row.tokens_in),
+                _bound_int(row.tokens_out),
+                1 if row.tokens_estimated else 0,
+                _bound_int(row.latency_ms) if row.latency_ms is not None else None,
+                1 if row.fallback_used else 0,
+                row.status if row.status in (STATUS_OK, STATUS_FAILED) else STATUS_FAILED,
+                _utc_now(self._clock()),
+            ]
+            columns = (
+                "id, run_id, step_key, role, provider_id, model,"
                 " prompt_id, prompt_version, tokens_in, tokens_out, tokens_estimated,"
-                " latency_ms, fallback_used, status, created_at)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    uuid.uuid4().hex,
-                    row.run_id,
-                    row.step_key,
-                    row.role or "unassigned",
-                    row.provider_id,
-                    row.model,
-                    row.prompt_id,
-                    row.prompt_version,
-                    _bound_int(row.tokens_in),
-                    _bound_int(row.tokens_out),
-                    1 if row.tokens_estimated else 0,
-                    _bound_int(row.latency_ms) if row.latency_ms is not None else None,
-                    1 if row.fallback_used else 0,
-                    row.status if row.status in (STATUS_OK, STATUS_FAILED) else STATUS_FAILED,
-                    _utc_now(self._clock()),
-                ),
+                " latency_ms, fallback_used, status, created_at"
+            )
+            if _has_tier_column(self._connection):
+                # v10 surface: the 16th column binds the normalised tier label.
+                columns += ", tier"
+                values.append(normalize_tier(row.tier))
+            placeholders = ", ".join(["?"] * len(values))
+            self._connection.execute(
+                f"INSERT INTO llm_usage ({columns}) VALUES ({placeholders})",
+                tuple(values),
             )
             self._connection.commit()
         except Exception:  # noqa: BLE001 - a ledger fault must not fail the step
@@ -207,6 +259,124 @@ def summary(
         "latency_p95_ms": _percentile(latencies, 0.95),
         "fallback_calls": fallback_calls,
     }
+
+
+class RoleModelStats(TypedDict):
+    """One ``(role, model)`` scorecard signal entry (F-126 AC-21)."""
+
+    role: str
+    model: str
+    calls: int
+    failed_calls: int
+    error_rate: float
+    tokens_in: int
+    tokens_out: int
+    tokens_estimated_calls: int
+    cost_usd: float | None
+    cost_per_token: float | None
+    tiers: dict[str, int]
+
+
+def role_model_stats(
+    conn: sqlite3.Connection,
+    *,
+    project_id: Any = None,
+    run_id: Any = None,
+    role: Any = None,
+    tier: Any = None,
+    catalog: Mapping[str, Any] = PRICING_CATALOG,
+) -> list[RoleModelStats]:
+    """F-126 AC-21: one entry per observed ``(role, model)``, sorted ascending.
+
+    One SELECT over ``llm_usage`` with ``summary()``'s bound filters; sums run
+    in Python (SEC-M029-C2) and cost is ``Decimal`` via ``cost_for`` at read
+    time (OD-2). On a v9 table without the ``tier`` column every row reads as
+    ``unassigned`` and a non-matching ``tier`` filter yields ``[]``; on v10 the
+    tier filter is bound verbatim (exact match, never normalised).
+    """
+    has_tier = _has_tier_column(conn)
+    if tier and not has_tier and tier != DEFAULT_TIER:
+        return []
+    where, params = _filters(project_id=project_id, run_id=run_id, role=role)
+    select = "SELECT role, model, status, tokens_in, tokens_out, tokens_estimated"
+    if has_tier:
+        select += ", tier"
+        if tier:
+            where = f"{where} AND tier = ?" if where else " WHERE tier = ?"
+            params = params + (tier,)
+    groups: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in conn.execute(select + " FROM llm_usage" + where, params):
+        if has_tier:
+            raw_role, raw_model, status, row_in, row_out, row_estimated, raw_tier = row
+        else:
+            raw_role, raw_model, status, row_in, row_out, row_estimated = row
+            raw_tier = DEFAULT_TIER
+        role_label = raw_role if isinstance(raw_role, str) and raw_role else DEFAULT_TIER
+        model_label = raw_model if isinstance(raw_model, str) and raw_model else DEFAULT_TIER
+        accum = groups.get((role_label, model_label))
+        if accum is None:
+            accum = {
+                "calls": 0,
+                "failed_calls": 0,
+                "tokens_in": 0,
+                "tokens_out": 0,
+                "tokens_estimated_calls": 0,
+                "cost": Decimal(0),
+                "priced": True,
+                "tiers": {},
+            }
+            groups[(role_label, model_label)] = accum
+        accum["calls"] += 1
+        if status == STATUS_FAILED:
+            accum["failed_calls"] += 1
+        tin = int(row_in or 0)
+        tout = int(row_out or 0)
+        accum["tokens_in"] += tin
+        accum["tokens_out"] += tout
+        if int(row_estimated or 0):
+            accum["tokens_estimated_calls"] += 1
+        tier_label = normalize_tier(raw_tier)
+        tiers = accum["tiers"]
+        tiers[tier_label] = tiers.get(tier_label, 0) + 1
+        if tin == 0 and tout == 0:
+            continue  # a zero-token row costs zero, priced or not
+        entry = catalog.get(model_label) if isinstance(catalog, Mapping) else lookup(model_label)
+        amount = cost_for(tin, tout, entry)
+        if amount is None:
+            accum["priced"] = False
+        else:
+            accum["cost"] += amount
+
+    results: list[RoleModelStats] = []
+    for key in sorted(groups):
+        accum = groups[key]
+        calls = accum["calls"]
+        failed_calls = accum["failed_calls"]
+        total_tokens = accum["tokens_in"] + accum["tokens_out"]
+        if accum["priced"]:
+            cost_usd: float | None = float(accum["cost"])
+            cost_per_token: float | None = (
+                float(accum["cost"] / Decimal(total_tokens)) if total_tokens else None
+            )
+        else:
+            cost_usd = None
+            cost_per_token = None
+        results.append(
+            RoleModelStats(
+                role=key[0],
+                model=key[1],
+                calls=calls,
+                failed_calls=failed_calls,
+                error_rate=(failed_calls / calls) if calls else 0.0,
+                tokens_in=accum["tokens_in"],
+                tokens_out=accum["tokens_out"],
+                tokens_estimated_calls=accum["tokens_estimated_calls"],
+                cost_usd=cost_usd,
+                cost_per_token=cost_per_token,
+                tiers={label: accum["tiers"][label] for label in sorted(accum["tiers"])},
+            )
+        )
+    return results
 
 
 def connection_for(settings: Any) -> Any:
@@ -526,6 +696,7 @@ class LedgeredClient:
                 latency_ms=latency_ms,
                 fallback_used=self._fallback_used,
                 status=status,
+                tier=self._context.tier,
             )
         )
 
@@ -533,16 +704,20 @@ class LedgeredClient:
 __all__ = [
     "COOLDOWN_KEY",
     "DEFAULT_COOLDOWN_SECONDS",
+    "DEFAULT_TIER",
     "MAX_COST_KEY",
     "MAX_TOKENS_KEY",
     "CallContext",
     "LedgeredClient",
+    "RoleModelStats",
     "UsageLedger",
     "UsageRow",
     "budget_status",
     "estimate_cost",
     "estimate_tokens",
+    "normalize_tier",
     "read_usage_settings",
+    "role_model_stats",
     "spent_totals",
     "summary",
 ]
