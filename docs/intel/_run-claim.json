@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-21T09:26:29.057Z",
+  "last_modified_at": "2026-12-21T11:35:49.690Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -668,6 +668,27 @@
       "claimed_pid": null,
       "claimed_host": null,
       "claimed_host_id": null
+    },
+    "M-022": {
+      "depends_on": [],
+      "topo_level": 0,
+      "status": "orphaned",
+      "claimed_by": null,
+      "claimed_at": "2026-12-21T11:09:57.683Z",
+      "heartbeat_at": "2026-12-21T11:19:54.733Z",
+      "current_stage": null,
+      "started_at": "2026-12-21T11:09:57.683Z",
+      "completed_at": null,
+      "auto_pass_count": 0,
+      "attempt": 1,
+      "name": "M-022",
+      "slug": "desktop-target",
+      "risk_path": "M",
+      "scaffold_tree": "s-7445b0112471",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
+      "previous_claimed_by": "tab-d9bb29446b81166d"
     }
   },
   "tabs": {
@@ -1070,7 +1091,15 @@
       ],
       "failed_modules": [],
       "skipped_modules": []
+    },
+    "tab-d9bb29446b81166d": {
+      "started_at": "2026-12-21T11:09:57.683Z",
+      "last_seen": "2026-12-21T11:19:54.733Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [],
+      "skipped_modules": []
     }
   },
-  "version": 2067
+  "version": 2071
 }
