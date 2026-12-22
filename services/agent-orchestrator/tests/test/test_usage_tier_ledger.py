@@ -880,31 +880,48 @@ def test_ac22_unpriced_and_zero_token_boundaries(v10: sqlite3.Connection) -> Non
         v10, "pz2", role="priced-plus-unpriced-zero", model="unknown-model", tier="2"
     )
 
-    entries = {e["role"]: e for e in role_model_stats(v10, catalog=catalog)}
+    stats = role_model_stats(v10, catalog=catalog)
+    assert [(e["role"], e["model"]) for e in stats] == sorted(
+        (e["role"], e["model"]) for e in stats
+    )
+    entries = {(e["role"], e["model"]): e for e in stats}
+    assert len(entries) == 8
 
-    mixed = entries["mixed"]
-    assert mixed["calls"] == 2
-    assert (mixed["tokens_in"], mixed["tokens_out"]) == (1010, 505)
-    assert mixed["cost_usd"] is None
-    assert mixed["cost_per_token"] is None
+    mixed_priced = entries[("mixed", "tier-priced-model")]
+    assert mixed_priced["calls"] == 1
+    assert (mixed_priced["tokens_in"], mixed_priced["tokens_out"]) == (1000, 500)
+    assert mixed_priced["cost_usd"] == 0.006
+    assert mixed_priced["cost_per_token"] == 0.000004
 
-    zero = entries["zero"]
-    assert zero["calls"] == 2
-    assert zero["cost_usd"] == 0.0
-    assert zero["cost_usd"] is not None
-    assert zero["cost_per_token"] is None
+    mixed_unpriced = entries[("mixed", "unknown-model")]
+    assert mixed_unpriced["calls"] == 1
+    assert (mixed_unpriced["tokens_in"], mixed_unpriced["tokens_out"]) == (10, 5)
+    assert mixed_unpriced["cost_usd"] is None
+    assert mixed_unpriced["cost_per_token"] is None
 
-    unpriced_zero = entries["unpriced-zero"]
+    for model in ("tier-priced-model", "unknown-model"):
+        zero = entries[("zero", model)]
+        assert zero["calls"] == 1
+        assert (zero["tokens_in"], zero["tokens_out"]) == (0, 0)
+        assert zero["cost_usd"] == 0.0
+        assert zero["cost_usd"] is not None
+        assert zero["cost_per_token"] is None
+
+    unpriced_zero = entries[("unpriced-zero", "unknown-model")]
     assert unpriced_zero["cost_usd"] == 0.0
     assert unpriced_zero["cost_per_token"] is None
 
-    zero_priced = entries["zero-priced"]
+    zero_priced = entries[("zero-priced", "tier-priced-model")]
     assert zero_priced["cost_usd"] == 0.0
     assert zero_priced["cost_per_token"] is None
 
-    priced_plus = entries["priced-plus-unpriced-zero"]
-    assert priced_plus["cost_usd"] == 0.006
-    assert priced_plus["cost_per_token"] == 0.000004
+    priced_plus_priced = entries[("priced-plus-unpriced-zero", "tier-priced-model")]
+    assert priced_plus_priced["cost_usd"] == 0.006
+    assert priced_plus_priced["cost_per_token"] == 0.000004
+
+    priced_plus_unpriced = entries[("priced-plus-unpriced-zero", "unknown-model")]
+    assert priced_plus_unpriced["cost_usd"] == 0.0
+    assert priced_plus_unpriced["cost_per_token"] is None
 
 
 def test_ac22_cost_is_derived_at_read_time_not_persisted(v10: sqlite3.Connection) -> None:
