@@ -50,6 +50,12 @@ from app.evidence.store import (
     V2_KINDS,
     verify_bundle_dir,
 )
+from app.evidence.video import (
+    VIDEO_KIND,
+    is_browser_case,
+    read_video_enabled,
+    video_entry_valid,
+)
 from app.storage.db import ensure_campaign_schema
 
 __all__ = ["CampaignService", "case_set_hash", "ensure_campaign_schema"]
@@ -392,9 +398,22 @@ class CampaignService:
         ):
             reason = "evidence incomplete: evidence_dir outside project evidence root"
         else:
-            bundle = verify_bundle_dir(
-                Path(evidence_dir), required=self._evidence_profile(conn, case_id)
+            profile = self._evidence_profile(
+                conn, case_id, project_id=campaign["project_id"]
             )
+            bundle = verify_bundle_dir(Path(evidence_dir), required=profile)
+            if (
+                bundle["status"] == "complete"
+                and VIDEO_KIND in profile
+                and not video_entry_valid(bundle)
+            ):
+                # F-118 / AC-58: verify_bundle_dir accepts a zero-byte entry;
+                # the PASS gate alone must reject a video with size == 0.
+                bundle = {
+                    **bundle,
+                    "status": "incomplete",
+                    "missing": list(bundle["missing"]) + [VIDEO_KIND],
+                }
             if bundle["status"] != "complete":
                 reason = f"evidence incomplete: missing {bundle['missing']}"
         if reason is None:
@@ -510,7 +529,14 @@ class CampaignService:
         return case_set_hash(ids, versions)
 
     # -- resume ---------------------------------------------------------------
-    def _evidence_profile(self, conn: Any, case_id: str) -> tuple[str, ...]:
+    def _evidence_profile(
+        self,
+        conn: Any,
+        case_id: str,
+        *,
+        project_id: Optional[str] = None,
+        settings: Any = None,
+    ) -> tuple[str, ...]:
         """The evidence kinds this case owes (SCR-2, M-021 D-5, M-022 F-079).
 
         A ``target_bindings`` row decides first: ``desktop`` owes
@@ -519,6 +545,12 @@ class CampaignService:
         legacy rule: a case with a runnable ``command`` payload is a process
         case and owes its log only; a browser case owes the full v2 set. A
         pre-migration DB without ``target_bindings`` is treated as "no row".
+
+        F-118 (AC-56/AC-58): only when the project-scoped
+        ``evidence.video.enabled`` flag is ON *and* the case is a browser case
+        does the profile become ``V2_KINDS + ("video",)``. Flag off/missing/
+        wrong-type/read-error or no ``project_id`` keeps the legacy rule
+        unchanged; desktop/mobile targets are decided before the flag.
         """
         row = conn.execute(
             "SELECT payload_json FROM test_cases WHERE id = ?", (case_id,)
@@ -545,6 +577,11 @@ class CampaignService:
             return DESKTOP_TARGET_KINDS
         if target_kind in ("android", "ios"):
             return MOBILE_TARGET_KINDS
+        effective_settings = self._settings if settings is None else settings
+        if read_video_enabled(effective_settings, project_id) and is_browser_case(
+            payload, target_kind
+        ):
+            return V2_KINDS + (VIDEO_KIND,)
         if isinstance(payload, dict) and "command" in payload:
             return PROCESS_EVIDENCE_KINDS
         return V2_KINDS
