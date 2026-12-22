@@ -6,7 +6,7 @@ status: done
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-07T13:21:58Z
+last-updated: 2026-12-22T10:34:05Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
@@ -86,35 +86,38 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-002-core-storage/reviewer/08-review-report.md
 kpi:
-  tokens-total: 23500114
+  tokens-total: 44036265
   cycle-time-start: 2026-11-30T03:08:43Z
   tokens-by-stage:
-    engineering-business-analyst: 444554
-    engineering-solution-designer: 467559
-    engineering-qa-engineer-wave-1: 760724
+    engineering-business-analyst: 5598797
+    engineering-solution-designer: 1580173
+    engineering-qa-engineer-wave-1: 493156
     engineering-backend-developer-wave-1: 1089652
     engineering-qa-engineer-wave-2: 2669671
     engineering-code-reviewer: 444345
+    utility-security-auditor-design: 453866
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
   appetite-shared-by: 1
   lane-class: ""
   cost-by-stage:
-    engineering-business-analyst: 0.093
-    engineering-solution-designer: 0.1037
-    engineering-qa-engineer-wave-1: 0.0936
+    engineering-business-analyst: 0.1372
+    engineering-solution-designer: 0.0604
+    engineering-qa-engineer-wave-1: 0.0106
     engineering-backend-developer-wave-1: 0.0001
     engineering-qa-engineer-wave-2: 0.3195
     engineering-code-reviewer: 0.1005
-  cost-usd: 2.2759
+    utility-security-auditor-design: 0.016
+  cost-usd: 2.7963
   model-by-stage:
-    engineering-business-analyst: etc-ai/deepseek-v4-pro
-    engineering-solution-designer: etc-ai/deepseek-v4-pro
-    engineering-qa-engineer-wave-1: etc-ai/deepseek-v4-pro
+    engineering-business-analyst: etc-ai/deepseek-flash
+    engineering-solution-designer: etc-ai/deepseek-flash
+    engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
     engineering-backend-developer-wave-1: etc-ai/ETC AI
     engineering-qa-engineer-wave-2: etc-ai/deepseek-v4-pro
     engineering-code-reviewer: etc-ai/deepseek-v4-pro
+    utility-security-auditor-design: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
@@ -122,6 +125,7 @@ kpi:
     engineering-backend-developer-wave-1: 1
     engineering-qa-engineer-wave-2: 1
     engineering-code-reviewer: 1
+    utility-security-auditor-design: 1
   first-code-at: 2026-11-30T04:56:03.638Z
   first-code-seat: engineering-qa-engineer
   first-code-path: services/agent-orchestrator/tests/conftest.py
