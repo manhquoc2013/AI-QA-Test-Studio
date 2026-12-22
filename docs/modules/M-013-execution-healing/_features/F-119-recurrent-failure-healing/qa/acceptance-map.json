@@ -1,0 +1,21 @@
+[
+  {"ac_id": "AC-61", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac61_failure_signature_normalises_error_kind_and_whitespace"},
+  {"ac_id": "AC-61", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac61_detect_recurrent_requires_three_equal_runs_and_returns_latest_refs"},
+  {"ac_id": "AC-61", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac61_runner_reports_recurrent_classification_with_resolvable_evidence_refs"},
+  {"ac_id": "AC-62", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac62_detect_recurrent_rejects_short_broken_or_mismatched_streaks"},
+  {"ac_id": "AC-62", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac62_list_case_runs_orders_latest_three_oldest_to_newest"},
+  {"ac_id": "AC-62", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac62_runner_emits_no_classification_below_threshold_or_after_pass"},
+  {"ac_id": "AC-63", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac63_classify_routes_locator_label_to_delegation_and_keeps_thresholds"},
+  {"ac_id": "AC-63", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac63_runner_delegates_locator_streak_without_logic_or_data_patch"},
+  {"ac_id": "AC-64", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac64_classify_and_build_logic_patch_targets_single_step_with_masked_diff"},
+  {"ac_id": "AC-64", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac64_runner_persists_logic_patch_envelope_pending_and_keeps_payload_unchanged"},
+  {"ac_id": "AC-65", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac65_classify_and_build_data_patch_targets_single_key_and_masks_secret"},
+  {"ac_id": "AC-65", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac65_runner_persists_data_patch_envelope_pending_and_keeps_test_data_unchanged"},
+  {"ac_id": "AC-66", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac66_classify_and_build_reject_unmappable_or_invalid_proposals"},
+  {"ac_id": "AC-66", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac66_runner_reports_insufficient_evidence_for_tampered_bundle_without_row"},
+  {"ac_id": "AC-66", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac66_runner_reports_insufficient_evidence_for_unknown_step_without_row"},
+  {"ac_id": "AC-67", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac67_insert_repeat_healing_patch_dedupes_pending_same_kind_and_signature"},
+  {"ac_id": "AC-67", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac67_repeat_patch_validation_and_ownership_guards"},
+  {"ac_id": "AC-67", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac67_list_and_set_status_decode_repeat_envelope_and_keep_legacy_ten_key_shape"},
+  {"ac_id": "AC-67", "file": "services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py", "test_name": "test_ac67_runner_dedupes_repeated_recurrent_patch_and_keeps_row_count_one"}
+]

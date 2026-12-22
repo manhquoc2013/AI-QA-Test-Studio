@@ -675,8 +675,11 @@ def test_ac65_classify_and_build_data_patch_targets_single_key_and_masks_secret(
     rh = _rh()
     payload = _data_payload()
     analysis = _analysis(
-        step_index=2, reason="AssertionError: expected badge 'SAVE10' but got ''"
+        step_index=2,
+        reason="AssertionError: expected badge 'SAVE10' but got ''",
+        signature="AssertionError | assertionerror: expected badge 'save10' but got ''",
     )
+    assert analysis["signature"] == rh.failure_signature(analysis)
     assert rh.classify("product", analysis, payload) == "data"
 
     # other data signals: {key} placeholder, and value equal to step input
