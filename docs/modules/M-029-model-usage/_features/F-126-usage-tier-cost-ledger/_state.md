@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:13Z
-last-updated: 2026-12-22T10:46:37Z
+last-updated: 2026-12-22T10:49:39Z
 current-stage: engineering-qa-engineer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:13Z
@@ -30,7 +30,8 @@ completed-stages:
     artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/ba/00-lean-spec.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-22T09:18:59Z
+    completed-at: 2026-12-22T10:49:34Z
+    handoff-checkpoint: msg_29d5edd62001mMgFyyxFrx1taT
   engineering-solution-designer:
     verdict: Pass
     artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/design/00-design-plan.md
@@ -42,13 +43,13 @@ completed-stages:
     artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w1.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-22T10:46:37Z
+    completed-at: 2026-12-22T10:49:39Z
     rework-receipt:
-      checkpoint: msg_29d5c3b52001Cq7gCG7Y70TsvN
+      checkpoint: msg_29d5efde8001ZgzgEYX3p32baj
       targets:
         - engineering-business-analyst
       invalidated: []
-      round: 1
+      round: 2
       upstream:
         - engineering-business-analyst
 kpi:
@@ -78,7 +79,7 @@ requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-22T10:43:54.018Z
   engineering-backend-developer-wave-1: 2026-12-22T10:43:54.018Z
 review-rounds:
-  engineering-qa-engineer-wave-1: 1
+  engineering-qa-engineer-wave-1: 2
 ---
 # Pipeline State: Usage & Cost Ledger by Routing Tier
 
@@ -103,7 +104,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 104 min against a triage budget of 18 min (its share of 306 min shared by 17 modules) (5.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 107 min against a triage budget of 18 min (its share of 306 min shared by 17 modules) (6.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
