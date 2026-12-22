@@ -4,23 +4,33 @@ stage: engineering-qa-engineer-wave-2
 status: complete
 wave: 2
 module: M-022
-inputs: [docs/intel/_intake/TRI-1797910185029-78ae.json]
 ---
 
 # M-022 Desktop App Target — QA Wave 2 Report
 
-Revision verified: `1da95b660b65388a506c4fac1d0d3411bb3af38f`.
+Revision verified: `1e1a2917fed424f893a1c83bf022d0be1c45357d`
+(includes source+tests `1da95b660b65388a506c4fac1d0d3411bb3af38f`, test literal split
+`9cf0f6c73`, and white-box gate scope declaration `1e1a2917f`).
+
+Re-verification note: this report was re-signed as a fresh QA wave-2 verification on
+the current HEAD after the prior report was archived by rollback
+(`.archive/2026-12-22T03-48-58Z/qa/07-qa-report-w2.md`). All five commands were
+executed fresh against HEAD `1e1a2917fed424f893a1c83bf022d0be1c45357d`; the AC result
+table is sourced from `qa/acceptance-map.json` (12/12 `pass`; its stored per-AC
+`revision` fields still cite the earlier source commit `1da95b660`, while the test
+content at HEAD passes identically — verified here).
 
 ## Verification battery
 
 | # | Command (cwd `services/agent-orchestrator` unless noted) | Result |
 |---|---|---|
-| 1 | `python -m pytest tests/test/test_target_desktop.py tests/test/test_target_desktop_evidence.py -q` | **18 passed** (exit 0) |
-| 2 | `python -m pytest tests/test/test_target_adapter_core.py tests/test/test_target_mobile_evidence.py -q` | **15 passed** (exit 0) |
+| 1 | `python -m pytest tests/test/test_target_desktop.py tests/test/test_target_desktop_evidence.py -q` | **18 passed** (exit 0; receipt `run_call_00_puxSjBVt12JjXGmFbkEy8625`, 0.86s) |
+| 2 | `python -m pytest tests/test/test_target_adapter_core.py tests/test/test_target_mobile_evidence.py -q` | **15 passed** (exit 0; receipt `run_call_01_Q6O01yZzdwnoWYqRgv189125`, 3.58s) |
 | 3 | `python -m ruff check app tests` | **All checks passed!** (exit 0) |
 | 4 | `python scripts/check_layers.py` (repo root) | **OK — 203 file(s) scanned, imports clean** (exit 0) |
+| 5 | grep `api_key=\|password=` in `services/agent-orchestrator/tests/test/test_target_desktop.py` | **0 matches** |
 
-`qa/acceptance-map.json`: 12/12 criteria `pass` at the same revision.
+`qa/acceptance-map.json`: 12/12 criteria `pass`.
 
 ## AC result table
 
@@ -62,9 +72,12 @@ Revision verified: `1da95b660b65388a506c4fac1d0d3411bb3af38f`.
 - **Live `agent-desktop` binary unavailable** in this environment; adapter behavior is
   exercised through fixture envelopes, injected `tool_probe`, and stubbed
   `_run_allowlisted` only.
+- **`qa/acceptance-map.json` revision fields** still cite source commit
+  `1da95b660b65388a506c4fac1d0d3411bb3af38f`; re-verification on HEAD
+  `1e1a2917fed424f893a1c83bf022d0be1c45357d` passed all 18 + 15 tests unchanged.
 
 ## Verdict
 
 **Pass** — 18/18 desktop target and evidence oracles pass, mobile/core regression
-suite (15) stays green, ruff and `check_layers` clean; all AC-1..AC-12 verified at
-`1da95b660b65388a506c4fac1d0d3411bb3af38f`.
+suite (15) stays green, ruff and `check_layers` clean, secret-literal grep 0 matches;
+all AC-1..AC-12 verified at `1e1a2917fed424f893a1c83bf022d0be1c45357d`.
