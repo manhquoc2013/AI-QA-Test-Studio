@@ -1,0 +1,18 @@
+[
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py", "test_name": "test_f125_ac19_catalog_tiers_alias_unknown_lookup_and_additive_constructor"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py", "test_name": "test_f125_ac19_catalog_identity_single_tier_source_and_wire_untouched"},
+  {"ac_id": "AC-20", "file": "services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py", "test_name": "test_f125_ac20_offsets_clamp_boundaries_and_no_signal_default"},
+  {"ac_id": "AC-20", "file": "services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py", "test_name": "test_f125_ac20_deterministic_roles_stay_on_catalog_tier_and_unknown_role_is_none"},
+  {"ac_id": "AC-20", "file": "services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py", "test_name": "test_f125_ac20_tier_math_reuses_m017_is_deterministic_and_pure"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py", "test_name": "test_f125_ac21_profile_tier_write_round_trip_audit_and_legacy_compat"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py", "test_name": "test_f125_ac21_profile_tier_validation_typed_422_zero_rows"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py", "test_name": "test_f125_ac21_profile_tier_pins_effective_tier_and_null_falls_back"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py", "test_name": "test_f125_ac22_shipped_m028_contracts_prompts_bindings_readiness_and_schema_frozen"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_prompt_templates.py", "test_name": "test_f095_ac13_default_prompts_byte_identical_to_golden"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_role_catalog.py", "test_name": "test_f094_ac7_roles_route_catalog_shape_token_gate_and_bindings_preserved"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_role_readiness.py", "test_name": "test_f094_ac9_readiness_requires_only_the_two_llm_roles"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_model_bindings.py", "test_name": "test_only_the_five_closed_roles_are_accepted_with_bounded_max_tokens"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_model_bindings.py", "test_name": "test_get_bindings_travels_with_the_service_role_vocabulary"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_llm_factory.py", "test_name": "test_healthz_reports_degraded_with_the_five_missing_roles_then_ready"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_agent_profiles.py", "test_name": "test_f093_ac6_security_dependencies_schema_and_frozen_contracts"}
+]
