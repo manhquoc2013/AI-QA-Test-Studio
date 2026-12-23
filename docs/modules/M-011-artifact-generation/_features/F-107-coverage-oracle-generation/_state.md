@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:27Z
-last-updated: 2026-12-23T07:09:12Z
+last-updated: 2026-12-23T07:12:26Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:27Z
@@ -55,26 +55,9 @@ completed-stages:
     artifact: docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T07:09:12Z
+    completed-at: 2026-12-23T07:12:25Z
     rework-receipt:
-      checkpoint: msg_2a1bb79eb001SUtFU4ZyvdPIsV
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 3
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
-  engineering-code-reviewer:
-    verdict: Changes-requested
-    artifact: docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T07:06:05Z
-    rework-receipt:
-      checkpoint: msg_2a1b8944f00102ZUuTDyvr8f1L
+      checkpoint: msg_2a1be598d001NV9v6568KpG9ho
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
@@ -86,11 +69,40 @@ completed-stages:
         - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: 11eb3ac2ea92e8a95716ea6802ae5bd674060705
-        tree: cd92546c51ba56587ff8ee6f798a005acde10eda81f23341eb71b0738f91dbd3
+        revision: 24452a3041787a39f0e7d259c2b9531835831b57
+        tree: 4a0be808253800fa8f543e1b1e5886ff9c647d89b8c56d6d2038f4a993e14cd7
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 4b432db00a91181bb97c1fd291a7550a0ac21e5b57580dc7d02accea6c2cc8b5
-        inputs: 105d27bf05ab772ccb0eb8725a99ca42315e7ff522c91b56a0e546736091af78
+        gates: 771284c25fcbababdeb4a98ea6e57bd56b501acafcce3d3e87a9c69011d518df
+        inputs: 86e3c0b6611b88a0f06ebe15063a31a21bce2571e649671e6c41a89631272429
+        lane: M-011/F-107
+      stage: engineering-qa-engineer-wave-2
+      session: ses_cbcc15b314aa1e82aa625f8f8200045a8a0e2e64c8a598ca4cf5f23290c5aada
+      seat: qa-engineer
+      artifact: docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/qa/07-qa-report-w2.md
+  engineering-code-reviewer:
+    verdict: Changes-requested
+    artifact: docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T07:12:16Z
+    rework-receipt:
+      checkpoint: msg_2a1be598d001NV9v6568KpG9ho
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 5
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
+    validation-receipt:
+      candidate:
+        revision: 24452a3041787a39f0e7d259c2b9531835831b57
+        tree: 4a0be808253800fa8f543e1b1e5886ff9c647d89b8c56d6d2038f4a993e14cd7
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 771284c25fcbababdeb4a98ea6e57bd56b501acafcce3d3e87a9c69011d518df
+        inputs: 86e3c0b6611b88a0f06ebe15063a31a21bce2571e649671e6c41a89631272429
         lane: M-011/F-107
       stage: engineering-code-reviewer
       session: ses_0ee1d5863b4fe0d1958c0609f8a4529012c99a47a4b910cd69e18d3101075ce4
@@ -122,8 +134,8 @@ feature-req: |
 clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 5
-  engineering-code-reviewer: 4
-  engineering-qa-engineer-wave-2: 3
+  engineering-code-reviewer: 5
+  engineering-qa-engineer-wave-2: 4
 requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-23T07:00:56.725Z
   engineering-code-reviewer: 2026-12-23T07:04:24.920Z
@@ -151,7 +163,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1328 min against a triage budget of 44 min (its share of 306 min shared by 7 modules) (30.4x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1331 min against a triage budget of 44 min (its share of 306 min shared by 7 modules) (30.4x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
