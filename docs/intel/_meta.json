@@ -743,10 +743,10 @@
       "version": 1
     },
     "docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/_state.md": {
-      "content_hash": "sha256:bf0010a549e286b9bda5892ed29076b44de64d4781bf8b931d3ce8aa96d42769",
-      "last_modified": "2026-12-23T10:33:47Z",
+      "content_hash": "sha256:6ca959df5ce065168158308e47de7e75d8c5178394a6e4bedb1d6e580450827f",
+      "last_modified": "2026-12-23T10:41:12Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 3
+      "version": 4
     },
     "docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:fbc421153e4709975fa918cacd4163850368e9d1ab27be9f7879559858993f1c",
@@ -1024,10 +1024,10 @@
       "version": 2
     },
     "docs/modules/M-032-test-suite-assertion/_state.md": {
-      "content_hash": "sha256:c03c3ac290e846e570925176320e14511e475c358210882c49f457cbaf8d68c0",
-      "last_modified": "2026-12-23T09:33:26Z",
+      "content_hash": "sha256:2fd600fb7289e238b67d0f611917f9e4fae380c6b79de351b44959d7ab15d829",
+      "last_modified": "2026-12-23T10:41:54Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 4
+      "version": 5
     },
     "docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:305a3a4018dbdf123a5c50ae3cb1ad98a002046d8d159bd9032c22b68c1a7600",
