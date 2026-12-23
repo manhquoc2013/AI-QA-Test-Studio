@@ -9,7 +9,7 @@ depends-on:
   - M-030
 blocked-by: []
 created: 2026-12-22T08:58:53Z
-last-updated: 2026-12-23T05:45:31Z
+last-updated: 2026-12-23T05:45:37Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:53Z
@@ -56,7 +56,7 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T05:45:30Z
 kpi:
-  tokens-total: 26240142
+  tokens-total: 29049273
   cycle-time-start: 2026-12-22T08:58:53Z
   tokens-by-stage:
     engineering-business-analyst: 3357226
@@ -73,7 +73,7 @@ kpi:
     engineering-solution-designer: 0.0692
     engineering-qa-engineer-wave-1: 0.1665
     engineering-backend-developer-wave-1: 0.0669
-  cost-usd: 0.6388
+  cost-usd: 0.7057
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
