@@ -57,7 +57,7 @@ export function ModelRecommendations() {
       try {
         const result = await fetchModelRecommendations();
         if (!alive) return;
-        setSuggestions(Array.isArray(result.suggestions) ? result.suggestions : []);
+        setSuggestions(result.suggestions);
         setLoading(false);
       } catch (cause) {
         if (!alive) return;

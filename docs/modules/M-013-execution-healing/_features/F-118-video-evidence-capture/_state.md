@@ -7,14 +7,14 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:00Z
-last-updated: 2026-12-23T08:51:30Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T09:14:28Z
+current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:00Z
   engineering-solution-designer: 2026-12-22T10:13:03Z
   engineering-qa-engineer-wave-1: 2026-12-22T10:14:48Z
   engineering-backend-developer-wave-1: 2026-12-23T05:09:12Z
-  engineering-qa-engineer-wave-2: 2026-12-23T08:51:30Z
+  engineering-code-reviewer: 2026-12-23T09:14:28Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -22,8 +22,8 @@ project: ""
 docs-path: docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture
 intel-path: docs/intel
 stages-queue:
-  - engineering-qa-engineer-wave-2
   - engineering-code-reviewer
+  - engineering-qa-engineer-wave-2
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -62,6 +62,7 @@ rework-count:
   engineering-solution-designer: 1
   engineering-qa-engineer-wave-2: 2
   engineering-backend-developer-wave-1: 1
+  engineering-code-reviewer: 1
 locked-fields: []
 version: 1
 partial-redo: []
@@ -76,11 +77,14 @@ feature-req: |
 clarification-notes: ""
 requeued-at:
   engineering-solution-designer: 2026-12-22T10:13:03.484Z
-  engineering-qa-engineer-wave-2: 2026-12-23T08:51:30.829Z
+  engineering-qa-engineer-wave-2: 2026-12-23T09:14:28.532Z
   engineering-backend-developer-wave-1: 2026-12-23T05:09:12.639Z
+  engineering-code-reviewer: 2026-12-23T09:14:28.532Z
 review-rounds:
   engineering-qa-engineer-wave-2: 3
   engineering-backend-developer-wave-1: 1
+reopened-at: 2026-12-23T09:14:28Z
+reopened-reason: stage_rollback via update_state
 ---
 # Pipeline State: Video Evidence Capture
 
@@ -94,20 +98,20 @@ review-rounds:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 08:51Z)
-- engineering-code-reviewer: queued
+- engineering-code-reviewer: running (started 2026-12-23 09:14Z)
+- engineering-qa-engineer-wave-2: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/module-brief.md`.
+**engineering-code-reviewer** — Ready to start. Input: `docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/module-brief.md`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1430 min against a triage budget of 34 min (its share of 306 min shared by 9 modules) (42.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1452 min against a triage budget of 34 min (its share of 306 min shared by 9 modules) (42.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 

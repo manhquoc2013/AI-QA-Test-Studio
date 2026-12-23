@@ -12,7 +12,7 @@ depends-on:
   - M-019
 blocked-by: []
 created: 2026-12-10T05:48:21Z
-last-updated: 2026-12-23T08:50:16Z
+last-updated: 2026-12-23T09:13:47Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:21Z
@@ -140,7 +140,7 @@ completed-stages:
       seat: evidence-auditor
       artifact: docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 131489773
+  tokens-total: 138916148
   cycle-time-start: 2026-12-10T05:48:21Z
   tokens-by-stage:
     engineering-business-analyst: 3710572
@@ -149,10 +149,10 @@ kpi:
     utility-security-auditor-design: 1385582
     engineering-frontend-developer-wave-1: 13487106
     utility-security-auditor-review: 663988
-    engineering-code-reviewer: 3657009
-    engineering-qa-engineer-wave-2: 2581551
+    engineering-code-reviewer: 1011393
+    engineering-qa-engineer-wave-2: 648447
     utility-evidence-auditor: 1234457
-    engineering-backend-developer-wave-1: 1931640
+    engineering-backend-developer-wave-1: 2559044
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -165,11 +165,11 @@ kpi:
     utility-security-auditor-design: 0.0452
     engineering-frontend-developer-wave-1: 0.1608
     utility-security-auditor-review: 0.0265
-    engineering-code-reviewer: 0.0791
-    engineering-qa-engineer-wave-2: 0.0584
+    engineering-code-reviewer: 0.0286
+    engineering-qa-engineer-wave-2: 0.0153
     utility-evidence-auditor: 0.0311
-    engineering-backend-developer-wave-1: 0.0418
-  cost-usd: 2.5989999999999998
+    engineering-backend-developer-wave-1: 0.0579
+  cost-usd: 2.7739999999999996
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -188,7 +188,7 @@ kpi:
     utility-security-auditor-design: 1
     engineering-frontend-developer-wave-1: 2
     utility-security-auditor-review: 3
-    engineering-code-reviewer: 1
+    engineering-code-reviewer: 2
     engineering-qa-engineer-wave-2: 1
     utility-evidence-auditor: 2
     engineering-backend-developer-wave-1: 1

@@ -1,48 +1,37 @@
-# F-120 / M-016 tier-routing-factory — blocker note (2026-12-23, ~08:55Z)
+# F-120 / M-016 tier-routing-factory — blocker note (2026-12-23, ~09:20Z)
 
 State (docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/_state.md):
 - current-stage = engineering-qa-engineer-wave-2; stages-queue = [engineering-qa-engineer-wave-2] ONLY.
-- Completed/recorded: BA, solution-designer (rev 2), QA wave-1, backend-developer wave-1, **engineering-code-reviewer Pass**
-  (recorded on fresh seat ses_33408e21, candidate cbddbbe5c, reviewer/08-review-report.md rewritten there; docs committed
-  a26edd067). QA wave-2 recorded Changes-requested by the engine (seat stamped Pass but seat-mutation shadow charges hit).
-- Lead claim: tab-cf6d5bb94c3f9726 (M-016/F-120, attempt 11). Autopilot resumed backend-developer-wave-1
-  (ses_ca74bca3c63c373b8934abdeb7198a653d904850237b8e407260a8ec4b87698c) after the QA wave-2 Changes-requested.
+- Recorded: BA, solution-designer rev 2, QA wave-1, backend-developer wave-1, **engineering-code-reviewer Pass**
+  (fresh seat ses_33408e21, candidate cbddbbe5c, committed a26edd067).
+- QA wave-2: three fresh seats (ses_16934658, ses_9c59a7bf) each stamped verdict Pass on the code (70 passed + 21 passed,
+  ruff exit 0, check_layers exit 0, 23/23 acceptance-map rows) and each time the engine recorded **Changes-requested**
+  because of a [seat-mutation] harness charge. Last round (ses_9c59a7bf, revision 54130da32, receipts
+  run_call_00_OrM0TMSzjYaa1OMu3vU05430 → 70 passed, run_call_01_9TrROI5VCsG4cawBL9kD2213 → 21 passed):
+  "[seat-mutation] Pass not accepted: 2 tracked file(s) in the SHARED tree changed while this seat's command ran inside
+  its isolated view (`apps/desktop-ui/src/components/settings/ModelRecommendations.tsx`,
+  `apps/desktop-ui/src/components/workbench/SuiteTree.tsx`), and no other writer can be attributed".
+  Those two UI files belong to another live lane (desktop UI work in progress) — do NOT commit them mid-edit.
+- Earlier charges that were adopted and committed by this PM: docs/intel/_run-claim.json (670a3fb45, cbddbbe5c,
+  a26edd067, 2287e6841, 54130da32), docs/intel/knowledge/sdlc-run/m-011--790d31.md, m-016--4671c2.md,
+  m-032--0e7979.md (2287e6841).
+- After the last Changes-requested the autopilot resumed backend-developer-wave-1 (ses_ca74bca3) again; it settles Pass
+  with no code change (F-120 source/tests byte-identical to 722fbdc87), then QA wave-2 is re-dispatched.
 
-Why QA wave-2 Pass is not recorded — [seat-mutation] harness refusals on the fresh QA seat ses_16934658 (stamped Pass
-at HEAD ea9a4661b, receipts run_call_00_cEX3B9e9qQKF4OsS0UDt7496 → 70 passed, run_call_01_Baj8pr4JvnDGqkLUZEMH9453 →
-21 passed, ruff exit 0, check_layers exit 0):
-1. "3 tracked file(s) that this seat's `edit` permission denies changed while its own shell commands ran
-   (`docs/intel/knowledge/sdlc-run/m-011--790d31.md`, `m-016--4671c2.md`, `m-032--0e7979.md`), and no writer could be
-   attributed" — these are the projection/daemon-written knowledge files; the seat cannot write them and they change
-   on every projection rebuild.
-2. "1 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view
-   (`docs/intel/_run-claim.json`) ... charged to this seat (mode=shadow)" — the shared claim ledger is rewritten by
-   every live tab's heartbeat / sdlc call (M-032, M-011/F-107, M-020/F-121, M-035 were concurrently active).
-These charges are not terminal: they release when the writer records / adopts the files, or on a fresh verifier.
+Why it loops: every QA (or code-reviewer) seat runs its shell commands in the shared main worktree; while it runs,
+any other live lane's file changes (UI edits, docs/intel ledger heartbeats, projection-written knowledge files) are
+charged to the seat, the seat's Pass is refused, and the engine re-queues the stage.
 
-What worked for the code-reviewer (repeat it): after committing docs/intel/_run-claim.json + _meta.json and the lane
-docs (clean tracked tree), dispatching a FRESH code-reviewer (cold session; the reused one hit the resume ceiling)
-straight into the scoped checks landed a Pass the engine recorded (cbddbbe5c, fresh seat ses_33408e21).
+What worked once (code-reviewer, cbddbbe5c): dispatch a FRESH seat at a moment when the worktree is quiet and commit
+docs/intel/_run-claim.json + _meta.json first; the Pass was then recorded cleanly.
 
 Next steps for software-project-manager:
-1. Wait for the autopilot-resumed backend-developer ses_ca74bca3 to settle; if it passes, autopilot re-dispatches
-   QA wave-2 (fresh seat; the prior contract settled verified). Record its Pass with sdlc_stage_done as soon as its
-   envelope lands (fresh seat, short battery: pytest 4 files -q → 70 passed; test_usage_tier_ledger.py → 21 passed;
-   ruff check app tests; check_layers.py).
-2. If the re-dispatched QA wave-2 is again charged [seat-mutation] on docs/intel/knowledge/sdlc-run/*.md or
-   docs/intel/_run-claim.json: commit those paths by pathspec (adopt), then dispatch ONE fresh qa-engineer at the then
-   current HEAD during a quiet window on the ledger (fewer live PM tabs), and record Pass immediately at settle.
-3. Then `ai-kit-state-recover op=released kind=module id=M-016/F-120`. The release gate requires the recorded
-   engineering-code-reviewer Pass (present, cbddbbe5c) and a QA wave-2 Pass recorded on the current commit — if HEAD
-   moved (docs/intel commits by other lanes) before op=released, requeue QA wave-2 with
-   `ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2` (force=true is past the
-   rollback ceiling for this stage) and re-verify.
-4. Append the F-120 release entry to docs/JOURNAL.md (an F-120 shipped-behaviour entry already exists from the
-   backend-developer rework), commit post_release_paths (docs/modules/M-016-model-connections/**,
-   docs/intel/_run-claim.json, docs/intel/_meta.json), then `sdlc_release status=done`.
-
-Facts verified this session (child-reported receipts, read in envelopes; no pytest run by the PM seat):
-- QA wave-2 fresh seat ses_16934658 at ea9a4661b: 70 passed (run_call_00_cEX3B9e9qQKF4OsS0UDt7496), 21 passed
-  (run_call_01_Baj8pr4JvnDGqkLUZEMH9453), ruff exit 0, check_layers OK 235 files, 23/23 acceptance-map rows.
-- code-reviewer fresh seat ses_33408e21 at cbddbbe5c: Pass recorded; ruff exit 0, check_layers exit 0.
-- code/test tree unchanged since 722fbdc87 (empty git diff for services/agent-orchestrator/app and tests).
+1. Find a quiet window on `git status --porcelain -- services/agent-orchestrator apps/desktop-ui` (no other lane
+   mid-edit) and commit shared intel/ledger/docs first; then dispatch ONE fresh qa-engineer for
+   engineering-qa-engineer-wave-2 (output qa/07-qa-report-w2.md; battery pytest test_llm_tier_routing + test_llm_factory
+   + test_model_bindings + test_budget_guard -q → 70 passed; test_usage_tier_ledger.py -q → 21 passed; ruff; check_layers).
+2. If its Pass is accepted, IMMEDIATELY `ai-kit-state-recover op=released kind=module id=M-016/F-120` (the release gate
+   needs the recorded code-reviewer Pass — present — plus a QA wave-2 Pass on the current commit; if HEAD moved,
+   requeue QA wave-2 with `op=stage_rollback target_stage=engineering-qa-engineer-wave-2` force=true and re-verify).
+3. Then append the F-120 release entry to docs/JOURNAL.md, commit post_release_paths
+   (docs/modules/M-016-model-connections/**, docs/intel/_run-claim.json, docs/intel/_meta.json), `sdlc_release status=done`.
