@@ -9,7 +9,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T08:19:52Z
+last-updated: 2026-12-23T08:35:52Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
@@ -70,17 +70,17 @@ completed-stages:
     artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T08:15:17Z
+    completed-at: 2026-12-23T08:35:42Z
     validation-receipt:
       candidate:
-        revision: 8161a8907f32c03ba6a58eec2c3ab23f6dfb0819
-        tree: 54d2793680a90c41bfd45fe8d365948c7d3505fd18206a0029074f9e50aeb43f
+        revision: 0ea974402d0681f55c60a4f1357dd8f2f26dbef0
+        tree: a30ddfc4e74ebc0b6a412663b813f97d6f12ab860080743960d9adb99a5a371c
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
-        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
+        gates: 97c3956bdadadde776f6caf536066ae15bc9187287d3e2ad2ba53d07a34b3cb1
+        inputs: 8d74320b3ab294be835567bd326f79f9a6a08ce0a18f5f277bdf696be70a8b8e
         lane: M-032
       stage: engineering-qa-engineer-wave-2
-      session: ses_02eabb7b7b7dc305e05d2178c291b28dac9c24c85d8e2081f4413899515bee47
+      session: ses_9d4121c4c4be080ce3671e842f3a6664ff861728325a2510d331d001b6718ac3
       seat: qa-engineer
       artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w2.md
   utility-security-auditor-review:
@@ -88,14 +88,14 @@ completed-stages:
     artifact: docs/modules/M-032-test-suite-assertion/security/06-security-review.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T08:18:29Z
+    completed-at: 2026-12-23T08:35:26Z
     validation-receipt:
       candidate:
-        revision: 1159ff4fdd1ce4e9ac4498d7e6b2d9b3373b1407
-        tree: 54d2793680a90c41bfd45fe8d365948c7d3505fd18206a0029074f9e50aeb43f
+        revision: 0ea974402d0681f55c60a4f1357dd8f2f26dbef0
+        tree: a30ddfc4e74ebc0b6a412663b813f97d6f12ab860080743960d9adb99a5a371c
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
-        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
+        gates: 97c3956bdadadde776f6caf536066ae15bc9187287d3e2ad2ba53d07a34b3cb1
+        inputs: 8d74320b3ab294be835567bd326f79f9a6a08ce0a18f5f277bdf696be70a8b8e
         lane: M-032
       stage: utility-security-auditor-review
       session: ses_13aef3af3d5a1ee018163dc452f6d6dd9443baa53485df8d8e52f25947b5ff72
@@ -119,8 +119,31 @@ completed-stages:
       session: ses_8bd6b1830bf539e3115f568329210088c620710a64564dae1febf9c170463c79
       seat: code-reviewer
       artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
+  utility-evidence-auditor:
+    verdict: Changes-requested
+    artifact: docs/modules/M-032-test-suite-assertion/evidence-audit/09-evidence-audit-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T08:29:25Z
+    rework-receipt:
+      checkpoint: msg_2a204f2a6001dOxF4TuydjT6E6
+      targets:
+        - engineering-qa-engineer-wave-2
+        - utility-security-auditor-review
+        - engineering-code-reviewer
+      invalidated: []
+      round: 2
+      upstream:
+        - engineering-qa-engineer-wave-2
+        - utility-security-auditor-review
+        - engineering-code-reviewer
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
 kpi:
-  tokens-total: 105652325
+  tokens-total: 109604851
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
     engineering-business-analyst: 4307108
@@ -129,9 +152,9 @@ kpi:
     engineering-qa-engineer-wave-1: 492812
     engineering-backend-developer-wave-1: 358765
     engineering-code-reviewer: 2025632
-    utility-security-auditor-review: 878719
-    engineering-qa-engineer-wave-2: 285045
-    utility-evidence-auditor: 2276975
+    utility-security-auditor-review: 1824075
+    engineering-qa-engineer-wave-2: 1278317
+    utility-evidence-auditor: 850134
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -144,10 +167,10 @@ kpi:
     engineering-qa-engineer-wave-1: 0.0144
     engineering-backend-developer-wave-1: 0.0084
     engineering-code-reviewer: 0.0538
-    utility-security-auditor-review: 0.0268
-    engineering-qa-engineer-wave-2: 0.0068
-    utility-evidence-auditor: 0.0668
-  cost-usd: 2.4907999999999992
+    utility-security-auditor-review: 0.0714
+    engineering-qa-engineer-wave-2: 0.0275
+    utility-evidence-auditor: 0.0204
+  cost-usd: 2.610099999999999
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -165,9 +188,9 @@ kpi:
     engineering-qa-engineer-wave-1: 1
     engineering-backend-developer-wave-1: 2
     engineering-code-reviewer: 4
-    utility-security-auditor-review: 3
-    engineering-qa-engineer-wave-2: 1
-    utility-evidence-auditor: 2
+    utility-security-auditor-review: 4
+    engineering-qa-engineer-wave-2: 2
+    utility-evidence-auditor: 1
   first-code-at: 2026-12-23T03:24:24.409Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py
@@ -197,7 +220,7 @@ review-rounds:
   engineering-backend-developer-wave-1: 2
   engineering-code-reviewer: 4
   engineering-qa-engineer-wave-2: 2
-  utility-evidence-auditor: 1
+  utility-evidence-auditor: 2
 requeued-at:
   utility-security-auditor-review: 2026-12-23T08:12:47.170Z
   engineering-code-reviewer: 2026-12-23T08:12:47.170Z
@@ -223,7 +246,7 @@ Thực thể TestSuite hạng nhất (bảng test_suites + suite_cases, CRUD, ch
 - engineering-qa-engineer-wave-2: Pass (2026-12-23)
 - utility-security-auditor-review: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
-- utility-evidence-auditor: running (started 2026-12-23 08:19Z)
+- utility-evidence-auditor: Changes-requested (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -233,7 +256,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1401 min against a triage budget of 306 min (4.6x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1417 min against a triage budget of 306 min (4.6x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
