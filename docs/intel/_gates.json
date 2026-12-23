@@ -180,6 +180,9 @@
     "M-002/F-106": [
       "pytest services/agent-orchestrator/tests/test/test_suite_migration_v10.py services/agent-orchestrator/tests/test/test_suite_storage.py",
       "pytest services/agent-orchestrator/tests/test/test_active_scan_adapter.py services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_mcp_policy.py services/agent-orchestrator/tests/test/test_memory_migration_v9.py services/agent-orchestrator/tests/test/test_migration_ladder_projects.py services/agent-orchestrator/tests/test/test_prompt_templates.py services/agent-orchestrator/tests/test/test_scan_scope_opt_in.py services/agent-orchestrator/tests/test/test_storage_indexes.py services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_desktop_evidence.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py services/agent-orchestrator/tests/test/test_usage_migration_v8.py services/agent-orchestrator/tests/test/test_vision_grounding_guard.py services/agent-orchestrator/tests/test/test_vision_policy_budget.py"
+    ],
+    "F-123": [
+      "pytest services/agent-orchestrator/tests/test/test_target_desktop_scan.py services/agent-orchestrator/tests/test/test_target_desktop.py services/agent-orchestrator/tests/test/test_target_desktop_evidence.py"
     ]
   },
   "retired": [
