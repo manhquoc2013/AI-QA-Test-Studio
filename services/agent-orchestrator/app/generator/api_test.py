@@ -19,7 +19,7 @@ import json
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping
 
-from app.browser.pom_codegen import identifier
+from app.browser.pom_codegen import assert_no_injected_nodes, identifier
 from app.generator import coverage as coverage_module
 from app.generator.assertions import (
     JSON_PATH_HELPER,
@@ -33,6 +33,8 @@ from app.generator.canonical import GenerationLimitExceeded, redact
 BASE_URL_ENV = "QA_API_BASE_URL"
 MAX_API_OPS = 500
 BIND_THRESHOLD = 0.95
+# DR-2 / SEC-M032-05: frozen vocabulary for generated API modules.
+API_ALLOWED_IMPORTS = frozenset({"os", "httpx", "re"})
 
 
 @dataclass(frozen=True)
@@ -145,7 +147,8 @@ def render_api_test_file(op: Mapping[str, Any], *, base_url_env: str = BASE_URL_
     source = "\n".join(lines) + "\n"
     if needs_path:
         source = source + "\n\n" + JSON_PATH_HELPER
-    ast.parse(source)
+    tree = ast.parse(source)
+    assert_no_injected_nodes(tree, allowed_imports=API_ALLOWED_IMPORTS)
     return source
 
 

@@ -20,7 +20,17 @@ _CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
 _ALLOWED_IMPORT_ROOTS = frozenset({"pytest", "playwright", "pages", "re"})
 _FORBIDDEN_NAMES = frozenset(
-    {"os", "sys", "subprocess", "eval", "exec", "__import__", "builtins", "importlib"}
+    {
+        "os",
+        "sys",
+        "subprocess",
+        "eval",
+        "exec",
+        "getattr",
+        "__import__",
+        "builtins",
+        "importlib",
+    }
 )
 # Identifiers that would shadow the Page object's own attributes/methods.
 _RESERVED_IDENTIFIER_NAMES = frozenset({"page", "goto", "self"})
