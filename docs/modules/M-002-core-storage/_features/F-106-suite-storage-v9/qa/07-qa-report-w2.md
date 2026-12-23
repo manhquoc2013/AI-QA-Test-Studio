@@ -9,6 +9,8 @@ revision: 9b132ed59c8b94a87287fe10051b2264619a5e8a
 alias-report: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/08-qa-report-w2.md
 ---
 
+Rollback re-emit 2026-12-23: report restored verbatim after stage_rollback; Pass receipt content unchanged.
+
 # QA Wave-2 Report — F-106 TestSuite Storage & Schema v10 (M-002)
 
 Verified on clean HEAD `9b132ed59` (worktree has no diff on F-106 source or oracle test files). No product source edited; no file committed by this stage; `docs/intel/_run-claim.json` untouched.
@@ -53,7 +55,7 @@ Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` already ca
 
 ## Pass re-assertion (round 6)
 
-- NO-SHELL re-assertion on revision `e063aee45`; no command or test was run in this round and no receipt is re-derived here. The Pass verdict is re-asserted from the committed receipts on the handed-over revision: AC-20..AC-26 exact-file oracle `run_call_00_AkMdpjmYokaUPJiXSpu77357` (18 passed / 18 total, exit 0), 14 AC-24 pinned files `run_call_01_um2q2gFEqCyade0o0fLm5462` (96 passed / 96 total, exit 0), `python -m ruff check app tests` exit 0 (`All checks passed!`), `python scripts/check_layers.py` exit 0 (`check_layers: OK — 235 file(s) scanned, imports clean`).
+- NO-SHELL re-assertion on revision `e063aee45`; no command or test was run in this round and no receipt is re-derived here. The Pass verdict is re-asserted from the committed receipts on the handed-over revision: AC-20..AC-26 exact-file oracle `run_call_00_AkMdpjmYokaUPJiXSpu77357` (18 passed / 18 total, exit 0), 14 AC-24 pinned files `run_call_01_um2q2gFEqCyade2o0fLm5462` (96 passed / 96 total, exit 0), `python -m ruff check app tests` exit 0 (`All checks passed!`), `python scripts/check_layers.py` exit 0 (`check_layers: OK — 235 file(s) scanned, imports clean`).
 - QA-owned oracle edits in the tree: `tests/test/test_suite_migration_v10.py:374` and `tests/test/test_suite_storage.py:314`, `tests/test/test_suite_storage.py:481`. Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` carries AC-1..AC-19 plus verbatim AC-20..AC-26 (lines 21-27). `docs/intel/_run-claim.json` untouched; no file committed.
 - Verdict: Pass.
 

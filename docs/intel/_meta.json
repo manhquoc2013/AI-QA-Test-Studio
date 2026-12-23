@@ -1,10 +1,10 @@
 {
   "artifacts": {
     "docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/_state.md": {
-      "content_hash": "sha256:8cdabea6beef75416eea3bd8e31372474b107ed3c488e0eacad1dbf58c1dd8e6",
-      "last_modified": "2026-12-23T11:13:21Z",
+      "content_hash": "sha256:28106547f428531055d150dd08c8890a43ed3bcc873762bad0227f26e4ccd748",
+      "last_modified": "2026-12-23T11:45:20Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:12f5750252fb829df176a76c682ed3317a902dc45fef771c871b7b6966ce8177",
@@ -351,10 +351,10 @@
       "version": 3
     },
     "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/_state.md": {
-      "content_hash": "sha256:27a9e8df0ba5d9ba11e5ebbbbaf561dd3d98c1e7784f6ddbdf46eee6261c54fd",
-      "last_modified": "2026-12-23T11:43:32Z",
+      "content_hash": "sha256:dd1d1a3304dda0535307b8580ecc466244e4a564c95910480dc2e807e9d5fce2",
+      "last_modified": "2026-12-23T11:44:45Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 8
+      "version": 9
     },
     "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:e13b91eb25174e92d200e33d179c76e8cc43cff6c6a370b616d094d176a3534b",
