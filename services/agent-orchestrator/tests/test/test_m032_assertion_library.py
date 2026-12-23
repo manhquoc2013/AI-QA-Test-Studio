@@ -1,15 +1,11 @@
 """M-032 / F-109 wave-1 acceptance oracles — shared Assertion library (AC-7..AC-12).
 
-Two independent oracles per critical criterion: the schema/kind contract on
-``Assertion``/``AssertionKind`` and the rendered bytes of both codegens (browser
-``pom_codegen`` and API ``api_test``), plus an AST discovery check that both
-consumers import one shared module under ``app.generator``.
-
-Assumption (OD-4, designer-owned, recorded in the wave-1 QA report): the shared
-assertion library is a module inside ``app/generator`` imported by both
-codegens; API assertions ride on ``api_op["assertions"]`` as a list of
-``{kind, target, expected}``; the explicit case.py hint is
-``<kind>:<value>`` in the Then step's ``expected`` field.
+Aligned with design DR-2: `app/generator/assertions.py` holds one
+`ASSERTION_RENDERERS[(family, kind)]` table plus `validate_expected` and typed
+refusals `AssertionUnsupportedError`/`AssertionValueError`; family-parameterised
+`assert_no_injected_nodes(tree, allowed_imports=...)`; pure `_json_path`; and
+the `classify_then_assertion` grammar (`equals:`/`contains:`/`regex:`/
+`visible:`, `count=`/`status_code=`/`status=`/`json_path=<path> == <value>`).
 """
 from __future__ import annotations
 
@@ -29,6 +25,19 @@ OLD_KINDS = {"visible", "text", "url", "status", "schema"}
 NEW_KINDS = {"equals", "contains", "status_code", "json_path", "count", "regex"}
 ALL_KINDS = OLD_KINDS | NEW_KINDS
 VALID_EXPECTED = {"status": "200", "status_code": "200", "count": "3", "schema": "{}"}
+BROWSER_KINDS = {"visible", "text", "url", "equals", "contains", "regex", "count"}
+API_KINDS = {
+    "status",
+    "status_code",
+    "equals",
+    "contains",
+    "regex",
+    "json_path",
+    "count",
+    "schema",
+}
+BROWSER_IMPORTS = {"pytest", "playwright", "pages", "re"}
+API_IMPORTS = {"os", "httpx", "re"}
 
 
 def _module(name: str) -> Any:
@@ -45,6 +54,12 @@ def _pom() -> Any:
 
 def _api() -> Any:
     return _module("app.generator.api_test")
+
+
+def _assertions_mod() -> Any:
+    spec = importlib.util.find_spec("app.generator.assertions")
+    assert spec is not None, "app/generator/assertions.py is missing (design DR-2)"
+    return importlib.import_module("app.generator.assertions")
 
 
 def _api_op(assertions: list[dict[str, Any]], **overrides: Any) -> dict[str, Any]:
@@ -101,10 +116,15 @@ def _imports_from_generator(module_name: str) -> set[str]:
     return found
 
 
-def _shared_generator_modules() -> set[str]:
-    return _imports_from_generator("app.browser.pom_codegen") & _imports_from_generator(
-        "app.generator.api_test"
-    )
+def _import_roots(source: str) -> set[str]:
+    tree = ast.parse(source)
+    roots: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            roots.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            roots.add(node.module.split(".")[0])
+    return roots
 
 
 # ---------------------------------------------------------------------------
@@ -162,28 +182,45 @@ def test_ac7_assertion_kind_has_eleven_values_and_legacy_payload_round_trips():
 
 
 # ---------------------------------------------------------------------------
-# AC-8: one shared mapping table, typed rejection, 0 lines on refusal
+# AC-8: single table in app/generator/assertions.py, typed refusals, 0 lines
 # ---------------------------------------------------------------------------
 def test_ac8_shared_library_is_single_seam_and_validates_expected():
-    shared = _shared_generator_modules()
-    assert shared, (
-        "no module under app.generator is imported by both app.browser.pom_codegen"
-        " and app.generator.api_test (AC-8 shared assertion library)"
-    )
+    assertions_mod = _assertions_mod()
     pom = _pom()
     api = _api()
 
-    bad_expected = (
+    assert Path(assertions_mod.__file__).name == "assertions.py"
+    table = assertions_mod.ASSERTION_RENDERERS
+    browser_keys = {kind for family, kind in table if family == "browser"}
+    api_keys = {kind for family, kind in table if family == "api"}
+    assert BROWSER_KINDS <= browser_keys, sorted(browser_keys)
+    assert API_KINDS <= api_keys, sorted(api_keys)
+    assert not browser_keys & {"status", "status_code", "json_path", "schema"}
+    assert not api_keys & {"visible", "url"}
+
+    assert "app.generator.assertions" in _imports_from_generator("app.browser.pom_codegen")
+    assert "app.generator.assertions" in _imports_from_generator("app.generator.api_test")
+
+    Unsupported = assertions_mod.AssertionUnsupportedError
+    ValueErrorTyped = assertions_mod.AssertionValueError
+    assert issubclass(Unsupported, ValueError) and issubclass(ValueErrorTyped, ValueError)
+
+    browser_bad_expected = (
         ("count", "-1"),
         ("count", "abc"),
+        ("regex", "("),
+        ("regex", "a" * 1025),
+    )
+    api_bad_expected = browser_bad_expected + (
         ("status_code", "99"),
         ("status_code", "600"),
         ("status", "not-a-code"),
-        ("regex", "("),
+        ("json_path", "__class__"),
+        ("json_path", ".".join(["a"] * 17)),
     )
-    for kind, expected in bad_expected:
-        raw = {"kind": kind, "target": "x", "expected": expected}
-        with pytest.raises(ValueError):
+    for kind, expected in browser_bad_expected:
+        raw = {"kind": kind, "target": "Total", "expected": expected}
+        with pytest.raises(ValueErrorTyped) as excinfo:
             pom.generate_test_file(
                 "TC-M032-BAD",
                 "Bad",
@@ -192,8 +229,34 @@ def test_ac8_shared_library_is_single_seam_and_validates_expected():
                 steps=["mở trang"],
                 assertions=[raw],
             )
-        with pytest.raises(ValueError):
+        assert getattr(excinfo.value, "code") == "assertion_expected_invalid"
+        assert getattr(excinfo.value, "kind") == kind
+        assert getattr(excinfo.value, "family") == "browser"
+    for kind, expected in api_bad_expected:
+        raw = {"kind": kind, "target": "x", "expected": expected}
+        with pytest.raises(ValueErrorTyped) as excinfo:
             api.render_api_test_file(_api_op([raw]))
+        assert getattr(excinfo.value, "code") == "assertion_expected_invalid"
+        assert getattr(excinfo.value, "kind") == kind
+        assert getattr(excinfo.value, "family") == "api"
+
+    validate_expected = assertions_mod.validate_expected
+    validate_expected("count", "0")
+    validate_expected("status_code", "100")
+    validate_expected("status_code", "599")
+    validate_expected("regex", "a" * 1024)
+    validate_expected("json_path", ".".join(["a"] * 16))
+    for kind, expected in (
+        ("count", "-1"),
+        ("status_code", "99"),
+        ("status_code", "600"),
+        ("regex", "("),
+        ("regex", "a" * 1025),
+        ("json_path", "a.__class__"),
+        ("json_path", ".".join(["a"] * 17)),
+    ):
+        with pytest.raises(ValueErrorTyped):
+            validate_expected(kind, expected)
 
     for kind, expected in (
         ("status", "200"),
@@ -201,7 +264,7 @@ def test_ac8_shared_library_is_single_seam_and_validates_expected():
         ("json_path", "data.id"),
         ("schema", "{}"),
     ):
-        with pytest.raises(ValueError):
+        with pytest.raises(Unsupported) as excinfo:
             pom.generate_test_file(
                 "TC-M032-WRONG-TARGET",
                 "Wrong target",
@@ -210,12 +273,18 @@ def test_ac8_shared_library_is_single_seam_and_validates_expected():
                 steps=["mở trang"],
                 assertions=[{"kind": kind, "target": "x", "expected": expected}],
             )
+        assert getattr(excinfo.value, "code") == "assertion_kind_unsupported_for_target"
+        assert getattr(excinfo.value, "kind") == kind
+        assert getattr(excinfo.value, "family") == "browser"
 
     for kind, expected in (("visible", "ok"), ("url", "https://x.test/")):
-        with pytest.raises(ValueError):
+        with pytest.raises(Unsupported) as excinfo:
             api.render_api_test_file(
                 _api_op([{"kind": kind, "target": "x", "expected": expected}])
             )
+        assert getattr(excinfo.value, "code") == "assertion_kind_unsupported_for_target"
+        assert getattr(excinfo.value, "kind") == kind
+        assert getattr(excinfo.value, "family") == "api"
 
 
 # ---------------------------------------------------------------------------
@@ -236,7 +305,8 @@ def test_ac9_browser_codegen_kind_matrix_and_bounds():
         )
         assert "pytest.skip" not in source
         tree = ast.parse(source)
-        pom.assert_no_injected_nodes(tree)
+        pom.assert_no_injected_nodes(tree, allowed_imports=BROWSER_IMPORTS)
+        assert _import_roots(source) <= BROWSER_IMPORTS, _import_roots(source)
         return source
 
     visible_src = render(_assertion("visible", "Submit", "shown"))
@@ -247,12 +317,15 @@ def test_ac9_browser_codegen_kind_matrix_and_bounds():
 
     text_src = render(_assertion("text", "Total", "100"))
     assert "inner_text()" in text_src and "== '100'" in text_src
+    assert "import re" not in text_src
 
     contains_src = render(_assertion("contains", "Total", "100"))
     assert "'100' in " in contains_src and "inner_text()" in contains_src
 
     regex_src = render(_assertion("regex", "Total", r"^1\d+$"))
-    assert "re.search" in regex_src and "inner_text()" in regex_src
+    assert "import re" in regex_src
+    assert "re.search(" in regex_src and "is not None" in regex_src
+    assert "inner_text()" in regex_src
 
     count_src = render(_assertion("count", "Item", "3"))
     assert ".count() == 3" in count_src
@@ -263,8 +336,27 @@ def test_ac9_browser_codegen_kind_matrix_and_bounds():
     bound = pom.assertion_line({"kind": "bound_visible", "locator": "role_login"})
     assert bound == "assert pom.role_login.is_visible()"
 
-    escaped = render(_assertion("equals", "Total", 'he said "ok"\nnext'))
-    assert "\n    import os" not in escaped
+    hostile_expected = 'he said "ok"\n    import os'
+    for kind, target in (
+        ("equals", "Total"),
+        ("contains", "Total"),
+        ("regex", "Total"),
+        ("url", "page"),
+    ):
+        source = render(_assertion(kind, target, hostile_expected))
+        tree = ast.parse(source)
+        assert not any(
+            isinstance(node, ast.Name) and node.id == "os" for node in ast.walk(tree)
+        )
+        assert "\n    import os" not in source
+    hostile_target = "x' + __import__('os').system('x') #"
+    for kind in ("equals", "visible", "count"):
+        expected = "3" if kind == "count" else "ok"
+        source = render(_assertion(kind, hostile_target, expected))
+        tree = ast.parse(source)
+        assert not any(
+            isinstance(node, ast.Name) and node.id == "os" for node in ast.walk(tree)
+        )
 
     case = _schema().TestCaseArtifact(
         case_id="TC-M032-B2",
@@ -293,61 +385,87 @@ def test_ac9_browser_codegen_kind_matrix_and_bounds():
 
 
 # ---------------------------------------------------------------------------
-# AC-10: API codegen kind matrix, base URL env, determinism
+# AC-10: API codegen kind matrix, pure _json_path, node check, determinism
 # ---------------------------------------------------------------------------
 def test_ac10_api_codegen_kind_matrix_and_rejections():
     api = _api()
+    pom = _pom()
+    assertions_mod = _assertions_mod()
+    ValueErrorTyped = assertions_mod.AssertionValueError
 
     def render(kind: str, target: str, expected: str, **op_overrides: Any) -> str:
         op = _api_op(
             [_assertion(kind, target, expected).model_dump(mode="json")], **op_overrides
         )
         source = api.render_api_test_file(op)
-        ast.parse(source)
+        tree = ast.parse(source)
+        pom.assert_no_injected_nodes(tree, allowed_imports=API_IMPORTS)
+        assert _import_roots(source) <= API_IMPORTS, _import_roots(source)
+        for forbidden in ("eval(", "exec(", "getattr(", "__import__("):
+            assert forbidden not in source, (forbidden, source)
         return source
 
     status_code_src = render("status_code", "GET /items", "201")
-    assert any(
-        "status_code" in line and "201" in line for line in _assert_lines(status_code_src)
-    ), status_code_src
+    assert "status_code == 201" in status_code_src
+    assert "import re" not in status_code_src
+    assert "def _json_path(" not in status_code_src
     status_src = render("status", "GET /items", "201")
-    assert any(
-        "status_code" in line and "201" in line for line in _assert_lines(status_src)
-    ), status_src
+    assert "status_code == 201" in status_src
 
     json_path_src = render("json_path", "data.id", "42")
-    assert any(
-        "data.id" in line and "42" in line for line in _assert_lines(json_path_src)
-    ), json_path_src
+    assert "_json_path(payload, 'data.id') == '42'" in json_path_src
+    assert json_path_src.count("def _json_path(") == 1
+    assert not any(
+        isinstance(node, ast.Name) and node.id in {"eval", "exec", "getattr", "__import__"}
+        for node in ast.walk(ast.parse(json_path_src))
+    )
 
-    schema_src = render("schema", "payload", "{}")
+    schema_expected = '{"type": "object", "required": ["id"]}'
+    schema_src = render("schema", "payload", schema_expected)
     assert any(
         "id" in line and "payload" in line for line in _assert_lines(schema_src)
     ), schema_src
 
     equals_src = render("equals", "body", "ok")
     assert any(
-        "==" in line and "ok" in line for line in _assert_lines(equals_src)
+        "response.text == 'ok'" in line for line in _assert_lines(equals_src)
     ), equals_src
 
     contains_src = render("contains", "body", "ok")
     assert any(
-        " in " in line and "ok" in line for line in _assert_lines(contains_src)
+        "'ok' in response.text" in line for line in _assert_lines(contains_src)
     ), contains_src
 
     regex_src = render("regex", "body", "^ok$")
+    assert "import re" in regex_src
     assert any(
-        "search" in line and "^ok$" in line for line in _assert_lines(regex_src)
+        "re.search(" in line and "response.text" in line and "is not None" in line
+        for line in _assert_lines(regex_src)
     ), regex_src
 
     count_src = render("count", "items", "2")
-    assert any(
-        "len(" in line and "items" in line and "2" in line
-        for line in _assert_lines(count_src)
-    ), count_src
+    assert "len(_json_path(payload, 'items')) == 2" in count_src
+    assert count_src.count("def _json_path(") == 1
 
     for source in (status_code_src, json_path_src, equals_src):
         assert "QA_API_BASE_URL" in source and "os.environ" in source
+
+    hostile_expected = 'ok\'\n    import os #'
+    for kind in ("equals", "contains", "regex"):
+        source = render(kind, "body", hostile_expected)
+        assert "\n    import os" not in source
+    with pytest.raises(ValueErrorTyped):
+        api.render_api_test_file(
+            _api_op(
+                [
+                    {
+                        "kind": "json_path",
+                        "target": "data.__class__",
+                        "expected": "x",
+                    }
+                ]
+            )
+        )
 
     op = _api_op(
         [_assertion("status_code", "GET /items", "201").model_dump(mode="json")]
@@ -359,7 +477,7 @@ def test_ac10_api_codegen_kind_matrix_and_rejections():
 
 
 # ---------------------------------------------------------------------------
-# AC-11: pure classifier keeps legacy URL and emits 7 source kinds on hints
+# AC-11: pure classifier keeps legacy URL and emits new kinds on DR-2 hints
 # ---------------------------------------------------------------------------
 def _flow_docs() -> tuple[dict[str, Any], list[Any]]:
     fixtures = _module("tests.test.generator_fixtures")
@@ -393,6 +511,9 @@ def _assertions_for(doc: Any, model: dict[str, Any]) -> list[Any]:
 def test_ac11_case_classifier_keeps_url_legacy_and_emits_new_kinds():
     model, docs = _flow_docs()
     case = _module("app.generator.case")
+    assert hasattr(case, "classify_then_assertion"), (
+        "AC-11/DR-2 pins the pure classifier classify_then_assertion(then_step, trace)"
+    )
     legacy_cases = case.generate_cases(docs, model)
     legacy_kinds = {str(a.kind) for c in legacy_cases.cases for a in c.assertions}
     assert legacy_kinds, "legacy flow docs must still yield cases"
@@ -402,10 +523,11 @@ def test_ac11_case_classifier_keeps_url_legacy_and_emits_new_kinds():
     hints = (
         ("equals:Welcome", "equals", "Welcome"),
         ("contains:hello", "contains", "hello"),
-        ("visible:shown", "visible", None),
+        ("visible:Shown", "visible", None),
         ("regex:^ok$", "regex", "^ok$"),
-        ("count:3", "count", "3"),
-        ("status_code:200", "status_code", "200"),
+        ("count=3", "count", "3"),
+        ("status_code=200", "status_code", "200"),
+        ("status=201", "status", "201"),
     )
     for hint, expected_kind, expected_value in hints:
         doc = _single_then_doc(docs, hint)
@@ -416,11 +538,21 @@ def test_ac11_case_classifier_keeps_url_legacy_and_emits_new_kinds():
             values = {str(a.expected) for a in assertions}
             assert values == {expected_value}, f"hint {hint!r} produced {values}"
 
-    json_doc = _single_then_doc(docs, "json_path:data.id=42")
+    json_doc = _single_then_doc(docs, "json_path=data.id == 42")
     json_assertions = _assertions_for(json_doc, model)
     assert {str(a.kind) for a in json_assertions} == {"json_path"}
-    joined = " ".join(str(a.target) + " " + str(a.expected) for a in json_assertions)
-    assert "data.id" in joined and "42" in joined, joined
+    assert {str(a.target) for a in json_assertions} == {"data.id"}
+    assert {str(a.expected) for a in json_assertions} == {"42"}
+
+    malformed_doc = _single_then_doc(docs, "count=abc")
+    try:
+        malformed = _assertions_for(malformed_doc, model)
+    except ValidationError:
+        pass  # typed schema refusal also keeps 0 lines/code
+    else:
+        assert {str(a.kind) for a in malformed} == {"count"}, (
+            "malformed reserved hint must keep its kind for typed render refusal"
+        )
 
     first_doc = _single_then_doc(docs, "equals:Welcome")
     first_run = _assertions_for(first_doc, model)
@@ -437,7 +569,7 @@ def test_ac11_case_classifier_keeps_url_legacy_and_emits_new_kinds():
 
 
 # ---------------------------------------------------------------------------
-# AC-12: app/generator stays pure (no network / DB imports)
+# AC-12: app/generator stays pure (no network / DB / clock imports)
 # ---------------------------------------------------------------------------
 def test_ac12_generator_package_stays_deterministic_no_network_or_db():
     spec = importlib.util.find_spec("app.generator")
