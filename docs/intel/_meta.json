@@ -759,6 +759,17 @@
       "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 2
     },
+    "docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:5d7c022303c4c3e106411e6c98c7d5abdfc131ade9a4148dae93e82b99125037",
+      "last_modified": "2026-12-23T09:49:09Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "811a356257ca2c242dd6149139fdd77ccc11fa88",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
+    },
     "docs/modules/M-025-vision-fallback/_state.md": {
       "content_hash": "sha256:6c1eeebd2106ea6f5b5ffdda7137771bd09c9b4baec132cad22b44ec866adf01",
       "last_modified": "2026-12-21T02:52:19Z",
@@ -833,10 +844,10 @@
       "version": 1
     },
     "docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs/_state.md": {
-      "content_hash": "sha256:1fd3bee3d5617d3ff258cbb32a6146b9659a58aab614f22e1df45e0474f55879",
-      "last_modified": "2026-12-23T09:32:17Z",
+      "content_hash": "sha256:d43c68f1b0acf3013d23c036d5e5977f42d49fda7a2401fc1d2be687f40df559",
+      "last_modified": "2026-12-23T09:52:58Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 3
+      "version": 4
     },
     "docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:e630b722544e42f434216ed142dbe3e5af83d7a561ed559dbf194996f813f555",
@@ -848,6 +859,17 @@
       "signed_blob": "38dfdff4da9bd4f5f872efd08ffe529489b96316",
       "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 2
+    },
+    "docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:cfbc48983d732e01aff86289b5da1a0bad071270e4aa002ad5515e3576adddf8",
+      "last_modified": "2026-12-23T09:51:09Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "123eb9e8d940216c24001340d45aea30003ec180",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
     },
     "docs/modules/M-028-agent-profiles/_state.md": {
       "content_hash": "sha256:a3d11dfb1956b40b267a2cc70aa1a5a82933c79c450d6e6dfcba791a14fc72b6",
