@@ -519,15 +519,22 @@
       "version": 1
     },
     "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w1.md": {
-      "content_hash": "sha256:1bb59d07a9204895159602a74b452289fc14ab5e2b2bd4a666bef16f6c353d00",
-      "last_modified": "2026-12-23T02:14:02Z",
+      "content_hash": "sha256:27aaf8ca277d137820bc4971f845e26cf94e0d4d405beb258f6c09745eb2f8b7",
+      "last_modified": "2026-12-23T03:13:01Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "13e2471b0d9778b380baf46dd03cfdfe926c22a3",
+      "rework": {
+        "archived": "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/.archive/2026-12-23T03-27-58Z-signed-copy/qa/07-qa-report-w1.md",
+        "opened_at": "2026-12-23T03:27:58Z",
+        "opened_by": "engineering-code-reviewer",
+        "seat": "qa-engineer",
+        "stage": "engineering-qa-engineer-wave-1"
+      },
+      "signed_blob": "6b1cc84e515091fe409b351b6eb799010e796e66",
       "signed_stage": "engineering-qa-engineer-wave-1",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-022-desktop-target/_state.md": {
       "content_hash": "sha256:b9ae698e18eb875aea1090695faa7ba6d721b1ec74df4afa6beccd4a672b3f43",
@@ -611,6 +618,17 @@
       ],
       "signed_blob": "48217c63f3d2eab041b722c8abbf1e352322dde7",
       "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
+    },
+    "docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:834e544f72bf7982ee4a72e4f1cfe5d5d4ab15cfd003bfa666f16c5490ef29b5",
+      "last_modified": "2026-12-23T03:25:46Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "f7c3ff0b071f40b1dcd1a3427d995ee1f9199518",
+      "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 1
     },
     "docs/modules/M-025-vision-fallback/_state.md": {
