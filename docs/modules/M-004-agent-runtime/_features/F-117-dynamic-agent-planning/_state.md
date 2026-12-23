@@ -7,8 +7,8 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:59Z
-last-updated: 2026-12-23T12:26:13Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T12:27:36Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:59Z
   engineering-solution-designer: 2026-12-22T09:18:36Z
@@ -22,8 +22,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -50,32 +49,21 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T10:53:51Z
   engineering-qa-engineer-wave-2:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T11:01:15Z
-    rework-receipt:
-      checkpoint: msg_2a28ff9f5001zkmP789vUcWZO7
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 3
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-23T12:27:35Z
     validation-receipt:
       candidate:
-        revision: f5a10b1692441610f2f3d056cce3f171252f5a40
-        tree: 0e37e66d7a834795f84c53040d25b39c2f2452b5753165b90c3c0576fcf7b6e0
+        revision: 7d2a9bc467d0ff1f5cf4d9a2fb4c08670956efe1
+        tree: 4634ea6c0f2c08aa7e53a2c9e8344269143fb13ca3bd143141501e51ac8dab3c
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 02c8a45e3c0f9159fce0989dcc80d6302a787cb9e3cba9ff30b358a57c5ec483
-        inputs: dc60d90b2e946b2658e26554c90d763b824a0016caf17b6d4c1f9e32f13fa8da
+        gates: 884a54e03503498deff047d6c26e4fc3eb443b7148fac957be30123c9384d6dc
+        inputs: 2c548661be82b6840e3a4b3a49cdb9216834867f2af401ca12601453b7768f04
         lane: M-004/F-117
       stage: engineering-qa-engineer-wave-2
-      session: ses_429a8f4cd774d3f85f14637e229e7538fcc08f57e8d39c758379a9296b8516ae
+      session: ses_d6dea39940599cd0a2e5ae15dfaa3ff191401ea79d458c877eb6bc5dac3f91eb
       seat: qa-engineer
       artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w2.md
   engineering-code-reviewer:
@@ -141,20 +129,18 @@ review-rounds:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1644 min against a triage budget of 38 min (its share of 306 min shared by 8 modules) (43.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=F-117`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
 
 ## Active Blockers
 
