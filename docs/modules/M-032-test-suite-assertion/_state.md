@@ -9,8 +9,8 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T10:52:05Z
-current-stage: engineering-code-reviewer
+last-updated: 2026-12-23T10:54:51Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
   engineering-solution-designer: 2026-12-23T03:13:20Z
@@ -27,7 +27,6 @@ project: ""
 docs-path: docs/modules/M-032-test-suite-assertion
 intel-path: docs/intel
 stages-queue:
-  - engineering-code-reviewer
   - engineering-qa-engineer-wave-2
   - utility-evidence-auditor
 completed-stages:
@@ -85,25 +84,25 @@ completed-stages:
       seat: security-auditor
       artifact: docs/modules/M-032-test-suite-assertion/security/06-security-review.md
   engineering-code-reviewer:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T10:51:52Z
-    rework-receipt:
-      checkpoint: msg_2a2876459001LPSCJGW7Jw41qy
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 10
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-23T10:54:41Z
+    validation-receipt:
+      candidate:
+        revision: 222d20c62a71c00957d4c2a96713f9521d3c5315
+        tree: ab41da96dcb9d9016ee802a73ed189a1546af903530d824b5d6c4ab70aebae7c
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 02c8a45e3c0f9159fce0989dcc80d6302a787cb9e3cba9ff30b358a57c5ec483
+        inputs: dc60d90b2e946b2658e26554c90d763b824a0016caf17b6d4c1f9e32f13fa8da
+        lane: M-032
+      stage: engineering-code-reviewer
+      session: ses_4f31317b6bed0d41e6b606c245a8b4defd5541b306fff6b4ddb2eafa07cb39ba
+      seat: code-reviewer
+      artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
 kpi:
-  tokens-total: 137197873
+  tokens-total: 137319279
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
     engineering-business-analyst: 4307108
@@ -111,7 +110,7 @@ kpi:
     utility-security-auditor-design: 767939
     engineering-qa-engineer-wave-1: 492812
     engineering-backend-developer-wave-1: 358765
-    engineering-code-reviewer: 1477657
+    engineering-code-reviewer: 121406
     utility-security-auditor-review: 338289
     engineering-qa-engineer-wave-2: 483273
     utility-evidence-auditor: 1089454
@@ -126,11 +125,11 @@ kpi:
     utility-security-auditor-design: 0.0199
     engineering-qa-engineer-wave-1: 0.0144
     engineering-backend-developer-wave-1: 0.0084
-    engineering-code-reviewer: 0.0311
+    engineering-code-reviewer: 0.0071
     utility-security-auditor-review: 0.0162
     engineering-qa-engineer-wave-2: 0.0128
     utility-evidence-auditor: 0.0244
-  cost-usd: 3.3511999999999986
+  cost-usd: 3.3582999999999985
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -147,7 +146,7 @@ kpi:
     utility-security-auditor-design: 1
     engineering-qa-engineer-wave-1: 1
     engineering-backend-developer-wave-1: 2
-    engineering-code-reviewer: 3
+    engineering-code-reviewer: 1
     utility-security-auditor-review: 3
     engineering-qa-engineer-wave-2: 2
     utility-evidence-auditor: 1
@@ -227,7 +226,7 @@ Thực thể TestSuite hạng nhất (bảng test_suites + suite_cases, CRUD, ch
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - utility-security-auditor-review: Pass (2026-12-23)
-- engineering-code-reviewer: Changes-requested (2026-12-23)
+- engineering-code-reviewer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-2: running (started 2026-12-23 10:46Z)
 - utility-evidence-auditor: queued
 
@@ -235,13 +234,13 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-code-reviewer** — Ready to start. Input: `docs/modules/M-032-test-suite-assertion/module-brief.md`.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-032-test-suite-assertion/module-brief.md`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1553 min against a triage budget of 306 min (5.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1556 min against a triage budget of 306 min (5.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
-Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 

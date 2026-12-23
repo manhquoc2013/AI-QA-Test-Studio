@@ -83,18 +83,37 @@ Two independent admission refusals observed on 2026-12-23 attempts (qa-engineer 
   `app/evidence/campaign_report.py`, `app/evidence/report.py`, `app/repository/repository.py`,
   `app/llm/factory.py` — M-033 backend-developer (`ses_9279cb65…`, WO-m033-export-docs #308) actively writing.
 
+### Attempt 5 update (2026-12-23 10:2x–10:5x UTC) — candidate stamping solved; QA wave-2 only remaining
+
+- Clean-tree window opened at 09:57Z: re-recording `engineering-backend-developer-wave-1` Pass stamped
+  `validation_candidate.revision = f70dff7d3` (non-null), then later `698dcc6e4` and finally `c18930e6e`
+  (10:43:30Z, `c18930e6da161e7f70ebe52ced7001c2cab0d6bb`). Branch `sdlc_claim` attempt 3 (`tab-4b7a87c4727b2d2e`).
+- QA wave-2 verification itself is GREEN on the candidate: oracle 19/19 (`run_call_00_Z1nPTyrOYBJiyH0VrDMH9336`,
+  `run_call_00_0X8LER6RMnfmam5P1q0v9660`), declared 7-file white-box suite 83/83
+  (`run_call_00_ZR67b3xJngDg6XanooOj6896`), WO battery 74/74, ruff exit 0, check_layers 0 (235 files).
+  The one flaky red seen once was `test_f045_runner_healer.py::test_ac42_fifty_cases_run_for_real_and_every_one_leaves_a_row`
+  (`TC-19 has no exit_code`; known qa-runner-mcp capture/spawn flake) — it did not reproduce on fresh runs.
+- `engineering-code-reviewer` Pass IS recorded on candidate `c18930e6d` (fresh review, gates ruff + check_layers,
+  AC-61..AC-67 conform, S-1/S-2 non-blocking suggestions).
+- **Blocker**: the QA wave-2 stage was rolled back (`ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2`,
+  10:44:45Z; queue `[engineering-qa-engineer-wave-2]`, archived reports under `.archive/2026-12-23T10-44-45Z/`).
+  A fresh `qa-engineer` dispatch is refused by the dispatch cooldown — exact message:
+  `Dispatch blocked: a FRESH @qa-engineer dispatch is on cooldown — its last 3 attempts under this session all failed (errors or Blocked verdicts). ... until its window lapses on its own at 2026-12-23T10:56:20.192Z.`
+  Resuming the contract-owning session `ses_f53784ed…` fails immediately (`state: error`, empty error; it is
+  marked FAILED and its envelope was Pass), and resume of the older sibling `ses_bf40997f…` is refused
+  (`this child no longer owns the contract`).
+- Lane docs committed `d7d851f21` (rollback archive, reviewer Pass report, state).
+
 ## Next action (owner: next software-project-manager on M-013/F-119)
 
-1. Wait until `git status --porcelain -- services` is empty (M-033 export lane commits its files; P9 sweeps docs),
-   then record `sdlc_stage_done` Pass for `engineering-backend-developer-wave-1` again (artifact
-   `dev/05-dev-w1-f-119-recurrent-failure-healing.md`) and CHECK the returned `validation_candidate.revision`
-   is non-null. Only a non-null revision lets the validator dispatch.
-2. Then dispatch `qa-engineer` for `engineering-qa-engineer-wave-2` (output_artifact
-   `qa/07-qa-report-w2.md`, write_scope that one path) with the B2 constraint: AC-61..AC-67 bullets state
-   measured PASS with concrete oracle test names in backticks; no lowercase "pending"/"awaiting"/"deferred"/"TBD"
-   in prose; stored column value written as the uppercase literal `PENDING_APPROVAL` only.
-3. Record `sdlc_stage_done` Pass for `engineering-qa-engineer-wave-2`, commit the feature docs by pathspec
-   (`qa/07-qa-report-w2.md`, this file), then release (`current-stage=released` not reached yet).
-4. Structural fix for the platform (not in this seat's grant): compute the validator candidate from the lane's
-   declared delivery only, or run validators outside the shared worktree, so other lanes' in-flight files stop
-   invalidating this lane's candidate.
+1. After the `@qa-engineer` cooldown lapses (10:56:20Z), dispatch ONE fresh `qa-engineer` for
+   `engineering-qa-engineer-wave-2` on candidate `c18930e6da161e7f70ebe52ced7001c2cab0d6bb`
+   (output_artifact `qa/07-qa-report-w2.md`, write_scope that one path): run the 19-test F-119 oracle, the
+   declared 7-file white-box suite, ruff and check_layers; frontmatter `verdict: Pass`,
+   `validation_revision: c18930e6d`; AC-61..AC-67 measured-PASS bullets with oracle test names in backticks;
+   NO lowercase "pending"/"awaiting"/"deferred"/"TBD" in prose (stored status only as uppercase `PENDING_APPROVAL`).
+2. Record `sdlc_stage_done` Pass for `engineering-qa-engineer-wave-2` (await the child; never record on its
+   behalf), commit the feature docs by pathspec, then `ai-kit-state-recover op=released kind=feature id=F-119`
+   and append `docs/JOURNAL.md` (`current-stage=released` not reached yet).
+3. If the fresh dispatch is again refused, re-read the cooldown message for the new expiry; do NOT re-record
+   `engineering-backend-developer-wave-1` again (candidate `c18930e6e` is current and both validators are bound to it).
