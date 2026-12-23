@@ -41,7 +41,7 @@ Luồng chính: (1) consumer (M-016/F-120) gọi router với `role` và tín hi
 - Hàm quyết định định tuyến thuần (đề xuất `app/llm/router.py`, tên do nhà thiết kế chốt): tầng hiệu lực + chọn binding + `RoutingDecision` cho M-016/F-120.
 - Settings key bảng tier→binding (`"1"`..`"4"` → binding) trên ladder M-015 với validate + audit như `models.bindings`.
 - Truyền `tier_label` vào `CallContext.tier` (hợp đồng với F-120 và F-126).
-- Tra usage/cost ledger trong bước route: [CẦN BỔ SUNG: quy tắc dùng tín hiệu usage/cost ledger trong quyết định route] — mặc định F-112 không đổi tầng/binding theo ledger; tín hiệu ledger thuộc F-113.
+- Tra usage/cost ledger (bước 3 của report §4.5): giả định F-112 không đổi tầng/binding theo ledger vì nguồn không nêu quy tắc; tín hiệu ledger do F-113 dùng để chấm điểm/gợi ý (owner có thể đổi: BA).
 
 ## Out of Scope
 

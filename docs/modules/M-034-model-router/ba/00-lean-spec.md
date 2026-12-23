@@ -15,7 +15,7 @@ sources: [module-brief.md §Purpose, docs/intel/_intake/TRI-1797929801218-4563.j
 ## Phạm vi & Non-goals
 - Trong phạm vi: F-112 quyết định tầng + binding theo role cho LLMFactory (M-016/F-120); F-113 chấm điểm cặp (role, model) và sinh gợi ý qua `GET /models/recommendations` cho Configuration Center (M-020/F-121).
 - Non-goals: tự động áp gợi ý/đổi model; scheduler nền; đổi shape `models.bindings` hay schema (`llm_usage.tier` thuộc M-002/F-106 + M-029/F-126); `binding_resolver`/`FallbackClient`/budget guard/`SecretMasker` (M-016); `effective_tier`/profile `tier` (M-028/F-125); `complexity.py` (M-017); judge M-030; UI M-020/F-121.
-- Tra usage/cost ledger trong bước route: [CẦN BỔ SUNG: quy tắc dùng tín hiệu usage/cost ledger trong quyết định route] — mặc định F-112 không đổi tầng/binding theo ledger; tín hiệu ledger thuộc F-113.
+- Tra usage/cost ledger trong bước route: giả định F-112 không đổi tầng/binding theo ledger vì nguồn không nêu quy tắc; tín hiệu ledger thuộc F-113 (OD-6, owner BA).
 
 ## Actors & Flows
 - Actors: Operator (loopback token), LLMFactory (M-016/F-120, consumer in-process), Configuration Center (M-020/F-121, read-only), M-029/F-126 ledger (nguồn đọc), M-030 (nguồn quality tùy chọn).
@@ -43,8 +43,8 @@ sources: [module-brief.md §Purpose, docs/intel/_intake/TRI-1797929801218-4563.j
 
 ## Constraints & data/permission boundaries
 - Chỉ đọc: `role_model_stats`/`llm_usage`, `models.bindings`, provider records, pricing catalog (F-097), settings. Ghi duy nhất qua settings ladder M-015 (`models.tier_bindings`, `models.recommend.*`); không ghi ledger/bindings/schema.
-- [CẦN BỔ SUNG: nguồn quality theo cặp (role, model) từ M-030] — mặc định là input map tùy chọn, thiếu ⇒ `quality=null`.
-- [CẦN BỔ SUNG: bộ ngưỡng mặc định của F-113] — mặc định derived: `min_calls=20`, `error_rate_threshold=0.10`, `cost_usd_per_mtok_threshold=5.0`, `min_saving_pct=25`, `quality_tolerance=0.05`.
+- Quality theo cặp (role, model): giả định là input map tùy chọn do M-030 cung cấp khi có; thiếu ⇒ `quality=null` (OD-3).
+- Ngưỡng mặc định F-113 (giả định derived, OD-2): `min_calls=20`, `error_rate_threshold=0.10`, `cost_usd_per_mtok_threshold=5.0`, `min_saving_pct=25`, `quality_tolerance=0.05`.
 - Tier→binding: settings key mới do nhà thiết kế đặt tên/shape (đề xuất `models.tier_bindings`, khoá `"1"`..`"4"` → binding); không sửa `models.bindings` 5 khoá × 4 field.
 
 ## Open Decisions
@@ -53,3 +53,4 @@ sources: [module-brief.md §Purpose, docs/intel/_intake/TRI-1797929801218-4563.j
 - OD-3 (solution designer + BA): nguồn quality per (role, model) từ M-030; hiện default `null`.
 - OD-4 (solution designer): entry tier lỗi tại runtime — spec chọn từ chối; xác nhận không hạ xuống binding role.
 - OD-5 (product owner): gợi ý tính theo yêu cầu tại lần đọc hay thêm job nền; spec chọn theo yêu cầu.
+- OD-6 (BA + product owner): quy tắc dùng tín hiệu usage/cost ledger trong quyết định route của F-112; spec chọn không đổi tầng/binding theo ledger.
