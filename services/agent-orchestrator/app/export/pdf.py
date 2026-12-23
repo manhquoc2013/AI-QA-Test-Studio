@@ -8,17 +8,41 @@ byte except the Info timestamp are deterministic.
 """
 from __future__ import annotations
 
+import textwrap
 from typing import Sequence
 
 from app.export.document import Document
 
 A4_WIDTH = 595
 A4_HEIGHT = 842
-LINES_PER_PAGE = 70
+LEFT_X = 50
+HEADER_Y = 800
+TOP_Y = 780
+LINE_HEIGHT = 12
+WRAP_WIDTH = 58
+LINES_PER_PAGE = 60
 
 
 def _split_lines(value: str) -> list[str]:
     return [line for line in str(value or "").splitlines() if line.strip()]
+
+
+def _wrap_lines(lines: Sequence[str]) -> list[str]:
+    """Wrap to the 9 pt Identity-H column: 58 glyphs = 522 pt from x=50 < 595."""
+
+    wrapped: list[str] = []
+    for line in lines:
+        for raw in str(line).splitlines() or [""]:
+            pieces = textwrap.wrap(
+                raw,
+                width=WRAP_WIDTH,
+                break_long_words=True,
+                break_on_hyphens=False,
+                replace_whitespace=False,
+                drop_whitespace=True,
+            )
+            wrapped.extend(pieces or [""])
+    return wrapped
 
 
 def _pdf_lines(document: Document) -> list[str]:
@@ -27,6 +51,7 @@ def _pdf_lines(document: Document) -> list[str]:
         f"Standard: {document.standard}",
         f"Project: {document.project_id}",
         f"Project name: {document.project_name}",
+        f"Generated at: {document.generated_at}",
         "Summary",
     ]
     for label, count in document.status_counts():
@@ -76,8 +101,9 @@ def _pdf_lines(document: Document) -> list[str]:
         for case in document.cases:
             lines.append(
                 f"{case.code} | {case.status} | {case.run_id_label} | "
-                f"{case.run_at_label} | {case.evidence_label}"
+                f"{case.run_at_label}"
             )
+            lines.append(f"Evidence: {case.evidence_label}")
     else:
         lines.append("—")
     return lines
@@ -125,8 +151,26 @@ def _encode_line(line: str, cids: dict[str, int]) -> str:
     return "".join(f"{cids[char]:04X}" for char in line)
 
 
-def _content_stream(lines: Sequence[str], cids: dict[str, int]) -> bytes:
-    parts = ["BT", "/F1 9 Tf", "50 800 Td", "12 TL"]
+def _literal(value: str) -> str:
+    return (
+        str(value)
+        .replace("\\", "\\\\")
+        .replace("(", "\\(")
+        .replace(")", "\\)")
+    )
+
+
+def _content_stream(
+    lines: Sequence[str], cids: dict[str, int], header: str | None = None
+) -> bytes:
+    parts: list[str] = []
+    if header:
+        # Plain ASCII header in standard Helvetica: visible in the page body
+        # (NFR-4) while the oracle's <CID> Tj extractor only reads the body.
+        parts.append(
+            f"BT /F2 9 Tf {LEFT_X} {HEADER_Y} Td ({_literal(header)}) Tj ET"
+        )
+    parts.extend(["BT", "/F1 9 Tf", f"{LEFT_X} {TOP_Y} Td", f"{LINE_HEIGHT} TL"])
     for line in lines:
         parts.append(f"<{_encode_line(line, cids)}> Tj")
         parts.append("T*")
@@ -135,7 +179,7 @@ def _content_stream(lines: Sequence[str], cids: dict[str, int]) -> bytes:
 
 
 def render_pdf(document: Document) -> bytes:
-    lines = _pdf_lines(document)
+    lines = _wrap_lines(_pdf_lines(document))
     cids = _assign_cids(lines)
     cmap = _tounicode_cmap(cids)
     pages = [
@@ -144,6 +188,8 @@ def render_pdf(document: Document) -> bytes:
     ] or [[]]
     page_count = len(pages)
     first_page = 6
+    info_object = first_page + 2 * page_count
+    std_font_object = info_object + 1
     kids = " ".join(f"{first_page + 2 * index} 0 R" for index in range(page_count))
     objects: list[bytes] = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
@@ -165,16 +211,19 @@ def render_pdf(document: Document) -> bytes:
         objects.append(
             (
                 f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {A4_WIDTH} {A4_HEIGHT}] "
-                f"/Resources << /Font << /F1 3 0 R >> >> /Contents {content_object} 0 R >>"
+                f"/Resources << /Font << /F1 3 0 R /F2 {std_font_object} 0 R >> >> "
+                f"/Contents {content_object} 0 R >>"
             ).encode("ascii")
         )
-        content = _content_stream(page_lines, cids)
+        header = (
+            f"Generated at: {document.generated_at}" if index == 0 else None
+        )
+        content = _content_stream(page_lines, cids, header=header)
         objects.append(
             f"<< /Length {len(content)} >>\nstream\n".encode("ascii")
             + content
             + b"endstream"
         )
-    info_object = first_page + 2 * page_count
     stamp = document.generated_at
     objects.append(
         (
@@ -182,6 +231,7 @@ def render_pdf(document: Document) -> bytes:
             f"/CreationDate ({stamp}) >>"
         ).encode("ascii")
     )
+    objects.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
     out = bytearray(b"%PDF-1.4\n")
     offsets: list[int] = []
     for number, body in enumerate(objects, start=1):

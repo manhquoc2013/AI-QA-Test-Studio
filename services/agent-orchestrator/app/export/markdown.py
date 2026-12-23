@@ -73,13 +73,17 @@ def render(document: Document) -> bytes:
                 add(line)
             for case in scenario.cases:
                 add("")
-                add(_heading(5, f"Test Case {_md_line(case.code)} — {case.title}"))
+                add(
+                    _heading(
+                        5, f"Test Case {_md_line(case.code)} — {_md_line(case.title)}"
+                    )
+                )
                 add("")
                 add(f"- Case ID: {_md_line(case.case_id)}")
                 add(f"- Objective: {_md_line(case.objective)}")
                 add(f"- Test type: {_md_line(case.test_type)}")
                 add(f"- Priority: {_md_line(case.priority)}")
-                add(f"- Status: {case.status}")
+                add(f"- Status: {_md_line(case.status)}")
                 add("")
                 add("**Preconditions**")
                 add("")
@@ -119,7 +123,7 @@ def render(document: Document) -> bytes:
     if document.cases:
         for case in document.cases:
             add(
-                f"| {_md_line(case.code)} | {case.status} "
+                f"| {_md_line(case.code)} | {_md_line(case.status)} "
                 f"| {_md_line(case.run_id_label)} | {_md_line(case.run_at_label)} "
                 f"| {_md_line(case.evidence_label)} |"
             )

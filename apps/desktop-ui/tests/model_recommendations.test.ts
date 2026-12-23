@@ -450,4 +450,94 @@ test("AC-31 success shows Đã cập nhật and refreshes; 409/422 shows an erro
     assert.doesNotMatch(block, /Đã cập nhật/, "409/422 never shows the applied note");
     assert.match(block, /set[A-Z]\w*\(|throw\b/, "the catch surfaces an error state");
   }
+
+  // Review rework (AC-31): the approval note lives outside the suggestion list,
+  // is keyed to the suggestion identity, survives the post-approve reload and
+  // is cleared only by a manual reload/retry.
+  assert.match(
+    flat,
+    /type ApproveNote = \{ key: string; tone: "ok" \| "error"; text: string \};/,
+    "the approval note carries its suggestion key and tone",
+  );
+  const keyFnBlock = braceBlock(panel, panel.indexOf("function suggestionKey"));
+  assert.ok(
+    collapse(keyFnBlock).includes("`${suggestion.role}:${suggestion.from_model}:${suggestion.to_model}`"),
+    "suggestionKey is role:from_model:to_model so a note cannot attach to a different suggestion",
+  );
+
+  const approveBlock = braceBlock(panel, panel.indexOf("const approve = async"));
+  assert.ok(approveBlock.length > 0, "the approve handler exists");
+  const approveSaveIndex = approveBlock.indexOf("await saveBindings(");
+  const okNoteIndex = approveBlock.search(/setApproveNote\(\s*\{\s*key,\s*tone:\s*"ok"/);
+  const approveReloadIndex = approveBlock.indexOf("setReloadKey(");
+  assert.ok(approveSaveIndex > 0, "approve awaits saveBindings");
+  assert.ok(okNoteIndex > approveSaveIndex, "the success note is set after saveBindings resolves");
+  assert.ok(
+    approveReloadIndex > okNoteIndex,
+    "the success note is set before the post-approve reload starts",
+  );
+  assert.doesNotMatch(
+    approveBlock.slice(okNoteIndex),
+    /setApproveNote\(\s*null\s*\)/,
+    "the post-approve reload keeps the success note",
+  );
+  assert.doesNotMatch(
+    approveBlock,
+    /\breload\s*\(/,
+    "the post-approve reload does not go through the manual reload that clears the note",
+  );
+
+  const noteStart = panel.indexOf("{approveNote ? (");
+  assert.ok(noteStart > 0, "the approval note is rendered as its own block");
+  const noteBlock = braceBlock(panel, noteStart);
+  assert.match(noteBlock, /key=\{approveNote\.key\}/, "the note is keyed to the suggestion identity");
+  assert.match(
+    noteBlock,
+    /role=\{approveNote\.tone === "error" \? "alert" : "status"\}/,
+    "the note is announced as status (ok) or alert (error)",
+  );
+  assert.match(noteBlock, /\{approveNote\.text\}/, "the note renders its text");
+  const loadingIndex = panel.indexOf("{loading ? (");
+  assert.ok(loadingIndex > noteStart, "the note renders above the loading/empty/error/list branch");
+  assert.ok(
+    noteStart + noteBlock.length <= loadingIndex,
+    "the note block sits outside and before the state/list branch",
+  );
+
+  const listStart = panel.indexOf('<ul className="settings-role-list"');
+  const listEnd = panel.indexOf("</ul>", listStart);
+  assert.ok(listStart > noteStart + noteBlock.length, "the suggestion list starts after the note");
+  assert.ok(listEnd > listStart, "the suggestion list is a closed element");
+  assert.doesNotMatch(
+    panel.slice(listStart, listEnd),
+    /approveNote/,
+    "no per-row approval note remains inside the suggestion list",
+  );
+
+  for (const match of panel.matchAll(/useEffect\s*\(/g)) {
+    const effectBlock = braceBlock(panel, match.index ?? 0);
+    assert.doesNotMatch(
+      effectBlock,
+      /setApproveNote/,
+      "the fetch/reload effect never clears the approval note",
+    );
+  }
+
+  const reloadBlock = braceBlock(panel, panel.indexOf("const reload = () =>"));
+  assert.ok(reloadBlock.length > 0, "manual reload handler exists");
+  assert.match(reloadBlock, /setApproveNote\(\s*null\s*\)/, "manual reload clears the approval note");
+  assert.match(reloadBlock, /setReloadKey\(/, "manual reload re-fetches recommendations");
+  const manualIndex = panel.indexOf("Tải lại");
+  assert.ok(manualIndex > 0, "the manual Tải lại control exists");
+  assert.match(
+    panel.slice(manualIndex - 160, manualIndex + 60),
+    /onClick=\{reload\}/,
+    "the Tải lại button runs the clearing reload",
+  );
+  const retryIndex = panel.indexOf("Thử lại");
+  assert.match(
+    panel.slice(retryIndex - 300, retryIndex + 120),
+    /onClick=\{reload\}/,
+    "the error Thử lại control runs the clearing reload",
+  );
 });
