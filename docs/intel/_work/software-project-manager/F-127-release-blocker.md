@@ -70,3 +70,29 @@ Status: BLOCKED — stage engineering-code-reviewer is NOT recorded; F-127 is NO
 - No clean window stayed open long enough to dispatch the code-reviewer validator (admission
   refuses with `The claim worktree holds no clean committed validation candidate, so no
   validator is dispatched`). Blocker unchanged; machine state untouched this pass.
+
+## Update — attempt 6 (2026-12-23 ~10:40Z): reviewer Pass recorded; QA wave-2 blocked by write-lease conflict
+
+- engineering-code-reviewer: RECORDED Pass (code-reviewer round 7 edited reviewer/08-review-report.md and the
+  engine stamped the Pass).
+- engineering-qa-engineer-wave-2: a fresh Pass was recorded first, then `op=released` refused
+  `the white-box gate is INCOMPLETE — no runnable affected-test scope for F-127`. Fix applied:
+  `ai-kit-gate --declare white_box --module F-127 "pytest services/agent-orchestrator/tests/test/test_cross_model_evaluator.py"`
+  (committed 0e27bd102). That commit made the wave-2 receipt stale → forced `stage_rollback`
+  (rework-count 2→3) and a fresh qa-engineer run.
+- That fresh QA Pass was shadow-charged because a foreign file
+  (M-013/F-119 reviewer/08-review-report.md) changed during its run; the engine recorded
+  engineering-qa-engineer-wave-2 Changes-requested. The resume re-recorded Changes-requested
+  (child state=error, empty task_error). qa/07-qa-report-w2.md still carries Pass with fresh
+  receipts at HEAD 698dcc6e4 (pytest 8/8, regression 31/31, ruff exit 0).
+- NEXT qa-engineer re-dispatch is REFUSED by a live write-lease conflict:
+  `services/agent-orchestrator/app/agents/test_architect.py is held by live contract
+  tct_24e4397e-9f74-4af6-9e99-58b0513b695e (session ses_f53784ed5450bbfde7783577eb1780426072410aa87fba92a64b87a508f76b16),
+  still held after this dispatch waited 240s` (and an earlier holder tct_efb0d8d7-… / ses_3cde3d65…).
+  Re-scoping write_scope to the QA report did not lift it.
+- Next action: wait until no live contract holds app/agents/test_architect.py (it is a peer
+  lane's write lease), then dispatch a fresh qa-engineer for engineering-qa-engineer-wave-2 on a
+  clean tree, re-issue `sdlc_stage_done(M-030/F-127, engineering-qa-engineer-wave-2, Pass,
+  qa/07-qa-report-w2.md)` with the verdict that session stamps, call
+  `ai-kit-state-recover op=released kind=feature id=F-127`, commit leftover lane paths by
+  pathspec and append the docs/JOURNAL.md entry.
