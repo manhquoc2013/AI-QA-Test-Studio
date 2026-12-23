@@ -261,6 +261,14 @@ reopen-resolution:
     - "utility-security-auditor-review: Pass (dispatched)"
     - "engineering-code-reviewer: Pass (dispatched)"
     - "utility-evidence-auditor: Changes-requested (dispatched)"
+release-blocked:
+  gate: release_revision
+  code: MCP_E_VERIFICATION_FAILED
+  fingerprint: state-released:release_revision:engineering-qa-engineer-wave-2engineering-code-reviewerutility-security-auditor-review
+  message: "Validation for engineering-qa-engineer-wave-2, engineering-code-reviewer, utility-security-auditor-review cannot certify this release: engineering-qa-engineer-wave-2: the approved commit or verification inputs have changed; engineering-code-reviewer: the approved commit or verification inputs have c"
+  named-exit: 3 validators do not certify the current candidate. software-project-manager runs ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2 once; it requeues engineering-qa-engineer-wave-2, utility-security-auditor-review, engineering-code-reviewer, utility-evidence-auditor (a rollback requeues its target and every stage recorded after it, so no second rollback is needed). software-project-manager then dispatches qa-engineer for engineering-qa-engineer-wave-2, code-reviewer for engineering-code-reviewer, security-auditor for utility-security-auditor-review; each records its own Pass in its own session against the current commit, then release.
+  owner: software-project-manager
+  at: 2026-12-23T08:50:17Z
 ---
 # Pipeline State: Test Suite & Assertion Library
 
@@ -289,11 +297,11 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=M-032`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
+Release blocked by gate `release_revision` (MCP_E_VERIFICATION_FAILED). Resolve the gate finding per its own fix hint — do NOT retry the release unchanged — then re-run `ai-kit-state-recover op=released kind=module id=M-032`. Named exit: 3 validators do not certify the current candidate. software-project-manager runs ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2 once; it requeues engineering-qa-engineer-wave-2, utility-security-auditor-review, engineering-code-reviewer, utility-evidence-auditor (a rollback requeues its target and every stage recorded after it, so no second rollback is needed). software-project-manager then dispatches qa-engineer for engineering-qa-engineer-wave-2, code-reviewer for engineering-code-reviewer, security-auditor for utility-security-auditor-review; each records its own Pass in its own session against the current commit, then release. Owner: `software-project-manager`.
 
 ## Active Blockers
 
-none
+⛔ Release blocked — gate: release_revision, code: MCP_E_VERIFICATION_FAILED, since: 2026-12-23T08:50:17Z. Validation for engineering-qa-engineer-wave-2, engineering-code-reviewer, utility-security-auditor-review cannot certify this release: engineering-qa-engineer-wave-2: the approved commit or verification inputs have changed; engineering-code-reviewer: the approved commit or verification inputs have c Named exit: 3 validators do not certify the current candidate. software-project-manager runs ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2 once; it requeues engineering-qa-engineer-wave-2, utility-security-auditor-review, engineering-code-reviewer, utility-evidence-auditor (a rollback requeues its target and every stage recorded after it, so no second rollback is needed). software-project-manager then dispatches qa-engineer for engineering-qa-engineer-wave-2, code-reviewer for engineering-code-reviewer, security-auditor for utility-security-auditor-review; each records its own Pass in its own session against the current commit, then release. Owner: software-project-manager.
 
 ## Wave Tracker
 
