@@ -1,34 +1,22 @@
-# M-029/F-126 blocker — QA wave-2 / code-reviewer dispatch refused: no clean committed validation candidate
+# M-029/F-126 QA wave-2 dispatch blocker — attempt 4 (2026-12-23 ~04:47Z)
 
-Status: lane at `current-stage: engineering-qa-engineer-wave-2` (stage queue: `engineering-qa-engineer-wave-2`, `engineering-code-reviewer`).
-Recorded Pass: business-analyst, solution-designer, qa-engineer-wave-1, backend-developer-wave-1 (re-recorded 2026-12-23T03:57:18Z), verify.
-Code-reviewer report at candidate `0f6008400` was archived as stale to `.archive/2026-12-23T03-57-20Z/reviewer/08-review-report.md` when the fresh candidate was minted; `reviewer/08-review-report.md` on disk is the pre-rework copy restored by a chore commit and must be rewritten by a fresh code-reviewer run on the new candidate.
+## State now
+- Claim: `M-029/F-126` held by this session's tab; `current-stage = engineering-qa-engineer-wave-2`, queue `[engineering-qa-engineer-wave-2, engineering-code-reviewer]`.
+- `sdlc_stage_done M-029/F-126 engineering-backend-developer-wave-1 Pass` re-recorded 3× (04:43:44Z, 04:46:15Z, 04:46:58Z; artifact `dev/05-dev-w1-f-126-usage-tier-cost-ledger.md`) — handled as Pass, but `validation_candidate.revision = null` every time:
+  "changed paths outside this lane's declared delivery keep the claim worktree from a clean commit".
+- Clean window seen once at ~04:40Z (`git status --porcelain -- services/ apps/` empty at HEAD `fb16f14a4`); the worktree was dirty again by the time the `sdlc_stage_done` call ran ~10s later.
+- HEAD is `fb16f14a4` (11:38:58+07:00, test(M-021/F-122)). F-126 source/tests are byte-identical to `0f6008400` / QA wave-1 `de724efc3`: `services/agent-orchestrator/app/llm/usage.py`, `tests/test/test_usage_tier_ledger.py`.
 
-## Observed (2026-12-23, shared main worktree)
+## Dirty code/test paths at 04:47Z (none are F-126 work)
+- M-002/F-106 (engine `held_by_live_lane`): `services/agent-orchestrator/app/browser/pom_codegen.py`, `app/generator/api_test.py`, `app/generator/case.py`, `app/generator/assertions.py` (new), `app/schemas/test_artifact.py`.
+- M-021/F-122 (mobile e2e scan, HEAD `fb16f14a4`): `app/api/targets_router.py`, `app/targets/__init__.py`, `app/targets/mobile_suite.py` (new), `app/targets/scan.py` (new), `app/suites/` (new: `__init__.py`, `router.py`, `service.py`).
+- M-034/F-123 (model router / UI lane): `app/repository/repository.py`, plus earlier `app/api/server.py`, `app/api/settings_router.py`, `app/llm/router.py`, `tests/test/test_context_compression.py` (rotating; committed between polls).
 
-The producing stage re-record (`sdlc_stage_done engineering-backend-developer-wave-1 Pass`, the exit the refusal names) minted a validation candidate once the worktree was momentarily clean:
+## Cross-module oracle conflict (peer msg_2a12c3709001bPK92TJaRJBuwY from build "Review kỹ toàn bộ hệ thống")
+- M-034/F-112 (commit `5698ea515`) registered shipped key `models.tier_bindings`; F-126's frozen oracle `tests/test/test_usage_tier_ledger.py::test_ac24_summary_unchanged_with_tier_and_existing_http_contracts_hold` (line 1212, asserts no shipped key contains "tier") FAILS until M-034 renames the key. Routed to M-034 PM (ses_9134a017) asking to rename the key (keep AC-24 frozen). QA wave-2 cannot Pass while this is unresolved.
 
-```
-validation_candidate: { revision: 09641609a845a3bae8fc7c37ae85328ffc15c7d9, lane: M-029/F-126 }
-ready_level: [engineering-qa-engineer-wave-2, engineering-code-reviewer]
-```
-
-Dispatching that ready level in one `task-batch` (join any) produced:
-- item 0 (`qa-engineer` wave-2): `LLM.ToolFailure: Write-scope conflict: services/agent-orchestrator/app/agents/test_architect.py is held by live contract tct_d7497f33-2a9b-4e5e-be80-a5d38221b961 (F-120 QA wave-1 rework, session ses_32cdb941…), still held after 240s` — item never admitted; the batch sealed.
-- item 1 (`code-reviewer`): launched after the 240s lease wait and was refused at admission — `LLM.ToolFailure: The claim worktree holds no clean committed validation candidate, so no validator is dispatched.` HEAD had moved on (`09641609a → b0fb7358f`) and other live lanes had uncommitted code/test files in the shared worktree by then.
-
-Earlier in the same session a `qa-engineer` wave-2 dispatch at 03:09 was refused with the same message (no candidate had been minted at that point).
-
-## Root cause
-
-17 lanes are live in the single shared main worktree. Every `sdlc_stage_done` dev/QA record requires the worktree to be clean of every path outside the lane's declared delivery, and validator admission re-checks the clean committed candidate at launch. With lanes writing and committing continuously, the clean window closes between minting the candidate and the validator child launching (the 240s write-lease wait made it certain). Clearing commits (`chore(P9): commit shared-worktree …`) by other lanes made the blocking set churn: 12 paths at 03:31 → 1 at 03:53 → 2 at 03:55 → 0 at 03:57 → 1–4 again by 04:10.
-
-Files dirty at 04:10 that are not F-126 work: `services/agent-orchestrator/tests/test/test_llm_tier_routing.py` (F-120 QA child agent-2038), `services/agent-orchestrator/app/llm/binding_resolver.py`, `services/agent-orchestrator/app/llm/recommendation.py`, `services/agent-orchestrator/app/llm/router.py`. F-120 PM (agent-1998) and F-124 PM (agent-1989) and M-032 PM (agent-1984) were messaged to commit their in-flight files.
-
-## Next action (owner: orchestrator / engine owner)
-
-1. Wait until no other lane has uncommitted code/test paths in the shared worktree (or serialize validator dispatch: mint candidate and launch both validators with no lease wait).
-2. Record `sdlc_stage_done engineering-backend-developer-wave-1 Pass` (artifact `dev/05-dev-w1-F-126-usage-tier-cost-ledger.md`) to mint a candidate at the then-current clean HEAD.
-3. Immediately dispatch ONE `task-batch` (join any) with `qa-engineer` → `qa/07-qa-report-w2.md` and `code-reviewer` → `reviewer/08-review-report.md` for candidate revision = that HEAD. F-126 source/test paths are byte-identical to `0f6008400` / QA wave-1 `de724efc3`: `services/agent-orchestrator/app/llm/usage.py`, `tests/test/test_usage_tier_ledger.py` (plus read-only `app/storage/migrations.py`, `app/models/pricing_catalog.py`, `app/api/usage_router.py`).
-4. QA wave-2 expected: `python -m pytest tests/test/test_usage_tier_ledger.py tests/test/test_usage_ledger.py tests/test/test_budget_guard.py tests/test/test_usage_migration_v8.py -q` → 83 passed; `python -m pytest tests/test/test_pricing_catalog.py -q` → 7 passed; `python -m ruff check app tests` exit 0. Acceptance map 33/33.
-5. Record both Pass verdicts with `sdlc_stage_done`, commit `post_release_paths`, release to `current-stage=released`.
+## Next action (same as before, owner: software-project-manager)
+1. At a clean shared worktree (or serialize: mint candidate and launch validators without lease wait), call `sdlc_stage_done M-029/F-126 engineering-backend-developer-wave-1 Pass` (artifact `dev/05-dev-w1-f-126-usage-tier-cost-ledger.md`) and confirm `validation_candidate.revision` is non-null.
+2. Immediately dispatch ONE `task-batch` (join any): `qa-engineer` → `qa/07-qa-report-w2.md` (`pytest tests/test/test_usage_tier_ledger.py tests/test/test_usage_ledger.py tests/test/test_budget_guard.py tests/test/test_usage_migration_v8.py -q` → 83 passed; `pytest tests/test/test_pricing_catalog.py -q` → 7 passed; `python -m ruff check app tests` exit 0; acceptance map 33/33) AND `code-reviewer` → `reviewer/08-review-report.md`.
+3. First confirm with M-034 PM (ses_9134a017) that `models.tier_bindings` was renamed so AC-24 is green.
+4. Record both Pass, commit `post_release_paths`, release → `current-stage=released`.
