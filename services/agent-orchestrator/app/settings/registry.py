@@ -429,6 +429,24 @@ TARGET_SETTING_KEYS: tuple[SettingKey, ...] = (
 )
 
 
+#: M-010 / F-105 (OD-1): context-aware crawler is opt-in — default off.
+EXPLORER_SETTING_KEYS: tuple[SettingKey, ...] = (
+    SettingKey(
+        key="explorer.context_aware.enabled",
+        type="bool",
+        default=False,
+        description="Bật crawler có ngữ cảnh (tự điền form, ghi edge/api_op) — mặc định tắt.",
+    ),
+    SettingKey(
+        key="explorer.context_aware.max_interactions_per_page",
+        type="int",
+        default=20,
+        minimum=0,
+        description="Ngân sách tương tác (type/click) tối đa cho mỗi trang.",
+    ),
+)
+
+
 #: M-029 / F-097 + F-098: the three budget/cooldown keys (non-secret, global ->
 #: workspace -> project). Limits default to ``null`` (unlimited); the cooldown
 #: defaults to 60 seconds and never takes a negative value.
