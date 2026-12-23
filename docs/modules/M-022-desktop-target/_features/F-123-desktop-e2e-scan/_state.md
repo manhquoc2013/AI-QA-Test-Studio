@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:10Z
-last-updated: 2026-12-23T10:03:54Z
+last-updated: 2026-12-23T10:06:02Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:10Z
@@ -46,10 +46,10 @@ completed-stages:
     completed-at: 2026-12-23T04:55:14Z
   engineering-backend-developer-wave-1:
     verdict: Pass
-    artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/dev/05-dev-w1-F-123-desktop-e2e-scan.md
+    artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/dev/05-dev-w1-f-123-desktop-e2e-scan.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T10:03:53Z
+    completed-at: 2026-12-23T10:04:56Z
   engineering-qa-engineer-wave-2:
     verdict: Changes-requested
     artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w2.md
@@ -72,11 +72,11 @@ completed-stages:
     artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T10:00:02Z
+    completed-at: 2026-12-23T10:06:01Z
     validation-receipt:
       candidate:
-        revision: c2c83df75b50be1abfad7d90b64e2900a4477c67
-        tree: 1ea3f8b17468849b9eaa2c875c6479cbc4935c51570010089af003e4ad8c1f79
+        revision: 6cf281fcb7a4b3793a50619cddf3baf8f74f4aff
+        tree: bf255f60dd162909e58b9744b1caa1a2bf0638707d5beb6bf870be8f2a2cc941
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 5ba99d2612303163f14650d37b2bcea6e140d6f96e56e09a09990ce0468fcaba
         inputs: f0c2e6b6053ddf0747b7e973346ef1f03f329ab3c62fdb0691f8320e5fdf0f2a
@@ -96,7 +96,7 @@ kpi:
 escalated-from-class: ""
 rework-count:
   engineering-qa-engineer-wave-1: 2
-  engineering-code-reviewer: 1
+  engineering-code-reviewer: 2
 locked-fields: []
 version: 1
 partial-redo: []
@@ -112,7 +112,7 @@ clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-23T04:47:53.786Z
   engineering-backend-developer-wave-1: 2026-12-23T04:47:53.786Z
-  engineering-code-reviewer: 2026-12-23T09:58:39.335Z
+  engineering-code-reviewer: 2026-12-23T10:04:58.833Z
 review-rounds:
   engineering-qa-engineer-wave-1: 1
   engineering-code-reviewer: 1
@@ -141,7 +141,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1502 min against a triage budget of 22 min (its share of 306 min shared by 14 modules) (68.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1504 min against a triage budget of 22 min (its share of 306 min shared by 14 modules) (68.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
