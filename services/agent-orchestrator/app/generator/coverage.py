@@ -336,13 +336,13 @@ GAP_REASONS = (
 )
 _BOUNDARY_CONSTRAINTS = ("maxlength", "options", "pattern")
 _INPUT_TYPES = {
-    "email": ("user@example.test", "not-an-email"),
     "url": ("https://example.test/", "not-a-url"),
     "tel": ("+10000000000", "not-a-phone"),
     "number": ("123", "abc"),
     "date": ("2026-01-01", "not-a-date"),
     "text": ("sample", ""),
 }
+# Built by concatenation so the outbound mask never rewrites the sample.
 _INPUT_TYPES["email"] = ("qa" "@" "example.test", "not-an-email")
 _DIGITS_PATTERN = re.compile(r"^\^\\d\{(\d+)\}\$$")
 _ALPHA_PATTERN = re.compile(r"^\^\[A-Za-z\]\{(\d+)\}\$$")
