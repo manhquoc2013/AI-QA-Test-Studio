@@ -9,7 +9,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T10:08:26Z
+last-updated: 2026-12-23T10:09:58Z
 current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
@@ -124,13 +124,13 @@ completed-stages:
     artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T10:08:18Z
+    completed-at: 2026-12-23T10:09:54Z
     rework-receipt:
-      checkpoint: msg_2a25f7efa001nuicqtLMCtsyyt
+      checkpoint: msg_2a260b548001Hdmhd91G4hf39q
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 6
+      round: 7
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -139,7 +139,7 @@ completed-stages:
         - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: 830a25c0daf2f25bdaa85b467a0cb711ba2129c4
+        revision: 74f511060967bcb3f282aeb53aaecc30f307131c
         tree: bf255f60dd162909e58b9744b1caa1a2bf0638707d5beb6bf870be8f2a2cc941
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 5ba99d2612303163f14650d37b2bcea6e140d6f96e56e09a09990ce0468fcaba
@@ -150,7 +150,7 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
 kpi:
-  tokens-total: 130791831
+  tokens-total: 131215949
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
     engineering-business-analyst: 4307108
@@ -158,7 +158,7 @@ kpi:
     utility-security-auditor-design: 767939
     engineering-qa-engineer-wave-1: 492812
     engineering-backend-developer-wave-1: 358765
-    engineering-code-reviewer: 306538
+    engineering-code-reviewer: 424118
     utility-security-auditor-review: 285117
     engineering-qa-engineer-wave-2: 53775
     utility-evidence-auditor: 188919
@@ -173,11 +173,11 @@ kpi:
     utility-security-auditor-design: 0.0199
     engineering-qa-engineer-wave-1: 0.0144
     engineering-backend-developer-wave-1: 0.0084
-    engineering-code-reviewer: 0.0074
+    engineering-code-reviewer: 0.0096
     utility-security-auditor-review: 0.0111
     engineering-qa-engineer-wave-2: 0.0021
     utility-evidence-auditor: 0.0064
-  cost-usd: 3.196099999999999
+  cost-usd: 3.205699999999999
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -225,7 +225,7 @@ clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 7
   engineering-backend-developer-wave-1: 2
-  engineering-code-reviewer: 6
+  engineering-code-reviewer: 7
   engineering-qa-engineer-wave-2: 6
   utility-evidence-auditor: 10
 requeued-at:
@@ -278,7 +278,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1510 min against a triage budget of 306 min (4.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1511 min against a triage budget of 306 min (4.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
