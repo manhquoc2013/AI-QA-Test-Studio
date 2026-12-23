@@ -3,37 +3,34 @@ module: M-013
 feature: F-118
 stage: engineering-qa-engineer-wave-2
 output: qa-report-w2
-validation_revision: 71eff5b90f700d6340a7c03aff6d04001a7a670f
+validation_revision: c6161bca2e25fc90786872d2560dd110b44a76f6
 verdict: Pass
 depends-on: design/00-design-plan.md; qa/acceptance-map.json; qa/07-qa-report-w1.md; dev/05-dev-w1-F-118-video-evidence-capture.md
 ---
 
 # F-118 Video Evidence Capture — QA wave 2 report
 
-- Stage: `engineering-qa-engineer-wave-2` (round 4 — R4 AC-56 deterministic-oracle rework)
-- Validation revision: `71eff5b90f700d6340a7c03aff6d04001a7a670f` (HEAD of the shared worktree when the commands below ran; the P9 worktree-clean commit, so no unrelated tracked drift). Working tree additionally carries the authorized `WO-video-evidence-ac56-oracle` edit to `services/agent-orchestrator/tests/test/test_f118_video_evidence.py` (uncommitted at execution time; the engine commits the lane's declared delivery when this stage records Pass). All receipts below ran on the edited file.
+- Stage: `engineering-qa-engineer-wave-2` (revalidation round on the moved commit; AC-56 R4 oracle edit already committed in `ebb1180b0`).
+- Validation revision: `c6161bca2e25fc90786872d2560dd110b44a76f6` (current HEAD of the shared worktree that every command below ran on). The dispatch named `68df2f10eb4629b04367592f7d6945c3b44ec5b2`; HEAD moved two docs-only commits (`2287e6841` M-016 report, `c6161bca2` M-032 archive) before execution. `git diff --stat 68df2f10e c6161bca2 -- services/agent-orchestrator` is empty, so the receipts cover the dispatched revision and the current HEAD alike for the Python service tree.
+- F-118 drift check: `git diff --stat ebb1180b0 HEAD -- app/evidence/video.py app/campaigns/service.py app/agents/runner_healer.py app/cli/campaign_run.py tests/test/test_f118_video_evidence.py` is empty — delivered source and the AC-56 oracle are byte-identical to the reviewed/committed state. No source, test, design or `_state.md` file was edited by this seat this round.
 - Environment: Windows, Python 3.12, workdir `services/agent-orchestrator`, real `target/debug/qa-runner-mcp.exe`.
 - Scope: AC-55..AC-60 against `design/00-design-plan.md` (incl. `WO-video-evidence-ac56-oracle`, R4) and `qa/acceptance-map.json` (16 mapped test functions / 19 collected tests); regression files named by the developer (F-052/F-045/F-079); lint.
-- Handed-over delivery: `7a5dd9e4d` + `fe12e9198` (backend wave-1, WO-video-evidence). No production source was touched by this seat.
 
-## Work order executed: WO-video-evidence-ac56-oracle (R4)
+## AC-56 deterministic oracle (WO-video-evidence-ac56-oracle, R4) — present in the committed tree
 
 File: `services/agent-orchestrator/tests/test/test_f118_video_evidence.py`, function
 `test_ac56_flag_off_browser_run_has_no_video_args_entry_and_keeps_payload_and_verdict`
-(parametrized over `flag_state` = `missing`, `false`, `wrong_type`, `read_error`).
+(parametrized over `flag_state` = `missing`, `false`, `wrong_type`, `read_error`), committed in `ebb1180b0`:
 
-The runner-derived `assert row["verdict"] == "PASS"` (was line 526) was replaced per design R4 /
-WO-video-evidence-ac56-oracle with the direct flag-off observables:
-
-- `CampaignService(Repository(conn), settings=settings)._evidence_profile(conn, case_id, project_id=PROJECT_ID) == PROCESS_EVIDENCE_KINDS` (new direct assertion, lines 531–535);
-- observed argv `["ORIGINAL-MARKER"]` (unchanged, line 518–519);
-- payload byte-identical (unchanged, line 520);
-- no `video` manifest entry (unchanged, line 523);
-- the verdict assertion is kept but tolerant of the documented pre-existing `qa-runner-mcp` summary-count capture flake only: a single retry when `verdict == "UNKNOWN"` and `exit_code == 0` (never on FAIL), lines 536–539.
+- direct flag-off profile assertion: `CampaignService(Repository(conn), settings=settings)._evidence_profile(conn, case_id, project_id=PROJECT_ID) == PROCESS_EVIDENCE_KINDS` (lines 531–535);
+- observed argv `["ORIGINAL-MARKER"]` (lines 518–519);
+- payload byte-identical (line 520);
+- no `video` manifest entry (line 523);
+- verdict assertion kept but tolerant of the documented pre-existing `qa-runner-mcp` summary-count capture flake only: a single retry when `verdict == "UNKNOWN"` and `exit_code == 0` (never on FAIL), lines 536–539.
 
 Function name and the other 15 oracle functions are unchanged; `qa/acceptance-map.json` is unchanged.
 
-## Executed results
+## Executed results on `c6161bca2`
 
 ### 1. Acceptance oracle (16 mapped functions / 19 collected tests)
 
@@ -42,19 +39,19 @@ Command (workdir `services/agent-orchestrator`): `python -m pytest tests/test/te
 
 | Run | Receipt | Result | Exit |
 |---|---|---|---|
-| R1 | `run_call_00_IEvVuyi85xCr57TMLkaD3690` | 19 passed, 19 total (4.80 s) | 0 |
-| R2 (fresh, determinism check) | `run_call_00_3sTUh6z0k1p2oeSKd2fc8033` | 19 passed, 19 total (5.34 s) | 0 |
+| R1 (fresh on moved HEAD) | `run_call_00_dU5Rot2d4da2BJhgSpZ00497` | 19 passed, 19 total (15.52 s) | 0 |
+| R2 (fresh, determinism check) | `run_call_00_84ocL2MTfGngxoBZqOfk6456` | 19 passed, 19 total (8.75 s) | 0 |
 
 ### 2. Regression files named by the developer (F-052/F-045/F-079)
 
 Command (workdir `services/agent-orchestrator`):
 `pytest tests/test/test_f052_campaign_lifecycle.py tests/test/test_f045_runner_healer.py tests/test/test_target_desktop_evidence.py tests/test/test_target_mobile_evidence.py tests/test/test_campaign_evidence_root_binding.py -q`
 
-- Receipt `run_call_00_lvYLVbYyYIUo4oStYBSl6571`: **50 passed, 50 total, exit 0** (12.73 s).
+- Receipt `run_call_01_aE7Zgq78QrI9CODE9eIs0990`: **50 passed, 50 total, exit 0** (19.63 s).
 
 ### 3. Lint
 
-Command (workdir `services/agent-orchestrator`): `python -m ruff check app tests` → `All checks passed!`, exit 0 (workspace lint tool).
+Command (workdir `services/agent-orchestrator`): `python -m ruff check app tests` → `All checks passed!`, exit 0 (workspace lint tool, fresh on `c6161bca2`).
 
 ## Acceptance verdict (AC-55..AC-60)
 
@@ -71,6 +68,6 @@ Design consistency: every one of the 16 mapped oracle functions is green; design
 
 ## Observations and gaps
 
-- `note:` R4 root cause is unchanged and outside F-118 scope: the intermittent `UNKNOWN` with `exit_code == 0` comes from the pre-existing `qa-runner-mcp` summary-count capture seam (`app/campaigns/verdict.py:55`); fix owner is the runner/backend runtime (`crates/qa-runner-mcp`). The AC-56 oracle edit removes the flake from this suite's oracle path; neither R1 nor R2 hit it.
-- `note:` No production source, design plan, feature brief, acceptance map or other test file was modified by this seat; only `test_f118_video_evidence.py` (WO-video-evidence-ac56-oracle) and this report.
+- `note:` R4 root cause is unchanged and outside F-118 scope: the intermittent `UNKNOWN` with `exit_code == 0` comes from the pre-existing `qa-runner-mcp` summary-count capture seam (`app/campaigns/verdict.py:55`); fix owner is the runner/backend runtime (`crates/qa-runner-mcp`). Neither R1 nor R2 hit it on `c6161bca2`.
+- `note:` Working tree at execution was clean except three unrelated untracked `docs/intel/_intake/outcomes/*.json` files, which this seat left untouched. No production source, test file, design plan, feature brief, acceptance map or `_state.md` was modified by this seat this round; only this report was rewritten.
 - No browser/live UI evidence required for this backend slice; all claims rest on the executed pytest/ruff receipts above.
