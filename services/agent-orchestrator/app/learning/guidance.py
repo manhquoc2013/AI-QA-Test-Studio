@@ -40,6 +40,26 @@ def guidance_block(
     budget = max(1, int(max_tokens))
     used = _estimate_tokens(GUIDANCE_HEADER)
     lines: list[str] = []
+    # Relevance is the FTS filter above; rank candidates by confidence and
+    # recency so a freshly learned rule is never starved by older same-term rows.
+    rowids: dict[str, int] = {}
+    try:
+        for entry_id, rid in connection.execute(
+            "SELECT id, rowid FROM project_memories WHERE project_id = ?",
+            (project_id,),
+        ).fetchall():
+            rowids[str(entry_id)] = int(rid)
+    except Exception:
+        rowids = {}
+    rows = sorted(
+        rows,
+        key=lambda item: (
+            int(item.get("confidence") or 0),
+            str(item.get("updated_at") or ""),
+            rowids.get(str(item.get("id")), 0),
+        ),
+        reverse=True,
+    )
     for row in rows:
         if len(lines) >= limit:
             break

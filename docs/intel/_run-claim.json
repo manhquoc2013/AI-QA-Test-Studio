@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T05:21:13.458Z",
+  "last_modified_at": "2026-12-23T05:22:12.088Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -736,7 +736,7 @@
       "status": "in_progress",
       "claimed_by": "tab-f1e4e6e258d41aba",
       "claimed_at": "2026-12-23T03:45:12.792Z",
-      "heartbeat_at": "2026-12-23T05:19:31.124Z",
+      "heartbeat_at": "2026-12-23T05:22:12.087Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:14.942Z",
       "completed_at": null,
@@ -815,21 +815,21 @@
     "M-016/F-120": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
+      "status": "failed",
       "claimed_by": "tab-cf6d5bb94c3f9726",
       "claimed_at": "2026-12-23T03:28:45.469Z",
-      "heartbeat_at": "2026-12-23T05:14:15.203Z",
+      "heartbeat_at": "2026-12-23T05:21:26.017Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:39:32.982Z",
-      "completed_at": null,
+      "completed_at": "2026-12-23T05:21:26.017Z",
       "auto_pass_count": 0,
       "attempt": 2,
       "name": "Tier Routing in LLM Factory",
       "slug": "F-120-tier-routing-factory",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-6a596d8ad49e71e4"
     },
     "M-020/F-121": {
@@ -1790,12 +1790,12 @@
     },
     "tab-cf6d5bb94c3f9726": {
       "started_at": "2026-12-23T03:28:45.469Z",
-      "last_seen": "2026-12-23T05:14:15.203Z",
-      "claimed_modules": [
+      "last_seen": "2026-12-23T05:21:26.017Z",
+      "claimed_modules": [],
+      "completed_modules": [],
+      "failed_modules": [
         "M-016/F-120"
       ],
-      "completed_modules": [],
-      "failed_modules": [],
       "skipped_modules": []
     },
     "tab-06ebe8504e8fd975": {
@@ -1810,7 +1810,7 @@
     },
     "tab-f1e4e6e258d41aba": {
       "started_at": "2026-12-23T03:45:12.792Z",
-      "last_seen": "2026-12-23T05:19:31.124Z",
+      "last_seen": "2026-12-23T05:22:12.087Z",
       "claimed_modules": [
         "M-010/F-105"
       ],
@@ -1857,5 +1857,5 @@
       "skipped_modules": []
     }
   },
-  "version": 2894
+  "version": 2896
 }

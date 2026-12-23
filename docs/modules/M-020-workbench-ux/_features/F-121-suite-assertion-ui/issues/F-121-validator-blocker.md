@@ -1,0 +1,60 @@
+---
+module: M-020
+feature: F-121
+stage-blocked: engineering-qa-engineer-wave-2
+recorded-by: software-project-manager (tab-06ebe8504e8fd975)
+date: 2026-12-23
+verdict: Blocked
+---
+
+# F-121 validator blocker — QA wave-2 and code-reviewer round 2 refused
+
+## Lane state at handoff
+
+- `current-stage: engineering-qa-engineer-wave-2`; `stages-queue: [engineering-qa-engineer-wave-2, engineering-code-reviewer]`.
+- Completed: BA Pass, design Pass (`0a0b9249e`), QA wave-1 Pass, dev wave-1 Pass ×2
+  (`7f7d8c172` + candidate `add29b57b`; rework for AC-31 at `f65d833fc`).
+- Code review round 1: **Changes-requested** (`reviewer/08-review-report.md`, blocker `AC-31_SUCCESS_NOTE_LOST`).
+  Rework landed in `f65d833fc` (success note rendered above the `StateView` branch, keyed
+  `role:from_model:to_model`; SuiteTree `addingKey` guard, `onDragEnd` clears `draggingCaseId`,
+  `suites.ts` `body.items ?? []`), re-verified by the developer: oracle 21/21, frozen baseline 27/27,
+  `tsc --noEmit` 0, `check-tokens.mjs` 0.
+- Prior reviewer session `ses_754f737f…` is spent (resume errored); dispatch a **fresh** `code-reviewer`.
+- Lane source + artifacts are committed on `main`; working tree clean for
+  `apps/desktop-ui` and `docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui`.
+
+## Refusal 1 — validator needs a clean claim worktree (verbatim)
+
+> The claim worktree holds no clean committed validation candidate, so no validator is dispatched.
+> The engine commits the lane's declared delivery when its producing stage records Pass;
+> that record's `validation_candidate` names the changed paths outside the delivery and the seat
+> that owns them. software-project-manager routes them to that seat, which declares them as this
+> lane's source or reverts them, then records that stage Pass again.
+
+Cause: ~15 live peer lanes keep uncommitted files in the shared `main` worktree. The worktree was
+cleared four times with `chore(P9)` pathspec commits (`c919e0034`, `b17ee6824`, `d2e854ed6`,
+`75cf33105`); peers re-dirty it within minutes, and the commit-capture gate refuses staging paths
+owned by live peer sessions.
+
+## Refusal 2 — QA wave-2 admission write-scope conflict (verbatim)
+
+> Write-scope conflict: `services/agent-orchestrator/app/agents/test_architect.py` is held by live
+> contract `tct_f0fd10a7-37bb-41ff-810c-87cee35a757c` (session `ses_cdc96b6…`), still held after
+> this dispatch waited 240s for it (budget.taskWriteLeaseWaitSeconds). Two writers must never share
+> a live path scope: wait for that session to settle, cancel it, or re-scope this task
+> (write_scope or output_artifact).
+
+Cause: C3 triage `TRI-1797929801218-4563` shared path set — same contention peers recorded in
+`docs/modules/M-013-execution-healing/issues/F-119-blockers.md:77-78` and
+`docs/intel/_work/software-project-manager/F-126-qa-w2-blocker.md`.
+
+## Next actions (successor PM)
+
+1. At a clean window (`git status --porcelain` empty, or no live contract on `test_architect.py`),
+   dispatch fresh `qa-engineer` (write_scope: `qa/07-qa-report-w2.md`,
+   `apps/desktop-ui/tests/model_recommendations.test.ts`) and fresh `code-reviewer`
+   (write_scope: `reviewer/08-review-report.md`) in one task-batch against candidate `f65d833fc`.
+2. QA wave-2: run `node --test tests/suite_workbench.test.ts tests/assertion_badge.test.ts tests/model_recommendations.test.ts`,
+   frozen baseline `workbench_states/a11y/data_paths` + `app_shell`, `node scripts/check-tokens.mjs`,
+   `npm run typecheck` (cwd `apps/desktop-ui`); strengthen the AC-31 oracle with a post-reload assertion.
+3. Record both Pass via `sdlc_stage_done`, commit `post_release_paths`, release → `current-stage=released`.
