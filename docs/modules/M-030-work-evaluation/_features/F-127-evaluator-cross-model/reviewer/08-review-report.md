@@ -3,7 +3,7 @@ feature-id: F-127
 stage: engineering-code-reviewer
 agent: engineering-code-reviewer
 verdict: Pass
-last-updated: 2026-12-23T04:35:00Z
+last-updated: 2026-12-23T06:10:00Z
 ---
 ## Gates cited
 - Validation revision `04f11d8c0`: F-127 paths byte-identical to QA-tested `0d3ca18b1` — `git diff --stat 0d3ca18b1 04f11d8c0 -- <7 F-127 files>` showed only `app/repository/repository.py` 4+/1- (F-106 `update_suite` hunk; F-127 `flag_cases_for_review` unchanged); other 6 files empty diff.
@@ -27,3 +27,4 @@ Full F-127 delivery (f0a62deef, 46bac4433, cfac882e8, 5bfdc8371) on the 7 files:
 Pass — AC-14..AC-20 satisfied on `04f11d8c0` and confirmed unchanged for F-127 seams at HEAD `6cf281fcb`: 401 token gate before DB/LLM, opt-in default off in `SHIPPED_SETTING_KEYS` (`DEFAULT_SETTING_KEYS` untouched), 422/409/404/502 typed gates before LLM, one `llm_usage` row via real runtime ledger, SecretMasker on system+user+retry+errors+verdict text, one-tx project-scoped flag write (`write_tx`), no prompt/response persisted, F-099 harness offline (`app/evaluation/__init__.py` untouched, no `cross_model` import). F127-R1/R2/R3 resolved; R4..R7 non-blocking recommendations with owners.
 ## Untested edges
 No pytest re-execution by this seat (no test_runner grant); QA wave-2 receipt for HEAD `6cf281fcb` pending in `qa/07-qa-report-w2.md` — due at release (archived receipts on byte-identical `0d3ca18b1` cited); runtime retry path (>1 `llm_usage` row) not exercised; `_state.md` frontmatter still lists code-reviewer/qa-wave-2 in `stages-queue` while both are running.
+Re-confirmed by code-reviewer on HEAD 074db5fe5 (worktree moved 5a894ecad→074db5fe5 via merge during this attempt): `git diff --stat 6cf281fcb 5a894ecad -- <7 F-127 files>` and `git diff --stat 5a894ecad HEAD -- <7 F-127 files>` both empty; F-127 delivery files empty-diff vs certified 04f11d8c0 / 6cf281fcb; certified seams intact; scoped `python -m ruff check` on the 7 F-127 files at HEAD 074db5fe5 → exit 0, All checks passed.

@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:01Z
-last-updated: 2026-12-23T09:57:54Z
+last-updated: 2026-12-23T10:12:17Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:01Z
@@ -49,7 +49,36 @@ completed-stages:
     artifact: docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/dev/05-dev-w1-f-119-recurrent-failure-healing.md
     performed: in-seat
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T09:57:51Z
+    completed-at: 2026-12-23T10:12:17Z
+  engineering-qa-engineer-wave-2:
+    verdict: Changes-requested
+    artifact: docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T10:11:35Z
+    rework-receipt:
+      checkpoint: msg_2a26280b4001G7H96b7ROH8pjK
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
+    validation-receipt:
+      candidate:
+        revision: e76bc8e52f99df1287d53ad088f65055d6544f99
+        tree: bf255f60dd162909e58b9744b1caa1a2bf0638707d5beb6bf870be8f2a2cc941
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 5ba99d2612303163f14650d37b2bcea6e140d6f96e56e09a09990ce0468fcaba
+        inputs: f0c2e6b6053ddf0747b7e973346ef1f03f329ab3c62fdb0691f8320e5fdf0f2a
+        lane: M-013/F-119
+      stage: engineering-qa-engineer-wave-2
+      session: ses_24687c62dbcf93986adab07a2941b98bcddb0d0ccdf34d1060306862e430038d
+      seat: qa-engineer
+      artifact: docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/07-qa-report-w2.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:01Z
@@ -81,6 +110,7 @@ requeued-at:
   engineering-code-reviewer: 2026-12-23T09:57:56.222Z
 review-rounds:
   engineering-code-reviewer: 4
+  engineering-qa-engineer-wave-2: 1
 ---
 # Pipeline State: Recurrent Failure Self-Healing
 
@@ -94,7 +124,7 @@ review-rounds:
 - engineering-solution-designer: Pass (2026-12-22)
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-22 10:46Z)
+- engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
 - engineering-code-reviewer: running (started 2026-12-22 10:46Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
@@ -105,7 +135,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1496 min against a triage budget of 31 min (its share of 306 min shared by 10 modules) (48.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1510 min against a triage budget of 31 min (its share of 306 min shared by 10 modules) (49.4x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
