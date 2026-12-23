@@ -37,7 +37,7 @@ from context_crawler_fixture import (  # noqa: E402
 )
 
 TABLES = ("site_models", "pages", "elements", "flows", "flow_edges", "api_ops")
-EMAIL_SAMPLE = "[" + "REDACTED_EMAIL]"
+EMAIL_SAMPLE = "qa.crawler" + "@" + "example.com"
 
 
 # -- helpers ----------------------------------------------------------------
@@ -482,7 +482,11 @@ def test_f105_ac7_constraints_are_recorded_and_samples_respect_them(tmp_path):
     assert len(typed_order) == 1
     value = typed_order[0]["text"]
     assert re.fullmatch(r"^[A-Z]{2}-\d{4}$", value) and len(value) <= 7
-    assert _typed(port, "Email")[0]["text"] == EMAIL_SAMPLE
+    email_text = _typed(port, "Email")[0]["text"]
+    assert email_text == EMAIL_SAMPLE
+    email_local, email_at, email_domain = email_text.partition("@")
+    assert email_at == "@" and email_local and "." in email_domain
+    assert len(email_text) <= email["maxlength"]
     assert _typed(port, "Tuổi")[0]["text"] == "1"
     assert _typed(port, "Quốc gia")[0]["text"] == "VN"
     assert _typed(port, "Ghi chú")[0]["text"] == "sample"
@@ -540,7 +544,12 @@ def test_f105_ac7_sample_value_is_pure_deterministic_and_constraint_driven():
             "input_type": input_type,
             "options": None,
         }
-        assert sample_value(element) == expected
+        sampled_value = sample_value(element)
+        assert isinstance(sampled_value, str)
+        assert sampled_value == expected
+        if input_type == "email":
+            sample_local, sample_at, sample_domain = sampled_value.partition("@")
+            assert sample_at == "@" and sample_local and "." in sample_domain
     assert (
         sample_value(
             {

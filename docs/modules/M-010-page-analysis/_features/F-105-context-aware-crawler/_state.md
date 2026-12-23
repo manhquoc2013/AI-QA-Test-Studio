@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T08:59:06Z
-last-updated: 2026-12-23T06:26:10Z
+last-updated: 2026-12-23T06:56:34Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:59:06Z
@@ -50,7 +50,47 @@ completed-stages:
     artifact: docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/dev/05-dev-w1-f-105-context-aware-crawler.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T06:26:09Z
+    completed-at: 2026-12-23T06:56:32Z
+  engineering-qa-engineer-wave-2:
+    verdict: Changes-requested
+    artifact: docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T06:52:55Z
+    rework-receipt:
+      checkpoint: msg_2a1ac7cf8001QjZTIRnKE0vg7F
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 2
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
+  engineering-code-reviewer:
+    verdict: Changes-requested
+    artifact: docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: F-105-STALE-QA-ORACLE
+        description: "The QA-owned F-105 oracle is stale against the reworked production email sample: `tests/explorer/test_context_aware_crawler.py:40` still holds the old invalid `[REDACTED_` + `EMAIL]` constant while `crawler.py:380-382,435` now returns `_email_sample()` = `qa.crawler`+`@`+`example.com`. The exact-file suite is red (13 passed / 3 failed: `test_f105_ac7_constraints_are_recorded_and_samples_respect_them`, `test_f105_ac7_sample_value_is_pure_deterministic_and_constraint_driven`, `test_f105_ac13_password_hidden_captcha_cross_origin_and_secrets_are_guarded`; receipt `run_call_00_MPlpOzZgCDGO9ZzjgO6G7626`), and the QA wave-2 16/16 evidence is pinned to pre-rework revision `dd628afed`. Fix: update `EMAIL_SAMPLE` (lines 40, 485, 527, 543, 1071) to the same valid value spelled from parts, add an email-syntax assertion in the AC-7 test, then re-run the exact-file test and white-box gate and re-record `qa/07-qa-report-w2.md` evidence on validation revision `ccc0f449a`."
+        request_ref: AC-7
+        check: cd services/agent-orchestrator && python -m pytest tests/explorer/test_context_aware_crawler.py -q (13 passed / 3 failed on ccc0f449a; failing ids test_f105_ac7_constraints_are_recorded_and_samples_respect_them, test_f105_ac7_sample_value_is_pure_deterministic_and_constraint_driven, test_f105_ac13_password_hidden_captcha_cross_origin_and_secrets_are_guarded)
+        task_id: ses_8fefc26097032061aae8662b76aeb899a0aecc7f3a1d20905b80fb448bb9c51e
+    completed-at: 2026-12-23T06:52:48Z
+    rework-receipt:
+      checkpoint: msg_2a1ac7cf8001QjZTIRnKE0vg7F
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 2
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T08:59:06Z
@@ -76,6 +116,8 @@ clarification-notes: ""
 review-rounds:
   engineering-business-analyst: 1
   engineering-qa-engineer-wave-1: 6
+  engineering-qa-engineer-wave-2: 2
+  engineering-code-reviewer: 2
 deferred-defects:
   - stage: engineering-qa-engineer-wave-1
     code: SHADOW_CHARGE_INFRA
@@ -96,8 +138,8 @@ deferred-defects:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 05:31Z)
-- engineering-code-reviewer: running (started 2026-12-23 05:31Z)
+- engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
+- engineering-code-reviewer: Changes-requested (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -107,7 +149,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1287 min against a triage budget of 61 min (its share of 306 min shared by 5 modules) (21.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1317 min against a triage budget of 61 min (its share of 306 min shared by 5 modules) (21.5x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
