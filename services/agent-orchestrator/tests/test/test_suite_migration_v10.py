@@ -18,8 +18,11 @@ Expected RED at wave 1: ``migrations.SCHEMA_VERSION`` is still 9.
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import sqlite3
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -397,3 +400,36 @@ def test_ac24_head_pins_updated_and_migrations_blob_repinned() -> None:
                 rel = path.relative_to(SERVICE_ROOT).as_posix()
                 offenders.append(f"{rel}:{lineno}: {line.strip()}")
     assert offenders == [], "stale head-9 SCHEMA_VERSION pins remain:\n" + "\n".join(offenders)
+
+
+def test_ac24_ruff_and_check_layers_exit_zero() -> None:
+    """AC-24: `python -m ruff check app tests` and `python scripts/check_layers.py` exit 0."""
+    repo_root = SERVICE_ROOT.parents[1]
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    ruff = subprocess.run(
+        [sys.executable, "-m", "ruff", "check", "app", "tests"],
+        cwd=SERVICE_ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        timeout=180,
+    )
+    assert ruff.returncode == 0, (
+        f"ruff failed ({ruff.returncode}):\nstdout: {ruff.stdout}\nstderr: {ruff.stderr}"
+    )
+    layers = subprocess.run(
+        [sys.executable, "scripts/check_layers.py"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        timeout=60,
+    )
+    assert layers.returncode == 0, (
+        f"check_layers failed ({layers.returncode}):\nstdout: {layers.stdout}\nstderr: {layers.stderr}"
+    )
+    assert "OK" in layers.stdout
