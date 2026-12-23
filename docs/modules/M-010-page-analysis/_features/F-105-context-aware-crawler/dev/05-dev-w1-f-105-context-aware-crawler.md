@@ -30,3 +30,4 @@
 - `server.py` merge outside WO file list — owner solution-designer.
 
 Re-landed in main verbatim from lane branch `ai-studio/lane/TRI-1797929801218-4563-mxzgqg0l` (commit `705598a29`), 2026-12-23; same-file gate re-run in main: `pytest tests/explorer/test_context_aware_crawler.py -q` 16 passed (`run_call_00_dgG1yXwJEwipyPdEJmZa4677`), `python -m ruff check app tests` exit 0.
+F-080 pin update (M-034 QA wave-2 finding): `tests/test/test_context_compression.py::test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compression` now includes `EXPLORER_SETTING_KEYS`; `pytest tests/test/test_context_compression.py -q` 28 passed (`run_call_00_SyrD9CDjT4IaMJJGQWYm7078`), `pytest tests/explorer/test_context_aware_crawler.py -q` 16 passed (`run_call_01_Lk7Te0oN3TNCusjHEnMY0271`), ruff exit 0.
