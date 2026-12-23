@@ -212,7 +212,6 @@ def _validate_records(
 
     if key in (
         "models.recommend.error_rate_threshold",
-        "models.recommend.cost_usd_per_mtok_threshold",
         "models.recommend.min_saving_pct",
         "models.recommend.quality_tolerance",
     ):
