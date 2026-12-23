@@ -1,10 +1,10 @@
 {
   "artifacts": {
     "docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/_state.md": {
-      "content_hash": "sha256:28106547f428531055d150dd08c8890a43ed3bcc873762bad0227f26e4ccd748",
-      "last_modified": "2026-12-23T11:45:20Z",
+      "content_hash": "sha256:0be6e2761c90aa93afe7cd753b3060e22506907325f9af9b3bc16b9d3f0bb98f",
+      "last_modified": "2026-12-23T11:49:01Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 2
+      "version": 3
     },
     "docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:12f5750252fb829df176a76c682ed3317a902dc45fef771c871b7b6966ce8177",
@@ -575,10 +575,10 @@
       "version": 3
     },
     "docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/_state.md": {
-      "content_hash": "sha256:41b308e9d64bf153a0e98b2de40bff743f2fb208ee014197c288b6c4cabfd7e3",
-      "last_modified": "2026-12-23T06:28:33Z",
+      "content_hash": "sha256:723dcbc83979657948c84d2164a4a5848c15d8e6ba25dc93039b3899572e2080",
+      "last_modified": "2026-12-23T11:50:00Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:e582a6f2c9a55a5fd23cf75afb74cfcf809d92368d300f3b0cc5a16bfbec6b88",

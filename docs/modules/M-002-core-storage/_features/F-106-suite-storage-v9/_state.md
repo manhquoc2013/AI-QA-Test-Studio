@@ -8,7 +8,7 @@ depends-on: []
 blocked-by:
   - utility-evidence-auditor
 created: 2026-12-22T09:01:26Z
-last-updated: 2026-12-23T11:45:20Z
+last-updated: 2026-12-23T11:49:00Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:26Z
@@ -16,7 +16,7 @@ stage-starts:
   engineering-qa-engineer-wave-1: 2026-12-22T09:17:36Z
   utility-security-auditor-design: 2026-12-22T09:28:29Z
   engineering-backend-developer-wave-1: 2026-12-22T10:34:01Z
-  engineering-qa-engineer-wave-2: 2026-12-23T11:45:20Z
+  engineering-qa-engineer-wave-2: 2026-12-23T11:49:00Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -72,7 +72,7 @@ escalated-from-class: ""
 rework-count:
   utility-security-auditor-review: 2
   engineering-code-reviewer: 1
-  engineering-qa-engineer-wave-2: 2
+  engineering-qa-engineer-wave-2: 3
 locked-fields: []
 version: 1
 partial-redo: []
@@ -93,7 +93,7 @@ review-rounds:
 requeued-at:
   utility-security-auditor-review: 2026-12-23T11:45:20.557Z
   engineering-code-reviewer: 2026-12-23T11:45:20.557Z
-  engineering-qa-engineer-wave-2: 2026-12-23T11:45:20.557Z
+  engineering-qa-engineer-wave-2: 2026-12-23T11:49:00.897Z
   utility-evidence-auditor: 2026-12-23T11:45:20.557Z
 deferred-defects:
   - stage: engineering-code-reviewer
@@ -124,7 +124,7 @@ deferred-defects:
 - utility-security-auditor-design: Pass (2026-12-22)
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 11:45Z)
+- engineering-qa-engineer-wave-2: running (started 2026-12-23 11:49Z)
 - utility-security-auditor-review: queued
 - engineering-code-reviewer: queued
 - utility-evidence-auditor: queued

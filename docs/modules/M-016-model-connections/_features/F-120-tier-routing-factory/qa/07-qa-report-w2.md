@@ -5,30 +5,31 @@ stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
 date: 2026-12-23
-validation-revision: 61cdd80017c6b114501ee3f04c6d67a000d69647
-head-at-verify: c4db06eac
-battery-revision: 54130da32d9ee5dc82f654f4b34cc9a6d1f03766
-source: feature-brief.md (F-120-AC-1..AC-7); qa/07-qa-report-w1.md; qa/acceptance-map.json (23 rows); design/00-design-plan.md; dev/05-dev-w1-f-120-tier-routing-factory.md; reviewer/08-review-report.md
-reads: feature-brief.md; qa/07-qa-report-w1.md; qa/acceptance-map.json; dev/05-dev-w1-f-120-tier-routing-factory.md; tests/test/test_llm_tier_routing.py; tests/test/test_llm_factory.py; tests/test/test_model_bindings.py; tests/test/test_budget_guard.py; tests/test/test_usage_tier_ledger.py
+validation-revision: 0b62bb1305eaed953a685d04f422c375b37d4306
+head-at-verify: 0b62bb1305eaed953a685d04f422c375b37d4306
+source: feature-brief.md (F-120-AC-1..AC-7); qa/07-qa-report-w1.md; qa/acceptance-map.json (23 rows); design/00-design-plan.md (rev 3, a0734ed9c); dev/05-dev-w1-f-120-tier-routing-factory.md; reviewer/08-review-report.md
+reads: feature-brief.md; qa/07-qa-report-w1.md; qa/acceptance-map.json; dev/05-dev-w1-f-120-tier-routing-factory.md; app/llm/factory.py; tests/test/test_llm_tier_routing.py; tests/test/test_llm_factory.py; tests/test/test_model_bindings.py; tests/test/test_budget_guard.py; tests/test/test_usage_tier_ledger.py
 ---
 
-# QA report — M-016 / F-120 — wave-2 verification (no-shell re-emit)
+# QA report — M-016 / F-120 — wave-2 verification
 
-**Verdict: Pass.** Pass re-asserted at HEAD `c4db06eac` (validation revision
-`61cdd80017c6b114501ee3f04c6d67a000d69647`) by quoting the committed battery receipts below;
-this pass ran no shell commands. The receipts were produced on revision `54130da32` where the
-F-120 source/test tree was byte-identical to the previously verified `ea9a4661b` and `722fbdc87`
-(`git diff --stat` on `services/agent-orchestrator/app` and `services/agent-orchestrator/tests`
-empty vs both). F-120 battery **70/70**, `test_usage_tier_ledger.py` **21/21**, ruff exit 0,
+**Verdict: Pass.** Fresh battery on current HEAD `0b62bb1305eaed953a685d04f422c375b37d4306`
+(= validation revision). F-120 battery **70/70**, `test_usage_tier_ledger.py` **21/21**, ruff exit 0,
 `check_layers.py` exit 0. All 23 rows of `qa/acceptance-map.json` resolve to present,
 executed, passing tests. No source, test, map or wave-1 artifact edited by this stage.
 
-## Receipts (committed battery on `54130da32`, byte-identical F-120 tree)
+Delta note: since revision `54130da32`, `app/llm/factory.py` changed (`_router_effective_binding`
+unknown-role branch now calls instance seam `self.resolve_binding(role)` at line 433, D-6 seam;
+the `resolve_binding` method is at line 381) and unrelated target/suite files changed; F-120
+test files are unchanged. The battery was re-run fresh on this tree (receipt #1) and is green.
+Design plan rev 3 (`a0734ed9c`) changed only a revision note; DR/AC contract unchanged.
+
+## Receipts (current HEAD `0b62bb1305eaed953a685d04f422c375b37d4306`)
 
 | # | Check | Command (cwd) | Outcome | Receipt |
 |---|---|---|---|---|
-| 1 | F-120 battery | `pytest tests/test/test_llm_tier_routing.py tests/test/test_llm_factory.py tests/test/test_model_bindings.py tests/test/test_budget_guard.py -q` (`services/agent-orchestrator`) | exit 0 — **70 passed, 70 total** (13.63s) | `run_call_00_OrM0TMSzjYaa1OMu3vU05430` |
-| 2 | Ledger suite | `pytest tests/test/test_usage_tier_ledger.py -q` (`services/agent-orchestrator`) | exit 0 — **21 passed, 21 total** (2.37s) | `run_call_01_9TrROI5VCsG4cawBL9kD2213` |
+| 1 | F-120 battery | `pytest tests/test/test_llm_tier_routing.py tests/test/test_llm_factory.py tests/test/test_model_bindings.py tests/test/test_budget_guard.py -q` (`services/agent-orchestrator`) | exit 0 — **70 passed, 70 total** (11.32s) | `run_call_00_plUxeZDYz7FFFjGJCthP9907` |
+| 2 | Ledger suite | `pytest tests/test/test_usage_tier_ledger.py -q` (`services/agent-orchestrator`) | exit 0 — **21 passed, 21 total** (2.11s) | `run_call_02_do33L3097M108hDAtptv8320` |
 | 3 | Lint | `python -m ruff check app tests` (`services/agent-orchestrator`) | exit 0 — `All checks passed!` | — |
 | 4 | Layer invariants | `python scripts/check_layers.py` (repo root) | exit 0 — `check_layers: OK — 235 file(s) scanned, imports clean` | — |
 
@@ -38,7 +39,7 @@ Battery composition: 18 (`test_llm_tier_routing`) + 11 (`test_llm_factory`) + 10
 
 All 23 declared test names confirmed present in their declared files (`grep` on
 `^def <name>(` across `services/agent-orchestrator/tests/test/` returns 23/23 matches:
-12 + 6 in `test_llm_tier_routing.py`, 4 in `test_llm_factory.py`, 1 in `test_budget_guard.py`).
+18 in `test_llm_tier_routing.py`, 4 in `test_llm_factory.py`, 1 in `test_budget_guard.py`).
 
 | AC | Rows | Executed tests (`services/agent-orchestrator/tests/test/`) |
 |---|---|---|
@@ -63,7 +64,7 @@ recurs on another lane it returns to M-034/M-029.)
 ## Notes and gaps
 
 - **Gap: none** for F-120-AC-1..AC-7.
-- **note (cosmetic, owner qa-engineer; outside this stage's write scope):** `test_llm_tier_routing.py:293` hides stale `app.models.tier_router` (now `app.llm.router`) — a no-op. AC-2 still holds for the right reason: with no `models.routing_bindings`, M-034's `routing_on` gate (`app/llm/factory.py:436,455`) takes the F-060 path (`tier=None`, ledger `unassigned`); test passes.
+- **note (cosmetic, owner qa-engineer; outside this stage's write scope):** `test_llm_tier_routing.py:293` hides stale `app.models.tier_router` (now `app.llm.router`) — a no-op. AC-2 still holds for the right reason: with no `models.routing_bindings`, M-034's `routing_on` gate (`app/llm/factory.py:437,456`) takes the F-060 path (`tier=None`, ledger `unassigned`); test passes.
 - **note (map narrative lag, owner QA wave-1 map):** `acceptance-map.json` row 2 text says `source="route"`; shipped DR-5 seam and test (`test_llm_tier_routing.py:206`) assert `source == "tier"`. Narrative only; no coverage/behaviour impact.
 - **note (carried from w1):** brief says 429 → no fallback, frozen `FallbackClient` (`factory.py:52`, `QUOTA_STATUS_CODES={402,429}`) treats 429 as fallback-eligible; oracle asserts no-fallback on the unambiguous {400,401,403,404} set and leaves 429 to frozen F-098 behaviour. Recommendation for analyst on next brief touch.
 - **note (design naming drift):** design NEW-1 names `app/models/tier_router.py` / `models.tier_routing`; shipped is M-034's `app/llm/router.py` / `models.routing_bindings`. F-120 stub seam and default degrade path both pass; owner M-016 solution-designer.
@@ -71,7 +72,6 @@ recurs on another lane it returns to M-034/M-029.)
 
 ## Verdict — Pass
 
-70/70 battery (`run_call_00_OrM0TMSzjYaa1OMu3vU05430`), 21/21 ledger (`run_call_01_9TrROI5VCsG4cawBL9kD2213`),
-ruff exit 0, check_layers exit 0 on the byte-identical F-120 tree (battery revision `54130da32`);
-23/23 acceptance-map rows present and green; Pass re-asserted at HEAD `c4db06eac`;
-no F-120 blockers.
+70/70 battery (`run_call_00_plUxeZDYz7FFFjGJCthP9907`), 21/21 ledger (`run_call_02_do33L3097M108hDAtptv8320`),
+ruff exit 0, check_layers exit 0 on current HEAD `0b62bb1305eaed953a685d04f422c375b37d4306`;
+23/23 acceptance-map rows present and green; no F-120 blockers.
