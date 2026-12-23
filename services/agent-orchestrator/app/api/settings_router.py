@@ -330,7 +330,11 @@ def list_settings(
             item.as_dict()
             for item in store.resolve_all(scope=scope, scope_id=scope_id, key=key)
         ]
-    except (ScopeError, UnknownSettingKey) as exc:
+    except UnknownSettingKey:
+        raise HTTPException(
+            status_code=404, detail={"code": "not_found", "field": "key", "key": key}
+        ) from None
+    except ScopeError as exc:
         raise _failure(exc) from None
     headers = {"ETag": items[0]["etag"]} if len(items) == 1 else {}
     return JSONResponse(content={"items": items}, headers=headers)

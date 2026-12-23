@@ -1,0 +1,18 @@
+[
+  {"ac_id": "AC-6", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac6_seeded_context_merges_old_and_new_facts_and_reports_reuse"},
+  {"ac_id": "AC-6", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac6_changed_site_adds_a_new_site_hash_and_keeps_the_old_row"},
+  {"ac_id": "AC-6", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac6_context_is_scoped_to_the_project"},
+  {"ac_id": "AC-7", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac7_constraints_are_recorded_and_samples_respect_them"},
+  {"ac_id": "AC-7", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac7_sample_value_is_pure_deterministic_and_constraint_driven"},
+  {"ac_id": "AC-8", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac8_edges_follow_url_change_full_load_spa_and_no_change"},
+  {"ac_id": "AC-9", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac9_api_ops_keep_http_errors_drop_static_and_match_openapi"},
+  {"ac_id": "AC-10", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac10_store_round_trip_coverage_and_generation_handoff"},
+  {"ac_id": "AC-11", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac11_action_timeout_and_500_are_isolated"},
+  {"ac_id": "AC-11", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac11_network_failure_is_non_fatal"},
+  {"ac_id": "AC-11", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac11_store_failure_is_reported_and_replace_rolls_back"},
+  {"ac_id": "AC-11", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac11_budget_cap_ambiguous_and_invalid_fields_are_handled"},
+  {"ac_id": "AC-12", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac12_flag_off_keeps_legacy_behavior_and_settings_default_false"},
+  {"ac_id": "AC-12", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac12_no_new_migration_dependency_or_route"},
+  {"ac_id": "AC-13", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac13_two_runs_are_deterministic_and_the_crawl_imports_no_llm"},
+  {"ac_id": "AC-13", "file": "services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py", "test_name": "test_f105_ac13_password_hidden_captcha_cross_origin_and_secrets_are_guarded"}
+]

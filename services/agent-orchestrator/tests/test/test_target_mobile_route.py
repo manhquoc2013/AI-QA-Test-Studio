@@ -51,14 +51,67 @@ def _enable(client, project_id: str = PROJECT_ID):
 
 
 def _route_index(app):
+    """Map (METHOD, path) -> route, unwrapping included-router routes.
+
+    FastAPI >= 0.165 keeps ``include_router`` entries as ``_IncludedRouter``
+    wrappers with no flat ``path``; ``iter_route_contexts`` resolves them to
+    effective paths. Older FastAPI exposes flat routes directly.
+    """
     index: dict[tuple[str, str], object] = {}
-    for route in app.routes:
-        path = getattr(route, "path", None)
-        methods = getattr(route, "methods", None) or set()
+
+    def _join(prefix: str, path: str) -> str:
+        if not prefix:
+            return path
+        base = prefix.rstrip("/")
+        if path == base or path.startswith(base + "/"):
+            return path
+        return f"{base}/{path.lstrip('/')}"
+
+    def _add(path, methods, route) -> None:
         if not path:
-            continue
-        for method in methods:
-            index[(method.upper(), path)] = route
+            return
+        for method in methods or ():
+            index[(str(method).upper(), path)] = route
+
+    def _collect(routes, prefix: str = "") -> None:
+        for route in routes or ():
+            raw_path = getattr(route, "path", None)
+            path = _join(prefix, raw_path) if isinstance(raw_path, str) and raw_path else prefix
+            _add(path, getattr(route, "methods", None), route)
+            nested = getattr(route, "routes", None)
+            if nested:
+                child_prefix = path or str(getattr(route, "prefix", "") or "")
+                _collect(nested, child_prefix)
+            original = getattr(route, "original_router", None)
+            if original is not None:
+                context = getattr(route, "include_context", None)
+                context_prefix = str(getattr(context, "prefix", "") or "")
+                _collect(getattr(original, "routes", None), path or _join(prefix, context_prefix))
+
+    app_routes = getattr(app, "routes", None)
+    router_routes = getattr(getattr(app, "router", None), "routes", None)
+    try:
+        from fastapi.routing import iter_route_contexts
+    except ImportError:
+        iter_route_contexts = None
+    if iter_route_contexts is not None and app_routes is not None:
+        for route_context in iter_route_contexts(app_routes):
+            _add(
+                getattr(route_context, "path", None),
+                getattr(route_context, "methods", None),
+                route_context,
+            )
+        if router_routes is not None and router_routes is not app_routes:
+            for route_context in iter_route_contexts(router_routes):
+                _add(
+                    getattr(route_context, "path", None),
+                    getattr(route_context, "methods", None),
+                    route_context,
+                )
+        return index
+    _collect(app_routes)
+    if router_routes is not None and router_routes is not app_routes:
+        _collect(router_routes)
     return index
 
 

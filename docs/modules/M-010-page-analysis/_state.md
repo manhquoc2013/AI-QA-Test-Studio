@@ -7,7 +7,7 @@ depends-on:
   - M-009
 blocked-by: []
 created: 2026-12-08T12:00:45Z
-last-updated: 2026-12-23T04:48:36Z
+last-updated: 2026-12-23T05:40:12Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-08T12:00:45Z
@@ -133,13 +133,13 @@ completed-stages:
       seat: evidence-auditor
       artifact: docs/modules/M-010-page-analysis/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 48613556
+  tokens-total: 64036619
   cycle-time-start: 2026-12-08T12:00:45Z
   tokens-by-stage:
-    engineering-business-analyst: 920213
+    engineering-business-analyst: 2384528
     engineering-solution-designer: 882214
-    engineering-qa-engineer-wave-1: 4229067
-    engineering-backend-developer-wave-1: 5499666
+    engineering-qa-engineer-wave-1: 2171073
+    engineering-backend-developer-wave-1: 1103134
     utility-security-auditor-design: 960868
     engineering-qa-engineer-wave-2: 806226
     utility-security-auditor-review: 1659435
@@ -151,16 +151,16 @@ kpi:
   appetite-shared-by: 1
   lane-class: ""
   cost-by-stage:
-    engineering-business-analyst: 0.031
+    engineering-business-analyst: 0.0657
     engineering-solution-designer: 0.0265
-    engineering-qa-engineer-wave-1: 0.1333
-    engineering-backend-developer-wave-1: 0.1089
+    engineering-qa-engineer-wave-1: 0.0518
+    engineering-backend-developer-wave-1: 0.037
     utility-security-auditor-design: 0.0382
     engineering-qa-engineer-wave-2: 0.0191
     utility-security-auditor-review: 0.0585
     engineering-code-reviewer: 0.0856
     utility-evidence-auditor: 0.0435
-  cost-usd: 1.3280999999999998
+  cost-usd: 1.7647
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -174,7 +174,7 @@ kpi:
   parallel-batch:
     engineering-business-analyst: 2
     engineering-solution-designer: 1
-    engineering-qa-engineer-wave-1: 3
+    engineering-qa-engineer-wave-1: 1
     engineering-backend-developer-wave-1: 1
     utility-security-auditor-design: 2
     engineering-qa-engineer-wave-2: 1

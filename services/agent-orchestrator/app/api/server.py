@@ -88,6 +88,7 @@ from app.suites.router import router as suites_router
 from app.mcp.lifecycle import McpLifecycle
 from app.settings.registry import (
     DEFAULT_SETTING_KEYS,
+    EXPLORER_SETTING_KEYS,
     SKILL_SETTING_KEYS,
     STORAGE_SETTING_KEYS,
     TARGET_SETTING_KEYS,
@@ -162,6 +163,8 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + LEARNING_SETTING_KEYS
     # M-013/F-118: ``evidence.video.enabled`` — opt-in Playwright video, default off.
     + EVIDENCE_SETTING_KEYS
+    # M-010/F-105: ``explorer.context_aware.*`` — opt-in context-aware crawler, default off.
+    + EXPLORER_SETTING_KEYS
     # M-034/F-112: ``models.routing_bindings`` — tier -> binding map, default {}.
     + ROUTER_SETTING_KEYS
     # M-034/F-113: ``models.recommend.*`` — recommendation thresholds (defaults).

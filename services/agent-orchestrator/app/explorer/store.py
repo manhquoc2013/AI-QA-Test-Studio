@@ -45,7 +45,7 @@ class SiteModelStore:
 
     # -- write -------------------------------------------------------------
 
-    def save(self, model: Mapping[str, Any]) -> str:
+    def save(self, model: Mapping[str, Any], *, replace: bool = False) -> str:
         if not isinstance(model, Mapping):
             raise TypeError("site model payload must be a mapping")
         if "schema_version" in model:
@@ -66,16 +66,44 @@ class SiteModelStore:
         created_at = str(model.get("created_at") or _utcnow())
 
         try:
-            inserted = self._insert_model(site_model_id, payload, site_hash, created_at)
-            if not inserted:
-                self._conn.commit()  # release the no-op INSERT transaction
-                return site_hash  # same (project, hash): one row, no child growth
-            self._insert_children(site_model_id, payload)
+            if replace:
+                self._replace_model(site_model_id, payload, site_hash, created_at)
+            else:
+                inserted = self._insert_model(site_model_id, payload, site_hash, created_at)
+                if not inserted:
+                    self._conn.commit()  # release the no-op INSERT transaction
+                    return site_hash  # same (project, hash): one row, no child growth
+                self._insert_children(site_model_id, payload)
         except Exception:
             self._conn.rollback()
             raise
         self._conn.commit()
         return site_hash
+
+    def _replace_model(
+        self,
+        site_model_id: str,
+        payload: Mapping[str, Any],
+        site_hash: str,
+        created_at: str,
+    ) -> None:
+        """F-105 enrichment: replace children in FK order, keep row identity."""
+        existing = self._conn.execute(
+            "SELECT id FROM site_models WHERE project_id = ? AND site_hash = ?",
+            (payload["project_id"], site_hash),
+        ).fetchone()
+        if existing is None:
+            self._insert_model(site_model_id, payload, site_hash, created_at)
+            self._insert_children(site_model_id, payload)
+            return
+        existing_id = str(existing[0])
+        for table in ("api_ops", "flow_edges", "flows", "elements", "pages"):
+            self._conn.execute(f"DELETE FROM {table} WHERE site_model_id = ?", (existing_id,))
+        self._conn.execute(
+            "UPDATE site_models SET entry_url = ? WHERE id = ?",
+            (payload["entry_url"], existing_id),
+        )
+        self._insert_children(existing_id, payload)
 
     def _insert_model(
         self,

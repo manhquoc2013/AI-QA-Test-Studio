@@ -452,7 +452,11 @@ class LLMFactory:
         binding = resolve_binding(
             self._settings, decision.role, scope=self._scope, scope_id=self._scope_id
         )
-        return binding, None, None
+        if decision.source == "none":
+            # Deterministic role on the key-absent baseline keeps the old path.
+            return binding, None, None
+        # AC-4: any uses_llm route carries its effective tier label ("1".."4").
+        return binding, decision.tier, decision.tier_label
 
     def _route_for(self, role: str) -> tuple[int, str, str] | None:
         """One validated ``(effective_tier, provider_id, model)`` or ``None``.

@@ -10,7 +10,7 @@ depends-on:
   - M-029
 blocked-by: []
 created: 2026-12-22T08:58:50Z
-last-updated: 2026-12-23T04:48:27Z
+last-updated: 2026-12-23T05:13:52Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:50Z
@@ -55,15 +55,45 @@ completed-stages:
     artifact: docs/modules/M-034-model-router/dev/05-dev-w1-model-router.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T04:47:53Z
+    completed-at: 2026-12-23T05:13:47Z
+    handoff-checkpoint: msg_2a1518531001O6nc57zY8kJxs3
+  engineering-code-reviewer:
+    verdict: Changes-requested
+    artifact: docs/modules/M-034-model-router/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: AC11_RECOMMEND_FILTERS_AND_SEAM_MISSING
+        description: '`GET /models/recommendations` declares only `role` and always calls `recommend(..., scope="global", role=canonical)`; `recommend()` (`app/llm/recommendation.py:441-448`) lacks `project_id`, `run_id`, `quality_map`, `catalog` and calls `role_model_stats(conn, role=canonical)` with no project/run filter. A client sending `?project_id=P1&run_id=R1` gets global unfiltered suggestions and no 422 on bad query types. Add the query params with typed 422, derive scope `("project", project_id)` when given else `("global","")`, and thread `project_id`, `run_id`, `quality_map`, `catalog` through `recommend` into `role_model_stats`/`build_suggestions` (design seams lines 30-31; brief F-113 AC-7/AC-11).'
+        request_ref: F-113 AC-11
+        check: "new AC-11 probe: `GET /models/recommendations?project_id=P1` must filter/scope (currently identical to unscoped response) and `inspect.signature(app.llm.recommendation.recommend)` must expose `project_id`, `run_id`, `quality_map`, `catalog` (red on d2e854ed6)"
+        task_id: ses_54028f435aeaf408acf8a38fa34f8169a4198796ec488f2679897703ce0fcab1
+      - code: AC4_TIER_LABEL_DROPPED_ON_ROLE_BINDING
+        description: "`LLMFactory._router_effective_binding` returns `(binding, None, None)` at `app/llm/factory.py:455` for `decision.source==\"role_binding\"`; `runtime_for` then passes `tier_label=None` (`:576,:594`), so `CallContext.tier` is `None` and the ledger records `unassigned` instead of the role's effective tier (`\"1\"`..`\"4\"`) whenever `models.routing_bindings` has no entry for that tier — the default path. Return `(binding, decision.tier, decision.tier_label)` for `uses_llm` role-binding routes; leave `client_for`'s `_pair` stamp off so F-126 AC-19's frozen test (`test_usage_tier_ledger.py:429-436`) stays green."
+        request_ref: F-112 AC-4
+        check: 'aligned AC-4 probe on key-absent runtime: `factory.runtime_for("test_architect")._llm._context.tier == "2"` (currently `None` on d2e854ed6)'
+        task_id: ses_54028f435aeaf408acf8a38fa34f8169a4198796ec488f2679897703ce0fcab1
+    completed-at: 2026-12-23T05:08:23Z
+    rework-receipt:
+      checkpoint: msg_2a14ce8e6001h7El6foWDZlNFA
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
 kpi:
-  tokens-total: 22409656
+  tokens-total: 57733900
   cycle-time-start: 2026-12-22T08:58:50Z
   tokens-by-stage:
     engineering-business-analyst: 2245776
     engineering-solution-designer: 1714025
     engineering-qa-engineer-wave-1: 264050
-    engineering-backend-developer-wave-1: 13649733
+    engineering-backend-developer-wave-1: 15996612
+    engineering-code-reviewer: 3331020
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -73,18 +103,21 @@ kpi:
     engineering-business-analyst: 0.0563
     engineering-solution-designer: 0.0491
     engineering-qa-engineer-wave-1: 0.0095
-    engineering-backend-developer-wave-1: 0.1995
-  cost-usd: 0.4002
+    engineering-backend-developer-wave-1: 0.2236
+    engineering-code-reviewer: 0.0824
+  cost-usd: 0.9298000000000001
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
     engineering-backend-developer-wave-1: etc-ai/deepseek-flash
+    engineering-code-reviewer: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 1
     engineering-qa-engineer-wave-1: 1
     engineering-backend-developer-wave-1: 2
+    engineering-code-reviewer: 1
   first-code-at: 2026-12-23T03:42:24.390Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/test_model_router.py
@@ -108,6 +141,7 @@ feature-req: |
 clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 1
+  engineering-code-reviewer: 1
 ---
 # Pipeline State: Model Router
 
@@ -122,8 +156,8 @@ Engine model router theo tầng cho từng role (normalize_role + complexity + r
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
+- engineering-code-reviewer: Changes-requested (2026-12-23)
 - engineering-qa-engineer-wave-2: running (started 2026-12-23 04:47Z)
-- engineering-code-reviewer: running (started 2026-12-23 04:47Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -133,7 +167,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1189 min against a triage budget of 102 min (its share of 306 min shared by 3 modules) (11.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1215 min against a triage budget of 102 min (its share of 306 min shared by 3 modules) (11.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

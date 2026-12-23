@@ -10,7 +10,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:46Z
-last-updated: 2026-12-23T04:14:41Z
+last-updated: 2026-12-23T05:42:32Z
 current-stage: engineering-qa-engineer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:46Z
@@ -36,34 +36,55 @@ completed-stages:
     artifact: docs/modules/M-033-test-document-export/ba/00-lean-spec.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T04:03:08Z
+    completed-at: 2026-12-23T05:33:59Z
   engineering-solution-designer:
     verdict: Pass
     artifact: docs/modules/M-033-test-document-export/design/00-design-plan.md
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T04:13:33Z
+  engineering-qa-engineer-wave-1:
+    verdict: Changes-requested
+    artifact: docs/modules/M-033-test-document-export/qa/07-qa-report-w1.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T05:42:30Z
+    rework-receipt:
+      checkpoint: msg_2a16c28e6001eFMb3dYlH3z5SD
+      targets:
+        - engineering-business-analyst
+      invalidated: []
+      round: 6
+      upstream:
+        - engineering-business-analyst
 kpi:
-  tokens-total: 2280600
+  tokens-total: 65083001
   cycle-time-start: 2026-12-22T08:58:46Z
   tokens-by-stage:
-    engineering-business-analyst: 225150
+    engineering-business-analyst: 2122791
     engineering-solution-designer: 2055450
+    engineering-qa-engineer-wave-1: 11531709
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
   appetite-shared-by: 2
   lane-class: C3
   cost-by-stage:
-    engineering-business-analyst: 0.0105
+    engineering-business-analyst: 0.0589
     engineering-solution-designer: 0.0521
-  cost-usd: 0.0626
+    engineering-qa-engineer-wave-1: 0.1927
+  cost-usd: 1.2258000000000002
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
+    engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
   parallel-batch:
-    engineering-business-analyst: 1
+    engineering-business-analyst: 2
     engineering-solution-designer: 2
+    engineering-qa-engineer-wave-1: 1
+  first-code-at: 2026-12-23T05:13:54.754Z
+  first-code-seat: qa-engineer
+  first-code-path: services/agent-orchestrator/tests/test/m033_oracle_support.py
 escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count: {}
@@ -82,6 +103,8 @@ feature-req: |
   scope-features: []
   dev-unit: ""
 clarification-notes: ""
+review-rounds:
+  engineering-qa-engineer-wave-1: 6
 ---
 # Pipeline State: Test Document Export
 
@@ -94,7 +117,7 @@ Xuất tài liệu kiểm thử ISO 29119 từ dữ liệu test case/scenario/ev
 - Intake: Ready for BA (2026-12-22)
 - engineering-business-analyst: Pass (2026-12-23)
 - engineering-solution-designer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-1: running (started 2026-12-23 04:03Z)
+- engineering-qa-engineer-wave-1: Changes-requested (2026-12-23)
 - engineering-backend-developer-wave-1: queued
 - engineering-qa-engineer-wave-2: queued
 - engineering-code-reviewer: queued
@@ -107,7 +130,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1156 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (7.6x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1244 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (8.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

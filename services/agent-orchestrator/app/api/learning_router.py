@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.api.learning_recurrent_router import router as learning_recurrent_router
 from app.evaluation.cross_model import CrossModelError
 from app.learning.coverage_gap import synthesize_coverage_gaps
 from app.learning.misunderstanding import scan_misunderstandings
@@ -19,6 +20,7 @@ from app.learning.store import LearningStore
 from app.security.secret_masker import mask
 
 router = APIRouter()
+router.include_router(learning_recurrent_router)
 
 
 class CoverageGapBody(BaseModel):

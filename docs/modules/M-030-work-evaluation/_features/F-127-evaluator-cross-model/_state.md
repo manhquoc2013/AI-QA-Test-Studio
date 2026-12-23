@@ -7,15 +7,14 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:14Z
-last-updated: 2026-12-23T02:48:04Z
+last-updated: 2026-12-23T05:06:40Z
 current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:14Z
   engineering-solution-designer: 2026-12-22T09:22:19Z
   engineering-qa-engineer-wave-1: 2026-12-22T09:22:19Z
   engineering-backend-developer-wave-1: 2026-12-23T01:01:15Z
-  engineering-code-reviewer: 2026-12-23T02:11:01Z
-  engineering-qa-engineer-wave-2: 2026-12-23T02:42:33Z
+  engineering-code-reviewer: 2026-12-23T05:06:40Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -62,7 +61,7 @@ escalated-from-class: ""
 rework-count:
   engineering-backend-developer-wave-1: 1
   engineering-qa-engineer-wave-2: 2
-  engineering-code-reviewer: 1
+  engineering-code-reviewer: 2
 locked-fields: []
 version: 1
 partial-redo: []
@@ -79,7 +78,7 @@ review-rounds:
   engineering-code-reviewer: 4
 requeued-at:
   engineering-backend-developer-wave-1: 2026-12-23T01:01:15.531Z
-  engineering-code-reviewer: 2026-12-23T02:11:01.298Z
+  engineering-code-reviewer: 2026-12-23T05:06:40.154Z
   engineering-qa-engineer-wave-2: 2026-12-23T01:30:55.360Z
 ---
 # Pipeline State: Cross-Model Evaluator for Misunderstanding Detection
@@ -94,8 +93,8 @@ requeued-at:
 - engineering-solution-designer: Pass (2026-12-22)
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-code-reviewer: running (started 2026-12-23 02:11Z)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 02:42Z)
+- engineering-code-reviewer: running (started 2026-12-23 05:06Z)
+- engineering-qa-engineer-wave-2: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -105,7 +104,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1066 min against a triage budget of 17 min (its share of 306 min shared by 18 modules) (62.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1204 min against a triage budget of 17 min (its share of 306 min shared by 18 modules) (70.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

@@ -17,6 +17,7 @@
 - `python -m ruff check app tests` (services/agent-orchestrator): All checks passed (exit 0).
 - `python scripts/check_layers.py`: OK — 225 files, imports clean (exit 0).
 - typecheck: NONE for Python here (`tsc` covers `apps/desktop-ui` only).
+- Re-verification on HEAD (post-QA oracle fix `c2d9b1c8c`): ruff exit 0; `pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py` → 26 passed (`run_call_01_TcnQAFdHxbyrCjIKeCbW5739`); `python scripts/check_layers.py` exit 0 (229 files). No code change needed.
 
 ## Data and contract changes
 Additive only: `add_suite_cases` (`*_tx` on the single-writer queue) + `SuiteNotFoundError`/`SuiteCaseAlreadyMemberError`/`SuiteCaseNotInProjectError`/`is_unique_conflict`; existing suite methods keep F-106 contracts. No schema migration. Rollback: unmount `suites_router`, delete `app/suites/`, revert additive repository block; rows written remain readable by existing repository methods.
@@ -25,5 +26,5 @@ Additive only: `add_suite_cases` (`*_tx` on the single-writer queue) + `SuiteNot
 Design DR-1/DR-2. Rejected: new tables (forces a schema step); SQL inside `app/suites` (AC-6 AST scan); module-level `app.generator` import in `pom_codegen` (cycle via `app/generator/__init__.py` → lazy import inside functions). Caps: 256 KiB body, 1000 case ids, 200/2000 name/description, 16 KiB `criteria_json`, regex ≤1024, json_path depth ≤16.
 
 ## Open risks
-- `test_m032_suite_entity_api.py::test_ac5_token_gate_and_payload_bounds` (line 583) fails inside httpx before the app runs: `httpx2` ascii-encodes `"Bearer café"`; owner **qa-engineer** (send bytes header). Gate proven by my trace-empty 401 test.
+- Resolved by qa-engineer (`c2d9b1c8c`): `test_m032_suite_entity_api.py::test_ac5_token_gate_and_payload_bounds` now sends ASCII `"Bearer invalid-token"`; oracle 12/12 green.
 - WO verify names `tests/test/test_pom_codegen.py`; the real file is `tests/test_pom_codegen.py` (ran that).

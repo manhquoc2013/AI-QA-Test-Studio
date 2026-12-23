@@ -966,6 +966,7 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
     from app.models.model_keys import MODEL_SETTING_KEYS
     from app.security_scan.settings import SECURITY_SETTING_KEYS
     from app.settings.registry import (
+        EXPLORER_SETTING_KEYS,
         SKILL_SETTING_KEYS,
         STORAGE_SETTING_KEYS,
         TARGET_SETTING_KEYS,
@@ -996,6 +997,8 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
         *LEARNING_SETTING_KEYS,
         # M-013 / F-118: evidence.video.enabled merged into the shipped catalog.
         *EVIDENCE_SETTING_KEYS,
+        # M-010 / F-105: explorer.context_aware.* merged into the shipped catalog.
+        *EXPLORER_SETTING_KEYS,
         # M-034 / F-112: models.routing_bindings merged into the shipped catalog.
         *ROUTER_SETTING_KEYS,
         # M-034 / F-113: models.recommend.* merged into the shipped catalog.

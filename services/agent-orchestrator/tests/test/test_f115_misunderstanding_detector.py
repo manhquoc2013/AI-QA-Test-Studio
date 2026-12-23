@@ -48,6 +48,7 @@ from learning_oracle_support import (
     setting_spec,
     snapshot_counts,
 )
+from usage_oracle_support import provider_body
 
 MIS_MODULE = "app.learning.misunderstanding"
 ROUTE = "/learning/misunderstanding-scan"
@@ -128,6 +129,18 @@ def _seed_case_with_chunk(
 
 def _entry_rows(conn: Any, project_id: str = PROJECT_ID) -> list[dict[str, Any]]:
     return learning_rows(conn, project_id, source_kind="learning.misunderstanding")
+
+
+def _product_counts(conn: Any) -> dict[str, int]:
+    """Row counts for every table except the ``llm_usage`` call ledger.
+
+    A failed judge still burns AgentRuntime retry attempts and each attempt
+    appends one ``llm_usage`` row (F-127 AC-19/AC-20); no case, review flag,
+    learning entry or other product row may change on that failure.
+    """
+    counts = snapshot_counts(conn)
+    counts.pop("llm_usage", None)
+    return counts
 
 
 # ------------------------------------------------------------------ AC-8
@@ -396,11 +409,15 @@ def test_ac11_aligned_no_context_judge_error_and_unknown_case(tmp_path, monkeypa
 
     # judge error -> typed F-127 error propagates, no entry, no flag, no partial writes
     broken = _judge_factory(settings, [("markerCBAD", "this is not json")])
-    counts_before = snapshot_counts(conn)
+    usage_before = snapshot_counts(conn)["llm_usage"]
+    counts_before = _product_counts(conn)
     with pytest.raises(Exception) as excinfo:
         scan(conn, settings, repo, broken, project_id=PROJECT_ID, case_ids=["TC-BAD"])
     assert getattr(excinfo.value, "code", None) == "judge_failed", excinfo.value
-    assert snapshot_counts(conn) == counts_before
+    assert _product_counts(conn) == counts_before
+    assert snapshot_counts(conn)["llm_usage"] > usage_before, (
+        "each failed judge attempt still writes its llm_usage ledger row"
+    )
     assert case_row(conn, "TC-BAD")["review_flag"] == "VERIFIED"
 
     # batch with one valid flagged case + one failing judge -> nothing persisted at all
@@ -412,12 +429,16 @@ def test_ac11_aligned_no_context_judge_error_and_unknown_case(tmp_path, monkeypa
             ("markerCBAD", "this is not json"),
         ],
     )
-    counts_before = snapshot_counts(conn)
+    usage_before_mixed = snapshot_counts(conn)["llm_usage"]
+    counts_before = _product_counts(conn)
     with pytest.raises(Exception):
         scan(
             conn, settings, repo, mixed, project_id=PROJECT_ID, case_ids=["TC-OK", "TC-BAD"]
         )
-    assert snapshot_counts(conn) == counts_before, "no partial entry/flag on a failing batch"
+    assert _product_counts(conn) == counts_before, "no partial entry/flag on a failing batch"
+    assert snapshot_counts(conn)["llm_usage"] > usage_before_mixed, (
+        "judge attempts in a failing batch still write llm_usage ledger rows"
+    )
     assert _entry_rows(conn) == []
 
     # unknown case id / case from another project -> case_not_found, 0 entries
@@ -440,7 +461,19 @@ def test_ac11_aligned_no_context_judge_error_and_unknown_case(tmp_path, monkeypa
     assert _entry_rows(conn) == []
     assert case_row(conn, "TC-AL")["review_flag"] == "VERIFIED"
 
-    # route mapping: 404 case_not_found and 422 extra-field rejection
+    # route mapping: 404 case_not_found and 422 extra-field rejection.
+    # F-127 resolves models before reading cases (cross_model.py:425), so the route's
+    # 404 path is only reachable once a cross-model binding exists (F-127 AC-19 style).
+    seeded = client.put(
+        "/models/providers/pjudge11",
+        json={**provider_body("pjudge11", JUDGE_HOST), "if_revision": 0},
+    )
+    assert seeded.status_code == 200, seeded.text[:300]
+    seeded = client.put(
+        "/models/bindings",
+        json={"bindings": binding_map("pjudge11"), "if_revision": 0},
+    )
+    assert seeded.status_code == 200, seeded.text[:300]
     resp_404 = client.post(
         ROUTE, json={"project_id": PROJECT_ID, "case_ids": ["TC-OTHER"]}
     )
@@ -569,13 +602,17 @@ def test_ac13_route_token_gate_project_scope_masking_usage_and_settings(tmp_path
         assert cross.status_code == 200, cross.text[:300]
 
         # --- project data with a secret sentinel in title/chunk/hint
+        # F-127 _ground_case ANDs every query token, so the title query misses (it
+        # carries ``api_key:`` which the chunk deliberately does not). Seeding the
+        # chunk with ``verify`` makes the objective field query ("verify refund ...
+        # markerC13") match every token, so the judge runs (F-127 AC-20 style).
         _seed_case_with_chunk(
             conn,
             "TC-13",
             "markerC13",
             chunk_id="CH-13",
             title_extra=f"api_key: {API_KEY_SENTINEL}",
-            chunk_extra=f"password: {API_KEY_SENTINEL}",
+            chunk_extra=f"verify password: {API_KEY_SENTINEL}",
         )
         # a different project's learning entry must never surface in this project's listing
         from app.memory.store import MemoryStore as Store

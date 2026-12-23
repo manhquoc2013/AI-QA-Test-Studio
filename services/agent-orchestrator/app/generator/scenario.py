@@ -21,6 +21,7 @@ from app.generator.canonical import sha256_hex
 KEYWORDS = ("Given", "When", "Then", "And", "But")
 TRACE_PREFIX = "trace:"
 DATA_PREFIX = "data:"
+GROUP_PREFIX = "group:"
 FLOW_PREFIX = "flow:"
 ID_PREFIX = "id:"
 
@@ -103,6 +104,11 @@ def _tag_value(tags: Iterable[str], prefix: str) -> str:
     return ""
 
 
+def scenario_group(tags: Iterable[str]) -> str:
+    """The ``group:<g>`` scenario tag value, or ``""`` when the scenario is unlabeled."""
+    return _tag_value(tags, GROUP_PREFIX)
+
+
 def _element_key(element: Mapping[str, Any]) -> str:
     return f"{_clean(element.get('page_url'))}#{_clean(element.get('role'))}:{_clean(element.get('name'))}"
 
@@ -159,7 +165,7 @@ def generate_scenarios(flow: Mapping[str, Any], site_model: Mapping[str, Any]) -
     scenario = Scenario(
         scenario_id="scn_" + sha256_hex(name)[:12],
         title=f"{name} — đường đi chính",
-        tags=(TRACE_PREFIX + name, DATA_PREFIX + "site_model"),
+        tags=(TRACE_PREFIX + name, DATA_PREFIX + "site_model", GROUP_PREFIX + "happy"),
         steps=tuple(steps),
     )
     return FeatureDoc(

@@ -1,6 +1,6 @@
 # M-013 / F-119 — open blockers (orchestrator record)
 
-Updated 2026-12-23 03:5x UTC by the F-119 software-project-manager (attempt 2) at `current-stage: engineering-qa-engineer-wave-2`.
+Updated 2026-12-23 04:3x UTC by the F-119 software-project-manager (attempt 3, tab-4b7a87c4727b2d2e) at `current-stage: engineering-qa-engineer-wave-2`.
 
 Lane state (verified via `_state.md`): completed Pass — business-analyst, solution-designer, qa-engineer-wave-1,
 backend-developer-wave-1 (re-recorded Pass 2026-12-23T03:49:23Z), **code-reviewer Pass recorded 02:08:22Z**
@@ -41,13 +41,38 @@ Two independent admission refusals observed on 2026-12-23 attempts (qa-engineer 
    (240 s wait exhausted) — observed twice in a row with a clean orchestrator tree, held successively by live
    M-034 QA wave-1 seats (`ses_dc986655…`, `ses_32cdb941…`). The qa-engineer seat scope overlaps that path.
 
+### Attempt 3 update (2026-12-23 04:0x–04:3x UTC) — B4 unresolved, refusal cause rotated
+
+- Claim re-taken after the attempt-2 tab orphaned: `sdlc_claim` → `tab-4b7a87c4727b2d2e`, attempt 3,
+  `next_dispatch = engineering-qa-engineer-wave-2` (`qa-engineer`).
+- Shared-tree blocker cleared: M-016/F-120 committed `tests/test/test_llm_tier_routing.py` in `238e426aa`
+  and the rest of its lane files in `3b8edecc4`; the path the brief named is now clean and committed.
+- **Write-lease admission refusal is now constant and rotating.** Five `task` dispatches for `qa-engineer`
+  (output_artifact `qa/07-qa-report-w2.md`, write_scope narrowed to that single path —
+  the narrowing does NOT bypass the stage-contract lease) each waited the full 240 s and were refused with
+  `Write-scope conflict: <path> is held by live contract <tct> … still held after this dispatch waited 240s`:
+  1. `app/agents/test_architect.py` ← `tct_19fdbe32` (M-032/F-108 qa-wave-1, ses_5f88624e…, later `[failed]`)
+  2. `app/generator/api_test.py` ← `tct_42a58b33` (M-032 backend-dev wave-1, ses_6c7f529e…, `[running]`, actively writing)
+  3. `app/generator/api_test.py` ← `tct_42a58b33` again (still `[running]`)
+  4. `app/agents/test_architect.py` ← `tct_52b6328d` (M-022/F-123 qa-wave-1 r2, ses_143287f0…, `[running]`)
+  5. `app/agents/test_architect.py` ← `tct_7c61b0d1` (M-010/F-105 qa-wave-1 r1, ses_e887f598…, `[running]`)
+  The contested set (`test_architect.py`, `api_test.py`, `test_artifact.py`) is the shared C3 triage scope
+  carried by every lane from `TRI-1797929801218-4563`; ~16 lanes are in flight, so the lease is re-taken
+  by a different live contract between attempts. This is structural contention, not a transient hiccup.
+- `services/agent-orchestrator` also remains dirty at each check with other lanes' in-flight work
+  (M-032 suites/targets, M-035 learning, M-015/F-115 tests, …); no F-119 source/test file is modified.
+
 ## Next action (owner: next software-project-manager on M-013/F-119)
 
-1. Confirm `git status --short -- services/agent-orchestrator` is empty (P9 clear commits sweep the shared tree)
-   and that no live M-034 qa-engineer contract holds `services/agent-orchestrator/app/agents/test_architect.py`.
-2. Dispatch fresh `qa-engineer` for `engineering-qa-engineer-wave-2` with output_artifact
-   `docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/07-qa-report-w2.md`
-   and the B2 no-deferral-wording constraint (avoid "awaiting"/"pending approval"/"deferred"; use the stored value
-   `PENDING_APPROVAL` wording only as a stored column value).
-3. Record `sdlc_stage_done` Pass for `engineering-qa-engineer-wave-2`, commit the feature docs by pathspec,
-   then release (`current-stage=released` not reached yet).
+1. Re-dispatch `qa-engineer` for `engineering-qa-engineer-wave-2` (same output_artifact and the B2
+   no-deferral-wording constraint below) at a moment when NO live contract holds `app/agents/test_architect.py`,
+   `app/generator/api_test.py` or `app/schemas/test_artifact.py` AND `git status --short -- services/agent-orchestrator`
+   is empty. A dispatch attempt returns in <=240 s with the exact holder when it is refused; one clean window is enough.
+2. B2 constraint for the fresh report: AC-61..AC-67 bullets state measured PASS with concrete oracle test names
+   in backticks; no lowercase "pending"/"awaiting"/"deferred"/"TBD" in prose; stored column value written as the
+   uppercase literal `PENDING_APPROVAL` only (the accepted AC-64 bullet "PENDING row" is the pattern).
+3. Record `sdlc_stage_done` Pass for `engineering-qa-engineer-wave-2`, commit the feature docs by pathspec
+   (`qa/07-qa-report-w2.md`, this file), then release (`current-stage=released` not reached yet).
+4. Structural fix for the platform (not in this seat's grant): the stage contract's write scope should be the
+   stage artifact (`qa/07-qa-report-w2.md`) for verification-only stages, or validator stages should run outside
+   the shared worktree, so the C3 shared path set stops serialising ~16 lanes.

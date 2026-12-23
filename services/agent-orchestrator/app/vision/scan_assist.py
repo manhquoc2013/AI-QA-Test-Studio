@@ -19,7 +19,12 @@ from dataclasses import dataclass, field
 from typing import Any, Mapping
 
 from app.security.secret_masker import mask
-from app.vision.capture import CaptureError, VisionCapturePipeline
+from app.vision.capture import (
+    CaptureError,
+    RawCapture,
+    ScreenMeta,
+    VisionCapturePipeline,
+)
 from app.vision.grounding import _RAW_HTML_RE, parse_bbox_norm
 from app.vision.policy import VisionPolicy, VisionTraceStore
 from app.vision.redact import (
@@ -239,10 +244,11 @@ def _redaction_elements(envelope: Mapping[str, Any]) -> tuple[dict[str, Any], ..
     out: list[dict[str, Any]] = []
     for node in _nodes(envelope):
         role = str(node.get("role") or "").strip().lower()
+        name = str(node.get("name") or "").strip().lower()
         text = " ".join(
             str(part or "") for part in (node.get("name"), node.get("value"))
         ).strip()
-        if "password" in role:
+        if "password" in role or "password" in name:
             sensitive_kind = "password"
         elif text and _looks_sensitive(text):
             sensitive_kind = "pii_text"
@@ -400,6 +406,59 @@ def _valid_viewport(viewport: Any) -> bool:
             for part in viewport
         )
     )
+
+
+def _merge_raw_capture(
+    raw: Any, extra_elements: tuple[Any, ...]
+) -> Any:
+    """Union envelope redaction elements into a ``RawCapture`` meta (D4)."""
+    if not isinstance(raw, RawCapture):
+        return raw
+    meta = raw.meta
+    if meta is None or not extra_elements:
+        return raw
+    merged_meta = ScreenMeta(
+        viewport=meta.viewport,
+        elements=tuple(meta.elements) + extra_elements,
+        sensitive_regions=tuple(meta.sensitive_regions),
+    )
+    return RawCapture(png=raw.png, meta=merged_meta)
+
+
+class _EnvelopeRedactionSeam:
+    """Wrap a capture seam so envelope redaction elements reach every path.
+
+    ``VisionCapturePipeline`` ignores its constructor ``elements`` whenever the
+    seam returns a ``RawCapture`` and plans redaction from ``raw.meta`` only; this
+    adapter preserves the seam's return shape and failure semantics (``meta=None``
+    still fails closed) while merging the envelope regions into that meta.
+    """
+
+    def __init__(self, seam: Any, elements: tuple[Any, ...]) -> None:
+        self._seam = seam
+        self._elements = tuple(elements)
+
+    def capture(self, viewport: tuple[int, int]) -> Any:
+        seam = self._seam
+        if hasattr(seam, "capture"):
+            raw = seam.capture(viewport)
+        elif callable(seam):
+            raw = seam()
+        else:
+            raw = seam
+        return _merge_raw_capture(raw, self._elements)
+
+
+def _wrap_capture_seam(
+    capture: Any, elements: tuple[Any, ...]
+) -> Any:
+    if (
+        hasattr(capture, "capture")
+        or callable(capture)
+        or isinstance(capture, RawCapture)
+    ):
+        return _EnvelopeRedactionSeam(capture, elements)
+    return capture
 
 
 # `_RAW_HTML_RE` is reused from the grounding guard so both paths reject the
@@ -612,11 +671,13 @@ class VisionScanAssist:
 
             # D4: capture -> redact -> verify -> byte cap in memory only.
             summary_text = _summary_text(request.envelope, viewport)
+            redaction_elements = _redaction_elements(request.envelope)
+            seam = _wrap_capture_seam(capture, redaction_elements)
             try:
                 image = VisionCapturePipeline(
-                    capture,
+                    seam,
                     viewport=viewport,
-                    elements=_redaction_elements(request.envelope),
+                    elements=redaction_elements,
                     text=summary_text,
                 ).capture_redacted(max_image_bytes=resolved.max_image_bytes)
             except CaptureError as exc:

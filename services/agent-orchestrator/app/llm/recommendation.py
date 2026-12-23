@@ -15,7 +15,7 @@ from __future__ import annotations
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any, Mapping
 
-from app.agents import catalog
+from app.agents import catalog as role_catalog
 from app.settings.registry import SettingKey, UnknownSettingKey
 
 MIN_CALLS_KEY = "models.recommend.min_calls"
@@ -171,7 +171,7 @@ def _sufficient(row: Mapping[str, Any], min_calls: Any) -> bool:
 def _tier_for(role: str, role_tiers: Mapping[str, Any] | None) -> int:
     if isinstance(role_tiers, Mapping) and isinstance(role_tiers.get(role), int):
         return int(role_tiers[role])
-    catalog_tier = catalog.tier_for_role(role)
+    catalog_tier = role_catalog.tier_for_role(role)
     return catalog_tier if isinstance(catalog_tier, int) else 2
 
 
@@ -197,7 +197,11 @@ def _quality_gate(
     candidate_quality = _dec(candidate.get("quality"))
     if current_quality is not None and candidate_quality is not None:
         tol = _dec(tolerance) or Decimal(0)
-        return bool(candidate_quality + tol >= current_quality)
+        if candidate_quality + tol < current_quality:
+            # AC-8(b): a quality regression beyond tolerance is rejected, not accepted.
+            return None
+        return True
+    # BR-8: missing quality disables the comparison (not comparable, still accepted).
     return False
 
 
@@ -330,10 +334,11 @@ def _pick_error_rate(
         candidate_error = _dec(row.get("error_rate"))
         if candidate_error is None or candidate_error >= current_error:
             continue
-        gate = _quality_gate(current, row, model, tier, catalog_map, tolerance)
-        if gate is None:
-            continue
-        candidates.append((_cost_rank(row), row, gate))
+        # AC-8(a): only a lower error_rate is required; quality is reported, not gated.
+        comparable = bool(
+            current.get("quality") is not None and row.get("quality") is not None
+        )
+        candidates.append((_cost_rank(row), row, comparable))
     if not candidates:
         return None
     _, row, gate = min(candidates, key=lambda item: item[0])
@@ -444,17 +449,35 @@ def recommend(
     *,
     scope: str = "global",
     scope_id: str = "",
+    project_id: str | None = None,
+    run_id: str | None = None,
     role: str | None = None,
+    quality_map: Mapping[tuple[str, str], Any] | None = None,
+    catalog: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Read-only recommendation pass for the current bindings (AC-10..AC-12)."""
     from app.llm.usage import role_model_stats
     from app.models.bindings import read_bindings
     from app.models.pricing_catalog import PRICING_CATALOG
 
+    catalog_price_map: Mapping[str, Any] = (
+        catalog if isinstance(catalog, Mapping) else PRICING_CATALOG
+    )
+    canonical: str | None = None
+    if role is not None:
+        canonical = role_catalog.normalize_role(role)
+        if canonical is None:
+            raise ValueError(f"unknown role {role!r}")
+    if project_id is not None:
+        # Design seams line 31: project-scope ladder when a project filter is given.
+        scope, scope_id = "project", project_id
     thresholds = read_recommend_thresholds(settings, scope=scope, scope_id=scope_id)
-    canonical = catalog.normalize_role(role) if role is not None else None
-    stats = role_model_stats(conn, role=canonical)
-    scored = score_pairs(stats, quality_map=None, min_calls=thresholds["min_calls"])
+    stats = role_model_stats(
+        conn, project_id=project_id, run_id=run_id, role=canonical
+    )
+    scored = score_pairs(
+        stats, quality_map=quality_map, min_calls=thresholds["min_calls"]
+    )
     try:
         bindings, _ = read_bindings(settings, scope=scope, scope_id=scope_id)
     except UnknownSettingKey:
@@ -466,13 +489,13 @@ def recommend(
         if isinstance(entry, Mapping) and isinstance(entry.get("model"), str) and entry["model"]:
             current_models[name] = entry["model"]
     role_tiers = {
-        name: (catalog.tier_for_role(name) or 2) for name in current_models
+        name: (role_catalog.tier_for_role(name) or 2) for name in current_models
     }
     suggestions = build_suggestions(
         scored,
         thresholds=thresholds,
         current_models=current_models,
-        catalog=PRICING_CATALOG,
+        catalog=catalog_price_map,
         role_tiers=role_tiers,
     )
     return {"suggestions": suggestions, "thresholds": thresholds}

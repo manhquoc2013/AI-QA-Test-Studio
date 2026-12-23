@@ -253,13 +253,12 @@ def test_ac8_error_rate_reason_and_priority_over_cost_and_catalog(h: Any) -> Non
 def test_ac8_cost_reason_quality_tolerance_and_min_saving(h: Any) -> None:
     rec = _rec()
     thresholds = _thresholds(h, rec)
-    # equal error rates; current is expensive (2.50 USD/MTok > 5? no: below threshold
-    # still suggested because the rule is "candidate cheaper by >= min_saving_pct and
-    # current cost exceeds threshold"; assert the labelled boundary behaviour instead)
+    # ruling (a): reason="cost" needs current cost > 5.0 USD/MTok. Current 6.0 USD/MTok
+    # (6.0e-6 USD/token) and a candidate 0.36e-6 => 94% saving, quality 0.86 >= 0.90 - 0.05.
     current = _pair("test_architect", "gpt-4o", calls=25, error_rate=0.02,
-                    cost_per_token=2.5e-6, quality=0.90)
+                    cost_per_token=6.0e-6, quality=0.90)
     good = _pair("test_architect", "gpt-4o-mini", calls=25, error_rate=0.02,
-                 cost_per_token=0.15e-6, quality=0.86)  # 0.86 >= 0.90 - 0.05
+                 cost_per_token=0.36e-6, quality=0.86)  # 0.86 >= 0.90 - 0.05
     suggestions = rec.build_suggestions(
         _strip([current, good]),
         thresholds=thresholds,
@@ -273,9 +272,19 @@ def test_ac8_cost_reason_quality_tolerance_and_min_saving(h: Any) -> None:
     assert item["estimated_saving_pct"] == pytest.approx(94.0, abs=0.1)
     assert item["calls"] == 25
 
-    # quality below current - tolerance: candidate rejected
+    # cost threshold boundary: a current cost at/below 5.0 USD/MTok never yields reason=cost
+    cheap_current = _pair("test_architect", "gpt-4o", calls=25, error_rate=0.02,
+                          cost_per_token=2.5e-6, quality=0.90)
+    assert rec.build_suggestions(
+        _strip([cheap_current, good]),
+        thresholds=thresholds,
+        current_models={"test_architect": "gpt-4o"},
+        role_tiers={"test_architect": 2},
+    ) == []
+
+    # quality below current - tolerance: candidate rejected (0.84 < 0.90 - 0.05)
     too_low = _pair("test_architect", "gpt-4o-mini", calls=25, error_rate=0.02,
-                    cost_per_token=0.15e-6, quality=0.84)
+                    cost_per_token=0.36e-6, quality=0.84)
     assert rec.build_suggestions(
         _strip([current, too_low]),
         thresholds=thresholds,
@@ -283,9 +292,9 @@ def test_ac8_cost_reason_quality_tolerance_and_min_saving(h: Any) -> None:
         role_tiers={"test_architect": 2},
     ) == []
 
-    # saving under min_saving_pct (25%): 10% cheaper is not suggested
+    # saving under min_saving_pct (25%): 5.4e-6 vs 6.0e-6 is 10% cheaper, not suggested
     weak = _pair("test_architect", "gpt-4o-mini", calls=25, error_rate=0.02,
-                 cost_per_token=2.25e-6, quality=0.90)
+                 cost_per_token=5.4e-6, quality=0.90)
     assert rec.build_suggestions(
         _strip([current, weak]),
         thresholds=thresholds,

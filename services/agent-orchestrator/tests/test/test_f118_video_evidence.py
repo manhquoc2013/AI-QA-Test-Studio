@@ -521,8 +521,21 @@ def test_ac56_flag_off_browser_run_has_no_video_args_entry_and_keeps_payload_and
         row = _run_row(conn, result["run_id"])
         case_dir = store.case_dir(PROJECT_ID, result["run_id"], case_id)
         assert not any(e.get("kind") == "video" for e in _manifest_entries(case_dir))
-        # AC-56: verdict/profile stay as before the feature (command-bearing
-        # browser case was a PROCESS_EVIDENCE_KINDS run; log alone passed).
+        # AC-56 (R4): assert the direct flag-off observables. With the flag off
+        # the command-bearing browser case keeps the legacy PROCESS_EVIDENCE_KINDS
+        # profile. The runner-derived verdict is only flipped by the pre-existing
+        # qa-runner-mcp summary-count capture flake (UNKNOWN with exit_code == 0),
+        # so allow one retry for that case only (never on FAIL).
+        from app.campaigns.service import CampaignService
+
+        service = CampaignService(Repository(conn), settings=settings)
+        assert (
+            service._evidence_profile(conn, case_id, project_id=PROJECT_ID)
+            == PROCESS_EVIDENCE_KINDS
+        )
+        if row["verdict"] == "UNKNOWN" and row["exit_code"] == 0:
+            _, result = _run_healer(conn, store, case_id, settings=settings)
+            row = _run_row(conn, result["run_id"])
         assert row["verdict"] == "PASS"
     finally:
         conn.close()

@@ -6,6 +6,7 @@
   {"ac_id": "AC-25", "file": "services/agent-orchestrator/tests/test/test_vision_scan_assist.py", "test_name": "test_ac25_model_reply_is_data"},
   {"ac_id": "AC-26", "file": "services/agent-orchestrator/tests/test/test_vision_scan_assist.py", "test_name": "test_ac26_failure_outcomes_one_row_no_raise"},
   {"ac_id": "AC-27", "file": "services/agent-orchestrator/tests/test/test_vision_scan_assist.py", "test_name": "test_ac27_zero_leak_scan_assist"},
+  {"ac_id": "AC-27", "file": "services/agent-orchestrator/tests/test/test_vision_scan_assist.py", "test_name": "test_ac27_envelope_only_redaction_raw_capture_seam"},
   {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_vision_policy_budget.py", "test_name": "test_f086_ac1_settings_keys_defaults_validation_and_shipped_composition"},
   {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_vision_policy_budget.py", "test_name": "test_f086_ac2_default_off_kill_switch_zero_capture_outbound_and_rows"},
   {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_vision_policy_budget.py", "test_name": "test_f086_ac6_trace_contract_closed_outcomes_cascade_and_frozen_schema"},
