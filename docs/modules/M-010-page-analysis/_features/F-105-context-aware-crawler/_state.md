@@ -3,27 +3,26 @@ feature-id: F-105
 feature-name: Context-aware Crawler & Generated Test Suite
 module-id: M-010
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T08:59:06Z
-last-updated: 2026-12-23T07:33:12Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T07:45:49Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:59:06Z
   engineering-solution-designer: 2026-12-23T04:42:56Z
   engineering-qa-engineer-wave-1: 2026-12-23T04:42:56Z
   engineering-backend-developer-wave-1: 2026-12-23T05:19:31Z
   engineering-qa-engineer-wave-2: 2026-12-23T07:33:12Z
+  engineering-code-reviewer: 2026-12-23T07:44:31Z
 output-mode: lean
 repo-type: mono
 repo-path: .
 project: ""
 docs-path: docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
-  - engineering-code-reviewer
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -50,6 +49,42 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T07:02:56Z
+  engineering-qa-engineer-wave-2:
+    verdict: Pass
+    artifact: docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T07:44:30Z
+    validation-receipt:
+      candidate:
+        revision: 93f094ed4c285890a1f97b496d5b768ceb716779
+        tree: 58d95dbf9fe9522f72c79fcb7f9570975414a19891409d9f575fa2316e527264
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
+        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
+        lane: M-010/F-105
+      stage: engineering-qa-engineer-wave-2
+      session: ses_cfcf579ca6530a54dbb575c4823c9bbd186e83fb53abe4fbd5487a65fdf57fa3
+      seat: qa-engineer
+      artifact: docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/qa/07-qa-report-w2.md
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T07:45:31Z
+    validation-receipt:
+      candidate:
+        revision: 93f094ed4c285890a1f97b496d5b768ceb716779
+        tree: 58d95dbf9fe9522f72c79fcb7f9570975414a19891409d9f575fa2316e527264
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
+        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
+        lane: M-010/F-105
+      stage: engineering-code-reviewer
+      session: ses_6423512b625d03f44623b3e481b0890e28c8e501d993609b34d3527cc281423f
+      seat: code-reviewer
+      artifact: docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/reviewer/08-review-report.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T08:59:06Z
@@ -96,6 +131,33 @@ deferred-defects:
 requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-23T07:33:12.710Z
   engineering-code-reviewer: 2026-12-23T07:33:12.710Z
+release-revision: 93f094ed4c285890a1f97b496d5b768ceb716779
+release-close-records:
+  docs/intel/knowledge/lesson/f-105-rework.md:
+    sha256: 1bd96bb5ac337de4d63c57d0c5d08a6fddfd21ff8fc503dbbb220109bdbdcc25
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-010--95fe43.md:
+    sha256: 2f14d7ae007b30bfda000a8d80b337bd4c21e3a4499aa7abf300341616e81015
+    shared: false
+  docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/release/10-release-note.md:
+    sha256: dc5942cef69aa0d263ea2d221da548b116f1b0ca494cdbe7c4c4d6671ca2a637
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py services/agent-orchestrator/tests/explorer/test_crawler_fixture.py services/agent-orchestrator/tests/explorer/test_element_form_fixture.py services/agent-orchestrator/tests/explorer/test_api_capture_har.py services/agent-orchestrator/tests/explorer/test_flow_graph_samples.py services/agent-orchestrator/tests/explorer/test_site_model_store.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_mcp_binding.py services/agent-orchestrator/tests/test/test_explorer_crawler.py services/agent-orchestrator/tests/test/test_explorer_element_model.py services/agent-orchestrator/tests/test/test_explorer_api_capture.py services/agent-orchestrator/tests/test/test_explorer_flow_graph.py services/agent-orchestrator/tests/test/test_explorer_site_model_store.py services/agent-orchestrator/tests/browser/test_mcp_binding_adapter.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Context-aware Crawler & Generated Test Suite
 
@@ -109,20 +171,18 @@ requeued-at:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 07:33Z)
-- engineering-code-reviewer: queued
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
+- engineering-code-reviewer: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1354 min against a triage budget of 61 min (its share of 306 min shared by 5 modules) (22.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 

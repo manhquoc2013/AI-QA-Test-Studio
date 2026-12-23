@@ -11,6 +11,8 @@ last-updated: 2026-12-23
 - Candidate parity: `git diff a0e46b0d..21306344e` for all 7 F-105 source/test files is empty; `ccc0f449a..21306344e` F-105 = `crawler.py` +2/−1 (R-9 comment-out) and `test_context_aware_crawler.py` +12/−3 (oracle + syntax asserts); `context_crawler.py`/`store.py`/`registry.py`/`server.py`/fixture byte-equal to lane blobs.
 - QA wave-1 rework section (`qa/07-qa-report-w1.md:69-90`): exact-file `pytest tests/explorer/test_context_aware_crawler.py -q` → `run_call_00_rS4L7iNQZ3JWNbiftwS93408`, 16 passed; `ai-kit-gate --scope white_box --module M-010/F-105` → 16/43/41 pass, 0 fail; ruff exit 0. Author receipts: exact-file 16 passed (`run_call_02_ObZpPtA0qo8qWJxXXeMO9093`), explorer 43, legacy+MCP 41. Tests not re-run by this seat: bash grant refuses python (policyBlocked); receipts above cover this content.
 - QA wave-2 report (`qa/07-qa-report-w2.md`) was removed from main by the rollback and must be re-recorded by QA wave-2 on this revision; release joins the two verdicts on `21306344e`.
+- Re-confirmed at HEAD `93f094ed4`: `git diff --stat 1f5cfa8ec..93f094ed4 -- services/ docs/intel/_gates.json` empty; verdict Pass; R-1..R-8 remain non-blocking recommendations/risks.
+- Fresh reviewer lint at HEAD `93f094ed4`: `python -m ruff check app tests` (cwd `services/agent-orchestrator`) → exit 0, `All checks passed!`; `crawler.py:381-383,436` and `test_context_aware_crawler.py:40` re-read and confirmed (valid `local@domain` sample, oracle byte-equal).
 
 ## Scope inspected
 Full read, no sampling: `crawler.py:374-388,430-440`; `test_context_aware_crawler.py:36-44,451-495,540-566,1055-1084`; rework diffs `ccc0f449a..21306344e`; dev report and QA wave-1 rework section; archived round-2 report body.
