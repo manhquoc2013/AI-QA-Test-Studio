@@ -11,7 +11,7 @@ depends-on:
   - M-015
 blocked-by: []
 created: 2026-12-19T02:49:27Z
-last-updated: 2026-12-23T09:49:10Z
+last-updated: 2026-12-23T09:54:13Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:49:27Z
@@ -92,7 +92,7 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-025-vision-fallback/reviewer/08-review-report.md
 kpi:
-  tokens-total: 121597197
+  tokens-total: 124086055
   cycle-time-start: 2026-12-19T02:49:27Z
   tokens-by-stage:
     engineering-business-analyst: 3439864
@@ -100,7 +100,7 @@ kpi:
     engineering-qa-engineer-wave-1: 3364960
     engineering-backend-developer-wave-1: 13092201
     engineering-qa-engineer-wave-2: 759574
-    engineering-code-reviewer: 1588903
+    engineering-code-reviewer: 2488858
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -112,8 +112,8 @@ kpi:
     engineering-qa-engineer-wave-1: 0.1134
     engineering-backend-developer-wave-1: 0.2186
     engineering-qa-engineer-wave-2: 0.0224
-    engineering-code-reviewer: 0.0453
-  cost-usd: 2.4802999999999997
+    engineering-code-reviewer: 0.0589
+  cost-usd: 2.5391999999999997
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -127,7 +127,7 @@ kpi:
     engineering-qa-engineer-wave-1: 1
     engineering-backend-developer-wave-1: 1
     engineering-qa-engineer-wave-2: 1
-    engineering-code-reviewer: 2
+    engineering-code-reviewer: 1
   first-code-at: 2026-12-21T02:22:32.840Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/vision_oracle_support.py
