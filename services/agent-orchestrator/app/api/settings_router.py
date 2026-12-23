@@ -176,7 +176,7 @@ def _validate_records(
             ) from None
         return
 
-    if key == "models.tier_bindings":
+    if key == "models.routing_bindings":
         if not isinstance(value, dict):
             return
         from app.llm.router import validate_tier_binding_map
@@ -194,15 +194,15 @@ def _validate_records(
             )
         except SettingValueError as exc:
             field = exc.field
-            if field and field.startswith("tier_bindings"):
-                field = "value" + field[len("tier_bindings") :]
+            if field and field.startswith("routing_bindings"):
+                field = "value" + field[len("routing_bindings") :]
             elif field:
                 field = f"value.{field}"
             else:
                 field = "value"
             raise SettingValueError(
                 exc.code,
-                f"models.tier_bindings: {exc}",
+                f"models.routing_bindings: {exc}",
                 key=key,
                 field=field,
                 expected=exc.expected,

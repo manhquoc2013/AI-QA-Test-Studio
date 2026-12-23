@@ -1,7 +1,7 @@
 """Role/tier model router (M-034 / F-112).
 
 ``decide_route`` is the pure decision: canonical role -> effective tier -> the
-``models.tier_bindings[<tier>]`` entry when one is present and usable, else the
+``models.routing_bindings[<tier>]`` entry when one is present and usable, else the
 role's ``models.bindings[role]`` entry, else no binding (a deterministic role).
 It performs no I/O and never mutates its inputs.
 
@@ -25,7 +25,7 @@ from app.models.bindings import validate_binding
 from app.models.providers import refuse
 from app.settings.registry import SettingKey, UnknownSettingKey
 
-TIER_KEY = "models.tier_bindings"
+TIER_KEY = "models.routing_bindings"
 TIERS: tuple[str, ...] = ("1", "2", "3", "4")
 
 #: M-034 / OD-1: the one tier -> binding map key (object, default ``{}``).
@@ -210,7 +210,7 @@ def decide_route(
 
 
 def read_tier_map(settings: Any, *, scope: str = "global", scope_id: str = "") -> dict[str, Any]:
-    """The stored ``models.tier_bindings`` map at the scope; unknown key -> ``{}``."""
+    """The stored ``models.routing_bindings`` map at the scope; unknown key -> ``{}``."""
     if settings is None:
         return {}
     try:
@@ -267,8 +267,8 @@ def validate_tier_binding_map(value: Any, providers: Any) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise refuse(
             "invalid_type",
-            "tier_bindings must be an object of tier -> binding",
-            field="tier_bindings",
+            "routing_bindings must be an object of tier -> binding",
+            field="routing_bindings",
             expected="object",
         )
     if isinstance(providers, Mapping):
@@ -285,11 +285,11 @@ def validate_tier_binding_map(value: Any, providers: Any) -> dict[str, Any]:
         if not isinstance(tier, str) or tier not in TIERS:
             raise refuse(
                 "invalid_type",
-                f"tier_bindings.{tier}: tier must be one of {list(TIERS)}",
-                field=f"tier_bindings.{tier}",
+                f"routing_bindings.{tier}: tier must be one of {list(TIERS)}",
+                field=f"routing_bindings.{tier}",
                 expected='"1".."4"',
             )
-        entry = validate_binding(raw, f"tier_bindings.{tier}", by_id)
+        entry = validate_binding(raw, f"routing_bindings.{tier}", by_id)
         validated[tier] = entry.as_dict()
     return validated
 
