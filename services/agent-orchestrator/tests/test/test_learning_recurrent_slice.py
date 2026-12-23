@@ -15,11 +15,14 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.api.learning_recurrent_router import RecurrentIngestBody, router
+from app.learning.guidance import guidance_block
+from app.learning.hooks import after_recurrent_heal
 from app.learning.recurrent import (
     KIND_BY_PATCH_KIND,
     ingest_project_recurrent_failures,
     ingest_recurrent_failure,
 )
+from app.memory.store import MemoryStore
 from learning_oracle_support import (
     API_KEY_SENTINEL,
     MASKED_API_KEY,
@@ -147,6 +150,66 @@ def test_slice_disabled_and_invalid_inputs_write_nothing(tmp_path):
     )
     assert bad["status"] == "insufficient_evidence" and bad["created"] is False
     assert snapshot_counts(conn) == counts
+
+
+def test_slice_guidance_admits_only_learning_source_kinds(tmp_path):
+    conn, repo, settings, _case_id, _run_id, _refs = _seed(tmp_path)
+    store = MemoryStore(conn, repository=repo)
+    learned, learned_created = store.create(
+        PROJECT_ID,
+        "convention",
+        "token-slice-kind learned entry",
+        source_kind="learning.recurrent_failure",
+        provenance={"failure_signature": "sig-kind-1"},
+    )
+    assert learned_created, learned
+    excluded, excluded_created = store.create(
+        PROJECT_ID,
+        "convention",
+        "token-slice-kind guidance entry",
+        source_kind="learning.guidance",
+        provenance={"failure_signature": "sig-kind-2"},
+    )
+    assert excluded_created, excluded
+    block = guidance_block(
+        conn, settings, project_id=PROJECT_ID, query="token-slice-kind"
+    )
+    assert "learned entry" in block, block
+    assert "guidance entry" not in block, block
+
+
+def test_slice_recurrent_heal_hook_takes_case_and_run_id_for_producer_outcome(tmp_path):
+    conn, repo, settings, case_id, run_id, refs = _seed(tmp_path)
+    outcome = {
+        "status": "patch_persisted",
+        "label": "logic",
+        "signature": "sig-slice-hook",
+        "evidence_refs": refs,
+        "target": "step:2",
+        "patch_id": None,
+    }
+    # The real F-119 outcome omits case_id/run_id: without them nothing is written.
+    missing = after_recurrent_heal(
+        conn, settings, repo, project_id=PROJECT_ID, outcome=outcome
+    )
+    assert missing["status"] == "insufficient_evidence", missing
+    assert missing["created"] is False
+    assert learning_rows(conn, PROJECT_ID) == []
+
+    result = after_recurrent_heal(
+        conn,
+        settings,
+        repo,
+        project_id=PROJECT_ID,
+        outcome=outcome,
+        case_id=case_id,
+        run_id=run_id,
+    )
+    assert result["status"] == "ok" and result["created"] is True, result
+    rows = learning_rows(conn, PROJECT_ID)
+    assert len(rows) == 1 and rows[0]["kind"] == "convention"
+    prov = parse_provenance(rows[0])
+    assert prov["case_id"] == case_id and prov["run_id"] == run_id
 
 
 def test_slice_route_mounted_and_body_forbids_extra():

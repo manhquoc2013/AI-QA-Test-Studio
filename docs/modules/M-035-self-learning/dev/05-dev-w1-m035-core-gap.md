@@ -1,29 +1,35 @@
-# WO-m035-core-gap — F-114 + shared learning seams (re-dispatch report)
+# WO-m035-core-gap — F-114 + shared learning seams
 
-**Verdict:** Blocked (F-114/F-115 product slices and shared seams are implemented and green; this dispatch's only open work order is WO-m035-recurrent / F-116, whose frozen oracle has 4 defects owned by `qa-engineer`).
-**Authoritative per-WO report:** `docs/modules/M-035-self-learning/dev/05-dev-w1-m035-recurrent.md` (this file exists because the stored task contract declares it as the required output path).
+**Verdict:** Pass (rework: code-reviewer + QA wave-2 findings addressed)
+**Scope delivered:** F-114 coverage-gap synthesis + shared settings/store/guidance/hooks seams; rework fixed S-1 and R-1 inside the three work orders.
 
-## Delivered in this attempt (WO-m035-recurrent, F-116)
-- `services/agent-orchestrator/app/learning/recurrent.py` (NEW)
-- `services/agent-orchestrator/app/api/learning_recurrent_router.py` (NEW)
-- `services/agent-orchestrator/app/api/learning_router.py` (mounts recurrent router; `server.py` untouched)
-- `services/agent-orchestrator/app/learning/guidance.py` (ranking fix for AC-16)
-- `services/agent-orchestrator/tests/test/test_learning_recurrent_slice.py` (NEW)
+## Work orders delivered
+- WO-m035-core-gap → `implemented`; WO-m035-misunderstanding → `implemented`; WO-m035-recurrent → `implemented`.
+- Rework: S-1 (guidance kind filter) and R-1 (recurrent-heal hook provenance gap) fixed; S-2 is design intent for `solution-designer` (design plan, not this seat's write scope). QA wave-2 reported no product/oracle defect.
 
-## Commands and results
-- (cwd `services/agent-orchestrator`) `pytest tests/test/test_learning_recurrent_slice.py -q` → 3 passed, exit 0 (`run_call_00_19nWKX911o0u870rU0Q78006`).
-- (cwd `services/agent-orchestrator`) `pytest tests/test/test_f116_recurrent_failure_optimizer.py -q` → 3 passed / 4 failed, exit 1 (`run_call_00_kKrJtFYHddkXgnbrBNeF9333`); failures are frozen-oracle defects (FK fixture inserts AC-14/AC-15, FTS shadow-table count AC-16, self-contradictory other-project assertion AC-20).
-- (cwd `services/agent-orchestrator`) `python -m ruff check app tests` → exit 0 `All checks passed!`
-- (repo root) `python scripts/check_layers.py` → exit 0 `check_layers: OK — 227 file(s) scanned, imports clean`
+## Files changed (rework)
+- `services/agent-orchestrator/app/learning/guidance.py:13,70` — filter `source_kind in LEARNING_SOURCE_KINDS` (was `startswith("learning.")`), so a `learning.guidance` row can never be re-injected as learned guidance (S-1).
+- `services/agent-orchestrator/app/learning/hooks.py:82-121` — `after_recurrent_heal(..., case_id=None, run_id=None)` merges supplied ids into a Mapping `outcome` only when absent; the real F-119 `recurrent_healing` outcome omits both (R-1). Additive keyword-only, existing callers unchanged.
+- `services/agent-orchestrator/tests/test/test_learning_recurrent_slice.py` — 2 new slice tests (red then green) proving S-1 and R-1.
+- Earlier delivery unchanged: `app/learning/*`, `app/api/learning_router.py`, `app/api/learning_recurrent_router.py`, `server.py:164,483`, three slice tests.
+
+## Tests owed (cwd `services/agent-orchestrator`)
+- `pytest tests/test/test_learning_recurrent_slice.py -q`: red `run_call_00_eWZvV4B9s7pwuctfuhag4845` — 2 failed / 5, exit 1 (prefix filter admitted `learning.guidance`; hook rejected `case_id` kwarg) → green `run_call_00_1a0ae5htfjdKLvDse8NA8356` — 5 passed / 5, exit 0.
+- Six-file battery (`test_f114_coverage_gap_synthesis.py`, `test_f115_misunderstanding_detector.py`, `test_f116_recurrent_failure_optimizer.py`, 3 `test_learning_*_slice.py`): `run_call_00_OkgU0VxVvN1rhPeVYWIm4128` → **38 passed / 38 total**, exit 0, 5.04s. Frozen oracles untouched.
+- New tests guard: guidance admits only `LEARNING_SOURCE_KINDS`; hook turns a producer outcome without ids into `insufficient_evidence` (0 writes) and ingests with merged `case_id`/`run_id`.
+
+## Build, lint and typecheck
+- `python -m ruff check app tests` (cwd `services/agent-orchestrator`, post-fix) → exit 0 `All checks passed!`
+- `python scripts/check_layers.py` (repo root, post-fix) → exit 0 `check_layers: OK — 235 file(s) scanned, imports clean`
 - typecheck: NONE (Python service).
 
-## State of earlier work orders (not re-edited, verified via F-114/F-115 artifacts and this run)
-- WO-m035-core-gap: settings/store/guidance/coverage_gap/hooks/misunderstanding + learning_router + server.py merge/mount — present on disk.
-- WO-m035-misunderstanding: `misunderstanding.py` + `POST /learning/misunderstanding-scan` — present; QA previously confirmed AC-11/AC-13 oracle fixes.
-
 ## Data and contract changes
-- none: 0 DDL, `SCHEMA_VERSION` unchanged, 0 new deps, `learning.enabled` default false.
+- none persisted: 0 DDL (`SCHEMA_VERSION=10` unchanged), 0 deps; hook signature additive-optional, rollback = revert filter + drop the two kwargs.
+
+## Method
+- Design plan `#seams-and-contracts` Setting/Store/Guidance/F-114/Hooks (OD-1/OD-2/OD-4/OD-7); `MemoryStore` reuse, no LLM when disabled.
 
 ## Open risks with owner
-- Frozen oracle fixes for F-116 AC-14/15/16/20 — `qa-engineer`.
-- `guidance.py` ranking vs design "keep bm25 order" — `solution-designer`.
+- S-2: `guidance.py` re-ranks FTS candidates (confidence/updated_at/rowid) vs design "keep bm25 order"; AC-16 passes as written — `solution-designer`.
+- R-1 host wiring: `runner_healer.py` should call `after_recurrent_heal(..., case_id=item["case_id"], run_id=run_id)`; M-035 side is ready — `orchestrator` / M-013 owner.
+- `qa/acceptance-map.json` still carries wave-1 baseline `status: "fail"` text — `qa-engineer`.
