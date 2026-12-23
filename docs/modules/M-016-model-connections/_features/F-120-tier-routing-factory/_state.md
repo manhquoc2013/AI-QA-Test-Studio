@@ -7,15 +7,15 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:02Z
-last-updated: 2026-12-23T08:12:30Z
-current-stage: engineering-code-reviewer
+last-updated: 2026-12-23T08:40:59Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:02Z
   engineering-solution-designer: 2026-12-23T01:53:52Z
   engineering-qa-engineer-wave-1: 2026-12-23T01:53:52Z
   engineering-backend-developer-wave-1: 2026-12-23T02:48:56Z
-  engineering-qa-engineer-wave-2: 2026-12-23T04:32:23Z
-  engineering-code-reviewer: 2026-12-23T04:32:23Z
+  engineering-code-reviewer: 2026-12-23T08:32:39Z
+  engineering-qa-engineer-wave-2: 2026-12-23T08:40:59Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -23,7 +23,7 @@ project: ""
 docs-path: docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory
 intel-path: docs/intel
 stages-queue:
-  - engineering-code-reviewer
+  - engineering-qa-engineer-wave-2
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -50,41 +50,23 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T07:52:49Z
   engineering-code-reviewer:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T08:05:35Z
-    rework-receipt:
-      checkpoint: msg_2a1ef2804001mZbOpc8bI8LFw2
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated:
-        - engineering-qa-engineer-wave-2
-      round: 3
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
-  engineering-qa-engineer-wave-2:
-    verdict: Pass
-    artifact: docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/qa/07-qa-report-w2.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T08:12:29Z
+    completed-at: 2026-12-23T08:40:55Z
     validation-receipt:
       candidate:
-        revision: 722fbdc87661da06d87499f7736a382c43f9b7c0
-        tree: 54d2793680a90c41bfd45fe8d365948c7d3505fd18206a0029074f9e50aeb43f
+        revision: cbddbbe5c75e2f8e20e923653133e41ff98c16c2
+        tree: a30ddfc4e74ebc0b6a412663b813f97d6f12ab860080743960d9adb99a5a371c
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
-        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
+        gates: 97c3956bdadadde776f6caf536066ae15bc9187287d3e2ad2ba53d07a34b3cb1
+        inputs: 8d74320b3ab294be835567bd326f79f9a6a08ce0a18f5f277bdf696be70a8b8e
         lane: M-016/F-120
-      stage: engineering-qa-engineer-wave-2
-      session: ses_a0d06e665da9cf3911f1e772a56f9d33de4728c81cb413354b3717073bd82ab0
-      seat: qa-engineer
-      artifact: docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/qa/07-qa-report-w2.md
+      stage: engineering-code-reviewer
+      session: ses_33408e21792b6610e6968560e1a8bfb2a5db381e84cd1582bf217ad5b791b389
+      seat: code-reviewer
+      artifact: docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/reviewer/08-review-report.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:02Z
@@ -95,8 +77,8 @@ kpi:
   lane-class: C3
 escalated-from-class: ""
 rework-count:
-  engineering-code-reviewer: 1
-  engineering-qa-engineer-wave-2: 1
+  engineering-code-reviewer: 2
+  engineering-qa-engineer-wave-2: 3
 locked-fields: []
 version: 1
 partial-redo: []
@@ -110,10 +92,20 @@ feature-req: |
   dev-unit: ""
 clarification-notes: ""
 review-rounds:
-  engineering-code-reviewer: 3
+  engineering-code-reviewer: 8
 requeued-at:
-  engineering-code-reviewer: 2026-12-23T07:52:52.345Z
-  engineering-qa-engineer-wave-2: 2026-12-23T08:05:35.365Z
+  engineering-code-reviewer: 2026-12-23T08:32:39.157Z
+  engineering-qa-engineer-wave-2: 2026-12-23T08:32:39.157Z
+deferred-defects:
+  - stage: engineering-code-reviewer
+    code: SEAT_MUTATION_SHADOW
+    description: "[seat-mutation] Pass not accepted: 1 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view (`docs/intel/_run-claim.json`), and no other writer can be attributed, so the change is charged to this seat (mode=shadow). Charged file: docs/intel/_run-claim.json (shared claim ledger rewritten by other live sessions' heartbeats; engine bookkeeping, not F-120 content; committed at 5d83030ee). The report holds Pass on the merits at candidate 5d83030ee2bee74c837350bdc3ee2ef88faa09ae and there is no product defect — harness shared-tree refusal only. task_id: ses_1362150ccea25c52ebb1e6be7749dcfff6c25c502a35f532bb48617d763177c5. Next action: project manager defers this known defect and proceeds to release."
+    check: seat-mutation emission gate (SEAT_MUTATION_SHADOW) on docs/intel/_run-claim.json
+    task_id: ses_1362150ccea25c52ebb1e6be7749dcfff6c25c502a35f532bb48617d763177c5
+    deferred_by: ses_10e0a8cc240b6e1c92d138a3d8b5df28ffab489513f5f5d7cfbfce0fd4be5f3b
+    at: 2026-12-23T08:24:46Z
+reopened-at: 2026-12-23T08:32:39Z
+reopened-reason: stage_rollback via update_state
 ---
 # Pipeline State: Tier Routing in LLM Factory
 
@@ -127,20 +119,20 @@ requeued-at:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-code-reviewer: Changes-requested (2026-12-23)
-- engineering-qa-engineer-wave-2: Pass (2026-12-23)
+- engineering-code-reviewer: Pass (2026-12-23)
+- engineering-qa-engineer-wave-2: running (started 2026-12-23 08:40Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-code-reviewer** — Ready to start. Input: `docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/module-brief.md`.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/module-brief.md`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1390 min against a triage budget of 28 min (its share of 306 min shared by 11 modules) (50.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1419 min against a triage budget of 28 min (its share of 306 min shared by 11 modules) (51.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
-Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 

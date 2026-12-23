@@ -5,44 +5,25 @@ stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
 date: 2026-12-23
-source: feature-brief.md (AC-31..AC-37); ba/00-lean-spec.md; design/00-design-plan.md (rev 2, D1-D6); qa/07-qa-report-w1.md; qa/acceptance-map.json; dev/05-dev-w1-f-107-coverage-oracle-generation.md (S1 cleanup committed at 004981d21)
-revision: 4370f99ecfa2ecfb0159feb27a179fe70824d4ca
+source: feature-brief.md (AC-31..AC-37); ba/00-lean-spec.md; design/00-design-plan.md (rev 2, D1-D6); qa/07-qa-report-w1.md; qa/acceptance-map.json; dev/05-dev-w1-f-107-coverage-oracle-generation.md
+revision: aa5e4cd814299538f7c20c58808c48c253b7919f
 ---
 
 # F-107 Coverage Oracle Constrained Generation — QA wave 2 (verification)
 
-Re-run on the current clean tree. Revision pinned:
-`4370f99ecfa2ecfb0159feb27a179fe70824d4ca` (matches the validation revision). Delivered bytes are
-unchanged since `24452a304` (`git diff --stat 24452a304 HEAD -- app/generator
-tests/test/test_generator_oracle_quota.py tests/test/generator_fixtures.py` is empty, all paths
-under `services/agent-orchestrator`); the S1 cleanup (dead `"email"` literal key removed from
-`coverage.py` `_INPUT_TYPES`) is committed at `004981d21`. `git status --porcelain --
-services/agent-orchestrator/app services/agent-orchestrator/tests` is empty. cwd for every Python
-gate: `services/agent-orchestrator`. No production source or oracle test edited by this seat.
+Battery re-run on clean HEAD `aa5e4cd814299538f7c20c58808c48c253b7919f` (validation revision). Generator bytes and oracle test are unchanged (`git diff --stat HEAD -- services/agent-orchestrator/app/generator services/agent-orchestrator/tests/test/test_generator_oracle_quota.py` empty; `git status --porcelain` clean on those paths and the feature `qa/` dir). cwd for every Python gate: `services/agent-orchestrator`. No production source, oracle test, or acceptance-map row edited.
+Assumption: brief names `app/generator/quota.py`; delivered module is `app/generator/oracle_gen.py` (quota oracle in `coverage.py`, design D2/D4) — verification targeted the delivered files.
 
-Assumption: the brief names the new module `app/generator/quota.py`; delivered module is
-`app/generator/oracle_gen.py` (quota oracle in `coverage.py`, per design D2/D4).
+## Receipts (this attempt, `aa5e4cd814299538f7c20c58808c48c253b7919f`)
 
-## Receipts (executed this attempt on `4370f99ecfa2ecfb0159feb27a179fe70824d4ca`)
-
-- **Acceptance oracle** — `test_runner` `pytest -q tests/test/test_generator_oracle_quota.py`, cwd
-  `services/agent-orchestrator`, run `run_call_00_REGEtSHiMGzI7aM4fqw32609`: exit 0, **7 passed /
-  7 total**, 0 failed, 0 skipped, 0 collection errors.
-- **Regression slice** — `test_runner` `pytest -q tests/test/test_generator_coverage.py
-  tests/test/test_generator_scenario.py tests/test/test_generator_case_schema.py
-  tests/test/test_generator_script.py tests/test/test_generator_api_test.py
-  tests/test/test_generator_module_gate.py`, cwd `services/agent-orchestrator`, run
-  `run_call_01_C0IPKXulPt6eAmSmBs5X5988`: exit 0, **41 passed / 41 total**, 0 failed, 0 skipped.
-- **Lint** — `python -m ruff check app tests`, cwd `services/agent-orchestrator`, exit 0,
-  `All checks passed!` (this attempt).
-- **Layering** — `python scripts/check_layers.py`, cwd workspace root, exit 0, `check_layers: OK —
-  235 file(s) scanned, imports clean` (this attempt).
+- ORACLE — `test_runner` `pytest -q tests/test/test_generator_oracle_quota.py`, cwd `services/agent-orchestrator`, run `run_call_00_gNIUG6Y3OTRw7OxJMQ9F4445`: exit 0, **7 passed / 7 total**, 0 failed/skipped/collection errors.
+- REGR — `test_runner` `pytest -q` over `test_generator_coverage.py test_generator_scenario.py test_generator_case_schema.py test_generator_script.py test_generator_api_test.py test_generator_module_gate.py`, cwd `services/agent-orchestrator`, run `run_call_01_pGqiz6uCIjprXTzxkv8Y6808`: exit 0, **41 passed / 41 total**, 0 failed/skipped.
+- Lint — `python -m ruff check app tests`, cwd `services/agent-orchestrator`: exit 0, `All checks passed!`.
+- Layering — `python scripts/check_layers.py`, cwd workspace root: exit 0, `check_layers: OK — 235 file(s) scanned, imports clean`.
 
 ## Acceptance map — every AC-31..AC-37 row → executed node
 
-Rows mirror `qa/acceptance-map.json` (23 rows; no uncovered criterion). `ORACLE` =
-`run_call_00_REGEtSHiMGzI7aM4fqw32609`; `REGR` = `run_call_01_C0IPKXulPt6eAmSmBs5X5988`; all nodes
-under `services/agent-orchestrator/tests/test/`.
+Mirrors `qa/acceptance-map.json` (23 rows, no uncovered criterion); nodes under `services/agent-orchestrator/tests/test/`.
 
 | AC | Executed test nodes | Receipt | Result |
 |---|---|---|---|
@@ -56,15 +37,9 @@ under `services/agent-orchestrator/tests/test/`.
 
 ## Findings re-checked
 
-- **B1 / D6 empty-sample — resolved** (`oracle_gen.py:108-115` `_then_expected`; oracle 7/7 green).
-- **S1 dead `"email"` key — resolved and committed** (`004981d21`); oracle and regression pass on
-  those bytes. Residual note (non-blocking, owner qa-engineer): `input_type` sample provenance not
-  oracle-pinned.
-- **S2 (non-blocking, owner qa-engineer)** — orphan-edge flow (`element_missing`) and
-  `no_case`→`element_missing` gap-reason upgrade not pinned by an oracle node (scratch repro only).
-- **Partial oracles carried** — AC-33 maxlength boundary checked directly (13/14 chars), other
-  constraints as group label + payload distinctness; AC-31 broad reading incl. `edge` (`{happy: 1}`)
-  per lean spec; OD-1 defaults `NEGATIVE_QUOTA = 1`, no evidence ⇒ `no_boundary_evidence`.
+- **B1 / D6 empty-sample — resolved** (`oracle_gen.py` `_then_expected`; oracle 7/7 green).
+- **S1 dead `"email"` key — resolved** (`004981d21`); residual non-blocking (owner qa-engineer): `input_type` sample provenance not oracle-pinned.
+- **S2 (non-blocking, owner qa-engineer)** — orphan-edge flow `element_missing` and `no_case`→`element_missing` gap-reason upgrade covered only by scratch repro; follow-up oracle work in F-107 qa file.
+- **Partial oracles carried** — AC-33 maxlength boundary checked directly (13/14 chars), other constraints as group label + payload distinctness; AC-31 broad reading incl. `edge` (`{happy: 1}`); OD-1 defaults `NEGATIVE_QUOTA = 1`, no evidence ⇒ `no_boundary_evidence`.
 
-## Verdict — Pass (oracle 7/7 + regression 41/41 on `4370f99ec`; ruff and check_layers exit 0;
-every AC-31..AC-37 row mapped to an executed node with receipt)
+## Verdict — Pass (oracle 7/7 + regression 41/41 on `aa5e4cd81`; ruff and check_layers exit 0; every AC-31..AC-37 row mapped to an executed node with receipt)

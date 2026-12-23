@@ -7,30 +7,35 @@ verdict: Pass
 confidence: high
 features: [F-108, F-109]
 ac-covered: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12]
-validation-revision: 8161a8907f32c03ba6a58eec2c3ab23f6dfb0819
-revision-tested: 8161a8907
+validation-revision: 0ea974402d0681f55c60a4f1357dd8f2f26dbef0
+revision-tested: 0ea974402
 last-updated: 2026-12-23
 ---
-# M-032 — QA wave-2 (fresh re-certification after stage_rollback): WO-verify-gates
+# M-032 — QA wave-2 (re-certified after evidence-auditor rework): WO-verify-gates
 
 ## Summary — Pass (high)
 
-Fresh verification re-run on validation revision `8161a8907` (current HEAD during the run; HEAD advanced to `45997d4ed` by another lane's docs-only commit after the runs started, with **empty diff** under `services/agent-orchestrator/app`, `services/agent-orchestrator/tests`, `apps/desktop-ui/src`, `apps/desktop-ui/tests` and `scripts`). No product or test byte changed since candidate `b3f85fdd`.
+All three gates exit 0 on validation revision `0ea974402` (current HEAD): ruff (`All checks passed!`), `scripts/check_layers.py` (235 files, imports clean), and the exact M-032 pytest files (**27 passed, 27 total**, including the 12/12 AC oracle). The declared M-032 white-box scope in `docs/intel/_gates.json` (`white_box_scopes.M-032`, lines 150-153, both commands) runs green through `ai-kit-gate --scope white_box --module M-032` (`white_box: true`, `measured: true`, `gateFindings: []`, commands 27 pass + 44 pass). M-002/M-011/M-020 regression batteries are green.
 
-All three gates exit 0: ruff (`All checks passed!`), `scripts/check_layers.py` (235 files, imports clean), and the exact M-032 pytest files (**27 passed, 27 total**, including the 12/12 AC oracle). The declared M-032 white-box scope in `docs/intel/_gates.json` (`white_box_scopes.M-032`, lines 150-153, both commands) is present and runs green through `ai-kit-gate --scope white_box --module M-032`. M-002/M-011/M-020 regression batteries are green.
+## Rework delta (after `utility-evidence-auditor` Changes-requested)
 
-## Receipts (executed this attempt, fresh)
+- Audit mismatch row (`docs/modules/M-032-test-suite-assertion/evidence-audit/09-evidence-audit-report.md`): the report said "no product or test byte changed since candidate `b3f85fdd`" while the validated revisions are `8161a8907`/`5d83030ee`/`c90af6b57e`. The stale `b3f85fdd` wording is removed and every claim now cites the current validation revision `0ea974402` and its ancestry `c90af6b57e`.
+- Re-ran every gate this stage owns on the current HEAD `0ea974402` (invariant `git diff --ignore-cr-at-eol --name-only c90af6b57e 0ea974402` and `git diff ... HEAD` under `services/agent-orchestrator/app`, `services/agent-orchestrator/tests`, `apps/desktop-ui/src`, `apps/desktop-ui/tests`, `scripts`, `docs/intel/_gates.json` are empty): fresh receipts are listed below.
+- `ai-kit-gate --scope white_box --module M-032` reports `white_box_reused: true` (memo age 335 s, from the 08:28:50Z run on `c90af6b57e`); the same two commands were executed fresh by this seat through `test_runner` on `0ea974402` minutes earlier (receipts #3 and #4), and the gate re-folded the unchanged inputs into `_evidence.json` at `2026-12-23T08:34:25.118Z` for module + F-108 + F-109.
+- No source or test file was edited by this seat; no product/test byte changed. Only this report was rewritten.
+
+## Receipts (executed this attempt on validation revision `0ea974402`, fresh)
 
 | # | Command (cwd) | Exit | Result |
 |---|---|---|---|
 | 1 | `python -m ruff check app tests` (`services/agent-orchestrator`) | 0 | `All checks passed!` |
 | 2 | `python scripts/check_layers.py` (repo root) | 0 | `check_layers: OK — 235 file(s) scanned, imports clean` |
-| 3 | `pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py` (`services/agent-orchestrator`, test_runner) | 0 | **27 passed, 27 total** (3.02 s; breakdown 5 + 10 + 6 + 6), receipt `run_call_00_t1RnY27RtWFSBFREwV3e3866` |
-| 4 | `pytest tests/test/test_suite_storage.py tests/test/test_suite_migration_v10.py tests/test/test_generator_case_schema.py tests/test/test_generator_script.py tests/test/test_generator_api_test.py tests/test/test_pom_codegen.py` (`services/agent-orchestrator`, test_runner) — white-box scope command 2 / M-002 + M-011 regression | 0 | **44 passed, 44 total** (22.37 s), receipt `run_call_01_ClOJFSSFPZZLQMQqgSgM8967` |
-| 5 | `node --test tests/suite_workbench.test.ts tests/assertion_badge.test.ts` (`apps/desktop-ui`, test_runner) — M-020/F-121 UI consumers | 0 | **15 passed, 0 failed, 0 skipped** (0.51 s), receipt `run_call_01_99wwbb0hmJPKuBEv6mK56756` |
-| 6 | `ai-kit-gate --scope white_box --module M-032` (repo root) | 0 | `gated: true`, `measured: true`, `white_box: true`, `gateFindings: []`, subjects 3; command 1 **27 pass**, command 2 **44 pass**; evidence written to `_evidence.json` at module + F-108 + F-109 |
+| 3 | `pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py` (`services/agent-orchestrator`, test_runner) | 0 | **27 passed, 27 total** (6.05 s; breakdown 5 + 10 + 6 + 6), receipt `run_call_02_8OiF5l3lZr4xDy8aesaQ9940` |
+| 4 | `pytest tests/test/test_suite_storage.py tests/test/test_suite_migration_v10.py tests/test/test_generator_case_schema.py tests/test/test_generator_script.py tests/test/test_generator_api_test.py tests/test/test_pom_codegen.py` (`services/agent-orchestrator`, test_runner) — white-box scope command 2 / M-002 + M-011 regression | 0 | **44 passed, 44 total** (14.86 s), receipt `run_call_00_lKEOGia5wHTYJnoi9wDx9886` |
+| 5 | `node --test tests/suite_workbench.test.ts tests/assertion_badge.test.ts` (`apps/desktop-ui`, test_runner) — M-020/F-121 UI consumers | 0 | **15 passed, 0 failed, 0 skipped** (472 ms), receipt `run_call_01_iWwed5bXsSHziN5EHMMk6440` |
+| 6 | `ai-kit-gate --scope white_box --module M-032` (repo root) | 0 | `gated: true`, `measured: true`, `white_box: true`, `gateFindings: []`, subjects 3, commands 2, failed `[]`; command 1 **27 pass**, command 2 **44 pass**; `diagnostics.white_box.at = 2026-12-23T08:34:25.118Z`; `_evidence.json` written at module + F-108 + F-109 (`at = 2026-12-23T08:34:25.308Z`) |
 
-Declared M-032 white-box scope confirmed in `docs/intel/_gates.json` lines 150-153 (both commands above; unchanged since `652619fa0`).
+Declared M-032 white-box scope confirmed in `docs/intel/_gates.json` lines 150-153 (both commands above; unchanged since `652619fa0`). Note: command 2's last file is `services/agent-orchestrator/tests/test_pom_codegen.py` (the `tests/test/` co-located name does not exist).
 
 ## Coverage vs `qa/acceptance-map.json` (12/12)
 
@@ -53,13 +58,13 @@ All 12 `test_name` entries in `qa/acceptance-map.json` match the test functions 
 
 ## Defects found
 
-None. No M-032 product or oracle defect observed on `8161a8907`; no source or test file was edited by this seat. The only file written by this attempt is this report.
+None. No M-032 product or oracle defect observed on `0ea974402`; no source or test file was edited by this seat. The only file written by this attempt is this report.
 
 ## Tree / revision notes
 
-- Validation revision `8161a8907` (`docs(M-032): stage_rollback to qa-wave-2 (release cert requeue); archive stale reports`). HEAD moved to `45997d4ed` (M-035 docs) after runs started; `git diff --stat HEAD -- services/agent-orchestrator/app services/agent-orchestrator/tests apps/desktop-ui/src apps/desktop-ui/tests scripts` is empty, so receipts apply to both revisions.
+- Validation revision `0ea974402` (HEAD); `c90af6b57e..0ea974402` contains only docs / intel meta commits (`M-035` release docs, merges, `chore(M-011/F-107)` claim ledger). `git diff --ignore-cr-at-eol --name-only` over `services/agent-orchestrator/app`, `services/agent-orchestrator/tests`, `apps/desktop-ui/src`, `apps/desktop-ui/tests`, `scripts`, `docs/intel/_gates.json` is empty both between `c90af6b57e` and `HEAD` and between `HEAD` and the working tree, so receipts apply to both revisions.
 - `_evidence.json` files are written by the gate tool; other lanes' uncommitted/untracked files in the shared worktree were left untouched.
-- Prior archived wave-2 report lives at `.archive/2026-12-23T08-12-47Z/qa/07-qa-report-w2.md`; this report supersedes it with fresh receipts.
+- Prior archived wave-2 report lives at `.archive/2026-12-23T08-29-27Z-signed-copy/qa/07-qa-report-w2.md`; this report supersedes it with fresh receipts on `0ea974402`.
 
 ## Assumptions
 

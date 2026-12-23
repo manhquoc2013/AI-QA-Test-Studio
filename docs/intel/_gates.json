@@ -157,6 +157,10 @@
     ],
     "M-035": [
       "pytest services/agent-orchestrator/tests/test/test_f114_coverage_gap_synthesis.py services/agent-orchestrator/tests/test/test_f115_misunderstanding_detector.py services/agent-orchestrator/tests/test/test_f116_recurrent_failure_optimizer.py services/agent-orchestrator/tests/test/test_learning_core_slice.py services/agent-orchestrator/tests/test/test_learning_misunderstanding_slice.py services/agent-orchestrator/tests/test/test_learning_recurrent_slice.py"
+    ],
+    "F-107": [
+      "pytest services/agent-orchestrator/tests/test/test_generator_oracle_quota.py",
+      "pytest services/agent-orchestrator/tests/test/test_generator_coverage.py services/agent-orchestrator/tests/test/test_generator_scenario.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test/test_generator_module_gate.py"
     ]
   },
   "retired": [
