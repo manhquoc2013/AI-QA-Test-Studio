@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:02Z
-last-updated: 2026-12-23T07:18:07Z
+last-updated: 2026-12-23T07:22:58Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:02Z
@@ -24,7 +24,6 @@ docs-path: docs/modules/M-016-model-connections/_features/F-120-tier-routing-fac
 intel-path: docs/intel
 stages-queue:
   - engineering-qa-engineer-wave-2
-  - engineering-code-reviewer
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -51,22 +50,23 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T07:18:06Z
   engineering-code-reviewer:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T07:15:19Z
-    rework-receipt:
-      checkpoint: msg_2a1c1242c001yVJc1P95dOHqM0
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 2
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-23T07:22:58Z
+    validation-receipt:
+      candidate:
+        revision: 37762303f4809c957397d1f3677d5ba61fdbe47f
+        tree: 456c1d6e8e267a455d215580052a3d0b21cdc7bf4fa8bab686add268f4b9732a
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
+        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
+        lane: M-016/F-120
+      stage: engineering-code-reviewer
+      session: ses_2c90f77d3347473fc5c93c8bdc6a334b010ac66cf37f952cae478efa5b97cb27
+      seat: code-reviewer
+      artifact: docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/reviewer/08-review-report.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:02Z
@@ -104,7 +104,7 @@ review-rounds:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-code-reviewer: Changes-requested (2026-12-23)
+- engineering-code-reviewer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-2: running (started 2026-12-23 04:32Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
@@ -115,7 +115,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1336 min against a triage budget of 28 min (its share of 306 min shared by 11 modules) (48.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1341 min against a triage budget of 28 min (its share of 306 min shared by 11 modules) (48.2x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

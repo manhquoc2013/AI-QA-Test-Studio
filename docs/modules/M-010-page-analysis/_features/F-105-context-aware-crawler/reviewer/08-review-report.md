@@ -7,13 +7,13 @@ last-updated: 2026-12-23
 ---
 
 ## Gates cited
-- Reviewer lint at validation revision `a0e46b0d` (HEAD = revision): `python -m ruff check app tests` (cwd `services/agent-orchestrator`) → exit 0, `All checks passed!`.
-- Candidate parity: `git diff 49fcbf8ea..a0e46b0d` for all 7 F-105 source/test files is empty (merge carries the round-2 content); `ccc0f449a..a0e46b0d` F-105 = `crawler.py` +2/−1 (R-9 comment-out) and `test_context_aware_crawler.py` +12/−3 (oracle + syntax asserts); `context_crawler.py`/`store.py`/`registry.py`/`server.py`/fixture byte-equal to lane blobs.
-- QA wave-1 rework section (`qa/07-qa-report-w1.md:69-90`): exact-file `pytest tests/explorer/test_context_aware_crawler.py -q` → `run_call_00_rS4L7iNQZ3JWNbiftwS93408`, 16 passed; `ai-kit-gate --scope white_box --module M-010/F-105` → 16/43/41 pass, 0 fail; ruff exit 0. Author receipts: exact-file 16 passed (`run_call_02_ObZpPtA0qo8qWJxXXeMO9093`), explorer 43, legacy+MCP 41, settings 28. Tests not re-run by this seat: bash grant refuses python (policyBlocked); receipts above cover this content.
-- QA wave-2 `qa/07-qa-report-w2.md:95-107` still pins pre-rework `dd628afed`; its handoff note (`qa/07-qa-report-w1.md:89`) says wave-2 re-runs on this revision — release joins that receipt.
+- Reviewer lint at validation revision `21306344e` (HEAD = revision): `python -m ruff check app tests` (cwd `services/agent-orchestrator`) → exit 0, `All checks passed!`.
+- Candidate parity: `git diff a0e46b0d..21306344e` for all 7 F-105 source/test files is empty; `ccc0f449a..21306344e` F-105 = `crawler.py` +2/−1 (R-9 comment-out) and `test_context_aware_crawler.py` +12/−3 (oracle + syntax asserts); `context_crawler.py`/`store.py`/`registry.py`/`server.py`/fixture byte-equal to lane blobs.
+- QA wave-1 rework section (`qa/07-qa-report-w1.md:69-90`): exact-file `pytest tests/explorer/test_context_aware_crawler.py -q` → `run_call_00_rS4L7iNQZ3JWNbiftwS93408`, 16 passed; `ai-kit-gate --scope white_box --module M-010/F-105` → 16/43/41 pass, 0 fail; ruff exit 0. Author receipts: exact-file 16 passed (`run_call_02_ObZpPtA0qo8qWJxXXeMO9093`), explorer 43, legacy+MCP 41. Tests not re-run by this seat: bash grant refuses python (policyBlocked); receipts above cover this content.
+- QA wave-2 report (`qa/07-qa-report-w2.md`) was removed from main by the rollback and must be re-recorded by QA wave-2 on this revision; release joins the two verdicts on `21306344e`.
 
 ## Scope inspected
-Full read, no sampling: `crawler.py:374-388,430-440`; `test_context_aware_crawler.py:36-44,451-495,540-566,1055-1084`; rework diffs `ccc0f449a..a0e46b0d`; dev report and QA wave-1 rework section.
+Full read, no sampling: `crawler.py:374-388,430-440`; `test_context_aware_crawler.py:36-44,451-495,540-566,1055-1084`; rework diffs `ccc0f449a..21306344e`; dev report and QA wave-1 rework section; archived round-2 report body.
 
 ## Findings
 | label | impact × likelihood | path:line | failure scenario | evidence | required correction | owner |
@@ -30,8 +30,8 @@ Full read, no sampling: `crawler.py:374-388,430-440`; `test_context_aware_crawle
 | R-7 network dedupe key | medium × possible | `crawler.py:1295-1301`; `mcp_binding.py:630` | Provider omitting `startedDateTime` collapses repeated requests to one `call_count` row. | Design `:15,51` risk; fixture has distinct `started_at`. | Confirm on real transcript; fall back to index. | backend-developer |
 | R-8 no caller wiring | medium × likely (deferred) | `app/api/server.py:168`; `crawler.py:622` | Nothing in `app/` reads `explorer.context_aware.*` or calls `crawl_context_aware`; direct Python caller only. | grep `app/`: definitions + settings tuple only; AC-12 forbids new route/UI. | Wire consumer caller when route/entry owns it. | solution-designer / PM |
 
-**Verdict:** Pass — BLOCK-1 and R-9 resolved on validation revision `a0e46b0d` (identical content to `49fcbf8ea`); no new blocking defect; R-1..R-8 and the comment nit are non-blocking recommendations/risks.
+**Verdict:** Pass — BLOCK-1 and R-9 resolved and unchanged on validation revision `21306344e`; no blocking defect remains; R-1..R-8 and the comment nit are non-blocking recommendations/risks.
 
 ## Untested edges
-- Reviewer could not execute pytest (python refused by seat grant); suite evidence is QA wave-1/author receipts on this content plus reviewer ruff exit 0 at `a0e46b0d`.
-- Real `@playwright/mcp` transcript still unexercised; browser-native e-mail validation not modelled by the fake port (AC-7 syntax assertions now guard the sample string); QA wave-2 report blob must be re-recorded for the release revision.
+- Reviewer could not execute pytest (python refused by seat grant); suite evidence is QA wave-1/author receipts on this content plus reviewer ruff exit 0 at `21306344e`.
+- Real `@playwright/mcp` transcript still unexercised; browser-native e-mail validation not modelled by the fake port (AC-7 syntax assertions guard the sample string); QA wave-2 report is due for re-recording on the release revision.

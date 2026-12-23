@@ -94,14 +94,16 @@ Unchanged-URL trigger (`Lọc` on `/stay`) adds no edge; `replace=False` neither
 
 ## Re-verification in main (shared worktree)
 
-Fresh receipts on validation revision `dd628afed7a83bb9339fa64ab74e5f472779585d` (branch `main`, shared worktree; cwd `services/agent-orchestrator` for ruff, workspace root for the gate commands as declared).
+Fresh receipts on current `main` HEAD `1f5cfa8ec6bebcba153e1181324caf977cae93b8` (shared worktree; cwd `services/agent-orchestrator` for pytest/ruff, workspace root for the gate). The `services/` tree and `docs/intel/_gates.json` carry no diff from validation revision `2886c788550bb49462a239bd0c2b8ea6288af453`: `git diff --stat 2886c7885..HEAD -- services/ docs/intel/_gates.json` → empty (concurrent main commits while these receipts ran only touched other modules' docs).
 
-- **Tree parity with the accepted lane branch:** `git diff --stat ai-studio/lane/TRI-1797929801218-4563-mxzgqg0l -- docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/qa services/agent-orchestrator/tests/explorer` lists only the missing `qa/07-qa-report-w2.md` (restored verbatim from the lane branch, 13517 bytes) and the main-side append to `qa/07-qa-report-w1.md`; `qa/acceptance-map.json` and the oracle/fixture tests are byte-identical.
-- **White-box scope declaration:** `ai-kit-gate --declare white_box --module M-010/F-105 <three bounded commands>` → exit 0; output `declared: white_box`, `entity_scope: M-010/F-105`, `added: [3 commands]`, `path: docs/intel/_gates.json`. `docs/intel/_gates.json` now carries `white_box_scopes["M-010/F-105"]` with the three bounded commands (lines 142-146).
-- **White-box gate:** `ai-kit-gate --scope white_box --module M-010/F-105` → exit 0; `gated: true, measured: true, white_box: true, black_box: false, subjects: 1, gateFindings: []`, three commands all `ok: true, exit_code: 0`:
-  1. `pytest services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py` → **16 pass / 0 fail / 0 skip / 0 todo** (5306 ms)
-  2. 6-file explorer slice → **43 pass / 0 fail / 0 skip / 0 todo** (9090 ms)
-  3. 7-file legacy explorer + MCP binding module gate → **41 pass / 0 fail / 0 skip / 0 todo** (7077 ms)
-  Evidence: `docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/_evidence.json` (`white_box: true`, `at: 2026-12-23T06:29:33.676Z`).
+- **White-box scope declaration:** `docs/intel/_gates.json` carries `white_box_scopes["M-010/F-105"]` (lines 142-146) with the three bounded commands, declared via `ai-kit-gate --declare white_box --module M-010/F-105` (declaration persists in main at HEAD).
+- **White-box gate:** `ai-kit-gate --scope white_box --module M-010/F-105` → exit 0; `gated: true, measured: true, white_box: true, black_box: false, subjects: 1, gateFindings: []`; three commands all `ok: true, exit_code: 0` (fresh execution receipt `at: 2026-12-23T07:37:03.389Z`):
+  1. `pytest services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py` → **16 pass / 0 fail / 0 skip / 0 todo** (3010 ms)
+  2. 6-file explorer slice → **43 pass / 0 fail / 0 skip / 0 todo** (6567 ms)
+  3. 7-file legacy explorer + MCP binding module gate → **41 pass / 0 fail / 0 skip / 0 todo** (6662 ms)
+- **Direct test_runner receipts (same revision, cwd `services/agent-orchestrator`):**
+  - `run_call_00_xN1TOSlExR4F8VT82QDy8349` — `pytest tests/explorer/test_context_aware_crawler.py -q` → exit 0, **16 passed / 16 total** (2.08 s).
+  - `run_call_01_h1tJvaw7zkJE1ADjZdOU5656` — 6 explorer files `-q` → exit 0, **43 passed / 43 total** (5.70 s).
+  - `run_call_02_ewL9ccaYxSUWr2qU6yCF1789` — 7 legacy explorer + MCP-binding files `-q` → exit 0, **41 passed / 41 total** (5.86 s).
 - **Lint:** `python -m ruff check app tests` (cwd `services/agent-orchestrator`) → exit 0, `All checks passed!`.
-- **Write scope:** the only QA-authored edit is this report; `docs/intel/_gates.json` was written by the gate tool's typed `--declare` op and `_evidence.json` is engine-written by the gate run. No `app/**` production code, `app/generator/**`, oracle tests or `_state.md` was modified. OD-5 residual risk remains owned by backend-developer as recorded above.
+- **Write scope:** the only QA-authored edit is this report (restored from `.archive/2026-12-23T07-33-12Z/qa/07-qa-report-w2.md` after the release_revision rollback and refreshed with the receipts above); `docs/intel/_gates.json` was written by the gate tool's typed `--declare` op and `_evidence.json` is engine-written. No `app/**` production code, `app/generator/**`, oracle tests or `_state.md` was modified. OD-5 residual risk remains owned by backend-developer as recorded above.
