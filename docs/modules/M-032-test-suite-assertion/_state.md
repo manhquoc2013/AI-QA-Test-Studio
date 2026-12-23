@@ -9,7 +9,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T09:42:19Z
+last-updated: 2026-12-23T09:53:32Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
@@ -70,33 +70,21 @@ completed-stages:
     artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T09:42:14Z
+    completed-at: 2026-12-23T09:53:21Z
     rework-receipt:
-      checkpoint: msg_2a247a4cd00155oaceKtJY4AQn
+      checkpoint: msg_2a251d29f0014CSPut6BDy9TbI
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 3
+      round: 4
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
         - utility-security-auditor-design
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
-    validation-receipt:
-      candidate:
-        revision: be6304418e97061f659cf876edfa7ee154fa16e9
-        tree: 7f0aa91e97b49b7175ce30da876f860ae26879f2afccf742d51eb68da66b6885
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 54fd2f70e3d20e8868373c1557d43d099dcf755745dc241b02f363d3e87e3562
-        inputs: eb70532709587d23974530a9b90c42802eae676d27e675f5449abf646db19cb5
-        lane: M-032
-      stage: engineering-qa-engineer-wave-2
-      session: ses_042b9886e030c33688b69343c143e18013714b3bf84f206b3e09635f5df5eca5
-      seat: qa-engineer
-      artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w2.md
 kpi:
-  tokens-total: 129242731
+  tokens-total: 129694566
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
     engineering-business-analyst: 4307108
@@ -106,7 +94,7 @@ kpi:
     engineering-backend-developer-wave-1: 358765
     engineering-code-reviewer: 2185445
     utility-security-auditor-review: 2392729
-    engineering-qa-engineer-wave-2: 183711
+    engineering-qa-engineer-wave-2: 451835
     utility-evidence-auditor: 188919
   tokens-by-feature: {}
   appetite-turns: 1032
@@ -121,9 +109,9 @@ kpi:
     engineering-backend-developer-wave-1: 0.0084
     engineering-code-reviewer: 0.0548
     utility-security-auditor-review: 0.1002
-    engineering-qa-engineer-wave-2: 0.0053
+    engineering-qa-engineer-wave-2: 0.0077
     utility-evidence-auditor: 0.0064
-  cost-usd: 3.1600999999999995
+  cost-usd: 3.1677999999999993
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -172,7 +160,7 @@ review-rounds:
   engineering-qa-engineer-wave-1: 7
   engineering-backend-developer-wave-1: 2
   engineering-code-reviewer: 5
-  engineering-qa-engineer-wave-2: 3
+  engineering-qa-engineer-wave-2: 4
   utility-evidence-auditor: 10
 requeued-at:
   utility-security-auditor-review: 2026-12-23T09:33:26.350Z
@@ -217,7 +205,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1484 min against a triage budget of 306 min (4.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1495 min against a triage budget of 306 min (4.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
