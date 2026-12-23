@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T11:14:36.462Z",
+  "last_modified_at": "2026-12-23T11:18:05.319Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -696,7 +696,7 @@
       "status": "in_progress",
       "claimed_by": "tab-c4754c8b81f91e52",
       "claimed_at": "2026-12-23T10:43:01.959Z",
-      "heartbeat_at": "2026-12-23T11:13:21.768Z",
+      "heartbeat_at": "2026-12-23T11:18:05.317Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:18.161Z",
       "completed_at": null,
@@ -798,7 +798,7 @@
       "status": "in_progress",
       "claimed_by": "tab-4b7a87c4727b2d2e",
       "claimed_at": "2026-12-23T09:57:39.760Z",
-      "heartbeat_at": "2026-12-23T11:14:24.441Z",
+      "heartbeat_at": "2026-12-23T11:17:48.481Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:57.798Z",
       "completed_at": null,
@@ -878,8 +878,8 @@
     "M-022/F-123": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
-      "claimed_by": "tab-ed82ac1a52ef5711",
+      "status": "orphaned",
+      "claimed_by": null,
       "claimed_at": "2026-12-23T09:57:43.008Z",
       "heartbeat_at": "2026-12-23T11:05:07.367Z",
       "current_stage": null,
@@ -890,9 +890,9 @@
       "name": "Desktop Accessibility Scan & Suite",
       "slug": "F-123-desktop-e2e-scan",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-ed82ac1a52ef5711",
       "restored_at": "2026-12-23T09:57:43.008Z"
     },
@@ -941,8 +941,8 @@
     "M-029/F-126": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
-      "claimed_by": "tab-fc83e06f9d3cf672",
+      "status": "orphaned",
+      "claimed_by": null,
       "claimed_at": "2026-12-23T09:29:54.734Z",
       "heartbeat_at": "2026-12-23T11:05:58.374Z",
       "current_stage": null,
@@ -953,17 +953,17 @@
       "name": "Usage & Cost Ledger by Routing Tier",
       "slug": "F-126-usage-tier-cost-ledger",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-fc83e06f9d3cf672",
       "restored_at": "2026-12-23T09:29:54.734Z"
     },
     "M-030/F-127": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
-      "claimed_by": "tab-ecc050ce04835da6",
+      "status": "orphaned",
+      "claimed_by": null,
       "claimed_at": "2026-12-23T09:57:39.252Z",
       "heartbeat_at": "2026-12-23T11:05:58.374Z",
       "current_stage": null,
@@ -974,9 +974,9 @@
       "name": "Cross-Model Evaluator for Misunderstanding Detection",
       "slug": "F-127-evaluator-cross-model",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-ecc050ce04835da6",
       "restored_at": "2026-12-23T09:57:39.252Z"
     },
@@ -990,7 +990,7 @@
       "status": "in_progress",
       "claimed_by": "tab-8f5b88ce10742201",
       "claimed_at": "2026-12-23T07:50:11.041Z",
-      "heartbeat_at": "2026-12-23T11:14:36.461Z",
+      "heartbeat_at": "2026-12-23T11:15:59.337Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:37:54.933Z",
       "completed_at": null,
@@ -1623,9 +1623,7 @@
     "tab-ed82ac1a52ef5711": {
       "started_at": "2026-12-23T01:39:05.105Z",
       "last_seen": "2026-12-23T11:05:07.367Z",
-      "claimed_modules": [
-        "M-022/F-123"
-      ],
+      "claimed_modules": [],
       "completed_modules": [],
       "failed_modules": [],
       "skipped_modules": []
@@ -1688,7 +1686,7 @@
     },
     "tab-8f5b88ce10742201": {
       "started_at": "2026-12-23T03:03:32.406Z",
-      "last_seen": "2026-12-23T11:14:36.461Z",
+      "last_seen": "2026-12-23T11:15:59.337Z",
       "claimed_modules": [
         "M-032"
       ],
@@ -1847,7 +1845,7 @@
     },
     "tab-4b7a87c4727b2d2e": {
       "started_at": "2026-12-23T04:14:15.865Z",
-      "last_seen": "2026-12-23T11:14:24.441Z",
+      "last_seen": "2026-12-23T11:17:48.481Z",
       "claimed_modules": [
         "M-013/F-119"
       ],
@@ -1858,16 +1856,14 @@
     "tab-ecc050ce04835da6": {
       "started_at": "2026-12-23T04:15:13.322Z",
       "last_seen": "2026-12-23T11:05:58.374Z",
-      "claimed_modules": [
-        "M-030/F-127"
-      ],
+      "claimed_modules": [],
       "completed_modules": [],
       "failed_modules": [],
       "skipped_modules": []
     },
     "tab-c4754c8b81f91e52": {
       "started_at": "2026-12-23T04:24:56.324Z",
-      "last_seen": "2026-12-23T11:13:21.768Z",
+      "last_seen": "2026-12-23T11:18:05.317Z",
       "claimed_modules": [
         "M-002/F-106"
       ],
@@ -1878,13 +1874,11 @@
     "tab-fc83e06f9d3cf672": {
       "started_at": "2026-12-23T04:26:24.428Z",
       "last_seen": "2026-12-23T11:05:58.374Z",
-      "claimed_modules": [
-        "M-029/F-126"
-      ],
+      "claimed_modules": [],
       "completed_modules": [],
       "failed_modules": [],
       "skipped_modules": []
     }
   },
-  "version": 4077
+  "version": 4088
 }
