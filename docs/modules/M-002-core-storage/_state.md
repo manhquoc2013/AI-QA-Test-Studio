@@ -6,7 +6,7 @@ status: done
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-23T11:40:31Z
+last-updated: 2026-12-23T12:21:00Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
@@ -86,18 +86,18 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-002-core-storage/reviewer/08-review-report.md
 kpi:
-  tokens-total: 90983756
+  tokens-total: 95098494
   cycle-time-start: 2026-11-30T03:08:43Z
   tokens-by-stage:
     engineering-business-analyst: 5598797
     engineering-solution-designer: 1580173
     engineering-qa-engineer-wave-1: 493156
     engineering-backend-developer-wave-1: 789982
-    engineering-qa-engineer-wave-2: 801636
-    engineering-code-reviewer: 103417
+    engineering-qa-engineer-wave-2: 1428687
+    engineering-code-reviewer: 175299
     utility-security-auditor-design: 453866
-    utility-security-auditor-review: 918966
-    utility-evidence-auditor: 1898252
+    utility-security-auditor-review: 109387
+    utility-evidence-auditor: 1143453
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -108,12 +108,12 @@ kpi:
     engineering-solution-designer: 0.0604
     engineering-qa-engineer-wave-1: 0.0106
     engineering-backend-developer-wave-1: 0.0194
-    engineering-qa-engineer-wave-2: 0.0208
-    engineering-code-reviewer: 0.0032
+    engineering-qa-engineer-wave-2: 0.037
+    engineering-code-reviewer: 0.0074
     utility-security-auditor-design: 0.016
-    utility-security-auditor-review: 0.0276
-    utility-evidence-auditor: 0.0574
-  cost-usd: 3.8080000000000007
+    utility-security-auditor-review: 0.0035
+    utility-evidence-auditor: 0.0379
+  cost-usd: 3.9355000000000007
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -129,11 +129,11 @@ kpi:
     engineering-solution-designer: 2
     engineering-qa-engineer-wave-1: 1
     engineering-backend-developer-wave-1: 1
-    engineering-qa-engineer-wave-2: 1
+    engineering-qa-engineer-wave-2: 3
     engineering-code-reviewer: 2
     utility-security-auditor-design: 1
     utility-security-auditor-review: 2
-    utility-evidence-auditor: 1
+    utility-evidence-auditor: 5
   first-code-at: 2026-11-30T04:56:03.638Z
   first-code-seat: engineering-qa-engineer
   first-code-path: services/agent-orchestrator/tests/conftest.py

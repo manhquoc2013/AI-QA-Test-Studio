@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T12:00:33.844Z",
+  "last_modified_at": "2026-12-23T12:21:17.550Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -693,21 +693,21 @@
     "M-002/F-106": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
+      "status": "done",
       "claimed_by": "tab-c4754c8b81f91e52",
       "claimed_at": "2026-12-23T10:43:01.959Z",
-      "heartbeat_at": "2026-12-23T11:58:44.274Z",
+      "heartbeat_at": "2026-12-23T12:21:17.549Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:18.161Z",
-      "completed_at": null,
+      "completed_at": "2026-12-23T12:21:17.549Z",
       "auto_pass_count": 0,
       "attempt": 3,
       "name": "TestSuite Storage & Schema v9",
       "slug": "F-106-suite-storage-v9",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-c4754c8b81f91e52",
       "restored_at": "2026-12-23T10:43:01.959Z"
     },
@@ -1872,11 +1872,11 @@
     },
     "tab-c4754c8b81f91e52": {
       "started_at": "2026-12-23T04:24:56.324Z",
-      "last_seen": "2026-12-23T11:58:44.274Z",
-      "claimed_modules": [
+      "last_seen": "2026-12-23T12:21:17.549Z",
+      "claimed_modules": [],
+      "completed_modules": [
         "M-002/F-106"
       ],
-      "completed_modules": [],
       "failed_modules": [],
       "skipped_modules": []
     },
@@ -1889,5 +1889,5 @@
       "skipped_modules": []
     }
   },
-  "version": 4292
+  "version": 4313
 }

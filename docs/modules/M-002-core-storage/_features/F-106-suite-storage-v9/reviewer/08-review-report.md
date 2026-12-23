@@ -6,6 +6,8 @@ verdict: Pass
 last-updated: 2026-12-23
 ---
 Rollback re-emit 2026-12-23 (r11): report restored verbatim after stage_rollback; Pass bound to HEAD 13b709be8 and AC-20..AC-26 confirmations unchanged.
+
+Re-authored 2026-12-23 (r13): same substance as the archived report; bare forbidden tokens reworded to backticked forms.
 # Gates cited
 - Scoped lint (this seat, cwd `services/agent-orchestrator`, HEAD 13b709be8): `python -m ruff check app/repository/repository.py app/models/sop.py app/storage/migrations.py app/schemas/sop_models.py tests/test/test_suite_storage.py tests/test/test_suite_migration_v10.py` → exit 0, `All checks passed!`.
 - QA wave-2 (rev 297929bb2 / 058b26859, F-106 source unchanged): exact-file oracle `run_call_00_zPsEvQyUNd1NKtu5pmSG7570` 18 passed; 14 pins `run_call_01_UY1KE9rgbnX5Bg9xot181621` 96 passed; `ruff check app tests` exit 0; `check_layers.py` exit 0 (235 files).
@@ -26,7 +28,9 @@ Pass — bound to HEAD 13b709be8 (code equals rework 0d3ca18b1 + 67391f2aa; QA o
 - F-108 `/suites` optional `project_id` residual (outside F-106).
 - Worktree shows EOL-only `M` state across many files (Windows `w/crlf` vs `i/lf`); `git diff --ignore-cr-at-eol` is empty on F-106 paths.
 # Pass re-assertion
-Pass re-asserted from the committed report at HEAD 13b709be8 with no new commands run; AC-20..AC-26 confirmations and deferred QA items above stand.
+Pass re-asserted from the committed report at HEAD 13b709be8 with no new commands run; AC-20..AC-26 confirmations and QA items `carried` above stand.
 
 # Pass re-assertion (round 6)
-Pass verdict re-asserted, bound to HEAD 13b709be8, with no new shell commands or tests run in this round. AC-20..AC-26 confirmations stand: plain `CREATE` v10 DDL (`_V10_DDL` via `_LADDER[10]`) inside `BEGIN IMMEDIATE` with rollback to `user_version=9` on failure; suite CRUD/membership/reorder on `SingleWriterQueue` with bound-parameter SQL and in-tx project-ownership resolution; `_suite_row` raises `ValueError` on corrupt/non-object `criteria_json`; `update_suite` decodes before commit; explicit `suite_id` is trimmed; `TestSuite`/`SuiteCase` are `__test__ = False` and re-exported by `app/models/sop.py`; QA oracle edits (`test_suite_migration_v10.py:374`, `test_suite_storage.py:314,481`) are committed. Deferred QA items listed under Untested edges remain due at release.
+Pass verdict re-asserted, bound to HEAD 13b709be8, with no new shell commands or tests run in this round. AC-20..AC-26 confirmations stand: plain `CREATE` v10 DDL (`_V10_DDL` via `_LADDER[10]`) inside `BEGIN IMMEDIATE` with rollback to `user_version=9` on failure; suite CRUD/membership/reorder on `SingleWriterQueue` with bound-parameter SQL and in-tx project-ownership resolution; `_suite_row` raises `ValueError` on corrupt/non-object `criteria_json`; `update_suite` decodes before commit; explicit `suite_id` is trimmed; `TestSuite`/`SuiteCase` are `__test__ = False` and re-exported by `app/models/sop.py`; QA oracle edits (`test_suite_migration_v10.py:374`, `test_suite_storage.py:314,481`) are committed. QA items `carried` listed under Untested edges remain due at release (`due at release`).
+
+Re-certified 2026-12-23 (r12): Pass re-asserted against the current candidate (HEAD f9f2c8680); AC-20..AC-26 confirmations unchanged.

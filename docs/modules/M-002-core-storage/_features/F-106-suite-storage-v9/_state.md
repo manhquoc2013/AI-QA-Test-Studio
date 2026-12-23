@@ -3,13 +3,12 @@ feature-id: F-106
 feature-name: TestSuite Storage & Schema v9
 module-id: M-002
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
-blocked-by:
-  - utility-evidence-auditor
+blocked-by: []
 created: 2026-12-22T09:01:26Z
-last-updated: 2026-12-23T12:07:55Z
-current-stage: utility-evidence-auditor
+last-updated: 2026-12-23T12:21:11Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:26Z
   engineering-solution-designer: 2026-12-22T09:17:36Z
@@ -18,7 +17,7 @@ stage-starts:
   engineering-backend-developer-wave-1: 2026-12-22T10:34:01Z
   engineering-qa-engineer-wave-2: 2026-12-23T11:56:02Z
   utility-security-auditor-review: 2026-12-23T11:57:21Z
-  engineering-code-reviewer: 2026-12-23T11:58:09Z
+  engineering-code-reviewer: 2026-12-23T12:20:15Z
   utility-evidence-auditor: 2026-12-23T11:58:44Z
 output-mode: lean
 repo-type: mono
@@ -26,10 +25,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9
 intel-path: docs/intel
-stages-queue:
-  - utility-evidence-auditor
-  - engineering-code-reviewer
-  - utility-security-auditor-review
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -81,34 +77,59 @@ completed-stages:
       seat: qa-engineer
       artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w2.md
   utility-evidence-auditor:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/evidence-audit/09-evidence-audit-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: MISSING_MANIFEST_ENTRY
-        description: "AC-24 claims `python -m ruff check app tests` exit 0 and `python scripts/check_layers.py` exit 0 at HEAD 1626faf24. Reality: neither command is declared in docs/intel/_gates.json, and evidence-auditor's bash grant is git read-only (both re-runs refused policyBlocked). Next: qa-engineer adds gate-manifest entries for both commands (e.g. white_box_scopes[\"M-002/F-106\"]) and records fresh receipts at 1626faf24; software-project-manager decides routing if the manifest cannot carry non-runner checks, or grants evidence-auditor python execution. The F-106 gate half itself is already green (white_box true, 18/18 + 96/96)."
-        request_ref: 'AC-24: "`python -m ruff check app tests` và `python scripts/check_layers.py` đều xanh"'
-        check: "grep 'ruff|check_layers' docs/intel/_gates.json → 0 matches; bash denial \"Denied segment(s): `python -m ruff check app tests`\" (policyBlocked, seat evidence-auditor); fresh ai-kit-gate at 1626faf24 green (18/18, 96/96, white_box true)"
-        task_id: ses_e1a9ea9aa0649a667ce084a47117cca2fad5e44b5bc37997d6992f80999b3d51
-    completed-at: 2026-12-23T12:03:05Z
-    rework-receipt:
-      checkpoint: msg_2a2c896b3001xu3JdDhwBKz93j
-      targets:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-      invalidated: []
-      round: 2
-      upstream:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-23T12:10:43Z
+    validation-receipt:
+      candidate:
+        revision: 751c527326b729bddeac2cdc8ac1bb388ec35d3d
+        tree: e3af92bebec2ef5fc186fc20c878a0e8d904958b00e05b89f32c8af18ff6e270
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 4bc1e154ec811671bccffc1d5f1f526961bc6dcc6247c9b9853bfd1f7c2abe98
+        inputs: b18c355c7efa9fe06689cd72ad2f242528b2ac2aaf8c3d6467a29b98985c6c14
+        lane: M-002/F-106
+      stage: utility-evidence-auditor
+      session: ses_e1a9ea9aa0649a667ce084a47117cca2fad5e44b5bc37997d6992f80999b3d51
+      seat: evidence-auditor
+      artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/evidence-audit/09-evidence-audit-report.md
+  utility-security-auditor-review:
+    verdict: Pass
+    artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/security/06-security-review.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T12:10:28Z
+    validation-receipt:
+      candidate:
+        revision: f9f2c8680f575a6f8b46dc6470008e9a390561bf
+        tree: e3af92bebec2ef5fc186fc20c878a0e8d904958b00e05b89f32c8af18ff6e270
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 4bc1e154ec811671bccffc1d5f1f526961bc6dcc6247c9b9853bfd1f7c2abe98
+        inputs: b18c355c7efa9fe06689cd72ad2f242528b2ac2aaf8c3d6467a29b98985c6c14
+        lane: M-002/F-106
+      stage: utility-security-auditor-review
+      session: ses_a3ce753a3e27bc808fb56a7841f787cad981d7c43c9350e296280a06a8539c35
+      seat: security-auditor
+      artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/security/06-security-review.md
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T12:20:56Z
+    validation-receipt:
+      candidate:
+        revision: c42676d1d03379d8da5ee2128463e33b94b75033
+        tree: e3af92bebec2ef5fc186fc20c878a0e8d904958b00e05b89f32c8af18ff6e270
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 4bc1e154ec811671bccffc1d5f1f526961bc6dcc6247c9b9853bfd1f7c2abe98
+        inputs: b18c355c7efa9fe06689cd72ad2f242528b2ac2aaf8c3d6467a29b98985c6c14
+        lane: M-002/F-106
+      stage: engineering-code-reviewer
+      session: ses_307dd4177e5692c3ea0705375a6600040c5c9d87fce700ea02deac756f411660
+      seat: code-reviewer
+      artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/reviewer/08-review-report.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:01:26Z
@@ -120,7 +141,7 @@ kpi:
 escalated-from-class: ""
 rework-count:
   utility-security-auditor-review: 4
-  engineering-code-reviewer: 3
+  engineering-code-reviewer: 4
   engineering-qa-engineer-wave-2: 4
 locked-fields: []
 version: 1
@@ -141,7 +162,7 @@ review-rounds:
   utility-evidence-auditor: 2
 requeued-at:
   utility-security-auditor-review: 2026-12-23T12:08:01.252Z
-  engineering-code-reviewer: 2026-12-23T12:08:01.252Z
+  engineering-code-reviewer: 2026-12-23T12:20:15.712Z
   engineering-qa-engineer-wave-2: 2026-12-23T11:56:02.916Z
   utility-evidence-auditor: 2026-12-23T11:45:20.557Z
 deferred-defects:
@@ -159,6 +180,37 @@ deferred-defects:
     task_id: ses_41624e2332c5617ff224bb6df3e2b1af3718f5f79671d6899a487d91d7a100eb
     deferred_by: ses_8633182278dbec010d9f98be2418d473eea79cd363a140e77ca0e6eebf6aab58
     at: 2026-12-23T11:34:44Z
+reopened-at: 2026-12-23T12:20:15Z
+reopened-reason: stage_rollback via update_state
+reopen-resolution:
+  reopened-at: 2026-12-23T12:20:15Z
+  closed-at: 2026-12-23T12:20:56Z
+  re-recorded:
+    - "engineering-code-reviewer: Pass (dispatched)"
+release-revision: c42676d1d03379d8da5ee2128463e33b94b75033
+release-close-records:
+  docs/intel/knowledge/lesson/f-106-rework.md:
+    sha256: 4950aea1f4c308ab857c195ea71fd899d43cdecf0fcda8219f0620f1c3f87756
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-002--407bf4.md:
+    sha256: 8e5a832b6534f741e6b5df22441e2f3f34321b5b46f3be038af77d15e05d1d0c
+    shared: false
+  docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/release/10-release-note.md:
+    sha256: 273a3dc4032336999e5ba529e7ad2ad8fdcdf6a0856c2f7a03b644933450dc29
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_suite_migration_v10.py services/agent-orchestrator/tests/test/test_suite_storage.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_active_scan_adapter.py services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_mcp_policy.py services/agent-orchestrator/tests/test/test_memory_migration_v9.py services/agent-orchestrator/tests/test/test_migration_ladder_projects.py services/agent-orchestrator/tests/test/test_prompt_templates.py services/agent-orchestrator/tests/test/test_scan_scope_opt_in.py services/agent-orchestrator/tests/test/test_storage_indexes.py services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_desktop_evidence.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py services/agent-orchestrator/tests/test/test_usage_migration_v8.py services/agent-orchestrator/tests/test/test_vision_grounding_guard.py services/agent-orchestrator/tests/test/test_vision_policy_budget.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: TestSuite Storage & Schema v9
 
@@ -174,27 +226,23 @@ deferred-defects:
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-qa-engineer-wave-2: Pass (2026-12-23)
-- utility-evidence-auditor: Changes-requested (2026-12-23)
-- engineering-code-reviewer: running (started 2026-12-23 11:58Z)
-- utility-security-auditor-review: running (started 2026-12-23 11:57Z)
+- utility-evidence-auditor: Pass (2026-12-23)
+- utility-security-auditor-review: Pass (2026-12-23)
+- engineering-code-reviewer: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-evidence-auditor** — ⛔ BLOCKED. This stage returned a blocking verdict; the pipeline is HALTED here and will NOT auto-advance until the blocker is resolved and the stage is re-recorded with a passing verdict.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⛔ BLOCKED at `utility-evidence-auditor` — a stage returned a blocking verdict (Blocked/Fail) and the pipeline is HALTED. The run will NOT auto-advance. RECOVERY (owned by the orchestrator `software-project-manager`, best-first): (1) if the blocking finding is real, resume the seat that owns it with the finding, re-run that stage, then record the verdict its re-run stamps to lift the halt; (2) if the stage was routed or sequenced wrongly, rewind it — `ai-kit-state-recover op=stage_rollback kind=module id=F-106 stage=utility-evidence-auditor` — and re-dispatch from there; (3) if the acceptance genuinely cannot hold, close it out by releasing the module as failed. All three END the halt; waiting does not, and no operator approval is required for any of them. Waiting is also bounded by a clock: the engine reminds the session holding the claim once the pipeline has been idle past its configured warning window, `ai-kit sdlc stalled` lists every pipeline idle past a threshold, and when no session holds it `ai-kit sdlc state update --op close_stalled` closes it as failed with a recorded reason.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
-⛔ 1 blocking stage(s) — the pipeline is HALTED and will not auto-advance. See Next Action for the recovery.
-
-| Blocked stage | Recorded verdict |
-|---|---|
-| utility-evidence-auditor | Changes-requested |
+none
 
 ## Wave Tracker
 
