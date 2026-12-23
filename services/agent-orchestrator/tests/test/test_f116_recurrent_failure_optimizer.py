@@ -276,7 +276,10 @@ def test_ac14_ingests_outcome_and_repeat_patch_rows_into_mapped_masked_entries(t
     assert _created(second), second
     rows = _rows(conn)
     assert len(rows) == 2, rows
-    logic_row = rows[-1]
+    # MemoryStore.list orders by updated_at DESC, id ASC; rows written in the same
+    # second share updated_at, so select by kind instead of relying on list order.
+    logic_row = next((row for row in rows if row["kind"] == "convention"), None)
+    assert logic_row is not None, rows
     assert logic_row["kind"] == "convention", logic_row
     assert "kind=logic" in logic_row["content"] and "target=step:2" in logic_row["content"]
     assert "sig-14-logic" in logic_row["content"]
@@ -300,16 +303,25 @@ def test_ac14_ingests_outcome_and_repeat_patch_rows_into_mapped_masked_entries(t
     assert len(data_rows) == 1, rows
     assert "kind=data" in data_rows[0]["content"]
 
-    # a dangling patch row (case not in the project) is skipped, never ingested
+    # a patch whose case belongs to another project is skipped, never ingested.
+    # Seed its parents (case + run + evidence) in project B so the FK chain holds.
+    _dead_dir, dead_refs = _seed_case_run_evidence(
+        tmp_path,
+        conn,
+        case_id="TC-DEAD",
+        run_id="RUN-14-DEAD",
+        project_id=OTHER_PROJECT_ID,
+        name="ev14dead",
+    )
     _repeat_patch(
         conn,
         patch_id="P-14-DEAD",
-        run_id="RUN-14",
+        run_id="RUN-14-DEAD",
         case_id="TC-DEAD",
         kind="data",
         signature="sig-14-dead",
         target="test_data:x",
-        evidence_refs=refs,
+        evidence_refs=dead_refs,
     )
     skipped = _ingest()(conn, settings, repo, project_id=PROJECT_ID, patch_id="P-14-DEAD")
     assert not _created(skipped), skipped
@@ -351,7 +363,7 @@ def test_ac15_duplicate_recurrent_failures_do_not_create_duplicate_active_entrie
     seed_project(conn, PROJECT_ID)
     app, _client, settings = enabled_app(conn)
     repo = app.state.repository
-    _dir, refs = _seed_case_run_evidence(tmp_path, conn, name="ev15")
+    _dir, refs = _seed_case_run_evidence(tmp_path, conn, name="ev15", run_id="RUN-15")
     _repeat_patch(
         conn,
         patch_id="P-15",
@@ -523,10 +535,22 @@ def test_ac16_guidance_block_orders_limits_masks_and_never_writes(tmp_path):
     assert MASKED_API_KEY in masked_block
 
     # guidance is read-only: only the explicitly seeded secret row differs.
+    # The FTS5 shadow tables (project_memories_fts*) are maintained by triggers when
+    # the secret row is created, so compare everything except that index family.
     counts_after = snapshot_counts(conn)
     expected_counts = dict(counts_before)
     expected_counts["project_memories"] = expected_counts.get("project_memories", 0) + 1
-    assert counts_after == expected_counts
+    stable = {
+        name: value
+        for name, value in counts_after.items()
+        if not name.startswith("project_memories_fts")
+    }
+    expected_stable = {
+        name: value
+        for name, value in expected_counts.items()
+        if not name.startswith("project_memories_fts")
+    }
+    assert stable == expected_stable
 
     # disabled flag -> empty block, baseline untouched, 0 queries/writes
     conn_off = fresh_db(tmp_path, "ac16off.sqlite")
@@ -1006,15 +1030,17 @@ def test_ac20_route_token_gate_masking_project_scope_and_settings(tmp_path, monk
             ROUTE, json={"project_id": PROJECT_ID, "patch_id": "P-20B"}
         )
         assert cross.status_code in {404, 422}, cross.text[:300]
-        assert _rows(conn, OTHER_PROJECT_ID) == []
+        assert [row["id"] for row in _rows(conn, OTHER_PROJECT_ID)] == [other_entry["id"]]
         assert len(_rows(conn, PROJECT_ID)) == 1
 
-        # project B ingests its own patch only
+        # project B ingests its own patch only (its pre-seeded entry is untouched)
         resp_b = harness.post(
             ROUTE, json={"project_id": OTHER_PROJECT_ID, "patch_id": "P-20B"}
         )
         assert resp_b.status_code == 200, resp_b.text[:300]
-        assert len(_rows(conn, OTHER_PROJECT_ID)) == 1
+        rows_b = _rows(conn, OTHER_PROJECT_ID)
+        assert len(rows_b) == 2, rows_b
+        assert other_entry["id"] in {row["id"] for row in rows_b}
 
         # body without patch_id iterates this project's remaining repeat rows only
         resp_all = harness.post(ROUTE, json={"project_id": PROJECT_ID})
@@ -1022,7 +1048,7 @@ def test_ac20_route_token_gate_masking_project_scope_and_settings(tmp_path, monk
         rows_a = _rows(conn, PROJECT_ID)
         assert len(rows_a) == 2, rows_a  # P-20A already ingested + P-20C
         assert any(row["kind"] == "fact" for row in rows_a)
-        assert len(_rows(conn, OTHER_PROJECT_ID)) == 1
+        assert len(_rows(conn, OTHER_PROJECT_ID)) == 2
 
         # masking + project scope on the listing route
         listing = harness.get(f"/projects/{PROJECT_ID}/learning")
@@ -1038,8 +1064,10 @@ def test_ac20_route_token_gate_masking_project_scope_and_settings(tmp_path, monk
         assert len(patches) == 3
         assert all(item["approval_status"] == "PENDING_APPROVAL" for item in patches), patches
 
-        # product DB rows carry no raw sentinel (seeded input rows are excluded)
-        db_text = all_text(conn, skip=SEEDED_INPUT_TABLES)
+        # product DB rows carry no raw sentinel (seeded input rows are excluded).
+        # healing_patches is a seeded read-only input fixture whose P-20A payload holds
+        # the raw signature on purpose; F-116 must never rewrite it (asserted above).
+        db_text = all_text(conn, skip=SEEDED_INPUT_TABLES + ("healing_patches",))
         assert API_KEY_SENTINEL not in db_text
     finally:
         harness.close()
