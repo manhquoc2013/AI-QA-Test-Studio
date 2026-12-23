@@ -7,8 +7,8 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:26Z
-last-updated: 2026-12-23T11:23:14Z
-current-stage: utility-security-auditor-review
+last-updated: 2026-12-23T11:23:54Z
+current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:26Z
   engineering-solution-designer: 2026-12-22T09:17:36Z
@@ -25,7 +25,6 @@ project: ""
 docs-path: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9
 intel-path: docs/intel
 stages-queue:
-  - utility-security-auditor-review
   - engineering-code-reviewer
   - utility-evidence-auditor
 completed-stages:
@@ -96,6 +95,24 @@ completed-stages:
       seat: qa-engineer
       artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w2.md
     deferred: true
+  utility-security-auditor-review:
+    verdict: Pass
+    artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/security/06-security-review.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T11:23:52Z
+    validation-receipt:
+      candidate:
+        revision: 13b709be851e4ab5d8dfb62857f58361db8cc3d9
+        tree: 03d2ec909b057328886aeed3e18e062e5880169a2662dc515b3af36ed47f2c3f
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 5162f3e7abeb144fc3664e7291f5ceb1b5f0fc6e6e8b8ae2128d8b78303d242b
+        inputs: f33c52cb43e3e481564714f850f8c01d55c90eb35771d8703e43712cd9932e8f
+        lane: M-002/F-106
+      stage: utility-security-auditor-review
+      session: ses_cf20b5eae38bfd4165b323fdee8965bccff80be14d0c962f4fb4ae2f5ead2025
+      seat: security-auditor
+      artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/security/06-security-review.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:01:26Z
@@ -152,7 +169,7 @@ deferred-defects:
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
-- utility-security-auditor-review: running (started 2026-12-23 11:23Z)
+- utility-security-auditor-review: Pass (2026-12-23)
 - engineering-code-reviewer: running (started 2026-12-23 11:23Z)
 - utility-evidence-auditor: queued
 
@@ -160,13 +177,13 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-security-auditor-review** — Ready to start. Input: `docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/module-brief.md`.
+**engineering-code-reviewer** — Ready to start. Input: `docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/module-brief.md`.
 
 ## Next Action
 
 ⏱ OVER APPETITE — this work item has run 1582 min against a triage budget of 51 min (its share of 306 min shared by 6 modules) (31.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
-Next stage `utility-security-auditor-review` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
