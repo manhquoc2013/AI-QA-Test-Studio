@@ -9,6 +9,13 @@ verdict: Blocked
 
 # F-121 validator blocker — QA wave-2 and code-reviewer round 2 refused
 
+> **RESOLVED 2026-12-23 (attempt 5)** — a clean code/test/UI window opened once M-033's export
+> leftovers were committed (`7c1ed4f64`). QA wave-2 (`ses_75dc3b20…`) and code-reviewer round 2
+> (`ses_439ec515…`) both ran and returned **Pass / high** on delivered revision `f549365b8`
+> (candidate commit `c8a63bc50`): F-121 oracles 21/21, frozen baseline 27/27, `check-tokens`
+> exit 0, `tsc --noEmit` exit 0; AC-31 rework verified with focused source-contract assertions
+> in `apps/desktop-ui/tests/model_recommendations.test.ts`. Stage records + release follow.
+
 ## Lane state at handoff
 
 - `current-stage: engineering-qa-engineer-wave-2`; `stages-queue: [engineering-qa-engineer-wave-2, engineering-code-reviewer]`.
