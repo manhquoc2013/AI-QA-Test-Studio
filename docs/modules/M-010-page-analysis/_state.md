@@ -7,7 +7,7 @@ depends-on:
   - M-009
 blocked-by: []
 created: 2026-12-08T12:00:45Z
-last-updated: 2026-12-23T07:04:54Z
+last-updated: 2026-12-23T07:45:39Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-08T12:00:45Z
@@ -133,7 +133,7 @@ completed-stages:
       seat: evidence-auditor
       artifact: docs/modules/M-010-page-analysis/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 106846995
+  tokens-total: 109141736
   cycle-time-start: 2026-12-08T12:00:45Z
   tokens-by-stage:
     engineering-business-analyst: 2384528
@@ -141,9 +141,9 @@ kpi:
     engineering-qa-engineer-wave-1: 1143792
     engineering-backend-developer-wave-1: 3054746
     utility-security-auditor-design: 960868
-    engineering-qa-engineer-wave-2: 1951876
+    engineering-qa-engineer-wave-2: 1480390
     utility-security-auditor-review: 1659435
-    engineering-code-reviewer: 6010360
+    engineering-code-reviewer: 814351
     utility-evidence-auditor: 2284623
   tokens-by-feature: {}
   appetite-turns: 0
@@ -156,11 +156,11 @@ kpi:
     engineering-qa-engineer-wave-1: 0.0326
     engineering-backend-developer-wave-1: 0.0732
     utility-security-auditor-design: 0.0382
-    engineering-qa-engineer-wave-2: 0.0462
+    engineering-qa-engineer-wave-2: 0.0379
     utility-security-auditor-review: 0.0585
-    engineering-code-reviewer: 0.139
+    engineering-code-reviewer: 0.0187
     utility-evidence-auditor: 0.0435
-  cost-usd: 2.8403
+  cost-usd: 2.8969
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -177,9 +177,9 @@ kpi:
     engineering-qa-engineer-wave-1: 1
     engineering-backend-developer-wave-1: 1
     utility-security-auditor-design: 2
-    engineering-qa-engineer-wave-2: 2
+    engineering-qa-engineer-wave-2: 1
     utility-security-auditor-review: 2
-    engineering-code-reviewer: 2
+    engineering-code-reviewer: 1
     utility-evidence-auditor: 1
   first-code-at: 2026-12-09T03:10:21.969Z
   first-code-latency-ms: 54576969
