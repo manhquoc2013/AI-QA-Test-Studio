@@ -63,6 +63,7 @@ from app.llm.recommendation import RECOMMEND_SETTING_KEYS
 from app.llm.router import ROUTER_SETTING_KEYS
 from app.agents.profiles import AGENT_SETTING_KEYS
 from app.api.eval_router import router as eval_router
+from app.api.exports_router import router as exports_router
 from app.api.scorecard_router import router as scorecard_router
 from app.api.targets_router import router as targets_router
 from app.security_scan.router import router as security_scan_router
@@ -532,6 +533,9 @@ def create_app(    *,
     # same single gate, mounted exactly once each (SEC-M030-01).
     app.include_router(eval_router, dependencies=[Depends(_require_settings_token)])
     app.include_router(scorecard_router, dependencies=[Depends(_require_settings_token)])
+    # M-033 / F-110: GET /projects/{project_id}/exports/{format} behind the
+    # same single gate (TM-1) — an anonymous call is 401 before any read.
+    app.include_router(exports_router, dependencies=[Depends(_require_settings_token)])
     # M-032 / F-108: TestSuite CRUD, membership and run-design behind the same
     # single gate, mounted exactly once (TM-1 / SEC-M032-01).
     app.include_router(suites_router, dependencies=[Depends(_require_settings_token)])

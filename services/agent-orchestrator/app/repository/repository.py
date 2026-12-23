@@ -603,6 +603,37 @@ class Repository:
         conn.commit()
         return _decode_healing_patch(_row(_HEALING_KEYS, row))
 
+    def latest_case_runs(self, project_id: str) -> dict[str, dict[str, Any]]:
+        """Newest execution run per case of one project (read, never queued).
+
+        One query ordered ``created_at DESC, rowid DESC`` — the same order as
+        :meth:`list_case_runs` — so the first row seen per ``case_id`` is the
+        latest run (a same-timestamp tie is broken by the later ``rowid``).
+        Keys: ``run_id, status, verdict, evidence_dir, created_at``.
+        """
+        rows = self._conn.execute(
+            "SELECT id, case_id, status, verdict, evidence_dir, created_at"
+            " FROM execution_runs WHERE project_id = ?"
+            " ORDER BY created_at DESC, rowid DESC",
+            (project_id,),
+        ).fetchall()
+        latest: dict[str, dict[str, Any]] = {}
+        for row in rows:
+            case_id = row[1]
+            if case_id is None:
+                continue
+            key = str(case_id)
+            if key in latest:
+                continue
+            latest[key] = {
+                "run_id": row[0],
+                "status": row[2],
+                "verdict": row[3],
+                "evidence_dir": row[4],
+                "created_at": row[5],
+            }
+        return latest
+
     def list_case_runs(
         self, project_id: str, case_id: str, limit: int = 3
     ) -> list[dict[str, Any]]:
