@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T01:39:32.985Z",
+  "last_modified_at": "2026-12-23T01:50:12.946Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -696,7 +696,7 @@
       "status": "in_progress",
       "claimed_by": "tab-b467dfba85d29090",
       "claimed_at": "2026-12-22T09:11:18.161Z",
-      "heartbeat_at": "2026-12-23T01:39:18.854Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:18.161Z",
       "completed_at": null,
@@ -715,7 +715,7 @@
       "status": "in_progress",
       "claimed_by": "tab-7223a64d2ddd5586",
       "claimed_at": "2026-12-22T09:12:07.230Z",
-      "heartbeat_at": "2026-12-23T01:33:50.126Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:12:07.230Z",
       "completed_at": null,
@@ -734,7 +734,7 @@
       "status": "in_progress",
       "claimed_by": "tab-de34ef03316a65f2",
       "claimed_at": "2026-12-23T01:38:14.942Z",
-      "heartbeat_at": "2026-12-23T01:38:14.942Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:14.942Z",
       "completed_at": null,
@@ -753,7 +753,7 @@
       "status": "in_progress",
       "claimed_by": "tab-0feb4d21c96cb762",
       "claimed_at": "2026-12-23T01:38:23.114Z",
-      "heartbeat_at": "2026-12-23T01:38:23.114Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:23.114Z",
       "completed_at": null,
@@ -772,7 +772,7 @@
       "status": "in_progress",
       "claimed_by": "tab-39b5d0403e0a5b5d",
       "claimed_at": "2026-12-23T01:11:56.462Z",
-      "heartbeat_at": "2026-12-23T01:36:23.897Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:31.164Z",
       "completed_at": null,
@@ -793,7 +793,7 @@
       "status": "in_progress",
       "claimed_by": "tab-f4e49bff2c02c8b8",
       "claimed_at": "2026-12-23T01:17:55.688Z",
-      "heartbeat_at": "2026-12-23T01:37:08.022Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:57.798Z",
       "completed_at": null,
@@ -814,7 +814,7 @@
       "status": "in_progress",
       "claimed_by": "tab-6a596d8ad49e71e4",
       "claimed_at": "2026-12-23T01:39:32.982Z",
-      "heartbeat_at": "2026-12-23T01:39:32.982Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:39:32.982Z",
       "completed_at": null,
@@ -849,18 +849,21 @@
     "M-021/F-122": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "in_progress",
+      "claimed_by": "tab-eaae502df6e14c98",
+      "claimed_at": "2026-12-23T01:40:23.697Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
-      "started_at": null,
+      "started_at": "2026-12-23T01:40:23.697Z",
       "completed_at": null,
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Mobile E2E Context Scan & Suite",
       "slug": "F-122-mobile-e2e-scan",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": 14152,
+      "claimed_host": "PTPM-QUOCTM-PC",
+      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa"
     },
     "M-022/F-123": {
       "depends_on": [],
@@ -868,7 +871,7 @@
       "status": "in_progress",
       "claimed_by": "tab-ed82ac1a52ef5711",
       "claimed_at": "2026-12-23T01:39:05.105Z",
-      "heartbeat_at": "2026-12-23T01:39:05.105Z",
+      "heartbeat_at": "2026-12-23T01:50:12.945Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:39:05.105Z",
       "completed_at": null,
@@ -884,18 +887,21 @@
     "M-025/F-124": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "queued",
-      "claimed_by": null,
-      "claimed_at": null,
-      "heartbeat_at": null,
+      "status": "in_progress",
+      "claimed_by": "tab-a2f0071603630dd3",
+      "claimed_at": "2026-12-23T01:40:12.073Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
-      "started_at": null,
+      "started_at": "2026-12-23T01:40:12.073Z",
       "completed_at": null,
       "auto_pass_count": 0,
-      "attempt": 0,
+      "attempt": 1,
       "name": "Vision-Assisted Target Scan",
       "slug": "F-124-vision-assisted-scan",
-      "risk_path": "M"
+      "risk_path": "M",
+      "claimed_pid": 14152,
+      "claimed_host": "PTPM-QUOCTM-PC",
+      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa"
     },
     "M-028/F-125": {
       "depends_on": [],
@@ -903,7 +909,7 @@
       "status": "in_progress",
       "claimed_by": "tab-805003c867e1c7ee",
       "claimed_at": "2026-12-22T09:11:24.978Z",
-      "heartbeat_at": "2026-12-23T01:34:05.613Z",
+      "heartbeat_at": "2026-12-23T01:45:58.429Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:24.978Z",
       "completed_at": null,
@@ -922,7 +928,7 @@
       "status": "in_progress",
       "claimed_by": "tab-f685b926321e5178",
       "claimed_at": "2026-12-23T01:15:43.312Z",
-      "heartbeat_at": "2026-12-23T01:37:22.316Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:38.076Z",
       "completed_at": null,
@@ -943,7 +949,7 @@
       "status": "in_progress",
       "claimed_by": "tab-e0351291f9a02569",
       "claimed_at": "2026-12-22T09:11:47.550Z",
-      "heartbeat_at": "2026-12-23T01:33:56.444Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:47.550Z",
       "completed_at": null,
@@ -966,7 +972,7 @@
       "status": "in_progress",
       "claimed_by": "tab-823b5e9eb5e408b8",
       "claimed_at": "2026-12-23T01:37:54.933Z",
-      "heartbeat_at": "2026-12-23T01:37:54.933Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:37:54.933Z",
       "completed_at": null,
@@ -990,7 +996,7 @@
       "status": "in_progress",
       "claimed_by": "tab-2da581b31910aa80",
       "claimed_at": "2026-12-23T01:38:06.134Z",
-      "heartbeat_at": "2026-12-23T01:38:06.134Z",
+      "heartbeat_at": "2026-12-23T01:42:54.267Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:06.134Z",
       "completed_at": null,
@@ -1014,7 +1020,7 @@
       "status": "in_progress",
       "claimed_by": "tab-b12d411f6edd849e",
       "claimed_at": "2026-12-23T01:38:09.867Z",
-      "heartbeat_at": "2026-12-23T01:38:09.867Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:09.867Z",
       "completed_at": null,
@@ -1037,7 +1043,7 @@
       "status": "in_progress",
       "claimed_by": "tab-26f476ea9f925bf3",
       "claimed_at": "2026-12-23T01:38:09.017Z",
-      "heartbeat_at": "2026-12-23T01:38:09.017Z",
+      "heartbeat_at": "2026-12-23T01:43:49.429Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:09.017Z",
       "completed_at": null,
@@ -1480,7 +1486,7 @@
     },
     "tab-b467dfba85d29090": {
       "started_at": "2026-12-22T09:11:18.161Z",
-      "last_seen": "2026-12-23T01:39:18.854Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-002/F-106"
       ],
@@ -1490,7 +1496,7 @@
     },
     "tab-805003c867e1c7ee": {
       "started_at": "2026-12-22T09:11:24.978Z",
-      "last_seen": "2026-12-23T01:34:05.613Z",
+      "last_seen": "2026-12-23T01:45:58.429Z",
       "claimed_modules": [
         "M-028/F-125"
       ],
@@ -1500,7 +1506,7 @@
     },
     "tab-39b5d0403e0a5b5d": {
       "started_at": "2026-12-22T09:11:31.164Z",
-      "last_seen": "2026-12-23T01:36:23.897Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-013/F-118"
       ],
@@ -1510,7 +1516,7 @@
     },
     "tab-f685b926321e5178": {
       "started_at": "2026-12-22T09:11:38.076Z",
-      "last_seen": "2026-12-23T01:37:22.316Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-029/F-126"
       ],
@@ -1520,7 +1526,7 @@
     },
     "tab-e0351291f9a02569": {
       "started_at": "2026-12-22T09:11:47.550Z",
-      "last_seen": "2026-12-23T01:33:56.444Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-030/F-127"
       ],
@@ -1530,7 +1536,7 @@
     },
     "tab-f4e49bff2c02c8b8": {
       "started_at": "2026-12-22T09:11:57.798Z",
-      "last_seen": "2026-12-23T01:37:08.022Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-013/F-119"
       ],
@@ -1540,7 +1546,7 @@
     },
     "tab-7223a64d2ddd5586": {
       "started_at": "2026-12-22T09:12:07.230Z",
-      "last_seen": "2026-12-23T01:33:50.126Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-004/F-117"
       ],
@@ -1550,7 +1556,7 @@
     },
     "tab-823b5e9eb5e408b8": {
       "started_at": "2026-12-23T01:37:54.933Z",
-      "last_seen": "2026-12-23T01:37:54.933Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-032"
       ],
@@ -1560,7 +1566,7 @@
     },
     "tab-2da581b31910aa80": {
       "started_at": "2026-12-23T01:38:06.134Z",
-      "last_seen": "2026-12-23T01:38:06.134Z",
+      "last_seen": "2026-12-23T01:42:54.267Z",
       "claimed_modules": [
         "M-033"
       ],
@@ -1570,7 +1576,7 @@
     },
     "tab-26f476ea9f925bf3": {
       "started_at": "2026-12-23T01:38:09.017Z",
-      "last_seen": "2026-12-23T01:38:09.017Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-035"
       ],
@@ -1580,7 +1586,7 @@
     },
     "tab-b12d411f6edd849e": {
       "started_at": "2026-12-23T01:38:09.867Z",
-      "last_seen": "2026-12-23T01:38:09.867Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-034"
       ],
@@ -1590,7 +1596,7 @@
     },
     "tab-de34ef03316a65f2": {
       "started_at": "2026-12-23T01:38:14.942Z",
-      "last_seen": "2026-12-23T01:38:14.942Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-010/F-105"
       ],
@@ -1600,7 +1606,7 @@
     },
     "tab-0feb4d21c96cb762": {
       "started_at": "2026-12-23T01:38:23.114Z",
-      "last_seen": "2026-12-23T01:38:23.114Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-011/F-107"
       ],
@@ -1620,7 +1626,7 @@
     },
     "tab-ed82ac1a52ef5711": {
       "started_at": "2026-12-23T01:39:05.105Z",
-      "last_seen": "2026-12-23T01:39:05.105Z",
+      "last_seen": "2026-12-23T01:50:12.945Z",
       "claimed_modules": [
         "M-022/F-123"
       ],
@@ -1630,14 +1636,34 @@
     },
     "tab-6a596d8ad49e71e4": {
       "started_at": "2026-12-23T01:39:32.982Z",
-      "last_seen": "2026-12-23T01:39:32.982Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
       "claimed_modules": [
         "M-016/F-120"
       ],
       "completed_modules": [],
       "failed_modules": [],
       "skipped_modules": []
+    },
+    "tab-a2f0071603630dd3": {
+      "started_at": "2026-12-23T01:40:12.073Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
+      "claimed_modules": [
+        "M-025/F-124"
+      ],
+      "completed_modules": [],
+      "failed_modules": [],
+      "skipped_modules": []
+    },
+    "tab-eaae502df6e14c98": {
+      "started_at": "2026-12-23T01:40:23.697Z",
+      "last_seen": "2026-12-23T01:43:49.429Z",
+      "claimed_modules": [
+        "M-021/F-122"
+      ],
+      "completed_modules": [],
+      "failed_modules": [],
+      "skipped_modules": []
     }
   },
-  "version": 2365
+  "version": 2384
 }
