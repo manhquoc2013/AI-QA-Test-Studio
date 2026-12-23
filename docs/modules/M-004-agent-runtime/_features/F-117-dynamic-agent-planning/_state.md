@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:59Z
-last-updated: 2026-12-23T10:53:53Z
+last-updated: 2026-12-23T11:01:15Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:59Z
@@ -55,13 +55,13 @@ completed-stages:
     artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T10:49:05Z
+    completed-at: 2026-12-23T11:01:15Z
     rework-receipt:
-      checkpoint: msg_2a284d9e2001ZUBQX4y9q0ILVP
+      checkpoint: msg_2a28ff9f5001zkmP789vUcWZO7
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 2
+      round: 3
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -69,14 +69,14 @@ completed-stages:
         - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: 368ff0aa650bd58f904254bb1e8c25c39ac23bac
-        tree: e48eb0f0e4a59894ec187bda237396c02a8249d14c177ffd1258ca03bd9bdbfb
+        revision: f5a10b1692441610f2f3d056cce3f171252f5a40
+        tree: 0e37e66d7a834795f84c53040d25b39c2f2452b5753165b90c3c0576fcf7b6e0
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 02c8a45e3c0f9159fce0989dcc80d6302a787cb9e3cba9ff30b358a57c5ec483
         inputs: dc60d90b2e946b2658e26554c90d763b824a0016caf17b6d4c1f9e32f13fa8da
         lane: M-004/F-117
       stage: engineering-qa-engineer-wave-2
-      session: ses_66d8be8d98d17e0c8ccf9d195da5a19b12b61b4187257be9ad76d2358af21ee8
+      session: ses_429a8f4cd774d3f85f14637e229e7538fcc08f57e8d39c758379a9296b8516ae
       seat: qa-engineer
       artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w2.md
 kpi:
@@ -110,7 +110,7 @@ requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-23T01:54:18.026Z
   engineering-code-reviewer: 2026-12-23T10:53:55.725Z
 review-rounds:
-  engineering-qa-engineer-wave-2: 2
+  engineering-qa-engineer-wave-2: 3
 ---
 # Pipeline State: Dynamic Agent Planning (Orchestrator)
 
@@ -135,7 +135,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1552 min against a triage budget of 38 min (its share of 306 min shared by 8 modules) (40.6x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1559 min against a triage budget of 38 min (its share of 306 min shared by 8 modules) (40.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

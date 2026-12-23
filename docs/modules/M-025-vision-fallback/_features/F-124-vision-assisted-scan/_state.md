@@ -3,12 +3,12 @@ feature-id: F-124
 feature-name: Vision-Assisted Target Scan
 module-id: M-025
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:11Z
-last-updated: 2026-12-23T10:55:28Z
-current-stage: engineering-code-reviewer
+last-updated: 2026-12-23T10:56:59Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:11Z
   engineering-solution-designer: 2026-12-23T01:58:25Z
@@ -22,8 +22,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan
 intel-path: docs/intel
-stages-queue:
-  - engineering-code-reviewer
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -83,6 +82,40 @@ completed-stages:
       seat: qa-engineer
       artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w2.md
     deferred: true
+  engineering-code-reviewer:
+    verdict: Changes-requested
+    artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: SEAT_MUTATION_SHADOW
+        description: "foreign tracked shared-worktree files changed while this seat ran: docs/intel/_run-claim.json (modified), docs/intel/_intake/outcomes/OUT-1798023353009-39c9.json (untracked), docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/reviewer/08-review-report.md (untracked); engine shadow charge converts this Pass; no F-124 product defect — substantive verdict Pass (AC-21..AC-27 / D1..D6 conform)"
+        task_id: ses_4266d7e86241d5adb345ffdf6c908a567c69d2ba5b2a4d2a0aff11b5aaa307e9
+    completed-at: 2026-12-23T10:56:10Z
+    rework-receipt:
+      checkpoint: msg_2a28b546a0015rYuW1H39F48tZ
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 6
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
+    validation-receipt:
+      candidate:
+        revision: 25839731417ec49f7cf54572332878de1900661e
+        tree: ab41da96dcb9d9016ee802a73ed189a1546af903530d824b5d6c4ab70aebae7c
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 02c8a45e3c0f9159fce0989dcc80d6302a787cb9e3cba9ff30b358a57c5ec483
+        inputs: dc60d90b2e946b2658e26554c90d763b824a0016caf17b6d4c1f9e32f13fa8da
+        lane: M-025/F-124
+      stage: engineering-code-reviewer
+      session: ses_4266d7e86241d5adb345ffdf6c908a567c69d2ba5b2a4d2a0aff11b5aaa307e9
+      seat: code-reviewer
+      artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/reviewer/08-review-report.md
+    deferred: true
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:11Z
@@ -113,23 +146,83 @@ requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-23T10:41:12.724Z
   engineering-code-reviewer: 2026-12-23T10:41:12.724Z
 review-rounds:
-  engineering-code-reviewer: 5
+  engineering-code-reviewer: 6
   engineering-qa-engineer-wave-2: 8
 reopened-at: 2026-12-23T10:41:12Z
 reopened-reason: stage_rollback via update_state
 deferred-defects:
-  - stage: engineering-code-reviewer
-    code: SEAT_MUTATION_SHADOW
-    description: foreign tracked shared-worktree file docs/intel/_run-claim.json (and possibly other lanes' files) changes while this seat runs; engine shadow charge converts this Pass; no F-124 product defect — substantive verdict Pass (AC-21..AC-27 / D1..D6 conform)
-    task_id: ses_4266d7e86241d5adb345ffdf6c908a567c69d2ba5b2a4d2a0aff11b5aaa307e9
-    deferred_by: ses_2652e79f4554844d6d1d321ced4f07cdeaa4f4cf31c6dd1626640b1491f95949
-    at: 2026-12-23T10:35:11Z
   - stage: engineering-qa-engineer-wave-2
     code: SEAT_MUTATION_SHADOW
     description: "foreign tracked shared-worktree files changed while this seat ran (whole-tree `git status --porcelain` was empty before the battery and after tests, then non-empty at final check): M docs/intel/_run-claim.json; M docs/modules/M-004-agent-runtime/_state.md; M docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/_state.md; D docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/reviewer/08-review-report.md; ?? docs/intel/_intake/outcomes/OUT-1798023190182-1642.json; ?? docs/intel/_intake/outcomes/OUT-1798023212814-8b5b.json; ?? docs/intel/_intake/outcomes/OUT-1798023231162-2f05.json; ?? docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/.archive/2026-12-23T10-53-55Z/; plus this seat's own M docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w2.md. No F-124 product defect — substantive verdict Pass (AC-21..AC-27 conform)."
     task_id: ses_c48dfcd098b6976ad170d4c00c28ce5c7f70f6bbdce2ef757689e70456bdbb49
     deferred_by: ses_2652e79f4554844d6d1d321ced4f07cdeaa4f4cf31c6dd1626640b1491f95949
     at: 2026-12-23T10:55:28Z
+  - stage: engineering-code-reviewer
+    code: SEAT_MUTATION_SHADOW
+    description: "foreign tracked shared-worktree files changed while this seat ran: docs/intel/_run-claim.json (modified), docs/intel/_intake/outcomes/OUT-1798023353009-39c9.json (untracked), docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/reviewer/08-review-report.md (untracked); engine shadow charge converts this Pass; no F-124 product defect — substantive verdict Pass (AC-21..AC-27 / D1..D6 conform)"
+    task_id: ses_4266d7e86241d5adb345ffdf6c908a567c69d2ba5b2a4d2a0aff11b5aaa307e9
+    deferred_by: ses_2652e79f4554844d6d1d321ced4f07cdeaa4f4cf31c6dd1626640b1491f95949
+    at: 2026-12-23T10:56:26Z
+reopen-resolution:
+  reopened-at: 2026-12-23T10:41:12Z
+  closed-at: 2026-12-23T10:56:26Z
+  re-recorded:
+    - "engineering-qa-engineer-wave-2: Changes-requested (dispatched)"
+    - "engineering-code-reviewer: Changes-requested (dispatched)"
+release-revision: 92d5a8fbd87cdaf44541ca067a1879153789e2e2
+release-close-records:
+  docs/intel/knowledge/lesson/f-124-rework.md:
+    sha256: 49ee540431ab3f4902363dcbcc1b87173de99752fd3fe22ff0b9227ba76cea5a
+    shared: false
+  docs/intel/knowledge/retro/recurring-themes.md:
+    sha256: 7bd9028d395d88460ab49adca46dde67db5d254cbcadf3128f881d8990f64641
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-032--0e7979.md:
+    sha256: f7df482b46fe812240d86743d293a1eb87495507574d0ba60fa5de9f11b240bc
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-013--230dbb.md:
+    sha256: 94cafbc3e8e0397ec0f0857dd9ca97e9f0049e637be40d83e767030fb0b870c8
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-022--3e32ad.md:
+    sha256: 8c67e7b59f075c4eefed7d2ea41345999f4646a7391a2477241895502cd05543
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-002--407bf4.md:
+    sha256: 86e60c448cf8bcf7788730c9368c9062d10077d1102cd61d1f8220e71ccefa75
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-020--578e51.md:
+    sha256: eceb7c5d138188e56dd14a045221e32d86f40a5d2e92323ff079998ac03c725a
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-030--5bbda6.md:
+    sha256: 901f316841f6fc85af792c4b76ec0c9596438a7aca46a6911d526287776b3ea4
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-029--6dc824.md:
+    sha256: 68853218069eddf42c80b9e88f0ed58562d1454d2512e979ffc4cccfbcc5f3b3
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-004--786b8c.md:
+    sha256: 2e017dc694bbc606bdfc9ccded1b5e3ea7e9f5f2b10f40f64b88b48cdb030416
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-025--c1fece.md:
+    sha256: 455e6cd9b78100c295e976d05af362011be2948d9ea71d63f2243d39a9f8b292
+    shared: false
+  docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/release/10-release-note.md:
+    sha256: 09cb0ab1dc29ede805dafa346fac4a54a73706abae5c87146dd5b815958e36d1
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_vision_scan_assist.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_vision_policy_budget.py services/agent-orchestrator/tests/test/test_vision_redacted_capture.py services/agent-orchestrator/tests/test/test_vision_zero_leak.py services/agent-orchestrator/tests/test/test_vision_grounding_guard.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_target_desktop_scan.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Vision-Assisted Target Scan
 
@@ -144,19 +237,17 @@ deferred-defects:
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
-- engineering-code-reviewer: running (started 2026-12-23 10:41Z)
+- engineering-code-reviewer: Changes-requested (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-code-reviewer** — Ready to start. Input: `docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1553 min against a triage budget of 20 min (its share of 306 min shared by 15 modules) (76.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 

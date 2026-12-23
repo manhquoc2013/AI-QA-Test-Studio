@@ -17,5 +17,12 @@
   {"ac_id": "AC-16", "file": "services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py", "test_name": "test_ac16_review_flag_persists_verified_and_assumption_needs_review"},
   {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py", "test_name": "test_ac17_fts5_match_rank_and_diacritic_insensitive"},
   {"ac_id": "AC-18", "file": "services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py", "test_name": "test_ac18_load_tree_reconstructs_hierarchy_exactly"},
-  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py", "test_name": "test_ac19_binding_status_and_review_flag_enums_and_defaults"}
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/acceptance/test_f007_repository_sop.py", "test_name": "test_ac19_binding_status_and_review_flag_enums_and_defaults"},
+  {"ac_id": "AC-20", "file": "services/agent-orchestrator/tests/test/test_suite_migration_v10.py", "test_name": "test_ac20_fresh_and_v9_databases_converge_on_the_v10_schema"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_suite_storage.py", "test_name": "test_ac21_create_and_list_suites_round_trip_and_errors"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_suite_storage.py", "test_name": "test_ac22_suite_cases_table_shape_pk_fks_and_index"},
+  {"ac_id": "AC-23", "file": "services/agent-orchestrator/tests/test/test_suite_storage.py", "test_name": "test_ac23_suite_lifecycle_create_get_update_delete_with_errors"},
+  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_suite_migration_v10.py", "test_name": "test_ac24_head_pins_updated_and_migrations_blob_repinned"},
+  {"ac_id": "AC-25", "file": "services/agent-orchestrator/tests/test/test_suite_migration_v10.py", "test_name": "test_ac25_v10_is_additive_only_and_keeps_v1_to_v9_rows"},
+  {"ac_id": "AC-26", "file": "services/agent-orchestrator/tests/test/test_suite_storage.py", "test_name": "test_ac26_reorder_normalises_order_and_rejects_bad_membership"}
 ]
