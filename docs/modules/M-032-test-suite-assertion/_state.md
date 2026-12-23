@@ -9,7 +9,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T08:18:32Z
+last-updated: 2026-12-23T08:19:05Z
 current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
@@ -101,8 +101,38 @@ completed-stages:
       session: ses_13aef3af3d5a1ee018163dc452f6d6dd9443baa53485df8d8e52f25947b5ff72
       seat: security-auditor
       artifact: docs/modules/M-032-test-suite-assertion/security/06-security-review.md
+  engineering-code-reviewer:
+    verdict: Changes-requested
+    artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T08:18:59Z
+    rework-receipt:
+      checkpoint: msg_2a1fb6cb0001LA1g943GusmMbM
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 4
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
+    validation-receipt:
+      candidate:
+        revision: 1159ff4fdd1ce4e9ac4498d7e6b2d9b3373b1407
+        tree: 54d2793680a90c41bfd45fe8d365948c7d3505fd18206a0029074f9e50aeb43f
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
+        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
+        lane: M-032
+      stage: engineering-code-reviewer
+      session: ses_baad6d8f31ef304b1de1599ed87fa2477df8302ade62d9646d2cc7b386d2864a
+      seat: code-reviewer
+      artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
 kpi:
-  tokens-total: 102567096
+  tokens-total: 103626693
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
     engineering-business-analyst: 4307108
@@ -110,7 +140,7 @@ kpi:
     utility-security-auditor-design: 767939
     engineering-qa-engineer-wave-1: 492812
     engineering-backend-developer-wave-1: 358765
-    engineering-code-reviewer: 1877744
+    engineering-code-reviewer: 1059597
     utility-security-auditor-review: 878719
     engineering-qa-engineer-wave-2: 285045
     utility-evidence-auditor: 2276975
@@ -125,11 +155,11 @@ kpi:
     utility-security-auditor-design: 0.0199
     engineering-qa-engineer-wave-1: 0.0144
     engineering-backend-developer-wave-1: 0.0084
-    engineering-code-reviewer: 0.0497
+    engineering-code-reviewer: 0.0244
     utility-security-auditor-review: 0.0268
     engineering-qa-engineer-wave-2: 0.0068
     utility-evidence-auditor: 0.0668
-  cost-usd: 2.4125999999999994
+  cost-usd: 2.4369999999999994
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -146,7 +176,7 @@ kpi:
     utility-security-auditor-design: 1
     engineering-qa-engineer-wave-1: 1
     engineering-backend-developer-wave-1: 2
-    engineering-code-reviewer: 4
+    engineering-code-reviewer: 3
     utility-security-auditor-review: 3
     engineering-qa-engineer-wave-2: 1
     utility-evidence-auditor: 2
@@ -177,7 +207,7 @@ clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 7
   engineering-backend-developer-wave-1: 2
-  engineering-code-reviewer: 3
+  engineering-code-reviewer: 4
   engineering-qa-engineer-wave-2: 2
   utility-evidence-auditor: 1
 requeued-at:
@@ -204,7 +234,7 @@ Thực thể TestSuite hạng nhất (bảng test_suites + suite_cases, CRUD, ch
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-qa-engineer-wave-2: Pass (2026-12-23)
 - utility-security-auditor-review: Pass (2026-12-23)
-- engineering-code-reviewer: running (started 2026-12-23 08:15Z)
+- engineering-code-reviewer: Changes-requested (2026-12-23)
 - utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
