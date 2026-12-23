@@ -368,15 +368,15 @@
       "version": 2
     },
     "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:db02030b01810c26620db94ab979993104edea79812bd49e6cd5fec9ca37b4c3",
-      "last_modified": "2026-12-23T11:37:04Z",
+      "content_hash": "sha256:a416be6190b864926656b654e874265cc805d897eb943d6bfda8b5ea151ee298",
+      "last_modified": "2026-12-23T11:47:14Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "9dfc14f471750b18cd7f80872ba3a66d8969ee4d",
+      "signed_blob": "5d144404ada586d2900ed97f9118cb729335ede9",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 5
+      "version": 6
     },
     "docs/modules/M-014-extension-platform/_state.md": {
       "content_hash": "sha256:31197804144176aaab7205fe4d263af804a44246b2783f86a01173b879e20b52",
