@@ -1,0 +1,142 @@
+[
+  {
+    "ac_id": "F-112-AC-1",
+    "feature": "F-112",
+    "ac": "AC-1",
+    "file": "services/agent-orchestrator/tests/test/test_model_router.py",
+    "test_name": "test_ac1_decide_route_alias_pins_deterministic_roles_and_unknown_role",
+    "extra_tests": [],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "app.llm.router.decide_route is pure/deterministic: alias browser_coder -> canonical optimizer tier 3, pinned_tier 1..4 for LLM roles, deterministic catalog roles (analyzer 0, orchestrator 1, runner_healer 4) ignore pins and resolve source=none/binding=null, unknown/non-string role raises RoutingUnavailable(code=unknown_role); red: module absent."
+  },
+  {
+    "ac_id": "F-112-AC-2",
+    "feature": "F-112",
+    "ac": "AC-2",
+    "file": "services/agent-orchestrator/tests/test/test_model_router.py",
+    "test_name": "test_ac2_tier_entry_wins_then_role_binding_then_none",
+    "extra_tests": [],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "tier_map entry for the effective tier wins (source=tier_map, normalized binding keys); no entry falls back to models.bindings[role] (source=role_binding); absent/empty map keeps baseline; uses_llm=false never resolves a binding."
+  },
+  {
+    "ac_id": "F-112-AC-3",
+    "feature": "F-112",
+    "ac": "AC-3",
+    "file": "services/agent-orchestrator/tests/test/test_model_router.py",
+    "test_name": "test_ac3_valid_tier_bindings_write_audits_and_takes_effect_on_next_read",
+    "extra_tests": [
+      "test_ac3_invalid_tier_bindings_write_is_422_with_zero_rows_and_zero_audit[payload0..payload11]"
+    ],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "models.tier_bindings valid PUT -> 200, 1 audit row, next route_role reads source=tier_map; 12 invalid payloads (bad tier key, unknown field, unknown/disabled provider, empty model, max_tokens 0/32769, fallback same provider, literal secret, non-object, list) -> 422 typed with 0 rows + 0 audit; red: key unknown_key."
+  },
+  {
+    "ac_id": "F-112-AC-4",
+    "feature": "F-112",
+    "ac": "AC-4",
+    "file": "services/agent-orchestrator/tests/test/test_model_router.py",
+    "test_name": "test_ac4_runtime_writes_tier_label_and_canonical_alias_role",
+    "extra_tests": [],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "runtime run_step records llm_usage.tier = effective tier label (test_architect '2' -> tier-two; alias browser_coder records role=optimizer, tier '3' -> tier-three); roleless runtime records tier=unassigned; deterministic analyzer makes no ledger row/network call."
+  },
+  {
+    "ac_id": "F-112-AC-5",
+    "feature": "F-112",
+    "ac": "AC-5",
+    "file": "services/agent-orchestrator/tests/test/test_model_router.py",
+    "test_name": "test_ac5_disabled_tier_provider_refuses_with_tier_binding_unusable",
+    "extra_tests": [],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "Tier entry whose provider was disabled after the write is refused at runtime with ModelNotConfigured(code=tier_binding_unusable) — no silent downgrade to models.bindings[role], 0 network calls, 0 ledger rows, 0 audit rows."
+  },
+  {
+    "ac_id": "F-112-AC-6",
+    "feature": "F-112",
+    "ac": "AC-6",
+    "file": "services/agent-orchestrator/tests/test/test_model_router.py",
+    "test_name": "test_ac6_absent_tier_map_keeps_baseline_binding_and_no_schema_change",
+    "extra_tests": [],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "Without models.tier_bindings the baseline F-059 path holds (role_binding model, unbound role -> binding_unbound), and schema_objects before/after are identical (no table/DDL)."
+  },
+  {
+    "ac_id": "F-113-AC-7",
+    "feature": "F-113",
+    "ac": "AC-7",
+    "file": "services/agent-orchestrator/tests/test/test_model_recommendation.py",
+    "test_name": "test_ac7_score_pairs_shape_sufficiency_boundary_and_nulls",
+    "extra_tests": [
+      "test_ac7_scoring_from_live_ledger_is_offline_and_deterministic"
+    ],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "score_pairs emits {role, model, calls, cost_per_token, error_rate, quality, sufficient}; calls 19/20/21 boundary against min_calls=20; null quality/cost stay null (never 0); quality map applied; deterministic order independent of input order; live ledger scoring does 0 network/LLM; red: module absent."
+  },
+  {
+    "ac_id": "F-113-AC-8",
+    "feature": "F-113",
+    "ac": "AC-8",
+    "file": "services/agent-orchestrator/tests/test/test_model_recommendation.py",
+    "test_name": "test_ac8_error_rate_reason_and_priority_over_cost_and_catalog",
+    "extra_tests": [
+      "test_ac8_cost_reason_quality_tolerance_and_min_saving"
+    ],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "error_rate > threshold -> reason=error_rate, cheapest lower-error candidate, priority error_rate > cost > catalog; error_rate==threshold is not >; cost candidate needs quality >= current - tolerance (0.05) and saving >= min_saving_pct (25); suggestion shape {role, from_model, to_model, reason, estimated_saving_pct, quality_comparable, calls}; saving 94% reported, saving suppressed when min_saving_pct raised to 95."
+  },
+  {
+    "ac_id": "F-113-AC-9",
+    "feature": "F-113",
+    "ac": "AC-9",
+    "file": "services/agent-orchestrator/tests/test/test_model_recommendation.py",
+    "test_name": "test_ac9_catalog_candidate_reason_tier4_vision_dedup_and_tie_break",
+    "extra_tests": [],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "Unseen cheaper catalog model -> reason=catalog, calls=0, quality_comparable=null; tier 4 requires vision=true (cheap-novision skipped, allowed at tier 2); equal-saving tie broken by smaller to_model; max 1 suggestion per role; same snapshot (reordered input) -> identical list; already-cheapest role -> no suggestion."
+  },
+  {
+    "ac_id": "F-113-AC-10",
+    "feature": "F-113",
+    "ac": "AC-10",
+    "file": "services/agent-orchestrator/tests/test/test_model_recommendation.py",
+    "test_name": "test_ac10_recommend_is_read_only_and_approval_is_the_existing_bindings_put",
+    "extra_tests": [],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "recommend() repeated on one snapshot returns the same result and changes nothing: app_settings rows/revisions, audit count, llm_usage rows, network count, GET /models/bindings all unchanged; only the operator's explicit PUT /models/bindings (if_revision) applies the suggestion."
+  },
+  {
+    "ac_id": "F-113-AC-11",
+    "feature": "F-113",
+    "ac": "AC-11",
+    "file": "services/agent-orchestrator/tests/test/test_model_recommendation.py",
+    "test_name": "test_ac11_recommendations_route_auth_empty_query_and_conditional_mount",
+    "extra_tests": [
+      "test_ac11_route_is_not_mounted_without_recommend_settings_keys"
+    ],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "GET /models/recommendations: no token -> 401 before reading; token + empty DB -> 200 {suggestions: [], thresholds: defaults}; with data -> 200 suggestion shape, no raw secret; role=no-such-role -> 422 typed; app built without models.recommend.* keys -> route absent (404)."
+  },
+  {
+    "ac_id": "F-113-AC-12",
+    "feature": "F-113",
+    "ac": "AC-12",
+    "file": "services/agent-orchestrator/tests/test/test_model_recommendation.py",
+    "test_name": "test_ac12_threshold_keys_ship_with_defaults_and_typed_validation",
+    "extra_tests": [],
+    "status": "red-pending-impl",
+    "revision": "c566441c91e9430dc0545ebff3470c4814b14d4a",
+    "note": "Five non-secret models.recommend.* keys ship in SHIPPED_SETTING_KEYS with defaults (min_calls=20, error_rate_threshold=0.10, cost_usd_per_mtok_threshold=5.0, min_saving_pct=25, quality_tolerance=0.05); 12 out-of-domain/type writes -> 422 typed, 0 row + 0 audit; valid write -> 1 row + 1 audit effective on next read; invalid rewrite keeps previous value; schema_objects unchanged (no migration/DDL)."
+  }
+]

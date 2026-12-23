@@ -10,7 +10,7 @@ depends-on:
   - M-029
 blocked-by: []
 created: 2026-12-22T08:58:50Z
-last-updated: 2026-12-23T02:52:36Z
+last-updated: 2026-12-23T03:47:09Z
 current-stage: engineering-qa-engineer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:50Z
@@ -43,12 +43,27 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T02:51:46Z
+  engineering-qa-engineer-wave-1:
+    verdict: Changes-requested
+    artifact: docs/modules/M-034-model-router/qa/07-qa-report-w1.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T03:47:06Z
+    rework-receipt:
+      checkpoint: msg_2a1027ee00012PMM8gbEvXev5p
+      targets:
+        - engineering-business-analyst
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-business-analyst
 kpi:
-  tokens-total: 3959801
+  tokens-total: 8495873
   cycle-time-start: 2026-12-22T08:58:50Z
   tokens-by-stage:
     engineering-business-analyst: 2245776
     engineering-solution-designer: 1714025
+    engineering-qa-engineer-wave-1: 4536072
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -57,13 +72,19 @@ kpi:
   cost-by-stage:
     engineering-business-analyst: 0.0563
     engineering-solution-designer: 0.0491
-  cost-usd: 0.1054
+    engineering-qa-engineer-wave-1: 0.0858
+  cost-usd: 0.19119999999999998
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
+    engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 1
+    engineering-qa-engineer-wave-1: 1
+  first-code-at: 2026-12-23T03:42:24.390Z
+  first-code-seat: qa-engineer
+  first-code-path: services/agent-orchestrator/tests/test/test_model_router.py
 escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count: {}
@@ -82,6 +103,8 @@ feature-req: |
   scope-features: []
   dev-unit: ""
 clarification-notes: ""
+review-rounds:
+  engineering-qa-engineer-wave-1: 1
 ---
 # Pipeline State: Model Router
 
@@ -94,7 +117,7 @@ Engine model router theo tầng cho từng role (normalize_role + complexity + r
 - Intake: Ready for BA (2026-12-22)
 - engineering-business-analyst: Pass (2026-12-23)
 - engineering-solution-designer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-1: running (started 2026-12-23 02:17Z)
+- engineering-qa-engineer-wave-1: Changes-requested (2026-12-23)
 - engineering-backend-developer-wave-1: queued
 - engineering-qa-engineer-wave-2: queued
 - engineering-code-reviewer: queued
@@ -107,7 +130,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1074 min against a triage budget of 102 min (its share of 306 min shared by 3 modules) (10.5x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1128 min against a triage budget of 102 min (its share of 306 min shared by 3 modules) (11.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

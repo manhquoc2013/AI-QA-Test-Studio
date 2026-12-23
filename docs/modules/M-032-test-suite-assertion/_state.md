@@ -9,7 +9,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T03:43:11Z
+last-updated: 2026-12-23T03:43:20Z
 current-stage: engineering-qa-engineer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
@@ -57,17 +57,17 @@ completed-stages:
     artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w1.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T03:43:10Z
+    completed-at: 2026-12-23T03:43:17Z
     rework-receipt:
-      checkpoint: msg_2a0feda26001w37lKsu7GjbR6C
+      checkpoint: msg_2a0ff005c001cMwzr9LT43zm8Q
       targets:
         - engineering-business-analyst
       invalidated: []
-      round: 2
+      round: 3
       upstream:
         - engineering-business-analyst
 kpi:
-  tokens-total: 19468866
+  tokens-total: 28367392
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
     engineering-business-analyst: 4307108
@@ -84,7 +84,7 @@ kpi:
     engineering-solution-designer: 0.0554
     utility-security-auditor-design: 0.0199
     engineering-qa-engineer-wave-1: 0.0956
-  cost-usd: 0.4463
+  cost-usd: 0.6375
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -117,7 +117,7 @@ feature-req: |
   dev-unit: ""
 clarification-notes: ""
 review-rounds:
-  engineering-qa-engineer-wave-1: 2
+  engineering-qa-engineer-wave-1: 3
 ---
 # Pipeline State: Test Suite & Assertion Library
 
