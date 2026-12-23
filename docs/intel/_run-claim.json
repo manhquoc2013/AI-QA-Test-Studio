@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T07:09:46.158Z",
+  "last_modified_at": "2026-12-23T07:12:33.767Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -757,7 +757,7 @@
       "status": "in_progress",
       "claimed_by": "tab-e45df27a24b63e56",
       "claimed_at": "2026-12-23T06:56:37.384Z",
-      "heartbeat_at": "2026-12-23T07:09:12.468Z",
+      "heartbeat_at": "2026-12-23T07:12:33.766Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:23.114Z",
       "completed_at": null,
@@ -816,21 +816,21 @@
     "M-016/F-120": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "failed",
+      "status": "in_progress",
       "claimed_by": "tab-cf6d5bb94c3f9726",
-      "claimed_at": "2026-12-23T07:08:01.641Z",
-      "heartbeat_at": "2026-12-23T07:09:46.156Z",
+      "claimed_at": "2026-12-23T07:10:35.079Z",
+      "heartbeat_at": "2026-12-23T07:10:44.603Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:39:32.982Z",
-      "completed_at": "2026-12-23T07:09:46.156Z",
+      "completed_at": null,
       "auto_pass_count": 0,
-      "attempt": 9,
+      "attempt": 10,
       "name": "Tier Routing in LLM Factory",
       "slug": "F-120-tier-routing-factory",
       "risk_path": "M",
-      "claimed_pid": null,
-      "claimed_host": null,
-      "claimed_host_id": null,
+      "claimed_pid": 14152,
+      "claimed_host": "PTPM-QUOCTM-PC",
+      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
       "previous_claimed_by": "tab-6a596d8ad49e71e4"
     },
     "M-020/F-121": {
@@ -860,7 +860,7 @@
       "status": "in_progress",
       "claimed_by": "tab-8d41f0c627287d65",
       "claimed_at": "2026-12-23T03:20:27.037Z",
-      "heartbeat_at": "2026-12-23T07:06:29.550Z",
+      "heartbeat_at": "2026-12-23T07:10:54.907Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:40:23.697Z",
       "completed_at": null,
@@ -1712,7 +1712,7 @@
     },
     "tab-e45df27a24b63e56": {
       "started_at": "2026-12-23T03:13:48.252Z",
-      "last_seen": "2026-12-23T07:09:12.468Z",
+      "last_seen": "2026-12-23T07:12:33.766Z",
       "claimed_modules": [
         "M-011/F-107"
       ],
@@ -1769,7 +1769,7 @@
     },
     "tab-8d41f0c627287d65": {
       "started_at": "2026-12-23T03:20:27.038Z",
-      "last_seen": "2026-12-23T07:06:29.550Z",
+      "last_seen": "2026-12-23T07:10:54.907Z",
       "claimed_modules": [
         "M-021/F-122"
       ],
@@ -1789,8 +1789,10 @@
     },
     "tab-cf6d5bb94c3f9726": {
       "started_at": "2026-12-23T03:28:45.469Z",
-      "last_seen": "2026-12-23T07:09:46.157Z",
-      "claimed_modules": [],
+      "last_seen": "2026-12-23T07:10:44.603Z",
+      "claimed_modules": [
+        "M-016/F-120"
+      ],
       "completed_modules": [],
       "failed_modules": [
         "M-016/F-120",
@@ -1861,5 +1863,5 @@
       "skipped_modules": []
     }
   },
-  "version": 3281
+  "version": 3292
 }
