@@ -5,8 +5,8 @@ wave: 1
 verdict: Pass
 date: 2026-12-23
 features: "F-110 ISO 29119 Test Document Export; F-111 Video Evidence Report Embedding"
-source: "ba/00-lean-spec.md (AC-1..AC-11); _features/F-110-test-doc-export/feature-brief.md; _features/F-111-video-report-embedding/feature-brief.md; design/00-design-plan.md (frozen in tree, committed at c0e2b7628/865ffce2c)"
-revision: "base HEAD 674c00542 (run before commit; five new oracle files identical to the committed lane files)"
+source: "ba/00-lean-spec.md (AC-1..AC-11; rework 1 NFR-5 via 354856511); _features/F-110-test-doc-export/feature-brief.md; _features/F-111-video-report-embedding/feature-brief.md; design/00-design-plan.md (frozen in tree, committed at c0e2b7628/865ffce2c)"
+revision: "HEAD 71eff5b90 (oracle tests committed at 92c17c396; QA docs committed at 2103ddee6; fresh re-run receipts in §4)"
 ---
 
 # QA Wave 1 — acceptance oracle for M-033 (F-110, F-111)
@@ -19,7 +19,8 @@ Wave 1 owns the **executable acceptance oracle** for AC-1..AC-11. This report an
 `_features/F-111-video-report-embedding/feature-brief.md` AC-7..AC-11) to one concrete
 test case and record its baseline outcome before development.
 
-The oracle tests are the five files declared in the two feature briefs' `source-paths`:
+The oracle tests are the five files declared in the two feature briefs' `source-paths`
+(now tracked in git at commit `92c17c396`):
 
 | File | Criteria |
 |---|---|
@@ -53,7 +54,7 @@ No existing product or test file was modified. Frozen files checked but left unt
 | AC-5 | `test_export_route.py::test_f110_ac5_export_route_auth_not_found_bad_format_empty_project_read_only` | Missing/wrong Bearer → 401 `unauthorized` + `WWW-Authenticate: Bearer`; unknown project → 404 `not_found` with `project_id` (guard order token→project→format: ghost+bad format is 404); bad format (`exe/html/MD/docx2`) → 422 `invalid_format`, `field=format`, `allowed` = md/docx/pdf/xlsx; empty project → 200 valid document with total 0; no DB write across all calls. |
 | AC-6 | `test_export_formats.py::test_f110_ac6_hostile_text_escaped_xml_wellformed_no_secret_leak` | Hostile text (`& < > </w:t> <script> ]]>` quotes, pipe, newline, emoji, `\x01`) round-trips as text; markdown contains no raw `<script>`; PDF bytes contain none of `/JavaScript`, `/JS`, `/OpenAction`, `/EmbeddedFile`; DOCX/XLSX parse as XML with no `script` element and escaped text; env sentinel and absolute tmp path never appear in any format. |
 | AC-7 | `test_video_report_embedding.py::test_f111_ac7_video_controls_source_mime_and_csp_media_scope` | For `.webm`/`.mp4`/`.mkv`: `<h2 id="video">Video</h2>`, `<video controls preload="none">`, `<source src="clip.<ext>" type="video/webm|video/mp4">` (mkv omits `type`), CSP keeps `default-src 'none'` + `img-src data:` and has `media-src` exactly `'self' file:` (no broader tokens), no `script-src`, no `http://`/`https://`. |
-| AC-8 | `test_video_report_embedding.py::test_f111_ac8_offline_video_scaffold_download_link_no_script_remote` | `<video controls preload="none">` + `<a href="clip.<ext>" download>` labelled "Download video"; video file exists in bundle; no `<script>`, inline `on*=` handler, `<iframe>`, remote or protocol-relative URL; every `src`/`href` resolves to a file inside the case dir. Static part only; offline playback in Chrome/Edge/Firefox is a manual QA-wave-2 check (see §5). |
+| AC-8 | `test_video_report_embedding.py::test_f111_ac8_offline_video_scaffold_download_link_no_script_remote` | `<video controls preload="none">` + `<a href="clip.<ext>" download>` labelled "Download video"; video file exists in bundle; no `<script>`, inline `on*=` handler, `<iframe>`, remote or protocol-relative URL; every `src`/`href` resolves to a file inside the case dir. Static part only; offline playback in Chrome/Edge/Firefox is a manual QA-wave-2 check (see §6). |
 | AC-9 | `test_video_report_embedding.py::test_f111_ac9_no_valid_video_keeps_report_intact_and_never_raises` | No video entry (covers flag-off / non-browser / not-yet-recorded, BR-7), deleted video, tampered video, zero-byte video, corrupt manifest: report renders without `<video>`, without Video heading/link, stale names absent, Screenshot/Trace/Log/`data:image/` intact; status line unchanged (incomplete+`missing: video` for absent, complete for zero-byte accepted entry). |
 | AC-10 | `test_video_report_embedding.py::test_f111_ac10_campaign_report_video_links_only_for_valid_videos` | Campaign evidence cell adds exactly one `…report.html#video` link and one `…clip.webm` link only for the valid C1 case; both relative, existing, inside C1's case bundle; C2 (none), C3 (tampered), C4 (corrupt manifest) get no video link and C4 still renders; no script/remote; campaign CSP has media-src `'self' file:`. |
 | AC-11 | `test_video_report_embedding.py::test_f111_ac11_hostile_manifest_names_never_reach_src_href` | With valid `good.mp4` plus manifest entries `../escape.mp4`, `..\escape.mp4`, `C:\abs\evil.mp4`, `/etc/passwd`, `nested/clip.mp4`, `bad"name<.mp4` and a symlink `link.mp4`→outside: no hostile token/raw name reaches any `src`/`href` in report or campaign HTML, no outside bytes leak, every target stays inside the case bundle; valid control emits `<source src="good.mp4" type="video/mp4">`, `<h2 id="video">` and a campaign link to `good.mp4`; `verify_bundle_dir` reports only `{"good.mp4"}` as video. |
@@ -82,14 +83,18 @@ Working directory for all Python runs: `services/agent-orchestrator`.
 
 | Run | Command | Result |
 |---|---|---|
-| Oracle baseline (final) | `pytest tests/test/test_export_document.py tests/test/test_export_formats.py tests/test/test_export_route.py tests/test/test_video_report_embedding.py -q` | **11 failed / 11 total, exit 1 — expected RED** (`run_call_00_uxuGZcaln52HPg1cV9Ed3337`) |
-| Frozen regression baseline | `pytest tests/test/test_f047_evidence_v2.py tests/test/test_campaign_report.py tests/test/test_report_diagram.py tests/test/test_f118_video_evidence.py -q` | **37 passed / 37 total, exit 0** (`run_call_01_MRONP2Lk8gsRFVQbdcRt1120`) |
-| Ruff lint on oracle files | `python -m ruff check tests/test/m033_oracle_support.py tests/test/test_export_document.py tests/test/test_export_formats.py tests/test/test_export_route.py tests/test/test_video_report_embedding.py` | All checks passed, exit 0 |
+| Oracle baseline (fresh re-run on HEAD `71eff5b90`) | `pytest tests/test/test_export_document.py tests/test/test_export_formats.py tests/test/test_export_route.py tests/test/test_video_report_embedding.py -q` | **11 failed / 11 total, exit 1 — expected RED** (`run_call_00_CCEh44keROwCow7hrTEm7362`) |
+| Frozen regression baseline (same revision) | `pytest tests/test/test_f047_evidence_v2.py tests/test/test_campaign_report.py tests/test/test_report_diagram.py tests/test/test_f118_video_evidence.py -q` | **37 passed / 37 total, exit 0** (`run_call_01_Nb8yXg6GBg9d2NKOmLjZ0802`) |
+| Declared verify command | `python -m ruff check app tests` | No violations found, All checks passed, exit 0 |
+
+Earlier receipt (previous revision `674c00542`, same test bytes): oracle
+`run_call_00_uxuGZcaln52HPg1cV9Ed3337` (11 failed / 11 total), frozen regression
+`run_call_01_MRONP2Lk8gsRFVQbdcRt1120` (37 passed), ruff on oracle files exit 0.
 
 First oracle run (`run_call_00_w6IV2mGWlPxIPtgvHAn77068`, 11 failed / 11 total) exposed an
 **oracle defect**: `collect_attrs` collected every HTML attribute, so `<html lang="en">`
 was treated as a link target and AC-11 failed for the wrong reason. Fixed in
-`m033_oracle_support.py` to collect only `href`/`src`; rerun receipt above is the valid
+`m033_oracle_support.py` to collect only `href`/`src`; all reruns above are the valid
 baseline where each failure is the expected product gap:
 
 | AC | Failure on current revision | Product anchor |
@@ -111,9 +116,9 @@ an assertion (no import/collection error).
 |---|---|
 | NFR-1 / QA-1 (1,000 cases ≤10 s per format) | **Not in the AC-1..AC-11 acceptance oracle**; design assigns QA-1 to `test_m033_export_docs.py` (dev/design test). Gap noted for wave 2; no timing threshold asserted here to avoid flaky CI. |
 | NFR-2 / QA-2 (401 before SQL, no env/absolute-path leak) | AC-5 401 gate (missing + wrong token); AC-6 env sentinel and tmp path leak checks across all formats. "Before any SQL" is not directly observable from HTTP status alone; the route guard-order behaviour is covered by AC-5, SQL-before-auth is a design/implementation property to check in wave 2. |
-| NFR-3 / QA-3 (stdlib only, schema untouched) | AC-1/AC-4 structural checks + AC-4 zero DB writes; `check_layers.py` and dependency diff run in the project gate. |
+| NFR-3 / QA-3 (stdlib only, schema untouched) | AC-1/AC-4 structural checks + AC-4 zero DB writes; `check_layers.py` and dependency diff run in the project gate. Lean-spec rework 1 closes the NFR-3 marker via OD-1/design D-1..D-3 (stdlib-only). |
 | NFR-4 / QA-4 (repeatability, cross-format agreement) | AC-4 fully covers double-export equality (timestamp normalized), fixed ZIP timestamps, format case-order agreement. |
-| NFR-5 / QA-5 (tampered/zero-byte/unsafe never raises) | AC-9 (a)–(e), AC-10 C2–C4, AC-11 hostile names + symlink. |
+| NFR-5 / QA-5 (render/evidence errors never crash; input errors typed) | Rework-1 NFR-5 pins input errors 401/404/422 typed (AC-5) with no separate 500 code, and requires render/evidence failures not to crash the route or report (AC-9/AC-10/AC-11). Oracle covers 401/404/422 in AC-5 and zero-byte/tampered/corrupt/symlink/absent fixtures in AC-9/AC-10/AC-11 with no exception escaping. |
 
 ## 6. Deferred / manual checks (named, not silently skipped)
 
@@ -124,13 +129,32 @@ an assertion (no import/collection error).
 2. **Office/PDF reader open** (Word/Excel/Acrobat) is not available as a machine oracle in
    this run; structural validity is machine-checked (ZIP members, XML well-formedness,
    `%PDF-`, CMap text extraction). Real-reader spot check belongs to QA wave 2 / UAT.
-3. **NFR-5 typed 500 response**: the current design plan pins 401/404/422 and the renderer
-   seam `render_*` but no 500 error code or public renderer symbol. AC-5 therefore does
-   not monkeypatch a private seam or require `export_failed`; the design's remaining
-   401/404/422 + 0-case contract is fully asserted. Wave 2 should verify error typing
-   against the built implementation.
+3. **NFR-5 render-error path**: per rework-1 NFR-5 the design pins 401/404/422 typed input
+   errors and "no crash" for renderer/evidence failures, with no separate 500 wire code.
+   The oracle therefore asserts 401/404/422 and non-raising evidence fixtures rather than
+   monkeypatching a private renderer seam; wave 2 should spot-check a forced renderer
+   failure against the built implementation for "no unhandled exception".
 
-## 7. Risks and notes for the next seats
+## 7. Rework review (BA round 1) — earlier findings
+
+- **Earlier blocker `COMMIT_PERMISSION_DENIED` — resolved**: the five oracle test files are
+  now tracked/committed at `92c17c396` (`services/agent-orchestrator/tests/test/`
+  `m033_oracle_support.py`, `test_export_document.py`, `test_export_formats.py`,
+  `test_export_route.py`, `test_video_report_embedding.py`), and the QA docs at
+  `2103ddee6`. `git status --porcelain` for those paths is clean.
+- **Reworked `ba/00-lean-spec.md` (rework 1) reviewed** from commit `354856511`: AC-1..AC-11,
+  BR-1..BR-8 and both feature briefs are unchanged; NFR-5 now reads "lỗi đầu vào trả mã
+  typed 401/404/422 (AC-5), không đặt mã 500 riêng" and "0 unhandled exception trên biên
+  AC-5/AC-9/AC-10/AC-11"; NFR-3 marker closed by OD-1; "Tệp chạm" updated to
+  `app/repository/repository.py` + `app/api/exports_router.py`; docs markers closed by
+  OD-1/OD-2. This matches the oracle in §2/§5; no AC or oracle change required.
+- **Observation for BA/orchestrator**: at HEAD `71eff5b90` the shared-worktree sweep
+  reverted `ba/00-lean-spec.md` to its pre-rework bytes (same for `_state.md`/feature
+  metadata in the working copy). The rework 1 content exists in commit `354856511`; BA
+  owner should re-land it so the frozen spec on main carries the reworked NFR-5. QA's
+  report and oracle remain valid either way (AC/BR unchanged).
+
+## 8. Risks and notes for the next seats
 
 - **Test-file names**: the feature briefs' `source-paths` pin the QA oracle files used above
   (`test_export_document.py`, `test_export_formats.py`, `test_export_route.py`,
@@ -149,8 +173,9 @@ an assertion (no import/collection error).
   `filename*=UTF-8''` per the current design plan; the old revision's exact
   `test-document-P1<ext>` name is obsolete and was not carried over.
 
-## 8. Verdict
+## 9. Verdict
 
-**Pass (wave 1 complete)** — oracle authored for all 11 criteria across F-110 and F-111,
-baseline executed (11/11 expected RED, frozen 37/37 green, ruff clean), acceptance map
-updated, and the remaining manual/wave-2 items are named above.
+**Pass (wave 1 complete)** — oracle authored and committed for all 11 criteria across
+F-110 and F-111, baseline re-executed on HEAD `71eff5b90` (11/11 expected RED, frozen
+37/37 green, `python -m ruff check app tests` clean), acceptance map in sync, rework 1
+reviewed, and the remaining manual/wave-2 items are named above.

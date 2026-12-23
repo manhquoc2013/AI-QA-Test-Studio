@@ -221,6 +221,17 @@
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 3
     },
+    "docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:6db18fe5d40f84f2d1c67d97e7dc46540a1839d7a9ca0dea0f8474bef36b6bd9",
+      "last_modified": "2026-12-23T05:27:49Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "8a980420464aa4d751188a4849cde281a60e5b4b",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 1
+    },
     "docs/modules/M-011-artifact-generation/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:1dad35dad73c3002c1eefcf1f40c8a88065fd80454b685199181a3c6e23ff7bb",
       "last_modified": "2026-12-09T06:40:16Z",
