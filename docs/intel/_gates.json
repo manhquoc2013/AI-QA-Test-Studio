@@ -183,6 +183,9 @@
     ],
     "F-123": [
       "pytest services/agent-orchestrator/tests/test/test_target_desktop_scan.py services/agent-orchestrator/tests/test/test_target_desktop.py services/agent-orchestrator/tests/test/test_target_desktop_evidence.py"
+    ],
+    "F-119": [
+      "pytest services/agent-orchestrator/tests/test/test_f119_recurrent_failure_healing.py services/agent-orchestrator/tests/test/test_f045_runner_healer.py services/agent-orchestrator/tests/test/test_f046_analyzer.py services/agent-orchestrator/tests/test/test_f047_optimizer.py services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_f052_campaign_lifecycle.py services/agent-orchestrator/tests/test/test_f053_verdict_rules.py services/agent-orchestrator/tests/test/test_f053_frozen_oracle.py"
     ]
   },
   "retired": [
