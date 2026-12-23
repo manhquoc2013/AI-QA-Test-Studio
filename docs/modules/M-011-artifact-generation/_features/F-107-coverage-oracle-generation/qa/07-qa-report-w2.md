@@ -5,35 +5,32 @@ stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
 date: 2026-12-23
-source: feature-brief.md (AC-31..AC-37); ba/00-lean-spec.md; design/00-design-plan.md (rev 2, D1-D6); qa/07-qa-report-w1.md; qa/acceptance-map.json; dev/05-dev-w1-f-107-coverage-oracle-generation.md (S1 cleanup rework)
-revision: 928bdb87537268ee561fca9abb52b0c7aebd5a68
-validation_revision: e5056a51feb8af378e6ed865c9efd280af2e48eb
+source: feature-brief.md (AC-31..AC-37); ba/00-lean-spec.md; design/00-design-plan.md (rev 2, D1-D6); qa/07-qa-report-w1.md; qa/acceptance-map.json; dev/05-dev-w1-f-107-coverage-oracle-generation.md (S1 cleanup committed at 004981d21)
+revision: 24452a3041787a39f0e7d259c2b9531835831b57
 ---
 
 # F-107 Coverage Oracle Constrained Generation — QA wave 2 (verification)
 
-Re-run after the dev S1 cleanup rework. Executed on the current tree (HEAD
-`928bdb87537268ee561fca9abb52b0c7aebd5a68`; `git diff --stat e5056a51f..HEAD --
-services/agent-orchestrator/app services/agent-orchestrator/tests apps/desktop-ui` is empty, so the
-committed source equals validation revision `e5056a51f`). Receipts below ran on the working tree
-that additionally carries the dev session's uncommitted 1-line S1 hunk in `coverage.py` (`_INPUT_TYPES`
-dead `"email"` literal removed, value unchanged via `("qa" "@" "example.test", "not-an-email")`).
-cwd for every Python gate: `services/agent-orchestrator`. No production source or oracle test
-edited by this seat.
+Re-run on the current clean tree. Revision pinned:
+`24452a3041787a39f0e7d259c2b9531835831b57` (matches validation revision). The S1 cleanup (dead
+`"email"` literal key removed from `coverage.py` `_INPUT_TYPES`, email sample unchanged) is
+committed at `004981d21`; `git status --porcelain -- services/agent-orchestrator/app
+services/agent-orchestrator/tests apps/desktop-ui` is empty. cwd for every Python gate:
+`services/agent-orchestrator`. No production source or oracle test edited by this seat.
 
 Assumption: the brief names the new module `app/generator/quota.py`; delivered module is
 `app/generator/oracle_gen.py` (quota oracle in `coverage.py`, per design D2/D4).
 
-## Receipts (executed this attempt on the tree above)
+## Receipts (executed this attempt on `24452a3041787a39f0e7d259c2b9531835831b57`)
 
 - **Acceptance oracle** — `test_runner` `pytest -q tests/test/test_generator_oracle_quota.py`, cwd
-  `services/agent-orchestrator`, fresh run `run_call_00_fKdvv87rS3tFq12FUCCw7993`: exit 0,
-  **7 passed / 7 total**, 0 failed, 0 skipped, 0 collection errors.
+  `services/agent-orchestrator`, run `run_call_01_v8yZKcDof1J9W0Ad9I4f3986`: exit 0, **7 passed /
+  7 total**, 0 failed, 0 skipped, 0 collection errors.
 - **Regression slice** — `test_runner` `pytest -q tests/test/test_generator_coverage.py
   tests/test/test_generator_scenario.py tests/test/test_generator_case_schema.py
   tests/test/test_generator_script.py tests/test/test_generator_api_test.py
-  tests/test/test_generator_module_gate.py`, cwd `services/agent-orchestrator`, fresh run
-  `run_call_01_Drh0QjXdNqW32z7xHnix9448`: exit 0, **41 passed / 41 total**.
+  tests/test/test_generator_module_gate.py`, cwd `services/agent-orchestrator`, run
+  `run_call_02_QiiQVAeDJj5EUSqBf7xQ8633`: exit 0, **41 passed / 41 total**.
 - **Lint** — `python -m ruff check app tests`, cwd `services/agent-orchestrator`, exit 0,
   `All checks passed!`.
 - **Layering** — `python scripts/check_layers.py`, cwd workspace root, exit 0, `check_layers: OK —
@@ -42,7 +39,7 @@ Assumption: the brief names the new module `app/generator/quota.py`; delivered m
 ## Acceptance map — every AC-31..AC-37 row → executed node
 
 Rows mirror `qa/acceptance-map.json` (23 rows; no uncovered criterion). `ORACLE` =
-`run_call_00_fKdvv87rS3tFq12FUCCw7993`; `REGR` = `run_call_01_Drh0QjXdNqW32z7xHnix9448`; all nodes
+`run_call_01_v8yZKcDof1J9W0Ad9I4f3986`; `REGR` = `run_call_02_QiiQVAeDJj5EUSqBf7xQ8633`; all nodes
 under `services/agent-orchestrator/tests/test/`.
 
 | AC | Executed test nodes | Receipt | Result |
@@ -58,15 +55,13 @@ under `services/agent-orchestrator/tests/test/`.
 ## Findings re-checked
 
 - **B1 / D6 empty-sample — resolved** (`oracle_gen.py:108-115` `_then_expected`; oracle 7/7 green).
-- **S1 dead `"email"` key — fixed in the rework** (`coverage.py` `_INPUT_TYPES`); oracle and
-  regression pass on the changed bytes; `input_type` provenance still not oracle-pinned (residual
-  note, owner qa-engineer).
+- **S1 dead `"email"` key — resolved and committed** (`004981d21`); oracle and regression pass on
+  those bytes. Residual note: `input_type` sample provenance not oracle-pinned (owner qa-engineer).
 - **S2 (non-blocking, owner qa-engineer)** — orphan-edge flow (`element_missing`) and
   `no_case`→`element_missing` gap-reason upgrade not pinned by an oracle node (scratch repro only).
 - **Partial oracles carried** — AC-33 maxlength boundary checked directly (13/14 chars), other
   constraints as group label + payload distinctness; AC-31 broad reading incl. `edge` (`{happy: 1}`)
   per lean spec; OD-1 defaults `NEGATIVE_QUOTA = 1`, no evidence ⇒ `no_boundary_evidence`.
 
-## Verdict — Pass (oracle 7/7 + regression 41/41 on `928bdb875` with the S1 hunk; source equals
-validation revision `e5056a51f`; ruff and check_layers exit 0; every AC-31..AC-37 row mapped to an
-executed node with receipt)
+## Verdict — Pass (oracle 7/7 + regression 41/41 on `24452a304`; ruff and check_layers exit 0; every
+AC-31..AC-37 row mapped to an executed node with receipt)
