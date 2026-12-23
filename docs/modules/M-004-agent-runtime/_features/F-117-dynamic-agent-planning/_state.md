@@ -3,11 +3,11 @@ feature-id: F-117
 feature-name: Dynamic Agent Planning (Orchestrator)
 module-id: M-004
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:59Z
-last-updated: 2026-12-23T12:27:36Z
+last-updated: 2026-12-23T12:28:02Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:59Z
@@ -116,6 +116,30 @@ requeued-at:
   engineering-code-reviewer: 2026-12-23T10:53:55.725Z
 review-rounds:
   engineering-qa-engineer-wave-2: 3
+release-revision: 4de2a47eae3431327a566a866fe105e3ee33ddb9
+release-close-records:
+  docs/intel/knowledge/lesson/f-117-rework.md:
+    sha256: e8d21aab981d19effb8eb4f8eceb67d0eb8b971deeee2c2aec89ebb64e881d97
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-029--6dc824.md:
+    sha256: 7c92d6af66dc6185d5210f007bdddc071f919c1a9e8c567879a3eb63aa566c7d
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-004--786b8c.md:
+    sha256: f8c7ff968fe6815abd7c0b28737bb916516b3296948e7c901c580a8cfd721a99
+    shared: false
+  docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/release/10-release-note.md:
+    sha256: 823e02ded58d5822f249a7a2ecc988ca59f4113502ae92fa93ecf279ad7612f3
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_orchestrator_planning.py services/agent-orchestrator/tests/test/test_orchestrator_resume.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Dynamic Agent Planning (Orchestrator)
 
@@ -140,7 +164,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=F-117`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
