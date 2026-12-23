@@ -25,6 +25,7 @@ import {
   type RunRow,
   type TestCaseRow,
 } from "./api/runs";
+import { addSuiteCases, listProjectSuites, runSuite, type SuiteRow } from "./api/suites";
 import {
   AgentStreamPanel,
   type StreamEntry,
@@ -242,6 +243,13 @@ export function App() {
   const [casesLoading, setCasesLoading] = useState(false);
   const [casesError, setCasesError] = useState<string | null>(null);
   const [casesReloadKey, setCasesReloadKey] = useState(0);
+  const [suites, setSuites] = useState<SuiteRow[] | null>(null);
+  const [suitesLoading, setSuitesLoading] = useState(false);
+  const [suitesError, setSuitesError] = useState<string | null>(null);
+  const [suitesReloadKey, setSuitesReloadKey] = useState(0);
+  const [selectedSuiteId, setSelectedSuiteId] = useState<string | null>(null);
+  const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null);
+  const [selectedPayloadJson, setSelectedPayloadJson] = useState<unknown>(null);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [projectValidating, setProjectValidating] = useState(
     () => readStoredProjectId() !== null,
@@ -257,8 +265,13 @@ export function App() {
   const validateProject = useCallback((next: string | null, resetWorkspace = true) => {
     if (resetWorkspace) {
       setSelectedRunId(null);
+      setSelectedCampaignId(null);
+      setSelectedSuiteId(null);
+      setSelectedPayloadJson(null);
       setCases(null);
       setCasesError(null);
+      setSuites(null);
+      setSuitesError(null);
       setSelectedCase(null);
       setPendingDiff(null);
       setArtifact(null);
@@ -398,6 +411,40 @@ export function App() {
   }, [projectId, casesReloadKey]);
 
   useEffect(() => {
+    // Read so the Bộ test retry control re-runs this effect.
+    void suitesReloadKey;
+    if (!projectId) {
+      setSuites(null);
+      setSuitesLoading(false);
+      setSuitesError(null);
+      return;
+    }
+    let alive = true;
+    setSuitesLoading(true);
+    setSuitesError(null);
+    listProjectSuites(projectId).then(
+      (rows) => {
+        if (!alive) return;
+        setSuites(rows);
+        setSuitesLoading(false);
+      },
+      (cause: unknown) => {
+        if (!alive) return;
+        setSuites(null);
+        setSuitesLoading(false);
+        setSuitesError(
+          cause instanceof Error && cause.message
+            ? cause.message
+            : "Không tải được bộ test của dự án.",
+        );
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [projectId, suitesReloadKey]);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return;
       event.preventDefault();
@@ -428,6 +475,25 @@ export function App() {
 
   const selectProjectCase = useCallback((row: TestCaseRow) => {
     setSelectedCase(caseRowToTestCase(row));
+    setSelectedPayloadJson((row as { payload_json?: unknown }).payload_json);
+  }, []);
+
+  const addCaseToSuite = useCallback(
+    async (suiteId: string, caseId: string) => {
+      if (!projectId) return;
+      await addSuiteCases(suiteId, projectId, [caseId]);
+      setSuitesReloadKey((key) => key + 1);
+    },
+    [projectId],
+  );
+
+  const runSuiteForProject = useCallback(async (suiteId: string) => {
+    const result = await runSuite(suiteId);
+    const firstRunId = result.run_ids[0] ?? null;
+    setSelectedRunId(firstRunId);
+    setSelectedCampaignId(result.campaign_id);
+    setSection("runs");
+    return result;
   }, []);
 
   const sendChat = useCallback(
@@ -512,6 +578,14 @@ export function App() {
                 onRetry={() => setCasesReloadKey((key) => key + 1)}
                 selectedCaseId={selectedCase?.case_id ?? null}
                 onSelectCase={selectProjectCase}
+                suites={suites}
+                suitesLoading={suitesLoading}
+                suitesError={suitesError}
+                onRetrySuites={() => setSuitesReloadKey((key) => key + 1)}
+                onAddCaseToSuite={addCaseToSuite}
+                onRunSuite={runSuiteForProject}
+                selectedSuiteId={selectedSuiteId}
+                onSelectSuite={setSelectedSuiteId}
               />
             ) : (
               <TestTree artifact={artifact} onSelectCase={setSelectedCase} />
@@ -540,6 +614,7 @@ export function App() {
               {activeTab === "case" && (
                 <IsoCaseForm
                   testCase={selectedCase}
+                  payloadJson={selectedPayloadJson}
                   onSave={(tc) => setSelectedCase(tc)}
                 />
               )}
@@ -571,6 +646,7 @@ export function App() {
         <RailPanel label={activeSection.label}>
           <RunsPanel
             projectId={projectId}
+            campaignId={selectedCampaignId}
             selectedRunId={selectedRunId}
             onSelectRun={setSelectedRunId}
             onOpenProjects={() => setSection("projects")}
@@ -617,13 +693,20 @@ function RailPanel({ label, children }: { label: string; children: ReactNode }) 
 
 interface RunsPanelProps {
   projectId: string | null;
+  campaignId?: string | null;
   selectedRunId: string | null;
   onSelectRun: (runId: string) => void;
   onOpenProjects: () => void;
 }
 
 /** Rail › Lượt chạy: the selected project's runs, with the row picking a run. */
-function RunsPanel({ projectId, selectedRunId, onSelectRun, onOpenProjects }: RunsPanelProps) {
+function RunsPanel({
+  projectId,
+  campaignId = null,
+  selectedRunId,
+  onSelectRun,
+  onOpenProjects,
+}: RunsPanelProps) {
   const [runs, setRuns] = useState<RunRow[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -726,6 +809,7 @@ function RunsPanel({ projectId, selectedRunId, onSelectRun, onOpenProjects }: Ru
       <Table>
         <caption className="ui-note">
           Lượt chạy của dự án {projectId} — chọn một dòng để xem hiện vật của nó.
+          {campaignId ? ` Mã chiến dịch đang mở: ${campaignId}.` : ""}
         </caption>
         <thead>
           <tr>
@@ -740,42 +824,51 @@ function RunsPanel({ projectId, selectedRunId, onSelectRun, onOpenProjects }: Ru
           </tr>
         </thead>
         <tbody>
-          {runs.map((run) => (
-            <tr
-              key={run.run_id}
-              aria-selected={run.run_id === selectedRunId}
-              onClick={() => onSelectRun(run.run_id)}
-            >
-              <td className="ui-mono ui-table__truncate" title={run.run_id}>
-                {run.run_id}
-              </td>
-              <td className="ui-table__truncate" title={run.case_id}>
-                {run.case_id}
-              </td>
-              <td>
-                <Badge size="sm" tone={runTone(run.status)}>
-                  {run.status}
-                </Badge>
-              </td>
-              <td>{formatDuration(run.duration_ms)}</td>
-              <td>{formatTimestamp(run.created_at)}</td>
-              <td>
-                {run.run_id === selectedRunId ? (
-                  <span className="ui-note">Đang chọn</span>
-                ) : (
-                  <Button
-                    size="sm"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onSelectRun(run.run_id);
-                    }}
-                  >
-                    Chọn
-                  </Button>
-                )}
-              </td>
-            </tr>
-          ))}
+          {runs.map((row) => {
+            const inCampaign = campaignId !== null && row.campaign_id === campaignId;
+            return (
+              <tr
+                key={row.run_id}
+                aria-selected={row.run_id === selectedRunId}
+                data-campaign={inCampaign ? "true" : undefined}
+                onClick={() => onSelectRun(row.run_id)}
+              >
+                <td className="ui-mono ui-table__truncate" title={row.run_id}>
+                  {row.run_id}
+                </td>
+                <td className="ui-table__truncate" title={row.case_id}>
+                  {row.case_id}
+                </td>
+                <td>
+                  <Badge size="sm" tone={runTone(row.status)}>
+                    {row.status}
+                  </Badge>
+                </td>
+                <td>{formatDuration(row.duration_ms)}</td>
+                <td>{formatTimestamp(row.created_at)}</td>
+                <td>
+                  {inCampaign ? (
+                    <Badge size="sm" tone="info">
+                      Campaign
+                    </Badge>
+                  ) : null}
+                  {row.run_id === selectedRunId ? (
+                    <span className="ui-note">Đang chọn</span>
+                  ) : (
+                    <Button
+                      size="sm"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onSelectRun(row.run_id);
+                      }}
+                    >
+                      Chọn
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </Table>
     </div>

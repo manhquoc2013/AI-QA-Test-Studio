@@ -1,8 +1,8 @@
-"""M-025 vision locator fallback package (F-086, F-087, F-088).
+"""M-025 vision locator fallback package (F-086, F-087, F-088, F-124).
 
 One public surface: the closed outcomes, the six vision settings keys, the
-policy/budget/circuit gate, the redacted capture pipeline, the grounding guard
-and the ``run_vision_fallback`` orchestrator.
+policy/budget/circuit gate, the redacted capture pipeline, the grounding guard,
+the ``run_vision_fallback`` orchestrator and the vision-assisted scan seam.
 """
 from __future__ import annotations
 
@@ -70,6 +70,24 @@ from app.vision.redact import (
     plan_redaction,
     verify_redaction,
 )
+from app.vision.scan_assist import (
+    MAX_LABEL_CHARS,
+    MAX_REGIONS_PER_REPLY,
+    NAME_SOURCE,
+    NOT_APPLICABLE,
+    REJECT_REASONS,
+    SCAN_ASSIST_STEP_NO,
+    SCAN_ASSIST_SYSTEM_PROMPT,
+    SOURCE,
+    AssistedElement,
+    RejectedRegion,
+    ScanAssistRequest,
+    ScanAssistResult,
+    VisionScanAssist,
+    assist_scan_state,
+    has_unnamed_interactive_node,
+    new_scan_run_id,
+)
 from app.vision.settings import (
     VISION_SETTING_KEYS,
     VisionSettings,
@@ -79,11 +97,20 @@ from app.vision.settings import (
 __all__ = [
     "CALL_OUTCOMES",
     "FAILURE_OUTCOMES",
+    "MAX_LABEL_CHARS",
+    "MAX_REGIONS_PER_REPLY",
+    "NAME_SOURCE",
+    "NOT_APPLICABLE",
     "OUTCOMES",
     "REFUSAL_OUTCOMES",
+    "REJECT_REASONS",
     "RESET_OUTCOMES",
+    "SCAN_ASSIST_STEP_NO",
+    "SCAN_ASSIST_SYSTEM_PROMPT",
+    "SOURCE",
     "VISION_DISABLED",
     "VISION_SETTING_KEYS",
+    "AssistedElement",
     "BboxNorm",
     "CaptureError",
     "CapturedImage",
@@ -104,6 +131,9 @@ __all__ = [
     "RawCapture",
     "RedactionError",
     "RedactionPlan",
+    "RejectedRegion",
+    "ScanAssistRequest",
+    "ScanAssistResult",
     "ScreenMeta",
     "SensitiveRegion",
     "VisionCapturePipeline",
@@ -113,17 +143,21 @@ __all__ = [
     "VisionPolicy",
     "VisionPolicyGate",
     "VisionRequest",
+    "VisionScanAssist",
     "VisionSettings",
     "VisionTraceRow",
     "VisionTraceStore",
     "apply_redaction",
+    "assist_scan_state",
     "capture_redacted",
     "decode_png",
     "default_binding_resolver",
     "downscale_nearest",
     "encode_png",
     "ground_bbox",
+    "has_unnamed_interactive_node",
     "mask_vision_text",
+    "new_scan_run_id",
     "parse_bbox_norm",
     "plan_redaction",
     "read_vision_settings",

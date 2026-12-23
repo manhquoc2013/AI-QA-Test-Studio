@@ -245,3 +245,31 @@ export async function saveBindings(
   );
   return body;
 }
+
+/** One per-role model suggestion from `GET /models/recommendations` (F-121 OD-4). */
+export interface Suggestion {
+  role: string;
+  from_model: string;
+  to_model: string;
+  reason: string;
+  estimated_saving_pct: number | null;
+  quality_comparable: boolean | null;
+  calls: number;
+}
+
+export interface ModelRecommendations {
+  suggestions: Suggestion[];
+  thresholds?: Record<string, unknown>;
+}
+
+/** `GET /models/recommendations` — suggestions derived from real call history. */
+export async function fetchModelRecommendations(
+  config: RuntimeConfig = runtimeConfig(),
+): Promise<ModelRecommendations> {
+  const { body } = await requestJson<ModelRecommendations>(
+    "/models/recommendations",
+    {},
+    config,
+  );
+  return body;
+}

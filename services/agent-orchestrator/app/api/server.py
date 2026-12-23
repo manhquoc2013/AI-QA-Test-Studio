@@ -67,6 +67,8 @@ from app.security_scan.settings import SECURITY_SETTING_KEYS
 from app.llm.factory import LLMFactory
 from app.agents.context_compression import CONTEXT_COMPRESSION_SETTING_KEYS
 from app.evaluation.settings import EVALUATION_SETTING_KEYS
+from app.learning.settings import LEARNING_SETTING_KEYS
+from app.api.learning_router import router as learning_router
 from app.evidence.video import EVIDENCE_SETTING_KEYS
 from app.memory.settings import MEMORY_SETTING_KEYS
 from app.agents.reasoning_settings import REASONING_SETTING_KEYS, ReasoningSettingsStore
@@ -152,6 +154,8 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + MEMORY_SETTING_KEYS
     # M-030/F-127: ``evaluation.cross_model.enabled`` — opt-in judge, default off.
     + EVALUATION_SETTING_KEYS
+    # M-035/F-114..F-116: ``learning.enabled`` — opt-in self-learning, default off.
+    + LEARNING_SETTING_KEYS
     # M-013/F-118: ``evidence.video.enabled`` — opt-in Playwright video, default off.
     + EVIDENCE_SETTING_KEYS
 )
@@ -456,6 +460,9 @@ def create_app(    *,
     # M-023/F-081: /projects/{id}/memories and /memories/{id}[/feedback] behind
     # the same single gate; fail closed (403 MEMORY_DISABLED) until opted in.
     app.include_router(memory_router, dependencies=[Depends(_require_settings_token)])
+    # M-035/F-114: /learning/coverage-gap and /projects/{id}/learning behind the
+    # same single gate; fail closed (status disabled) until learning.enabled.
+    app.include_router(learning_router, dependencies=[Depends(_require_settings_token)])
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:

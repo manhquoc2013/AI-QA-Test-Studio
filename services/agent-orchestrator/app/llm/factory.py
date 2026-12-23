@@ -13,8 +13,10 @@ a second provider will not fix it.
 """
 from __future__ import annotations
 
+import importlib
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from dataclasses import replace
 from typing import Any, cast
 
 from app.agents.catalog import LLM_ROLES, normalize_role
@@ -34,6 +36,7 @@ from app.llm.binding_resolver import (
     ModelNotConfigured,
     ResolvedBinding,
     resolve_binding,
+    routed_binding,
 )
 from app.llm.circuit_breaker import (
     DEFAULT_COOLDOWN_SECONDS,
@@ -108,6 +111,7 @@ class FallbackClient:
         primary_provider_id: str = "",
         fallback_provider_id: str = "",
         cooldown_provider: Any = None,
+        tier: str | None = None,
     ) -> None:
         self._primary = primary
         self._fallback = fallback
@@ -115,6 +119,8 @@ class FallbackClient:
         self._primary_provider_id = primary_provider_id
         self._fallback_provider_id = fallback_provider_id
         self._cooldown_provider = cooldown_provider
+        # M-016 / F-120: the tier label a routed client stamps on the call context.
+        self._tier = tier
 
     # -- M-029 / F-098 ------------------------------------------------------
 
@@ -123,8 +129,20 @@ class FallbackClient:
         """The client a caller would have driven before the breaker existed."""
         return getattr(self._primary, "inner", self._primary)
 
+    @property
+    def tier(self) -> str | None:
+        """M-016 / F-120: the routed tier label this client stamps, or ``None``."""
+        return self._tier
+
     def bind_context(self, context: CallContext) -> None:
-        """Hand the call context to whichever ledgered client will serve it."""
+        """Hand the call context to whichever ledgered client will serve it.
+
+        M-016 / F-120: a tier-routed client stamps its tier once here, only when
+        the caller supplied none; an explicit caller tier always wins. Routing
+        off leaves the context object untouched (F-060 identical).
+        """
+        if self._tier is not None and context.tier is None:
+            context = replace(context, tier=self._tier)
         for client in (self._primary, self._fallback):
             binder = getattr(client, "bind_context", None)
             if callable(binder):
@@ -333,12 +351,15 @@ class LLMFactory:
         selection_app: Any = None,
         clock: Any = None,
         breaker: ProviderBreaker | None = None,
+        tier_router: Callable[..., Any] | None = None,
     ) -> None:
         self._settings = settings
         self._scope = scope
         self._scope_id = scope_id
         self._secret_store = secret_store
         self._probe_cache = probe_cache
+        # M-016 / F-120: injected (tests) or lazily imported (M-034) tier router.
+        self._tier_router = tier_router
         # M-019 / D-6: the trail seam, so a runtime this factory builds writes to the
         # trail of the app that owns it instead of whatever app booted last.
         self._selection_trail = selection_trail
@@ -354,6 +375,68 @@ class LLMFactory:
     def resolve_binding(self, role: str) -> ResolvedBinding:
         return resolve_binding(self._settings, role, scope=self._scope, scope_id=self._scope_id)
 
+    def _tier_router_callable(self) -> Callable[..., Any] | None:
+        """The injected router, else the M-034 module's function read per resolve."""
+        if self._tier_router is not None:
+            return self._tier_router
+        try:
+            module = importlib.import_module("app.models.tier_router")
+        except Exception:  # noqa: BLE001 - absent/broken router module means routing is off
+            return None
+        router = getattr(module, "resolve_tier_route", None)
+        return router if callable(router) else None
+
+    def _route_for(self, role: str) -> tuple[int, str, str] | None:
+        """One validated ``(effective_tier, provider_id, model)`` or ``None``.
+
+        F-120 / BR-F120-1: the router owns the tier; the factory passes no
+        signals and never recomputes it. Any fault or malformed answer degrades
+        to the role binding (AC-7).
+        """
+        router = self._tier_router_callable()
+        if router is None:
+            return None
+        try:
+            answer = router(self._settings, role, scope=self._scope, scope_id=self._scope_id)
+        except Exception:  # noqa: BLE001 - a router fault degrades, never crashes
+            return None
+        tier = getattr(answer, "effective_tier", None)
+        provider_id = getattr(answer, "provider_id", None)
+        model = getattr(answer, "model", None)
+        if isinstance(tier, bool) or not isinstance(tier, int) or not 1 <= tier <= 4:
+            return None
+        if not isinstance(provider_id, str) or not provider_id.strip():
+            return None
+        if not isinstance(model, str) or not model.strip():
+            return None
+        return tier, provider_id, model
+
+    def _effective_binding(self, role: str) -> tuple[ResolvedBinding, int | None]:
+        """The binding a role resolves to, routed by tier when a usable route exists."""
+        canonical = normalize_role(role)
+        binding = self.resolve_binding(canonical if canonical is not None else role)
+        if canonical is None or canonical not in LLM_ROLES:
+            return binding, None
+        target = self._route_for(canonical)
+        if target is None:
+            return binding, None
+        effective_tier, provider_id, model = target
+        providers, _ = read_providers(self._settings, scope=self._scope, scope_id=self._scope_id)
+        provider = next(
+            (
+                item
+                for item in providers
+                if isinstance(item, Mapping) and item.get("id") == provider_id
+            ),
+            None,
+        )
+        if not isinstance(provider, Mapping) or not _provider_usable(provider, model):
+            return binding, None
+        routed = routed_binding(
+            binding, provider=provider, effective_tier=effective_tier, model=model
+        )
+        return routed, effective_tier
+
     def _cooldown_provider(self) -> int:
         """``models.cooldown_seconds`` read per call, so a settings write applies."""
         from app.llm.usage import read_usage_settings
@@ -364,11 +447,11 @@ class LLMFactory:
         return cooldown
 
     def client_for(self, role: str) -> LLMClient:
-        binding = self.resolve_binding(role)
+        binding, effective_tier = self._effective_binding(role)
         primary = self._client(binding, role)
         # The breaker applies to a lone provider too: an open primary with no
         # fallback must answer ProviderUnavailable (AC-14), not hit the provider.
-        return self._pair(primary, binding, binding.fallback, role)
+        return self._pair(primary, binding, binding.fallback, role, effective_tier=effective_tier)
 
     def _pair(
         self,
@@ -376,6 +459,8 @@ class LLMFactory:
         binding: ResolvedBinding,
         fallback: ResolvedBinding | None,
         role: str,
+        *,
+        effective_tier: int | None = None,
     ) -> FallbackClient:
         fallback_client = (
             self._client(fallback, role, fallback_used=True) if fallback is not None else None
@@ -387,6 +472,7 @@ class LLMFactory:
             primary_provider_id=binding.provider_id,
             fallback_provider_id=fallback.provider_id if fallback is not None else "",
             cooldown_provider=self._cooldown_provider,
+            tier=str(effective_tier) if effective_tier is not None else None,
         )
 
     def runtime_for(
@@ -406,9 +492,11 @@ class LLMFactory:
         # omitted, the runtime resolves ``skills.pins`` at its own scope per step.
         # M-017 scope: without an explicit pair the runtime falls back to the
         # most recently updated project, so a caller that knows its scope passes it.
-        binding = self.resolve_binding(role)
+        binding, effective_tier = self._effective_binding(role)
         client = self._client(binding, role)
-        client = self._pair(client, binding, binding.fallback, role)
+        client = self._pair(
+            client, binding, binding.fallback, role, effective_tier=effective_tier
+        )
         kwargs: dict[str, Any] = {
             "settings": self._settings,
             "project_id": project_id,

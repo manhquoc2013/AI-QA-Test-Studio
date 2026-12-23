@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1797998416250,
+  "triage_id": "TRI-1797929801218-4563",
+  "task_id": "ses_d0d32719596fd0d0d2877e244616a1ea89a0477b9717fa3deee916762d5aa442",
+  "seat": "business-analyst",
+  "verdict": "Blocked",
+  "attribution": "inherited"
+}

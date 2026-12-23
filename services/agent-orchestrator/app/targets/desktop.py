@@ -664,6 +664,7 @@ class DesktopScanResult:
     truncated_reason: str | None
     error_count: int
     error_code: str | None = None
+    vision_assist: dict[str, Any] | None = None
 
 
 def _norm_role(role: Any) -> str:
@@ -742,6 +743,34 @@ def _resolve_scan_app_ref(config: dict[str, Any], env: dict[str, Any]) -> str | 
     return candidate if _APP_REF_RE.match(candidate) else None
 
 
+def _scan_mask_env(env: Any) -> Any:
+    """Snapshot copy with node text masked before it enters the SiteModel.
+
+    The adapter sanitizes real envelopes, but the scan seam also accepts any
+    ``TargetCore`` snapshot; masking node ``name``/``value`` here keeps raw
+    secrets/PII out of persisted pages, elements, flows, suites and artifacts.
+    """
+    from app.vision.redact import mask_vision_text
+
+    if not isinstance(env, dict):
+        return env
+    nodes = env.get("nodes")
+    if not isinstance(nodes, list):
+        return env
+    masked_nodes: list[Any] = []
+    for node in nodes:
+        if not isinstance(node, dict):
+            masked_nodes.append(node)
+            continue
+        copy = dict(node)
+        if "name" in copy:
+            copy["name"] = mask_vision_text(str(copy.get("name") or ""))
+        if "value" in copy:
+            copy["value"] = mask_vision_text(str(copy.get("value") or ""))
+        masked_nodes.append(copy)
+    return {**env, "nodes": masked_nodes}
+
+
 def scan_desktop_app(
     conn: sqlite3.Connection | None = None,
     project_id: str = "",
@@ -755,6 +784,7 @@ def scan_desktop_app(
     max_states: int = DEFAULT_MAX_STATES,
     max_depth: int = DEFAULT_MAX_DEPTH,
     max_errors: int = DEFAULT_MAX_ERRORS,
+    vision_assist: Any = None,
 ) -> DesktopScanResult:
     """Crawl a desktop app via its a11y tree into SiteModel + TestSuite.
 
@@ -762,6 +792,12 @@ def scan_desktop_app(
     read, snapshot, spawn or DB write. The crawl is a bounded BFS over states
     keyed by ref-free content hash, tapping only action roles through the
     project-scoped ``TargetCore`` seam.
+
+    ``vision_assist`` (F-124) is the optional scan-assist seam: an object with
+    ``.assist(request)`` or a callable. It is called once per state that has
+    an unnamed interactive node and its accepted elements are appended after
+    that page's a11y elements; a disabled/failing assist leaves the a11y scan
+    and its SiteModel unchanged.
     """
     from app.targets.core import is_targets_enabled
 
@@ -812,6 +848,7 @@ def scan_desktop_app(
             max_states=max_states,
             max_depth=max_depth,
             max_errors=max_errors,
+            vision_assist=vision_assist,
         )
     finally:
         if repo_owned:
@@ -834,6 +871,7 @@ def _scan_desktop_app(
     max_states: int,
     max_depth: int,
     max_errors: int,
+    vision_assist: Any = None,
 ) -> DesktopScanResult:
     from app.explorer.element_model import build_element_model
     from app.explorer.flow_graph import build_flow_graph
@@ -857,7 +895,7 @@ def _scan_desktop_app(
     )
 
     try:
-        entry_env = core_obj.snapshot(project_id, profile_id=profile_id)
+        entry_env = _scan_mask_env(core_obj.snapshot(project_id, profile_id=profile_id))
     except TargetError as exc:
         _LOG.warning("desktop scan entry snapshot failed code=%s", exc.code)
         raise
@@ -889,7 +927,7 @@ def _scan_desktop_app(
     current_env = entry_env
 
     def _snapshot() -> dict[str, Any]:
-        return core_obj.snapshot(project_id, profile_id=profile_id)
+        return _scan_mask_env(core_obj.snapshot(project_id, profile_id=profile_id))
 
     def _locate_ref(env: dict[str, Any], role: str, name: str) -> str | None:
         for node in env.get("nodes") or []:
@@ -905,6 +943,7 @@ def _scan_desktop_app(
     def _relocate(
         hops: tuple[tuple[str, str], ...], target_hash: str
     ) -> dict[str, Any] | None:
+        nonlocal fatal_code, error_code, stop_expansion
         nodes = current_env.get("nodes") or []
         if not nodes:
             return None
@@ -914,7 +953,18 @@ def _scan_desktop_app(
             {"type": "launch", "app_ref": app_ref},
             project_id=project_id,
         )
-        env = _snapshot()
+        # A snapshot loss during relocation is a tool/state failure, not a
+        # budgeted act error: stop the crawl and return the partial summary
+        # unsaved, same classification as the main-loop snapshot catch.
+        try:
+            env = _snapshot()
+        except TargetError as exc:
+            if exc.code == "TARGET_DISABLED":
+                raise
+            fatal_code = exc.code
+            error_code = exc.code
+            stop_expansion = True
+            return None
         if _scan_content_hash(env.get("nodes") or []) != entry_hash:
             return None
         for role, name in hops:
@@ -922,7 +972,15 @@ def _scan_desktop_app(
             if ref is None:
                 return None
             core_obj.act(env["snapshot_id"], ref, {"type": "tap"}, project_id=project_id)
-            env = _snapshot()
+            try:
+                env = _snapshot()
+            except TargetError as exc:
+                if exc.code == "TARGET_DISABLED":
+                    raise
+                fatal_code = exc.code
+                error_code = exc.code
+                stop_expansion = True
+                return None
         if _scan_content_hash(env.get("nodes") or []) != target_hash:
             return None
         return env
@@ -968,8 +1026,9 @@ def _scan_desktop_app(
                     stop_reason = stop_reason or "navigation_error"
                     break
                 if moved is None:
-                    stop_reason = stop_reason or "navigation_error"
                     stop_expansion = True
+                    if fatal_code is None:
+                        stop_reason = stop_reason or "navigation_error"
                     break
                 current_env = moved
                 current_url = page["url"]
@@ -1055,13 +1114,77 @@ def _scan_desktop_app(
 
     model_pages = [dict(entry["page"]) for entry in pages]
     elements: list[dict[str, Any]] = []
-    for entry in pages:
-        page = entry["page"]
-        nodes = _scan_element_nodes(entry["env"].get("nodes") or [])
-        if not nodes:
-            continue
-        built = build_element_model(page["url"], nodes, {})
-        elements.extend(built.elements)
+    from app.vision.scan_assist import (
+        NOT_APPLICABLE,
+        ScanAssistRequest,
+        VisionScanAssist,
+        assist_scan_state,
+        has_unnamed_interactive_node,
+        new_scan_run_id,
+    )
+
+    assist_obj = (
+        vision_assist
+        if vision_assist is not None
+        else VisionScanAssist(connection=conn, settings_store=settings)
+    )
+    scan_run_id = new_scan_run_id(profile_id)
+    assist_aggregate: dict[str, Any] | None = None
+    for model_page, entry in zip(model_pages, pages):
+        page = model_page
+        env = entry["env"]
+        nodes = _scan_element_nodes(env.get("nodes") or [])
+        page_elements: list[dict[str, Any]] = []
+        a11y_elements: tuple[dict[str, Any], ...] = ()
+        if nodes:
+            built = build_element_model(page["url"], nodes, {})
+            a11y_elements = tuple(built.elements)
+            page_elements.extend(a11y_elements)
+        if has_unnamed_interactive_node(env):
+            outcome_result: Any = None
+            try:
+                outcome_result = assist_scan_state(
+                    assist_obj,
+                    ScanAssistRequest(
+                        project_id=project_id,
+                        run_id=scan_run_id,
+                        case_id=page["url"],
+                        page_url=page["url"],
+                        envelope=env,
+                        a11y_elements=a11y_elements,
+                        step_no=1,
+                    ),
+                )
+            except Exception:
+                _LOG.warning(
+                    "desktop scan vision assist failed page_url=%s", page["url"]
+                )
+                outcome_result = None
+            outcome_name = str(getattr(outcome_result, "outcome", "") or "")
+            if outcome_result is not None and outcome_name and outcome_name != NOT_APPLICABLE:
+                summary = dict(getattr(outcome_result, "summary", None) or {})
+                for element in getattr(outcome_result, "elements", ()) or ():
+                    page_elements.append(
+                        element.as_element()
+                        if hasattr(element, "as_element")
+                        else dict(element)
+                    )
+                if assist_aggregate is None:
+                    assist_aggregate = {
+                        "run_id": scan_run_id,
+                        "proposed": 0,
+                        "accepted": 0,
+                        "rejected": 0,
+                        "calls": 0,
+                        "outcomes": {},
+                    }
+                assist_aggregate["proposed"] += int(summary.get("proposed") or 0)
+                assist_aggregate["accepted"] += int(summary.get("accepted") or 0)
+                assist_aggregate["rejected"] += int(summary.get("rejected") or 0)
+                assist_aggregate["calls"] += int(summary.get("calls") or 0)
+                assist_aggregate["outcomes"][page["url"]] = outcome_name
+                page["vision_assist"] = summary
+        elements.extend(page_elements)
 
     flow_specs: list[dict[str, Any]] = []
     goal_by_flow: dict[str, str] = {}
@@ -1188,6 +1311,7 @@ def _scan_desktop_app(
             truncated_reason=truncated_reason,
             error_count=error_count,
             error_code=error_code,
+            vision_assist=assist_aggregate,
         )
 
     project_row = repo.get_project(project_id) or {}
@@ -1276,4 +1400,5 @@ def _scan_desktop_app(
         truncated_reason=truncated_reason,
         error_count=error_count,
         error_code=error_code,
+        vision_assist=assist_aggregate,
     )

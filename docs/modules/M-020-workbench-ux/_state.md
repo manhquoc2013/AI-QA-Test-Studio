@@ -12,7 +12,7 @@ depends-on:
   - M-019
 blocked-by: []
 created: 2026-12-10T05:48:21Z
-last-updated: 2026-12-23T02:44:25Z
+last-updated: 2026-12-23T03:45:58Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-10T05:48:21Z
@@ -140,7 +140,7 @@ completed-stages:
       seat: evidence-auditor
       artifact: docs/modules/M-020-workbench-ux/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 121169577
+  tokens-total: 122037844
   cycle-time-start: 2026-12-10T05:48:21Z
   tokens-by-stage:
     engineering-business-analyst: 3710572
@@ -152,6 +152,7 @@ kpi:
     engineering-code-reviewer: 2044449
     engineering-qa-engineer-wave-2: 2581551
     utility-evidence-auditor: 1234457
+    engineering-backend-developer-wave-1: 868267
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -167,7 +168,8 @@ kpi:
     engineering-code-reviewer: 0.0466
     engineering-qa-engineer-wave-2: 0.0584
     utility-evidence-auditor: 0.0311
-  cost-usd: 2.3732
+    engineering-backend-developer-wave-1: 0.0213
+  cost-usd: 2.3945000000000003
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
@@ -178,6 +180,7 @@ kpi:
     engineering-code-reviewer: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-2: etc-ai/deepseek-flash
     utility-evidence-auditor: etc-ai/deepseek-flash
+    engineering-backend-developer-wave-1: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-qa-engineer-wave-1: 2
@@ -188,6 +191,7 @@ kpi:
     engineering-code-reviewer: 3
     engineering-qa-engineer-wave-2: 1
     utility-evidence-auditor: 2
+    engineering-backend-developer-wave-1: 1
   first-code-at: 2026-12-11T12:48:58.894Z
   first-code-seat: qa-engineer
   first-code-path: apps/desktop-ui/tests/design_tokens_contract.test.ts

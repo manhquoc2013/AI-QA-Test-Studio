@@ -49,6 +49,7 @@ from learning_oracle_support import (
     setting_spec,
     site_model,
     snapshot_counts,
+    table_names,
     table_row,
     target_ids,
 )
@@ -568,6 +569,10 @@ def test_ac6_route_token_gate_settings_validation_masking_and_usage_ledger(tmp_p
 def test_ac7_hook_is_idempotent_project_scoped_and_preserves_existing_cases(tmp_path):
     """Hook twice => 0 new cases/LLM on the second call; project isolation; full storage untouched."""
     conn = fresh_db(tmp_path, "ac7.sqlite")
+    from app.storage import migrations
+
+    schema_version_before = migrations.current_version(conn)
+    ddl_before = {table: column_names(conn, table) for table in sorted(table_names(conn))}
     seed_project(conn, PROJECT_ID)
     seed_project(conn, OTHER_PROJECT_ID)
     seed_site_model(conn, site_model(PROJECT_ID))
@@ -633,5 +638,7 @@ def test_ac7_hook_is_idempotent_project_scoped_and_preserves_existing_cases(tmp_
     assert table_row(conn, "project_memories", "project_id = ?", (PROJECT_ID,)) is None
     assert table_row(conn, "project_memories", "project_id = ?", (OTHER_PROJECT_ID,)) is None
 
-    # schema/DDL untouched: F-114 writes only existing test_cases/stories/scenarios columns.
-    assert "project_id" in column_names(conn, "test_cases")
+    # schema/DDL untouched: F-114 adds no table, column or migration (design: 0 DDL,
+    # SCHEMA_VERSION unchanged) and writes only existing test_cases/stories/scenarios columns.
+    assert migrations.current_version(conn) == schema_version_before == migrations.SCHEMA_VERSION
+    assert {table: column_names(conn, table) for table in sorted(table_names(conn))} == ddl_before

@@ -9,12 +9,13 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T03:13:21Z
-current-stage: engineering-solution-designer
+last-updated: 2026-12-23T03:59:55Z
+current-stage: engineering-qa-engineer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
   engineering-solution-designer: 2026-12-23T03:13:20Z
   engineering-qa-engineer-wave-1: 2026-12-23T03:13:20Z
+  utility-security-auditor-design: 2026-12-23T03:25:43Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -22,8 +23,6 @@ project: ""
 docs-path: docs/modules/M-032-test-suite-assertion
 intel-path: docs/intel
 stages-queue:
-  - engineering-solution-designer
-  - utility-security-auditor-design
   - engineering-qa-engineer-wave-1
   - engineering-backend-developer-wave-1
   - engineering-qa-engineer-wave-2
@@ -39,24 +38,66 @@ completed-stages:
     artifact: docs/modules/M-032-test-suite-assertion/ba/00-lean-spec.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T03:13:19Z
+    completed-at: 2026-12-23T03:42:47Z
+    handoff-checkpoint: msg_2a0fe1dad001zud5o5kbXZYOsa
+  engineering-solution-designer:
+    verdict: Pass
+    artifact: docs/modules/M-032-test-suite-assertion/design/00-design-plan.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T03:24:45Z
+  utility-security-auditor-design:
+    verdict: Pass
+    artifact: docs/modules/M-032-test-suite-assertion/security/03-threat-model.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T03:30:32Z
+  engineering-qa-engineer-wave-1:
+    verdict: Changes-requested
+    artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w1.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T03:59:50Z
+    rework-receipt:
+      checkpoint: msg_2a10dfee5001OrmzdogWOPiGGb
+      targets:
+        - engineering-business-analyst
+      invalidated: []
+      round: 4
+      upstream:
+        - engineering-business-analyst
 kpi:
-  tokens-total: 3296470
+  tokens-total: 34231670
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
-    engineering-business-analyst: 3296470
+    engineering-business-analyst: 4307108
+    engineering-solution-designer: 2340978
+    utility-security-auditor-design: 767939
+    engineering-qa-engineer-wave-1: 5864278
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
   appetite-shared-by: 1
   lane-class: C3
   cost-by-stage:
-    engineering-business-analyst: 0.0768
-  cost-usd: 0.0768
+    engineering-business-analyst: 0.0993
+    engineering-solution-designer: 0.0554
+    utility-security-auditor-design: 0.0199
+    engineering-qa-engineer-wave-1: 0.144
+  cost-usd: 0.7815
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
+    engineering-solution-designer: etc-ai/deepseek-flash
+    utility-security-auditor-design: etc-ai/deepseek-flash
+    engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
+    engineering-solution-designer: 2
+    utility-security-auditor-design: 1
+    engineering-qa-engineer-wave-1: 2
+  first-code-at: 2026-12-23T03:24:24.409Z
+  first-code-seat: qa-engineer
+  first-code-path: services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py
 escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count: {}
@@ -75,6 +116,8 @@ feature-req: |
   scope-features: []
   dev-unit: ""
 clarification-notes: ""
+review-rounds:
+  engineering-qa-engineer-wave-1: 4
 ---
 # Pipeline State: Test Suite & Assertion Library
 
@@ -86,9 +129,9 @@ Thực thể TestSuite hạng nhất (bảng test_suites + suite_cases, CRUD, ch
 
 - Intake: Ready for BA (2026-12-22)
 - engineering-business-analyst: Pass (2026-12-23)
-- engineering-solution-designer: running (started 2026-12-23 03:13Z)
-- utility-security-auditor-design: queued
-- engineering-qa-engineer-wave-1: running (started 2026-12-23 03:13Z)
+- engineering-solution-designer: Pass (2026-12-23)
+- utility-security-auditor-design: Pass (2026-12-23)
+- engineering-qa-engineer-wave-1: Changes-requested (2026-12-23)
 - engineering-backend-developer-wave-1: queued
 - engineering-qa-engineer-wave-2: queued
 - utility-security-auditor-review: queued
@@ -99,13 +142,13 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-solution-designer** — Ready to start. Input: `docs/modules/M-032-test-suite-assertion/module-brief.md`.
+**engineering-qa-engineer-wave-1** — Ready to start. Input: `docs/modules/M-032-test-suite-assertion/module-brief.md`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1095 min against a triage budget of 306 min (3.6x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1141 min against a triage budget of 306 min (3.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
-Next stage `engineering-solution-designer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-qa-engineer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 

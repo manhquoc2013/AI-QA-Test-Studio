@@ -1,0 +1,22 @@
+[
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_vision_scan_assist.py", "test_name": "test_ac21_disabled_no_capture_no_row_same_model"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_vision_scan_assist.py", "test_name": "test_ac22_trigger_once_row_identity_and_redacted_payload"},
+  {"ac_id": "AC-23", "file": "services/agent-orchestrator/tests/test/test_vision_scan_assist.py", "test_name": "test_ac23_accept_region_adds_element_after_a11y_and_in_suite"},
+  {"ac_id": "AC-24", "file": "services/agent-orchestrator/tests/test/test_vision_scan_assist.py", "test_name": "test_ac24_rejections_leave_page_unchanged"},
+  {"ac_id": "AC-25", "file": "services/agent-orchestrator/tests/test/test_vision_scan_assist.py", "test_name": "test_ac25_model_reply_is_data"},
+  {"ac_id": "AC-26", "file": "services/agent-orchestrator/tests/test/test_vision_scan_assist.py", "test_name": "test_ac26_failure_outcomes_one_row_no_raise"},
+  {"ac_id": "AC-27", "file": "services/agent-orchestrator/tests/test/test_vision_scan_assist.py", "test_name": "test_ac27_zero_leak_scan_assist"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_vision_policy_budget.py", "test_name": "test_f086_ac1_settings_keys_defaults_validation_and_shipped_composition"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_vision_policy_budget.py", "test_name": "test_f086_ac2_default_off_kill_switch_zero_capture_outbound_and_rows"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_vision_policy_budget.py", "test_name": "test_f086_ac6_trace_contract_closed_outcomes_cascade_and_frozen_schema"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_vision_zero_leak.py", "test_name": "test_f087_ac11_no_dom_no_image_persistence_and_frozen_artifacts"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_vision_grounding_guard.py", "test_name": "test_f088_ac20_end_to_end_trace_contract_and_frozen_surfaces"},
+  {"ac_id": "AC-21", "file": "services/agent-orchestrator/tests/test/test_target_desktop_scan.py", "test_name": "test_ac19_frozen_contracts_result_shape_no_new_deps_offline_and_secret_masking"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_vision_policy_budget.py", "test_name": "test_f086_ac3_budget_step_run_and_live_ceiling_change"},
+  {"ac_id": "AC-22", "file": "services/agent-orchestrator/tests/test/test_vision_zero_leak.py", "test_name": "test_f087_ac9_redaction_pixels_text_mask_leak_scan_and_fail_closed"},
+  {"ac_id": "AC-25", "file": "services/agent-orchestrator/tests/test/test_vision_grounding_guard.py", "test_name": "test_f088_ac19_model_output_is_data_not_authority_and_raw_html_rejected"},
+  {"ac_id": "AC-25", "file": "services/agent-orchestrator/tests/test/test_vision_grounding_guard.py", "test_name": "test_f088_ac17_no_healing_patches_no_diff_no_source_change"},
+  {"ac_id": "AC-26", "file": "services/agent-orchestrator/tests/test/test_vision_policy_budget.py", "test_name": "test_f086_ac7_missing_binding_and_internal_errors_fail_closed_without_raising"},
+  {"ac_id": "AC-26", "file": "services/agent-orchestrator/tests/test/test_vision_policy_budget.py", "test_name": "test_f086_ac5_ladder_kill_switch_and_fail_closed_settings"},
+  {"ac_id": "AC-27", "file": "services/agent-orchestrator/tests/test/test_vision_redacted_capture.py", "test_name": "test_f087_ac13_pre_call_order_mask_compress_budget_gate_then_adapter"}
+]
