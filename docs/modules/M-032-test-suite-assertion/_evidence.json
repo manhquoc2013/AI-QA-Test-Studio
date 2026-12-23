@@ -7,8 +7,6 @@
       "at": "2026-12-23T08:38:19.848Z",
       "ran": true,
       "pass": true,
-      "commands": 2,
-      "failed": [],
       "summaries": [
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_suites_api.py services/agent-orchestrator/tests/test/test_assertion_library.py services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py services/agent-orchestrator/tests/test/test_m032_assertion_library.py",
@@ -21,8 +19,10 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 5171
-          }
+            "duration_ms": 11923
+          },
+          "at": "2026-12-23T10:35:42.483Z",
+          "input_revision": "inputs-git:7bae7b39cddb10a76848519b880263146f01790838d799e27276122c5564b04f"
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_suite_storage.py services/agent-orchestrator/tests/test/test_suite_migration_v10.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test_pom_codegen.py",
@@ -39,8 +39,21 @@
           }
         }
       ],
-      "stale_expected_red": []
+      "commands": 2,
+      "failed": [],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": true,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_suites_api.py services/agent-orchestrator/tests/test/test_assertion_library.py services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py services/agent-orchestrator/tests/test/test_m032_assertion_library.py": {
+          "at": "2026-12-23T10:35:42.483Z",
+          "input_revision": "inputs-git:7bae7b39cddb10a76848519b880263146f01790838d799e27276122c5564b04f",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
     }
   },
-  "at": "2026-12-23T08:38:20.098Z"
+  "at": "2026-12-23T08:38:20.098Z",
+  "merged_at": "2026-12-23T10:35:42.483Z"
 }
