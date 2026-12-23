@@ -743,10 +743,10 @@
       "version": 1
     },
     "docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/_state.md": {
-      "content_hash": "sha256:3f8fe5a781a0dab7acc2cfc20e96034efb0c0039a7cf9b17e1e494b58cd82b99",
-      "last_modified": "2026-12-23T03:56:03Z",
+      "content_hash": "sha256:2e2c6bf668ef74c826aab66c7478c649be992e6aaf2b97c398966110f1e1cbaf",
+      "last_modified": "2026-12-23T09:54:54Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:fbc421153e4709975fa918cacd4163850368e9d1ab27be9f7879559858993f1c",
@@ -861,15 +861,15 @@
       "version": 2
     },
     "docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:cfbc48983d732e01aff86289b5da1a0bad071270e4aa002ad5515e3576adddf8",
-      "last_modified": "2026-12-23T09:51:09Z",
+      "content_hash": "sha256:3eb1c2ad14afbd0655cecc15f23f3671f7b291e9581c8c9e9d9dd8f6204e0230",
+      "last_modified": "2026-12-23T09:55:34Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "123eb9e8d940216c24001340d45aea30003ec180",
+      "signed_blob": "cf14e75e93394631cf1682987d1520e8bd1aa5b2",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-028-agent-profiles/_state.md": {
       "content_hash": "sha256:a3d11dfb1956b40b267a2cc70aa1a5a82933c79c450d6e6dfcba791a14fc72b6",
