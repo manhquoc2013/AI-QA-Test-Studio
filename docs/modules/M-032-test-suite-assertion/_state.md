@@ -9,7 +9,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T06:32:17Z
+last-updated: 2026-12-23T06:53:15Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
@@ -28,6 +28,7 @@ docs-path: docs/modules/M-032-test-suite-assertion
 intel-path: docs/intel
 stages-queue:
   - engineering-qa-engineer-wave-2
+  - utility-security-auditor-review
   - engineering-code-reviewer
   - utility-evidence-auditor
 completed-stages:
@@ -65,21 +66,33 @@ completed-stages:
     artifact: docs/modules/M-032-test-suite-assertion/dev/05-dev-w1-test-suite-assertion.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T06:26:35Z
+    completed-at: 2026-12-23T06:53:12Z
   engineering-code-reviewer:
     verdict: Changes-requested
     artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: API_NODE_CHECK_MISSING
-        description: '`render_api_test_file` (`services/agent-orchestrator/app/generator/api_test.py:148`) returns `ast.parse(source)` without calling `assert_no_injected_nodes(ast.parse(source), allowed_imports={"os","httpx","re"})`, and `_FORBIDDEN_NAMES` (`app/browser/pom_codegen.py:22-24`) omits `getattr`. Required by F-109 AC-10, DR-2 line 16 and SEC-M032-05. Next action: import and call the parameterised check at `api_test.py:148`, add `getattr` to the forbidden set used by the node check, and add a test proving `render_api_test_file` itself refuses `getattr`/`eval`; QA oracle AC-10 should then assert the producer guard rather than invoking `pom_codegen.assert_no_injected_nodes` externally. Also address the malformed-empty-hint fallback at `app/generator/case.py:104-122` while in this file.'
-        request_ref: F-109 AC-10
-        check: python -c "import inspect; from app.generator import api_test; from app.browser import pom_codegen; assert 'assert_no_injected_nodes' in inspect.getsource(api_test.render_api_test_file); assert 'getattr' in pom_codegen._FORBIDDEN_NAMES"
-        task_id: ses_99fa54f118ca4e230e39a9fe89307d34fd7de55ae5337131e643a561feee59f3
-    completed-at: 2026-12-23T06:19:09Z
+    completed-at: 2026-12-23T06:51:20Z
     rework-receipt:
-      checkpoint: msg_2a18d8a760010VNLSlGQUJOFfH
+      checkpoint: msg_2a1ab2fc6001SfOGKDAg6cqk8y
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 2
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
+  engineering-qa-engineer-wave-2:
+    verdict: Changes-requested
+    artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T06:50:00Z
+    rework-receipt:
+      checkpoint: msg_2a1a9f3220010MnDxpXbTNU6Nb
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
@@ -90,35 +103,18 @@ completed-stages:
         - utility-security-auditor-design
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
-  utility-security-auditor-review:
-    verdict: Pass
-    artifact: docs/modules/M-032-test-suite-assertion/security/06-security-review.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T06:32:08Z
-    validation-receipt:
-      candidate:
-        revision: 8ca7ac875676b26899940df65fb98adb3e04862b
-        tree: dd08bdd204a4c18a6af55ea4e61c688738d6cca468b24738f0c7ab90ee2567f7
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 4b432db00a91181bb97c1fd291a7550a0ac21e5b57580dc7d02accea6c2cc8b5
-        inputs: 105d27bf05ab772ccb0eb8725a99ca42315e7ff522c91b56a0e546736091af78
-        lane: M-032
-      stage: utility-security-auditor-review
-      session: ses_84e172d1c3777f3155e3fd6c75c7dea251b86c7591870b4476c6aba9c2faf1ba
-      seat: security-auditor
-      artifact: docs/modules/M-032-test-suite-assertion/security/06-security-review.md
 kpi:
-  tokens-total: 73009370
+  tokens-total: 81510975
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
     engineering-business-analyst: 4307108
     engineering-solution-designer: 2340978
     utility-security-auditor-design: 767939
     engineering-qa-engineer-wave-1: 492812
-    engineering-backend-developer-wave-1: 898779
-    engineering-code-reviewer: 2747408
+    engineering-backend-developer-wave-1: 982666
+    engineering-code-reviewer: 3865592
     utility-security-auditor-review: 1357081
+    engineering-qa-engineer-wave-2: 3653347
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -129,10 +125,11 @@ kpi:
     engineering-solution-designer: 0.0554
     utility-security-auditor-design: 0.0199
     engineering-qa-engineer-wave-1: 0.0144
-    engineering-backend-developer-wave-1: 0.0249
-    engineering-code-reviewer: 0.0768
+    engineering-backend-developer-wave-1: 0.0261
+    engineering-code-reviewer: 0.0962
     utility-security-auditor-review: 0.0386
-  cost-usd: 1.6353999999999997
+    engineering-qa-engineer-wave-2: 0.0775
+  cost-usd: 1.8351999999999997
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -141,6 +138,7 @@ kpi:
     engineering-backend-developer-wave-1: etc-ai/deepseek-flash
     engineering-code-reviewer: etc-ai/deepseek-flash
     utility-security-auditor-review: etc-ai/deepseek-flash
+    engineering-qa-engineer-wave-2: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
@@ -149,12 +147,14 @@ kpi:
     engineering-backend-developer-wave-1: 1
     engineering-code-reviewer: 2
     utility-security-auditor-review: 2
+    engineering-qa-engineer-wave-2: 1
   first-code-at: 2026-12-23T03:24:24.409Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py
 escalated-from-class: ""
 new-aggregate-unjustified: ""
-rework-count: {}
+rework-count:
+  utility-security-auditor-review: 1
 locked-fields: []
 version: 1
 finalizers: []
@@ -173,7 +173,10 @@ clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 7
   engineering-backend-developer-wave-1: 2
-  engineering-code-reviewer: 1
+  engineering-code-reviewer: 2
+  engineering-qa-engineer-wave-2: 1
+requeued-at:
+  utility-security-auditor-review: 2026-12-23T06:53:14.659Z
 ---
 # Pipeline State: Test Suite & Assertion Library
 
@@ -190,8 +193,8 @@ Thực thể TestSuite hạng nhất (bảng test_suites + suite_cases, CRUD, ch
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-code-reviewer: Changes-requested (2026-12-23)
-- utility-security-auditor-review: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 05:53Z)
+- engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
+- utility-security-auditor-review: running (started 2026-12-23 05:53Z)
 - utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
@@ -202,7 +205,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1293 min against a triage budget of 306 min (4.2x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1315 min against a triage budget of 306 min (4.3x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
