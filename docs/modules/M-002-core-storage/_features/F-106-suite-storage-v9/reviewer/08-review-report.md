@@ -24,3 +24,5 @@ Pass — bound to HEAD 13b709be8 (code equals rework 0d3ca18b1 + 67391f2aa; QA o
 - QA wave-2 green receipts predate final HEAD 13b709be8; exact-file re-run on this revision is a release gate item (`qa-engineer` wave-2 carries an open shadow-charge bookkeeping blocker on M-032 evidence files — outside F-106 code — due at release).
 - F-108 `/suites` optional `project_id` residual (outside F-106).
 - Worktree shows EOL-only `M` state across many files (Windows `w/crlf` vs `i/lf`); `git diff --ignore-cr-at-eol` is empty on F-106 paths.
+# Pass re-assertion
+Pass re-asserted from the committed report at HEAD 13b709be8 with no new commands run; AC-20..AC-26 confirmations and deferred QA items above stand.

@@ -8,7 +8,7 @@ depends-on: []
 blocked-by:
   - utility-evidence-auditor
 created: 2026-12-22T09:01:26Z
-last-updated: 2026-12-23T11:32:30Z
+last-updated: 2026-12-23T11:34:10Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:26Z
@@ -70,32 +70,19 @@ completed-stages:
         description: "Pass not accepted: 2 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view. Files: the M-032 evidence files (F-108/F-109) _evidence.json under docs/modules/M-032-test-suite-assertion/_features/ (both show ` M` in `git status --porcelain`, modified by parallel M-032 lanes, not by this QA seat). All F-106 checks are green on 058b26859 (source delta since e063aee45 is docs-only; 18/18 oracle, 96/96 pins, ruff and check_layers exit 0). Next action: software-project-manager defers this as a known defect and continues the M-002/F-106 lane."
         check: "git status --porcelain on the two M-032 (F-108/F-109) _evidence.json paths -> both reported ` M` (modified) in the shared tree; engine refusal: \"Pass not accepted: 2 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view\""
         task_id: ses_41624e2332c5617ff224bb6df3e2b1af3718f5f79671d6899a487d91d7a100eb
-    completed-at: 2026-12-23T11:23:06Z
+    completed-at: 2026-12-23T11:34:08Z
     rework-receipt:
-      checkpoint: msg_2a2a3fced0014zyvpxOEJflg2q
+      checkpoint: msg_2a2ae14770014Ti74ekTa0eTOI
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 5
+      round: 6
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
         - utility-security-auditor-design
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
-    validation-receipt:
-      candidate:
-        revision: 058b26859e802304005b23a257f636c823e225ab
-        tree: 03d2ec909b057328886aeed3e18e062e5880169a2662dc515b3af36ed47f2c3f
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 5162f3e7abeb144fc3664e7291f5ceb1b5f0fc6e6e8b8ae2128d8b78303d242b
-        inputs: f33c52cb43e3e481564714f850f8c01d55c90eb35771d8703e43712cd9932e8f
-        lane: M-002/F-106
-      stage: engineering-qa-engineer-wave-2
-      session: ses_41624e2332c5617ff224bb6df3e2b1af3718f5f79671d6899a487d91d7a100eb
-      seat: qa-engineer
-      artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w2.md
-    deferred: true
   utility-security-auditor-review:
     verdict: Pass
     artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/security/06-security-review.md
@@ -184,7 +171,7 @@ clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 1
   engineering-code-reviewer: 4
-  engineering-qa-engineer-wave-2: 5
+  engineering-qa-engineer-wave-2: 6
   utility-evidence-auditor: 1
 requeued-at:
   utility-security-auditor-review: 2026-12-23T11:13:21.788Z
