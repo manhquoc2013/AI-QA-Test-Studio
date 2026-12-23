@@ -3,19 +3,19 @@ feature-id: F-123
 feature-name: Desktop Accessibility Scan & Suite
 module-id: M-022
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:10Z
-last-updated: 2026-12-23T11:24:34Z
+last-updated: 2026-12-23T11:31:39Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:10Z
   engineering-solution-designer: 2026-12-23T01:50:12Z
   engineering-qa-engineer-wave-1: 2026-12-23T04:47:53Z
   engineering-backend-developer-wave-1: 2026-12-23T04:55:15Z
-  engineering-code-reviewer: 2026-12-23T11:23:49Z
-  engineering-qa-engineer-wave-2: 2026-12-23T10:00:03Z
+  engineering-qa-engineer-wave-2: 2026-12-23T11:25:09Z
+  engineering-code-reviewer: 2026-12-23T11:26:17Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -54,14 +54,14 @@ completed-stages:
     artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T11:23:33Z
+    completed-at: 2026-12-23T11:26:16Z
     validation-receipt:
       candidate:
-        revision: 058b26859e802304005b23a257f636c823e225ab
+        revision: 3ff9069b7bbb08af6cec2f3c257a80342561ba76
         tree: 03d2ec909b057328886aeed3e18e062e5880169a2662dc515b3af36ed47f2c3f
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 5162f3e7abeb144fc3664e7291f5ceb1b5f0fc6e6e8b8ae2128d8b78303d242b
-        inputs: f33c52cb43e3e481564714f850f8c01d55c90eb35771d8703e43712cd9932e8f
+        gates: 2016f4bdc6f71b3f9d8d61b95c7937c1f5d8cad67503766bcf56c220f2ab9440
+        inputs: a8f5d3610d80970936b011bbf4670d865a486f64a677f90281224ab8b953f846
         lane: M-022/F-123
       stage: engineering-qa-engineer-wave-2
       session: ses_e0a350554cefe9700f6598f50c210cfe04f9f254490c8da1446507c1e246c39f
@@ -72,17 +72,17 @@ completed-stages:
     artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T11:24:33Z
+    completed-at: 2026-12-23T11:28:59Z
     validation-receipt:
       candidate:
-        revision: 13b709be851e4ab5d8dfb62857f58361db8cc3d9
+        revision: 3ff9069b7bbb08af6cec2f3c257a80342561ba76
         tree: 03d2ec909b057328886aeed3e18e062e5880169a2662dc515b3af36ed47f2c3f
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 5162f3e7abeb144fc3664e7291f5ceb1b5f0fc6e6e8b8ae2128d8b78303d242b
-        inputs: f33c52cb43e3e481564714f850f8c01d55c90eb35771d8703e43712cd9932e8f
+        gates: 2016f4bdc6f71b3f9d8d61b95c7937c1f5d8cad67503766bcf56c220f2ab9440
+        inputs: a8f5d3610d80970936b011bbf4670d865a486f64a677f90281224ab8b953f846
         lane: M-022/F-123
       stage: engineering-code-reviewer
-      session: ses_69540d955a86b8572630cc6e0fdee733df0d40565f743ba5aa7fe72f80dffb1c
+      session: ses_91c4a43b98264b92fa905fd74fec0ffa15516b6de37123ba9fda27a9ee072871
       seat: code-reviewer
       artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/reviewer/08-review-report.md
 kpi:
@@ -97,6 +97,7 @@ escalated-from-class: ""
 rework-count:
   engineering-qa-engineer-wave-1: 2
   engineering-code-reviewer: 3
+  engineering-qa-engineer-wave-2: 1
 locked-fields: []
 version: 1
 partial-redo: []
@@ -112,26 +113,47 @@ clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-23T04:47:53.786Z
   engineering-backend-developer-wave-1: 2026-12-23T04:47:53.786Z
-  engineering-code-reviewer: 2026-12-23T11:23:49.589Z
+  engineering-code-reviewer: 2026-12-23T11:25:09.500Z
+  engineering-qa-engineer-wave-2: 2026-12-23T11:25:09.500Z
 review-rounds:
   engineering-qa-engineer-wave-1: 1
   engineering-code-reviewer: 1
   engineering-qa-engineer-wave-2: 5
-reopened-at: 2026-12-23T11:23:49Z
+reopened-at: 2026-12-23T11:25:09Z
 reopened-reason: stage_rollback via update_state
 reopen-resolution:
-  reopened-at: 2026-12-23T11:23:49Z
-  closed-at: 2026-12-23T11:24:33Z
+  reopened-at: 2026-12-23T11:25:09Z
+  closed-at: 2026-12-23T11:28:59Z
   re-recorded:
+    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
     - "engineering-code-reviewer: Pass (dispatched)"
-release-blocked:
-  gate: release_revision
-  code: MCP_E_VERIFICATION_FAILED
-  fingerprint: state-released:release_revision:engineering-qa-engineer-wave-2
-  message: "Validation for engineering-qa-engineer-wave-2 cannot certify this release: the approved commit or verification inputs have changed."
-  named-exit: The commit or the verification inputs changed after engineering-qa-engineer-wave-2 was validated, so its Pass certifies different code. A producing stage's next Pass record requeues every validator bound to an older candidate by itself; when no producing stage records again, software-project-manager requeues engineering-qa-engineer-wave-2 with ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2. qa-engineer then records its own Pass against the current commit before release.
-  owner: software-project-manager
-  at: 2026-12-23T11:25:04Z
+release-revision: 3ff9069b7bbb08af6cec2f3c257a80342561ba76
+release-close-records:
+  docs/intel/knowledge/lesson/f-123-rework.md:
+    sha256: e07b5fac4010f7bcb54aa6456da203ed7d502dcb17402118139e584b071baeb0
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-013--230dbb.md:
+    sha256: b88315d621ad4a146fac472fba5b88651d3117db1c89a751a2af926639713670
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-022--3e32ad.md:
+    sha256: 3469e3a52b34fd9568f465929961bda8f6b4eb4986a4d48f0d03d1ce34fc2963
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-002--407bf4.md:
+    sha256: 54d811aee7f2d11f7e1d4530e41348ab2bf361397fe69916cdff24380064672a
+    shared: false
+  docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/release/10-release-note.md:
+    sha256: ad8039ff2bd74a7738b7b610817bb2b37363a2cdc85d606fa9d8b11c0027e9ba
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_target_desktop_scan.py services/agent-orchestrator/tests/test/test_target_desktop.py services/agent-orchestrator/tests/test/test_target_desktop_evidence.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Desktop Accessibility Scan & Suite
 
@@ -156,11 +178,11 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-Release blocked by gate `release_revision` (MCP_E_VERIFICATION_FAILED). Resolve the gate finding per its own fix hint — do NOT retry the release unchanged — then re-run `ai-kit-state-recover op=released kind=module id=F-123`. Named exit: The commit or the verification inputs changed after engineering-qa-engineer-wave-2 was validated, so its Pass certifies different code. A producing stage's next Pass record requeues every validator bound to an older candidate by itself; when no producing stage records again, software-project-manager requeues engineering-qa-engineer-wave-2 with ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2. qa-engineer then records its own Pass against the current commit before release. Owner: `software-project-manager`.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
-⛔ Release blocked — gate: release_revision, code: MCP_E_VERIFICATION_FAILED, since: 2026-12-23T11:25:04Z. Validation for engineering-qa-engineer-wave-2 cannot certify this release: the approved commit or verification inputs have changed. Named exit: The commit or the verification inputs changed after engineering-qa-engineer-wave-2 was validated, so its Pass certifies different code. A producing stage's next Pass record requeues every validator bound to an older candidate by itself; when no producing stage records again, software-project-manager requeues engineering-qa-engineer-wave-2 with ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2. qa-engineer then records its own Pass against the current commit before release. Owner: software-project-manager.
+none
 
 ## Wave Tracker
 
