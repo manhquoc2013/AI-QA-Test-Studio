@@ -11,11 +11,21 @@ from __future__ import annotations
 import base64
 import html
 import mimetypes
+import os
 from pathlib import Path
 from typing import Any, Sequence
 
-#: No remote origin, no scripts; inline styles and data: images only.
-CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'"
+from app.evidence.store import EvidenceError, _read_regular_leaf, _segment
+
+#: No remote origin, no scripts; inline styles, data: images and bundle-local
+#: media only (``file:`` is required because ``'self'`` is opaque on ``file://``).
+CSP = (
+    "default-src 'none'; img-src data:; style-src 'unsafe-inline'; "
+    "media-src 'self' file:"
+)
+
+#: Extension-derived video MIME (BR-8); unknown extensions omit ``type``.
+_VIDEO_MIME = {".webm": "video/webm", ".mp4": "video/mp4"}
 
 _STYLE = (
     "body{font-family:system-ui,sans-serif;margin:1.5rem;max-width:60rem;color:#1f2328}"
@@ -34,6 +44,78 @@ def _data_uri(path: Path, filename: str) -> str:
     mime = mimetypes.guess_type(filename)[0] or "application/octet-stream"
     encoded = base64.b64encode(path.read_bytes()).decode("ascii")
     return f"data:{mime};base64,{encoded}"
+
+
+#: Extensions recovered for static sections when ``manifest.json`` is
+#: unreadable (AC-9); ``video`` is never recovered without a verified entry.
+_FALLBACK_KINDS = (
+    (".png", "screenshot"),
+    (".jpg", "screenshot"),
+    (".jpeg", "screenshot"),
+    (".webp", "screenshot"),
+    (".zip", "trace"),
+    (".har", "trace"),
+    (".log", "log"),
+    (".txt", "log"),
+)
+
+
+def _fallback_entries(case_dir: Path) -> list[dict[str, Any]]:
+    """Static sections from regular leaves when the manifest is unusable.
+
+    Only known screenshot/trace/log extensions are recovered, never video
+    (BR-5), and every leaf goes through ``_read_regular_leaf`` so a symlink or
+    reparse point escaping ``case_dir`` is skipped.
+    """
+    try:
+        names = sorted(os.listdir(case_dir))
+    except OSError:
+        return []
+    found: list[dict[str, Any]] = []
+    for name in names:
+        try:
+            if _segment(name, "file") != name:
+                continue
+        except EvidenceError:
+            continue
+        lower = name.lower()
+        if lower in ("manifest.json", "report.html"):
+            continue
+        kind = next(
+            (kind for suffix, kind in _FALLBACK_KINDS if lower.endswith(suffix)),
+            None,
+        )
+        if kind is None:
+            continue
+        try:
+            data = _read_regular_leaf(case_dir, name)
+        except (OSError, ValueError):
+            continue
+        found.append({"kind": kind, "file": name, "size": len(data)})
+    found.sort(key=lambda entry: (entry["kind"], entry["file"]))
+    return found
+
+
+def _valid_video(entries: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
+    """First verified video entry that is a non-empty file (F-111 / AC-9).
+
+    A zero-byte or tampered video is never emitted as ``<video>``: the entry
+    must come from the already-verified list, carry a single-segment name and
+    a positive integer size.
+    """
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.get("kind") != "video":
+            continue
+        name = entry.get("file")
+        size = entry.get("size")
+        if not isinstance(name, str) or not name or "/" in name or "\\" in name:
+            continue
+        if name in (".", ".."):
+            continue
+        if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+            continue
+        return entry
+    return None
 
 
 # -- F-092: inline SVG diagrams (no script, no external asset, fixed whitelist) --
@@ -195,8 +277,11 @@ def render_bundle_report(
     status: str,
 ) -> str:
     """Build the report markup from already-verified manifest entries."""
+    effective = list(entries)
+    if not effective and status != "complete":
+        effective = _fallback_entries(case_dir)
     by_kind: dict[str, dict[str, Any]] = {}
-    for entry in entries:
+    for entry in effective:
         by_kind.setdefault(str(entry["kind"]), entry)
 
     parts: list[str] = [
@@ -225,13 +310,18 @@ def render_bundle_report(
             f'<img alt="screenshot" src="{_data_uri(source, str(shot["file"]))}">'
         )
 
-    if "video" in by_kind:
-        video = by_kind["video"]
-        parts.append("<h2>Video</h2>")
+    video = _valid_video(entries)
+    if video is not None:
+        filename = str(video["file"])
+        parts.append('<h2 id="video">Video</h2>')
+        source = f'<source src="{_esc(filename)}"'
+        mime = _VIDEO_MIME.get(Path(filename).suffix.lower())
+        if mime:
+            source += f' type="{mime}"'
+        source += ">"
+        parts.append(f'<video controls preload="none">{source}</video>')
         parts.append(
-            '<video controls preload="none">'
-            f'<source src="{_esc(video["file"])}" type="video/webm">'
-            "</video>"
+            f'<p><a href="{_esc(filename)}" download>Download video</a></p>'
         )
 
     if "trace" in by_kind:
@@ -248,7 +338,7 @@ def render_bundle_report(
         parts.append("<h2>Log</h2>")
         parts.append(f"<pre>{_esc(text)}</pre>")
 
-    diagram = render_bundle_diagram(entries=entries, missing=missing, status=status)
+    diagram = render_bundle_diagram(entries=effective, missing=missing, status=status)
     if diagram:
         parts.append("<h2>Evidence</h2>")
         parts.append(diagram)

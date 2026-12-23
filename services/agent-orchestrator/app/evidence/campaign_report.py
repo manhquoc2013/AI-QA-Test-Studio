@@ -25,7 +25,7 @@ from typing import Any, Mapping
 from urllib.parse import quote
 
 from app.evidence.report import CSP, render_duration_diagram, render_status_diagram
-from app.evidence.store import EvidenceError, _segment
+from app.evidence.store import EvidenceError, _segment, verify_bundle_dir
 
 #: Status words accepted from a runner summary, folded to one display label.
 _STATUS = {
@@ -135,6 +135,35 @@ def _case_dir(
     return root / project_seg / run_seg / case_seg
 
 
+def _verified_video(case_dir: Path) -> str | None:
+    """Single-segment name of the case's verified non-empty video, or ``None``.
+
+    Goes through ``verify_bundle_dir`` (same hash/size/segment/symlink guard
+    as the case report), so tampered, zero-byte, or hostile-named videos never
+    produce a campaign link (F-111 / AC-10, AC-11).
+    """
+    try:
+        verified = verify_bundle_dir(case_dir)
+    except Exception:  # noqa: BLE001 - a broken bundle must not break the page
+        return None
+    entries = verified.get("entries") if isinstance(verified, Mapping) else None
+    if not isinstance(entries, (list, tuple)):
+        return None
+    for entry in entries:
+        if not isinstance(entry, Mapping) or entry.get("kind") != "video":
+            continue
+        name = entry.get("file")
+        size = entry.get("size")
+        if not isinstance(name, str) or not name or "/" in name or "\\" in name:
+            continue
+        if name in (".", ".."):
+            continue
+        if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+            continue
+        return name
+    return None
+
+
 def _atomic_write(target: Path, text: str) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(dir=target.parent, prefix=".tmp-report-", suffix=".part")
@@ -170,9 +199,21 @@ def render(
         if case_dir is not None:
             evidence_cell = f'<a href="{_esc(_link(case_dir, start=directory))}">evidence</a>'
             report = case_dir / "report.html"
-            if report.is_file():
+            has_report = report.is_file()
+            if has_report:
                 evidence_cell += (
                     f' · <a href="{_esc(_link(report, start=directory))}">report</a>'
+                )
+            video_file = _verified_video(case_dir)
+            if video_file:
+                if has_report:
+                    evidence_cell += (
+                        f' · <a href="{_esc(_link(report, start=directory))}#video">'
+                        "video</a>"
+                    )
+                evidence_cell += (
+                    f' · <a href="{_esc(_link(case_dir / video_file, start=directory))}">'
+                    "video file</a>"
                 )
         rows.append(
             "<tr>"
@@ -216,7 +257,7 @@ def render(
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="{_esc(CSP)}">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
 <title>Campaign {_esc(campaign_id)} — {_esc(project_id)}</title>
 <style>
 body{{font-family:system-ui,sans-serif;margin:2rem;line-height:1.45;color:#1b1b1b;background:#fff}}
