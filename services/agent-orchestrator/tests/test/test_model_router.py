@@ -2,10 +2,12 @@
 
 Pins the seam contracts of docs/modules/M-034-model-router/design/00-design-plan.md:
 ``app.llm.router`` (``decide_route`` / ``route_role`` / ``RoutingUnavailable``),
-the settings key ``models.tier_bindings``, and their wiring into
+the settings key ``models.routing_bindings`` (OD-1), and their wiring into
 ``LLMFactory`` (tier map wins over ``models.bindings[role]``) and the
-``llm_usage.tier`` ledger column. Wave-1 red: the router module does not exist
-yet, so every test fails at the seam guard until the developer waves land.
+``CallContext.tier`` routing payload. Ruling (b): ``llm_usage`` stays v10 (no
+``tier`` column); tier delivery is asserted through the runtime's CallContext
+and a test-local 16-column ``ALTER TABLE`` simulation like the F-120 oracle,
+with a plain v10 ledger reading every row as ``unassigned``.
 """
 from __future__ import annotations
 
@@ -18,10 +20,12 @@ from pydantic import BaseModel
 
 import usage_oracle_support as support
 
-TIER_KEY = "models.tier_bindings"
+TIER_KEY = "models.routing_bindings"
 MAX_TOKENS_CEILING = 32768
 DECISION_KEYS = {"role", "tier", "tier_label", "source", "binding"}
 BINDING_KEYS = {"provider_id", "model", "max_tokens", "fallback"}
+#: F-120 oracle pattern: test-local simulation of F-106's future 16th column.
+TIER_ADD_DDL = "ALTER TABLE llm_usage ADD COLUMN tier TEXT NOT NULL DEFAULT 'unassigned'"
 
 
 class _Out(BaseModel):
@@ -48,6 +52,14 @@ def _entry(provider_id: str = "pa", model: str = "tier-model", **over: Any) -> d
 
 def _binding(provider_id: str = "pa", model: str = "base-model") -> dict[str, Any]:
     return {"provider_id": provider_id, "model": model, "max_tokens": 128, "fallback": None}
+
+
+def _tier_column(conn: Any) -> None:
+    """Add the F-106 tier column locally when the v10 schema lacks it."""
+    cols = [row[1] for row in conn.execute("PRAGMA table_info(llm_usage)").fetchall()]
+    if "tier" not in cols:
+        conn.execute(TIER_ADD_DDL)
+        conn.commit()
 
 
 @pytest.fixture
@@ -216,6 +228,10 @@ def test_ac4_runtime_writes_tier_label_and_canonical_alias_role(h: Any) -> None:
     )
     assert written.status_code == 200, written.text
     factory = support.make_factory(h.store)
+    usage = support.need_module("app.llm.usage")
+
+    # Ruling (b): llm_usage stays v10 and carries no tier column.
+    assert "tier" not in support.column_names(h.conn, "llm_usage")
 
     h.net.queue("pb.m029.test", support.ok('{"ok": true}', usage=support.scripted_usage(10, 2)))
     runtime = factory.runtime_for("test_architect", run_id="R-ac4")
@@ -224,24 +240,30 @@ def test_ac4_runtime_writes_tier_label_and_canonical_alias_role(h: Any) -> None:
     rows = h.usage_rows("run_id = ?", ("R-ac4",))
     assert len(rows) == 1
     row = rows[0]
-    assert (row["role"], row["tier"], row["model"]) == ("test_architect", "2", "tier-two")
+    assert (row["role"], row["model"]) == ("test_architect", "tier-two")
     assert h.net.last_payload("pb.m029.test")["model"] == "tier-two"
+    # The tier label travels as CallContext routing payload on the ledgered client.
+    assert runtime._ledgered._primary._context.tier == "2"
+    # Without the F-106 tier column a plain v10 ledger reads every row as unassigned.
+    stats = usage.role_model_stats(h.conn, run_id="R-ac4")
+    assert len(stats) == 1
+    assert stats[0]["tiers"] == {"unassigned": 1}
 
     h.net.queue("pb.m029.test", support.ok('{"ok": true}', usage=support.scripted_usage(10, 2)))
     alias = factory.runtime_for("browser_coder", run_id="R-alias")
     alias.run_step("alias.step", system="SYS!", user="USR!", schema=_Out, skill_pins={})
     alias_rows = h.usage_rows("run_id = ?", ("R-alias",))
-    assert [(r["role"], r["tier"], r["model"]) for r in alias_rows] == [
-        ("optimizer", "3", "tier-three")
-    ]
+    assert [(r["role"], r["model"]) for r in alias_rows] == [("optimizer", "tier-three")]
+    assert alias._ledgered._primary._context.tier == "3"
 
-    # roleless runtime client records the baseline unassigned tier
-    h.net.queue("pa.m029.test", support.ok('{"ok": true}', usage=support.scripted_usage(3, 1)))
+    # roleless runtime records the baseline unassigned tier
+    h.net.queue("pb.m029.test", support.ok('{"ok": true}', usage=support.scripted_usage(3, 1)))
     roleless = support.runtime_with_client(factory.client_for("optimizer"), h.store, run_id="R-n")
     roleless.run_step("n.step", system="SYS!", user="USR!", schema=_Out, skill_pins={})
     plain_rows = h.usage_rows("run_id = ?", ("R-n",))
     assert len(plain_rows) == 1
-    assert plain_rows[0]["tier"] == "unassigned"
+    assert plain_rows[0]["role"] == "unassigned"
+    assert roleless._ledgered._primary._context.tier is None
 
     # deterministic role (analyzer, uses_llm=false) never reaches the network or ledger
     before_calls = len(h.usage_rows())
@@ -250,6 +272,37 @@ def test_ac4_runtime_writes_tier_label_and_canonical_alias_role(h: Any) -> None:
         det.run_step("det.step", system="SYS!", user="USR!", schema=_Out, skill_pins={})
     assert len(h.usage_rows()) == before_calls
     assert h.net.count("pa.m029.test") == 0
+
+    # Test-local 16-column simulation (F-120 oracle pattern): when the tier column
+    # exists, usage.py writes "2"/"3" for routed calls and "unassigned" for roleless.
+    _tier_column(h.conn)
+    h.net.queue("pb.m029.test", support.ok('{"ok": true}', usage=support.scripted_usage(10, 2)))
+    routed16 = factory.runtime_for("test_architect", run_id="R-ac4-16")
+    assert routed16.run_step("ac4.step", system="SYS!", user="USR!", schema=_Out, skill_pins={}).ok
+    rows16 = h.usage_rows("run_id = ?", ("R-ac4-16",))
+    assert [(r["role"], r["tier"], r["model"]) for r in rows16] == [
+        ("test_architect", "2", "tier-two")
+    ]
+
+    h.net.queue("pb.m029.test", support.ok('{"ok": true}', usage=support.scripted_usage(10, 2)))
+    alias16 = factory.runtime_for("browser_coder", run_id="R-alias-16")
+    assert alias16.run_step(
+        "alias.step", system="SYS!", user="USR!", schema=_Out, skill_pins={}
+    ).ok
+    alias_rows16 = h.usage_rows("run_id = ?", ("R-alias-16",))
+    assert [(r["role"], r["tier"], r["model"]) for r in alias_rows16] == [
+        ("optimizer", "3", "tier-three")
+    ]
+
+    h.net.queue("pb.m029.test", support.ok('{"ok": true}', usage=support.scripted_usage(3, 1)))
+    roleless16 = support.runtime_with_client(
+        factory.client_for("optimizer"), h.store, run_id="R-n-16"
+    )
+    assert roleless16.run_step(
+        "n.step", system="SYS!", user="USR!", schema=_Out, skill_pins={}
+    ).ok
+    roleless_rows16 = h.usage_rows("run_id = ?", ("R-n-16",))
+    assert [(r["role"], r["tier"]) for r in roleless_rows16] == [("unassigned", "unassigned")]
 
 
 # -- AC-5: unusable tier entry is refused, never silently downgraded ---------
