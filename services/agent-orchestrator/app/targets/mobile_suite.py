@@ -7,6 +7,7 @@ F-077 ``machine_checks`` and ``target_bindings`` rows for every case.
 """
 import hashlib
 import json
+import re
 import sqlite3
 from datetime import datetime, timezone
 from typing import Any, Callable
@@ -16,6 +17,8 @@ from app.security.secret_masker import mask_value
 from app.targets import store as target_store
 from app.targets.core import is_targets_enabled
 from app.targets.errors import TargetError
+
+_APP_REF_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
 
 
 def _utcnow() -> str:
@@ -187,14 +190,19 @@ def _build_case(
         )
         step_no += 1
     for edge in reversed(path):
-        from_url = str(edge["from_url"])
-        steps.append({"action": "back", "page_url": from_url})
+        child_url = str(edge["to_url"])
+        steps.append({"action": "back", "page_url": child_url})
         bindings.append(
             {
                 "step_no": step_no,
                 "role": "navigation",
                 "name": "back",
-                "locator": {"app_ref": app_ref, "action": "back", "page_url": from_url},
+                "locator": {
+                    "app_ref": app_ref,
+                    "action": "back",
+                    "page_url": child_url,
+                    "locators": [],
+                },
             }
         )
         step_no += 1
@@ -259,13 +267,18 @@ def generate_mobile_suite(
             raise TargetError("TARGET_DISABLED", "mobile targets require explicit opt-in")
     elif settings is not None and not is_targets_enabled(settings, project_id):
         raise TargetError("TARGET_DISABLED", "mobile targets require explicit opt-in")
-    if profile.get("kind") != "android":
+    kind = profile.get("kind")
+    if kind == "ios":
+        raise TargetError(
+            "UNSUPPORTED_PLATFORM", "iOS target suites are deferred (F-076)"
+        )
+    if kind != "android":
         raise TargetError("INVALID_ARGS", "mobile suite requires an android profile")
     raw_config = profile.get("config")
     config: dict[str, Any] = raw_config if isinstance(raw_config, dict) else {}
     app_ref = config.get("app_ref")
-    if not isinstance(app_ref, str) or not app_ref:
-        raise TargetError("INVALID_ARGS", "android profile app_ref is missing")
+    if not isinstance(app_ref, str) or not _APP_REF_RE.match(app_ref):
+        raise TargetError("INVALID_ARGS", "android profile app_ref is missing or invalid")
 
     model = _load_model(conn, project_id, site_hash, site_model_id)
     entry_url = str(model.get("entry_url") or "")
@@ -307,41 +320,34 @@ def generate_mobile_suite(
         for flow in ordered_flows
     ]
     name = f"android:e2e:{app_ref}"
-    suite_seed = "SUITE-" + _digest([project_id, name, app_ref]).upper()
+    suite_seed = "SUITE-" + hashlib.sha256(
+        f"android-e2e|{project_id}|{app_ref}".encode("utf-8")
+    ).hexdigest()[:16]
     story_id = "mstory-" + _digest([project_id, app_ref])
     now = _utcnow()
-
-    def _write(tx: sqlite3.Connection) -> dict[str, Any]:
-        row = tx.execute(
-            "SELECT id FROM test_suites WHERE project_id = ? AND name = ?",
-            (project_id, name),
-        ).fetchone()
-        if row is not None:
-            suite_id = str(row[0])
-        else:
-            suite_id = suite_seed
-            criteria = json.dumps(
+    existing_suite = next(
+        (suite for suite in repository.list_suites(project_id) if suite.get("name") == name),
+        None,
+    )
+    if existing_suite is not None:
+        suite_id = str(existing_suite["id"])
+    else:
+        suite_id = suite_seed
+        repository.create_suite(
+            project_id=project_id,
+            name=name,
+            description=f"Mobile E2E flows for {app_ref}",
+            criteria_json=mask_value(
                 {
                     "site_model_id": model.get("id"),
                     "site_hash": model.get("site_hash"),
                     "app_ref": app_ref,
-                },
-                ensure_ascii=False,
-                sort_keys=True,
-            )
-            tx.execute(
-                "INSERT INTO test_suites (id, project_id, name, description, criteria_json,"
-                " created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (
-                    suite_id,
-                    project_id,
-                    name,
-                    f"Mobile E2E flows for {app_ref}",
-                    criteria,
-                    now,
-                    now,
-                ),
-            )
+                }
+            ),
+            suite_id=suite_id,
+        )
+
+    def _write(tx: sqlite3.Connection) -> dict[str, Any]:
         tx.execute(
             "INSERT OR IGNORE INTO test_stories (id, project_id, code, title, description,"
             " source_doc_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -410,16 +416,17 @@ def generate_mobile_suite(
                         now,
                     ),
                 )
-            tx.execute(
-                "INSERT OR IGNORE INTO suite_cases (suite_id, case_id, order_no)"
-                " VALUES (?, ?, ?)",
-                (suite_id, case_id, order_no),
-            )
-        return {"suite_id": suite_id, "created": created, "case_ids": case_ids}
+        return {"created": created, "case_ids": case_ids}
 
     written = repository.write_tx(_write)
+    existing_members = {
+        str(member.get("case_id")) for member in repository.list_suite_cases(suite_id)
+    }
+    for order_no, case in enumerate(cases):
+        if case["case_id"] not in existing_members:
+            repository.add_suite_case(suite_id, case["case_id"], order_no=order_no)
     return {
-        "suite_id": written["suite_id"],
+        "suite_id": suite_id,
         "name": name,
         "project_id": project_id,
         "site_model_id": str(model.get("id") or ""),

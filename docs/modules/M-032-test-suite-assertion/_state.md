@@ -9,14 +9,17 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T04:51:07Z
-current-stage: engineering-backend-developer-wave-1
+last-updated: 2026-12-23T05:53:41Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
   engineering-solution-designer: 2026-12-23T03:13:20Z
   engineering-qa-engineer-wave-1: 2026-12-23T03:13:20Z
   utility-security-auditor-design: 2026-12-23T03:25:43Z
   engineering-backend-developer-wave-1: 2026-12-23T04:30:41Z
+  engineering-qa-engineer-wave-2: 2026-12-23T05:53:37Z
+  utility-security-auditor-review: 2026-12-23T05:53:37Z
+  engineering-code-reviewer: 2026-12-23T05:53:37Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -24,7 +27,6 @@ project: ""
 docs-path: docs/modules/M-032-test-suite-assertion
 intel-path: docs/intel
 stages-queue:
-  - engineering-backend-developer-wave-1
   - engineering-qa-engineer-wave-2
   - utility-security-auditor-review
   - engineering-code-reviewer
@@ -60,37 +62,20 @@ completed-stages:
     completed-at: 2026-12-23T04:51:00Z
     handoff-checkpoint: msg_2a13cf5bd001ZclYRkeerLdACd
   engineering-backend-developer-wave-1:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-032-test-suite-assertion/dev/05-dev-w1-test-suite-assertion.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: TEST_ORACLE_DEFECT
-        description: '`tests/test/test_m032_suite_entity_api.py:583` sends a non-ASCII str Authorization header ("Bearer café"); `httpx2` raises UnicodeEncodeError while building the request, before the app runs, so AC-5 cannot pass as written. Fix: send the non-ASCII header as UTF-8 bytes or use an ASCII invalid token.'
-        task_id: ses_6c7f529e1922b62aa677f4379ce3d616f369674d0570895553c2486c967b51fd
-    completed-at: 2026-12-23T04:51:05Z
-    rework-receipt:
-      checkpoint: msg_2a13d1581001KYNrj2j01ZVNbf
-      targets:
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-      invalidated: []
-      round: 2
-      upstream:
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-23T05:53:36Z
 kpi:
-  tokens-total: 67485782
+  tokens-total: 67615862
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
     engineering-business-analyst: 4307108
     engineering-solution-designer: 2340978
     utility-security-auditor-design: 767939
     engineering-qa-engineer-wave-1: 492812
-    engineering-backend-developer-wave-1: 7337827
+    engineering-backend-developer-wave-1: 130080
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -101,8 +86,8 @@ kpi:
     engineering-solution-designer: 0.0554
     utility-security-auditor-design: 0.0199
     engineering-qa-engineer-wave-1: 0.0144
-    engineering-backend-developer-wave-1: 0.1156
-  cost-usd: 1.4734999999999996
+    engineering-backend-developer-wave-1: 0.0054
+  cost-usd: 1.4788999999999997
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -153,23 +138,23 @@ Thực thể TestSuite hạng nhất (bảng test_suites + suite_cases, CRUD, ch
 - engineering-solution-designer: Pass (2026-12-23)
 - utility-security-auditor-design: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
-- engineering-backend-developer-wave-1: Changes-requested (2026-12-23)
-- engineering-qa-engineer-wave-2: queued
-- utility-security-auditor-review: queued
-- engineering-code-reviewer: queued
+- engineering-backend-developer-wave-1: Pass (2026-12-23)
+- engineering-qa-engineer-wave-2: running (started 2026-12-23 05:53Z)
+- utility-security-auditor-review: running (started 2026-12-23 05:53Z)
+- engineering-code-reviewer: running (started 2026-12-23 05:53Z)
 - utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-backend-developer-wave-1** — Ready to start. Input: `docs/modules/M-032-test-suite-assertion/module-brief.md`.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-032-test-suite-assertion/module-brief.md`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1192 min against a triage budget of 306 min (3.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1255 min against a triage budget of 306 min (4.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
-Next stage `engineering-backend-developer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 

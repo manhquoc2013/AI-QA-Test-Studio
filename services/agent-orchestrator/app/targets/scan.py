@@ -76,13 +76,8 @@ def _screen_key(nodes: list[dict[str, Any]]) -> str:
     return _screen_digest(nodes)[:16]
 
 
-def _bounds_text(node: dict[str, Any]) -> str:
-    b = _bounds(node)
-    return f"[{b[0]},{b[1]}][{b[2]},{b[3]}]"
-
-
-def _locators(node: dict[str, Any]) -> list[dict[str, str]]:
-    locators: list[dict[str, str]] = []
+def _locators(node: dict[str, Any]) -> list[dict[str, Any]]:
+    locators: list[dict[str, Any]] = []
     resource_id = str(node.get("resource_id") or "")
     name = str(node.get("name") or "")
     value = str(node.get("value") or "")
@@ -94,7 +89,8 @@ def _locators(node: dict[str, Any]) -> list[dict[str, str]]:
     locators.append(
         {
             "strategy": "class_bounds",
-            "value": f"{node.get('class_name') or ''}{_bounds_text(node)}",
+            "value": str(node.get("class_name") or ""),
+            "bounds": _bounds(node),
         }
     )
     return locators

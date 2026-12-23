@@ -1,18 +1,24 @@
 ---
 id: F-108
-name: "TestSuite Entity & Suite Runs"
+name: TestSuite Entity & Suite Runs
 slug: test-suite-entity
 module-id: M-032
 status: proposed
 classification: local
 priority: medium
-created: "2026-12-22T09:01:40Z"
-last-updated: "2026-12-23T00:00:00Z"
+created: 2026-12-22T09:01:40Z
+last-updated: 2026-12-23T05:53:02Z
 locked-fields: []
 version: 3
 consumed_by_modules: []
+source-paths:
+  - services/agent-orchestrator/app/suites/router.py
+  - services/agent-orchestrator/app/suites/service.py
+  - services/agent-orchestrator/app/repository/repository.py
+  - services/agent-orchestrator/app/api/server.py
+  - services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py
+  - services/agent-orchestrator/tests/test/test_suites_api.py
 ---
-
 # Feature: TestSuite Entity & Suite Runs
 
 ## Description

@@ -1,22 +1,22 @@
 # F-122 Mobile E2E Scan — Backend Wave-1 Dev Summary
 
-Verdict: Pass
+Verdict: Pass (rework after code-review/QA-w2)
 ## Work orders delivered
-- WO-F122-scan → implemented (`app/targets/scan.py`): D-2 SiteModel scan via injected adapter, D-4 pre-check order, caps/node_cap halts, typed partial-persist errors.
-- WO-F122-suite → implemented (`app/targets/mobile_suite.py`): D-3 `android:e2e:<app_ref>`, `mcase-<h>` cases, replay steps + F-077 machine_checks + target_bindings, NO_FLOWS 422, idempotent regen.
-- WO-F122-surface → implemented (`app/api/targets_router.py`, `app/targets/__init__.py`): token-gated POST /targets/scan + /targets/suites, 16 KiB body, run_in_threadpool, exports.
+- WO-F122-scan → implemented (`app/targets/scan.py`): D-2 SiteModel scan, D-4 pre-checks, caps/node_cap halts, typed partial-persist errors; `class_bounds` locator now `{strategy,value=class_name,bounds}` (F-2).
+- WO-F122-suite → implemented (`app/targets/mobile_suite.py`): D-3 suite, `mcase-<h>` cases, replay steps + F-077 checks + bindings, NO_FLOWS 422, idempotent regen; iOS now 501 `UNSUPPORTED_PLATFORM` (F-1); suite via `Repository.create_suite(suite_id="SUITE-"+sha256("android-e2e|proj|app_ref")[:16])` + `add_suite_case(order_no=flow_index)` (F-3).
+- WO-F122-surface → implemented (`app/api/targets_router.py`, `app/targets/__init__.py`): token-gated POST /targets/scan + /targets/suites, 16 KiB, run_in_threadpool, exports.
 ## Files changed
-- `services/agent-orchestrator/app/targets/scan.py` (new)
-- `services/agent-orchestrator/app/targets/mobile_suite.py` (new)
+- `services/agent-orchestrator/app/targets/scan.py`
+- `services/agent-orchestrator/app/targets/mobile_suite.py`
 - `services/agent-orchestrator/app/targets/__init__.py`
 - `services/agent-orchestrator/app/api/targets_router.py`
-## Tests run (receipts)
-- `pytest tests/test/test_target_mobile_scan.py tests/test/test_target_mobile_suite.py tests/test/test_target_mobile_route.py tests/test/test_target_mobile_compat.py -q` → exit 0, 20 passed / 20 (`run_call_00_kNkMQXA8iBL2aQltrD3q3834`).
+## Tests / gates (fresh receipts)
+- `pytest` 4 wave-1 oracle files + `test_target_mobile_w2_edges.py` → exit 0, 26 passed / 26 (`run_call_00_DuT4XTVUvO5HlYa24yC34332`).
 - `python -m ruff check app tests` → exit 0, All checks passed.
-- `python scripts/check_layers.py` → exit 0, 225 files scanned, imports clean.
+- `python scripts/check_layers.py` → exit 0, 229 files scanned, imports clean.
 ## Data and contract changes
-- none: reuses SiteModelStore 6 tables (schema v10), existing test tables and `repository.write_tx`; no migration.
-## Method
-- Design plan D-1..D-4: deterministic ordered traversal, self-loop tap edges + back edges, `ref` omitted from element payload so uuid5/site_hash dedupe across scans; suite cases content-addressed and masked end-to-end.
+- none: SiteModelStore 6 tables (schema v10), no migration; suite/case ids stay uuid5/content-hash, suite membership now through Repository API.
+## Other findings answer
+- F-4 fail-open default kept for direct service calls (wave-1 oracle calls `generate_mobile_suite` without settings; HTTP route passes settings and enforces 403); F-5 XML tie-break kept (F-075 bounds bug); F-6 machine_checks superset kept (AC-30 masked api_key flow); F-8 back step page_url=child + locators [] fixed; F-9 `latest` fallback kept.
 ## Open risks
-- `android._parse_bounds` does not parse `[x1,y1][x2,y2]` fixture bounds (zeros); scan falls back to XML document order when bounds tie. Owner: F-075 adapter maintainer.
+- `android._parse_bounds` still only parses `[x1,y1,x2,y2]` (zeros on uiautomator fixture). Owner: F-075 adapter maintainer.
