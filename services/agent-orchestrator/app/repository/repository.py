@@ -1664,11 +1664,14 @@ class Repository:
             row = conn.execute(
                 f"SELECT {_SUITE_SELECT} FROM test_suites WHERE id = ?", (suite_id,)
             ).fetchone()
+            # Decode before commit: a corrupt stored row raises ValueError and
+            # rolls the UPDATE back instead of persisting it.
+            suite = _suite_row(row)
         except Exception:
             conn.rollback()
             raise
         conn.commit()
-        return _suite_row(row)
+        return suite
 
     def delete_suite(self, suite_id: str, *, project_id: Optional[str] = None) -> bool:
         """Delete one suite; FK CASCADE removes its ``suite_cases`` memberships."""

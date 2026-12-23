@@ -6,9 +6,12 @@ import logging
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import threading
 import time
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from app.security.secret_masker import mask, mask_value
@@ -618,3 +621,659 @@ class DesktopTargetAdapter:
         )
         _LOG.info("desktop act snapshot_id=%s action=%s", snapshot_id, action_type)
         return result
+
+
+# -- M-022 / F-123: accessibility scan -> SiteModel -> TestSuite ---------------
+
+DEFAULT_MAX_STATES = 15
+DEFAULT_MAX_DEPTH = 2
+DEFAULT_MAX_ERRORS = 3
+SUITE_NAME_PREFIX = "desktop-scan:"
+TAP_ROLES = frozenset({"button", "link", "checkbox", "radio"})
+_ROLE_ALIASES = {
+    "text_field": "textbox",
+    "textfield": "textbox",
+    "text_area": "textbox",
+    "textarea": "textbox",
+    "check_box": "checkbox",
+    "radio_button": "radio",
+}
+_TRUNCATION = frozenset(
+    {
+        "max_states",
+        "max_depth",
+        "tree_truncated",
+        "no_app_ref",
+        "max_errors",
+        "navigation_error",
+    }
+)
+
+
+@dataclass(frozen=True)
+class DesktopScanResult:
+    """Summary of one desktop accessibility scan."""
+
+    site_hash: str
+    page_count: int
+    element_count: int
+    flow_count: int
+    edge_count: int
+    case_count: int
+    suite_id: str | None
+    truncated_reason: str | None
+    error_count: int
+    error_code: str | None = None
+
+
+def _norm_role(role: Any) -> str:
+    text = str(role or "").strip().lower()
+    return _ROLE_ALIASES.get(text, text)
+
+
+def _scan_content_hash(nodes: list[dict[str, Any]]) -> str:
+    """sha256 over the ref/snapshot-free a11y content of one state."""
+    from app.generator.canonical import canonical_json, sha256_hex
+
+    position_by_ref = {node.get("ref"): pos for pos, node in enumerate(nodes)}
+    rows = [
+        [
+            str(node.get("role") or ""),
+            str(node.get("name") or ""),
+            str(node.get("value") or ""),
+            int(node.get("depth") or 0),
+            bool(node.get("enabled") is True),
+            bool(node.get("clickable") is True),
+            position_by_ref.get(node.get("parent_ref")),
+        ]
+        for node in nodes
+    ]
+    return sha256_hex(canonical_json(rows))
+
+
+def _scan_page_title(nodes: list[dict[str, Any]], app_ref: str | None) -> str:
+    for node in nodes:
+        if str(node.get("role") or "").strip().lower() != "window":
+            continue
+        name = str(node.get("name") or "").strip()
+        if name:
+            return name
+    return app_ref or "desktop"
+
+
+def _scan_tap_candidates(nodes: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """Enabled, named nodes whose normalised role is safe to tap (never inputs)."""
+    out: list[dict[str, str]] = []
+    for node in nodes:
+        if node.get("enabled") is not True:
+            continue
+        role = _norm_role(node.get("role"))
+        name = str(node.get("name") or "").strip()
+        if role not in TAP_ROLES or not name:
+            continue
+        out.append({"ref": str(node.get("ref") or ""), "role": role, "name": name})
+    return out
+
+
+def _scan_element_nodes(nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    from app.explorer.element_model import INTERACTIVE_ROLES
+
+    out: list[dict[str, Any]] = []
+    for node in nodes:
+        if node.get("enabled") is not True:
+            continue
+        role = _norm_role(node.get("role"))
+        name = str(node.get("name") or "").strip()
+        if role not in INTERACTIVE_ROLES or not name:
+            continue
+        out.append(
+            {"ref": node.get("ref"), "role": role, "name": name, "enabled": True}
+        )
+    return out
+
+
+def _resolve_scan_app_ref(config: dict[str, Any], env: dict[str, Any]) -> str | None:
+    raw = config.get("app_ref")
+    if not (isinstance(raw, str) and raw.strip()):
+        raw = env.get("app_ref")
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    candidate = raw.strip()
+    return candidate if _APP_REF_RE.match(candidate) else None
+
+
+def scan_desktop_app(
+    conn: sqlite3.Connection | None = None,
+    project_id: str = "",
+    profile_id: str = "",
+    *,
+    core: Any = None,
+    repository: Any = None,
+    settings: Any = None,
+    enabled_reader: Callable[[str], bool] | None = None,
+    artifact_root: Any = None,
+    max_states: int = DEFAULT_MAX_STATES,
+    max_depth: int = DEFAULT_MAX_DEPTH,
+    max_errors: int = DEFAULT_MAX_ERRORS,
+) -> DesktopScanResult:
+    """Crawl a desktop app via its a11y tree into SiteModel + TestSuite.
+
+    The opt-in gate is re-read at call time (fail-closed) before any profile
+    read, snapshot, spawn or DB write. The crawl is a bounded BFS over states
+    keyed by ref-free content hash, tapping only action roles through the
+    project-scoped ``TargetCore`` seam.
+    """
+    from app.targets.core import is_targets_enabled
+
+    if enabled_reader is not None:
+        enabled = bool(enabled_reader(project_id))
+    else:
+        enabled = is_targets_enabled(settings, project_id)
+    if not enabled:
+        _LOG.warning("desktop scan disabled profile_id=%s", profile_id)
+        raise TargetError(
+            "TARGET_DISABLED",
+            "targets.enabled is false for this project (opt-in required)",
+        )
+
+    for label, value, minimum in (
+        ("max_states", max_states, 1),
+        ("max_depth", max_depth, 0),
+        ("max_errors", max_errors, 0),
+    ):
+        if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+            raise TargetError("INVALID_ARGS", f"{label} must be an integer >= {minimum}")
+    if not isinstance(project_id, str) or not project_id.strip():
+        raise TargetError("INVALID_ARGS", "project_id is required")
+    if not isinstance(profile_id, str) or not profile_id.strip():
+        raise TargetError("INVALID_ARGS", "profile_id is required")
+
+    repo_owned = False
+    repo = repository
+    if conn is None and repo is not None:
+        conn = getattr(repo, "connection", None)
+    if conn is None:
+        raise TargetError("INVALID_ARGS", "a database connection or repository is required")
+    if repo is None:
+        from app.repository.repository import Repository
+
+        repo = Repository(conn)
+        repo_owned = True
+    try:
+        return _scan_desktop_app(
+            conn,
+            repo,
+            project_id,
+            profile_id,
+            core=core,
+            settings=settings,
+            enabled_reader=enabled_reader,
+            artifact_root=artifact_root,
+            max_states=max_states,
+            max_depth=max_depth,
+            max_errors=max_errors,
+        )
+    finally:
+        if repo_owned:
+            try:
+                repo.close()
+            except Exception:  # pragma: no cover - queue close is best effort
+                pass
+
+
+def _scan_desktop_app(
+    conn: sqlite3.Connection,
+    repo: Any,
+    project_id: str,
+    profile_id: str,
+    *,
+    core: Any,
+    settings: Any,
+    enabled_reader: Callable[[str], bool] | None,
+    artifact_root: Any,
+    max_states: int,
+    max_depth: int,
+    max_errors: int,
+) -> DesktopScanResult:
+    from app.explorer.element_model import build_element_model
+    from app.explorer.flow_graph import build_flow_graph
+    from app.explorer.store import SiteModelStore
+    from app.generator import generate_all, persist_case_set
+    from app.generator.canonical import artifact_root as canonical_artifact_root
+    from app.generator.canonical import canonical_json, sha256_hex
+    from app.targets import store as target_store
+    from app.targets.core import TargetCore
+
+    profile = target_store.get_profile(conn, project_id, profile_id)
+    if profile is None:
+        raise TargetError("NOT_FOUND", f"unknown profile {profile_id!r}")
+    if profile.get("kind") != "desktop":
+        raise TargetError("INVALID_ARGS", f"profile {profile_id!r} is not a desktop target")
+    raw_config = profile.get("config")
+    config: dict[str, Any] = raw_config if isinstance(raw_config, dict) else {}
+
+    core_obj = core or TargetCore(
+        conn, settings=settings, enabled_reader=enabled_reader
+    )
+
+    try:
+        entry_env = core_obj.snapshot(project_id, profile_id=profile_id)
+    except TargetError as exc:
+        _LOG.warning("desktop scan entry snapshot failed code=%s", exc.code)
+        raise
+
+    app_ref = _resolve_scan_app_ref(config, entry_env)
+    entry_hash = _scan_content_hash(entry_env.get("nodes") or [])
+    entry_url = f"desktop://{profile_id}/{entry_hash}"
+    entry_page: dict[str, Any] = {
+        "url": entry_url,
+        "canonical_url": entry_url,
+        "title": _scan_page_title(entry_env.get("nodes") or [], app_ref),
+        "depth": 0,
+        "state": "ok",
+        "content_hash": entry_hash,
+        "duplicate_of": None,
+        "parent_url": None,
+        "truncated_reason": "tree_truncated" if entry_env.get("truncated") else None,
+    }
+    pages: list[dict[str, Any]] = [{"page": entry_page, "env": entry_env, "hops": ()}]
+    by_hash: dict[str, dict[str, Any]] = {entry_hash: entry_page}
+    transitions: list[dict[str, Any]] = []
+    seen_edges: set[tuple[str, str, str, str]] = set()
+
+    stop_reason: str | None = None
+    error_count = 0
+    error_code: str | None = None
+    fatal_code: str | None = None
+    current_url: str | None = entry_url
+    current_env = entry_env
+
+    def _snapshot() -> dict[str, Any]:
+        return core_obj.snapshot(project_id, profile_id=profile_id)
+
+    def _locate_ref(env: dict[str, Any], role: str, name: str) -> str | None:
+        for node in env.get("nodes") or []:
+            if node.get("enabled") is not True:
+                continue
+            if _norm_role(node.get("role")) != role:
+                continue
+            if str(node.get("name") or "").strip() != name:
+                continue
+            return str(node.get("ref") or "") or None
+        return None
+
+    def _relocate(
+        hops: tuple[tuple[str, str], ...], target_hash: str
+    ) -> dict[str, Any] | None:
+        nodes = current_env.get("nodes") or []
+        if not nodes:
+            return None
+        core_obj.act(
+            current_env["snapshot_id"],
+            nodes[0]["ref"],
+            {"type": "launch", "app_ref": app_ref},
+            project_id=project_id,
+        )
+        env = _snapshot()
+        if _scan_content_hash(env.get("nodes") or []) != entry_hash:
+            return None
+        for role, name in hops:
+            ref = _locate_ref(env, role, name)
+            if ref is None:
+                return None
+            core_obj.act(env["snapshot_id"], ref, {"type": "tap"}, project_id=project_id)
+            env = _snapshot()
+        if _scan_content_hash(env.get("nodes") or []) != target_hash:
+            return None
+        return env
+
+    queue_index = 0
+    stop_expansion = False
+    while queue_index < len(pages) and not stop_expansion:
+        entry = pages[queue_index]
+        queue_index += 1
+        page = entry["page"]
+        env = entry["env"]
+        candidates = _scan_tap_candidates(env.get("nodes") or [])
+        if app_ref is None:
+            stop_reason = stop_reason or "no_app_ref"
+            break
+        if not candidates:
+            continue
+        if page["depth"] >= max_depth:
+            stop_reason = stop_reason or "max_depth"
+            continue
+        for candidate in candidates:
+            if len(pages) >= max_states:
+                stop_reason = stop_reason or "max_states"
+                stop_expansion = True
+                break
+            if current_url != page["url"]:
+                try:
+                    moved = _relocate(entry["hops"], page["content_hash"])
+                except TargetError as exc:
+                    if exc.code == "TARGET_DISABLED":
+                        raise
+                    if exc.code == "TOOL_UNAVAILABLE":
+                        fatal_code = exc.code
+                        error_code = exc.code
+                        stop_expansion = True
+                        break
+                    error_count += 1
+                    error_code = exc.code
+                    if error_count >= max_errors:
+                        stop_reason = stop_reason or "max_errors"
+                        stop_expansion = True
+                        break
+                    stop_reason = stop_reason or "navigation_error"
+                    break
+                if moved is None:
+                    stop_reason = stop_reason or "navigation_error"
+                    stop_expansion = True
+                    break
+                current_env = moved
+                current_url = page["url"]
+            if current_env.get("snapshot_id") == env.get("snapshot_id"):
+                tap_ref = candidate["ref"]
+            else:
+                # A ref is bound to the snapshot it came from: on a relocated
+                # state, find the same (role, name) node in the fresh snapshot.
+                tap_ref = _locate_ref(current_env, candidate["role"], candidate["name"])
+            if not tap_ref:
+                error_count += 1
+                error_code = "STALE_REF"
+                current_url = None
+                if error_count >= max_errors:
+                    stop_reason = stop_reason or "max_errors"
+                    stop_expansion = True
+                    break
+                continue
+            try:
+                core_obj.act(
+                    current_env["snapshot_id"],
+                    tap_ref,
+                    {"type": "tap"},
+                    project_id=project_id,
+                )
+            except TargetError as exc:
+                if exc.code == "TARGET_DISABLED":
+                    raise
+                if exc.code == "TOOL_UNAVAILABLE":
+                    fatal_code = exc.code
+                    error_code = exc.code
+                    stop_expansion = True
+                    break
+                error_count += 1
+                error_code = exc.code
+                current_url = None
+                if error_count >= max_errors:
+                    stop_reason = stop_reason or "max_errors"
+                    stop_expansion = True
+                    break
+                continue
+            try:
+                nxt_env = _snapshot()
+            except TargetError as exc:
+                if exc.code == "TARGET_DISABLED":
+                    raise
+                fatal_code = exc.code
+                error_code = exc.code
+                stop_expansion = True
+                break
+            nxt_hash = _scan_content_hash(nxt_env.get("nodes") or [])
+            nxt_url = f"desktop://{profile_id}/{nxt_hash}"
+            edge_key = (page["url"], nxt_url, candidate["role"], candidate["name"])
+            if edge_key not in seen_edges:
+                seen_edges.add(edge_key)
+                transitions.append(
+                    {
+                        "from_url": page["url"],
+                        "to_url": nxt_url,
+                        "role": candidate["role"],
+                        "name": candidate["name"],
+                    }
+                )
+            current_env = nxt_env
+            current_url = nxt_url
+            if nxt_hash not in by_hash:
+                new_page: dict[str, Any] = {
+                    "url": nxt_url,
+                    "canonical_url": nxt_url,
+                    "title": _scan_page_title(nxt_env.get("nodes") or [], app_ref),
+                    "depth": page["depth"] + 1,
+                    "state": "ok",
+                    "content_hash": nxt_hash,
+                    "duplicate_of": None,
+                    "parent_url": page["url"],
+                    "truncated_reason": (
+                        "tree_truncated" if nxt_env.get("truncated") else None
+                    ),
+                }
+                by_hash[nxt_hash] = new_page
+                hops = entry["hops"] + ((candidate["role"], candidate["name"]),)
+                pages.append({"page": new_page, "env": nxt_env, "hops": hops})
+
+    model_pages = [dict(entry["page"]) for entry in pages]
+    elements: list[dict[str, Any]] = []
+    for entry in pages:
+        page = entry["page"]
+        nodes = _scan_element_nodes(entry["env"].get("nodes") or [])
+        if not nodes:
+            continue
+        built = build_element_model(page["url"], nodes, {})
+        elements.extend(built.elements)
+
+    flow_specs: list[dict[str, Any]] = []
+    goal_by_flow: dict[str, str] = {}
+    for index, page in enumerate(model_pages[1:], start=1):
+        name = f"flow-{index:02d}-{page['content_hash'][:12]}"
+        flow_specs.append({"name": name, "entry_url": entry_url, "goal_url": page["url"]})
+        goal_by_flow[name] = page["url"]
+    edge_elements = [
+        {
+            "element_id": f"{tr['from_url']}|{tr['role']}|{tr['name']}",
+            "from_url": tr["from_url"],
+            "to_url": tr["to_url"],
+        }
+        for tr in transitions
+    ]
+    graph = build_flow_graph(
+        model_pages, edge_elements, flow_specs, entry_url=entry_url
+    )
+    flows = [{"name": flow["name"], "entry_url": entry_url} for flow in graph.flows]
+    goal_to_flow = {
+        goal_by_flow[flow["name"]]: flow["name"]
+        for flow in graph.flows
+        if flow["name"] in goal_by_flow
+    }
+    flow_edges: list[dict[str, Any]] = []
+    if flows:
+        default_flow = flows[0]["name"]
+        for tr in transitions:
+            flow_name = (
+                goal_to_flow.get(tr["to_url"])
+                or goal_to_flow.get(tr["from_url"])
+                or default_flow
+            )
+            flow_edges.append(
+                {
+                    "flow_name": flow_name,
+                    "from_url": tr["from_url"],
+                    "to_url": tr["to_url"],
+                    "trigger": {
+                        "page_url": tr["from_url"],
+                        "role": tr["role"],
+                        "name": tr["name"],
+                    },
+                }
+            )
+
+    site_hash = sha256_hex(
+        canonical_json(
+            {
+                "project_id": project_id,
+                "entry_url": entry_url,
+                "pages": [
+                    [
+                        page["url"],
+                        page["title"],
+                        page["depth"],
+                        page["state"],
+                        page["content_hash"],
+                        page["parent_url"],
+                        page["truncated_reason"],
+                    ]
+                    for page in model_pages
+                ],
+                "elements": [
+                    [
+                        el.get("page_url"),
+                        el.get("ordinal"),
+                        el.get("role"),
+                        el.get("name"),
+                        el.get("locators"),
+                        bool(el.get("stable")),
+                        bool(el.get("ambiguous")),
+                        bool(el.get("review_flag")),
+                    ]
+                    for el in elements
+                ],
+                "flows": flows,
+                "flow_edges": flow_edges,
+            }
+        )
+    )
+    if fatal_code is not None:
+        truncated_reason: str | None = fatal_code
+    elif stop_reason is not None:
+        truncated_reason = stop_reason
+    elif any(p["truncated_reason"] == "tree_truncated" for p in model_pages):
+        truncated_reason = "tree_truncated"
+    else:
+        truncated_reason = None
+
+    model = {
+        "project_id": project_id,
+        "entry_url": entry_url,
+        "site_hash": site_hash,
+        "pages": model_pages,
+        "elements": elements,
+        "flows": flows,
+        "flow_edges": flow_edges,
+        "api_ops": [],
+    }
+
+    _LOG.info(
+        "desktop scan project_id=%s profile_id=%s pages=%d elements=%d flows=%d"
+        " truncated_reason=%s",
+        project_id,
+        profile_id,
+        len(model_pages),
+        len(elements),
+        len(flows),
+        truncated_reason,
+    )
+    if fatal_code is not None:
+        # A mid-scan tool loss returns the partial summary without overwriting
+        # the last complete SiteModel/suite (never a garbage row).
+        _LOG.warning("desktop scan stopped code=%s", fatal_code)
+        return DesktopScanResult(
+            site_hash=site_hash,
+            page_count=len(model_pages),
+            element_count=len(elements),
+            flow_count=len(flows),
+            edge_count=len(flow_edges),
+            case_count=0,
+            suite_id=None,
+            truncated_reason=truncated_reason,
+            error_count=error_count,
+            error_code=error_code,
+        )
+
+    project_row = repo.get_project(project_id) or {}
+    root = artifact_root
+    if root is None:
+        workspace_path = project_row.get("workspace_path")
+        if not isinstance(workspace_path, str) or not workspace_path.strip():
+            raise TargetError(
+                "INVALID_ARGS", "project workspace_path is required for generation"
+            )
+        root = canonical_artifact_root(workspace_path, project_id)
+
+    saved_hash = SiteModelStore(conn).save(model)
+    site_hash = str(saved_hash or site_hash)
+    model["site_hash"] = site_hash
+
+    gen = generate_all(model, project_id=project_id, artifact_root=root)
+    persist_case_set(repo, gen.case_set)
+    case_ids = [case.case_id for case in gen.case_set.cases]
+
+    suite_id: str | None = None
+    if flows and case_ids:
+        suite_name = f"{SUITE_NAME_PREFIX}{profile_id}"
+        description = f"Desktop accessibility scan profile {profile_id}"
+        criteria = {
+            "site_hash": site_hash,
+            "truncated_reason": truncated_reason,
+            "profile_id": profile_id,
+        }
+        existing = next(
+            (s for s in repo.list_suites(project_id) if s.get("name") == suite_name),
+            None,
+        )
+        if existing is None:
+            suite = repo.create_suite(
+                project_id=project_id,
+                name=suite_name,
+                description=description,
+                criteria_json=criteria,
+            )
+            suite_id = str(suite["id"])
+        else:
+            suite_id = str(existing["id"])
+            repo.update_suite(
+                suite_id,
+                project_id=project_id,
+                description=description,
+                criteria_json=criteria,
+            )
+        current_ids = [
+            str(row["case_id"]) for row in repo.list_suite_cases(suite_id)
+        ]
+        current_set = set(current_ids)
+        desired_set = set(case_ids)
+        for case_id in current_ids:
+            if case_id not in desired_set:
+                repo.remove_suite_case(suite_id, case_id)
+        for index, case_id in enumerate(case_ids):
+            if case_id not in current_set:
+                repo.add_suite_case(suite_id, case_id, order_no=index)
+        after_ids = [
+            str(row["case_id"]) for row in repo.list_suite_cases(suite_id)
+        ]
+        if after_ids != case_ids and set(after_ids) == desired_set:
+            repo.reorder_suite_cases(suite_id, case_ids)
+
+    _LOG.info(
+        "desktop scan project_id=%s profile_id=%s pages=%d elements=%d flows=%d"
+        " cases=%d truncated_reason=%s",
+        project_id,
+        profile_id,
+        len(model_pages),
+        len(elements),
+        len(flows),
+        len(case_ids),
+        truncated_reason,
+    )
+    return DesktopScanResult(
+        site_hash=site_hash,
+        page_count=len(model_pages),
+        element_count=len(elements),
+        flow_count=len(flows),
+        edge_count=len(flow_edges),
+        case_count=len(case_ids),
+        suite_id=suite_id,
+        truncated_reason=truncated_reason,
+        error_count=error_count,
+        error_code=error_code,
+    )

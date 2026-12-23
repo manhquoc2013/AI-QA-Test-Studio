@@ -67,10 +67,10 @@
       "version": 6
     },
     "docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/_state.md": {
-      "content_hash": "sha256:8d7e1feccf3703bc163258293af06ceff3ebc4970ee0b8d6f8dff0838c0d63a4",
-      "last_modified": "2026-12-22T10:45:54Z",
+      "content_hash": "sha256:fbb44b5b698d24365ad7f069c1ad27773165849e99e289dda79bcc9b79cd3498",
+      "last_modified": "2026-12-23T01:54:18Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:afa4afc0190d069db0c08b1868905d356beb1f87ef3b35905f8d26f4706e3348",
@@ -484,6 +484,17 @@
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 3
     },
+    "docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:e582a6f2c9a55a5fd23cf75afb74cfcf809d92368d300f3b0cc5a16bfbec6b88",
+      "last_modified": "2026-12-23T02:44:25Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "eec5931620f545313110e85a285a7a51bf5af4ea",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 1
+    },
     "docs/modules/M-020-workbench-ux/_state.md": {
       "content_hash": "sha256:78f7d1b48db1559d5ccc44b9a8fe6b68146f9fa30e3dc51782e387648f0e77de",
       "last_modified": "2026-12-14T01:22:48Z",
@@ -510,6 +521,23 @@
       ],
       "signed_blob": "c3fbe37bf5efb8b6634ab74fbbdfff86d236ddb9",
       "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
+    },
+    "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/_state.md": {
+      "content_hash": "sha256:c5efdc570d99b511b2f265de643e1becf37a645f215f5139b06b2c732ef3c773",
+      "last_modified": "2026-12-23T02:51:05Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 1
+    },
+    "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:1bb59d07a9204895159602a74b452289fc14ab5e2b2bd4a666bef16f6c353d00",
+      "last_modified": "2026-12-23T02:14:02Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "13e2471b0d9778b380baf46dd03cfdfe926c22a3",
+      "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 1
     },
     "docs/modules/M-022-desktop-target/_state.md": {
@@ -721,22 +749,15 @@
       "version": 1
     },
     "docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w1.md": {
-      "content_hash": "sha256:641add71b914e80c0d405ccb5575e117438cbe7b2dac09ab59a0720fd6a7e078",
-      "last_modified": "2026-12-22T10:32:05Z",
+      "content_hash": "sha256:97e1819479be64bbcf6e9eae1f6f01e9476811ed6ece03659b5678dfb215076c",
+      "last_modified": "2026-12-23T01:37:22Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "rework": {
-        "archived": "docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/.archive/2026-12-22T10-43-54Z-signed-copy/qa/07-qa-report-w1.md",
-        "opened_at": "2026-12-22T10:43:54Z",
-        "opened_by": "stage_rollback",
-        "seat": "qa-engineer",
-        "stage": "engineering-qa-engineer-wave-1"
-      },
-      "signed_blob": "3d2e7b7cb211c0b8e198ffc8be203d724c6b8ed6",
+      "signed_blob": "a377c96d8ab5b7079e82b22d8b2ce2e49ceae560",
       "signed_stage": "engineering-qa-engineer-wave-1",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-029-model-usage/_state.md": {
       "content_hash": "sha256:84a9a14608eed2525f9ecfee61d519cd5f9ab194097cf0acdaefb1d721f650aa",
@@ -767,10 +788,10 @@
       "version": 2
     },
     "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/_state.md": {
-      "content_hash": "sha256:6411bd2a55f16d4b7ea225badc72b808831b2528f0c1a40416ca962e5ee2767a",
-      "last_modified": "2026-12-23T01:01:15Z",
+      "content_hash": "sha256:952e4df9efe13ea8e69875cbd01417cb9f1883c5c62d48a90a9710022ee25220",
+      "last_modified": "2026-12-23T02:11:01Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:b42db69a7c7344c83f9e84d56f33840705294cbd2db1ee4185df3bdab13342c3",
@@ -837,6 +858,17 @@
       "signed_blob": "f94351a323c25230753cf546fe895604385977ea",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 2
+    },
+    "docs/modules/M-035-self-learning/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:8940536cf4ef66c74cc8f7d8954c15c124d8fe096b69cf8e5e639cf7d1efed76",
+      "last_modified": "2026-12-23T03:02:10Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "65d1877e56c7f8c841e31cbdea757ec533fecc56",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 1
     }
   },
   "audit_log": [

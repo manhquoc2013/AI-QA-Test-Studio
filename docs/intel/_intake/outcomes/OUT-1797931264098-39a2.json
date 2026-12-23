@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1797931264098,
+  "triage_id": "TRI-1797929801218-4563",
+  "task_id": "ses_9b651e5f18d9c8e6e88258105ba51233e28fd35e17bfad177c4722068750598f",
+  "seat": "business-analyst",
+  "verdict": "Pass",
+  "attribution": "brief"
+}

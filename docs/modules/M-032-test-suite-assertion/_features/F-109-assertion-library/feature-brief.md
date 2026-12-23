@@ -7,7 +7,7 @@ status: proposed
 classification: local
 priority: medium
 created: "2026-12-22T09:01:41Z"
-last-updated: "2026-12-22T09:01:41Z"
+last-updated: "2026-12-23T00:00:00Z"
 locked-fields: []
 version: 1
 consumed_by_modules: []
@@ -17,43 +17,69 @@ consumed_by_modules: []
 
 ## Description
 
-[CẦN BỔ SUNG: mô tả chi tiết tính năng, ≥ 200 ký tự]
+Mở rộng `Assertion`/`AssertionKind` trong `services/agent-orchestrator/app/schemas/test_artifact.py` (hiện chỉ `Literal["visible","text","url","status","schema"]`) với các kind trong báo cáo rà soát: `equals`, `contains`, `status_code`, `json_path`, `count`, `regex`, đồng thời giữ nguyên 5 kind cũ và tên field `kind`/`target`/`expected` để payload `payload_json` đã lưu và consumer F-121 không vỡ. Gom sinh assert vào một thư viện chung trong `app/generator` (một bảng ánh xạ `(kind, target, expected)` → biểu thức assert, escape literal + kiểm AST D6), rồi cho `case.py` phát assertion kiểu mới, `script.py`/`pom_codegen.py` render kind trang bằng Playwright, `api_test.py` render kind API bằng httpx — thay cho mỗi case tự viết một kiểu assertion khác nhau.
 
 ## Business Intent
 
-[CẦN BỔ SUNG: mục đích kinh doanh, ≥ 100 ký tự]
+Assertion trùng lặp và khác chuẩn trong từng case khiến sửa một kiểu kiểm tra phải sửa rải rác và lệch hành vi giữa các case; thư viện assertion tái dùng cho phép case mang assertion giàu ngữ nghĩa (equals/contains/regex/count/status_code/json_path), UI hiển thị badge theo kind, và codegen phát assert nhất quán từ một nguồn duy nhất mà không phá vỡ output đã pin của M-011.
 
 ## Flow Summary
 
-[CẦN BỔ SUNG: tóm tắt luồng nghiệp vụ, ≥ 150 ký tự]
+Luồng chính: scenario/SiteModel → `case.py` phân loại Then step bằng hàm thuần dùng chung → `Assertion(kind, target, expected)` lưu trong `TestCaseArtifact.assertions` (và `payload_json`) → `script.py` đưa assertions cho `pom_codegen.generate_test_file` (browser) hoặc `api_test.generate_api_tests` (API) → cả hai gọi cùng thư viện chung để phát đúng câu assert đã escape, parse được AST và qua `assert_no_injected_nodes`. Luồng phụ: payload cũ với kind `text`/`url`/`visible`/`status`/`schema` vẫn validate và render byte-identical như trước; kind mới không áp dụng cho loại target đó bị từ chối typed. Luồng lỗi: kind ngoài `AssertionKind`, `target`/`expected` rỗng ⇒ `ValidationError`; `expected` sai dạng cho kind (`count` không phải số nguyên ≥ 0, `status_code`/`status` ngoài 100..599, `regex` không compile được) hoặc literal chứa code lạ ⇒ từ chối typed, 0 dòng code sinh ra, không thực thi input chưa escape.
 
 ## Acceptance Criteria
 
-- [CẦN BỔ SUNG: tiêu chí chấp nhận 1]
-- [CẦN BỔ SUNG: tiêu chí chấp nhận 2]
-- [CẦN BỔ SUNG: tiêu chí chấp nhận 3]
+- AC-7 (Must): Given `Assertion`/`AssertionKind` trong `app/schemas/test_artifact.py`, when validate assertion cũ và mới, then `AssertionKind` giữ 5 kind cũ (`visible`, `text`, `url`, `status`, `schema`) và thêm 6 kind `equals`, `contains`, `status_code`, `json_path`, `count`, `regex`; kind ngoài danh sách, `target` rỗng, `expected` rỗng ⇒ `ValidationError`; payload JSON đã lưu của case cũ (kind `text`/`url`/...) vẫn parse không đổi bytes/`case_key`; field vẫn tên `kind`/`target`/`expected` (F-121 AC-29 đọc `payload_json.assertions`); không thêm field bắt buộc mới vì assertion gắn với case/step hiện có (một case = một Then step). [nguồn: "`type` (`visible`, `equals`, `contains`, `status_code`, `json_path`, `count`, `regex`), `target` (selector/element/field), `expected`"; module brief "mở rộng Assertion/AssertionKind trong schemas/test_artifact.py"] [derived: giữ tên `kind` thay vì đổi thành `type` và giữ 5 kind cũ để tương thích ngược]
+- AC-8 (Must): Given thư viện assertion chung mới trong `app/generator` (tên module/hàm do designer chốt), when sinh code cho một assertion bất kỳ, then chỉ một bảng ánh xạ `(kind, target, expected)` → biểu thức assert được mọi codegen dùng; mọi literal escape qua `repr`/`comment_safe`, code sinh parse được bằng `ast.parse` và qua `assert_no_injected_nodes` (D6/F-039 AC-22); kind không hỗ trợ cho loại target hoặc `expected` sai dạng (`count` không phải số nguyên ≥ 0, `status_code`/`status` không phải số 100..599, `regex` không compile được) ⇒ từ chối typed, 0 dòng code. [nguồn: "sinh assert từ thư viện chung (playwright `expect()` / API check), tránh mỗi case viết assertion khác nhau."] [derived: bảng ánh xạ, validate expected, từ chối typed]
+- AC-9 (Must): Given case browser có assertion, when `script.py` gọi `pom_codegen.generate_test_file(..., assertions=...)`, then mỗi kind trang render đúng qua thư viện chung: `visible` → `is_visible()`; `equals`/`text` → `inner_text() == expected`; `contains` → `expected in inner_text()`; `regex` → `re.search` trên `inner_text()`; `count` → `locator.count() == int(expected)`; `url` → `page.url == expected`; `bound_visible` giữ nguyên; kind chỉ dành API (`status`, `status_code`, `json_path`, `schema`) gửi cho browser ⇒ từ chối typed; script vẫn BOUND 0 `pytest.skip` và cùng case ⇒ cùng bytes. [nguồn: "`generator/script.py` + `pom_codegen.py` sinh assert từ thư viện chung (playwright `expect()` / API check)"] [derived: ánh xạ từng kind sang hàm Playwright]
+- AC-10 (Must): Given case API/`api_op` có assertion, when `api_test.generate_api_tests` sinh file pytest httpx, then dùng cùng thư viện chung cho kind API: `status_code`/`status` → `response.status_code == expected`; `json_path` → trích giá trị theo path rồi so bằng `expected`; `schema` → kiểm response theo schema hiện có; `equals`/`contains`/`regex` → so trên response text/JSON; `count` → độ dài mảng tại path bằng `expected`; base URL chỉ đọc từ `os.environ["QA_API_BASE_URL"]`, secret mask như hiện tại; kind trang gửi cho API (`visible`, `url`) bị từ chối typed; cùng input ⇒ cùng output bytes. [nguồn: "sinh assert từ thư viện chung (playwright `expect()` / API check)"; module brief "generators case/script/api_test"] [derived: ánh xạ kind sang httpx assertion và validate trước khi phát]
+- AC-11 (Must): Given Then step của scenario và SiteModel, when `case.py` sinh `Assertion`, then một hàm phân loại thuần quyết định `kind`/`target`/`expected` tất định: flow edge hiện có (expected là URL/đường dẫn) vẫn ra kind `url` như cũ để giữ golden/`case_key` pin của F-038; Then step không phải URL ra `equals`/`contains`/`visible`/`regex`/`count`/`status_code`/`json_path` khi mang gợi ý tương ứng (định dạng tường minh, tất định do designer chốt, không đoán theo ngôn ngữ tự nhiên); cả 7 kind nguồn phát được từ đầu vào phù hợp; cùng input ⇒ cùng payload/`case_key`; scenario không có Then vẫn bị từ chối `no_assertion`. [nguồn: "thực thể `assertion` gắn vào từng step: `type` (...)`"; module brief "generators case/script/api_test so generated cases can emit the richer assertions"] [derived: hàm phân loại thuần, ưu tiên giữ output legacy]
+- AC-12 (Must): Given nhánh mã nguồn M-032/F-109, when chạy gate Python, then test pin của M-011/F-038/F-039/F-040 (byte-identical case set, POM, API test) vẫn xanh; test mới phủ ma trận kind × loại target (browser/API) và các ca từ chối; `app/generator` vẫn thuần tất định không network/DB/clock; `python -m pytest`, `python -m ruff check app tests`, `python scripts/check_layers.py` xanh; 0 dependency runtime mới, 0 mã copy từ `knowledges/` (D-10). [nguồn: AGENTS.md; M-011 AC-15] [derived: gate set và tương thích ngược]
 
 ## In Scope
 
-(populated by ba stage)
+- `app/schemas/test_artifact.py`: mở rộng `AssertionKind` (6 kind mới) và validate của `Assertion` (giữ 5 kind cũ, giữ field `kind`/`target`/`expected`).
+- Thư viện assertion chung trong `app/generator` (tên module/hàm do designer chốt): bảng ánh xạ kind → biểu thức assert cho browser và API, escape literal, kiểm AST D6, validate `expected` theo kind.
+- `app/generator/case.py`: phân loại assertion từ Then step sang kind mới mà giữ nguyên output legacy.
+- `app/generator/script.py` + `app/browser/pom_codegen.py`: render toàn bộ kind trang qua thư viện chung.
+- `app/generator/api_test.py`: render kind API qua thư viện chung.
 
 ## Out of Scope
 
-(populated by ba stage)
+- UI badge assertion và form ISO 29119 — M-020/F-121 sở hữu (chỉ tiêu thụ `payload_json.assertions`).
+- `app/generator/scenario.py`, gherkin syntax, coverage matrix/oracle (M-011/F-107 sở hữu); F-109 không đổi cú pháp Gherkin, chỉ đọc `Step.text`/`element_id`/`expected`.
+- Thêm bảng/cột lưu assertion riêng hay migration mới (assertion nằm trong `test_cases.payload_json`).
+- Thực thi assertion trong runner Rust hay self-healing locator (M-005/M-013 sở hữu).
+- UI/logic của thư viện assertion theo ngôn ngữ tự nhiên (LLM) — phân loại phải thuần tất định.
 
 ## Roles + Permissions
 
 | Role | Level | Notes |
 |---|---|---|
+| Generator pipeline (M-011/F-038, F-039, F-040) | in-process consumer | Gọi thư viện chung để sinh assertion và code; thuần, không network/DB |
+| Workbench UI (M-020/F-121) | read-only consumer | Đọc `payload_json.assertions` (kind bất kỳ) để render badge |
+| Operator | read | Nhận case/script chứa assertion đã escape; không có quyền viết mã sinh ra |
 
 ## Entities
 
-(populated by ba/sa stage)
+| Entity | Shape / Ý nghĩa |
+|---|---|
+
+| `Assertion` (`test_artifact.py`) | `{kind, target, expected}` — `kind` thuộc 11 giá trị, `target`/`expected` chuỗi không rỗng |
+| `AssertionKind` | `Literal["visible","text","url","status","schema","equals","contains","status_code","json_path","count","regex"]` |
+| Bảng ánh xạ assertion (mới) | `(kind, target, expected, target_type ∈ {browser, api})` → dòng code assert hoặc lỗi typed |
+| Phân loại Then step (mới) | Hàm thuần `(Then step) → (kind, target, expected)` tất định |
 
 ## Business Rules
 
 | ID | Rule | Applies-to | Source |
 |---|---|---|---|
+
+| BR-1 | Giữ 5 kind cũ; `text` tương đương `equals`, `status` tương đương `status_code`; payload cũ byte-identical | AC-7, AC-9, AC-12 | report §4.1; `test_artifact.py:22` |
+| BR-2 | Một bảng ánh xạ assertion duy nhất cho mọi codegen; literal luôn escape + kiểm AST D6 | AC-8, AC-9, AC-10 | report §4.1; F-039 AC-22 |
+| BR-3 | `expected` phải hợp lệ theo kind (`count` số nguyên ≥ 0, `status_code` 100..599, `regex` compile được) trước khi phát code | AC-8, AC-10 | derived |
+| BR-4 | `case.py` tất định và giữ output cũ cho flow edge URL; kind mới chỉ phát từ gợi ý tường minh | AC-11, AC-12 | M-011 AC-15; report §4.1 |
+| BR-5 | Không thêm bảng/cột/migration; assertion sống trong `payload_json`; không đổi tên field `kind` | AC-7, AC-12 | F-106 AC-25; F-121 AC-29 |
 
 ## Testing Strategy
 
