@@ -9,25 +9,26 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T08:49:37Z
-current-stage: closed
+last-updated: 2026-12-23T08:52:03Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
   engineering-solution-designer: 2026-12-23T03:13:20Z
   engineering-qa-engineer-wave-1: 2026-12-23T03:13:20Z
   utility-security-auditor-design: 2026-12-23T03:25:43Z
   engineering-backend-developer-wave-1: 2026-12-23T04:30:41Z
-  engineering-qa-engineer-wave-2: 2026-12-23T08:12:47Z
-  engineering-code-reviewer: 2026-12-23T08:15:18Z
-  utility-security-auditor-review: 2026-12-23T08:15:18Z
-  utility-evidence-auditor: 2026-12-23T08:19:42Z
+  engineering-qa-engineer-wave-2: 2026-12-23T08:52:03Z
 output-mode: lean
 repo-type: mono
 repo-path: .
 project: ""
 docs-path: docs/modules/M-032-test-suite-assertion
 intel-path: docs/intel
-stages-queue: []
+stages-queue:
+  - engineering-qa-engineer-wave-2
+  - utility-security-auditor-review
+  - engineering-code-reviewer
+  - utility-evidence-auditor
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -64,101 +65,6 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T07:20:58Z
-  engineering-qa-engineer-wave-2:
-    verdict: Pass
-    artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w2.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T08:35:42Z
-    validation-receipt:
-      candidate:
-        revision: 0ea974402d0681f55c60a4f1357dd8f2f26dbef0
-        tree: a30ddfc4e74ebc0b6a412663b813f97d6f12ab860080743960d9adb99a5a371c
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 97c3956bdadadde776f6caf536066ae15bc9187287d3e2ad2ba53d07a34b3cb1
-        inputs: 8d74320b3ab294be835567bd326f79f9a6a08ce0a18f5f277bdf696be70a8b8e
-        lane: M-032
-      stage: engineering-qa-engineer-wave-2
-      session: ses_9d4121c4c4be080ce3671e842f3a6664ff861728325a2510d331d001b6718ac3
-      seat: qa-engineer
-      artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w2.md
-  utility-security-auditor-review:
-    verdict: Pass
-    artifact: docs/modules/M-032-test-suite-assertion/security/06-security-review.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T08:35:26Z
-    validation-receipt:
-      candidate:
-        revision: 0ea974402d0681f55c60a4f1357dd8f2f26dbef0
-        tree: a30ddfc4e74ebc0b6a412663b813f97d6f12ab860080743960d9adb99a5a371c
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 97c3956bdadadde776f6caf536066ae15bc9187287d3e2ad2ba53d07a34b3cb1
-        inputs: 8d74320b3ab294be835567bd326f79f9a6a08ce0a18f5f277bdf696be70a8b8e
-        lane: M-032
-      stage: utility-security-auditor-review
-      session: ses_13aef3af3d5a1ee018163dc452f6d6dd9443baa53485df8d8e52f25947b5ff72
-      seat: security-auditor
-      artifact: docs/modules/M-032-test-suite-assertion/security/06-security-review.md
-  engineering-code-reviewer:
-    verdict: Pass
-    artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T08:19:41Z
-    validation-receipt:
-      candidate:
-        revision: 68374465ee8f4b4fad64404d115c9ae1c2e40ead
-        tree: 54d2793680a90c41bfd45fe8d365948c7d3505fd18206a0029074f9e50aeb43f
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
-        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
-        lane: M-032
-      stage: engineering-code-reviewer
-      session: ses_8bd6b1830bf539e3115f568329210088c620710a64564dae1febf9c170463c79
-      seat: code-reviewer
-      artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
-  utility-evidence-auditor:
-    verdict: Changes-requested
-    artifact: docs/modules/M-032-test-suite-assertion/evidence-audit/09-evidence-audit-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    blockers:
-      - code: SEAT_MUTATION_SHARED_TREE
-        description: Runtime seat-mutation shadow charge on docs/intel/_run-claim.json (shared ai-kit claim ledger) rejected the evidence-auditor Pass 7 times; the audit content is Pass (27+44 white-box pass, exit 0, gateFindings empty at HEAD 4ecc2e100, no mismatch). Deferring as a known infrastructure defect so the lane can release; owner software-project-manager / platform.
-        check: "ai-kit-gate --scope white_box --module M-032 (receipt: 27+44 pass, exit 0, at 2026-12-23T08:38:19.848Z; no test is red — the blocker records the engine's seat-mutation rejection, not a code failure)"
-        task_id: ses_4533943cbc0096889b166959cfae21a542ee0ba25bc5d2d80dc5347cebc7080f
-    completed-at: 2026-12-23T08:49:13Z
-    rework-receipt:
-      checkpoint: msg_2a2171804001GUT8f4XYf0tB7F
-      targets:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-      invalidated: []
-      round: 8
-      upstream:
-        - engineering-qa-engineer-wave-2
-        - utility-security-auditor-review
-        - engineering-code-reviewer
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
-    validation-receipt:
-      candidate:
-        revision: 816c094e05f0ab77569bb624a4ef201883c28b00
-        tree: cc59955187b6529b33fe686be44f8dac66e1572a68be86762e9082ab198d40e2
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 483707a66ad565dbc55e99fb53f0d5dbefe42f80c68b6f9220368a24ab6c3740
-        inputs: 004ea60c5492a5e7242283a66d471923ece6902d45d25b64d7f192ccb9ff9937
-        lane: M-032
-      stage: utility-evidence-auditor
-      session: ses_4533943cbc0096889b166959cfae21a542ee0ba25bc5d2d80dc5347cebc7080f
-      seat: evidence-auditor
-      artifact: docs/modules/M-032-test-suite-assertion/evidence-audit/09-evidence-audit-report.md
-    deferred: true
 kpi:
   tokens-total: 120344285
   cycle-time-start: 2026-12-22T08:58:41Z
@@ -216,7 +122,7 @@ new-aggregate-unjustified: ""
 rework-count:
   utility-security-auditor-review: 3
   engineering-code-reviewer: 1
-  engineering-qa-engineer-wave-2: 1
+  engineering-qa-engineer-wave-2: 2
 locked-fields: []
 version: 1
 finalizers: []
@@ -239,11 +145,11 @@ review-rounds:
   engineering-qa-engineer-wave-2: 2
   utility-evidence-auditor: 8
 requeued-at:
-  utility-security-auditor-review: 2026-12-23T08:12:47.170Z
-  engineering-code-reviewer: 2026-12-23T08:12:47.170Z
-  utility-evidence-auditor: 2026-12-23T08:12:47.170Z
-  engineering-qa-engineer-wave-2: 2026-12-23T08:12:47.170Z
-reopened-at: 2026-12-23T08:12:47Z
+  utility-security-auditor-review: 2026-12-23T08:52:03.161Z
+  engineering-code-reviewer: 2026-12-23T08:52:03.161Z
+  utility-evidence-auditor: 2026-12-23T08:52:03.161Z
+  engineering-qa-engineer-wave-2: 2026-12-23T08:52:03.161Z
+reopened-at: 2026-12-23T08:52:03Z
 reopened-reason: stage_rollback via update_state
 deferred-defects:
   - stage: utility-evidence-auditor
@@ -253,22 +159,6 @@ deferred-defects:
     task_id: ses_4533943cbc0096889b166959cfae21a542ee0ba25bc5d2d80dc5347cebc7080f
     deferred_by: ses_94f2fa691ba836092d3fbed7b3cd4d4807cba16446e5156c77af4d0dde41167b
     at: 2026-12-23T08:49:37Z
-reopen-resolution:
-  reopened-at: 2026-12-23T08:12:47Z
-  closed-at: 2026-12-23T08:49:37Z
-  re-recorded:
-    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
-    - "utility-security-auditor-review: Pass (dispatched)"
-    - "engineering-code-reviewer: Pass (dispatched)"
-    - "utility-evidence-auditor: Changes-requested (dispatched)"
-release-blocked:
-  gate: release_revision
-  code: MCP_E_VERIFICATION_FAILED
-  fingerprint: state-released:release_revision:engineering-qa-engineer-wave-2engineering-code-reviewerutility-security-auditor-review
-  message: "Validation for engineering-qa-engineer-wave-2, engineering-code-reviewer, utility-security-auditor-review cannot certify this release: engineering-qa-engineer-wave-2: the approved commit or verification inputs have changed; engineering-code-reviewer: the approved commit or verification inputs have c"
-  named-exit: 3 validators do not certify the current candidate. software-project-manager runs ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2 once; it requeues engineering-qa-engineer-wave-2, utility-security-auditor-review, engineering-code-reviewer, utility-evidence-auditor (a rollback requeues its target and every stage recorded after it, so no second rollback is needed). software-project-manager then dispatches qa-engineer for engineering-qa-engineer-wave-2, code-reviewer for engineering-code-reviewer, security-auditor for utility-security-auditor-review; each records its own Pass in its own session against the current commit, then release.
-  owner: software-project-manager
-  at: 2026-12-23T08:50:17Z
 ---
 # Pipeline State: Test Suite & Assertion Library
 
@@ -284,24 +174,26 @@ Thực thể TestSuite hạng nhất (bảng test_suites + suite_cases, CRUD, ch
 - utility-security-auditor-design: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: Pass (2026-12-23)
-- utility-security-auditor-review: Pass (2026-12-23)
-- engineering-code-reviewer: Pass (2026-12-23)
-- utility-evidence-auditor: Changes-requested (2026-12-23)
+- engineering-qa-engineer-wave-2: running (started 2026-12-23 08:52Z)
+- utility-security-auditor-review: queued
+- engineering-code-reviewer: queued
+- utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**closed** — Pipeline complete.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-032-test-suite-assertion/module-brief.md`.
 
 ## Next Action
 
-Release blocked by gate `release_revision` (MCP_E_VERIFICATION_FAILED). Resolve the gate finding per its own fix hint — do NOT retry the release unchanged — then re-run `ai-kit-state-recover op=released kind=module id=M-032`. Named exit: 3 validators do not certify the current candidate. software-project-manager runs ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2 once; it requeues engineering-qa-engineer-wave-2, utility-security-auditor-review, engineering-code-reviewer, utility-evidence-auditor (a rollback requeues its target and every stage recorded after it, so no second rollback is needed). software-project-manager then dispatches qa-engineer for engineering-qa-engineer-wave-2, code-reviewer for engineering-code-reviewer, security-auditor for utility-security-auditor-review; each records its own Pass in its own session against the current commit, then release. Owner: `software-project-manager`.
+⏱ OVER APPETITE — this work item has run 1433 min against a triage budget of 306 min (4.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
-⛔ Release blocked — gate: release_revision, code: MCP_E_VERIFICATION_FAILED, since: 2026-12-23T08:50:17Z. Validation for engineering-qa-engineer-wave-2, engineering-code-reviewer, utility-security-auditor-review cannot certify this release: engineering-qa-engineer-wave-2: the approved commit or verification inputs have changed; engineering-code-reviewer: the approved commit or verification inputs have c Named exit: 3 validators do not certify the current candidate. software-project-manager runs ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2 once; it requeues engineering-qa-engineer-wave-2, utility-security-auditor-review, engineering-code-reviewer, utility-evidence-auditor (a rollback requeues its target and every stage recorded after it, so no second rollback is needed). software-project-manager then dispatches qa-engineer for engineering-qa-engineer-wave-2, code-reviewer for engineering-code-reviewer, security-auditor for utility-security-auditor-review; each records its own Pass in its own session against the current commit, then release. Owner: software-project-manager.
+none
 
 ## Wave Tracker
 
