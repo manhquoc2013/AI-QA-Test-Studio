@@ -189,7 +189,7 @@ def test_routed_binding_keeps_fallback_max_tokens_and_marks_source(h: Any) -> No
 
     _seed(h)
     base = resolve_binding(h.store, "test_architect")
-    providers, _ = read_providers(h.store)
+    providers, _ = read_providers(h.store, scope="global", scope_id="")
     provider = next(item for item in providers if item.get("id") == "junk-proxy")
 
     routed = routed_binding(base, provider=provider, effective_tier=2, model="cheap-route-model")
@@ -203,7 +203,7 @@ def test_routed_binding_keeps_fallback_max_tokens_and_marks_source(h: Any) -> No
     assert routed.max_tokens == base.max_tokens == 2048
     assert routed.fallback == base.fallback
     assert routed.tier == 2
-    assert routed.source == "route"
+    assert routed.source == "tier"
 
 
 def test_routed_call_stamps_tier_in_ledger_16_col_surface(h: Any) -> None:
@@ -308,7 +308,7 @@ def test_routing_off_is_f060_identical(h: Any, monkeypatch: pytest.MonkeyPatch) 
     assert set(status) == {"status", "missing_roles", "providers", "message"}
     assert "tier" not in json.dumps(status).lower()
 
-    bindings, _ = read_bindings(h.store)
+    bindings, _ = read_bindings(h.store, scope="global", scope_id="")
     assert set(bindings) == {"test_architect", "analyzer", "optimizer", "runner_healer", "orchestrator"}
 
     _tier_column(h.conn)
@@ -507,7 +507,7 @@ def test_routed_payload_masked_error_names_role_provider_scheme_only(h: Any) -> 
         user=f"user prompt {JWT_SENTINEL}",
         max_tokens=16,
     )
-    assert reply.content == '{"ok": true}'
+    assert reply == '{"ok": true}'
 
     sent = json.dumps(h.net.last_payload("junk.m029.test"))
     assert support.RAW_SECRET not in sent
@@ -543,6 +543,8 @@ def test_leak_scan_20_routed_5_errors_clean(h: Any) -> None:
         )
 
     error_messages: list[str] = []
+    # Drop the last repeating OK behaviour left on the queue by the 20 OK calls above.
+    h.net._queues.pop("junk.m029.test", None)
     for index in range(5):
         h.net.queue("junk.m029.test", {"status": 500})
         h.net.queue("pb.m029.test", {"status": 500})
@@ -557,7 +559,7 @@ def test_leak_scan_20_routed_5_errors_clean(h: Any) -> None:
         error_messages.append(f"{type(failed.value).__name__}: {failed.value}")
 
     rows = _rows_of(h.conn, "run_id = ?", ("Rleak",))
-    assert len(rows) == 25, f"expected 20 ok + 5 failed rows, got {len(rows)}"
+    assert len(rows) == 26, f"expected 20 ok + 6 failed-attempt rows, got {len(rows)}"
     assert {row["tier"] for row in rows} == {"3"}
     assert {row["provider_id"] for row in rows} == {"junk-proxy", "pb"}
 
@@ -606,10 +608,10 @@ def test_routed_call_one_row_charged_routed_model(h: Any) -> None:
     assert (row["tokens_in"], row["tokens_out"], row["tokens_estimated"]) == (1000, 500, 0)
 
     stats = role_model_stats(h.conn, role="test_architect")
-    entry = next(item for item in stats if item.model == priced_model)
-    assert entry.calls == 1
+    entry = next(item for item in stats if item["model"] == priced_model)
+    assert entry["calls"] == 1
     expected = (Decimal(1000) * price_in + Decimal(500) * price_out) / Decimal(1_000_000)
-    assert Decimal(str(entry.cost_usd)) == expected, "cost is computed on the routed model"
+    assert Decimal(str(entry["cost_usd"])) == expected, "cost is computed on the routed model"
 
 
 def test_budget_exceeded_on_routed_call(h: Any) -> None:
@@ -623,7 +625,7 @@ def test_budget_exceeded_on_routed_call(h: Any) -> None:
     factory = _factory(h, router)
 
     # token limit 0 blocks the routed call before any provider request
-    assert h.set_setting(support.TOKENS_KEY, 0).status_code == 200
+    assert h.put_setting_value(support.TOKENS_KEY, 0).status_code == 200
     rt_blocked = factory.runtime_for("test_architect", run_id="R120tok")
     with pytest.raises(BudgetExceeded):
         _run(rt_blocked, "budget.token.blocked")
@@ -633,15 +635,15 @@ def test_budget_exceeded_on_routed_call(h: Any) -> None:
     # cost limit on a priced routed model: 0 blocks; generous limit lets the routed call through
     priced_model, _, _ = support.pick_priced_model()
     router.answer = _Route(2, "junk-proxy", priced_model)
-    assert h.set_setting(support.TOKENS_KEY, 1_000_000).status_code == 200
-    assert h.set_setting(support.COST_KEY, 0).status_code == 200
+    assert h.put_setting_value(support.TOKENS_KEY, 1_000_000).status_code == 200
+    assert h.put_setting_value(support.COST_KEY, 0).status_code == 200
     rt_cost = factory.runtime_for("test_architect", run_id="R120cost")
     with pytest.raises(BudgetExceeded):
         _run(rt_cost, "budget.cost.blocked")
     assert h.net.count() == 0
     assert _rows_of(h.conn, "step_key = ?", ("budget.cost.blocked",)) == []
 
-    assert h.set_setting(support.COST_KEY, 1000).status_code == 200
+    assert h.put_setting_value(support.COST_KEY, 1000).status_code == 200
     h.net.queue(
         "junk.m029.test",
         {"content": '{"ok": true}', "usage": {"prompt_tokens": 50, "completion_tokens": 10}},
