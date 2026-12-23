@@ -135,6 +135,9 @@
     ],
     "M-004/F-117": [
       "pytest services/agent-orchestrator/tests/test/test_orchestrator_planning.py services/agent-orchestrator/tests/test/test_orchestrator_resume.py"
+    ],
+    "M-034": [
+      "pytest services/agent-orchestrator/tests/test/test_model_router.py services/agent-orchestrator/tests/test/test_model_recommendation.py services/agent-orchestrator/tests/test/test_usage_tier_ledger.py services/agent-orchestrator/tests/test/test_llm_tier_routing.py services/agent-orchestrator/tests/test/test_context_compression.py"
     ]
   },
   "retired": [
