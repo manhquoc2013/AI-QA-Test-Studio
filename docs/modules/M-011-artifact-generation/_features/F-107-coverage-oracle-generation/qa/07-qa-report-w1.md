@@ -6,6 +6,7 @@ wave: 1
 verdict: Pass
 date: 2026-12-23
 source: ba/00-lean-spec.md (reworked 2026-12-23); feature-brief.md (AC-31..AC-37, BR-1..BR-7); design/00-design-plan.md (D1-D5)
+revision: 35485651187c628c0ba7651a81ae51a7d99facfa
 ---
 
 # F-107 Coverage Oracle Constrained Generation — QA wave 1 (oracles + acceptance map)
@@ -18,7 +19,7 @@ design seams D1-D5. No production code touched; intake edit targets (`app/agents
 
 ## Acceptance map — `qa/acceptance-map.json` (feature-scoped)
 
-Feature map rows: AC-31..AC-37 → the oracle file below; AC-35/AC-36 also reuse the released M-011
+Feature map rows (23): AC-31..AC-37 → the oracle file below; AC-35/AC-36 also reuse the released M-011
 suites named in the brief's Testing Strategy (`test_generator_coverage.py`,
 `test_generator_scenario.py`, `test_generator_case_schema.py`, `test_generator_script.py`,
 `test_generator_api_test.py`, `test_generator_module_gate.py`); module-level
@@ -100,7 +101,7 @@ expected_status, group, has_schema, source)`. `scenario`: `generate_scenarios` a
   `coverage_gaps/1`.
 - Added the two released suites named by the brief's Testing Strategy to the AC-36 map rows
   (`case_schema`, `script`) and ran them.
-- Re-read after each rework trigger (including after HEAD `c919e0034`): `feature-brief.md` (94 lines)
+- Re-read after each rework trigger (including at HEAD `354856511`): `feature-brief.md` (94 lines)
   and `ba/00-lean-spec.md` (59 lines) remain content-identical to the reviewed candidate; no
   oracle/map change needed.
 
@@ -112,31 +113,32 @@ string); invalid semantics of `required` (empty/missing), `pattern` (non-matchin
 per-constraint validator re-implementation. Narrow the probe contract with the solution-designer if an
 exact-token oracle is wanted later.
 
-## Receipts (current candidate, main after 47 commits incl. M-032)
+## Receipts (this attempt, HEAD `35485651187c628c0ba7651a81ae51a7d99facfa`)
 
 - **New oracle** — `test_runner` `pytest -q tests/test/test_generator_oracle_quota.py`, cwd
-  `services/agent-orchestrator`, fresh run `run_call_01_DgjvjV7PCpdy4mWqpXyV4612` on main `5c6c22b18`
-  (M-032 had changed `api_test.py`, `case.py`, `test_artifact.py`): exit 1, **7 failed / 7 total**, 0
-  skipped, 0 collection errors — expected red before F-107 development and reasons unchanged: AC-31
-  `seam app.generator.coverage.evaluate_quota is not implemented yet`; AC-32/33/34/35/37 `missing
-  implementation seam: app.generator.oracle_gen (ModuleNotFoundError)`; AC-36 `D1: default scenario
-  needs exactly one group tag, got ['trace:flow_00_checkout', 'data:site_model']`.
+  `services/agent-orchestrator`, fresh run `run_call_00_ccKQJeZDkWilUh0MZ3lS5814` on main `354856511`:
+  exit 1, **7 failed / 7 total**, 0 skipped, 0 collection errors — expected red before F-107
+  development and reasons unchanged: AC-31 `seam app.generator.coverage.evaluate_quota is not
+  implemented yet`; AC-32/33/34/35/37 `missing implementation seam: app.generator.oracle_gen
+  (ModuleNotFoundError)`; AC-36 `D1: default scenario needs exactly one group tag, got
+  ['trace:flow_00_checkout', 'data:site_model']`.
 - **Regression reuse** — `test_runner` `pytest -q` over `test_generator_coverage.py`,
   `test_generator_scenario.py`, `test_generator_case_schema.py`, `test_generator_script.py`,
   `test_generator_api_test.py`, `test_generator_module_gate.py`, cwd `services/agent-orchestrator`,
-  fresh run `run_call_02_dh2yTjeNNsrwyfOTURf86841` on main `5c6c22b18`: exit 0, **41 passed / 41
+  fresh run `run_call_01_cJsKiFfxy266rpy6vJ6U8219` on main `354856511`: exit 0, **41 passed / 41
   total**.
 - **Ruff** — `python -m ruff check app tests`, cwd `services/agent-orchestrator`, exit 0, `All checks
-  passed!` (re-run with `--no-cache` on main `5c6c22b18`).
+  passed!` (this attempt, on main `354856511`).
 - **Layering** — `python scripts/check_layers.py`, cwd workspace root, exit 0, `check_layers: OK —
-  227 file(s) scanned, imports clean`.
-- **Working tree** — oracle test, acceptance map (24 rows) and this report were committed by
-  `b17ee6824`; `git status --porcelain` is empty for all F-107 paths on main `92c17c396`. No other
-  seat's edits altered these files.
+  227 file(s) scanned, imports clean` (this attempt, on main `354856511`).
+- **Working tree** — `git status --porcelain` is empty for the oracle test, acceptance map and this
+  report on main `35485651187c628c0ba7651a81ae51a7d99facfa`. Shared-tree changes present from other
+  seats (`docs/intel/_run-claim.json`, M-010 F-105 wave-1 report, two `docs/intel/_intake/outcomes`
+  files) touch no F-107 path and no frozen boundary.
 
 Frozen boundaries untouched (`app/agents/test_architect.py`, `app/generator/api_test.py`,
 `app/schemas/test_artifact.py`, existing generator tests and `generator_fixtures`). Product-coverage
 gap: none.
 
-## Verdict — Pass (7 oracles + updated map; 7/7 red for expected pre-dev reason on current main;
+## Verdict — Pass (7 oracles + map; 7/7 red for expected pre-dev reason on main `354856511`;
 41/41 regression passed; ruff + check_layers green; BA rework reconciled)
