@@ -189,6 +189,9 @@
     ],
     "F-120": [
       "pytest services/agent-orchestrator/tests/test/test_llm_tier_routing.py services/agent-orchestrator/tests/test/test_llm_factory.py services/agent-orchestrator/tests/test/test_model_bindings.py"
+    ],
+    "F-121": [
+      "node --test apps/desktop-ui/tests/suite_workbench.test.ts apps/desktop-ui/tests/assertion_badge.test.ts apps/desktop-ui/tests/model_recommendations.test.ts"
     ]
   },
   "retired": [
