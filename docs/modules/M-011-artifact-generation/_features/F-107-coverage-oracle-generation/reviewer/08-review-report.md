@@ -2,29 +2,29 @@
 feature-id: F-107
 stage: engineering-code-reviewer
 agent: engineering-code-reviewer
-verdict: Changes-requested
+verdict: Pass
 last-updated: 2026-12-23
 ---
 
 ## Gates cited
-- ruff (`python -m ruff check app tests`, cwd `services/agent-orchestrator`, rev 5ebe8645a/HEAD 8ca7ac875): pass.
-- `python scripts/check_layers.py` (repo root): pass, 235 files, imports clean.
-- Oracle (`python -m pytest -q tests/test/test_generator_oracle_quota.py`, cwd `services/agent-orchestrator`, HEAD 8ca7ac875 = validation rev for delivered paths): **FAIL — 4 failed, 3 passed** (AC-32, AC-33, AC-35, AC-37 nodes).
-- Regression 6 files (`test_generator_coverage|scenario|case_schema|script|api_test|module_gate.py`): pass (41 passed).
-- Round-1 B1–B3 rework present and code-read fixed: `oracle_gen.py:119,443,465` (edge filter, OrphanStepError-only catch), `coverage.py:758-771` (`_probe_for` edge branch), `export_gaps` reason upgrade (`coverage.py:894+`). Delivered F-107 files byte-identical between lane rev 4017fc6b5 and main rev 5ebe8645a.
+- ruff (`python -m ruff check app tests`, cwd `services/agent-orchestrator`, rev ccc0f449a): pass — "All checks passed!".
+- `python scripts/check_layers.py` (repo root, rev ccc0f449a): pass — 235 files, imports clean.
+- Oracle + regression (`python -m pytest -q tests/test/test_generator_oracle_quota.py` + `test_generator_coverage|scenario|case_schema|script|api_test|module_gate.py`, cwd `services/agent-orchestrator`, rev ccc0f449a): **pass — 48 passed** (oracle 7/7 AC-31..AC-37 + regression 41/41).
+- Rework diff 8ca7ac875..ccc0f449a: only `app/generator/oracle_gen.py` (+11/-2) — `_then_expected()` at :108-115 applied to field-rule valid/invalid Then (`:257`, `:282`); delivered files unchanged otherwise.
+- Repro (`required=True` fixture via plain-Python driver): `generate_constrained` now returns docs/cases (6–7 cases per constraint) without `ValidationError`; B1 closed.
 
 ## Scope inspected
-`app/generator/{coverage.py,oracle_gen.py,scenario.py,case.py,api_test.py,__init__.py}`, `app/schemas/test_artifact.py`, `tests/test/test_generator_oracle_quota.py`; full diff and rework diff read.
+`app/generator/{coverage.py,oracle_gen.py,scenario.py,case.py,api_test.py,__init__.py}`, `app/schemas/test_artifact.py`, `tests/test/test_generator_oracle_quota.py`; rework diff and prior B1–B3 hunks re-read.
 
 ## Findings
 | label | impact × likelihood | path:line | failure scenario | evidence | required correction | owner |
 |---|---|---|---|---|---|---|
-| B1 | high × likely | `app/generator/coverage.py:456` → `app/generator/oracle_gen.py:273` → `app/generator/case.py:109` | Any SiteModel with a `required` field rule (the 10-flow fixture and required-only fixture) makes `generate_constrained` emit Then `expected="equals:"` because the invalid sample is `""`; main's `classify_then_assertion` (`case.py:104-109`, F-109 "never legacy fallback") builds `Assertion(kind="equals", target=…, expected="")`, rejected by `app/schemas/test_artifact.py:51-56` (`expected must not be empty`) → `pydantic.ValidationError` crash; AC-32/33/35/37 fail | pytest run above: 4 failed (`test_ac32…`, `test_ac33…`, `test_ac35…`, `test_ac37…`), stack `oracle_gen.py:418 → case.py:246 → case.py:149 → case.py:109` | In `_field_group_scenarios` (`oracle_gen.py:261-273`), do not emit an empty `equals:` hint for an empty invalid sample: leave `expected=""` so the legacy `text` classification applies (or use a non-empty reserved hint), and re-run the oracle node | backend-developer (F-107) |
-| S1 | low × possible | `app/generator/coverage.py:338-346` | Dead initial `"email"` key holding a masked placeholder is overwritten one line later; `input_type` provenance remains unpinned in the oracle | code read | Remove the dead key / note `input_type` coverage owed to qa-engineer (R6) | backend-developer / qa-engineer |
-| S2 | low × possible | `tests/test/test_generator_oracle_quota.py` | Orphan-edge flow (AC-37 element_missing) and gap-reason upgrade have no oracle node; only scratch repro covers them | test file read | Add oracle node for orphan-edge flow and edge gap reason when QA wave-2 owns the file | qa-engineer |
+| B1 (resolved) | high × likely | `oracle_gen.py:108-115,257,282` | Prior crash: empty invalid sample for `required` emitted bare `equals:` → `Assertion(expected="")` refused by `test_artifact.py:51-56`. Now `_then_expected("")` returns `""`, legacy `text` branch yields non-empty assertion | 48 passed on ccc0f449a; repro DOCS 2 / CASES 6–7 for `required` | none | backend-developer |
+| S1 | low × possible | `coverage.py:338-346` | Dead initial `"email"` key holding a masked placeholder overwritten one line later; `input_type` provenance unpinned in oracle | code read | Clean the dead key; own `input_type` node (R6) | backend-developer / qa-engineer |
+| S2 | low × possible | `tests/test/test_generator_oracle_quota.py` | Orphan-edge flow (AC-37 element_missing) and gap-reason upgrade covered only by scratch repro, no oracle node | test file read | Add oracle node for orphan-edge flow and edge gap reason (QA-owned file) | qa-engineer |
 
 ## Verdict
-Changes-requested — B1 blocks: the delivered F-107 generator crashes on the current main revision's `case.py` contract for every `required` field rule; 4/7 AC-31..AC-37 oracle nodes are red on revision 5ebe8645a.
+Pass — no blocking findings; B1 resolved on ccc0f449a, oracle 7/7 + regression 41/41, ruff and check_layers green. S1/S2 remain non-blocking recommendations (low × possible).
 
 ## Untested edges
-`generate_all` with a `required` field element under the new `case.py` (crashes by the same path); `input_type` sample path; concurrent API-error statuses beyond the fixture; `test_generator_module_gate.py` tokens re-checked by ruff only.
+`generate_all` end-to-end with a `required` element (unit path only); `input_type` sample path; API error statuses beyond fixture; `test_generator_module_gate.py` forbidden-token scan is static and re-checked only by the suite run.

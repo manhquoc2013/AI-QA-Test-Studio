@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:27Z
-last-updated: 2026-12-23T06:47:00Z
+last-updated: 2026-12-23T06:50:18Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:27Z
@@ -24,7 +24,6 @@ docs-path: docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracl
 intel-path: docs/intel
 stages-queue:
   - engineering-qa-engineer-wave-2
-  - engineering-code-reviewer
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -51,28 +50,23 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T06:46:59Z
   engineering-code-reviewer:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: AC-33-REQUIRED-SAMPLE-EMPTY-EQUALS
-        description: '`app/generator/oracle_gen.py:261-273` emits `Then` `expected="equals:" + probe.invalid_sample`, which for a `required` field rule (`coverage.py:456` invalid sample `""`) is the bare hint `"equals:"`; on the current main revision `app/generator/case.py:104-109` constructs `Assertion(expected="")` and `app/schemas/test_artifact.py:51-56` raises `ValidationError: expected must not be empty`, so `generate_constrained` crashes for every SiteModel with a `required` field rule (10-flow fixture and required-only fixture) and AC-32/AC-33/AC-35/AC-37 oracle nodes fail (4 failed, 3 passed). Required correction: in `_field_group_scenarios` do not emit an empty `equals:` payload for an empty invalid sample — leave `expected=""` so legacy `text` classification applies (or use a non-empty reserved hint) — then re-run the oracle node.'
-        request_ref: AC-33
-        check: python -m pytest -q tests/test/test_generator_oracle_quota.py (cwd services/agent-orchestrator; 4 failed, 3 passed)
-        task_id: ses_0ee1d5863b4fe0d1958c0609f8a4529012c99a47a4b910cd69e18d3101075ce4
-    completed-at: 2026-12-23T06:39:03Z
-    rework-receipt:
-      checkpoint: msg_2a19fecfe001u9eor10P5XUn41
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 3
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-23T06:50:17Z
+    validation-receipt:
+      candidate:
+        revision: ccc0f449a32f6a0c348a66c44644fb8a09272015
+        tree: 19c974bef4e39708dff06b5ee688fd8ed60c345f28ecaf0af9867e05d53757b1
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 4b432db00a91181bb97c1fd291a7550a0ac21e5b57580dc7d02accea6c2cc8b5
+        inputs: 105d27bf05ab772ccb0eb8725a99ca42315e7ff522c91b56a0e546736091af78
+        lane: M-011/F-107
+      stage: engineering-code-reviewer
+      session: ses_0ee1d5863b4fe0d1958c0609f8a4529012c99a47a4b910cd69e18d3101075ce4
+      seat: code-reviewer
+      artifact: docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/reviewer/08-review-report.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:01:27Z
@@ -114,9 +108,8 @@ requeued-at:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-code-reviewer: Changes-requested (2026-12-23)
+- engineering-code-reviewer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-2: running (started 2026-12-23 06:06Z)
-- engineering-code-reviewer: running (started 2026-12-23 06:47Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -126,7 +119,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1306 min against a triage budget of 44 min (its share of 306 min shared by 7 modules) (29.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1309 min against a triage budget of 44 min (its share of 306 min shared by 7 modules) (29.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
