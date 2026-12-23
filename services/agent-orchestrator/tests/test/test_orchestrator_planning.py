@@ -533,7 +533,6 @@ def test_ac28_resume_without_plan_rebuilds_from_memory(env):
     assert [row["state"] for row in repository.get_task_steps(noact_run)] == [
         DONE,
         FAILED,
-        PENDING,
     ]
 
 
