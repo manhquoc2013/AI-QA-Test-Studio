@@ -10,22 +10,23 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:46Z
-last-updated: 2026-12-23T07:29:47Z
-current-stage: closed
+last-updated: 2026-12-23T07:33:12Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:46Z
   engineering-solution-designer: 2026-12-23T04:03:09Z
   engineering-qa-engineer-wave-1: 2026-12-23T04:03:09Z
   engineering-backend-developer-wave-1: 2026-12-23T05:50:59Z
-  engineering-qa-engineer-wave-2: 2026-12-23T07:17:11Z
-  engineering-code-reviewer: 2026-12-23T07:24:48Z
+  engineering-qa-engineer-wave-2: 2026-12-23T07:33:12Z
 output-mode: lean
 repo-type: mono
 repo-path: .
 project: ""
 docs-path: docs/modules/M-033-test-document-export
 intel-path: docs/intel
-stages-queue: []
+stages-queue:
+  - engineering-qa-engineer-wave-2
+  - engineering-code-reviewer
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -54,42 +55,6 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T06:30:09Z
-  engineering-qa-engineer-wave-2:
-    verdict: Pass
-    artifact: docs/modules/M-033-test-document-export/qa/07-qa-report-w2.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T07:24:47Z
-    validation-receipt:
-      candidate:
-        revision: 46221e58c4fd05624bbbd58ad7c0e551022fa047
-        tree: 456c1d6e8e267a455d215580052a3d0b21cdc7bf4fa8bab686add268f4b9732a
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
-        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
-        lane: M-033
-      stage: engineering-qa-engineer-wave-2
-      session: ses_dc05b1528685c4b81536889c605e29c18864d8c5646397dc12d1cd8d91f4e921
-      seat: qa-engineer
-      artifact: docs/modules/M-033-test-document-export/qa/07-qa-report-w2.md
-  engineering-code-reviewer:
-    verdict: Pass
-    artifact: docs/modules/M-033-test-document-export/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T07:29:40Z
-    validation-receipt:
-      candidate:
-        revision: 64128578520f9b3ba97d036ecd488c328e111703
-        tree: 118bd45d9bdf961768e785600edfa0c205fc7baa30577d6cb74cce17fd22f723
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
-        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
-        lane: M-033
-      stage: engineering-code-reviewer
-      session: ses_4b10f5bc73b674056ff3672089706d0edbd29d61d31c6fa0691f1d4f20b098b6
-      seat: code-reviewer
-      artifact: docs/modules/M-033-test-document-export/reviewer/08-review-report.md
 kpi:
   tokens-total: 99973154
   cycle-time-start: 2026-12-22T08:58:46Z
@@ -133,7 +98,7 @@ kpi:
 escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:
-  engineering-qa-engineer-wave-2: 1
+  engineering-qa-engineer-wave-2: 2
 locked-fields: []
 version: 1
 finalizers: []
@@ -154,16 +119,10 @@ review-rounds:
   engineering-qa-engineer-wave-2: 2
   engineering-code-reviewer: 2
 requeued-at:
-  engineering-qa-engineer-wave-2: 2026-12-23T07:17:11.266Z
-  engineering-code-reviewer: 2026-12-23T07:17:11.266Z
-release-blocked:
-  gate: release_revision
-  code: MCP_E_VERIFICATION_FAILED
-  fingerprint: state-released:release_revision:engineering-qa-engineer-wave-2
-  message: "Validation for engineering-qa-engineer-wave-2 cannot certify this release: the approved commit or verification inputs have changed."
-  named-exit: The commit or the verification inputs changed after engineering-qa-engineer-wave-2 was validated, so its Pass certifies different code. A producing stage's next Pass record requeues every validator bound to an older candidate by itself; when no producing stage records again, software-project-manager requeues engineering-qa-engineer-wave-2 with ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2. qa-engineer then records its own Pass against the current commit before release.
-  owner: software-project-manager
-  at: 2026-12-23T07:31:14Z
+  engineering-qa-engineer-wave-2: 2026-12-23T07:33:12.258Z
+  engineering-code-reviewer: 2026-12-23T07:33:12.258Z
+reopened-at: 2026-12-23T07:33:12Z
+reopened-reason: stage_rollback via update_state
 ---
 # Pipeline State: Test Document Export
 
@@ -178,22 +137,24 @@ Xuất tài liệu kiểm thử ISO 29119 từ dữ liệu test case/scenario/ev
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: Pass (2026-12-23)
-- engineering-code-reviewer: Pass (2026-12-23)
+- engineering-qa-engineer-wave-2: running (started 2026-12-23 07:33Z)
+- engineering-code-reviewer: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**closed** — Pipeline complete.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-033-test-document-export/module-brief.md`.
 
 ## Next Action
 
-Release blocked by gate `release_revision` (MCP_E_VERIFICATION_FAILED). Resolve the gate finding per its own fix hint — do NOT retry the release unchanged — then re-run `ai-kit-state-recover op=released kind=module id=M-033`. Named exit: The commit or the verification inputs changed after engineering-qa-engineer-wave-2 was validated, so its Pass certifies different code. A producing stage's next Pass record requeues every validator bound to an older candidate by itself; when no producing stage records again, software-project-manager requeues engineering-qa-engineer-wave-2 with ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2. qa-engineer then records its own Pass against the current commit before release. Owner: `software-project-manager`.
+⏱ OVER APPETITE — this work item has run 1354 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (8.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
-⛔ Release blocked — gate: release_revision, code: MCP_E_VERIFICATION_FAILED, since: 2026-12-23T07:31:14Z. Validation for engineering-qa-engineer-wave-2 cannot certify this release: the approved commit or verification inputs have changed. Named exit: The commit or the verification inputs changed after engineering-qa-engineer-wave-2 was validated, so its Pass certifies different code. A producing stage's next Pass record requeues every validator bound to an older candidate by itself; when no producing stage records again, software-project-manager requeues engineering-qa-engineer-wave-2 with ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2. qa-engineer then records its own Pass against the current commit before release. Owner: software-project-manager.
+none
 
 ## Wave Tracker
 
