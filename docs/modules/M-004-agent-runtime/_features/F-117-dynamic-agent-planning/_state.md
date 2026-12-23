@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:59Z
-last-updated: 2026-12-23T01:54:18Z
+last-updated: 2026-12-23T10:46:08Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:59Z
@@ -46,25 +46,25 @@ completed-stages:
   engineering-backend-developer-wave-1:
     verdict: Pass
     artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/dev/05-dev-w1-f-117-dynamic-agent-planning.md
-    performed: dispatched
+    performed: in-seat
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T01:15:35Z
+    completed-at: 2026-12-23T10:43:13Z
   engineering-code-reviewer:
     verdict: Pass
     artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T01:29:49Z
+    completed-at: 2026-12-23T10:46:07Z
     validation-receipt:
       candidate:
-        revision: 0d3ca18b13035311438067a0308494c47bae3f61
-        tree: 2900bd99d243de837694b774fba9aaf1c1d8a39df337e219bf3cf5de728b111d
+        revision: c18930e6da161e7f70ebe52ced7001c2cab0d6bb
+        tree: e48eb0f0e4a59894ec187bda237396c02a8249d14c177ffd1258ca03bd9bdbfb
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: f16a0dbec21da8e1c7ee6d3f839115f2a3113ab1856111e4651a7442e185107f
-        inputs: 97e1b275102cdb2f87f849776a3151e58dbec55354f4c5941bfaa0544b96a2ee
+        gates: 02c8a45e3c0f9159fce0989dcc80d6302a787cb9e3cba9ff30b358a57c5ec483
+        inputs: dc60d90b2e946b2658e26554c90d763b824a0016caf17b6d4c1f9e32f13fa8da
         lane: M-004/F-117
       stage: engineering-code-reviewer
-      session: ses_7ee969f00be36354127ce5a71b63bd4c3f51a6fcba9d0b127a4d36d4337ef41d
+      session: ses_a9b7cd554b7a658c19db56172a17ceb232f5e70974058429f9cb3af88fc8c584
       seat: code-reviewer
       artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/reviewer/08-review-report.md
 kpi:
@@ -79,6 +79,7 @@ escalated-from-class: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
   engineering-qa-engineer-wave-2: 1
+  engineering-code-reviewer: 1
 locked-fields: []
 version: 1
 partial-redo: []
@@ -95,6 +96,7 @@ requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-22T10:45:54.222Z
   engineering-backend-developer-wave-1: 2026-12-22T10:45:54.222Z
   engineering-qa-engineer-wave-2: 2026-12-23T01:54:18.026Z
+  engineering-code-reviewer: 2026-12-23T10:43:15.460Z
 ---
 # Pipeline State: Dynamic Agent Planning (Orchestrator)
 
@@ -119,7 +121,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1012 min against a triage budget of 38 min (its share of 306 min shared by 8 modules) (26.5x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1544 min against a triage budget of 38 min (its share of 306 min shared by 8 modules) (40.4x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
