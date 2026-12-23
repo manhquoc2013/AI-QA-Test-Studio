@@ -4,9 +4,9 @@ module: M-025-vision-fallback
 stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
-head-revision: c18930e6da161e7f70ebe52ced7001c2cab0d6bb
-validation-revision: 3fecb8c6c2a079b7eb6f89f707c60e3a724ab718
-generated-at: 2026-12-23T11:05:00Z
+head-revision: 5914968fe1a19f9fb405518215be04bb38595d18
+validation-revision: 5914968fe1a19f9fb405518215be04bb38595d18
+generated-at: 2026-12-23T12:10:00Z
 inputs:
   - docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/feature-brief.md (AC-21..AC-27)
   - docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/design/00-design-plan.md (D1..D6, #seams-and-contracts)
@@ -22,15 +22,16 @@ inputs:
 
 # F-124 — QA Wave 2 (WO-f124-verify) — Verification Battery
 
-Fresh battery executed on validation candidate `3fecb8c6c2a079b7eb6f89f707c60e3a724ab718`
-(HEAD at dispatch and at battery start; HEAD later advanced to `c18930e6da161e7f70ebe52ced7001c2cab0d6bb`
-via other lanes' commits during the run — `git diff --stat 3fecb8c6c..HEAD` over `app/**` and
-the six F-123/F-086/F-087/F-088/F-124 test files is empty, so the executed result applies to
-`c18930e6d` unchanged). Commands run from `services/agent-orchestrator` unless stated otherwise.
+Fresh battery executed on validation candidate `5914968fe1a19f9fb405518215be04bb38595d18`
+(HEAD at dispatch and throughout the run). Commands run from `services/agent-orchestrator`
+unless stated otherwise.
 
-Pre-run `git status --porcelain -- docs/intel/_run-claim.json services/agent-orchestrator/app services/agent-orchestrator/tests`:
-only `M docs/intel/_run-claim.json` (engine claim file). No tracked file under `app/**` or
-`tests/**` was modified before or after the run.
+Whole-tree `git status --porcelain`: **empty** before the battery and **empty** after the
+battery — no tracked file (including `docs/intel/_run-claim.json`) was modified while this
+seat ran. `git diff --stat c18930e6da161e7f70ebe52ced7001c2cab0d6bb..HEAD` over
+`services/agent-orchestrator/app/**`, `app/storage/migrations.py`, `app/settings/registry.py`,
+`apps/desktop-ui` and the six F-123/F-086/F-087/F-088/F-124 test files is empty: the
+code under test is byte-identical to the prior wave-2 candidate.
 
 ## Verdict: **Pass**
 
@@ -39,21 +40,21 @@ ruff clean; `check_layers.py` OK; frozen surfaces hold (`SCHEMA_VERSION = 10`,
 `app/settings/registry.py` and `apps/desktop-ui` IPC unchanged, `V2_KINDS` unchanged, no new
 deps/setting keys).
 
-## Executed receipts (fresh, this run)
+## Executed receipts (fresh, this run, revision `5914968fe`)
 
 | # | Command (cwd) | Result | Exit |
 |---|---|---|---|
-| R1 | `python -m pytest tests/test/test_vision_scan_assist.py -q` (`services/agent-orchestrator`) | **8 passed**, 8 total (3.46s) | 0 |
-| R2 | `python -m pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_capture.py tests/test/test_vision_zero_leak.py tests/test/test_vision_grounding_guard.py -q` (`services/agent-orchestrator`) | **21 passed**, 21 total (4.93s) | 0 |
-| R3 | `python -m pytest tests/test/test_target_desktop_scan.py -q` (`services/agent-orchestrator`) | **7 passed**, 7 total (3.28s) | 0 |
+| R1 | `python -m pytest tests/test/test_vision_scan_assist.py -q` (`services/agent-orchestrator`) | **8 passed**, 8 total (4.14s) | 0 |
+| R2 | `python -m pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_capture.py tests/test/test_vision_zero_leak.py tests/test/test_vision_grounding_guard.py -q` (`services/agent-orchestrator`) | **21 passed**, 21 total (5.15s) | 0 |
+| R3 | `python -m pytest tests/test/test_target_desktop_scan.py -q` (`services/agent-orchestrator`) | **7 passed**, 7 total (3.65s) | 0 |
 | R4 | `python -m ruff check app tests` (`services/agent-orchestrator`) | `All checks passed!` | 0 |
 | R5 | `python scripts/check_layers.py` (repo root) | `check_layers: OK — 235 file(s) scanned, imports clean` | 0 |
 
 Frozen surfaces: `SCHEMA_VERSION = 10` (`app/storage/migrations.py:39`; asserted by the
 AC-21 oracle inside `tests/test/test_vision_scan_assist.py`); no diff under
-`app/storage/migrations.py`, `app/settings/registry.py` or `apps/desktop-ui` vs the validation
-revision; `V2_KINDS` unchanged (covered by `test_f087_ac11` / `test_f088_ac20`). No runtime
-dependency or setting key added (AC-21 oracle §frozen surfaces).
+`app/storage/migrations.py`, `app/settings/registry.py` or `apps/desktop-ui` vs the prior
+wave-2 candidate `c18930e6d`; `V2_KINDS` unchanged (covered by `test_f087_ac11` /
+`test_f088_ac20`). No runtime dependency or setting key added (AC-21 oracle §frozen surfaces).
 
 ## AC-21..AC-27 verification table
 
@@ -90,5 +91,4 @@ execute in R1–R3.
   only via android-shaped envelopes (F-122 hook still open).
 - **Scope:** only `qa/07-qa-report-w2.md` written; `qa/acceptance-map.json` unchanged;
   no `app/**`, tests, F-123 files, `feature-brief.md` or `_state.md` edited; no git
-  commit run. `docs/intel/_run-claim.json` was modified by the engine claim (not by this
-  seat); no other tracked `app/**`/`tests/**` file changed during the run.
+  commit run. Whole-tree `git status --porcelain` was empty before and after the battery.
