@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:01Z
-last-updated: 2026-12-23T01:29:35Z
+last-updated: 2026-12-23T01:36:36Z
 current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:01Z
@@ -55,18 +55,30 @@ completed-stages:
     artifact: docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T01:20:21Z
+    completed-at: 2026-12-23T01:36:35Z
     rework-receipt:
-      checkpoint: msg_2a07c26b1001ni0iRLTPxEy5Kp
+      checkpoint: msg_2a08b05f80010fsrN0KDzginF6
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 3
+      round: 4
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
+    validation-receipt:
+      candidate:
+        revision: de724efc35d786a2947e0e0d1712e81332f2dd1a
+        tree: 2900bd99d243de837694b774fba9aaf1c1d8a39df337e219bf3cf5de728b111d
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 33a259af8264d56bc3c0a1494bc03f77dec94916b89625ff34ac614e60fac95e
+        inputs: a3b1a76bf36803636445e0beb209f4862d4bbdab964fc42374ec776e312a95fb
+        lane: M-013/F-119
+      stage: engineering-code-reviewer
+      session: ses_0f99ef037fe250a3667d4fba184ea3d3476190a99d447f42d645042b3b680bde
+      seat: code-reviewer
+      artifact: docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/reviewer/08-review-report.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:01Z
@@ -95,7 +107,7 @@ requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-22T10:11:46.817Z
   engineering-qa-engineer-wave-2: 2026-12-23T01:19:00.035Z
 review-rounds:
-  engineering-code-reviewer: 3
+  engineering-code-reviewer: 4
 ---
 # Pipeline State: Recurrent Failure Self-Healing
 
@@ -120,7 +132,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 988 min against a triage budget of 31 min (its share of 306 min shared by 10 modules) (32.3x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 995 min against a triage budget of 31 min (its share of 306 min shared by 10 modules) (32.5x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
