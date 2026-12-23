@@ -311,6 +311,26 @@ def test_ac21_create_and_list_suites_round_trip_and_errors(tmp_path: Path) -> No
         conn.close()
 
 
+def test_ac21_explicit_suite_id_is_trimmed(tmp_path: Path) -> None:
+    conn, repo, _ = _open_store(tmp_path, "ac21-trim.db")
+    try:
+        created = repo.create_suite(
+            project_id=PROJECT_A, name="Trimmed id", suite_id="  SUITE-trimmed  "
+        )
+        assert created["id"] == "SUITE-trimmed", (
+            f"explicit suite_id must be trimmed, got {created['id']!r}"
+        )
+        stored = conn.execute(
+            "SELECT id FROM test_suites WHERE id = ?", ("SUITE-trimmed",)
+        ).fetchone()
+        assert stored is not None and str(stored[0]) == "SUITE-trimmed"
+        with pytest.raises(ValueError):
+            repo.create_suite(project_id=PROJECT_A, name="Blank id", suite_id="   ")
+        assert _count(conn, "test_suites") == 1
+    finally:
+        conn.close()
+
+
 # ---------------------------------------------------------------------------
 # AC-22 — suite_cases membership table + ordering index
 # ---------------------------------------------------------------------------
@@ -454,6 +474,41 @@ def test_ac23_suite_lifecycle_create_get_update_delete_with_errors(tmp_path: Pat
         with pytest.raises(KeyError):
             repo.get_suite(sid)
         assert _count(conn, "test_suites") == before - 1
+    finally:
+        conn.close()
+
+
+def test_ac23_corrupt_criteria_json_update_raises_and_changes_no_row(
+    tmp_path: Path,
+) -> None:
+    conn, repo, _ = _open_store(tmp_path, "ac23-corrupt.db")
+    try:
+        sid = repo.create_suite(project_id=PROJECT_A, name="Original")["id"]
+        conn.execute(
+            "UPDATE test_suites SET updated_at = ? WHERE id = ?",
+            ("2000-01-01T00:00:00Z", sid),
+        )
+        conn.commit()
+        for corrupt in ("{not-json", "[1, 2]"):
+            conn.execute(
+                "UPDATE test_suites SET criteria_json = ? WHERE id = ?", (corrupt, sid)
+            )
+            conn.commit()
+            with pytest.raises(ValueError):
+                repo.update_suite(sid, name="ShouldNotPersist")
+            raw = conn.execute(
+                "SELECT name, criteria_json, updated_at FROM test_suites WHERE id = ?",
+                (sid,),
+            ).fetchone()
+            assert raw is not None
+            assert str(raw[0]) == "Original", (
+                "a corrupt stored criteria_json must roll the UPDATE back (0 row change)"
+            )
+            assert str(raw[1]) == corrupt
+            assert str(raw[2]) == "2000-01-01T00:00:00Z", (
+                "updated_at must not be bumped when the stored row cannot be decoded"
+            )
+            assert _count(conn, "test_suites") == 1
     finally:
         conn.close()
 
