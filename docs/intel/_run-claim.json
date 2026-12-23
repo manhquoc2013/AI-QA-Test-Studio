@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T08:47:40.332Z",
+  "last_modified_at": "2026-12-23T08:47:50.348Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -754,21 +754,21 @@
     "M-011/F-107": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
+      "status": "done",
       "claimed_by": "tab-e45df27a24b63e56",
       "claimed_at": "2026-12-23T08:29:34.356Z",
-      "heartbeat_at": "2026-12-23T08:47:11.721Z",
+      "heartbeat_at": "2026-12-23T08:47:50.347Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:23.114Z",
-      "completed_at": null,
+      "completed_at": "2026-12-23T08:47:50.347Z",
       "auto_pass_count": 0,
       "attempt": 8,
       "name": "Coverage Oracle Constrained Generation",
       "slug": "F-107-coverage-oracle-generation",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-0feb4d21c96cb762"
     },
     "M-013/F-118": {
@@ -1712,11 +1712,11 @@
     },
     "tab-e45df27a24b63e56": {
       "started_at": "2026-12-23T03:13:48.252Z",
-      "last_seen": "2026-12-23T08:47:11.721Z",
-      "claimed_modules": [
+      "last_seen": "2026-12-23T08:47:50.347Z",
+      "claimed_modules": [],
+      "completed_modules": [
         "M-011/F-107"
       ],
-      "completed_modules": [],
       "failed_modules": [
         "M-011/F-107",
         "M-011/F-107",
@@ -1868,5 +1868,5 @@
       "skipped_modules": []
     }
   },
-  "version": 3535
+  "version": 3536
 }
