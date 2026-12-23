@@ -5,9 +5,10 @@ module-id: M-002
 pipeline-type: sdlc
 status: in-progress
 depends-on: []
-blocked-by: []
+blocked-by:
+  - utility-evidence-auditor
 created: 2026-12-22T09:01:26Z
-last-updated: 2026-12-23T11:24:55Z
+last-updated: 2026-12-23T11:32:30Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:26Z
@@ -149,6 +150,12 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/reviewer/08-review-report.md
     deferred: true
+  utility-evidence-auditor:
+    verdict: Changes-requested
+    artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/evidence-audit/09-evidence-audit-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T11:32:30Z
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:01:26Z
@@ -178,6 +185,7 @@ review-rounds:
   engineering-qa-engineer-wave-1: 1
   engineering-code-reviewer: 4
   engineering-qa-engineer-wave-2: 5
+  utility-evidence-auditor: 1
 requeued-at:
   utility-security-auditor-review: 2026-12-23T11:13:21.788Z
   engineering-code-reviewer: 2026-12-23T11:07:44.348Z
@@ -214,23 +222,25 @@ deferred-defects:
 - engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
 - utility-security-auditor-review: Pass (2026-12-23)
 - engineering-code-reviewer: Changes-requested (2026-12-23)
-- utility-evidence-auditor: running (started 2026-12-23 11:24Z)
+- utility-evidence-auditor: Changes-requested (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**utility-evidence-auditor** — Ready to start. Input: `docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/module-brief.md`.
+**utility-evidence-auditor** — ⛔ BLOCKED. This stage returned a blocking verdict; the pipeline is HALTED here and will NOT auto-advance until the blocker is resolved and the stage is re-recorded with a passing verdict.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1583 min against a triage budget of 51 min (its share of 306 min shared by 6 modules) (31.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+⛔ BLOCKED at `utility-evidence-auditor` — a stage returned a blocking verdict (Blocked/Fail) and the pipeline is HALTED. The run will NOT auto-advance. RECOVERY (owned by the orchestrator `software-project-manager`, best-first): (1) if the blocking finding is real, resume the seat that owns it with the finding, re-run that stage, then record the verdict its re-run stamps to lift the halt; (2) if the stage was routed or sequenced wrongly, rewind it — `ai-kit-state-recover op=stage_rollback kind=module id=F-106 stage=utility-evidence-auditor` — and re-dispatch from there; (3) if the acceptance genuinely cannot hold, close it out by releasing the module as failed. All three END the halt; waiting does not, and no operator approval is required for any of them. Waiting is also bounded by a clock: the engine reminds the session holding the claim once the pipeline has been idle past its configured warning window, `ai-kit sdlc stalled` lists every pipeline idle past a threshold, and when no session holds it `ai-kit sdlc state update --op close_stalled` closes it as failed with a recorded reason.
 
 ## Active Blockers
 
-none
+⛔ 1 blocking stage(s) — the pipeline is HALTED and will not auto-advance. See Next Action for the recovery.
+
+| Blocked stage | Recorded verdict |
+|---|---|
+| utility-evidence-auditor | Changes-requested |
 
 ## Wave Tracker
 
