@@ -119,6 +119,26 @@ _SUITE_CASE_KEYS: tuple[str, ...] = ("suite_id", "case_id", "order_no")
 _SUITE_MUTABLE_FIELDS: tuple[str, ...] = ("name", "description", "criteria_json")
 
 
+# M-032/F-108 — typed refusals for the additive batch membership write
+# (``add_suite_cases``). Existing single-row methods keep their KeyError /
+# ValueError / sqlite3.IntegrityError contract (F-106 tests pin it).
+class SuiteNotFoundError(LookupError):
+    """Suite is unknown or not owned by the caller's project."""
+
+
+class SuiteCaseAlreadyMemberError(ValueError):
+    """At least one case id is already a member of the suite."""
+
+
+class SuiteCaseNotInProjectError(ValueError):
+    """At least one case id is unknown or belongs to another project."""
+
+
+def is_unique_conflict(exc: BaseException) -> bool:
+    """True when ``exc`` is a SQLite UNIQUE-constraint violation."""
+    return isinstance(exc, sqlite3.IntegrityError) and "UNIQUE" in str(exc).upper()
+
+
 def _new_id(prefix: str) -> str:
     return f"{prefix}-{uuid.uuid4().hex}"
 
@@ -1746,6 +1766,79 @@ class Repository:
             raise
         conn.commit()
         return {"suite_id": suite_id, "case_id": case_id, "order_no": next_order}
+
+    def add_suite_cases(
+        self,
+        *,
+        suite_id: str,
+        case_ids: Sequence[str],
+        project_id: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
+        """Append ``case_ids`` in order, all-or-nothing in one write transaction.
+
+        Ownership and duplicate checks run inside the same transaction that
+        inserts, so a refusal leaves zero new membership rows. Raises
+        ``SuiteNotFoundError`` / ``SuiteCaseAlreadyMemberError`` /
+        ``SuiteCaseNotInProjectError``.
+        """
+        ordered = list(case_ids)
+        if not ordered or any(not isinstance(case_id, str) or not case_id for case_id in ordered):
+            raise ValueError("case_ids must be a non-empty list of strings")
+        if len(ordered) != len(set(ordered)):
+            raise ValueError("case_ids must not repeat a case id")
+        return self._queue.submit(self._add_suite_cases_tx, suite_id, ordered, project_id)
+
+    def _add_suite_cases_tx(
+        self, suite_id: str, case_ids: list[str], project_id: Optional[str]
+    ) -> list[dict[str, Any]]:
+        conn = self._conn
+        try:
+            suite = conn.execute(
+                "SELECT project_id FROM test_suites WHERE id = ?", (suite_id,)
+            ).fetchone()
+            if suite is None or (
+                project_id is not None and str(suite[0]) != project_id
+            ):
+                raise SuiteNotFoundError("suite not found")
+            suite_project = str(suite[0])
+            current = {
+                str(row[0])
+                for row in conn.execute(
+                    "SELECT case_id FROM suite_cases WHERE suite_id = ?", (suite_id,)
+                ).fetchall()
+            }
+            if any(case_id in current for case_id in case_ids):
+                raise SuiteCaseAlreadyMemberError("case already in suite")
+            for case_id in case_ids:
+                case = conn.execute(
+                    "SELECT st.project_id FROM test_cases tc"
+                    " JOIN test_scenarios sc ON sc.id = tc.scenario_id"
+                    " JOIN test_stories st ON st.id = sc.story_id"
+                    " WHERE tc.id = ?",
+                    (case_id,),
+                ).fetchone()
+                if case is None or str(case[0]) != suite_project:
+                    raise SuiteCaseNotInProjectError("case not in suite project")
+            row = conn.execute(
+                "SELECT COALESCE(MAX(order_no), -1) + 1 FROM suite_cases"
+                " WHERE suite_id = ?",
+                (suite_id,),
+            ).fetchone()
+            next_order = int(row[0])
+            added: list[dict[str, Any]] = []
+            for offset, case_id in enumerate(case_ids):
+                conn.execute(
+                    "INSERT INTO suite_cases (suite_id, case_id, order_no) VALUES (?, ?, ?)",
+                    (suite_id, case_id, next_order + offset),
+                )
+                added.append(
+                    {"suite_id": suite_id, "case_id": case_id, "order_no": next_order + offset}
+                )
+        except Exception:
+            conn.rollback()
+            raise
+        conn.commit()
+        return added
 
     def remove_suite_case(self, suite_id: str, case_id: str) -> bool:
         """Remove one membership; unknown suite/case/membership → KeyError."""

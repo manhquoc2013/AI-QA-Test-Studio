@@ -19,7 +19,19 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas.sop_models import TestCase
 
-AssertionKind = Literal["visible", "text", "url", "status", "schema"]
+AssertionKind = Literal[
+    "visible",
+    "text",
+    "url",
+    "status",
+    "schema",
+    "equals",
+    "contains",
+    "status_code",
+    "json_path",
+    "count",
+    "regex",
+]
 
 
 class Assertion(BaseModel):

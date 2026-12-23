@@ -18,7 +18,7 @@ _D_FOLD = str.maketrans({"đ": "d", "Đ": "D"})
 _LINE_BREAKS = re.compile(r"\r\n|[\r\n\u2028\u2029]")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
-_ALLOWED_IMPORT_ROOTS = frozenset({"pytest", "playwright", "pages"})
+_ALLOWED_IMPORT_ROOTS = frozenset({"pytest", "playwright", "pages", "re"})
 _FORBIDDEN_NAMES = frozenset(
     {"os", "sys", "subprocess", "eval", "exec", "__import__", "builtins", "importlib"}
 )
@@ -192,11 +192,16 @@ def generate_test_file(
     bound = list(assertions or ())
     label = "BOUND assertions" if bound else "UNBOUND skeleton, bind locators in SYNC_AND_AUTOMATE"
     doc_line = repr(f"{title} — {label}.")
+    needs_re = any(_needs_re_import(assertion) for assertion in bound)
     lines = [
         HEADER.rstrip("\n"),
         "",
         "import pytest",
         "from playwright.sync_api import Page",
+    ]
+    if needs_re:
+        lines.append("import re")
+    lines += [
         "",
         f"from pages.{module_name} import {class_name}",
         "",
@@ -237,40 +242,49 @@ def _assertion_text(assertion: Any, name: str) -> str:
     return str(getattr(assertion, name, "") or "")
 
 
+def _needs_re_import(assertion: Any) -> bool:
+    # Local import: app.generator.__init__ imports this module, so a module-level
+    # import here would close a cycle (M-032 DR-2 single assertion seam).
+    from app.generator.assertions import needs_re_import
+
+    return needs_re_import("browser", assertion)
+
+
 def assertion_line(assertion: Any) -> str:
     """One ``assert`` statement for one assertion, every value escaped (D6)."""
     kind = _assertion_text(assertion, "kind").strip().lower()
-    target = _assertion_text(assertion, "target")
-    expected = _assertion_text(assertion, "expected")
     if kind == "bound_visible":
         attr = identifier(_assertion_text(assertion, "locator"), fallback="element")
         return f"assert pom.{attr}.is_visible()"
-    locator = f"pom.page.get_by_text({target!r}, exact=False)"
-    if kind == "url":
-        return f"assert pom.page.url == {expected!r}"
-    if kind == "visible":
-        return f"assert {locator}.is_visible()"
-    return f"assert {locator}.inner_text() == {expected!r}"
+    from app.generator.assertions import render_browser_assertion
+
+    return render_browser_assertion(assertion)
 
 
-def assert_no_injected_nodes(tree: ast.AST) -> None:
-    """Refuse any import or name outside the emitter's frozen vocabulary (S1)."""
+def assert_no_injected_nodes(
+    tree: ast.AST, *, allowed_imports: Iterable[str] | None = None
+) -> None:
+    """Refuse any import or name outside the family's frozen vocabulary (S1)."""
+    allowed = (
+        _ALLOWED_IMPORT_ROOTS if allowed_imports is None else frozenset(allowed_imports)
+    )
+    forbidden_names = _FORBIDDEN_NAMES - set(allowed)
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name.split(".")[0] not in _ALLOWED_IMPORT_ROOTS:
+                if alias.name.split(".")[0] not in allowed:
                     raise SourceInjectionError(f"unexpected import {alias.name!r}")
         elif isinstance(node, ast.ImportFrom):
             root = (node.module or "").split(".")[0]
-            if node.level or root not in _ALLOWED_IMPORT_ROOTS:
+            if node.level or root not in allowed:
                 raise SourceInjectionError(f"unexpected import from {node.module!r}")
-        elif isinstance(node, ast.Name) and node.id in _FORBIDDEN_NAMES:
+        elif isinstance(node, ast.Name) and node.id in forbidden_names:
             raise SourceInjectionError(f"unexpected name {node.id!r}")
         elif isinstance(node, ast.Attribute):
             base: ast.AST = node.value
             while isinstance(base, ast.Attribute):
                 base = base.value
-            if isinstance(base, ast.Name) and base.id in _FORBIDDEN_NAMES:
+            if isinstance(base, ast.Name) and base.id in forbidden_names:
                 raise SourceInjectionError(f"unexpected attribute on {base.id!r}")
 
 
