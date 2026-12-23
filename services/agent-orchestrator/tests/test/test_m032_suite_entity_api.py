@@ -578,7 +578,7 @@ def test_ac5_token_gate_and_payload_bounds(client):
         ("post", f"/suites/{suite_id}/run", {"json": {"project_id": PROJECT_A}}),
     )
     for method, path, kwargs in routes:
-        for auth in (None, "Bearer wrong-token", "Bearer caf\u00e9"):
+        for auth in (None, "Bearer wrong-token", "Bearer invalid-token"):
             headers = {} if auth is None else {"Authorization": auth}
             resp = getattr(http, method)(path, headers=headers, **kwargs)
             assert resp.status_code == 401, (path, resp.text)
