@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:11Z
-last-updated: 2026-12-23T03:59:57Z
+last-updated: 2026-12-23T05:05:15Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:11Z
@@ -50,6 +50,18 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T03:59:57Z
+  engineering-code-reviewer:
+    verdict: Changes-requested
+    artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: VISION_ENVELOPE_REDACTION_DROPPED
+        description: "Envelope-derived redaction elements are dropped for `RawCapture` capture seams: `scan_assist.py:619` supplies `_redaction_elements(envelope)` to `VisionCapturePipeline(elements=...)`, but `capture.py:95-112` uses `raw.meta` and ignores the constructor `elements` whenever the seam returns `RawCapture` (the documented `CaptureSeam` shape and the test seam). A password/PII node present only in the envelope is not blacked out on the outbound image (AC-27/BR-124-8/D4 zero-leak). Correction: wrap the capture seam in `scan_assist.py` so `RawCapture.meta.elements` handed to `plan_redaction` is the union of the seam's meta elements and `_redaction_elements(envelope)`; classify password by role OR name (`scan_assist.py:236`); add an AC-27 oracle where the sensitive node exists only in the envelope. Next action: backend-developer rework in the F-124 lane, then re-review."
+        request_ref: AC-27
+        check: python repro_redaction_elements.py — raw_seam_meta_elements_empty_pixel= [255, 255, 255] changed= False; bytes_seam_pixel= [0, 0, 0] changed= True
+        task_id: ses_12c690fe0c09fdb9b00280c1f7cc6e5b89a011270e0cb8ef7a14f4a85c578169
+    completed-at: 2026-12-23T05:05:15Z
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:11Z
@@ -75,6 +87,8 @@ feature-req: |
 clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-23T03:56:03.359Z
+review-rounds:
+  engineering-code-reviewer: 1
 ---
 # Pipeline State: Vision-Assisted Target Scan
 
@@ -88,8 +102,8 @@ requeued-at:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
+- engineering-code-reviewer: Changes-requested (2026-12-23)
 - engineering-qa-engineer-wave-2: running (started 2026-12-23 03:59Z)
-- engineering-code-reviewer: running (started 2026-12-23 03:59Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -99,7 +113,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1138 min against a triage budget of 20 min (its share of 306 min shared by 15 modules) (55.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1203 min against a triage budget of 20 min (its share of 306 min shared by 15 modules) (59.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

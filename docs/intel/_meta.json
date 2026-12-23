@@ -261,10 +261,10 @@
       "version": 4
     },
     "docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/_state.md": {
-      "content_hash": "sha256:05f5ec8132413976d39b6fca66b41b2c5dcabbbe7c2d98523bfa1348833c0aa0",
-      "last_modified": "2026-12-22T10:13:03Z",
+      "content_hash": "sha256:d48fda79964cdd0bc9d25927a5fb5fd6f37389afc4cc28df3ae9a189d8b99252",
+      "last_modified": "2026-12-23T05:00:21Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:5ee70ce27f14eae0eed8e90962e9bd33e72eb18f0480c8e4a2b65f9ace687df7",
@@ -511,6 +511,12 @@
       "signed_blob": "19601202cbf1d2edcac4cb91237c6af0f0181baf",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 3
+    },
+    "docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/_state.md": {
+      "content_hash": "sha256:539c3538e82a254794e5ffc955e051fd80c3ffd0ed1edc8fd0b5568ea237340a",
+      "last_modified": "2026-12-23T05:00:29Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 1
     },
     "docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:6a6d2fbc8a92e21e2548ef77dcaf79a664e078160b73cfe6a7c9ae198e99f6d2",
@@ -917,10 +923,10 @@
       "version": 1
     },
     "docs/modules/M-035-self-learning/_state.md": {
-      "content_hash": "sha256:22c4acaf094940cce33cfdbdacab3f79a611d1c5379effee9eaaa8b4c174caf6",
-      "last_modified": "2026-12-23T04:02:25Z",
+      "content_hash": "sha256:4e8615c3422773b34c613ec1115c097f94725f1b519d412486264f16002cc3b2",
+      "last_modified": "2026-12-23T05:03:31Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-035-self-learning/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:8940536cf4ef66c74cc8f7d8954c15c124d8fe096b69cf8e5e639cf7d1efed76",
