@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T07:15:19.971Z",
+  "last_modified_at": "2026-12-23T07:22:16.914Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -754,21 +754,21 @@
     "M-011/F-107": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
+      "status": "failed",
       "claimed_by": "tab-e45df27a24b63e56",
       "claimed_at": "2026-12-23T06:56:37.384Z",
-      "heartbeat_at": "2026-12-23T07:14:40.021Z",
+      "heartbeat_at": "2026-12-23T07:18:56.117Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:23.114Z",
-      "completed_at": null,
+      "completed_at": "2026-12-23T07:18:56.117Z",
       "auto_pass_count": 0,
       "attempt": 6,
       "name": "Coverage Oracle Constrained Generation",
       "slug": "F-107-coverage-oracle-generation",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-0feb4d21c96cb762"
     },
     "M-013/F-118": {
@@ -819,7 +819,7 @@
       "status": "in_progress",
       "claimed_by": "tab-cf6d5bb94c3f9726",
       "claimed_at": "2026-12-23T07:10:35.079Z",
-      "heartbeat_at": "2026-12-23T07:15:19.970Z",
+      "heartbeat_at": "2026-12-23T07:18:07.565Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:39:32.982Z",
       "completed_at": null,
@@ -987,7 +987,7 @@
       "status": "in_progress",
       "claimed_by": "tab-8f5b88ce10742201",
       "claimed_at": "2026-12-23T05:49:04.292Z",
-      "heartbeat_at": "2026-12-23T07:14:40.021Z",
+      "heartbeat_at": "2026-12-23T07:22:16.913Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:37:54.933Z",
       "completed_at": null,
@@ -1013,7 +1013,7 @@
       "status": "in_progress",
       "claimed_by": "tab-847ee978a01db271",
       "claimed_at": "2026-12-23T03:24:11.667Z",
-      "heartbeat_at": "2026-12-23T07:15:10.868Z",
+      "heartbeat_at": "2026-12-23T07:17:37.718Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:06.134Z",
       "completed_at": null,
@@ -1678,7 +1678,7 @@
     },
     "tab-8f5b88ce10742201": {
       "started_at": "2026-12-23T03:03:32.406Z",
-      "last_seen": "2026-12-23T07:14:40.021Z",
+      "last_seen": "2026-12-23T07:22:16.913Z",
       "claimed_modules": [
         "M-032"
       ],
@@ -1712,12 +1712,11 @@
     },
     "tab-e45df27a24b63e56": {
       "started_at": "2026-12-23T03:13:48.252Z",
-      "last_seen": "2026-12-23T07:14:40.021Z",
-      "claimed_modules": [
-        "M-011/F-107"
-      ],
+      "last_seen": "2026-12-23T07:18:56.117Z",
+      "claimed_modules": [],
       "completed_modules": [],
       "failed_modules": [
+        "M-011/F-107",
         "M-011/F-107",
         "M-011/F-107",
         "M-011/F-107",
@@ -1779,7 +1778,7 @@
     },
     "tab-847ee978a01db271": {
       "started_at": "2026-12-23T03:24:11.667Z",
-      "last_seen": "2026-12-23T07:15:10.868Z",
+      "last_seen": "2026-12-23T07:17:37.718Z",
       "claimed_modules": [
         "M-033"
       ],
@@ -1789,7 +1788,7 @@
     },
     "tab-cf6d5bb94c3f9726": {
       "started_at": "2026-12-23T03:28:45.469Z",
-      "last_seen": "2026-12-23T07:15:19.970Z",
+      "last_seen": "2026-12-23T07:18:07.565Z",
       "claimed_modules": [
         "M-016/F-120"
       ],
@@ -1863,5 +1862,5 @@
       "skipped_modules": []
     }
   },
-  "version": 3301
+  "version": 3319
 }

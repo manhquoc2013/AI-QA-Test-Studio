@@ -949,6 +949,12 @@
       "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 2
     },
+    "docs/modules/M-033-test-document-export/_state.md": {
+      "content_hash": "sha256:bf3e2169f173e7b3fdb56211ad8a90cbfe40588a14e8ae43e46f697976235a56",
+      "last_modified": "2026-12-23T07:17:11Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 1
+    },
     "docs/modules/M-033-test-document-export/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:a12dc728a09de7693a5ccc96418144340a7abfeb589759ffb15118fb4fa34424",
       "last_modified": "2026-12-23T05:50:59Z",

@@ -10,15 +10,14 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:46Z
-last-updated: 2026-12-23T06:34:29Z
+last-updated: 2026-12-23T07:17:11Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:46Z
   engineering-solution-designer: 2026-12-23T04:03:09Z
   engineering-qa-engineer-wave-1: 2026-12-23T04:03:09Z
   engineering-backend-developer-wave-1: 2026-12-23T05:50:59Z
-  engineering-qa-engineer-wave-2: 2026-12-23T06:01:23Z
-  engineering-code-reviewer: 2026-12-23T06:01:23Z
+  engineering-qa-engineer-wave-2: 2026-12-23T07:17:11Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -27,6 +26,7 @@ docs-path: docs/modules/M-033-test-document-export
 intel-path: docs/intel
 stages-queue:
   - engineering-qa-engineer-wave-2
+  - engineering-code-reviewer
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -55,41 +55,6 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T06:30:09Z
-  engineering-qa-engineer-wave-2:
-    verdict: Changes-requested
-    artifact: docs/modules/M-033-test-document-export/qa/07-qa-report-w2.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T06:25:19Z
-    rework-receipt:
-      checkpoint: msg_2a192b4090016iOiepi3KRefkF
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 2
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
-  engineering-code-reviewer:
-    verdict: Pass
-    artifact: docs/modules/M-033-test-document-export/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T06:34:10Z
-    validation-receipt:
-      candidate:
-        revision: d12019d531bab7445f74a9ded7651c4acdd210eb
-        tree: dd08bdd204a4c18a6af55ea4e61c688738d6cca468b24738f0c7ab90ee2567f7
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 4b432db00a91181bb97c1fd291a7550a0ac21e5b57580dc7d02accea6c2cc8b5
-        inputs: 105d27bf05ab772ccb0eb8725a99ca42315e7ff522c91b56a0e546736091af78
-        lane: M-033
-      stage: engineering-code-reviewer
-      session: ses_0a329c6f0cd2522e7f8ee3feacf8235d0406a25e94f67964d5243e13c7fd3a4a
-      seat: code-reviewer
-      artifact: docs/modules/M-033-test-document-export/reviewer/08-review-report.md
 kpi:
   tokens-total: 98569060
   cycle-time-start: 2026-12-22T08:58:46Z
@@ -132,7 +97,8 @@ kpi:
   first-code-path: services/agent-orchestrator/tests/test/m033_oracle_support.py
 escalated-from-class: ""
 new-aggregate-unjustified: ""
-rework-count: {}
+rework-count:
+  engineering-qa-engineer-wave-2: 1
 locked-fields: []
 version: 1
 finalizers: []
@@ -152,6 +118,9 @@ review-rounds:
   engineering-qa-engineer-wave-1: 6
   engineering-qa-engineer-wave-2: 2
   engineering-code-reviewer: 2
+requeued-at:
+  engineering-qa-engineer-wave-2: 2026-12-23T07:17:11.266Z
+  engineering-code-reviewer: 2026-12-23T07:17:11.266Z
 ---
 # Pipeline State: Test Document Export
 
@@ -166,8 +135,8 @@ Xuất tài liệu kiểm thử ISO 29119 từ dữ liệu test case/scenario/ev
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
-- engineering-code-reviewer: Pass (2026-12-23)
+- engineering-qa-engineer-wave-2: running (started 2026-12-23 07:17Z)
+- engineering-code-reviewer: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -177,7 +146,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1295 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (8.5x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1338 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (8.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
