@@ -7,7 +7,7 @@ depends-on:
   - M-012
 blocked-by: []
 created: 2026-12-08T12:05:18Z
-last-updated: 2026-12-23T11:03:38Z
+last-updated: 2026-12-23T11:04:48Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-08T12:05:18Z
@@ -134,7 +134,7 @@ completed-stages:
       seat: evidence-auditor
       artifact: docs/modules/M-013-execution-healing/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 251789087
+  tokens-total: 252578413
   cycle-time-start: 2026-12-08T12:05:18Z
   tokens-by-stage:
     engineering-business-analyst: 2925235
@@ -161,7 +161,7 @@ kpi:
     utility-security-auditor-review: 0.0365
     engineering-code-reviewer: 0.021
     utility-evidence-auditor: 0.0323
-  cost-usd: 5.013300000000004
+  cost-usd: 5.0343000000000035
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash

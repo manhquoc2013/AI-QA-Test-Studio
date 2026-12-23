@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:01Z
-last-updated: 2026-12-23T11:03:36Z
+last-updated: 2026-12-23T11:04:44Z
 current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:01Z
@@ -54,13 +54,13 @@ completed-stages:
     artifact: docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T11:03:35Z
+    completed-at: 2026-12-23T11:04:42Z
     rework-receipt:
-      checkpoint: msg_2a291f9740019bPRo5W5KlWCzE
+      checkpoint: msg_2a2931891001lz2qyGZGFrpuud
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 5
+      round: 6
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -96,7 +96,7 @@ requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-23T11:00:28.009Z
   engineering-code-reviewer: 2026-12-23T11:00:28.009Z
 review-rounds:
-  engineering-code-reviewer: 5
+  engineering-code-reviewer: 6
   engineering-qa-engineer-wave-2: 1
 reopened-at: 2026-12-23T11:00:28Z
 reopened-reason: stage_rollback via update_state
@@ -124,7 +124,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1562 min against a triage budget of 31 min (its share of 306 min shared by 10 modules) (51.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1563 min against a triage budget of 31 min (its share of 306 min shared by 10 modules) (51.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
