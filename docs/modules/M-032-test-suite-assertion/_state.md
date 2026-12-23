@@ -9,7 +9,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T09:53:32Z
+last-updated: 2026-12-23T09:54:04Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
@@ -70,13 +70,13 @@ completed-stages:
     artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T09:53:21Z
+    completed-at: 2026-12-23T09:54:01Z
     rework-receipt:
-      checkpoint: msg_2a251d29f0014CSPut6BDy9TbI
+      checkpoint: msg_2a2524808001tw0SsvfEjJLSZ4
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 4
+      round: 5
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -84,7 +84,7 @@ completed-stages:
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
 kpi:
-  tokens-total: 129694566
+  tokens-total: 130146401
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
     engineering-business-analyst: 4307108
@@ -111,7 +111,7 @@ kpi:
     utility-security-auditor-review: 0.1002
     engineering-qa-engineer-wave-2: 0.0077
     utility-evidence-auditor: 0.0064
-  cost-usd: 3.1677999999999993
+  cost-usd: 3.175499999999999
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -160,7 +160,7 @@ review-rounds:
   engineering-qa-engineer-wave-1: 7
   engineering-backend-developer-wave-1: 2
   engineering-code-reviewer: 5
-  engineering-qa-engineer-wave-2: 4
+  engineering-qa-engineer-wave-2: 5
   utility-evidence-auditor: 10
 requeued-at:
   utility-security-auditor-review: 2026-12-23T09:33:26.350Z
