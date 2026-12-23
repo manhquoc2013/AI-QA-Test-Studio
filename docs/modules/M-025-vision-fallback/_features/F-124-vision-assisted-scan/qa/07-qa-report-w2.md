@@ -41,9 +41,9 @@ registry keys, `V2_KINDS`, no IPC/migration/Rust diff). Reviewer blocker
 
 | # | Command (cwd) | Result | Exit |
 |---|---|---|---|
-| R1 | `python -m pytest tests/test/test_vision_scan_assist.py -q` (`services/agent-orchestrator`) | **8 passed** in 3.81s | 0 |
-| R2 | `python -m pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_capture.py tests/test/test_vision_zero_leak.py tests/test/test_vision_grounding_guard.py -q` (`services/agent-orchestrator`) | **21 passed** in 4.66s | 0 |
-| R3 | `python -m pytest tests/test/test_target_desktop_scan.py -q` (`services/agent-orchestrator`) | **7 passed** in 5.77s | 0 |
+| R1 | `python -m pytest tests/test/test_vision_scan_assist.py -q` (`services/agent-orchestrator`) — `test_runner` receipt `run_call_00_kryzKFCB7GUXhlCRhuTX1112` | **8 passed**, 8 total (3.68s) | 0 |
+| R2 | `python -m pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_capture.py tests/test/test_vision_zero_leak.py tests/test/test_vision_grounding_guard.py -q` (`services/agent-orchestrator`) — receipt `run_call_01_GK3IBUmS9pAc1QIGonaY2141` | **21 passed**, 21 total (5.61s) | 0 |
+| R3 | `python -m pytest tests/test/test_target_desktop_scan.py -q` (`services/agent-orchestrator`) — receipt `run_call_02_HcqGucIsdToUX63xZYVC9476` | **7 passed**, 7 total (3.13s) | 0 |
 | R4 | `python -m ruff check app tests` (`services/agent-orchestrator`) | `All checks passed!` | 0 |
 | R5 | `python scripts/check_layers.py` (repo root) | `check_layers: OK — 235 file(s) scanned, imports clean` | 0 |
 
