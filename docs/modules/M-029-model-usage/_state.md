@@ -11,7 +11,7 @@ depends-on:
   - M-017
 blocked-by: []
 created: 2026-12-19T02:56:17Z
-last-updated: 2026-12-23T01:19:39Z
+last-updated: 2026-12-23T01:20:04Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:56:17Z
@@ -141,7 +141,7 @@ completed-stages:
       seat: security-auditor
       artifact: docs/modules/M-029-model-usage/security/06-security-review.md
 kpi:
-  tokens-total: 257374352
+  tokens-total: 258578478
   cycle-time-start: 2026-12-19T02:56:17Z
   tokens-by-stage:
     engineering-business-analyst: 250076
@@ -168,7 +168,7 @@ kpi:
     engineering-code-reviewer: 0.1101
     utility-security-auditor-review: 0.0959
     utility-evidence-auditor: 0.0511
-  cost-usd: 4.2892
+  cost-usd: 4.3295
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash

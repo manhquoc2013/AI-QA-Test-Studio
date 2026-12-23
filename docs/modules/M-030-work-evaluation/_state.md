@@ -12,7 +12,7 @@ depends-on:
   - M-029
 blocked-by: []
 created: 2026-12-19T02:56:30Z
-last-updated: 2026-12-23T01:15:44Z
+last-updated: 2026-12-23T01:33:17Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:56:30Z
@@ -138,7 +138,7 @@ completed-stages:
       seat: security-auditor
       artifact: docs/modules/M-030-work-evaluation/security/06-security-review.md
 kpi:
-  tokens-total: 140176503
+  tokens-total: 158680430
   cycle-time-start: 2026-12-19T02:56:30Z
   tokens-by-stage:
     engineering-business-analyst: 3773614
@@ -146,9 +146,9 @@ kpi:
     engineering-qa-engineer-wave-1: 7854414
     utility-security-auditor-design: 849563
     engineering-backend-developer-wave-1: 10132154
-    engineering-qa-engineer-wave-2: 7456340
+    engineering-qa-engineer-wave-2: 2589779
     utility-security-auditor-review: 2721213
-    engineering-code-reviewer: 3325377
+    engineering-code-reviewer: 4843137
     utility-evidence-auditor: 3301117
   tokens-by-feature: {}
   appetite-turns: 0
@@ -161,11 +161,11 @@ kpi:
     engineering-qa-engineer-wave-1: 0.1288
     utility-security-auditor-design: 0.0352
     engineering-backend-developer-wave-1: 0.1532
-    engineering-qa-engineer-wave-2: 0.1527
+    engineering-qa-engineer-wave-2: 0.0582
     utility-security-auditor-review: 0.0739
-    engineering-code-reviewer: 0.0825
+    engineering-code-reviewer: 0.1214
     utility-evidence-auditor: 0.0785
-  cost-usd: 2.6734
+  cost-usd: 3.1397
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -182,7 +182,7 @@ kpi:
     engineering-qa-engineer-wave-1: 1
     utility-security-auditor-design: 1
     engineering-backend-developer-wave-1: 1
-    engineering-qa-engineer-wave-2: 3
+    engineering-qa-engineer-wave-2: 1
     utility-security-auditor-review: 3
     engineering-code-reviewer: 1
     utility-evidence-auditor: 1

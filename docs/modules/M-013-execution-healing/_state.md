@@ -7,7 +7,7 @@ depends-on:
   - M-012
 blocked-by: []
 created: 2026-12-08T12:05:18Z
-last-updated: 2026-12-23T01:19:06Z
+last-updated: 2026-12-23T01:29:46Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-08T12:05:18Z
@@ -134,17 +134,17 @@ completed-stages:
       seat: evidence-auditor
       artifact: docs/modules/M-013-execution-healing/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 210118693
+  tokens-total: 218068914
   cycle-time-start: 2026-12-08T12:05:18Z
   tokens-by-stage:
     engineering-business-analyst: 2925235
     engineering-solution-designer: 4185730
     engineering-qa-engineer-wave-1: 1368342
     utility-security-auditor-design: 3748383
-    engineering-backend-developer-wave-1: 628365
+    engineering-backend-developer-wave-1: 522269
     engineering-qa-engineer-wave-2: 576090
     utility-security-auditor-review: 1051707
-    engineering-code-reviewer: 3068086
+    engineering-code-reviewer: 3713976
     utility-evidence-auditor: 1202572
   tokens-by-feature: {}
   appetite-turns: 0
@@ -156,12 +156,12 @@ kpi:
     engineering-solution-designer: 0.081
     engineering-qa-engineer-wave-1: 0.0356
     utility-security-auditor-design: 0.0899
-    engineering-backend-developer-wave-1: 0.0176
+    engineering-backend-developer-wave-1: 0.0138
     engineering-qa-engineer-wave-2: 0.0145
     utility-security-auditor-review: 0.0365
-    engineering-code-reviewer: 0.0743
+    engineering-code-reviewer: 0.0822
     utility-evidence-auditor: 0.0323
-  cost-usd: 4.048700000000001
+  cost-usd: 4.226900000000001
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -177,7 +177,7 @@ kpi:
     engineering-solution-designer: 1
     engineering-qa-engineer-wave-1: 1
     utility-security-auditor-design: 1
-    engineering-backend-developer-wave-1: 4
+    engineering-backend-developer-wave-1: 1
     engineering-qa-engineer-wave-2: 1
     utility-security-auditor-review: 3
     engineering-code-reviewer: 3

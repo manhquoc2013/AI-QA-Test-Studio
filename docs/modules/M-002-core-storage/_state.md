@@ -6,7 +6,7 @@ status: done
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-23T01:17:16Z
+last-updated: 2026-12-23T01:26:32Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
@@ -86,15 +86,15 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-002-core-storage/reviewer/08-review-report.md
 kpi:
-  tokens-total: 53711635
+  tokens-total: 69491743
   cycle-time-start: 2026-11-30T03:08:43Z
   tokens-by-stage:
     engineering-business-analyst: 5598797
     engineering-solution-designer: 1580173
     engineering-qa-engineer-wave-1: 493156
-    engineering-backend-developer-wave-1: 4600215
+    engineering-backend-developer-wave-1: 6615134
     engineering-qa-engineer-wave-2: 2669671
-    engineering-code-reviewer: 444345
+    engineering-code-reviewer: 2549840
     utility-security-auditor-design: 453866
     utility-security-auditor-review: 474940
   tokens-by-feature: {}
@@ -106,19 +106,19 @@ kpi:
     engineering-business-analyst: 0.1372
     engineering-solution-designer: 0.0604
     engineering-qa-engineer-wave-1: 0.0106
-    engineering-backend-developer-wave-1: 0.0794
+    engineering-backend-developer-wave-1: 0.108
     engineering-qa-engineer-wave-2: 0.3195
-    engineering-code-reviewer: 0.1005
+    engineering-code-reviewer: 0.0612
     utility-security-auditor-design: 0.016
     utility-security-auditor-review: 0.0138
-  cost-usd: 2.9689
+  cost-usd: 3.2461
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
     engineering-backend-developer-wave-1: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-2: etc-ai/deepseek-v4-pro
-    engineering-code-reviewer: etc-ai/deepseek-v4-pro
+    engineering-code-reviewer: etc-ai/deepseek-flash
     utility-security-auditor-design: etc-ai/deepseek-flash
     utility-security-auditor-review: etc-ai/deepseek-flash
   parallel-batch:
@@ -127,7 +127,7 @@ kpi:
     engineering-qa-engineer-wave-1: 1
     engineering-backend-developer-wave-1: 2
     engineering-qa-engineer-wave-2: 1
-    engineering-code-reviewer: 1
+    engineering-code-reviewer: 2
     utility-security-auditor-design: 1
     utility-security-auditor-review: 2
   first-code-at: 2026-11-30T04:56:03.638Z

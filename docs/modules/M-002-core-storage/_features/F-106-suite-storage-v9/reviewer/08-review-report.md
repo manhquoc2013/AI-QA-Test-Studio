@@ -6,22 +6,22 @@ verdict: Pass
 last-updated: 2026-12-23
 ---
 # Gates cited
-- Scoped lint (this seat, cwd `services/agent-orchestrator`, rev 913082837): `python -m ruff check app/storage/migrations.py app/repository/repository.py app/schemas/sop_models.py app/models/sop.py tests/test/test_suite_migration_v10.py tests/test/test_suite_storage.py tests/test/test_storage_indexes.py tests/test/test_memory_migration_v9.py tests/test/test_usage_migration_v8.py tests/test/test_target_adapter_core.py tests/test/test_migration_ladder_projects.py` → exit 0, `All checks passed!`.
-- QA wave-1 (pre-dev, before 3855b480b): `run_call_00_mxzog6UnR97wOTLihPwt0296` → 16 failed/16 (expected reds); QA wave-2 green run on 913082837 pending — due at release (this seat holds no test_runner grant; pytest call refused by permission boundary).
-- Author receipts at delivered content: `run_call_00_9ubfBp6OEMy41cyx7fcw1833` 42 passed; `run_call_01_6eTW0FMrDCi6seoNLkUP1153` 16 passed; `run_call_01_syBnguYKQDxzKBXTx3oj3960` 69 passed; `python scripts/check_layers.py` exit 0.
+- Scoped lint (this seat, cwd `services/agent-orchestrator`, rev 0d3ca18b1): `python -m ruff check app/repository/repository.py app/models/sop.py tests/test/test_storage_indexes.py tests/test/test_suite_storage.py tests/test/test_suite_migration_v10.py` → exit 0, `All checks passed!`.
+- Rework receipts (author, cwd `services/agent-orchestrator`): `run_call_01_fOzyA1b1DJtAbgtGt3hh1077` (F-106 oracles + storage index) 17 passed; `run_call_00_JcD5vJRqNSrdIOxqdII97793` (WO-f106-v10-schema 8-file verify) 42 passed; `run_call_01_CF77a1bvePHPVcVrvAdm6315` (7 pins + f125) 69 passed; full `ruff check app tests` exit 0; `python scripts/check_layers.py` exit 0 (207 files).
+- QA wave-1 pre-dev red `run_call_00_mxzog6UnR97wOTLihPwt0296` (16 failed); QA wave-2 green run on 0d3ca18b1 pending — due at release (this seat holds no test_runner grant; pytest refused by policy).
 # Scope inspected
-- F-106 hunks of `app/storage/migrations.py:39,659-700`, `app/repository/repository.py:111-265,1525-1801`, `app/schemas/sop_models.py:77-93`, `app/models/sop.py`, both oracles (`test_suite_migration_v10.py`, `test_suite_storage.py`), all 14 pin diffs. No sampling — every authorization, data-write, migration and removed-code hunk read; F-119/F-127 hunks in shared files are out of scope.
+- Rework `913082837..0d3ca18b1`: `repository.py:254-271,1545-1550,1660-1671`, `models/sop.py:4`, `test_storage_indexes.py:17-28,60-66`, dev report; retained F-106 hunks `migrations.py:39,659-700`, `repository.py:111-271`, `sop_models.py:77-93`, both oracles, 14 pin diffs. Every hunk read; no sampling.
 # Findings
 | label | impact × likelihood | path:line | failure scenario | evidence | required correction | owner |
 |---|---|---|---|---|---|---|
-| suggestion | medium × possible | tests/test/test_suite_migration_v10.py:372-388; tests/test/test_storage_indexes.py:19,24-26 | On an LF checkout `_git_blob_sha1` hashes LF bytes (HEAD blob `e92bc368…`) ≠ pin `c889adef…` → "stale pin" failure; green only on CRLF worktree | `git ls-files --eol` → `i/lf w/crlf`; `git rev-parse HEAD:…/migrations.py` = e92bc368…; pin built from `read_bytes()` | normalise CRLF→LF before hashing (or hash the git object) when next touched; pre-existing F-103 convention | test seat follow-up |
-| nit | low × rare | app/repository/repository.py:254-265 | Corrupted stored `criteria_json` silently reads as `{}` | `except (TypeError, ValueError): decoded = {}` | raise on non-canonical stored JSON (optional) | backend follow-up |
-| nit | low × possible | app/repository/repository.py:1540-1541 | `suite_id` with surrounding blanks is stored untrimmed despite "trimmed non-empty" message | validator only checks `identifier.strip()` | strip or reword message | backend follow-up |
-| nit | low × rare | app/models/sop.py:4 | docstring points to non-existent `dev/05-dev-w1-core-storage.md` | actual report `dev/05-dev-w1-f-106-suite-storage-v9.md` | fix pointer | backend follow-up |
+| deferred (round 1, partially resolved) | low × possible (clean Windows checkout) | tests/test/test_suite_migration_v10.py:372-375 | `_git_blob_sha1` hashes raw bytes; a clean Windows checkout gives `migrations.py` `w/crlf` (as untouched `db.py`), hash ≠ LF pin `e92bc368…` → false "stale pin" | `git ls-files --eol`: db.py `i/lf w/crlf`, migrations.py `w/lf` only from manual normalisation; `.gitattributes` `* text=auto`; QA-owned file | add `.replace(b"\r\n", b"\n")` as in `test_storage_indexes._blob_sha1` | QA wave 2 |
+| nit | low × rare | app/repository/repository.py:1664-1671 | on a corrupt row, `update_suite` commits the UPDATE then `_suite_row` raises → error returned but write persisted | `_suite_row(row)` called after `conn.commit()` at 1670-1671 | call `_suite_row` inside the `try` before commit | backend follow-up |
+| nit | low × rare | app/models/sop.py:4 | docstring points to `dev/05-dev-w1-f-106-…`; actual file is `05-dev-w1-F-106-…` (case-only, Windows-resolvable) | `dev/` listing; `_state.md` artifact path | fix case when next touched | backend follow-up |
+| closed (round 1) | — | app/repository/repository.py:254-271,1545-1550; tests/test/test_storage_indexes.py:19-28 | corrupt/non-object criteria_json now raises `ValueError`; explicit `suite_id` trimmed; blob pin `e92bc368…` = `git rev-parse HEAD:…/migrations.py`, helper normalises CRLF→LF | diff `913082837..0d3ca18b1`; `git rev-parse`; lint | none | closed |
 # Verdict
-Pass — AC-20..AC-26 met: additive `_LADDER[10]` inside `BEGIN IMMEDIATE` with plain CREATE rollback (`migrations.py:659-700`), TestSuite CRUD/membership/reorder on `SingleWriterQueue` with typed `KeyError`/`ValueError`/`IntegrityError` and in-tx project ownership (`repository.py:1525-1801`), models re-exported from `app.models.sop`, head-10 pins with no stale `SCHEMA_VERSION == 9`; frozen files untouched (no `/suites` route, no UI/Rust/`test_artifact.py`/generator changes). Findings are suggestions/nits only.
+Pass — rework closes the developer-scope round-1 findings; AC-20..AC-26 still hold at 0d3ca18b1 (`_LADDER[10]` plain CREATE in `BEGIN IMMEDIATE`; suite CRUD on `SingleWriterQueue`; models re-exported; no stale head-9 pins; frozen surfaces untouched). Remaining item is a one-line fix in the QA-owned oracle, deferred to QA wave 2 (running) and due at release.
 # Untested edges
-- QA wave-2 green run of the 16 oracles on 913082837 (due at release).
-- `update_suite` rename colliding with `UNIQUE(project_id, name)` relies on DB `IntegrityError` rollback; no explicit oracle.
-- `docs/modules/M-002-core-storage/qa/acceptance-map.json` still lacks F-106 rows (QA wave-1 write-guard block; wave 2 owns the append).
-- LF-checkout behaviour of the blob pin (finding 1).
+- QA wave-2 green run on 0d3ca18b1 (due at release).
+- Corrupt-row `ValueError` in `_suite_row` and explicit `suite_id` trim have no oracle test (wave-1 oracles predate rework).
+- `docs/modules/M-002-core-storage/qa/acceptance-map.json` still lacks F-106 rows (QA wave 2 owns the append).
+- Fresh-checkout CRLF behaviour of the oracle blob hash (deferred finding).
