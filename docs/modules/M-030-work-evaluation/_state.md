@@ -12,7 +12,7 @@ depends-on:
   - M-029
 blocked-by: []
 created: 2026-12-19T02:56:30Z
-last-updated: 2026-12-23T11:37:35Z
+last-updated: 2026-12-23T11:38:36Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:56:30Z
@@ -138,7 +138,7 @@ completed-stages:
       seat: security-auditor
       artifact: docs/modules/M-030-work-evaluation/security/06-security-review.md
 kpi:
-  tokens-total: 182301201
+  tokens-total: 182674495
   cycle-time-start: 2026-12-19T02:56:30Z
   tokens-by-stage:
     engineering-business-analyst: 3773614
@@ -148,7 +148,7 @@ kpi:
     engineering-backend-developer-wave-1: 10132154
     engineering-qa-engineer-wave-2: 176099
     utility-security-auditor-review: 2721213
-    engineering-code-reviewer: 272185
+    engineering-code-reviewer: 373294
     utility-evidence-auditor: 3301117
   tokens-by-feature: {}
   appetite-turns: 0
@@ -163,9 +163,9 @@ kpi:
     engineering-backend-developer-wave-1: 0.1532
     engineering-qa-engineer-wave-2: 0.0046
     utility-security-auditor-review: 0.0739
-    engineering-code-reviewer: 0.0051
+    engineering-code-reviewer: 0.0069
     utility-evidence-auditor: 0.0785
-  cost-usd: 3.5303999999999998
+  cost-usd: 3.5372999999999997
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -184,7 +184,7 @@ kpi:
     engineering-backend-developer-wave-1: 1
     engineering-qa-engineer-wave-2: 2
     utility-security-auditor-review: 3
-    engineering-code-reviewer: 1
+    engineering-code-reviewer: 2
     utility-evidence-auditor: 1
   first-code-at: 2026-12-21T06:57:54.210Z
   first-code-latency-ms: 187284210
