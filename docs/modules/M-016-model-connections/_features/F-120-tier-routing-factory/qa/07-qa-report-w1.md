@@ -121,3 +121,14 @@ stays at 23 rows and is not edited here):
 
 Verdict remains **Pass**; all F-120-AC-1..7 oracles now execute green against the
 landed implementation, with no gaps and no product failure on this revision.
+
+### Addendum — re-run on HEAD `b133bbf73` (after 13 commits landed)
+
+- `pytest tests/test/test_llm_tier_routing.py -q` (cwd `services/agent-orchestrator`)
+  — exit 0, **18 passed** (receipt `run_call_00_jBhyDvts7TCgBjy0mHhu7298`).
+- `pytest tests/test/test_llm_factory.py tests/test/test_usage_tier_ledger.py tests/test/test_budget_guard.py -q`
+  — 62 passed, 1 failed (receipt `run_call_01_WYPH39Es8uBQJNKekxLk8890`). The red is
+  **not F-120**: `tests/test/test_usage_tier_ledger.py::test_ac24_summary_unchanged_with_tier_and_existing_http_contracts_hold`
+  fails at `assert not [spec for spec in support.shipped_keys() if "tier" in spec.key]`
+  because F-112's new setting key `models.tier_bindings` landed. That oracle belongs to
+  M-029/F-126 (outside this module's write scope); owner is the M-029/F-126 QA/test seat.
