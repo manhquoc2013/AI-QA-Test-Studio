@@ -9,7 +9,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T10:33:21Z
+last-updated: 2026-12-23T10:41:54Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
@@ -20,7 +20,7 @@ stage-starts:
   engineering-qa-engineer-wave-2: 2026-12-23T09:33:26Z
   utility-security-auditor-review: 2026-12-23T10:05:37Z
   engineering-code-reviewer: 2026-12-23T10:05:37Z
-  utility-evidence-auditor: 2026-12-23T10:11:32Z
+  utility-evidence-auditor: 2026-12-23T10:41:54Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -177,6 +177,7 @@ rework-count:
   utility-security-auditor-review: 3
   engineering-code-reviewer: 1
   engineering-qa-engineer-wave-2: 3
+  utility-evidence-auditor: 1
 locked-fields: []
 version: 1
 finalizers: []
@@ -201,7 +202,7 @@ review-rounds:
 requeued-at:
   utility-security-auditor-review: 2026-12-23T09:33:26.350Z
   engineering-code-reviewer: 2026-12-23T09:33:26.350Z
-  utility-evidence-auditor: 2026-12-23T09:33:26.350Z
+  utility-evidence-auditor: 2026-12-23T10:41:54.124Z
   engineering-qa-engineer-wave-2: 2026-12-23T09:33:26.350Z
 reopened-at: 2026-12-23T09:33:26Z
 reopened-reason: stage_rollback via update_state
@@ -245,7 +246,7 @@ Thực thể TestSuite hạng nhất (bảng test_suites + suite_cases, CRUD, ch
 - engineering-qa-engineer-wave-2: Pass (2026-12-23)
 - utility-security-auditor-review: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
-- utility-evidence-auditor: running (started 2026-12-23 10:11Z)
+- utility-evidence-auditor: running (started 2026-12-23 10:41Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -255,7 +256,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1534 min against a triage budget of 306 min (5.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1543 min against a triage budget of 306 min (5.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
