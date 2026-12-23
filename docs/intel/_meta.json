@@ -345,10 +345,10 @@
       "version": 3
     },
     "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/_state.md": {
-      "content_hash": "sha256:1655907e09055e07bb98d4161618a40573d5973ce652ee94b633063d227de530",
-      "last_modified": "2026-12-23T10:44:46Z",
+      "content_hash": "sha256:0e67d8325afc6c510f36e7d376c52a3dcc20a4c912e72f1ef6f53234a3bf5360",
+      "last_modified": "2026-12-23T11:00:28Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 2
+      "version": 3
     },
     "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:e13b91eb25174e92d200e33d179c76e8cc43cff6c6a370b616d094d176a3534b",
@@ -362,15 +362,15 @@
       "version": 2
     },
     "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:f5a01d172d66e6cf04b0f42eef039f7a9eb7bd5bfc4e75b00714ffcc8b79c969",
-      "last_modified": "2026-12-23T01:17:59Z",
+      "content_hash": "sha256:b48c6a7c217523de57770c41ca840c3232d12210f65930eee69d6a77b2437856",
+      "last_modified": "2026-12-23T11:00:06Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "2fa0246d392a74c066699566e34599a9ea4d2183",
+      "signed_blob": "09d026a8f2c708819d9aca53d5a01ab825bfddda",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-014-extension-platform/_state.md": {
       "content_hash": "sha256:31197804144176aaab7205fe4d263af804a44246b2783f86a01173b879e20b52",
