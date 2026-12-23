@@ -1,18 +1,24 @@
 ---
 id: F-113
-name: "Model Recommendation & Cost Scoring"
+name: Model Recommendation & Cost Scoring
 slug: model-recommendation
 module-id: M-034
 status: proposed
 classification: local
 priority: medium
-created: "2026-12-22T09:01:51Z"
-last-updated: "2026-12-23T00:00:00Z"
+created: 2026-12-22T09:01:51Z
+last-updated: 2026-12-23T04:47:31Z
 locked-fields: []
 version: 1
 consumed_by_modules: []
+source-paths:
+  - services/agent-orchestrator/app/llm/recommendation.py
+  - services/agent-orchestrator/app/api/recommendations_router.py
+  - services/agent-orchestrator/app/api/models_router.py
+  - services/agent-orchestrator/app/api/settings_router.py
+  - services/agent-orchestrator/app/api/server.py
+  - services/agent-orchestrator/tests/test/test_model_recommendation.py
 ---
-
 # Feature: Model Recommendation & Cost Scoring
 
 ## Description
