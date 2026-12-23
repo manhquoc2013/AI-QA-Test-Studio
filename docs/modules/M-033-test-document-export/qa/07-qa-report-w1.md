@@ -6,7 +6,7 @@ verdict: Pass
 date: 2026-12-23
 features: "F-110 ISO 29119 Test Document Export; F-111 Video Evidence Report Embedding"
 source: "ba/00-lean-spec.md (AC-1..AC-11; rework 2 — NFR-5 aligned with frozen design); _features/F-110-test-doc-export/feature-brief.md; _features/F-111-video-report-embedding/feature-brief.md; design/00-design-plan.md (frozen in tree, committed at c0e2b7628/865ffce2c)"
-revision: "HEAD 2a3bcac9b (close-out round; oracle tests committed at 92c17c396; QA docs at 2103ddee6 / 904ce9505; fresh receipts in §4)"
+revision: "HEAD 8bbd5d750 (close-out round; oracle tests committed at 92c17c396; QA docs at 2103ddee6 / 904ce9505; fresh receipts in §4)"
 ---
 
 # QA Wave 1 — acceptance oracle for M-033 (F-110, F-111)
@@ -81,15 +81,17 @@ No existing product or test file was modified. Frozen files checked but left unt
 
 Working directory for all Python runs: `services/agent-orchestrator`.
 
-### Close-out round (HEAD `2a3bcac9b`)
+### Close-out round (HEAD `8bbd5d750`)
 
 | Run | Command | Result |
 |---|---|---|
-| Oracle baseline | `pytest tests/test/test_export_document.py tests/test/test_export_formats.py tests/test/test_export_route.py tests/test/test_video_report_embedding.py -q` | **11 failed / 11 total, exit 1 — expected RED** (`run_call_01_mxEyKCpVyzt2CCc3Spcf6778`) |
-| Frozen regression baseline | `pytest tests/test/test_f047_evidence_v2.py tests/test/test_campaign_report.py tests/test/test_report_diagram.py tests/test/test_f118_video_evidence.py -q` | **37 passed / 37 total, exit 0** (`run_call_02_7hB61DexpJteo9q55hwX3160`) |
+| Oracle baseline | `pytest tests/test/test_export_document.py tests/test/test_export_formats.py tests/test/test_export_route.py tests/test/test_video_report_embedding.py -q` | **11 failed / 11 total, exit 1 — expected RED** (`run_call_00_cGJMW7m6EDuvlvdFWpmT7556`) |
+| Frozen regression baseline | `pytest tests/test/test_f047_evidence_v2.py tests/test/test_campaign_report.py tests/test/test_report_diagram.py tests/test/test_f118_video_evidence.py -q` | **37 passed / 37 total, exit 0** (`run_call_01_kcEUbta0Ox9CUzZ7w1hd8972`) |
 
 ### Earlier receipts (same oracle bytes)
 
+- HEAD `2a3bcac9b`: oracle `run_call_01_mxEyKCpVyzt2CCc3Spcf6778` (11 failed / 11 total);
+  frozen regression `run_call_02_7hB61DexpJteo9q55hwX3160` (37 passed).
 - HEAD `4df85983b` / `4c69e11cc`: oracle `run_call_01_934m9hMncX4ATxSrAOrB6096` /
   `run_call_00_zc96qbwyZlYvnYZghK4i3019` (11 failed / 11 total); frozen regression
   `run_call_02_bgEWyRJsdohOKzmvyoBj9238` / `run_call_01_mWreoqQMNJ1tcnFBr2td3040` (37 passed).
@@ -159,9 +161,9 @@ an assertion (no import/collection error).
   reverted `ba/00-lean-spec.md` to pre-rework bytes; BA round 2 re-landed the reworked
   content. No outstanding BA finding remains from this seat.
 - **Close-out round note**: this attempt re-verified the committed report/map against HEAD
-  `2a3bcac9b`, confirmed M-033 docs and oracle files clean in git, re-ran both pytest
-  commands (§4 receipts `run_call_01_mxEyKCpVyzt2CCc3Spcf6778`,
-  `run_call_02_7hB61DexpJteo9q55hwX3160`), and refreshed the revision/receipt fields here
+  `8bbd5d750`, confirmed M-033 docs and oracle files clean in git, re-ran both pytest
+  commands (§4 receipts `run_call_00_cGJMW7m6EDuvlvdFWpmT7556`,
+  `run_call_01_kcEUbta0Ox9CUzZ7w1hd8972`), and refreshed the revision/receipt fields here
   without touching the five oracle files or `acceptance-map.json`.
 
 ## 8. Risks and notes for the next seats
@@ -186,6 +188,6 @@ an assertion (no import/collection error).
 ## 9. Verdict
 
 **Pass (wave 1 complete)** — oracle authored and committed for all 11 criteria across
-F-110 and F-111, close-out baseline re-executed on HEAD `2a3bcac9b` (11/11 expected RED,
+F-110 and F-111, close-out baseline re-executed on HEAD `8bbd5d750` (11/11 expected RED,
 frozen 37/37 green), acceptance map in sync, rework 2 verified, and the remaining
 manual/wave-2 items are named above.
