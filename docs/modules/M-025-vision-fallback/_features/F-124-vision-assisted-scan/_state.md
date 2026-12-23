@@ -5,17 +5,17 @@ module-id: M-025
 pipeline-type: sdlc
 status: in-progress
 depends-on: []
-blocked-by: []
+blocked-by:
+  - engineering-code-reviewer
 created: 2026-12-22T09:02:11Z
-last-updated: 2026-12-23T10:26:47Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T10:33:47Z
+current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:11Z
   engineering-solution-designer: 2026-12-23T01:58:25Z
   engineering-qa-engineer-wave-1: 2026-12-23T03:56:03Z
   engineering-backend-developer-wave-1: 2026-12-23T03:57:10Z
-  engineering-qa-engineer-wave-2: 2026-12-23T09:54:54Z
-  engineering-code-reviewer: 2026-12-23T03:59:57Z
+  engineering-code-reviewer: 2026-12-23T10:33:47Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -23,8 +23,8 @@ project: ""
 docs-path: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan
 intel-path: docs/intel
 stages-queue:
-  - engineering-qa-engineer-wave-2
   - engineering-code-reviewer
+  - engineering-qa-engineer-wave-2
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -80,35 +80,6 @@ completed-stages:
       session: ses_6a6f94f7cd29949e2fe9766f73d941ae7d3e833c2b0dc96416767c26956ca0da
       seat: qa-engineer
       artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w2.md
-  engineering-code-reviewer:
-    verdict: Changes-requested
-    artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T10:26:47Z
-    rework-receipt:
-      checkpoint: msg_2a27066a7001kc3UPOAEEi1KsU
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 3
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
-    validation-receipt:
-      candidate:
-        revision: 698dcc6e4b7bf7505e4d3dc051162d93acc606f0
-        tree: e48eb0f0e4a59894ec187bda237396c02a8249d14c177ffd1258ca03bd9bdbfb
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: cab1fe1d69b52f154f1377660586e58473d4a878a4cf76249c7f0d437f16c7ca
-        inputs: 239071d8c5331937a98ae17ed2c4331a92c5888d53f8c187b13f5247cc88e264
-        lane: M-025/F-124
-      stage: engineering-code-reviewer
-      session: ses_4266d7e86241d5adb345ffdf6c908a567c69d2ba5b2a4d2a0aff11b5aaa307e9
-      seat: code-reviewer
-      artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/reviewer/08-review-report.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:11Z
@@ -121,7 +92,7 @@ escalated-from-class: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
   engineering-qa-engineer-wave-2: 1
-  engineering-code-reviewer: 1
+  engineering-code-reviewer: 2
 locked-fields: []
 version: 1
 partial-redo: []
@@ -137,9 +108,9 @@ clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-23T03:56:03.359Z
   engineering-qa-engineer-wave-2: 2026-12-23T09:54:54.089Z
-  engineering-code-reviewer: 2026-12-23T09:58:48.847Z
+  engineering-code-reviewer: 2026-12-23T10:33:47.204Z
 review-rounds:
-  engineering-code-reviewer: 3
+  engineering-code-reviewer: 4
   engineering-qa-engineer-wave-2: 5
 reopened-at: 2026-12-23T09:54:54Z
 reopened-reason: stage_rollback via update_state
@@ -157,23 +128,25 @@ reopened-reason: stage_rollback via update_state
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
-- engineering-code-reviewer: Changes-requested (2026-12-23)
+- engineering-code-reviewer: running (started 2026-12-23 10:33Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/module-brief.md`.
+**engineering-code-reviewer** — ⛔ BLOCKED. This stage returned a blocking verdict; the pipeline is HALTED here and will NOT auto-advance until the blocker is resolved and the stage is re-recorded with a passing verdict.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1525 min against a triage budget of 20 min (its share of 306 min shared by 15 modules) (74.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+⛔ BLOCKED at `engineering-code-reviewer` — a stage returned a blocking verdict (Blocked/Fail) and the pipeline is HALTED. The run will NOT auto-advance. RECOVERY (owned by the orchestrator `software-project-manager`, best-first): (1) if the blocking finding is real, resume the seat that owns it with the finding, re-run that stage, then record the verdict its re-run stamps to lift the halt; (2) if the stage was routed or sequenced wrongly, rewind it — `ai-kit-state-recover op=stage_rollback kind=module id=F-124 stage=engineering-code-reviewer` — and re-dispatch from there; (3) if the acceptance genuinely cannot hold, close it out by releasing the module as failed. All three END the halt; waiting does not, and no operator approval is required for any of them. Waiting is also bounded by a clock: the engine reminds the session holding the claim once the pipeline has been idle past its configured warning window, `ai-kit sdlc stalled` lists every pipeline idle past a threshold, and when no session holds it `ai-kit sdlc state update --op close_stalled` closes it as failed with a recorded reason.
 
 ## Active Blockers
 
-none
+⛔ 1 blocking stage(s) — the pipeline is HALTED and will not auto-advance. See Next Action for the recovery.
+
+| Blocked stage | Recorded verdict |
+|---|---|
+| engineering-code-reviewer | — |
 
 ## Wave Tracker
 
