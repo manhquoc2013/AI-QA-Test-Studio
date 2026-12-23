@@ -7,13 +7,15 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:11Z
-last-updated: 2026-12-23T03:57:10Z
-current-stage: engineering-backend-developer-wave-1
+last-updated: 2026-12-23T03:59:57Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:11Z
   engineering-solution-designer: 2026-12-23T01:58:25Z
   engineering-qa-engineer-wave-1: 2026-12-23T03:56:03Z
   engineering-backend-developer-wave-1: 2026-12-23T03:57:10Z
+  engineering-qa-engineer-wave-2: 2026-12-23T03:59:57Z
+  engineering-code-reviewer: 2026-12-23T03:59:57Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -21,7 +23,6 @@ project: ""
 docs-path: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan
 intel-path: docs/intel
 stages-queue:
-  - engineering-backend-developer-wave-1
   - engineering-qa-engineer-wave-2
   - engineering-code-reviewer
 completed-stages:
@@ -43,6 +44,12 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T03:57:08Z
+  engineering-backend-developer-wave-1:
+    verdict: Pass
+    artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/dev/05-dev-w1-F-124-vision-assisted-scan.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T03:59:57Z
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:11Z
@@ -80,21 +87,21 @@ requeued-at:
 - engineering-business-analyst: Pass (2026-12-23)
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
-- engineering-backend-developer-wave-1: running (started 2026-12-23 03:57Z)
-- engineering-qa-engineer-wave-2: queued
-- engineering-code-reviewer: queued
+- engineering-backend-developer-wave-1: Pass (2026-12-23)
+- engineering-qa-engineer-wave-2: running (started 2026-12-23 03:59Z)
+- engineering-code-reviewer: running (started 2026-12-23 03:59Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-backend-developer-wave-1** — Ready to start. Input: `docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/module-brief.md`.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/module-brief.md`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1135 min against a triage budget of 20 min (its share of 306 min shared by 15 modules) (55.6x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1138 min against a triage budget of 20 min (its share of 306 min shared by 15 modules) (55.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
-Next stage `engineering-backend-developer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
