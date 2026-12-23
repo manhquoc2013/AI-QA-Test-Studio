@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T06:23:57.007Z",
+  "last_modified_at": "2026-12-23T06:26:27.341Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -737,7 +737,7 @@
       "status": "in_progress",
       "claimed_by": "tab-f1e4e6e258d41aba",
       "claimed_at": "2026-12-23T06:06:21.542Z",
-      "heartbeat_at": "2026-12-23T06:23:36.307Z",
+      "heartbeat_at": "2026-12-23T06:26:10.164Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:14.942Z",
       "completed_at": null,
@@ -756,13 +756,13 @@
       "topo_level": 0,
       "status": "in_progress",
       "claimed_by": "tab-e45df27a24b63e56",
-      "claimed_at": "2026-12-23T06:19:17.603Z",
-      "heartbeat_at": "2026-12-23T06:23:36.307Z",
+      "claimed_at": "2026-12-23T06:26:27.339Z",
+      "heartbeat_at": "2026-12-23T06:26:27.339Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:23.114Z",
       "completed_at": null,
       "auto_pass_count": 0,
-      "attempt": 4,
+      "attempt": 5,
       "name": "Coverage Oracle Constrained Generation",
       "slug": "F-107-coverage-oracle-generation",
       "risk_path": "M",
@@ -839,7 +839,7 @@
       "status": "in_progress",
       "claimed_by": "tab-06ebe8504e8fd975",
       "claimed_at": "2026-12-23T05:58:24.336Z",
-      "heartbeat_at": "2026-12-23T06:23:57.006Z",
+      "heartbeat_at": "2026-12-23T06:24:33.612Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:29.841Z",
       "completed_at": null,
@@ -860,7 +860,7 @@
       "status": "in_progress",
       "claimed_by": "tab-8d41f0c627287d65",
       "claimed_at": "2026-12-23T03:20:27.037Z",
-      "heartbeat_at": "2026-12-23T06:23:36.307Z",
+      "heartbeat_at": "2026-12-23T06:24:33.612Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:40:23.697Z",
       "completed_at": null,
@@ -987,7 +987,7 @@
       "status": "in_progress",
       "claimed_by": "tab-8f5b88ce10742201",
       "claimed_at": "2026-12-23T05:49:04.292Z",
-      "heartbeat_at": "2026-12-23T06:23:36.307Z",
+      "heartbeat_at": "2026-12-23T06:24:33.612Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:37:54.933Z",
       "completed_at": null,
@@ -1013,7 +1013,7 @@
       "status": "in_progress",
       "claimed_by": "tab-847ee978a01db271",
       "claimed_at": "2026-12-23T03:24:11.667Z",
-      "heartbeat_at": "2026-12-23T06:23:51.550Z",
+      "heartbeat_at": "2026-12-23T06:25:19.945Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:06.134Z",
       "completed_at": null,
@@ -1038,7 +1038,7 @@
       "status": "in_progress",
       "claimed_by": "tab-5011c2db82005998",
       "claimed_at": "2026-12-23T03:14:03.048Z",
-      "heartbeat_at": "2026-12-23T06:23:42.339Z",
+      "heartbeat_at": "2026-12-23T06:25:22.183Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:09.867Z",
       "completed_at": null,
@@ -1677,7 +1677,7 @@
     },
     "tab-8f5b88ce10742201": {
       "started_at": "2026-12-23T03:03:32.406Z",
-      "last_seen": "2026-12-23T06:23:36.307Z",
+      "last_seen": "2026-12-23T06:24:33.612Z",
       "claimed_modules": [
         "M-032"
       ],
@@ -1711,12 +1711,13 @@
     },
     "tab-e45df27a24b63e56": {
       "started_at": "2026-12-23T03:13:48.252Z",
-      "last_seen": "2026-12-23T06:23:36.307Z",
+      "last_seen": "2026-12-23T06:26:27.339Z",
       "claimed_modules": [
         "M-011/F-107"
       ],
       "completed_modules": [],
       "failed_modules": [
+        "M-011/F-107",
         "M-011/F-107",
         "M-011/F-107"
       ],
@@ -1724,7 +1725,7 @@
     },
     "tab-5011c2db82005998": {
       "started_at": "2026-12-23T03:14:03.048Z",
-      "last_seen": "2026-12-23T06:23:42.339Z",
+      "last_seen": "2026-12-23T06:25:22.183Z",
       "claimed_modules": [
         "M-034"
       ],
@@ -1766,7 +1767,7 @@
     },
     "tab-8d41f0c627287d65": {
       "started_at": "2026-12-23T03:20:27.038Z",
-      "last_seen": "2026-12-23T06:23:36.307Z",
+      "last_seen": "2026-12-23T06:24:33.612Z",
       "claimed_modules": [
         "M-021/F-122"
       ],
@@ -1776,7 +1777,7 @@
     },
     "tab-847ee978a01db271": {
       "started_at": "2026-12-23T03:24:11.667Z",
-      "last_seen": "2026-12-23T06:23:51.550Z",
+      "last_seen": "2026-12-23T06:25:19.945Z",
       "claimed_modules": [
         "M-033"
       ],
@@ -1800,7 +1801,7 @@
     },
     "tab-06ebe8504e8fd975": {
       "started_at": "2026-12-23T03:34:28.468Z",
-      "last_seen": "2026-12-23T06:23:57.006Z",
+      "last_seen": "2026-12-23T06:24:33.612Z",
       "claimed_modules": [
         "M-020/F-121"
       ],
@@ -1813,7 +1814,7 @@
     },
     "tab-f1e4e6e258d41aba": {
       "started_at": "2026-12-23T03:45:12.792Z",
-      "last_seen": "2026-12-23T06:23:36.307Z",
+      "last_seen": "2026-12-23T06:26:10.164Z",
       "claimed_modules": [
         "M-010/F-105"
       ],
@@ -1856,5 +1857,5 @@
       "skipped_modules": []
     }
   },
-  "version": 3127
+  "version": 3138
 }

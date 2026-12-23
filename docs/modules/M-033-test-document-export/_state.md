@@ -10,7 +10,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:46Z
-last-updated: 2026-12-23T06:23:55Z
+last-updated: 2026-12-23T06:25:21Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:46Z
@@ -62,30 +62,18 @@ completed-stages:
     artifact: docs/modules/M-033-test-document-export/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T06:14:52Z
+    completed-at: 2026-12-23T06:25:19Z
     rework-receipt:
-      checkpoint: msg_2a189c9cb001Ayfe6LFQhoph32
+      checkpoint: msg_2a192b4090016iOiepi3KRefkF
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 1
+      round: 2
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
-    validation-receipt:
-      candidate:
-        revision: a2f2ea66cfd22a5445e9d23d01120c7424c6b326
-        tree: f79ebf59e5743ee3c284ca97287da06433960957d5f13266b23ea168ec3754d5
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 33a259af8264d56bc3c0a1494bc03f77dec94916b89625ff34ac614e60fac95e
-        inputs: a3b1a76bf36803636445e0beb209f4862d4bbdab964fc42374ec776e312a95fb
-        lane: M-033
-      stage: engineering-qa-engineer-wave-2
-      session: ses_55aa77989e388f0db879bd02667263dc1264168556c9d7088acff5542349e520
-      seat: qa-engineer
-      artifact: docs/modules/M-033-test-document-export/qa/07-qa-report-w2.md
   engineering-code-reviewer:
     verdict: Changes-requested
     artifact: docs/modules/M-033-test-document-export/reviewer/08-review-report.md
@@ -107,32 +95,20 @@ completed-stages:
         request_ref: AC-5
         check: python C:\Users\quoctm\AppData\Local\Temp\ai-studio\sessions\60ee9c7530cf3527904bd8f2eee8c940ae91e8b8f010f70d8ef66a57a627a9f1\probe_m033.py (cwd services/agent-orchestrator)
         task_id: ses_0a329c6f0cd2522e7f8ee3feacf8235d0406a25e94f67964d5243e13c7fd3a4a
-    completed-at: 2026-12-23T06:14:55Z
+    completed-at: 2026-12-23T06:24:47Z
     rework-receipt:
-      checkpoint: msg_2a189c9cb001Ayfe6LFQhoph32
+      checkpoint: msg_2a192b4090016iOiepi3KRefkF
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 1
+      round: 2
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
-    validation-receipt:
-      candidate:
-        revision: a2f2ea66cfd22a5445e9d23d01120c7424c6b326
-        tree: f79ebf59e5743ee3c284ca97287da06433960957d5f13266b23ea168ec3754d5
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 33a259af8264d56bc3c0a1494bc03f77dec94916b89625ff34ac614e60fac95e
-        inputs: a3b1a76bf36803636445e0beb209f4862d4bbdab964fc42374ec776e312a95fb
-        lane: M-033
-      stage: engineering-code-reviewer
-      session: ses_0a329c6f0cd2522e7f8ee3feacf8235d0406a25e94f67964d5243e13c7fd3a4a
-      seat: code-reviewer
-      artifact: docs/modules/M-033-test-document-export/reviewer/08-review-report.md
 kpi:
-  tokens-total: 87738477
+  tokens-total: 92245644
   cycle-time-start: 2026-12-22T08:58:46Z
   tokens-by-stage:
     engineering-business-analyst: 2122791
@@ -153,7 +129,7 @@ kpi:
     engineering-backend-developer-wave-1: 0.1239
     engineering-qa-engineer-wave-2: 0.0196
     engineering-code-reviewer: 0.0699
-  cost-usd: 1.6496000000000002
+  cost-usd: 1.7391000000000003
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -191,8 +167,8 @@ feature-req: |
 clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 6
-  engineering-qa-engineer-wave-2: 1
-  engineering-code-reviewer: 1
+  engineering-qa-engineer-wave-2: 2
+  engineering-code-reviewer: 2
 ---
 # Pipeline State: Test Document Export
 
@@ -218,7 +194,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1285 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (8.4x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1287 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (8.4x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
