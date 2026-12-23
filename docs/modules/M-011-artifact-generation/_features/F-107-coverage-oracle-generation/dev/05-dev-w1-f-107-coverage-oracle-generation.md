@@ -1,30 +1,30 @@
-# Dev wave 1 — F-107 coverage oracle generation (re-certified; review round 2 Pass)
+# Dev wave 1 — F-107 coverage oracle generation (D6 rework: empty-sample Then payload)
 
 ## Work orders delivered
-- WO-quota-oracle → `implemented`: `coverage.py` quota oracle + review fixes B2 (`_probe_for` edge branch, `export_gaps` matrix-reason upgrade), R1 (probe availability needs derivable invalid sample), R2 (email valid sample literal).
-- WO-quota-generator → `implemented`: `oracle_gen.py` (NEW) grouped scenarios/cases/API cases; review fixes B1 (trigger-resolvable edge filter for happy/exception), B3 (`OrphanStepError`-only catch + `_resolvable_default_doc`), R1 invalid-sample requirement.
-- WO-f107-wire → `implemented`: `generate_all` writes `coverage_gaps.json` via `write_gaps_json`, tracked in `written`.
+- WO-f107-gen → `implemented` (D6 rework): `_then_expected(sample)` helper (`oracle_gen.py:108-115`) returns `("equals:" + sample) if sample else ""`, used for BOTH field-rule Then branches (happy `:257`, invalid `:279-282`); a `required` rule's empty invalid sample now yields `expected=""` → legacy `text` assertion (`case.py:125-126`), never a bare `"equals:"`.
+- WO-f107-quota → `implemented` (unchanged; review round 2 passed). WO-f107-wire → `implemented` (unchanged).
 
 ## Files changed
-- `app/generator/coverage.py`: `_probe_for` edge branch (`element_missing` when trigger absent); `export_gaps` prefers specific matrix reason (`element_missing`/`dangling_scenario_ref`) over `no_case`/`missing_group`; `probe_flow` negative/boundary require derivable samples and carry probe token (`no_pattern_sample`, `no_input_type_sample`); `_INPUT_TYPES["email"]` valid sample real e-mail literal.
-- `app/generator/oracle_gen.py`: happy/exception steps iterate only trigger-resolvable edges; `_first_rule` requires a derivable invalid sample; `_default_doc` catches only `OrphanStepError` and falls back to `_resolvable_default_doc` (no fabricated step).
-- This attempt changed no source file: rework bytes are committed at `a2f2ea66c` (diff `3dc0a445a..4017fc6b5`), unchanged on HEAD `3a1d229c2`.
+- `services/agent-orchestrator/app/generator/oracle_gen.py`: `_then_expected` helper + two call sites in `_field_group_scenarios` (D6; the only source change this attempt).
+- No other source file touched (`case.py`, `scenario.py`, `coverage.py`, `__init__.py`, oracle test untouched).
 
-## Tests owed (fresh receipts this attempt, cwd `services/agent-orchestrator`, HEAD `3a1d229c2`)
-- `pytest -q tests/test/test_generator_oracle_quota.py` — run_call_02_rjSQQAMTe46uybRnijTF4268 → exit 0, **7 passed** (AC-31..AC-37).
-- `pytest -q tests/test/test_generator_coverage.py tests/test/test_generator_scenario.py tests/test/test_generator_case_schema.py tests/test/test_generator_script.py tests/test/test_generator_api_test.py tests/test/test_generator_module_gate.py` — run_call_03_4OWDXc63I4mEqt0EaGp40220 → exit 0, **41 passed** (AC-35, AC-36 regressions).
-- Owed to `qa-engineer` (R6, QA-owned test file): pin the orphan-edge flow `element_missing` gap, the `no_case`→`element_missing` gap-reason upgrade, `input_type` field rules, and the dangling-ref R3 case in `test_generator_oracle_quota.py`.
+## Tests owed (cwd `services/agent-orchestrator`, HEAD `83f7563c1` + this edit)
+- `pytest -q tests/test/test_generator_oracle_quota.py`:
+  - red before fix (HEAD `83f7563c1`): run_call_00_RgjX9QLhJUmEAsAs5Gt76692 → exit 1, **3 passed / 4 failed** (`ValidationError: expected must not be empty` from `expected='equals:'` at `case.py:109`; AC-32, AC-33, AC-35, AC-37 nodes).
+  - green after fix: run_call_00_zYIaUqL9XaPTNu6v2ks99405 → exit 0, **7 passed** (AC-31..AC-37).
+- Regression 6 files (`test_generator_coverage|scenario|case_schema|script|api_test|module_gate.py`): run_call_01_SN8TrOjB62MpiqorF5OO0081 → exit 0, **41 passed** (AC-35, AC-36).
+- Owed to `qa-engineer` (S2/R6): oracle nodes pinning orphan-edge flow `element_missing`, `no_case`→`element_missing` gap-reason upgrade, `input_type` samples, and a direct assertion on the D6 empty-sample `text` assertion (AC-33).
 
 ## Build, lint and typecheck
-- `python -m ruff check app tests` → exit 0 "All checks passed!"; `python -m ruff check app` → exit 0 "All checks passed!".
-- `python scripts/check_layers.py` → exit 0, "check_layers: OK — 235 file(s) scanned, imports clean".
+- `python -m ruff check app tests` (cwd `services/agent-orchestrator`) → exit 0, "All checks passed!".
+- `python scripts/check_layers.py` (repo root) → exit 0, "check_layers: OK — 235 file(s) scanned, imports clean".
 
 ## Data and contract changes
-- none: additive module + generated `coverage_gaps.json` (`coverage_gaps/1`); rollback = drop the `export_gaps` hunk in `__init__.py` and delete `oracle_gen.py`.
+- none: D6 keeps the existing `scenario`/`case`/`test_artifact` contract; rollback = restore `"equals:" + sample` at the two lines and drop `_then_expected`.
 
 ## Method
-- Design D3–D5: emit only evidence-backed groups; `group:<g>` tags copied to `test_data["group"]`; `Then.element_id` = target id so `requirement_ref` matches the quota target; field-rule scenarios deduped by `rule_id` across flows. R4 (`observed`/`by_ref` keyed by item_id only) accepted: case artifacts carry no target-kind field, cross-kind attribution needs a schema change outside this work order.
+- D6 (design plan revision 2, line 12): `Then.expected = "equals:"+sample` only when `sample` is non-empty; empty sample ⇒ `expected=""` so `classify_then_assertion` takes the legacy `text` branch with non-empty prose; `Then.element_id` stays `<rule_id>` ⇒ `requirement_ref == rule_id`. Rejected: non-empty sentinel hint (fabricates a value), editing `case.py`/`test_artifact.py` (M-032/F-109), catching `ValidationError`.
 
 ## Open risks
-- R4 unpinned by tests and R5 (`_resolvable_default_doc` duplicates `generate_scenarios`) accepted as non-blocking by review round 2 — owners `engineering-backend-developer-wave-1` / `solution-designer` if a kind field or shared-param refactor is wanted.
-- `coverage.py:338-346` keeps the initial masked `email` key overridden by the concatenated literal on line 346; cleanup blocked by the write-channel mask — owner `engineering-backend-developer-wave-1`.
+- S1 (`coverage.py:338-346` dead `"email"` key) and R4/R5 (cross-kind `item_id` keying; `_resolvable_default_doc` duplicates `generate_scenarios`) remain accepted non-blocking items — owners `engineering-backend-developer-wave-1` / `qa-engineer`.
+- QA wave-2 acceptance receipt on the combined handoff is still due at release — owner `qa-engineer`.

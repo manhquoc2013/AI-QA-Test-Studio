@@ -105,6 +105,15 @@ def _first_rule(
     return None, "", None
 
 
+def _then_expected(sample: str) -> str:
+    """D6: ``equals:<sample>`` only for a non-empty sample; ``""`` otherwise.
+
+    A bare ``"equals:"`` would classify to an empty ``Assertion.expected`` and
+    fail validation; an empty payload keeps the legacy ``text`` branch.
+    """
+    return ("equals:" + sample) if sample else ""
+
+
 def _flow_group_scenarios(
     model: Mapping[str, Any],
     probe: coverage.EvidenceProbe,
@@ -245,7 +254,7 @@ def _field_group_scenarios(
                         "Then",
                         f'chấp nhận giá trị hợp lệ cho "{label}" ({constraint})',
                         rule_id,
-                        "equals:" + probe.valid_sample,
+                        _then_expected(probe.valid_sample),
                     ),
                 )
                 out.append(
@@ -270,7 +279,7 @@ def _field_group_scenarios(
                         "Then",
                         f'từ chối giá trị vi phạm cho "{label}" ({constraint})',
                         rule_id,
-                        "equals:" + probe.invalid_sample,
+                        _then_expected(probe.invalid_sample),
                     ),
                 )
                 out.append(
