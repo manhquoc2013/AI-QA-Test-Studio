@@ -88,6 +88,7 @@ def render_docx(document: Document) -> bytes:
     add(_docx_paragraph(f"Standard: {document.standard}"))
     add(_docx_paragraph(f"Project: {document.project_id}"))
     add(_docx_paragraph(f"Project name: {document.project_name}"))
+    add(_docx_paragraph(f"Generated at: {document.generated_at}"))
     add(_docx_paragraph("Summary", bold=True))
     rows = [["Status", "Count"]]
     rows += [[label, str(count)] for label, count in document.status_counts()]
@@ -216,6 +217,7 @@ def render_xlsx(document: Document) -> bytes:
         ["Standard", document.standard],
         ["Project", document.project_id],
         ["Project name", document.project_name],
+        ["Generated at", document.generated_at],
     ]
     for label, count in document.status_counts():
         summary_rows.append([label, str(count)])

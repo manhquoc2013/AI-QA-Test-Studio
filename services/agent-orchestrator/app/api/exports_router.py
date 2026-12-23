@@ -26,10 +26,13 @@ _MEDIA_TYPES: dict[str, str] = {
 
 
 def _project_slug(project_id: str) -> str:
-    """Filesystem-safe, header-safe slug for the download filename."""
+    """ASCII filename slug; Starlette header values must be latin-1 encodable."""
     cleaned = "".join(
-        ch if (ch.isalnum() or ch in "-_") else "-" for ch in str(project_id)
+        ch if (ch.isascii() and (ch.isalnum() or ch in "-_")) else "-"
+        for ch in str(project_id)
     )
+    while "--" in cleaned:
+        cleaned = cleaned.replace("--", "-")
     cleaned = cleaned.strip("-_")
     return cleaned or "project"
 
@@ -54,7 +57,7 @@ def export_project(project_id: str, format: str, request: Request) -> Response:
     fmt = format
     if fmt not in FORMATS:
         raise _invalid_format()
-    document = build_document(state.repository, state.connection, project_id)
+    document = build_document(state.repository, project_id)
     if document is None:
         raise _not_found(project_id=project_id)
     payload = render_document(document, fmt)

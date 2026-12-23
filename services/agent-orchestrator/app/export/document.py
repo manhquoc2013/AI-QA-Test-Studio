@@ -219,16 +219,39 @@ def _evidence_root(project: Mapping[str, Any]) -> Path:
     return Path.home() / ".ai-qa-test-studio" / "evidence"
 
 
-def _verified_evidence_names(
-    root: Path, project_id: str, run_id: str, case_id: str
-) -> tuple[str, ...]:
-    """Single-segment names of verified, non-empty bundle entries, ``(kind, file)`` sorted."""
+def _bundle_dir(
+    root: Path, project_id: str, run_id: str, case_id: str, evidence_dir: Any
+) -> Path | None:
+    """Run's recorded ``evidence_dir`` when it resolves inside the root, else canonical."""
+    if isinstance(evidence_dir, str) and evidence_dir.strip():
+        candidate = Path(evidence_dir).expanduser()
+        try:
+            if candidate.resolve().is_relative_to(root.resolve()):
+                return candidate
+        except (OSError, ValueError, RuntimeError):
+            pass
     try:
-        directory = root.joinpath(
+        return root.joinpath(
             _segment(str(project_id), "project_id"),
             _segment(str(run_id), "run_id"),
             _segment(str(case_id), "case_id"),
         )
+    except EvidenceError:
+        return None
+
+
+def _verified_evidence_names(
+    root: Path,
+    project_id: str,
+    run_id: str,
+    case_id: str,
+    evidence_dir: Any = "",
+) -> tuple[str, ...]:
+    """Single-segment names of verified, non-empty bundle entries, ``(kind, file)`` sorted."""
+    directory = _bundle_dir(root, project_id, run_id, case_id, evidence_dir)
+    if directory is None:
+        return ()
+    try:
         verified = verify_bundle_dir(directory)
     except (EvidenceError, OSError, ValueError):
         return ()
@@ -281,7 +304,13 @@ def _case_doc(
                 status=normalize_status(run_row.get("status")),
                 verdict=clean_text(run_row.get("verdict") or ""),
                 run_at=clean_text(run_row.get("created_at") or ""),
-                evidence=_verified_evidence_names(root, project_id, run_id, case_id),
+                evidence=_verified_evidence_names(
+                    root,
+                    project_id,
+                    run_id,
+                    case_id,
+                    run_row.get("evidence_dir"),
+                ),
             )
     return CaseDoc(
         case_id=case_id,
@@ -298,13 +327,11 @@ def _case_doc(
     )
 
 
-def build_document(repository: Any, connection: Any, project_id: str) -> Document | None:
+def build_document(repository: Any, project_id: str) -> Document | None:
     """Build the shared document from DB + verified bundles; ``None`` = unknown project.
 
-    ``connection`` is accepted for the design seam; reads stay on the
-    repository's read-only connection (never queued, never a write).
+    Reads stay on the repository's read-only connection (never queued, never a write).
     """
-    del connection
     project = repository.get_project(project_id)
     if not project:
         return None
