@@ -53,3 +53,20 @@ Status: BLOCKED — stage engineering-code-reviewer is NOT recorded; F-127 is NO
    reviewer report notes the receipt for 04f11d8c0 was "due at release").
 4. Release (feature lane M-030/F-127), then commit any leftover lane paths by pathspec and
    append the JOURNAL entry.
+
+## Update — attempt 4 (continuation), shared worktree never stayed fully empty
+
+- Repeatedly committed shared-worktree docs/outcomes by pathspec (`chore(P9)` commits
+  6deaef421, 9fe0a8a07, dbf25b5, 9863126ba, 2a3bcac9b) to narrow the dirt.
+- Each time a lane wrote new state/source seconds later. Last observed `git status --porcelain`:
+  M docs/modules/M-010-page-analysis/_state.md (+ F-105 _state.md),
+  M docs/modules/M-021-mobile-target-core/_state.md (+ F-122 _state.md),
+  M docs/modules/M-025-vision-fallback/_state.md (+ F-124 _state.md),
+  M docs/modules/M-033-test-document-export/_state.md,
+  M docs/modules/M-034-model-router/dev/05-dev-w1-model-router.md,
+  M services/agent-orchestrator/app/llm/recommendation.py,
+  ?? docs/intel/_intake/outcomes/*.json (2),
+  ?? docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w2.md.
+- No clean window stayed open long enough to dispatch the code-reviewer validator (admission
+  refuses with `The claim worktree holds no clean committed validation candidate, so no
+  validator is dispatched`). Blocker unchanged; machine state untouched this pass.
