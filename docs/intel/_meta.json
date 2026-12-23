@@ -950,10 +950,10 @@
       "version": 2
     },
     "docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/_state.md": {
-      "content_hash": "sha256:cdb9c7a557d465250b198150c5dfd6174b9fc577e4c06da58c71aa15ce413b72",
-      "last_modified": "2026-12-23T12:25:28Z",
+      "content_hash": "sha256:69a7578db52a4ae5337be6dbab50154077513f252bdc47354a7e94dfed068d43",
+      "last_modified": "2026-12-23T12:30:07Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 2
+      "version": 3
     },
     "docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:97e1819479be64bbcf6e9eae1f6f01e9476811ed6ece03659b5678dfb215076c",
