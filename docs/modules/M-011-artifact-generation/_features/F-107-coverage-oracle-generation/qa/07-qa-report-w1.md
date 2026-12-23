@@ -112,30 +112,31 @@ string); invalid semantics of `required` (empty/missing), `pattern` (non-matchin
 per-constraint validator re-implementation. Narrow the probe contract with the solution-designer if an
 exact-token oracle is wanted later.
 
-## Receipts (current candidate)
+## Receipts (current candidate, main after 47 commits incl. M-032)
 
 - **New oracle** — `test_runner` `pytest -q tests/test/test_generator_oracle_quota.py`, cwd
-  `services/agent-orchestrator`, run `run_call_00_oxvpbI8PDDK4y13A5S5F3793` (fresh after rework): exit
-  1, **7 failed / 7 total**, 0 skipped, 0 collection errors — expected red before development: AC-31
+  `services/agent-orchestrator`, fresh run `run_call_01_DgjvjV7PCpdy4mWqpXyV4612` on main `5c6c22b18`
+  (M-032 had changed `api_test.py`, `case.py`, `test_artifact.py`): exit 1, **7 failed / 7 total**, 0
+  skipped, 0 collection errors — expected red before F-107 development and reasons unchanged: AC-31
   `seam app.generator.coverage.evaluate_quota is not implemented yet`; AC-32/33/34/35/37 `missing
   implementation seam: app.generator.oracle_gen (ModuleNotFoundError)`; AC-36 `D1: default scenario
-  needs exactly one group tag, got ['trace:flow_00_checkout', 'data:site_model']`. (Prior run
-  `run_call_01_OdVaCXZzbAtP2giMmQDA0985` on identical test bytes: same 7/7 failed.)
+  needs exactly one group tag, got ['trace:flow_00_checkout', 'data:site_model']`.
 - **Regression reuse** — `test_runner` `pytest -q` over `test_generator_coverage.py`,
   `test_generator_scenario.py`, `test_generator_case_schema.py`, `test_generator_script.py`,
   `test_generator_api_test.py`, `test_generator_module_gate.py`, cwd `services/agent-orchestrator`,
-  run `run_call_01_dibqGZ7KR4hgDbln8oVf3709`: exit 0, **41 passed / 41 total**.
+  fresh run `run_call_02_dh2yTjeNNsrwyfOTURf86841` on main `5c6c22b18`: exit 0, **41 passed / 41
+  total**.
 - **Ruff** — `python -m ruff check app tests`, cwd `services/agent-orchestrator`, exit 0, `All checks
-  passed!` (re-run after latest rework trigger / HEAD move: still exit 0).
+  passed!` (re-run with `--no-cache` on main `5c6c22b18`).
 - **Layering** — `python scripts/check_layers.py`, cwd workspace root, exit 0, `check_layers: OK —
-  218 file(s) scanned, imports clean`.
-- **Working tree** — `c919e0034` committed the 19-row acceptance map; the working copy adds 5 reuse
-  rows (`case_schema` ×3, `script` ×2) as an uncommitted diff; oracle test and this report are
-  untracked until the orchestrator commits them. No other seat's edits altered these files.
+  227 file(s) scanned, imports clean`.
+- **Working tree** — oracle test, acceptance map (24 rows) and this report were committed by
+  `b17ee6824`; `git status --porcelain` is empty for all F-107 paths on main `92c17c396`. No other
+  seat's edits altered these files.
 
 Frozen boundaries untouched (`app/agents/test_architect.py`, `app/generator/api_test.py`,
 `app/schemas/test_artifact.py`, existing generator tests and `generator_fixtures`). Product-coverage
 gap: none.
 
-## Verdict — Pass (7 oracles + updated map; 7/7 red for expected pre-dev reason; 41/41 regression
-passed; ruff + check_layers green; BA rework reconciled)
+## Verdict — Pass (7 oracles + updated map; 7/7 red for expected pre-dev reason on current main;
+41/41 regression passed; ruff + check_layers green; BA rework reconciled)

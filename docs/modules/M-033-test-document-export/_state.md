@@ -10,7 +10,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:46Z
-last-updated: 2026-12-23T04:14:41Z
+last-updated: 2026-12-23T05:18:54Z
 current-stage: engineering-qa-engineer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:46Z
@@ -43,12 +43,31 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T04:13:33Z
+  engineering-qa-engineer-wave-1:
+    verdict: Changes-requested
+    artifact: docs/modules/M-033-test-document-export/qa/07-qa-report-w1.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: COMMIT_PERMISSION_DENIED
+        description: "Five oracle test files are written, linted and executed in the shared worktree but could not be committed: this seat's bash grant permits only read-only git commands (effective denying pattern `git *`), so `git add`/`git commit` are refused. Next action: a seat with git-write commits them by pathspec services/agent-orchestrator/tests/test/m033_oracle_support.py services/agent-orchestrator/tests/test/test_export_document.py services/agent-orchestrator/tests/test/test_export_formats.py services/agent-orchestrator/tests/test/test_export_route.py services/agent-orchestrator/tests/test/test_video_report_embedding.py; qa docs are already tracked at HEAD via P9 commit 2103ddee6."
+        task_id: ses_cdc96b63523b4b2a354e3c3f29fc7a0a02a97ceb70238c06cf1aacfdc6e74e39
+    completed-at: 2026-12-23T05:18:53Z
+    rework-receipt:
+      checkpoint: msg_2a15660b5001b6hE97jhof3Wap
+      targets:
+        - engineering-business-analyst
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-business-analyst
 kpi:
-  tokens-total: 2280600
+  tokens-total: 8704719
   cycle-time-start: 2026-12-22T08:58:46Z
   tokens-by-stage:
     engineering-business-analyst: 225150
     engineering-solution-designer: 2055450
+    engineering-qa-engineer-wave-1: 6424119
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -57,13 +76,19 @@ kpi:
   cost-by-stage:
     engineering-business-analyst: 0.0105
     engineering-solution-designer: 0.0521
-  cost-usd: 0.0626
+    engineering-qa-engineer-wave-1: 0.1322
+  cost-usd: 0.19480000000000003
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
+    engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
+    engineering-qa-engineer-wave-1: 1
+  first-code-at: 2026-12-23T05:13:54.754Z
+  first-code-seat: qa-engineer
+  first-code-path: services/agent-orchestrator/tests/test/m033_oracle_support.py
 escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count: {}
@@ -82,6 +107,8 @@ feature-req: |
   scope-features: []
   dev-unit: ""
 clarification-notes: ""
+review-rounds:
+  engineering-qa-engineer-wave-1: 1
 ---
 # Pipeline State: Test Document Export
 
@@ -94,7 +121,7 @@ Xuất tài liệu kiểm thử ISO 29119 từ dữ liệu test case/scenario/ev
 - Intake: Ready for BA (2026-12-22)
 - engineering-business-analyst: Pass (2026-12-23)
 - engineering-solution-designer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-1: running (started 2026-12-23 04:03Z)
+- engineering-qa-engineer-wave-1: Changes-requested (2026-12-23)
 - engineering-backend-developer-wave-1: queued
 - engineering-qa-engineer-wave-2: queued
 - engineering-code-reviewer: queued
@@ -107,7 +134,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1156 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (7.6x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1220 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (8.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
