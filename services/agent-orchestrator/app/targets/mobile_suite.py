@@ -7,18 +7,17 @@ F-077 ``machine_checks`` and ``target_bindings`` rows for every case.
 """
 import hashlib
 import json
-import re
 import sqlite3
 from datetime import datetime, timezone
 from typing import Any, Callable
 
 from app.explorer.store import SiteModelStore
+from app.repository.repository import is_unique_conflict
 from app.security.secret_masker import mask_value
+from app.targets import APP_REF_RE
 from app.targets import store as target_store
 from app.targets.core import is_targets_enabled
 from app.targets.errors import TargetError
-
-_APP_REF_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
 
 
 def _utcnow() -> str:
@@ -277,7 +276,7 @@ def generate_mobile_suite(
     raw_config = profile.get("config")
     config: dict[str, Any] = raw_config if isinstance(raw_config, dict) else {}
     app_ref = config.get("app_ref")
-    if not isinstance(app_ref, str) or not _APP_REF_RE.match(app_ref):
+    if not isinstance(app_ref, str) or not APP_REF_RE.match(app_ref):
         raise TargetError("INVALID_ARGS", "android profile app_ref is missing or invalid")
 
     model = _load_model(conn, project_id, site_hash, site_model_id)
@@ -325,27 +324,44 @@ def generate_mobile_suite(
     ).hexdigest()[:16]
     story_id = "mstory-" + _digest([project_id, app_ref])
     now = _utcnow()
-    existing_suite = next(
-        (suite for suite in repository.list_suites(project_id) if suite.get("name") == name),
-        None,
-    )
+
+    def _find_suite() -> dict[str, Any] | None:
+        return next(
+            (suite for suite in repository.list_suites(project_id) if suite.get("name") == name),
+            None,
+        )
+
+    existing_suite = _find_suite()
     if existing_suite is not None:
         suite_id = str(existing_suite["id"])
     else:
         suite_id = suite_seed
-        repository.create_suite(
-            project_id=project_id,
-            name=name,
-            description=f"Mobile E2E flows for {app_ref}",
-            criteria_json=mask_value(
-                {
-                    "site_model_id": model.get("id"),
-                    "site_hash": model.get("site_hash"),
-                    "app_ref": app_ref,
-                }
-            ),
-            suite_id=suite_id,
-        )
+        try:
+            repository.create_suite(
+                project_id=project_id,
+                name=name,
+                description=f"Mobile E2E flows for {app_ref}",
+                criteria_json=mask_value(
+                    {
+                        "site_model_id": model.get("id"),
+                        "site_hash": model.get("site_hash"),
+                        "app_ref": app_ref,
+                    }
+                ),
+                suite_id=suite_id,
+            )
+        except sqlite3.IntegrityError as exc:
+            # Reviewer N-1: list_suites + create_suite are two repository ops, so a
+            # concurrent POST /targets/suites (or generation) for the same
+            # project+app can land in between. The UNIQUE(id) / UNIQUE(project_id,
+            # name) conflict means the suite now exists — re-read it by name
+            # instead of surfacing an uncaught IntegrityError as HTTP 500.
+            if not is_unique_conflict(exc):
+                raise
+            existing_suite = _find_suite()
+            if existing_suite is None:
+                raise
+            suite_id = str(existing_suite["id"])
 
     def _write(tx: sqlite3.Connection) -> dict[str, Any]:
         tx.execute(
@@ -423,8 +439,21 @@ def generate_mobile_suite(
         str(member.get("case_id")) for member in repository.list_suite_cases(suite_id)
     }
     for order_no, case in enumerate(cases):
-        if case["case_id"] not in existing_members:
+        if case["case_id"] in existing_members:
+            continue
+        try:
             repository.add_suite_case(suite_id, case["case_id"], order_no=order_no)
+        except sqlite3.IntegrityError as exc:
+            # Reviewer N-1: same race on membership (PK suite_id, case_id). A
+            # concurrent generation may have inserted this row after our read;
+            # accept it when the membership is now present, re-raise otherwise.
+            if not is_unique_conflict(exc):
+                raise
+            if case["case_id"] not in {
+                str(member.get("case_id"))
+                for member in repository.list_suite_cases(suite_id)
+            }:
+                raise
     return {
         "suite_id": suite_id,
         "name": name,

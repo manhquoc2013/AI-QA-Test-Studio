@@ -8,12 +8,12 @@ ids, no schema change).
 """
 import hashlib
 import json
-import re
 import sqlite3
 from typing import Any, Callable
 
 from app.explorer.store import SiteModelStore
 from app.security.secret_masker import mask_value
+from app.targets import APP_REF_RE
 from app.targets import android as android_adapter
 from app.targets import store as target_store
 from app.targets.core import is_targets_enabled
@@ -24,8 +24,6 @@ DEFAULT_MAX_SCREENS = 10
 DEFAULT_MAX_STEPS = 60
 MAX_SCREENS_CEILING = 50
 MAX_STEPS_CEILING = 300
-
-_APP_REF_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
 
 
 def _bounds(node: dict[str, Any]) -> list[int]:
@@ -242,7 +240,7 @@ class MobileScanService:
         raw_config = profile.get("config")
         config: dict[str, Any] = raw_config if isinstance(raw_config, dict) else {}
         app_ref = config.get("app_ref")
-        if not isinstance(app_ref, str) or not _APP_REF_RE.match(app_ref):
+        if not isinstance(app_ref, str) or not APP_REF_RE.match(app_ref):
             raise TargetError("INVALID_ARGS", "android profile app_ref is missing or invalid")
         screens_cap = _int_bound(
             max_screens,
