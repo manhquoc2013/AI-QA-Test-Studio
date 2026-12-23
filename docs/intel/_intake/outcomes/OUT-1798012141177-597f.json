@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1798012141177,
+  "triage_id": "TRI-1797929801218-4563",
+  "task_id": "ses_ede979b175a24c3c7d2b1a783b39de1ecd2e0cf5eceb28581d195e556bf05639",
+  "seat": "software-project-manager",
+  "verdict": "Changes-requested",
+  "attribution": "brief",
+  "measured": {
+    "loc_changed": 905,
+    "files_touched": 4
+  }
+}
