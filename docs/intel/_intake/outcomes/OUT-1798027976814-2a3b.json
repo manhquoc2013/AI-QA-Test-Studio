@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1798027976814,
+  "triage_id": "TRI-1797929801218-4563",
+  "task_id": "ses_52af54329e5f2cab020fa372c4b9dd1bf9af098b49c890911464195fe8e55bcf",
+  "seat": "evidence-auditor",
+  "verdict": "Blocked",
+  "attribution": "inherited"
+}
