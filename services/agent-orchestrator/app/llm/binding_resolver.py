@@ -103,6 +103,14 @@ def resolve_binding(
     name = _require_role(role)
     bindings, _ = read_bindings(settings, scope=scope, scope_id=scope_id)
     entry = bindings.get(name)
+    return resolve_binding_entry(settings, name, entry, scope=scope, scope_id=scope_id)
+
+
+def resolve_binding_entry(
+    settings: Any, role: str, entry: Any, *, scope: str = "global", scope_id: str = ""
+) -> ResolvedBinding:
+    """Resolve one binding entry (F-059 body; M-034 tier entries reuse it)."""
+    name = _require_role(role)
     if not isinstance(entry, dict):
         raise ModelNotConfigured(
             name,

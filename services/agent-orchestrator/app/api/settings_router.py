@@ -176,6 +176,59 @@ def _validate_records(
             ) from None
         return
 
+    if key == "models.tier_bindings":
+        if not isinstance(value, dict):
+            return
+        from app.llm.router import validate_tier_binding_map
+
+        try:
+            rv = _store(request).resolve(
+                key=PROVIDERS_KEY, scope=scope, scope_id=scope_id
+            )
+            providers = rv.value if isinstance(rv.value, list) else []
+        except UnknownSettingKey:
+            providers = []
+        try:
+            validate_tier_binding_map(
+                value, [item for item in providers if isinstance(item, dict)]
+            )
+        except SettingValueError as exc:
+            field = exc.field
+            if field and field.startswith("tier_bindings"):
+                field = "value" + field[len("tier_bindings") :]
+            elif field:
+                field = f"value.{field}"
+            else:
+                field = "value"
+            raise SettingValueError(
+                exc.code,
+                f"models.tier_bindings: {exc}",
+                key=key,
+                field=field,
+                expected=exc.expected,
+                allowed=exc.allowed,
+            ) from None
+        return
+
+    if key in (
+        "models.recommend.error_rate_threshold",
+        "models.recommend.cost_usd_per_mtok_threshold",
+        "models.recommend.min_saving_pct",
+        "models.recommend.quality_tolerance",
+    ):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return
+        cap = 100 if key == "models.recommend.min_saving_pct" else 1
+        if value > cap:
+            raise SettingValueError(
+                "out_of_range",
+                f"{key}: must be <= {cap}",
+                key=key,
+                field="value",
+                expected=f"0..{cap}",
+            )
+        return
+
     if key == "mcp.connections":
         if not isinstance(value, list):
             return
@@ -319,6 +372,29 @@ def explain_setting(
     return body
 
 
+def get_setting(
+    key: str,
+    request: Request,
+    scope: str = "global",
+    scope_id: str = "",
+) -> Response:
+    """One key's effective value in the list-item shape (M-034 AC-3 read-back)."""
+    store = _store(request)
+    try:
+        items = [
+            item.as_dict()
+            for item in store.resolve_all(scope=scope, scope_id=scope_id, key=key)
+        ]
+    except (ScopeError, UnknownSettingKey) as exc:
+        raise _failure(exc) from None
+    if not items:
+        raise HTTPException(
+            status_code=404, detail={"code": "not_found", "field": "key", "key": key}
+        )
+    headers = {"ETag": items[0]["etag"]}
+    return JSONResponse(content=items[0], headers=headers)
+
+
 async def validate_setting(request: Request) -> dict[str, Any]:
     """F-056-AC-7: a dry run that writes nothing and never echoes a secret."""
     body = await _body(request)
@@ -436,6 +512,7 @@ router.add_api_route("/schema", get_schema, methods=["GET"])
 router.add_api_route("", list_settings, methods=["GET"], response_model=None)
 router.add_api_route("/audit", list_audit, methods=["GET"])
 router.add_api_route("/explain/{key}", explain_setting, methods=["GET"])
+router.add_api_route("/{key}", get_setting, methods=["GET"], response_model=None)
 router.add_api_route("/validate", validate_setting, methods=["POST"])
 router.add_api_route("/{key}", put_setting, methods=["PUT"], response_model=None)
 router.add_api_route("/{key}", delete_setting, methods=["DELETE"], response_model=None)

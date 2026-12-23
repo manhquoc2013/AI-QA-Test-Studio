@@ -225,6 +225,7 @@ class AgentRuntime:
         skill_pins: Any = None,
         role: str | None = None,
         run_id: str | None = None,
+        tier_label: str | None = None,
     ) -> None:
         if max_retries < 0:
             raise ValueError(f"max_retries must be >= 0, got {max_retries}")
@@ -243,6 +244,10 @@ class AgentRuntime:
         # M-028 / F-093: the canonical catalog role this runtime speaks for; the
         # alias ``browser_coder`` resolves to ``optimizer``. ``None`` = baseline.
         self._role: str | None = catalog.normalize_role(role) if role is not None else None
+        # M-034 / F-112: the routed effective tier label ("1".."4") the factory
+        # passes per call; ``None`` keeps the baseline (ledger normalises to
+        # "unassigned").
+        self._tier_label: str | None = tier_label if isinstance(tier_label, str) else None
         self._last_prompt_ref: dict[str, Any] | None = None
         # M-017: the override ladder and the two scope ids it resolves against.
         self._settings = settings
@@ -1285,6 +1290,7 @@ class AgentRuntime:
                         run_id=self._run_id,
                         step_key=step_key,
                         role=self._role,
+                        tier=self._tier_label,
                         prompt_id=prompt_ref[0] if prompt_ref else None,
                         prompt_version=prompt_ref[1] if prompt_ref else None,
                     )
