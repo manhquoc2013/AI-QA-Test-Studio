@@ -7,14 +7,14 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:11Z
-last-updated: 2026-12-23T09:54:09Z
-current-stage: closed
+last-updated: 2026-12-23T09:54:54Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:11Z
   engineering-solution-designer: 2026-12-23T01:58:25Z
   engineering-qa-engineer-wave-1: 2026-12-23T03:56:03Z
   engineering-backend-developer-wave-1: 2026-12-23T03:57:10Z
-  engineering-qa-engineer-wave-2: 2026-12-23T03:59:57Z
+  engineering-qa-engineer-wave-2: 2026-12-23T09:54:54Z
   engineering-code-reviewer: 2026-12-23T03:59:57Z
 output-mode: lean
 repo-type: mono
@@ -22,7 +22,8 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan
 intel-path: docs/intel
-stages-queue: []
+stages-queue:
+  - engineering-qa-engineer-wave-2
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -66,24 +67,6 @@ completed-stages:
       session: ses_4266d7e86241d5adb345ffdf6c908a567c69d2ba5b2a4d2a0aff11b5aaa307e9
       seat: code-reviewer
       artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/reviewer/08-review-report.md
-  engineering-qa-engineer-wave-2:
-    verdict: Pass
-    artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w2.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T09:49:05Z
-    validation-receipt:
-      candidate:
-        revision: be6304418e97061f659cf876edfa7ee154fa16e9
-        tree: 7f0aa91e97b49b7175ce30da876f860ae26879f2afccf742d51eb68da66b6885
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 54fd2f70e3d20e8868373c1557d43d099dcf755745dc241b02f363d3e87e3562
-        inputs: eb70532709587d23974530a9b90c42802eae676d27e675f5449abf646db19cb5
-        lane: M-025/F-124
-      stage: engineering-qa-engineer-wave-2
-      session: ses_70ba3edc9c5edd3af794baa670c90e307f48c05c16c3b1992439cb3f4de9f3f7
-      seat: qa-engineer
-      artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w2.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:11Z
@@ -95,6 +78,7 @@ kpi:
 escalated-from-class: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
+  engineering-qa-engineer-wave-2: 1
 locked-fields: []
 version: 1
 partial-redo: []
@@ -109,8 +93,11 @@ feature-req: |
 clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-23T03:56:03.359Z
+  engineering-qa-engineer-wave-2: 2026-12-23T09:54:54.089Z
 review-rounds:
   engineering-code-reviewer: 1
+reopened-at: 2026-12-23T09:54:54Z
+reopened-reason: stage_rollback via update_state
 ---
 # Pipeline State: Vision-Assisted Target Scan
 
@@ -125,17 +112,19 @@ review-rounds:
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: Pass (2026-12-23)
+- engineering-qa-engineer-wave-2: running (started 2026-12-23 09:54Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**closed** — Pipeline complete.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/module-brief.md`.
 
 ## Next Action
 
-Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=F-124`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
+⏱ OVER APPETITE — this work item has run 1493 min against a triage budget of 20 min (its share of 306 min shared by 15 modules) (73.2x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
