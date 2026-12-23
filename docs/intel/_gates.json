@@ -146,6 +146,14 @@
     ],
     "F-122": [
       "pytest services/agent-orchestrator/tests/test/test_target_mobile_scan.py services/agent-orchestrator/tests/test/test_target_mobile_suite.py services/agent-orchestrator/tests/test/test_target_mobile_route.py services/agent-orchestrator/tests/test/test_target_mobile_compat.py services/agent-orchestrator/tests/test/test_target_mobile_w2_edges.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py"
+    ],
+    "M-032": [
+      "pytest services/agent-orchestrator/tests/test/test_suites_api.py services/agent-orchestrator/tests/test/test_assertion_library.py services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py services/agent-orchestrator/tests/test/test_m032_assertion_library.py",
+      "pytest services/agent-orchestrator/tests/test/test_suite_storage.py services/agent-orchestrator/tests/test/test_suite_migration_v10.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test_pom_codegen.py"
+    ],
+    "M-033": [
+      "pytest services/agent-orchestrator/tests/test/test_export_document.py services/agent-orchestrator/tests/test/test_export_formats.py services/agent-orchestrator/tests/test/test_export_route.py services/agent-orchestrator/tests/test/test_video_report_embedding.py",
+      "pytest services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_campaign_report.py services/agent-orchestrator/tests/test/test_report_diagram.py services/agent-orchestrator/tests/test/test_f118_video_evidence.py"
     ]
   },
   "retired": [
