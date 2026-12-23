@@ -5,16 +5,18 @@ stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
 date: 2026-12-23
-validation-revision: 0b62bb1305eaed953a685d04f422c375b37d4306
-head-at-verify: 0b62bb1305eaed953a685d04f422c375b37d4306
+validation-revision: a8d344f7d7e2c01037fe37ddc5caa359732457dc
+head-at-verify: dd589b6304ba607b980a7e29f7ee956ce38dcc82
 source: feature-brief.md (F-120-AC-1..AC-7); qa/07-qa-report-w1.md; qa/acceptance-map.json (23 rows); design/00-design-plan.md (rev 3, a0734ed9c); dev/05-dev-w1-f-120-tier-routing-factory.md; reviewer/08-review-report.md
 reads: feature-brief.md; qa/07-qa-report-w1.md; qa/acceptance-map.json; dev/05-dev-w1-f-120-tier-routing-factory.md; app/llm/factory.py; tests/test/test_llm_tier_routing.py; tests/test/test_llm_factory.py; tests/test/test_model_bindings.py; tests/test/test_budget_guard.py; tests/test/test_usage_tier_ledger.py
 ---
 
 # QA report — M-016 / F-120 — wave-2 verification
 
-**Verdict: Pass.** Fresh battery on current HEAD `0b62bb1305eaed953a685d04f422c375b37d4306`
-(= validation revision). F-120 battery **70/70**, `test_usage_tier_ledger.py` **21/21**, ruff exit 0,
+**Verdict: Pass.** Battery first run at `0b62bb1305eaed953a685d04f422c375b37d4306`, then re-confirmed
+at validation revision `a8d344f7d7e2c01037fe37ddc5caa359732457dc` and at `dd589b630` (docs-only commit
+on top; `git diff --stat 0b62bb130 HEAD -- services/agent-orchestrator/app services/agent-orchestrator/tests`
+is empty). F-120 battery **70/70**, `test_usage_tier_ledger.py` **21/21**, ruff exit 0,
 `check_layers.py` exit 0. All 23 rows of `qa/acceptance-map.json` resolve to present,
 executed, passing tests. No source, test, map or wave-1 artifact edited by this stage.
 
@@ -24,7 +26,7 @@ the `resolve_binding` method is at line 381) and unrelated target/suite files ch
 test files are unchanged. The battery was re-run fresh on this tree (receipt #1) and is green.
 Design plan rev 3 (`a0734ed9c`) changed only a revision note; DR/AC contract unchanged.
 
-## Receipts (current HEAD `0b62bb1305eaed953a685d04f422c375b37d4306`)
+## Receipts (verified at `0b62bb130`, re-confirmed at validation revision `a8d344f7` / `dd589b630`)
 
 | # | Check | Command (cwd) | Outcome | Receipt |
 |---|---|---|---|---|
@@ -73,5 +75,6 @@ recurs on another lane it returns to M-034/M-029.)
 ## Verdict — Pass
 
 70/70 battery (`run_call_00_plUxeZDYz7FFFjGJCthP9907`), 21/21 ledger (`run_call_02_do33L3097M108hDAtptv8320`),
-ruff exit 0, check_layers exit 0 on current HEAD `0b62bb1305eaed953a685d04f422c375b37d4306`;
+ruff exit 0, check_layers exit 0 on validation revision `a8d344f7d7e2c01037fe37ddc5caa359732457dc`
+(re-confirmed at `dd589b630`, F-120 app/tests tree identical to `0b62bb130`);
 23/23 acceptance-map rows present and green; no F-120 blockers.
