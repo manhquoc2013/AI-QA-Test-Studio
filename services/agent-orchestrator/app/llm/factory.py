@@ -13,7 +13,6 @@ a second provider will not fix it.
 """
 from __future__ import annotations
 
-import importlib
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import replace
@@ -36,6 +35,7 @@ from app.llm.binding_resolver import (
     ModelNotConfigured,
     ResolvedBinding,
     resolve_binding,
+    resolve_binding_entry,
     routed_binding,
 )
 from app.llm.circuit_breaker import (
@@ -43,6 +43,12 @@ from app.llm.circuit_breaker import (
     ProviderBreaker,
     clamp_cooldown,
     qualifying,
+)
+from app.llm.router import (
+    RoutingDecision,
+    RoutingUnavailable,
+    read_tier_map,
+    route_role,
 )
 from app.llm.usage import CallContext, LedgeredClient, UsageLedger, connection_for
 from app.models.bindings import read_bindings, read_providers
@@ -373,18 +379,80 @@ class LLMFactory:
     # -- bindings ----------------------------------------------------------
 
     def resolve_binding(self, role: str) -> ResolvedBinding:
-        return resolve_binding(self._settings, role, scope=self._scope, scope_id=self._scope_id)
+        # M-034 / F-112: route through the tier map when the M-034 router owns the
+        # route (no F-120 stub injected); otherwise the unchanged F-059 path.
+        canonical = normalize_role(role)
+        if canonical is None or self._tier_router is not None:
+            return resolve_binding(
+                self._settings, role, scope=self._scope, scope_id=self._scope_id
+            )
+        decision = self._route(canonical)
+        if decision.source == "tier_map":
+            return resolve_binding_entry(
+                self._settings,
+                decision.role,
+                decision.binding,
+                scope=self._scope,
+                scope_id=self._scope_id,
+            )
+        if decision.source == "none" and read_tier_map(
+            self._settings, scope=self._scope, scope_id=self._scope_id
+        ):
+            raise ModelNotConfigured(
+                decision.role,
+                "role does not call an LLM and a tier map is configured",
+                code="role_no_llm",
+            )
+        return resolve_binding(
+            self._settings, decision.role, scope=self._scope, scope_id=self._scope_id
+        )
 
     def _tier_router_callable(self) -> Callable[..., Any] | None:
-        """The injected router, else the M-034 module's function read per resolve."""
-        if self._tier_router is not None:
-            return self._tier_router
+        """The injected F-120 stub router (tests); M-034 routing is ``_route``."""
+        return self._tier_router
+
+    def _route(self, role: str) -> RoutingDecision:
+        """M-034 / F-112: one per-call route; unusable tier refuses, never downgrades."""
         try:
-            module = importlib.import_module("app.models.tier_router")
-        except Exception:  # noqa: BLE001 - absent/broken router module means routing is off
-            return None
-        router = getattr(module, "resolve_tier_route", None)
-        return router if callable(router) else None
+            return route_role(
+                self._settings, role, scope=self._scope, scope_id=self._scope_id
+            )
+        except RoutingUnavailable as exc:
+            raise ModelNotConfigured(
+                exc.role, str(exc), provider_id=exc.provider_id, code=exc.code
+            ) from None
+
+    def _router_effective_binding(
+        self, role: str
+    ) -> tuple[ResolvedBinding, int | None, str | None]:
+        canonical = normalize_role(role)
+        if canonical is None:
+            binding = resolve_binding(
+                self._settings, role, scope=self._scope, scope_id=self._scope_id
+            )
+            return binding, None, None
+        decision = self._route(canonical)
+        if decision.source == "tier_map":
+            binding = resolve_binding_entry(
+                self._settings,
+                decision.role,
+                decision.binding,
+                scope=self._scope,
+                scope_id=self._scope_id,
+            )
+            return binding, decision.tier, decision.tier_label
+        if decision.source == "none" and read_tier_map(
+            self._settings, scope=self._scope, scope_id=self._scope_id
+        ):
+            raise ModelNotConfigured(
+                decision.role,
+                "role does not call an LLM and a tier map is configured",
+                code="role_no_llm",
+            )
+        binding = resolve_binding(
+            self._settings, decision.role, scope=self._scope, scope_id=self._scope_id
+        )
+        return binding, None, None
 
     def _route_for(self, role: str) -> tuple[int, str, str] | None:
         """One validated ``(effective_tier, provider_id, model)`` or ``None``.
@@ -411,8 +479,18 @@ class LLMFactory:
             return None
         return tier, provider_id, model
 
-    def _effective_binding(self, role: str) -> tuple[ResolvedBinding, int | None]:
-        """The binding a role resolves to, routed by tier when a usable route exists."""
+    def _effective_binding(
+        self, role: str
+    ) -> tuple[ResolvedBinding, int | None, str | None]:
+        """The binding a role resolves to, plus the M-034 tier label (if any)."""
+        if self._tier_router is None:
+            return self._router_effective_binding(role)
+        binding, effective_tier = self._stub_effective_binding(role)
+        tier_label = str(effective_tier) if effective_tier is not None else None
+        return binding, effective_tier, tier_label
+
+    def _stub_effective_binding(self, role: str) -> tuple[ResolvedBinding, int | None]:
+        """F-120 stub path: injected router overlay, fault degrades to the role binding."""
         canonical = normalize_role(role)
         binding = self.resolve_binding(canonical if canonical is not None else role)
         if canonical is None or canonical not in LLM_ROLES:
@@ -447,11 +525,14 @@ class LLMFactory:
         return cooldown
 
     def client_for(self, role: str) -> LLMClient:
-        binding, effective_tier = self._effective_binding(role)
+        binding, effective_tier, _tier_label = self._effective_binding(role)
         primary = self._client(binding, role)
         # The breaker applies to a lone provider too: an open primary with no
         # fallback must answer ProviderUnavailable (AC-14), not hit the provider.
-        return self._pair(primary, binding, binding.fallback, role, effective_tier=effective_tier)
+        # M-034: the tier label travels on the runtime CallContext only; a client
+        # built directly (roleless runtime) keeps the baseline "unassigned" tier.
+        stamp_tier = effective_tier if self._tier_router is not None else None
+        return self._pair(primary, binding, binding.fallback, role, effective_tier=stamp_tier)
 
     def _pair(
         self,
@@ -492,10 +573,11 @@ class LLMFactory:
         # omitted, the runtime resolves ``skills.pins`` at its own scope per step.
         # M-017 scope: without an explicit pair the runtime falls back to the
         # most recently updated project, so a caller that knows its scope passes it.
-        binding, effective_tier = self._effective_binding(role)
+        binding, effective_tier, tier_label = self._effective_binding(role)
         client = self._client(binding, role)
+        stamp_tier = effective_tier if self._tier_router is not None else None
         client = self._pair(
-            client, binding, binding.fallback, role, effective_tier=effective_tier
+            client, binding, binding.fallback, role, effective_tier=stamp_tier
         )
         kwargs: dict[str, Any] = {
             "settings": self._settings,
@@ -508,6 +590,8 @@ class LLMFactory:
             # M-029 / F-096: the run this step belongs to, so every ledger row
             # carries it and the budget guard can sum by run.
             "run_id": run_id,
+            # M-034 / F-112: the effective tier label of the route ("1".."4").
+            "tier_label": tier_label,
         }
         if max_retries is not None:
             kwargs["max_retries"] = max_retries

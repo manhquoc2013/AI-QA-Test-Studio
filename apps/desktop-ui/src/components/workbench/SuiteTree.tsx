@@ -15,6 +15,8 @@ export interface SuiteTreeProps {
   cases?: TestCaseRow[] | null;
   selectedSuiteId?: string | null;
   onSelectSuite?: (suiteId: string) => void;
+  /** Opens a member case in the workspace when activated (keyboard path). */
+  onSelectCase?: (caseId: string) => void;
   /** POST the membership, then reload from the server on 2xx. */
   onAddCaseToSuite?: (suiteId: string, caseId: string) => Promise<void>;
   /** POST the run; App opens run_ids[0] in Runs. */
@@ -48,11 +50,13 @@ export function SuiteTree({
   cases,
   selectedSuiteId = null,
   onSelectSuite,
+  onSelectCase,
   onAddCaseToSuite,
   onRunSuite,
 }: SuiteTreeProps) {
   const [expandedSuiteId, setExpandedSuiteId] = useState<string | null>(selectedSuiteId);
   const [runningSuiteId, setRunningSuiteId] = useState<string | null>(null);
+  const [addingKey, setAddingKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [lastAction, setLastAction] = useState<LastAction | null>(null);
   const [draggingCaseId, setDraggingCaseId] = useState<string | null>(null);
@@ -60,13 +64,16 @@ export function SuiteTree({
   const [pickedCaseId, setPickedCaseId] = useState("");
 
   const addCase = async (suiteId: string, caseId: string) => {
-    if (!suiteId || !caseId || !onAddCaseToSuite) return;
+    if (!suiteId || !caseId || !onAddCaseToSuite || addingKey !== null) return;
     setActionError(null);
     setLastAction({ kind: "add", suiteId, caseId });
+    setAddingKey(`${suiteId}:${caseId}`);
     try {
       await onAddCaseToSuite(suiteId, caseId);
     } catch (cause) {
       setActionError(messageOf(cause, "Không thêm được test case vào bộ test."));
+    } finally {
+      setAddingKey(null);
     }
   };
 
@@ -172,11 +179,13 @@ export function SuiteTree({
                             variant="ghost"
                             className="ui-list__item ui-mono"
                             draggable
+                            onClick={() => onSelectCase?.(member.case_id)}
                             onDragStart={(event) => {
                               event.dataTransfer.setData("text/plain", member.case_id);
                               setDraggingCaseId(member.case_id);
                             }}
-                            aria-label={`Kéo case ${member.case_id} sang bộ test khác`}
+                            onDragEnd={() => setDraggingCaseId(null)}
+                            aria-label={`Mở case ${member.case_id} (kéo để thêm sang bộ test khác)`}
                           >
                             {member.case_id}
                           </Button>
@@ -231,7 +240,7 @@ export function SuiteTree({
           </Select>
           <Button
             size="sm"
-            disabled={!pickedSuiteId || !pickedCaseId || runningSuiteId !== null}
+            disabled={!pickedSuiteId || !pickedCaseId || addingKey !== null || runningSuiteId !== null}
             onClick={() => void addCase(pickedSuiteId, pickedCaseId)}
           >
             Thêm vào bộ test

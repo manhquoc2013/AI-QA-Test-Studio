@@ -223,6 +223,10 @@ export function TestTree({
         cases={rows}
         selectedSuiteId={selectedSuiteId}
         onSelectSuite={onSelectSuite}
+        onSelectCase={(caseId) => {
+          const row = rows?.find((candidate) => candidate.id === caseId);
+          if (row) onSelectCase?.(row);
+        }}
         onAddCaseToSuite={onAddCaseToSuite}
         onRunSuite={onRunSuite}
       />

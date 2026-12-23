@@ -48,6 +48,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSock
 
 from app.api.events import OVERFLOW_CLOSE_CODE, WS_EVENT_NAMES, EventBus
 from app.api.catalog_router import router as catalog_router
+from app.api.models_router import recommendations_router
 from app.api.models_router import router as models_router
 from app.api.reasoning_router import router as reasoning_router
 from app.api.runs_router import router as runs_router
@@ -58,6 +59,8 @@ from app.api.skills_catalog_router import router as skills_catalog_router
 from app.api.agents_router import router as agents_router
 from app.api.usage_router import router as usage_router
 from app.api.memory_router import router as memory_router
+from app.llm.recommendation import RECOMMEND_SETTING_KEYS
+from app.llm.router import ROUTER_SETTING_KEYS
 from app.agents.profiles import AGENT_SETTING_KEYS
 from app.api.eval_router import router as eval_router
 from app.api.scorecard_router import router as scorecard_router
@@ -158,6 +161,10 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + LEARNING_SETTING_KEYS
     # M-013/F-118: ``evidence.video.enabled`` — opt-in Playwright video, default off.
     + EVIDENCE_SETTING_KEYS
+    # M-034/F-112: ``models.tier_bindings`` — tier -> binding map, default {}.
+    + ROUTER_SETTING_KEYS
+    # M-034/F-113: ``models.recommend.*`` — recommendation thresholds (defaults).
+    + tuple(RECOMMEND_SETTING_KEYS.values())
 )
 
 #: What a ``?token=`` value is replaced with before it reaches a log record.
@@ -426,6 +433,12 @@ def create_app(    *,
     # M-016: the whole /models subtree behind the same single gate, so TM-1's 401
     # for providers, the connection probe and bindings runs zero statements too.
     app.include_router(models_router, dependencies=[Depends(_require_settings_token)])
+    # M-034 / F-113: /models/recommendations mounts only when the five
+    # models.recommend.* keys are in the catalog; otherwise it stays 404.
+    if all(registry.has(spec.key) for spec in RECOMMEND_SETTING_KEYS.values()):
+        app.include_router(
+            recommendations_router, dependencies=[Depends(_require_settings_token)]
+        )
     # M-018: connections and policy behind the same single gate (TM-1).
     app.state.mcp_runs = RunBindings()
     app.state.mcp_ledger = McpLedger()

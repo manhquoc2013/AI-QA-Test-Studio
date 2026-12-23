@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:03Z
-last-updated: 2026-12-23T03:45:48Z
+last-updated: 2026-12-23T04:29:08Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:03Z
@@ -49,7 +49,30 @@ completed-stages:
     artifact: docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/dev/05-dev-w1-f-121-suite-assertion-ui.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T03:45:47Z
+    completed-at: 2026-12-23T04:29:06Z
+  engineering-code-reviewer:
+    verdict: Changes-requested
+    artifact: docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: AC-31_SUCCESS_NOTE_LOST
+        description: '`ModelRecommendations.tsx:90-95,132-137,160`: the success note "Đã cập nhật …" is rendered only inside the approved suggestion row and is cleared from view by the reload `StateView`; after the refetch the approved suggestion is gone, so the operator never sees the AC-31 success confirmation. Render the note outside the suggestion list (or after reload settles), key it to `role:from_model:to_model`, and strengthen the AC-31 oracle with a post-reload DOM assertion.'
+        request_ref: AC-31
+        check: node --test tests/model_recommendations.test.ts — AC-31 case "success shows Đã cập nhật and refreshes; 409/422 shows an error and never the applied note" (green on `add29b57b` only because it regex-matches source; it must fail once it asserts the note is present in the DOM after the reload settles)
+        task_id: ses_754f737fbe266a2799bc880489798ef30c0ec0c2d3c11618093d9d758713fb68
+    completed-at: 2026-12-23T04:25:26Z
+    rework-receipt:
+      checkpoint: msg_2a12595e20016Ri266elK3Ysdp
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:03Z
@@ -72,6 +95,8 @@ feature-req: |
   scope-features: ["F-121"]
   dev-unit: ""
 clarification-notes: ""
+review-rounds:
+  engineering-code-reviewer: 1
 ---
 # Pipeline State: Test Suite & Assertion Workbench UI
 
@@ -85,8 +110,8 @@ clarification-notes: ""
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
+- engineering-code-reviewer: Changes-requested (2026-12-23)
 - engineering-qa-engineer-wave-2: running (started 2026-12-23 03:45Z)
-- engineering-code-reviewer: running (started 2026-12-23 03:45Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -96,7 +121,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1124 min against a triage budget of 26 min (its share of 306 min shared by 12 modules) (44.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1167 min against a triage budget of 26 min (its share of 306 min shared by 12 modules) (45.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
