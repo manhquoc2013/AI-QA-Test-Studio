@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:11Z
-last-updated: 2026-12-23T09:58:49Z
+last-updated: 2026-12-23T09:59:07Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:11Z
@@ -56,13 +56,13 @@ completed-stages:
     artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T09:57:25Z
+    completed-at: 2026-12-23T09:59:07Z
     rework-receipt:
-      checkpoint: msg_2a2558c0c001XMD3uHceUWHFA5
+      checkpoint: msg_2a2570d51001IRbxbGWNJ0aWg9
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 1
+      round: 2
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -99,7 +99,7 @@ requeued-at:
   engineering-code-reviewer: 2026-12-23T09:58:48.847Z
 review-rounds:
   engineering-code-reviewer: 1
-  engineering-qa-engineer-wave-2: 1
+  engineering-qa-engineer-wave-2: 2
 reopened-at: 2026-12-23T09:54:54Z
 reopened-reason: stage_rollback via update_state
 ---
