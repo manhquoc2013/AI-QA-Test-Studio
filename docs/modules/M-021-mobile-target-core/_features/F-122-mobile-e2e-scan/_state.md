@@ -3,12 +3,12 @@ feature-id: F-122
 feature-name: Mobile E2E Context Scan & Suite
 module-id: M-021
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:05Z
-last-updated: 2026-12-23T07:10:54Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T07:24:26Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:05Z
   engineering-solution-designer: 2026-12-23T03:41:18Z
@@ -22,9 +22,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
-  - engineering-code-reviewer
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -50,6 +48,42 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T07:10:53Z
+  engineering-qa-engineer-wave-2:
+    verdict: Pass
+    artifact: docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T07:23:00Z
+    validation-receipt:
+      candidate:
+        revision: c9b5b866c2b31559d723af1437a27a068193d66d
+        tree: 456c1d6e8e267a455d215580052a3d0b21cdc7bf4fa8bab686add268f4b9732a
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
+        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
+        lane: M-021/F-122
+      stage: engineering-qa-engineer-wave-2
+      session: ses_d949d96ab120222dfd2481896a35099cfa915945cb88fd3a81b8122b4751fd33
+      seat: qa-engineer
+      artifact: docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/qa/07-qa-report-w2.md
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T07:24:12Z
+    validation-receipt:
+      candidate:
+        revision: 9b52dfd53e93fd5dc02212d77a96f7980826d277
+        tree: 456c1d6e8e267a455d215580052a3d0b21cdc7bf4fa8bab686add268f4b9732a
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
+        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
+        lane: M-021/F-122
+      stage: engineering-code-reviewer
+      session: ses_602b2b8c9ae3d9ab714fd9cfa358e7ce1ea7e73a96600096d500791c0a96c710
+      seat: code-reviewer
+      artifact: docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/reviewer/08-review-report.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:05Z
@@ -84,6 +118,54 @@ review-rounds:
   engineering-code-reviewer: 3
 reopened-at: 2026-12-23T07:05:55Z
 reopened-reason: stage_rollback via update_state
+reopen-resolution:
+  reopened-at: 2026-12-23T07:05:55Z
+  closed-at: 2026-12-23T07:24:12Z
+  re-recorded:
+    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
+    - "engineering-code-reviewer: Pass (dispatched)"
+release-revision: 42db993e9bdfb0ead57992981dc2e1a08a66b1bc
+release-close-records:
+  docs/intel/knowledge/lesson/f-122-rework.md:
+    sha256: 5bd54a8adc5a99012ea8b61b312c17f671548c3ff16500e8770ecf443440f00f
+    shared: false
+  docs/intel/knowledge/retro/recurring-themes.md:
+    sha256: df4f37a8da26df19af6ec770ab80a9c3de8d615266556c13bebabcdb765cc65f
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-032--0e7979.md:
+    sha256: 6b5a27ddd9925e601c908808a950f776e54530aac2473d31f1436ed537983289
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-016--4671c2.md:
+    sha256: 742d0ccb8c428cca8abf28eb90f0e2545a6844e36c513a49cdcbc672eac18208
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-021--7667dc.md:
+    sha256: 74cc00e4e08537fb43ad2348d77bbfcda10671d817a9f2c173c218010bc4e3c9
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-011--790d31.md:
+    sha256: 6c763f51babed769a15cf6df7169366536e6dcbc52144271797d8bcf114498fc
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-010--95fe43.md:
+    sha256: 7d7592e408b8d8fb498b614eb6e4f5efa1cdc2e50f9fdcaa78066d992ced6bc2
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-033--b50c00.md:
+    sha256: a5bcc45bbc6dd61fed927302aadb56c7cf6f2dea5954a5b74e1df5356674f5b1
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-035--f20f2e.md:
+    sha256: 46cf21a000dd50d42eadaf0f6443e1479d685d28591f529514e58ca40d061979
+    shared: false
+  docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/release/10-release-note.md:
+    sha256: e24611b902b55514324c73b24180e7a5abf180a9f1742cba498f5413c7a03d95
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_target_mobile_scan.py services/agent-orchestrator/tests/test/test_target_mobile_suite.py services/agent-orchestrator/tests/test/test_target_mobile_route.py services/agent-orchestrator/tests/test/test_target_mobile_compat.py services/agent-orchestrator/tests/test/test_target_mobile_w2_edges.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Mobile E2E Context Scan & Suite
 
@@ -97,20 +179,18 @@ reopened-reason: stage_rollback via update_state
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 07:05Z)
-- engineering-code-reviewer: running (started 2026-12-23 07:06Z)
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
+- engineering-code-reviewer: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1329 min against a triage budget of 24 min (its share of 306 min shared by 13 modules) (56.5x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
