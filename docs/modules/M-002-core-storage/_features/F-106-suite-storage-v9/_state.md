@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:26Z
-last-updated: 2026-12-23T01:17:12Z
+last-updated: 2026-12-23T01:26:21Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:26Z
@@ -59,7 +59,7 @@ completed-stages:
     artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/dev/05-dev-w1-F-106-suite-storage-v9.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T01:15:27Z
+    completed-at: 2026-12-23T01:26:20Z
   utility-security-auditor-review:
     verdict: Pass
     artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/security/06-security-review.md
@@ -78,6 +78,24 @@ completed-stages:
       session: ses_fd657a673c3745c5fd043ed324419a71e9aacfb927505af70edf423f7aa2b877
       seat: security-auditor
       artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/security/06-security-review.md
+  engineering-code-reviewer:
+    verdict: Changes-requested
+    artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T01:20:58Z
+    rework-receipt:
+      checkpoint: msg_2a07cc844001ZN3bMQpOHb5JOr
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:01:26Z
@@ -102,6 +120,7 @@ feature-req: |
 clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 1
+  engineering-code-reviewer: 1
 ---
 # Pipeline State: TestSuite Storage & Schema v9
 
@@ -117,8 +136,8 @@ review-rounds:
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - utility-security-auditor-review: Pass (2026-12-23)
+- engineering-code-reviewer: Changes-requested (2026-12-23)
 - engineering-qa-engineer-wave-2: running (started 2026-12-22 10:44Z)
-- engineering-code-reviewer: running (started 2026-12-22 10:44Z)
 - utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
@@ -129,7 +148,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 976 min against a triage budget of 51 min (its share of 306 min shared by 6 modules) (19.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 985 min against a triage budget of 51 min (its share of 306 min shared by 6 modules) (19.3x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
