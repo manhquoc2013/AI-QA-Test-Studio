@@ -44,9 +44,9 @@ deps/setting keys).
 
 | # | Command (cwd) | Result | Exit |
 |---|---|---|---|
-| R1 | `python -m pytest tests/test/test_vision_scan_assist.py -q` (`services/agent-orchestrator`) | **8 passed**, 8 total (4.14s) | 0 |
-| R2 | `python -m pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_capture.py tests/test/test_vision_zero_leak.py tests/test/test_vision_grounding_guard.py -q` (`services/agent-orchestrator`) | **21 passed**, 21 total (5.15s) | 0 |
-| R3 | `python -m pytest tests/test/test_target_desktop_scan.py -q` (`services/agent-orchestrator`) | **7 passed**, 7 total (3.65s) | 0 |
+| R1 | `python -m pytest tests/test/test_vision_scan_assist.py -q` (`services/agent-orchestrator`) — typed receipt `run_call_00_KxLsK13urWktr0NnMjIy2126` (4.32s) | **8 passed**, 8 total | 0 |
+| R2 | `python -m pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_capture.py tests/test/test_vision_zero_leak.py tests/test/test_vision_grounding_guard.py -q` (`services/agent-orchestrator`) — typed receipt `run_call_00_Rvnb7nNmBefdYEf1wae56945` (5.03s) | **21 passed**, 21 total | 0 |
+| R3 | `python -m pytest tests/test/test_target_desktop_scan.py -q` (`services/agent-orchestrator`) — typed receipt `run_call_01_G9YcXi4Ch5MSJcTKyT0c8366` (4.14s) | **7 passed**, 7 total | 0 |
 | R4 | `python -m ruff check app tests` (`services/agent-orchestrator`) | `All checks passed!` | 0 |
 | R5 | `python scripts/check_layers.py` (repo root) | `check_layers: OK — 235 file(s) scanned, imports clean` | 0 |
 
