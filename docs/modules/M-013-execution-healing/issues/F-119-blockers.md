@@ -62,17 +62,39 @@ Two independent admission refusals observed on 2026-12-23 attempts (qa-engineer 
 - `services/agent-orchestrator` also remains dirty at each check with other lanes' in-flight work
   (M-032 suites/targets, M-035 learning, M-015/F-115 tests, …); no F-119 source/test file is modified.
 
+### Attempt 4 update (2026-12-23 05:5x UTC) — write-lease contention gone; refusal cause is now `validation_candidate.revision = null`
+
+- The write-lease contention cleared: three `qa-engineer` dispatches were admitted and started
+  (`ses_76730c18…`, `ses_441b257e…`, `ses_49d13e9e…`) and each failed at admission with
+  `The claim worktree holds no clean committed validation candidate, so no validator is dispatched.`
+  (no lease conflict).
+- Root cause identified from the stage record: re-recording `engineering-backend-developer-wave-1` Pass
+  (`sdlc_stage_done`, 05:57:55Z and 05:58:52Z) returns `validation_candidate.revision = null` with reason
+  `changed paths outside this lane's declared delivery keep the claim worktree from a clean commit` and
+  `files` = the untracked/in-flight M-033 export files
+  `services/agent-orchestrator/app/export/{__init__,document,markdown,ooxml,pdf}.py`
+  (`writers`: "no lane session wrote this"). `left_uncommitted.outside_delivery` also lists other lanes'
+  uncommitted `_state.md` / `docs/intel/_intake/outcomes/*.json` files.
+  The validator dispatch reads this stored candidate from the producing stage's Pass record, so the tree must
+  be clean when `engineering-backend-developer-wave-1` Pass is recorded.
+- At 05:5x UTC the following paths were dirty in `services/agent-orchestrator` (all other lanes, none F-119):
+  `app/export/__init__.py`, `app/export/document.py`, `app/export/markdown.py` (staged),
+  `app/export/ooxml.py`, `app/export/pdf.py`, `app/api/exports_router.py`, `app/api/server.py`,
+  `app/evidence/campaign_report.py`, `app/evidence/report.py`, `app/repository/repository.py`,
+  `app/llm/factory.py` — M-033 backend-developer (`ses_9279cb65…`, WO-m033-export-docs #308) actively writing.
+
 ## Next action (owner: next software-project-manager on M-013/F-119)
 
-1. Re-dispatch `qa-engineer` for `engineering-qa-engineer-wave-2` (same output_artifact and the B2
-   no-deferral-wording constraint below) at a moment when NO live contract holds `app/agents/test_architect.py`,
-   `app/generator/api_test.py` or `app/schemas/test_artifact.py` AND `git status --short -- services/agent-orchestrator`
-   is empty. A dispatch attempt returns in <=240 s with the exact holder when it is refused; one clean window is enough.
-2. B2 constraint for the fresh report: AC-61..AC-67 bullets state measured PASS with concrete oracle test names
-   in backticks; no lowercase "pending"/"awaiting"/"deferred"/"TBD" in prose; stored column value written as the
-   uppercase literal `PENDING_APPROVAL` only (the accepted AC-64 bullet "PENDING row" is the pattern).
+1. Wait until `git status --porcelain -- services` is empty (M-033 export lane commits its files; P9 sweeps docs),
+   then record `sdlc_stage_done` Pass for `engineering-backend-developer-wave-1` again (artifact
+   `dev/05-dev-w1-f-119-recurrent-failure-healing.md`) and CHECK the returned `validation_candidate.revision`
+   is non-null. Only a non-null revision lets the validator dispatch.
+2. Then dispatch `qa-engineer` for `engineering-qa-engineer-wave-2` (output_artifact
+   `qa/07-qa-report-w2.md`, write_scope that one path) with the B2 constraint: AC-61..AC-67 bullets state
+   measured PASS with concrete oracle test names in backticks; no lowercase "pending"/"awaiting"/"deferred"/"TBD"
+   in prose; stored column value written as the uppercase literal `PENDING_APPROVAL` only.
 3. Record `sdlc_stage_done` Pass for `engineering-qa-engineer-wave-2`, commit the feature docs by pathspec
    (`qa/07-qa-report-w2.md`, this file), then release (`current-stage=released` not reached yet).
-4. Structural fix for the platform (not in this seat's grant): the stage contract's write scope should be the
-   stage artifact (`qa/07-qa-report-w2.md`) for verification-only stages, or validator stages should run outside
-   the shared worktree, so the C3 shared path set stops serialising ~16 lanes.
+4. Structural fix for the platform (not in this seat's grant): compute the validator candidate from the lane's
+   declared delivery only, or run validators outside the shared worktree, so other lanes' in-flight files stop
+   invalidating this lane's candidate.
