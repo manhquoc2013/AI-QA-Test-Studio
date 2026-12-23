@@ -10,7 +10,7 @@ depends-on:
   - M-015
 blocked-by: []
 created: 2026-12-22T03:10:42Z
-last-updated: 2026-12-23T03:31:33Z
+last-updated: 2026-12-23T04:47:32Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T03:10:42Z
@@ -83,7 +83,7 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-022-desktop-target/reviewer/08-review-report.md
 kpi:
-  tokens-total: 28318373
+  tokens-total: 30599191
   cycle-time-start: 2026-12-22T03:10:42Z
   tokens-by-stage:
     engineering-qa-engineer-wave-1: 1229504
@@ -91,7 +91,7 @@ kpi:
     engineering-code-reviewer: 1881031
     engineering-business-analyst: 3056196
     engineering-solution-designer: 1606314
-    engineering-backend-developer-wave-1: 3742955
+    engineering-backend-developer-wave-1: 2280818
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -103,8 +103,8 @@ kpi:
     engineering-code-reviewer: 0.0501
     engineering-business-analyst: 0.0747
     engineering-solution-designer: 0.0476
-    engineering-backend-developer-wave-1: 0.0891
-  cost-usd: 0.6766
+    engineering-backend-developer-wave-1: 0.0686
+  cost-usd: 0.7452
   model-by-stage:
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-2: etc-ai/deepseek-flash
@@ -122,6 +122,7 @@ kpi:
   first-code-at: 2026-12-22T03:42:11.642Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/test_target_desktop.py
+  first-code-latency-ms: 83384923
 escalated-from-class: ""
 new-aggregate-unjustified: ""
 rework-count:

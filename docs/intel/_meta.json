@@ -535,10 +535,10 @@
       "version": 1
     },
     "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/_state.md": {
-      "content_hash": "sha256:c5efdc570d99b511b2f265de643e1becf37a645f215f5139b06b2c732ef3c773",
-      "last_modified": "2026-12-23T02:51:05Z",
+      "content_hash": "sha256:1fddccc221d3a7746418a8d2dc8db2464a62d503570e8cbcaeb3880f8dceefad",
+      "last_modified": "2026-12-23T04:47:53Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:27aaf8ca277d137820bc4971f845e26cf94e0d4d405beb258f6c09745eb2f8b7",
@@ -896,14 +896,21 @@
     },
     "docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:305a3a4018dbdf123a5c50ae3cb1ad98a002046d8d159bd9032c22b68c1a7600",
-      "last_modified": "2026-12-23T04:30:42Z",
+      "last_modified": "2026-12-23T04:51:01Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
+      "rework": {
+        "archived": "docs/modules/M-032-test-suite-assertion/.archive/2026-12-23T04-51-05Z-signed-copy/qa/07-qa-report-w1.md",
+        "opened_at": "2026-12-23T04:51:05Z",
+        "opened_by": "engineering-backend-developer-wave-1",
+        "seat": "qa-engineer",
+        "stage": "engineering-qa-engineer-wave-1"
+      },
       "signed_blob": "80d68c1d7f8e6cafb0b038420a3e6a1bb5dcc167",
       "signed_stage": "engineering-qa-engineer-wave-1",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-034-model-router/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:4a289e8e1f6078cf35aa2d0d83abaafdef4c1eb8dfab13e4ae6de67e56f11b06",

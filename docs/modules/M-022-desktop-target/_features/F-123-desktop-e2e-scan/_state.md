@@ -8,15 +8,12 @@ depends-on: []
 blocked-by:
   - engineering-backend-developer-wave-1
 created: 2026-12-22T09:02:10Z
-last-updated: 2026-12-23T04:47:28Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T04:47:53Z
+current-stage: engineering-qa-engineer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:10Z
   engineering-solution-designer: 2026-12-23T01:50:12Z
-  engineering-qa-engineer-wave-1: 2026-12-23T02:51:05Z
-  engineering-backend-developer-wave-1: 2026-12-23T03:13:01Z
-  engineering-qa-engineer-wave-2: 2026-12-23T03:14:53Z
-  engineering-code-reviewer: 2026-12-23T03:14:53Z
+  engineering-qa-engineer-wave-1: 2026-12-23T04:47:53Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -24,8 +21,10 @@ project: ""
 docs-path: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan
 intel-path: docs/intel
 stages-queue:
-  - engineering-qa-engineer-wave-2
+  - engineering-qa-engineer-wave-1
+  - engineering-backend-developer-wave-1
   - engineering-code-reviewer
+  - engineering-qa-engineer-wave-2
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -40,46 +39,6 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T02:01:58Z
-  engineering-qa-engineer-wave-1:
-    verdict: Pass
-    artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w1.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T03:13:00Z
-  engineering-backend-developer-wave-1:
-    verdict: Blocked
-    artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/dev/05-dev-w1-f-123-desktop-e2e-scan.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T04:47:28Z
-  engineering-code-reviewer:
-    verdict: Changes-requested
-    artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    blockers:
-      - code: SCAN_RELOCATE_SNAPSHOT_NOT_FATAL
-        description: Mid-scan snapshot failure inside `_relocate` (app/targets/desktop.py:917,925) is caught as a budgeted act error (:954-969) instead of the fatal partial-unsaved path; scan persists a partial SiteModel and upserts suite membership. Fix per report; add relocation regression oracle.
-        request_ref: AC-16
-        check: "fail_snapshot_at=4 on BASE_SCREENS: scan returns success and writes site_models/suite_cases rows on 2af5907b0; regression case red on 2af5907b0 (`pytest tests/test/test_target_desktop_scan.py -q`, cwd services/agent-orchestrator)."
-        task_id: ses_69540d955a86b8572630cc6e0fdee733df0d40565f743ba5aa7fe72f80dffb1c
-      - code: ORACLE_GAPS_AC16_AC19
-        description: Oracle omits `error_count`/`error_code` from RESULT_FIELDS, has no mid-scan snapshot/TOOL_UNAVAILABLE partial scenario (contradicting qa/07-qa-report-w1.md:35), and test_ac18 only drives main-loop fail_snapshot_at=2. Update oracle and QA report row.
-        request_ref: AC-19
-        check: tests/test/test_target_desktop_scan.py:54-63 (8 of 10 AC-19 fields), :528-588, :648-665 pass on 2af5907b0 without covering AC-16 snapshot-partial semantics; TOOL_UNAVAILABLE only at :424/:428, :701/:709.
-        task_id: ses_69540d955a86b8572630cc6e0fdee733df0d40565f743ba5aa7fe72f80dffb1c
-    completed-at: 2026-12-23T03:27:55Z
-    rework-receipt:
-      checkpoint: msg_2a0f0f2b8001y15UYybacNKxaY
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 1
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:10Z
@@ -90,7 +49,7 @@ kpi:
   lane-class: C3
 escalated-from-class: ""
 rework-count:
-  engineering-qa-engineer-wave-1: 1
+  engineering-qa-engineer-wave-1: 2
 locked-fields: []
 version: 1
 partial-redo: []
@@ -104,7 +63,9 @@ feature-req: |
   dev-unit: ""
 clarification-notes: ""
 requeued-at:
-  engineering-qa-engineer-wave-1: 2026-12-23T02:51:05.417Z
+  engineering-qa-engineer-wave-1: 2026-12-23T04:47:53.786Z
+  engineering-backend-developer-wave-1: 2026-12-23T04:47:53.786Z
+  engineering-code-reviewer: 2026-12-23T04:47:53.786Z
 review-rounds:
   engineering-qa-engineer-wave-1: 1
   engineering-code-reviewer: 1
@@ -119,16 +80,16 @@ review-rounds:
 
 - engineering-business-analyst: Pass (2026-12-23)
 - engineering-solution-designer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-1: Pass (2026-12-23)
-- engineering-backend-developer-wave-1: Blocked (2026-12-23)
-- engineering-code-reviewer: Changes-requested (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 03:14Z)
+- engineering-qa-engineer-wave-1: running (started 2026-12-23 04:47Z)
+- engineering-backend-developer-wave-1: queued
+- engineering-code-reviewer: queued
+- engineering-qa-engineer-wave-2: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/module-brief.md`.
+**engineering-qa-engineer-wave-1** — Ready to start. Input: `docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/module-brief.md`.
 
 ## Next Action
 
@@ -140,7 +101,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 | Blocked stage | Recorded verdict |
 |---|---|
-| engineering-backend-developer-wave-1 | Blocked |
+| engineering-backend-developer-wave-1 | — |
 
 ## Wave Tracker
 
