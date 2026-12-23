@@ -273,6 +273,13 @@
       "locked_fields": [
         "content_hash"
       ],
+      "rework": {
+        "archived": "docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/.archive/2026-12-23T05-15-39Z-signed-copy/qa/07-qa-report-w1.md",
+        "opened_at": "2026-12-23T05:15:39Z",
+        "opened_by": "engineering-backend-developer-wave-1",
+        "seat": "qa-engineer",
+        "stage": "engineering-qa-engineer-wave-1"
+      },
       "signed_blob": "ba43700b829d438806dc4e9ad9600c4111e5097d",
       "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 1

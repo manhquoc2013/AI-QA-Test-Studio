@@ -1,0 +1,101 @@
+[
+  {
+    "ac_id": "AC-1",
+    "feature": "F-110",
+    "file": "services/agent-orchestrator/tests/test/test_export_formats.py",
+    "test_name": "test_f110_ac1_four_formats_valid_documents_mime_and_filename",
+    "layer": "acceptance",
+    "status": "red-expected",
+    "evidence": "Authored and executed on HEAD 674c00542 (cwd services/agent-orchestrator, receipt run_call_00_uxuGZcaln52HPg1cV9Ed3337): 11 failed / 11 total, expected RED — GET /projects/P1/exports/{md,docx,xlsx,pdf} returns 404 because app/export and the export route do not exist yet."
+  },
+  {
+    "ac_id": "AC-2",
+    "feature": "F-110",
+    "file": "services/agent-orchestrator/tests/test/test_export_document.py",
+    "test_name": "test_f110_ac2_iso29119_case_spec_content_order_unicode",
+    "layer": "acceptance",
+    "status": "red-expected",
+    "evidence": "Authored and executed on HEAD 674c00542 (receipt run_call_00_uxuGZcaln52HPg1cV9Ed3337): RED as expected — export route absent (404). Asserts case id/code/title/objective/test_type/priority/preconditions/ordered steps/postconditions, Vietnamese/emoji text, story->scenario->case order across all four formats."
+  },
+  {
+    "ac_id": "AC-3",
+    "feature": "F-110",
+    "file": "services/agent-orchestrator/tests/test/test_export_document.py",
+    "test_name": "test_f110_ac3_execution_results_latest_run_evidence_and_status_counts",
+    "layer": "acceptance",
+    "status": "red-expected",
+    "evidence": "Authored and executed on HEAD 674c00542 (receipt run_call_00_uxuGZcaln52HPg1cV9Ed3337): RED as expected — export route absent (404). Fixture seeds latest-run ordering, tampered/zero-byte/unsafe evidence, 'no run'/'no evidence', PASS/FAIL/NOT_RUN/total counts and same-timestamp rowid tie-break."
+  },
+  {
+    "ac_id": "AC-4",
+    "feature": "F-110",
+    "file": "services/agent-orchestrator/tests/test/test_export_formats.py",
+    "test_name": "test_f110_ac4_cross_format_consistency_and_repeatability",
+    "layer": "acceptance",
+    "status": "red-expected",
+    "evidence": "Authored and executed on HEAD 674c00542 (receipt run_call_00_uxuGZcaln52HPg1cV9Ed3337): RED as expected — export route absent (404). Asserts identical case sequence across formats, byte-stability except generated_at, fixed 1980-01-01 ZIP timestamps and zero DB writes."
+  },
+  {
+    "ac_id": "AC-5",
+    "feature": "F-110",
+    "file": "services/agent-orchestrator/tests/test/test_export_route.py",
+    "test_name": "test_f110_ac5_export_route_auth_not_found_bad_format_empty_project_read_only",
+    "layer": "acceptance",
+    "status": "red-expected",
+    "evidence": "Authored and executed on HEAD 674c00542 (receipt run_call_00_uxuGZcaln52HPg1cV9Ed3337): RED as expected — route unmounted so the missing-token probe answers 404 instead of 401. Asserts 401 Bearer gate, 404 not_found, 422 invalid_format+allowed, 0-case export total 0 and no DB writes."
+  },
+  {
+    "ac_id": "AC-6",
+    "feature": "F-110",
+    "file": "services/agent-orchestrator/tests/test/test_export_formats.py",
+    "test_name": "test_f110_ac6_hostile_text_escaped_xml_wellformed_no_secret_leak",
+    "layer": "acceptance",
+    "status": "red-expected",
+    "evidence": "Authored and executed on HEAD 674c00542 (receipt run_call_00_uxuGZcaln52HPg1cV9Ed3337): RED as expected — export route absent (404). Hostile fixture round-trips as text, XML stays well-formed, markdown has no raw script, PDF has no JS/OpenAction tokens, env secret and absolute tmp path absent."
+  },
+  {
+    "ac_id": "AC-7",
+    "feature": "F-111",
+    "file": "services/agent-orchestrator/tests/test/test_video_report_embedding.py",
+    "test_name": "test_f111_ac7_video_controls_source_mime_and_csp_media_scope",
+    "layer": "acceptance",
+    "status": "red-expected",
+    "evidence": "Authored and executed on HEAD 674c00542 (receipt run_call_00_uxuGZcaln52HPg1cV9Ed3337): RED as expected — app/evidence/report.py:230 emits <h2>Video</h2> without id=video and hardcodes type=video/webm; CSP at report.py:18 lacks media-src 'self' file:."
+  },
+  {
+    "ac_id": "AC-8",
+    "feature": "F-111",
+    "file": "services/agent-orchestrator/tests/test/test_video_report_embedding.py",
+    "test_name": "test_f111_ac8_offline_video_scaffold_download_link_no_script_remote",
+    "layer": "acceptance",
+    "status": "red-expected",
+    "evidence": "Authored and executed on HEAD 674c00542 (receipt run_call_00_uxuGZcaln52HPg1cV9Ed3337): RED as expected — report.py:228-235 renders no download fallback anchor for clip.mp4/webm. Static offline assertions only; manual Chrome/Edge/Firefox playback is deferred to QA wave 2."
+  },
+  {
+    "ac_id": "AC-9",
+    "feature": "F-111",
+    "file": "services/agent-orchestrator/tests/test/test_video_report_embedding.py",
+    "test_name": "test_f111_ac9_no_valid_video_keeps_report_intact_and_never_raises",
+    "layer": "acceptance",
+    "status": "red-expected",
+    "evidence": "Authored and executed on HEAD 674c00542 (receipt run_call_00_uxuGZcaln52HPg1cV9Ed3337): RED as expected — case (d) zero-byte empty.webm is accepted by verify_bundle_dir and report.py:228 still renders <video> for it. (a) no video entry, (b) missing file, (c) tampered bytes, (e) corrupt manifest pass with no video section; status line stays unchanged."
+  },
+  {
+    "ac_id": "AC-10",
+    "feature": "F-111",
+    "file": "services/agent-orchestrator/tests/test/test_video_report_embedding.py",
+    "test_name": "test_f111_ac10_campaign_report_video_links_only_for_valid_videos",
+    "layer": "acceptance",
+    "status": "red-expected",
+    "evidence": "Authored and executed on HEAD 674c00542 (receipt run_call_00_uxuGZcaln52HPg1cV9Ed3337): RED as expected — app/evidence/campaign_report.py evidence cell emits no report.html#video link (hrefs list has no '#video'). Asserts links only for valid clip.webm case, relative and inside the case bundle."
+  },
+  {
+    "ac_id": "AC-11",
+    "feature": "F-111",
+    "file": "services/agent-orchestrator/tests/test/test_video_report_embedding.py",
+    "test_name": "test_f111_ac11_hostile_manifest_names_never_reach_src_href",
+    "layer": "acceptance",
+    "status": "red-expected",
+    "evidence": "Authored and executed on HEAD 674c00542 (receipt run_call_00_uxuGZcaln52HPg1cV9Ed3337): RED as expected — hostile name tokens and symlink never reach any src/href attr, but the valid good.mp4 control lacks type=video/mp4 (report.py:233 hardcodes video/webm) and the campaign report has no video link yet."
+  }
+]
