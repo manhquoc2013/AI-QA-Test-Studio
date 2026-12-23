@@ -3,27 +3,26 @@ feature-id: F-123
 feature-name: Desktop Accessibility Scan & Suite
 module-id: M-022
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:10Z
-last-updated: 2026-12-23T10:29:07Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T11:31:39Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:10Z
   engineering-solution-designer: 2026-12-23T01:50:12Z
   engineering-qa-engineer-wave-1: 2026-12-23T04:47:53Z
   engineering-backend-developer-wave-1: 2026-12-23T04:55:15Z
-  engineering-code-reviewer: 2026-12-23T09:58:39Z
-  engineering-qa-engineer-wave-2: 2026-12-23T10:00:03Z
+  engineering-qa-engineer-wave-2: 2026-12-23T11:25:09Z
+  engineering-code-reviewer: 2026-12-23T11:26:17Z
 output-mode: lean
 repo-type: mono
 repo-path: .
 project: ""
 docs-path: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -51,32 +50,21 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T10:04:56Z
   engineering-qa-engineer-wave-2:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T10:29:05Z
-    rework-receipt:
-      checkpoint: msg_2a2727e52001vn1h00Wq9MtcyJ
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 5
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-23T11:26:16Z
     validation-receipt:
       candidate:
-        revision: 96290c96b4d0c18b2e68cc7a68fdbb7b3faab513
-        tree: e48eb0f0e4a59894ec187bda237396c02a8249d14c177ffd1258ca03bd9bdbfb
+        revision: 3ff9069b7bbb08af6cec2f3c257a80342561ba76
+        tree: 03d2ec909b057328886aeed3e18e062e5880169a2662dc515b3af36ed47f2c3f
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: cab1fe1d69b52f154f1377660586e58473d4a878a4cf76249c7f0d437f16c7ca
-        inputs: 239071d8c5331937a98ae17ed2c4331a92c5888d53f8c187b13f5247cc88e264
+        gates: 2016f4bdc6f71b3f9d8d61b95c7937c1f5d8cad67503766bcf56c220f2ab9440
+        inputs: a8f5d3610d80970936b011bbf4670d865a486f64a677f90281224ab8b953f846
         lane: M-022/F-123
       stage: engineering-qa-engineer-wave-2
-      session: ses_307f6f9d87aaa671ffc4213c3209072d1d31b614059bbb5396d03c3642929148
+      session: ses_e0a350554cefe9700f6598f50c210cfe04f9f254490c8da1446507c1e246c39f
       seat: qa-engineer
       artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w2.md
   engineering-code-reviewer:
@@ -84,17 +72,17 @@ completed-stages:
     artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T10:06:01Z
+    completed-at: 2026-12-23T11:28:59Z
     validation-receipt:
       candidate:
-        revision: 6cf281fcb7a4b3793a50619cddf3baf8f74f4aff
-        tree: bf255f60dd162909e58b9744b1caa1a2bf0638707d5beb6bf870be8f2a2cc941
+        revision: 3ff9069b7bbb08af6cec2f3c257a80342561ba76
+        tree: 03d2ec909b057328886aeed3e18e062e5880169a2662dc515b3af36ed47f2c3f
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 5ba99d2612303163f14650d37b2bcea6e140d6f96e56e09a09990ce0468fcaba
-        inputs: f0c2e6b6053ddf0747b7e973346ef1f03f329ab3c62fdb0691f8320e5fdf0f2a
+        gates: 2016f4bdc6f71b3f9d8d61b95c7937c1f5d8cad67503766bcf56c220f2ab9440
+        inputs: a8f5d3610d80970936b011bbf4670d865a486f64a677f90281224ab8b953f846
         lane: M-022/F-123
       stage: engineering-code-reviewer
-      session: ses_69540d955a86b8572630cc6e0fdee733df0d40565f743ba5aa7fe72f80dffb1c
+      session: ses_91c4a43b98264b92fa905fd74fec0ffa15516b6de37123ba9fda27a9ee072871
       seat: code-reviewer
       artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/reviewer/08-review-report.md
 kpi:
@@ -108,7 +96,8 @@ kpi:
 escalated-from-class: ""
 rework-count:
   engineering-qa-engineer-wave-1: 2
-  engineering-code-reviewer: 2
+  engineering-code-reviewer: 3
+  engineering-qa-engineer-wave-2: 1
 locked-fields: []
 version: 1
 partial-redo: []
@@ -124,11 +113,47 @@ clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-23T04:47:53.786Z
   engineering-backend-developer-wave-1: 2026-12-23T04:47:53.786Z
-  engineering-code-reviewer: 2026-12-23T10:04:58.833Z
+  engineering-code-reviewer: 2026-12-23T11:25:09.500Z
+  engineering-qa-engineer-wave-2: 2026-12-23T11:25:09.500Z
 review-rounds:
   engineering-qa-engineer-wave-1: 1
   engineering-code-reviewer: 1
   engineering-qa-engineer-wave-2: 5
+reopened-at: 2026-12-23T11:25:09Z
+reopened-reason: stage_rollback via update_state
+reopen-resolution:
+  reopened-at: 2026-12-23T11:25:09Z
+  closed-at: 2026-12-23T11:28:59Z
+  re-recorded:
+    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
+    - "engineering-code-reviewer: Pass (dispatched)"
+release-revision: 3ff9069b7bbb08af6cec2f3c257a80342561ba76
+release-close-records:
+  docs/intel/knowledge/lesson/f-123-rework.md:
+    sha256: e07b5fac4010f7bcb54aa6456da203ed7d502dcb17402118139e584b071baeb0
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-013--230dbb.md:
+    sha256: b88315d621ad4a146fac472fba5b88651d3117db1c89a751a2af926639713670
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-022--3e32ad.md:
+    sha256: 3469e3a52b34fd9568f465929961bda8f6b4eb4986a4d48f0d03d1ce34fc2963
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-002--407bf4.md:
+    sha256: 54d811aee7f2d11f7e1d4530e41348ab2bf361397fe69916cdff24380064672a
+    shared: false
+  docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/release/10-release-note.md:
+    sha256: ad8039ff2bd74a7738b7b610817bb2b37363a2cdc85d606fa9d8b11c0027e9ba
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_target_desktop_scan.py services/agent-orchestrator/tests/test/test_target_desktop.py services/agent-orchestrator/tests/test/test_target_desktop_evidence.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Desktop Accessibility Scan & Suite
 
@@ -142,20 +167,18 @@ review-rounds:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1527 min against a triage budget of 22 min (its share of 306 min shared by 14 modules) (69.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 

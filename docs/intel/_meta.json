@@ -648,10 +648,10 @@
       "version": 1
     },
     "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/_state.md": {
-      "content_hash": "sha256:dfbef56604079bf2a36cc38e51f83e34b8405be95b3d027125eb0eacb9f809be",
-      "last_modified": "2026-12-23T09:58:39Z",
+      "content_hash": "sha256:64c32c008b672a51432d90171b67c38063a541844fa315feac75bd59dfb576eb",
+      "last_modified": "2026-12-23T11:23:49Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 3
+      "version": 4
     },
     "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:3e54d0aa0366d1c2baf0078e5f6a613ef6c3e1811b49d31b4c500363474ebc06",
@@ -663,6 +663,17 @@
       "signed_blob": "ce40c500ef8c032a370383bf0d86e792861db275",
       "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 3
+    },
+    "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:01cde3fb60df5f438475949fe902e2e0e01f354e041b16e4ce5de98f182d91ff",
+      "last_modified": "2026-12-23T11:23:36Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "68d555cfb3f827d6ff4500cbe9abe7f6ce680302",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
     },
     "docs/modules/M-022-desktop-target/_state.md": {
       "content_hash": "sha256:b9ae698e18eb875aea1090695faa7ba6d721b1ec74df4afa6beccd4a672b3f43",

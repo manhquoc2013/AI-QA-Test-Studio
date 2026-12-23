@@ -43,3 +43,10 @@ F-106 delivery commits `3855b480b`, `0d3ca18b1`, `67391f2aa` touch only `app/sto
 Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` already carries AC-1..AC-19 plus AC-20..AC-26 (rows at lines 21-27, verbatim from the feature `qa/acceptance-map.json`; committed `77dca2ebd`). No append was needed in this attempt; `git status --porcelain` on the path is empty.
 
 ## Verdict — Pass (all gates green on HEAD 9b132ed59; 18/18 oracle, 96/96 pins, ruff + check_layers exit 0)
+
+## Addendum (attempt 12, revision e063aee45)
+
+- Fresh receipts executed in this session on e063aee45 (verification gate): AC-20..AC-26 exact-file oracle (cwd `services/agent-orchestrator`, `pytest tests/test/test_suite_migration_v10.py tests/test/test_suite_storage.py -q`) → 18 passed / 18 total, exit 0, receipt `run_call_00_AkMdpjmYokaUPJiXSpu77357`; 14 AC-24 pinned files → 96 passed / 96 total, exit 0, receipt `run_call_01_um2q2gFEqCyade2o0fLm5462`; `python -m ruff check app tests` → exit 0 (`All checks passed!`); `python scripts/check_layers.py` → exit 0 (`check_layers: OK — 235 file(s) scanned, imports clean`).
+- Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` carries AC-1..AC-19 plus verbatim AC-20..AC-26 (lines 21-27); no product source or oracle test edited in this attempt; `docs/intel/_run-claim.json` untouched.
+- Engine refusal quoted from prior Pass attempts: "Pass not accepted: 2 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view". The two affected files are the M-032 evidence files (F-108/F-109) `_evidence.json`, changed by parallel M-032 lanes (not this QA seat). Raised as the single SEAT_MUTATION_SHADOW blocker routed to software-project-manager; not a product defect and no product check is red.
+- Verdict returned: Changes-requested (single blocker SEAT_MUTATION_SHADOW, routed to software-project-manager; all F-106 gates green on e063aee45).

@@ -10,7 +10,7 @@ depends-on:
   - M-015
 blocked-by: []
 created: 2026-12-22T03:10:42Z
-last-updated: 2026-12-23T10:29:10Z
+last-updated: 2026-12-23T11:24:37Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T03:10:42Z
@@ -83,12 +83,12 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-022-desktop-target/reviewer/08-review-report.md
 kpi:
-  tokens-total: 63039281
+  tokens-total: 68901638
   cycle-time-start: 2026-12-22T03:10:42Z
   tokens-by-stage:
     engineering-qa-engineer-wave-1: 1282056
-    engineering-qa-engineer-wave-2: 1074573
-    engineering-code-reviewer: 4625034
+    engineering-qa-engineer-wave-2: 612603
+    engineering-code-reviewer: 5249754
     engineering-business-analyst: 3056196
     engineering-solution-designer: 1606314
     engineering-backend-developer-wave-1: 956189
@@ -99,12 +99,12 @@ kpi:
   lane-class: ""
   cost-by-stage:
     engineering-qa-engineer-wave-1: 0.0311
-    engineering-qa-engineer-wave-2: 0.026
-    engineering-code-reviewer: 0.1325
+    engineering-qa-engineer-wave-2: 0.0147
+    engineering-code-reviewer: 0.1409
     engineering-business-analyst: 0.0747
     engineering-solution-designer: 0.0476
     engineering-backend-developer-wave-1: 0.0237
-  cost-usd: 1.6275000000000002
+  cost-usd: 1.7831000000000001
   model-by-stage:
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-2: etc-ai/deepseek-flash

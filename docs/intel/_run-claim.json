@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T11:20:56.038Z",
+  "last_modified_at": "2026-12-23T11:31:54.913Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -696,7 +696,7 @@
       "status": "in_progress",
       "claimed_by": "tab-c4754c8b81f91e52",
       "claimed_at": "2026-12-23T10:43:01.959Z",
-      "heartbeat_at": "2026-12-23T11:20:09.302Z",
+      "heartbeat_at": "2026-12-23T11:31:38.506Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:18.161Z",
       "completed_at": null,
@@ -798,7 +798,7 @@
       "status": "in_progress",
       "claimed_by": "tab-4b7a87c4727b2d2e",
       "claimed_at": "2026-12-23T09:57:39.760Z",
-      "heartbeat_at": "2026-12-23T11:17:48.481Z",
+      "heartbeat_at": "2026-12-23T11:31:54.911Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:57.798Z",
       "completed_at": null,
@@ -878,13 +878,13 @@
     "M-022/F-123": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "orphaned",
-      "claimed_by": null,
-      "claimed_at": "2026-12-23T09:57:43.008Z",
-      "heartbeat_at": "2026-12-23T11:05:07.367Z",
+      "status": "done",
+      "claimed_by": "tab-ed82ac1a52ef5711",
+      "claimed_at": "2026-12-23T11:23:05.137Z",
+      "heartbeat_at": "2026-12-23T11:31:46.186Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:39:05.105Z",
-      "completed_at": null,
+      "completed_at": "2026-12-23T11:31:46.186Z",
       "auto_pass_count": 0,
       "attempt": 1,
       "name": "Desktop Accessibility Scan & Suite",
@@ -894,7 +894,7 @@
       "claimed_host": null,
       "claimed_host_id": null,
       "previous_claimed_by": "tab-ed82ac1a52ef5711",
-      "restored_at": "2026-12-23T09:57:43.008Z"
+      "restored_at": "2026-12-23T11:23:05.137Z"
     },
     "M-025/F-124": {
       "depends_on": [],
@@ -1622,9 +1622,11 @@
     },
     "tab-ed82ac1a52ef5711": {
       "started_at": "2026-12-23T01:39:05.105Z",
-      "last_seen": "2026-12-23T11:05:07.367Z",
+      "last_seen": "2026-12-23T11:31:46.186Z",
       "claimed_modules": [],
-      "completed_modules": [],
+      "completed_modules": [
+        "M-022/F-123"
+      ],
       "failed_modules": [],
       "skipped_modules": []
     },
@@ -1845,7 +1847,7 @@
     },
     "tab-4b7a87c4727b2d2e": {
       "started_at": "2026-12-23T04:14:15.865Z",
-      "last_seen": "2026-12-23T11:17:48.481Z",
+      "last_seen": "2026-12-23T11:31:54.911Z",
       "claimed_modules": [
         "M-013/F-119"
       ],
@@ -1863,7 +1865,7 @@
     },
     "tab-c4754c8b81f91e52": {
       "started_at": "2026-12-23T04:24:56.324Z",
-      "last_seen": "2026-12-23T11:20:09.302Z",
+      "last_seen": "2026-12-23T11:31:38.506Z",
       "claimed_modules": [
         "M-002/F-106"
       ],
@@ -1880,5 +1882,5 @@
       "skipped_modules": []
     }
   },
-  "version": 4099
+  "version": 4144
 }
