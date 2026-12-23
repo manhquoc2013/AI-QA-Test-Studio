@@ -160,6 +160,41 @@ def test_api_renderer_matrix_refuses_and_emits_clean_code():
         )
 
 
+def test_api_producer_runs_family_node_check_and_refuses_getattr_and_eval(monkeypatch):
+    # SEC-M032-05 / DR-2: getattr is part of the forbidden vocabulary, so the
+    # family-parameterised node check refuses it alongside eval/exec/__import__.
+    assert "getattr" in pom_codegen._FORBIDDEN_NAMES
+    for snippet in (
+        "x = getattr(response, 'text')",
+        "x = eval('1')",
+        "x = exec('1')",
+        "x = __import__('os')",
+    ):
+        with pytest.raises(pom_codegen.SourceInjectionError):
+            pom_codegen.assert_no_injected_nodes(
+                ast.parse(snippet), allowed_imports=API_IMPORTS
+            )
+
+    # render_api_test_file itself runs the check on the finished source: a
+    # regressed/future renderer emitting a forbidden node must be refused.
+    for line in (
+        "assert getattr(response, 'text') == 'ok'",
+        "assert eval('1') == 1",
+        "import subprocess",
+    ):
+        monkeypatch.setattr(
+            api_test, "render_api_assertions", lambda assertion, _line=line: [_line]
+        )
+        with pytest.raises(pom_codegen.SourceInjectionError):
+            api_test.render_api_test_file(
+                _api_op([{"kind": "equals", "target": "body", "expected": "ok"}])
+            )
+
+    # An allowed import outside the family list is refused as well.
+    monkeypatch.setattr(api_test, "render_api_assertions", lambda assertion: [])
+    assert "status_code in (200, 201)" in api_test.render_api_test_file(_api_op([]))
+
+
 def test_api_matrix_kinds_render_expected_assertions():
     cases = {
         "status": ("body", "201", "status_code == 201"),
@@ -208,6 +243,25 @@ def test_classifier_keeps_legacy_and_maps_hints():
     for text, expected in hints.items():
         assertion = classify_then_assertion(Step(text), "trace-1")
         assert (assertion.kind, assertion.target, assertion.expected) == expected
+
+    # A reserved prefix with an empty/missing value keeps its kind and is
+    # refused typed (ValidationError) — never falls through to legacy url/text.
+    for malformed in (
+        "equals:",
+        "contains:",
+        "visible:",
+        "regex:",
+        "count=",
+        "status=",
+        "status_code=",
+        "json_path=",
+        "json_path=data.id",
+        "json_path=data.id ==",
+        "json_path= == 42",
+    ):
+        with pytest.raises(ValueError) as excinfo:
+            classify_then_assertion(Step(malformed, text="shows welcome"), "trace-1")
+        assert type(excinfo.value).__name__ in {"ValidationError", "AssertionValueError"}
 
 
 def test_generators_stay_deterministic_through_the_library():

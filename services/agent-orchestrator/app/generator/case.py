@@ -104,20 +104,24 @@ def classify_then_assertion(then_step: Any, trace: str) -> Assertion:
     for prefix, kind in _NAMED_HINTS:
         if text.startswith(prefix):
             rest = text[len(prefix) :].strip()
-            if rest:
-                return Assertion(kind=kind, target=target, expected=rest)
+            # A malformed reserved hint keeps its kind: Assertion validation or
+            # the renderer refuses it typed with 0 lines; never legacy fallback.
+            return Assertion(kind=kind, target=target, expected=rest)
     if text.startswith("json_path="):
         body = text[len("json_path=") :]
-        if "==" in body:
-            path, _, value = body.partition("==")
-            path_text, value_text = path.strip(), value.strip()
-            if path_text and value_text:
-                return Assertion(kind="json_path", target=path_text, expected=value_text)
+        path, sep, value = body.partition("==")
+        path_text, value_text = path.strip(), value.strip()
+        if sep and path_text and value_text:
+            return Assertion(kind="json_path", target=path_text, expected=value_text)
+        return Assertion(
+            kind="json_path",
+            target=path_text if sep else (path_text or target),
+            expected=value_text if sep else "",
+        )
     for prefix, kind in _VALUE_HINTS:
         if text.startswith(prefix):
             rest = text[len(prefix) :].strip()
-            if rest:
-                return Assertion(kind=kind, target=target, expected=rest)
+            return Assertion(kind=kind, target=target, expected=rest)
     resolved = text or _clean(getattr(then_step, "text", "") or "")
     return Assertion(kind="url" if text else "text", target=target, expected=resolved)
 

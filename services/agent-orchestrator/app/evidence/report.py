@@ -12,10 +12,11 @@ import base64
 import html
 import mimetypes
 import os
+import stat
 from pathlib import Path
 from typing import Any, Sequence
 
-from app.evidence.store import EvidenceError, _read_regular_leaf, _segment
+from app.evidence.store import EvidenceError, _leaf_escapes, _segment
 
 #: No remote origin, no scripts; inline styles, data: images and bundle-local
 #: media only (``file:`` is required because ``'self'`` is opaque on ``file://``).
@@ -64,8 +65,9 @@ def _fallback_entries(case_dir: Path) -> list[dict[str, Any]]:
     """Static sections from regular leaves when the manifest is unusable.
 
     Only known screenshot/trace/log extensions are recovered, never video
-    (BR-5), and every leaf goes through ``_read_regular_leaf`` so a symlink or
-    reparse point escaping ``case_dir`` is skipped.
+    (BR-5), and every leaf goes through ``_leaf_escapes`` + ``lstat`` so a
+    symlink or reparse point escaping ``case_dir`` is skipped and the size is
+    read without loading the file into memory.
     """
     try:
         names = sorted(os.listdir(case_dir))
@@ -88,10 +90,14 @@ def _fallback_entries(case_dir: Path) -> list[dict[str, Any]]:
         if kind is None:
             continue
         try:
-            data = _read_regular_leaf(case_dir, name)
-        except (OSError, ValueError):
+            if _leaf_escapes(case_dir, name):
+                continue
+            info = os.lstat(case_dir / name)
+        except OSError:
             continue
-        found.append({"kind": kind, "file": name, "size": len(data)})
+        if not stat.S_ISREG(info.st_mode):
+            continue
+        found.append({"kind": kind, "file": name, "size": int(info.st_size)})
     found.sort(key=lambda entry: (entry["kind"], entry["file"]))
     return found
 

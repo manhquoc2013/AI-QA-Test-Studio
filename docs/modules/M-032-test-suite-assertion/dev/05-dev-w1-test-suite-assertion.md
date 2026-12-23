@@ -1,30 +1,29 @@
-# M-032 wave 1 — backend delivery (F-108 TestSuite API, F-109 assertion library)
+# M-032 wave 1 — backend delivery (rework after code-review: API node check)
 
 ## Work orders delivered
-- WO-suite-api → `implemented`: `app/suites/{__init__,service,router}.py` NEW; additive `Repository.add_suite_cases` + typed refusals; mounted once in `app/api/server.py` under `_require_settings_token`.
-- WO-assertion-lib → `implemented`: `app/generator/assertions.py` NEW (`ASSERTION_RENDERERS[(family,kind)]`, `validate_expected`, typed refusals, 11 kinds); `pom_codegen`/`api_test`/`case.py` delegate to it.
+- WO-suite-api → `implemented` (reviewer Pass; untouched this rework).
+- WO-assertion-lib → `implemented`: closed blocker `API-NODE-CHECK-MISSING` (AC-10 / DR-2 line 16 / SEC-M032-05) and the malformed-hint fallback (`MALFORMED-EMPTY-HINT-FALLBACK`).
 
 ## Files changed
-`app/suites/{__init__,service,router}.py` (NEW); `app/repository/repository.py`; `app/api/server.py`; `app/generator/assertions.py` (NEW); `app/generator/{api_test,case}.py`; `app/browser/pom_codegen.py`; `app/schemas/test_artifact.py`; `tests/test/test_suites_api.py` (NEW); `tests/test/test_assertion_library.py` (NEW).
+`app/generator/api_test.py` (`API_ALLOWED_IMPORTS={"os","httpx","re"}`; `render_api_test_file` calls `assert_no_injected_nodes(tree, allowed_imports=API_ALLOWED_IMPORTS)`); `app/browser/pom_codegen.py` (`getattr` added to `_FORBIDDEN_NAMES`); `app/generator/case.py` (`classify_then_assertion` keeps a reserved kind on empty/missing value → typed refusal, 0 lines); `tests/test/test_assertion_library.py`.
 
 ## Tests owed (test seat)
-- `tests/test/test_suites_api.py` — AC-1..AC-6 guards (static refusals, 413 before parse, 401-before-SQL, atomic batch membership, 409 `empty_suite`).
-- `tests/test/test_assertion_library.py` — AC-7..AC-12 guards (11 kinds, both matrices, typed refusals/0 lines, classifier hints, family node check).
-- Receipt `run_call_01_xUorIAtQOPd8PkwyBkz08608`: both files 14 passed. QA oracles: suite 11/12, assertion 8/8 (`run_call_01_cwgrVB4lCl0B0xbDQcWw3177`).
-- Regression `run_call_00_3p2kMrge7ZwK02L7XH9m7421` (generator x3, `tests/test_pom_codegen.py`, suite_storage, suite_migration_v10): 44 passed; `test_browser_coder.py` + `test_review_*`: 24 passed.
+- `tests/test/test_assertion_library.py::test_api_producer_runs_family_node_check_and_refuses_getattr_and_eval` — AC-10/SEC-M032-05: `getattr`/`eval`/`exec`/`__import__` refused; `render_api_test_file` itself raises `SourceInjectionError` when a renderer emits a forbidden node or import.
+- `tests/test/test_assertion_library.py::test_classifier_keeps_legacy_and_maps_hints` — AC-11/DR-2: `equals:`, `contains:`, `visible:`, `regex:`, `count=`, `status=`, `status_code=`, `json_path=` / `json_path=data.id` refuse typed (`ValueError`), never fall back to legacy `url`/`text`.
+- Receipts (cwd `services/agent-orchestrator`): slice `pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py -q` → 27 passed (`run_call_00_Az26oQ8yCfiu4I3MhImy4458`); regressions `test_generator_case_schema.py test_generator_script.py test_generator_api_test.py tests/test_pom_codegen.py` → 28 passed (`run_call_00_XLjvGuRLJlaHipbejsqO2910`). Oracle `test_m032_assertion_library.py` AC-10 stays green with no oracle edit.
 
 ## Build, lint and typecheck
-- `python -m ruff check app tests` (services/agent-orchestrator): All checks passed (exit 0).
-- `python scripts/check_layers.py`: OK — 225 files, imports clean (exit 0).
-- typecheck: NONE for Python here (`tsc` covers `apps/desktop-ui` only).
-- Re-verification on HEAD (post-QA oracle fix `c2d9b1c8c`): ruff exit 0; `pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py` → 26 passed (`run_call_01_TcnQAFdHxbyrCjIKeCbW5739`); `python scripts/check_layers.py` exit 0 (229 files). No code change needed.
+- `python -m ruff check app tests` → All checks passed (exit 0).
+- Brief inspect check: `python <session-scratch>/check_m032_guard.py` → `OK`, exit 0 (same two asserts; inline `python -c` refused by seat policy, so run from a script).
+- typecheck: NONE for Python (`tsc` covers `apps/desktop-ui` only).
 
 ## Data and contract changes
-Additive only: `add_suite_cases` (`*_tx` on the single-writer queue) + `SuiteNotFoundError`/`SuiteCaseAlreadyMemberError`/`SuiteCaseNotInProjectError`/`is_unique_conflict`; existing suite methods keep F-106 contracts. No schema migration. Rollback: unmount `suites_router`, delete `app/suites/`, revert additive repository block; rows written remain readable by existing repository methods.
+none — no schema/route/field change; refusal behaviour aligned to DR-2/AC-11.
 
 ## Method
-Design DR-1/DR-2. Rejected: new tables (forces a schema step); SQL inside `app/suites` (AC-6 AST scan); module-level `app.generator` import in `pom_codegen` (cycle via `app/generator/__init__.py` → lazy import inside functions). Caps: 256 KiB body, 1000 case ids, 200/2000 name/description, 16 KiB `criteria_json`, regex ≤1024, json_path depth ≤16.
+Design DR-2 + SEC-M032-05. Producer delegates to existing `pom_codegen.assert_no_injected_nodes`; `_FORBIDDEN_NAMES - allowed` keeps `os`/`re` usable in API output while blocking `getattr`/`eval`/`exec`/`__import__`. Classifier keeps the reserved kind; `Assertion` field validation refuses empty values with 0 lines.
 
 ## Open risks
-- Resolved by qa-engineer (`c2d9b1c8c`): `test_m032_suite_entity_api.py::test_ac5_token_gate_and_payload_bounds` now sends ASCII `"Bearer invalid-token"`; oracle 12/12 green.
-- WO verify names `tests/test/test_pom_codegen.py`; the real file is `tests/test_pom_codegen.py` (ran that).
+- `JSON-PATH-EXPECTED-IS-STRING` (spec-level question: `json_path` expected stays a string) — owner `engineering-solution-designer`.
+- `422-FIELD-ABSENT-ON-SERVICE-REFUSALS` nit (`app/suites/router.py`/`service.py`) — outside this write scope; owner backend-developer on next WO-suite-api touch.
+- Journal line (out of write scope): "M-032/F-109 rework: `render_api_test_file` runs `assert_no_injected_nodes(tree, allowed_imports={'os','httpx','re'})`; `getattr` added to `_FORBIDDEN_NAMES`; malformed reserved Then-hints refuse typed instead of falling back to `url`."

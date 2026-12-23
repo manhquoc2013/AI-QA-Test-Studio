@@ -11,7 +11,7 @@ depends-on:
   - M-015
 blocked-by: []
 created: 2026-12-19T02:48:07Z
-last-updated: 2026-12-23T05:39:18Z
+last-updated: 2026-12-23T06:22:41Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:48:07Z
@@ -136,17 +136,17 @@ completed-stages:
       seat: evidence-auditor
       artifact: docs/modules/M-021-mobile-target-core/evidence-audit/09-evidence-audit-report.md
 kpi:
-  tokens-total: 338345469
+  tokens-total: 403554863
   cycle-time-start: 2026-12-19T02:48:07Z
   tokens-by-stage:
     engineering-business-analyst: 3764472
     engineering-solution-designer: 5150330
     engineering-qa-engineer-wave-1: 3944423
     utility-security-auditor-design: 2089928
-    engineering-backend-developer-wave-1: 13598756
-    engineering-qa-engineer-wave-2: 8425962
+    engineering-backend-developer-wave-1: 3151101
+    engineering-qa-engineer-wave-2: 1194515
     utility-security-auditor-review: 1847929
-    engineering-code-reviewer: 2243239
+    engineering-code-reviewer: 6091419
     utility-evidence-auditor: 1325014
   tokens-by-feature: {}
   appetite-turns: 0
@@ -158,12 +158,12 @@ kpi:
     engineering-solution-designer: 0.1383
     engineering-qa-engineer-wave-1: 0.073
     utility-security-auditor-design: 0.079
-    engineering-backend-developer-wave-1: 0.2067
-    engineering-qa-engineer-wave-2: 0.1563
+    engineering-backend-developer-wave-1: 0.0715
+    engineering-qa-engineer-wave-2: 0.0293
     utility-security-auditor-review: 0.0577
-    engineering-code-reviewer: 0.0598
+    engineering-code-reviewer: 0.1266
     utility-evidence-auditor: 0.0378
-  cost-usd: 6.131199999999997
+  cost-usd: 7.177399999999996
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -179,10 +179,10 @@ kpi:
     engineering-solution-designer: 1
     engineering-qa-engineer-wave-1: 2
     utility-security-auditor-design: 1
-    engineering-backend-developer-wave-1: 2
-    engineering-qa-engineer-wave-2: 1
+    engineering-backend-developer-wave-1: 1
+    engineering-qa-engineer-wave-2: 2
     utility-security-auditor-review: 2
-    engineering-code-reviewer: 1
+    engineering-code-reviewer: 2
     utility-evidence-auditor: 2
   first-code-at: 2026-12-19T04:38:41.415Z
   first-code-latency-ms: 6634415
