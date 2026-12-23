@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1798026706372,
+  "triage_id": "TRI-1797929801218-4563",
+  "task_id": "ses_079e0db69ec972836a4340fec9c195179edcf1c7a7edda1153e00a2b08e6a709",
+  "seat": "qa-engineer",
+  "verdict": "Changes-requested",
+  "attribution": "brief"
+}
