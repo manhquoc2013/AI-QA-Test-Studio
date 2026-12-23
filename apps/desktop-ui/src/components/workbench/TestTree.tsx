@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import type { BindingStatus, RunStatus } from "../../types/sop";
 import type { TestCaseRow } from "../../api/runs";
+import type { SuiteRow } from "../../api/suites";
+import { SuiteTree } from "./SuiteTree";
 import { Badge, Button, StateView, TextInput } from "../../ui";
 import type { BadgeTone } from "../../ui";
 
@@ -16,6 +18,15 @@ export interface WorkbenchTestTreeProps {
   selectedCaseId?: string | null;
   /** Opens the clicked/keyboard-activated row in the workspace (H-14). */
   onSelectCase?: (row: TestCaseRow) => void;
+  /** F-121: suites of the selected project (`null` until loaded). */
+  suites?: SuiteRow[] | null;
+  suitesLoading?: boolean;
+  suitesError?: string | null;
+  onRetrySuites?: () => void;
+  onAddCaseToSuite?: (suiteId: string, caseId: string) => Promise<void>;
+  onRunSuite?: (suiteId: string) => Promise<unknown>;
+  selectedSuiteId?: string | null;
+  onSelectSuite?: (suiteId: string) => void;
 }
 
 const RUN_STATUS_LABEL: Record<RunStatus, string> = {
@@ -66,6 +77,14 @@ export function TestTree({
   onRetry,
   selectedCaseId = null,
   onSelectCase,
+  suites = null,
+  suitesLoading = false,
+  suitesError = null,
+  onRetrySuites,
+  onAddCaseToSuite,
+  onRunSuite,
+  selectedSuiteId = null,
+  onSelectSuite,
 }: WorkbenchTestTreeProps) {
   const [filter, setFilter] = useState("");
 
@@ -81,7 +100,8 @@ export function TestTree({
   const filtering = filter.trim().length > 0;
 
   return (
-    <nav aria-label="Test Explorer" className="ui-panel ui-panel--fill">
+    <>
+      <nav aria-label="Test Explorer" className="ui-panel ui-panel--fill">
       <div className="ui-panel__head">
         <strong className="ui-panel__title">Test Explorer</strong>
         {rows ? (
@@ -143,6 +163,10 @@ export function TestTree({
                     className="ui-list__item ui-list__item--stack"
                     aria-current={selected ? "true" : undefined}
                     data-selected={selected ? "true" : undefined}
+                    draggable
+                    onDragStart={(event) => {
+                      event.dataTransfer.setData("text/plain", row.id);
+                    }}
                     onClick={() => onSelectCase?.(row)}
                     onKeyDown={(event) => {
                       if (event.key !== "Enter" && event.key !== " ") return;
@@ -188,7 +212,20 @@ export function TestTree({
             })}
           </ul>
         )}
-      </div>
-    </nav>
+        </div>
+      </nav>
+      <SuiteTree
+        projectId={projectId}
+        suites={suites}
+        suitesLoading={suitesLoading}
+        suitesError={suitesError}
+        onRetrySuites={onRetrySuites ?? (() => {})}
+        cases={rows}
+        selectedSuiteId={selectedSuiteId}
+        onSelectSuite={onSelectSuite}
+        onAddCaseToSuite={onAddCaseToSuite}
+        onRunSuite={onRunSuite}
+      />
+    </>
   );
 }
