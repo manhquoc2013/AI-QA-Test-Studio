@@ -8,7 +8,7 @@ depends-on: []
 blocked-by:
   - utility-evidence-auditor
 created: 2026-12-22T09:01:26Z
-last-updated: 2026-12-23T11:34:10Z
+last-updated: 2026-12-23T11:34:44Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:26Z
@@ -83,6 +83,7 @@ completed-stages:
         - utility-security-auditor-design
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
+    deferred: true
   utility-security-auditor-review:
     verdict: Pass
     artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/security/06-security-review.md
@@ -106,18 +107,13 @@ completed-stages:
     artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: SEAT_MUTATION_SHADOW
-        description: "Pass refused by seat-mutation shadow charge: \"Pass not accepted: 1 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view (`docs/intel/_run-claim.json`)\". `docs/intel/_run-claim.json` is the shared claim ledger modified by parallel sessions' claim heartbeat, not by this seat; the PM defers this as a known defect. Next action: PM records the Pass for M-002/F-106 outside the seat-mutation guard or waives the charge for the shared ledger."
-        check: git status --porcelain -- docs/intel/_run-claim.json shows ` M`
-        task_id: ses_547042f283ccc8cde57a84b74fad39eaf5b0b5cca8ada01cb7ccbb1a205b6b71
-    completed-at: 2026-12-23T11:24:48Z
+    completed-at: 2026-12-23T11:34:36Z
     rework-receipt:
-      checkpoint: msg_2a2a5897f001YROwnVGMNYc8ai
+      checkpoint: msg_2a2ae14770014Ti74ekTa0eTOI
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 4
+      round: 5
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -126,17 +122,16 @@ completed-stages:
         - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: 88b932ccdc2f454124fc1251cb9a22dfcea11853
-        tree: 03d2ec909b057328886aeed3e18e062e5880169a2662dc515b3af36ed47f2c3f
+        revision: 6ef096e5a7cdca225eea90c79a0275c1253b8bbc
+        tree: 767d377a64f480768166e77079737861f2ca1504a3b496ea14a5bbadb089e80b
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 5162f3e7abeb144fc3664e7291f5ceb1b5f0fc6e6e8b8ae2128d8b78303d242b
-        inputs: f33c52cb43e3e481564714f850f8c01d55c90eb35771d8703e43712cd9932e8f
+        gates: 2016f4bdc6f71b3f9d8d61b95c7937c1f5d8cad67503766bcf56c220f2ab9440
+        inputs: a8f5d3610d80970936b011bbf4670d865a486f64a677f90281224ab8b953f846
         lane: M-002/F-106
       stage: engineering-code-reviewer
       session: ses_547042f283ccc8cde57a84b74fad39eaf5b0b5cca8ada01cb7ccbb1a205b6b71
       seat: code-reviewer
       artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/reviewer/08-review-report.md
-    deferred: true
   utility-evidence-auditor:
     verdict: Changes-requested
     artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/evidence-audit/09-evidence-audit-report.md
@@ -170,7 +165,7 @@ feature-req: |
 clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 1
-  engineering-code-reviewer: 4
+  engineering-code-reviewer: 5
   engineering-qa-engineer-wave-2: 6
   utility-evidence-auditor: 1
 requeued-at:
@@ -178,13 +173,6 @@ requeued-at:
   engineering-code-reviewer: 2026-12-23T11:07:44.348Z
   engineering-qa-engineer-wave-2: 2026-12-23T11:13:21.788Z
 deferred-defects:
-  - stage: engineering-qa-engineer-wave-2
-    code: SEAT_MUTATION_SHADOW
-    description: "Pass not accepted: 2 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view. Files: the M-032 evidence files (F-108/F-109) _evidence.json under docs/modules/M-032-test-suite-assertion/_features/ (both show ` M` in `git status --porcelain`, modified by parallel M-032 lanes, not by this QA seat). All F-106 checks are green on 058b26859 (source delta since e063aee45 is docs-only; 18/18 oracle, 96/96 pins, ruff and check_layers exit 0). Next action: software-project-manager defers this as a known defect and continues the M-002/F-106 lane."
-    check: "git status --porcelain on the two M-032 (F-108/F-109) _evidence.json paths -> both reported ` M` (modified) in the shared tree; engine refusal: \"Pass not accepted: 2 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view\""
-    task_id: ses_41624e2332c5617ff224bb6df3e2b1af3718f5f79671d6899a487d91d7a100eb
-    deferred_by: ses_8633182278dbec010d9f98be2418d473eea79cd363a140e77ca0e6eebf6aab58
-    at: 2026-12-23T11:23:14Z
   - stage: engineering-code-reviewer
     code: SEAT_MUTATION_SHADOW
     description: "Pass refused by seat-mutation shadow charge: \"Pass not accepted: 1 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view (`docs/intel/_run-claim.json`)\". `docs/intel/_run-claim.json` is the shared claim ledger modified by parallel sessions' claim heartbeat, not by this seat; the PM defers this as a known defect. Next action: PM records the Pass for M-002/F-106 outside the seat-mutation guard or waives the charge for the shared ledger."
@@ -192,6 +180,13 @@ deferred-defects:
     task_id: ses_547042f283ccc8cde57a84b74fad39eaf5b0b5cca8ada01cb7ccbb1a205b6b71
     deferred_by: ses_8633182278dbec010d9f98be2418d473eea79cd363a140e77ca0e6eebf6aab58
     at: 2026-12-23T11:24:55Z
+  - stage: engineering-qa-engineer-wave-2
+    code: SEAT_MUTATION_SHADOW
+    description: "Pass not accepted: 2 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view. Files: the M-032 evidence files (F-108/F-109) _evidence.json under docs/modules/M-032-test-suite-assertion/_features/ (both show ` M` in `git status --porcelain`, modified by parallel M-032 lanes, not by this QA seat). All F-106 checks are green on 058b26859 (source delta since e063aee45 is docs-only; 18/18 oracle, 96/96 pins, ruff and check_layers exit 0). Next action: software-project-manager defers this as a known defect and continues the M-002/F-106 lane."
+    check: "git status --porcelain on the two M-032 (F-108/F-109) _evidence.json paths -> both reported ` M` (modified) in the shared tree; engine refusal: \"Pass not accepted: 2 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view\""
+    task_id: ses_41624e2332c5617ff224bb6df3e2b1af3718f5f79671d6899a487d91d7a100eb
+    deferred_by: ses_8633182278dbec010d9f98be2418d473eea79cd363a140e77ca0e6eebf6aab58
+    at: 2026-12-23T11:34:44Z
 ---
 # Pipeline State: TestSuite Storage & Schema v9
 
