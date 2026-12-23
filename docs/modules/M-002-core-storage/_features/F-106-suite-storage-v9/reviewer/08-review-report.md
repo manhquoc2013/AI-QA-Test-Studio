@@ -5,7 +5,7 @@ agent: code-reviewer
 verdict: Pass
 last-updated: 2026-12-23
 ---
-Rollback re-emit 2026-12-23: report restored verbatim after stage_rollback; Pass bound to HEAD 13b709be8 and AC-20..AC-26 confirmations unchanged.
+Rollback re-emit 2026-12-23 (r11): report restored verbatim after stage_rollback; Pass bound to HEAD 13b709be8 and AC-20..AC-26 confirmations unchanged.
 # Gates cited
 - Scoped lint (this seat, cwd `services/agent-orchestrator`, HEAD 13b709be8): `python -m ruff check app/repository/repository.py app/models/sop.py app/storage/migrations.py app/schemas/sop_models.py tests/test/test_suite_storage.py tests/test/test_suite_migration_v10.py` → exit 0, `All checks passed!`.
 - QA wave-2 (rev 297929bb2 / 058b26859, F-106 source unchanged): exact-file oracle `run_call_00_zPsEvQyUNd1NKtu5pmSG7570` 18 passed; 14 pins `run_call_01_UY1KE9rgbnX5Bg9xot181621` 96 passed; `ruff check app tests` exit 0; `check_layers.py` exit 0 (235 files).

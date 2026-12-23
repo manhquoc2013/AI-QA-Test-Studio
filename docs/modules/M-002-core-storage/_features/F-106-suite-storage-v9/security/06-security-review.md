@@ -6,7 +6,7 @@ verdict: Pass
 last-updated: 2026-12-23
 ---
 # Security Review — F-106 TestSuite Storage & Schema v10 (M-002, review)
-Rollback re-emit 2026-12-23: report restored verbatim after stage_rollback; realized-diff review and TM-1/TM-2 closure unchanged.
+Rollback re-emit 2026-12-23 (r10): report restored verbatim after stage_rollback; realized-diff review and TM-1/TM-2 closure unchanged.
 ## Scope
 Surface: realized F-106 diff at HEAD `13b709be8` (code equals rework `0d3ca18b1` + `67391f2aa`; docs-only commits since) — `app/storage/migrations.py` (step 10), `app/repository/repository.py` (suite helpers/methods), `app/schemas/sop_models.py`, `app/models/sop.py`, `tests/test/test_suite_migration_v10.py`, `tests/test/test_suite_storage.py`. Method: OWASP ASVS 5.0 **Level 2** (default for project-data surface), chapters V1 Encoding/Sanitization, V2 Validation/Business Logic, V8 Authorization, V15 Secure Coding — chapter names only; ASVS requirement IDs deferred (text not held offline, named gap). OWASP Top 10:2025 coverage check: A01 (TM-1), A05 (dismissed), A08 (B-2, dismissed), A06 (TM-2). OWASP GenAI LLM Top 10 2026 (`https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/`): not reached — F-106 adds no prompt, retrieval, tool-call or generated-output path. Boundaries: B-1 caller → `Repository` suite methods → SQLite; B-2 v9 DB → `migrate()` step 10; B-3 stored suite text/JSON → deferred consumer seam. Out of scope: M-032/F-108 `/suites*` router/service (other lane; analysed only as TM-1 residual context), auth/RBAC (single local user), OS file ACL, supply chain (no package added; no advisory feed held; git history not checked — no shell).
 ## Findings

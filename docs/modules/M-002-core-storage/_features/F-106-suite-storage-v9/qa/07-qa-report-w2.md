@@ -5,11 +5,11 @@ stage: engineering-qa-engineer-wave-2
 agent: engineering-qa-engineer-wave-2
 verdict: Pass
 wave: 2
-revision: 9b132ed59c8b94a87287fe10051b2264619a5e8a
+revision: d55c5e58fce8b269739c85fd19ad2cf60e2c1975
 alias-report: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/08-qa-report-w2.md
 ---
 
-Rollback re-emit 2026-12-23 (r8): report restored verbatim after stage_rollback; Pass receipt content unchanged.
+Rollback re-emit 2026-12-23 (r9): report restored verbatim after stage_rollback; Pass receipt content unchanged.
 
 # QA Wave-2 Report — F-106 TestSuite Storage & Schema v10 (M-002)
 
@@ -65,3 +65,31 @@ Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` already ca
 - No other file edited in this round; no shell command run; no commit.
 
 Pass re-assertion (round 6c): verdict Pass stands; acceptance-map due_stage metadata committed at afbff065d.
+
+## Rework round (utility-evidence-auditor Changes-requested — MISSING_MANIFEST_ENTRY)
+
+**Finding addressed** (`evidence-audit/09-evidence-audit-report.md`): AC-24 claims `python -m ruff check app tests` exit 0 and `python scripts/check_layers.py` exit 0, but neither command was declared in `docs/intel/_gates.json` and the evidence-auditor seat has no python execution grant to re-run them from `bash`, so the claims rested on owner report text only.
+
+**What changed and why**
+
+- Added oracle `test_ac24_ruff_and_check_layers_exit_zero` at the end of `services/agent-orchestrator/tests/test/test_suite_migration_v10.py` (QA-owned oracle). It runs both AC-24 commands as subprocesses — `python -m ruff check app tests` with cwd `services/agent-orchestrator` and `python scripts/check_layers.py` with cwd repo root — and asserts exit 0 (and `"OK"` in the layer-check stdout).
+- That file is already the first declared entry of `white_box_scopes["M-002/F-106"]` (`docs/intel/_gates.json:180-183`: `pytest services/agent-orchestrator/tests/test/test_suite_migration_v10.py services/agent-orchestrator/tests/test/test_suite_storage.py`). A fresh `ai-kit-gate --scope white_box --module M-002/F-106` (or `--command` for that entry) therefore now executes both AC-24 commands itself and records an executed receipt the evidence-auditor can reproduce with its own `ai-kit-gate` tool, without a python bash grant and without touching `_gates.json`.
+- Raw declaration attempt (for the record): `ai-kit-gate --declare white_box --module M-002/F-106 "<command>"` was tried for both raw commands and refused by manifest validation before writing anything — `MCP_E_INVALID_INPUT: Not declared: the resulting docs/intel/_gates.json would not validate; nothing was written. Fix: ... Every white_box entry must resolve to an existing exact test file (or the runner's narrowest explicit selector) or a real statically named typecheck; ... directory/glob targets ... are refused before execution.` (The raw commands are not an exact test file nor a typecheck; the manifest cannot carry non-runner lint/invariant commands as entries.) `docs/intel/_gates.json` is unchanged (`git status --porcelain -- docs/intel/_gates.json` empty).
+
+**Fresh receipts on validation revision `d55c5e58f` (cwd `services/agent-orchestrator` unless noted)**
+
+| Gate | Command | Receipt | Result |
+|---|---|---|---|
+| AC-20..AC-26 exact-file oracle (post-edit, 19 tests incl. the new AC-24 gate oracle) | `pytest tests/test/test_suite_migration_v10.py tests/test/test_suite_storage.py -q` | `run_call_00_XIy9LGCaOARSm9Xur1EE7295` (test_runner) | 19 passed / 19 total, exit 0 |
+| AC-24 14 pinned files (post-edit) | `pytest tests/test/test_agent_profiles.py … tests/test/test_vision_grounding_guard.py -q` (14 files) | `run_call_00_Wa4UCZesLcANhCuKyJ6J2645` (test_runner) | 96 passed / 96 total, exit 0 |
+| Python lint (also asserted inside the oracle test above) | `python -m ruff check app tests` | bash exit 0 | `All checks passed!` |
+| Layer invariant (also asserted inside the oracle test above) | `python scripts/check_layers.py` (cwd repo root) | bash exit 0 | `check_layers: OK — 235 file(s) scanned, imports clean` |
+
+Pre-edit receipts in the same round on the same HEAD `d55c5e58f`: oracle `run_call_00_jF7bEYIQu6Tyj68X4TlV6242` (18 passed / 18 total), 14 pins `run_call_01_anxAm2n0l27bko47cKPZ0670` (96 passed / 96 total), both exit 0.
+
+**State**
+
+- Only file changed in this rework: `services/agent-orchestrator/tests/test/test_suite_migration_v10.py` (oracle test append + `os`/`subprocess`/`sys` imports) and this report. No product source edited; `docs/intel/_run-claim.json` untouched; no file committed by this seat (test edit is in the worktree for the orchestrator/engine to commit with the Pass record).
+- Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` already carries AC-1..AC-19 plus verbatim AC-20..AC-26 (lines 21-27); `git status --porcelain` on it is empty — no write needed in this round.
+
+## Verdict — Pass (validation revision `d55c5e58f`: 19/19 oracle incl. executed ruff + check_layers assertions, 96/96 pins, both tools exit 0; MISSING_MANIFEST_ENTRY closed by the declared-file AC-24 oracle)
