@@ -1,57 +1,58 @@
 ---
-module-id: M-011
-module-name: "Artifact Generation"
+module: M-011
+feature: F-107
 stage: engineering-business-analyst
 output: lean
-verdict: Pass
-generated-at: 2026-12-23T00:00:00Z
-depends-on: [M-032]
-features: [F-107]
-sources: [feature-brief.md (F-107), TRI-1797929801218-4563.json, ra-soat-kien-truc-va-de-xuat-toi-uu-2026-12-22.md §4.3/§4.6, phu-luc-P9-dang-ky-module-feature.md §2/§4/§7, F-036/F-037/F-038/F-040 feature-briefs, M-032/F-109 feature-brief]
+source: docs/intel/_work/software-project-manager/phu-luc-P9-dang-ky-module-feature.md §2, §3, §4, §7; ra-soat-kien-truc-va-de-xuat-toi-uu-2026-12-22.md §4.3
+features: F-107
 ---
 
-# Lean Spec — M-011/F-107 Coverage Oracle Constrained Generation
+# Lean Spec — F-107 Coverage Oracle Constrained Generation (M-011, slug coverage-oracle-generation)
 
-## Scope & Non-goals
-- In scope: sinh nhóm case có ràng buộc độ phủ cho từng target SiteModel qua đường additive F-107-owned trong `app/generator/`: `flow_rule` = happy + N negative + boundary + exception; `field_rule` ≥2 (hợp lệ + không hợp lệ/biên); `api_op` = ≥1 2xx + ≥1 lỗi (AC-31..AC-33).
-- In scope: kiểm chứng bằng `coverage.py` (`build_coverage_matrix`) làm oracle và xuất hợp đồng gap `MISSING` deterministic, sắp ưu tiên `flow_rule` > `field_rule` > `api_op` cho M-035/F-114 (AC-34, AC-37).
-- Non-goals: sửa logic coverage F-036; vòng lặp Orchestrator sinh batch bù (M-035/F-114, M-004/F-117); thư viện assertion/codegen assert (M-032/F-109); thực thi runner/self-healing (M-012/M-013); UI hiển thị (M-007/M-020); schema/migration/API route mới.
-- Non-goals: sửa cú pháp Gherkin, thêm Then vào `generate_scenarios`, thêm test vào `ApiTestSet.cases` — mọi tương tác với hàm cũ phải giữ output byte-identical (AC-36).
+## Scope & Non-Goals
+
+Scope: quy tắc sinh đủ nhóm test ràng buộc bộ sinh M-011, đo bằng `coverage.py` làm oracle — `flow_rule` (≥1 happy + N negative + boundary + exception), `field_rule` (≥2 case: hợp lệ + không hợp lệ/biên), `api_op` (≥1 2xx + ≥1 lỗi); `QuotaReport` (`SATISFIED`/`SHORTFALL`/`MISSING`); gap list JSON deterministic cạnh `coverage.json`; xuất `MISSING`/`SHORTFALL` cho M-035/F-114. Edit-target: `app/generator/coverage.py`, `app/generator/scenario.py` (+ module mới trong `app/generator/` nếu designer cần).
+Non-goals: tự sinh batch bù/Orchestrator tự gọi lại (M-035/F-114); assertion library, `app/schemas/test_artifact.py`, `app/generator/{case,script,api_test,canonical}.py` (M-032/F-109); chạy suite/self-healing/evidence (M-013); data/persona (M-012); UI (M-007/M-020); capture/SiteModel (M-010); LLM trên đường sinh (D5); heuristic chất lượng test (M-035/F-115–116).
 
 ## Actors & Flows
-- Actors: constrained generator (in-process writer); `coverage.py` oracle (read-only); Orchestrator/`TestArchitect` (caller); M-035/F-114 (read-only consumer của gap JSON); M-032/F-109 (dependency contract `Assertion`); Operator/QA (reader artifact).
-- Main: đọc SiteModel M-010 → với mỗi target sinh đủ nhóm case ràng buộc (mang `requirement_ref` = `item_id`, ≥1 assertion, nhãn nhóm đóng, `case_key` tất định) → chạy `build_coverage_matrix(site_model, scenarios, cases)` → xuất gap JSON các dòng chưa `COVERED` → bàn giao M-035.
-- Alternate: SiteModel rỗng/không có target ⇒ bộ case rỗng, gap rỗng, không lỗi; target đã phủ đủ ⇒ không có trong gap; nguồn trả item theo thứ tự khác ⇒ cùng bytes.
-- Error: vượt giới hạn `coverage.py` (`MAX_CASES`, `MAX_API_OPS`, `MAX_ROWS`) ⇒ `GenerationLimitExceeded` typed, 0 artifact dở dang; target kind ngoài tập đóng ⇒ từ chối typed; output giữ thuần tất định, không network/LLM/clock/random.
+
+Actors: Generator in-process (writer artifact), coverage oracle `coverage.py` (read-only), Orchestrator/M-035 F-114 (caller đọc gap list), Operator/QA (reader), SiteModel store M-010 (reader-only input); single local user, không auth (Q-04).
+Main: SiteModel → `coverage.target_ids` (`flow_rule`/`field_rule`/`api_op`) → bộ sinh gắn nhãn nhóm happy/negative/boundary/exception cho scenario/case → oracle đếm theo nhóm so ngưỡng từng loại → `QuotaReport` → ghi gap list JSON cạnh `coverage.json` → M-035/F-114 đọc `MISSING`/`SHORTFALL` để sinh batch bù.
+Alternate: requirement đủ ngưỡng ⇒ entry `SATISFIED`, không vào gap list; SiteModel không có requirement addressable ⇒ report rỗng, 0 gap; chạy lại cùng input ⇒ report + gap list 0 byte diff.
+Error: thiếu nhóm ⇒ `SHORTFALL` kèm `missing_groups` + `reason`, không tự coi là đạt; không có case ⇒ `MISSING`; SiteModel thiếu bằng chứng (flow không có ràng buộc biên, `api_op` không schema) ⇒ vẫn `SHORTFALL`/`MISSING` kèm lý do, không bịa dữ liệu, không lỗi untyped; case 0 assertion ⇒ `CaseRejected` (không thay bằng skip); vượt `MAX_CASES`/`MAX_ROWS` ⇒ lỗi giới hạn sẵn có, không ghi artifact dở dang.
 
 ## Acceptance Index
-| Feature | Criteria | Unhappy-path taxonomy |
-|---|---|---|
-| F-107 Coverage Oracle Constrained Generation | AC-31..AC-37 (Must) | AC-34 negative control (gap oracle, empty model); AC-35 determinism + limit overflow + unknown kind; AC-36 regression compat pinned outputs; AC-37 gap handoff ordering/empty/round-trip |
 
-## Business Rules & NFRs
-- BR-1: Target chỉ lấy từ SiteModel qua `coverage.py` (`_targets`/`target_ids`), không tự thêm target ngoài matrix. Nguồn: phụ lục P9 §2; F-036 BR-1.
-- BR-2: Nhóm tối thiểu theo kind target: `flow_rule` = happy + N negative (sai/thiếu/lặp) + boundary (min/max/±1) + exception (timeout/lỗi hệ thống/mất mạng); `field_rule` ≥2 (hợp lệ + không hợp lệ/biên) cho cả required/pattern/maxlength/options; `api_op` = ≥1 2xx + ≥1 lỗi (4xx/5xx/validation). Nguồn: báo cáo §4.3.
-- BR-3: `N negative` mặc định = 3 (một case cho sai, thiếu, lặp), tham số hoá; [CẦN BỔ SUNG: giá trị N chính thức và tên tham số cấu hình]. Nguồn: báo cáo §4.3 "N negative (dữ liệu sai/thiếu/lặp)"; giả định BA.
-- BR-4: Mọi case sinh mang `requirement_ref` = `item_id` target, ≥1 assertion, nhãn nhóm thuộc tập đóng; không sinh case 0 assertion. Nguồn: báo cáo §4.3; F-038 AC-13.
-- BR-5: `coverage.py` là oracle duy nhất; gap = dòng chưa `COVERED` sau matrix; thứ tự handoff `flow_rule` > `field_rule` > `api_op` rồi `item_id`, JSON round-trip được. Nguồn: báo cáo §4.3, §4.6; phụ lục P9 §2.
-- BR-6: Hàm cũ giữ hành vi: `generate_scenarios` (AC-7, tổng Then = số edge) và `generate_api_tests` (AC-26, 1 test/api_op) byte-identical, test pin cũ xanh không sửa test. Nguồn: F-037 AC-7; F-040 AC-26; phụ lục P9 §4.
-- BR-7: Dữ liệu bắt được có secret phải che qua `canonical.redact`/SecretMasker; không raw HTML (ADR-003); không copy mã `knowledges/` (D-10). Nguồn: AGENTS.md KB-006/ADR-003/ADR-006; F-040 AC-30.
-- NFR-1 Determinism (quality characteristic: reproducibility; target đo được): 2 lần sinh cùng SiteModel + cùng tham số ⇒ `diff_bytes == 0` on case set và gap JSON, 0 lệnh clock/random, bất biến với thứ tự nguồn. Nguồn: F-037 AC-12; F-038 AC-18.
-- NFR-2 Compatibility (backward): 0 byte diff trên output `generate_scenarios`/`generate_api_tests`/case set cũ; 0 test pin phải sửa; 0 migration/DDL. Nguồn: F-037 AC-7; F-040 AC-26; phụ lục P9 §2.
-- NFR-3 Performance/limits (bounded resource): số case/target không vượt `MAX_CASES=5000`, `MAX_API_OPS=500`, `MAX_ROWS=50000` của `coverage.py`; vượt ⇒ typed error, 0 output dở dang. Nguồn: `coverage.py:38-41`, `case.py:28`, `api_test.py:27`.
-- NFR-4 Security (offline/validation, confidentiality): 0 network/LLM/DB call trong đường sinh; 0 secret literal chưa che xuất hiện trong output; input có secret vẫn qua redact. Nguồn: AGENTS.md KB-006/ADR-006; F-040 AC-30.
-- NFR-5 Quality gates: `python -m pytest` (cwd `services/agent-orchestrator`, đúng file test mới), `python -m ruff check app tests`, `python scripts/check_layers.py` exit 0. Nguồn: AGENTS.md; phụ lục P9 §5.
+F-107 Coverage Oracle Constrained Generation — AC-31 (Must, main/oracle-coverage; unresolved-ref), AC-32 (Must, flow-rule groups; unhappy: missing-input, boundary, explicit-negative), AC-33 (Must, field-rule; unhappy: boundary/constraint-violation), AC-34 (Must, api-op; unhappy: error-status/validation), AC-35 (Must, oracle-after-batch + gap export; unhappy: missing-group negative control), AC-36 (Must, compatibility/regression/determinism), AC-37 (Must, unhappy: missing-evidence/empty-boundary).
+
+## Cross-feature Business Rules
+
+BR-1: Mỗi requirement addressable trong `coverage.target_ids(site_model)` có đúng một entry trong `QuotaReport`; id lạ hoặc `requirement_ref` không resolve được không được tính là đạt. Source P9 §2 "dùng `coverage.py` làm oracle"; AC-31.
+BR-2: Ngưỡng tối thiểu theo loại: `flow_rule` happy ≥1, negative ≥N (mặc định N ≥1), boundary ≥1, exception ≥1; `field_rule` ≥2 (≥1 hợp lệ + ≥1 không hợp lệ/biên); `api_op` ≥1 2xx + ≥1 lỗi 4xx/5xx/validation. Source report §4.3; AC-32..AC-34.
+BR-3: Case phân nhóm bằng nhãn nhóm ổn định do bộ sinh gắn; case thiếu nhãn không được tính cho nhóm nào (không đoán). Source [derived: đo lường tất định, NFR-1].
+BR-4: Oracle chỉ đọc và xuất gap; không sửa artifact, không tự sinh batch bù — sinh bù thuộc M-035/F-114. Source report §4.3; P9 §2.
+BR-5: Không đổi hợp đồng đã released: `coverage_matrix/1` giữ nguyên schema/keys + round-trip; `generate_scenarios(flow, model)` mặc định giữ tổng `Then` = số edge (AC-7); `generate_api_tests` mặc định 1 test/api_op (AC-26); tái sinh 0 byte diff. Source P9 §4; M-011 AC-7, AC-26, NFR-1.
+BR-6: Không phát `pytest.skip` trên case nhóm quota; thiếu bằng chứng ⇒ ghi `SHORTFALL`/`MISSING` kèm lý do, không bịa dữ liệu. Source M-011 BR-4; AC-13, AC-37.
+BR-7: Gap list là JSON deterministic (không timestamp), sắp theo `kind`/`item_id`, ghi qua `canonical.write_if_changed`; tên file + schema tại Open Decisions. Source M-011 BR-3; NFR-1.
+
+## NFRs
+
+NFR-1 Reproducibility: 2 lần sinh cùng SiteModel ⇒ `QuotaReport` + gap list + artifact 0 byte khác biệt, thứ tự entry ổn định. Source M-011 NFR-1; AC-32, AC-36.
+NFR-2 Compatibility: 0 test đã released của M-011 đỏ (gồm `test_generator_module_gate.py`: ≥50 case/10 flow, ≥5/flow, bind ≥0.95, 0 skip BOUND, 100% `requirement_ref`); `app/generator` không tham chiếu `app.agents`/`AgentRuntime`/`exec(`/`eval(`/`subprocess`. Source M-011 NFR-2, NFR-5; `test_generator_module_gate.py`; AC-36.
+NFR-3 Quality density: 0 case nhóm quota thiếu assertion; 0 `pytest.skip`; mọi gap entry có `reason` không rỗng. Source M-011 NFR-2; AC-33, AC-34, AC-37.
+NFR-4 Traceability: 100% entry/gap có `requirement_ref` resolve được về `coverage.target_ids`; 0 id lạ trong report. Source M-011 NFR-3; AC-31.
 
 ## Constraints & Data/Permission Boundaries
-- Edit-target chính (P9 §2): `services/agent-orchestrator/app/generator/coverage.py`, `app/generator/scenario.py` + hàm/mô-đun additive F-107-owned trong cùng package; không chạm `test_artifact.py` (seam M-032/F-109), `migrations.py` (M-002/F-106), `api_test.py`/`case.py` ngoài việc đọc.
-- Dependency M-032/F-109 chưa land: dùng hợp đồng `Assertion(kind,target,expected)` và 5 kind hiện có (`visible`, `text`, `url`, `status`, `schema`) cho tới khi F-109 land; mọi lời gọi LLM trên toàn hệ vẫn qua `SecretMasker`.
-- Input read-only: SiteModel (M-010) và matrix từ `coverage.py`; output chỉ là case set + gap JSON dưới artifact root; gap JSON thuộc hợp đồng đọc cho M-035/F-114, F-107 không tự sinh batch bù.
-- Generator thuần in-process: không DB/route/UI; không biết `WS_EVENT_NAMES`; không phụ thuộc thời gian/random; UI coverage/badge thuộc M-007/M-020.
+
+- Chỉ ghi: `app/generator/coverage.py`, `app/generator/scenario.py`, module mới trong `app/generator/` nếu designer cần, file test mới; **không** sửa `app/generator/{case,script,api_test,canonical}.py` và `app/schemas/test_artifact.py` (M-032/F-109, P9 §4); `app/generator/__init__.py` (`generate_all`) là điểm chạm chung — chỉ nối tiếp additive, giữ chữ ký/đầu ra cũ.
+- F-107 phụ thuộc M-032/F-109 land trước (P9 §3) nhưng `_state.md` đang `depends-on: []` — owner software-project-manager.
+- Đầu vào chỉ từ SiteModel M-010 đã release; không HTML/DOM thô (ADR-003); không gọi LLM trên đường sinh (D5); không secret trong artifact.
+- Single local user, không auth/RBAC (Q-04); D-10: không copy mã `knowledges/`; không sửa `docs/intel/**`, `_state.md`.
+- BA stage chỉ ghi tài liệu trong feature folder + feature brief của F-107.
 
 ## Open Decisions
-- OD-1: Tên hàm/mô-đun đường sinh ràng buộc và schema gap JSON (BA đề xuất thêm hàm additive trong `coverage.py`/`scenario.py` hoặc `app/generator/constrained.py`) — owner engineering-solution-designer.
-- OD-2: Cách biểu diễn nhãn nhóm (tag Gherkin `@kind:` vs field `test_data["group"]` vs dataclass) phải giữ output cũ byte-identical — owner engineering-solution-designer.
-- OD-3: Giá trị N negative chính thức và tham số cấu hình (BA đề xuất mặc định 3: sai/thiếu/lặp, tham số hoá) — owner product owner/report author; `[CẦN BỔ SUNG]` trong brief.
-- OD-4: Cách mã hoá dữ liệu boundary (min/max/±1) và exception (timeout/lỗi hệ thống/mất mạng) thuần tất định khi SiteModel chưa có trường mô tả — owner engineering-solution-designer.
-- OD-5: Ghi gap JSON ra artifact root (tên file/schema_version) hay trả trong bộ nhớ cho orchestrator truyền sang M-035 — owner engineering-solution-designer, thống nhất với M-035/F-114.
+
+- Số negative case N cho mỗi `flow_rule`: [CẦN BỔ SUNG: số negative case N cho mỗi flow_rule] — mặc định N ≥1, phủ các lớp dữ liệu sai/thiếu/lặp có bằng chứng trên phần tử của flow; owner business-analyst.
+- Định nghĩa boundary cho `flow_rule` khi flow không có ràng buộc số/độ dài: [CẦN BỔ SUNG: định nghĩa boundary cho flow_rule khi flow không có ràng buộc nào] — mặc định lấy biên từ `field_rule` của flow khi có, không có bằng chứng ⇒ `SHORTFALL` lý do `no_boundary_evidence`; owner business-analyst.
+- Tên file + schema của gap artifact xuất cho M-035/F-114: [CẦN BỔ SUNG: tên file và schema của gap artifact xuất cho M-035/F-114] — mặc định `coverage_gaps.json` cạnh `coverage.json`, schema `coverage_gaps/1`, không đổi `coverage_matrix/1`; owner engineering-solution-designer (+ M-035 owner).
+- Cách gắn nhãn nhóm và cách sinh case `api_op` lỗi từ file F-107 sở hữu mà không đổi `api_test.py`/`test_artifact.py`: mặc định tag nhóm trên scenario + module mới trong `app/generator/`; owner engineering-solution-designer.
