@@ -20,6 +20,7 @@ last-updated: 2026-12-23
 | closed (round 1) | — | app/repository/repository.py:254-271,1545-1550; tests/test/test_storage_indexes.py:19-28 | corrupt/non-object criteria_json now raises `ValueError`; explicit `suite_id` trimmed; blob pin `e92bc368…` = `git rev-parse HEAD:…/migrations.py`, helper normalises CRLF→LF | diff `913082837..0d3ca18b1`; `git rev-parse`; lint | none | closed |
 # Verdict
 Pass — rework closes the developer-scope round-1 findings; AC-20..AC-26 still hold at 0d3ca18b1 (`_LADDER[10]` plain CREATE in `BEGIN IMMEDIATE`; suite CRUD on `SingleWriterQueue`; models re-exported; no stale head-9 pins; frozen surfaces untouched). Remaining item is a one-line fix in the QA-owned oracle, deferred to QA wave 2 (running) and due at release.
+Re-confirmed 2026-12-23 on HEAD de724efc3 (only `chore(P9)` lane docs/state on top of 0d3ca18b1; `git diff 0d3ca18b1..de724efc3 -- app tests` empty; F-106 paths clean in worktree); this report is re-written in the fresh attempt so the Pass is recorded against unchanged code.
 # Untested edges
 - QA wave-2 green run on 0d3ca18b1 (due at release).
 - Corrupt-row `ValueError` in `_suite_row` and explicit `suite_id` trim have no oracle test (wave-1 oracles predate rework).
