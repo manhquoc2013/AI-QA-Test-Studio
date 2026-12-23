@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T05:34:27.174Z",
+  "last_modified_at": "2026-12-23T05:34:37.172Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -816,21 +816,21 @@
     "M-016/F-120": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "failed",
+      "status": "in_progress",
       "claimed_by": "tab-cf6d5bb94c3f9726",
-      "claimed_at": "2026-12-23T05:24:14.877Z",
-      "heartbeat_at": "2026-12-23T05:32:12.648Z",
+      "claimed_at": "2026-12-23T05:34:37.170Z",
+      "heartbeat_at": "2026-12-23T05:34:37.170Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:39:32.982Z",
-      "completed_at": "2026-12-23T05:32:12.648Z",
+      "completed_at": null,
       "auto_pass_count": 0,
-      "attempt": 3,
+      "attempt": 4,
       "name": "Tier Routing in LLM Factory",
       "slug": "F-120-tier-routing-factory",
       "risk_path": "M",
-      "claimed_pid": null,
-      "claimed_host": null,
-      "claimed_host_id": null,
+      "claimed_pid": 14152,
+      "claimed_host": "PTPM-QUOCTM-PC",
+      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
       "previous_claimed_by": "tab-6a596d8ad49e71e4"
     },
     "M-020/F-121": {
@@ -1789,8 +1789,10 @@
     },
     "tab-cf6d5bb94c3f9726": {
       "started_at": "2026-12-23T03:28:45.469Z",
-      "last_seen": "2026-12-23T05:32:12.648Z",
-      "claimed_modules": [],
+      "last_seen": "2026-12-23T05:34:37.170Z",
+      "claimed_modules": [
+        "M-016/F-120"
+      ],
       "completed_modules": [],
       "failed_modules": [
         "M-016/F-120",
@@ -1859,5 +1861,5 @@
       "skipped_modules": []
     }
   },
-  "version": 2937
+  "version": 2938
 }
