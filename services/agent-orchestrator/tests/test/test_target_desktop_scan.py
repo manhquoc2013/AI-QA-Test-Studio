@@ -750,7 +750,8 @@ def test_ac19_frozen_contracts_result_shape_no_new_deps_offline_and_secret_maski
     serialized = json.dumps(model, ensure_ascii=False)
     assert secret not in serialized
     assert PASSWORD in serialized
-    assert secret not in json.dumps(list(_suites(conn)), ensure_ascii=False)
+    suite_rows = [list(row) for row in _suites(conn)]
+    assert secret not in json.dumps(suite_rows, ensure_ascii=False)
     for path in workspace.rglob("*"):
         if path.is_file():
             text = path.read_text(encoding="utf-8", errors="ignore")
