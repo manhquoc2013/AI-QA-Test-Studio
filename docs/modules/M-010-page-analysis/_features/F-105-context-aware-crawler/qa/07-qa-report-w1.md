@@ -55,3 +55,8 @@ Pre-dev classification: **product red expected** (`crawl_context_aware`, `Contex
 - No `pytest.skip` anywhere; all DB work uses `tmp_path` SQLite.
 - Gap (not blocking wave 1): the fixture cannot validate `@playwright/mcp` reply shapes for the real provider (design OD-5); backend developer confirms against a recorded provider reply before QA wave 2. If the real provider omits the post-action URL, the design's conservative fallback (no edge) applies and wave 2 will re-check the affected edges.
 - Git-level proof that `app/generator` was untouched is recorded at wave-2 review on the delivered diff; the wave-1 test asserts the behavioral handoff (generator runs unmodified on the loaded SiteModel) plus absence of any `context_aware` reference in generator sources.
+
+## Re-review after business-analyst rework (attempt 2)
+
+- Diff of reworked `ba/00-lean-spec.md` vs `ai-studio/lane/TRI-1797929801218-4563-mxzgqg0l`: 1 line, Non-goals only — `; không copy mã \`knowledges/\` (D-10).` merged to `, không copy mã \`knowledges/\` (D-10).` Punctuation-only; AC-6..AC-13, BR-1..BR-8, non-goals substance and seam text unchanged, so the 16 tests, `acceptance-map.json` and pinned seam above stand unmodified.
+- Re-ran on main HEAD `b8e304670` (which committed the 4 restored files; `git diff --stat <lane> -- <4 files>` is now empty — all byte-identical, tracked): `pytest tests/explorer/test_context_aware_crawler.py -q` (cwd `services/agent-orchestrator`) → exit 1, **15 failed / 1 passed / 16 total** in 3.01 s (`run_call_01_uqe9Tqu4MoYTVBHZSkiT1357`): same 13× missing `app.explorer.context_crawler` seam + 1× missing `explorer.context_aware.enabled` setting + 1× baseline green; `python -m ruff check app tests` → exit 0 `All checks passed!`.

@@ -822,10 +822,10 @@
       "version": 2
     },
     "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/_state.md": {
-      "content_hash": "sha256:952e4df9efe13ea8e69875cbd01417cb9f1883c5c62d48a90a9710022ee25220",
-      "last_modified": "2026-12-23T02:11:01Z",
+      "content_hash": "sha256:6f92b963a1f10d6b884ae6876d6a0b72d0317bfc959634684ceb18e51dfd3214",
+      "last_modified": "2026-12-23T05:06:40Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 2
+      "version": 3
     },
     "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:b42db69a7c7344c83f9e84d56f33840705294cbd2db1ee4185df3bdab13342c3",

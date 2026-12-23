@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T08:59:06Z
-last-updated: 2026-12-23T05:04:45Z
+last-updated: 2026-12-23T05:07:42Z
 current-stage: engineering-qa-engineer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:59:06Z
@@ -43,13 +43,13 @@ completed-stages:
     artifact: docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/qa/07-qa-report-w1.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T05:01:16Z
+    completed-at: 2026-12-23T05:07:42Z
     rework-receipt:
-      checkpoint: msg_2a1466999001NaNsnmQouSjYMd
+      checkpoint: msg_2a14c2237001B0K1oKlmP2KmqD
       targets:
         - engineering-business-analyst
       invalidated: []
-      round: 1
+      round: 2
       upstream:
         - engineering-business-analyst
 kpi:
@@ -76,7 +76,7 @@ feature-req: |
 clarification-notes: ""
 review-rounds:
   engineering-business-analyst: 1
-  engineering-qa-engineer-wave-1: 1
+  engineering-qa-engineer-wave-1: 2
 ---
 # Pipeline State: Context-aware Crawler & Generated Test Suite
 
@@ -101,7 +101,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1206 min against a triage budget of 61 min (its share of 306 min shared by 5 modules) (19.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1209 min against a triage budget of 61 min (its share of 306 min shared by 5 modules) (19.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
