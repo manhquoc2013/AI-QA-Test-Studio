@@ -3,11 +3,11 @@ feature-id: F-121
 feature-name: Test Suite & Assertion Workbench UI
 module-id: M-020
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:03Z
-last-updated: 2026-12-23T11:53:10Z
+last-updated: 2026-12-23T11:53:54Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:03Z
@@ -114,6 +114,33 @@ review-rounds:
 requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-23T11:50:00.747Z
   engineering-code-reviewer: 2026-12-23T11:50:00.747Z
+release-revision: 724a7b1f9c1eaead8ca1f57cddf9cc6ddbcdd1bd
+release-close-records:
+  docs/intel/knowledge/lesson/f-121-rework.md:
+    sha256: 81c838a02111d01040d82a1dd167497045c35c52216f745cff9d525050a3f6c8
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-002--407bf4.md:
+    sha256: 0e61b457ddbf51d96c6f0b405043e9ed0af16d93c16080199c6f92546af397e0
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-016--4671c2.md:
+    sha256: f2d0a8280793205762132e60438b2a90637637f46ccfcecc32635e3aadc20cdc
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-020--578e51.md:
+    sha256: f3e1d26c3372401db40ef56700591fc1c98e20b3d4cc5f3f7be7ce2104efc06b
+    shared: false
+  docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/release/10-release-note.md:
+    sha256: 8015999de8086b0908898435322f4f5939cdb3efe489821d09e310798597442d
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: node --test apps/desktop-ui/tests/suite_workbench.test.ts apps/desktop-ui/tests/assertion_badge.test.ts apps/desktop-ui/tests/model_recommendations.test.ts
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Test Suite & Assertion Workbench UI
 
@@ -138,7 +165,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=F-121`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
