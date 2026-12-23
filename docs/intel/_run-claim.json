@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T11:45:20.528Z",
+  "last_modified_at": "2026-12-23T11:47:31.969Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -696,7 +696,7 @@
       "status": "in_progress",
       "claimed_by": "tab-c4754c8b81f91e52",
       "claimed_at": "2026-12-23T10:43:01.959Z",
-      "heartbeat_at": "2026-12-23T11:45:20.527Z",
+      "heartbeat_at": "2026-12-23T11:47:31.968Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:18.161Z",
       "completed_at": null,
@@ -795,21 +795,21 @@
     "M-013/F-119": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
+      "status": "done",
       "claimed_by": "tab-4b7a87c4727b2d2e",
       "claimed_at": "2026-12-23T09:57:39.760Z",
-      "heartbeat_at": "2026-12-23T11:45:10.136Z",
+      "heartbeat_at": "2026-12-23T11:47:29.856Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:57.798Z",
-      "completed_at": null,
+      "completed_at": "2026-12-23T11:47:29.856Z",
       "auto_pass_count": 0,
       "attempt": 3,
       "name": "Recurrent Failure Self-Healing",
       "slug": "F-119-recurrent-failure-healing",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-4b7a87c4727b2d2e",
       "restored_at": "2026-12-23T09:57:39.760Z"
     },
@@ -819,7 +819,7 @@
       "status": "in_progress",
       "claimed_by": "tab-cf6d5bb94c3f9726",
       "claimed_at": "2026-12-23T11:43:49.913Z",
-      "heartbeat_at": "2026-12-23T11:45:10.136Z",
+      "heartbeat_at": "2026-12-23T11:46:01.418Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:39:32.982Z",
       "completed_at": null,
@@ -1806,7 +1806,7 @@
     },
     "tab-cf6d5bb94c3f9726": {
       "started_at": "2026-12-23T03:28:45.469Z",
-      "last_seen": "2026-12-23T11:45:10.136Z",
+      "last_seen": "2026-12-23T11:46:01.418Z",
       "claimed_modules": [
         "M-016/F-120"
       ],
@@ -1850,11 +1850,11 @@
     },
     "tab-4b7a87c4727b2d2e": {
       "started_at": "2026-12-23T04:14:15.865Z",
-      "last_seen": "2026-12-23T11:45:10.136Z",
-      "claimed_modules": [
+      "last_seen": "2026-12-23T11:47:29.856Z",
+      "claimed_modules": [],
+      "completed_modules": [
         "M-013/F-119"
       ],
-      "completed_modules": [],
       "failed_modules": [],
       "skipped_modules": []
     },
@@ -1870,7 +1870,7 @@
     },
     "tab-c4754c8b81f91e52": {
       "started_at": "2026-12-23T04:24:56.324Z",
-      "last_seen": "2026-12-23T11:45:20.527Z",
+      "last_seen": "2026-12-23T11:47:31.968Z",
       "claimed_modules": [
         "M-002/F-106"
       ],
@@ -1887,5 +1887,5 @@
       "skipped_modules": []
     }
   },
-  "version": 4213
+  "version": 4221
 }
