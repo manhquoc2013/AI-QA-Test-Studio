@@ -60,6 +60,8 @@ RESULT_FIELDS = (
     "case_count",
     "suite_id",
     "truncated_reason",
+    "error_count",
+    "error_code",
 )
 _MISSING = object()
 
@@ -191,6 +193,7 @@ class _FakeDesktop:
         *,
         entry="home",
         fail_snapshot_at=None,
+        fail_snapshot_code="TARGET_ERROR",
     ) -> None:
         self.screens = screens
         self.transitions = transitions
@@ -198,6 +201,7 @@ class _FakeDesktop:
         self.state = entry
         self.app_ref = APP_REF
         self.fail_snapshot_at = fail_snapshot_at
+        self.fail_snapshot_code = fail_snapshot_code
         self.calls: list[list[str]] = []
         self.tapped: list[str] = []
         self.snapshots_served = 0
@@ -232,7 +236,9 @@ class _FakeDesktop:
                 self.fail_snapshot_at is not None
                 and self.snapshots_served >= self.fail_snapshot_at
             ):
-                raise TargetError("TARGET_ERROR", "simulated mid-scan desktop failure")
+                raise TargetError(
+                    self.fail_snapshot_code, "simulated mid-scan desktop failure"
+                )
             payload = self._payload()
             flat: list[dict] = []
             for node in payload["nodes"]:
@@ -587,6 +593,48 @@ def test_ac16_budget_boundaries_truncated_reason_and_overrides(tmp_path, monkeyp
     assert _get(limited, "truncated_reason") == "max_errors"
     assert "Good" not in fake.tapped
 
+    # mid-scan snapshot failure (main loop) ⇒ typed partial, no DB write
+    conn, _ = _fresh_db(tmp_path / "mid-snap")
+    fake = _FakeDesktop(BASE_SCREENS, BASE_TRANSITIONS, fail_snapshot_at=2)
+    _patch_cli(monkeypatch, fake, tmp_path / "tool-mid-snap")
+    partial = _scan(conn, settings=_settings(conn, enabled=True))
+    assert _get(partial, "case_count") == 0
+    assert _get(partial, "suite_id") is None
+    assert _get(partial, "error_code") == "TARGET_ERROR"
+    assert _get(partial, "error_code") in ERROR_CODES
+    assert _count(conn, "site_models") == 0
+    assert _suites(conn) == []
+    assert _project_case_ids(conn) == []
+
+    # mid-scan TOOL_UNAVAILABLE ⇒ typed partial, no DB write
+    conn, _ = _fresh_db(tmp_path / "mid-tool")
+    fake = _FakeDesktop(
+        BASE_SCREENS,
+        BASE_TRANSITIONS,
+        fail_snapshot_at=2,
+        fail_snapshot_code="TOOL_UNAVAILABLE",
+    )
+    _patch_cli(monkeypatch, fake, tmp_path / "tool-mid-tool")
+    partial = _scan(conn, settings=_settings(conn, enabled=True))
+    assert _get(partial, "case_count") == 0
+    assert _get(partial, "suite_id") is None
+    assert _get(partial, "error_code") == "TOOL_UNAVAILABLE"
+    assert _count(conn, "site_models") == 0
+    assert _suites(conn) == []
+    assert _project_case_ids(conn) == []
+
+    # relocation snapshot failure (relaunch snapshot #4) ⇒ typed partial, no DB write
+    conn, _ = _fresh_db(tmp_path / "reloc-snap")
+    fake = _FakeDesktop(BASE_SCREENS, BASE_TRANSITIONS, fail_snapshot_at=4)
+    _patch_cli(monkeypatch, fake, tmp_path / "tool-reloc-snap")
+    partial = _scan(conn, settings=_settings(conn, enabled=True))
+    assert _get(partial, "case_count") == 0
+    assert _get(partial, "suite_id") is None
+    assert _get(partial, "error_code") in ERROR_CODES
+    assert _count(conn, "site_models") == 0
+    assert _suites(conn) == []
+    assert _project_case_ids(conn) == []
+
 
 # ------------------------------------------------------------------- AC-17
 def test_ac17_zero_flow_scan_creates_no_empty_suite(tmp_path, monkeypatch):
@@ -645,24 +693,34 @@ def test_ac18_rescan_is_idempotent_and_failed_rescan_keeps_previous_model(
     model = _model(conn)
     assert len(model["pages"]) == 3 and len(model["elements"]) == 5
 
-    # a mid-scan failure must never overwrite the previous complete SiteModel
-    bad_fake = _FakeDesktop(BASE_SCREENS, BASE_TRANSITIONS, fail_snapshot_at=2)
-    _patch_cli(monkeypatch, bad_fake, tmp_path)
-    failure = None
-    try:
-        _scan(conn, settings=enabled)
-    except Exception as exc:  # noqa: BLE001 - the frozen invariant is the state below
-        failure = exc
-    if failure is not None:
-        assert isinstance(failure, TargetError)
+    # a mid-scan failure (main-loop snapshot or relocation snapshot) must return
+    # a typed partial without overwriting the previous complete SiteModel/suite
+    for fail_at, fail_code, label in (
+        (2, "TARGET_ERROR", "main-loop"),
+        (4, "TARGET_ERROR", "relocation"),
+        (4, "TOOL_UNAVAILABLE", "relocation-tool"),
+    ):
+        bad_fake = _FakeDesktop(
+            BASE_SCREENS,
+            BASE_TRANSITIONS,
+            fail_snapshot_at=fail_at,
+            fail_snapshot_code=fail_code,
+        )
+        _patch_cli(monkeypatch, bad_fake, tmp_path / f"tool-{label}")
+        failure = _scan(conn, settings=enabled)
+        assert _get(failure, "case_count") == 0, label
+        assert _get(failure, "suite_id") is None, label
+        assert _get(failure, "error_code") == fail_code, label
+        assert _get(failure, "error_code") in ERROR_CODES, label
 
-    after = _model(conn)
-    assert after is not None
-    assert after.get("site_hash") == _get(first, "site_hash")
-    assert len(after["pages"]) == 3
-    assert _count(conn, "site_models") == 1
-    assert len(_suites(conn)) == 1
-    assert _project_case_ids(conn) == first_cases
+        after = _model(conn)
+        assert after is not None
+        assert after.get("site_hash") == _get(first, "site_hash")
+        assert len(after["pages"]) == 3
+        assert _count(conn, "site_models") == 1
+        assert len(_suites(conn)) == 1
+        assert _suite_members(conn, _get(first, "suite_id")) == first_members
+        assert _project_case_ids(conn) == first_cases
 
 
 # ------------------------------------------------------------------- AC-19
@@ -677,6 +735,8 @@ def test_ac19_frozen_contracts_result_shape_no_new_deps_offline_and_secret_maski
     shape_result = _scan(conn, settings=_settings(conn, enabled=True))
     for field in RESULT_FIELDS:
         assert _get(shape_result, field, _MISSING) is not _MISSING, f"missing {field}"
+    assert _get(shape_result, "error_count") == 0
+    assert _get(shape_result, "error_code") is None
 
     # F-078 adapter envelope + closed error-table contract unchanged
     desktop = _need("app.targets.desktop")
