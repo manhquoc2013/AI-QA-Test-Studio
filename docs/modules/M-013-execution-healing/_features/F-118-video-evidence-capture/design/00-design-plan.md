@@ -31,7 +31,7 @@ Additive only: no DB migration, no column, no Rust/MCP contract change; key defa
 ## Work orders
 | WO | Owner | Files | Contract | AC | Verify | Done when |
 |---|---|---|---|---|---|---|
-| WO-video-evidence | engineering-backend-developer-wave-1 | `services/agent-orchestrator/app/evidence/video.py` (NEW), `services/agent-orchestrator/app/api/server.py`, `services/agent-orchestrator/app/campaigns/service.py`, `services/agent-orchestrator/app/agents/runner_healer.py`, `services/agent-orchestrator/app/cli/campaign_run.py` | S1–S5; ON-only browser branch with legacy fall-through OFF; gate-side `size>0` video check | AC-55..AC-60 | `python -m ruff check app` (service dir) + `tests/test/test_f118_video_evidence.py` | S1–S5 match the QA oracles; flag off keeps F-052/F-045/F-079 green; flag on + missing/empty/tampered video never records PASS |
+| WO-video-evidence | engineering-backend-developer-wave-1 | `services/agent-orchestrator/app/evidence/video.py` (NEW), `services/agent-orchestrator/app/api/server.py`, `services/agent-orchestrator/app/campaigns/service.py`, `services/agent-orchestrator/app/agents/runner_healer.py`, `services/agent-orchestrator/app/cli/campaign_run.py`, `services/agent-orchestrator/tests/test/test_f118_video_evidence.py` (AC-56 deterministic oracle rework, R4) | S1–S5; ON-only browser branch with legacy fall-through OFF; gate-side `size>0` video check | AC-55..AC-60 | `python -m ruff check app` (service dir) + `tests/test/test_f118_video_evidence.py` | S1–S5 match the QA oracles; flag off keeps F-052/F-045/F-079 green; flag on + missing/empty/tampered video never records PASS |
 ## Acceptance mapping
 | AC | Design element | Oracle (QA wave 1, `test_f118_video_evidence.py`) |
 |---|---|---|

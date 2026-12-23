@@ -473,6 +473,17 @@
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 3
     },
+    "docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:e582a6f2c9a55a5fd23cf75afb74cfcf809d92368d300f3b0cc5a16bfbec6b88",
+      "last_modified": "2026-12-23T02:44:25Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "eec5931620f545313110e85a285a7a51bf5af4ea",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 1
+    },
     "docs/modules/M-020-workbench-ux/_state.md": {
       "content_hash": "sha256:78f7d1b48db1559d5ccc44b9a8fe6b68146f9fa30e3dc51782e387648f0e77de",
       "last_modified": "2026-12-14T01:22:48Z",
@@ -499,6 +510,17 @@
       ],
       "signed_blob": "c3fbe37bf5efb8b6634ab74fbbdfff86d236ddb9",
       "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
+    },
+    "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:1bb59d07a9204895159602a74b452289fc14ab5e2b2bd4a666bef16f6c353d00",
+      "last_modified": "2026-12-23T02:14:02Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "13e2471b0d9778b380baf46dd03cfdfe926c22a3",
+      "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 1
     },
     "docs/modules/M-022-desktop-target/_state.md": {
@@ -749,10 +771,10 @@
       "version": 2
     },
     "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/_state.md": {
-      "content_hash": "sha256:6411bd2a55f16d4b7ea225badc72b808831b2528f0c1a40416ca962e5ee2767a",
-      "last_modified": "2026-12-23T01:01:15Z",
+      "content_hash": "sha256:952e4df9efe13ea8e69875cbd01417cb9f1883c5c62d48a90a9710022ee25220",
+      "last_modified": "2026-12-23T02:11:01Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:b42db69a7c7344c83f9e84d56f33840705294cbd2db1ee4185df3bdab13342c3",
