@@ -334,22 +334,15 @@
       "version": 1
     },
     "docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:84ca3eeacdc9eba1ef7a8adadf2a7fbbd89c6652175c177cd0970fe8bed9f465",
-      "last_modified": "2026-12-23T09:11:08Z",
+      "content_hash": "sha256:762c6d9678356d0a788ff9cac720f3fe55dfb4d08d96e2fa2fc4d353eb5fc609",
+      "last_modified": "2026-12-23T09:21:38Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "rework": {
-        "archived": "docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/.archive/2026-12-23T09-14-28Z-signed-copy/qa/07-qa-report-w2.md",
-        "opened_at": "2026-12-23T09:14:28Z",
-        "opened_by": "stage_rollback",
-        "seat": "qa-engineer",
-        "stage": "engineering-qa-engineer-wave-2"
-      },
-      "signed_blob": "8bea84b736d8d0e37044130683dc6ac4225ef639",
+      "signed_blob": "ab526917247c80c3b62d000d29175b5b2429ccfe",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/_state.md": {
       "content_hash": "sha256:82c0b9703276b8b4019435fa2f87f4f51774b6dc040417188a04ba0afe60239c",
