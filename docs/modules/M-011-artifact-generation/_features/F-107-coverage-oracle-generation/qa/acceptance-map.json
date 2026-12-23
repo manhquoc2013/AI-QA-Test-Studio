@@ -1,0 +1,20 @@
+[
+  {"ac_id": "AC-31", "file": "services/agent-orchestrator/tests/test/test_generator_oracle_quota.py", "test_name": "test_ac31_quota_report_has_one_entry_per_target_with_thresholds_and_statuses"},
+  {"ac_id": "AC-32", "file": "services/agent-orchestrator/tests/test/test_generator_oracle_quota.py", "test_name": "test_ac32_flow_rule_generates_all_groups_lint_clean_and_deterministic"},
+  {"ac_id": "AC-33", "file": "services/agent-orchestrator/tests/test/test_generator_oracle_quota.py", "test_name": "test_ac33_field_rule_gets_valid_and_invalid_or_boundary_cases"},
+  {"ac_id": "AC-34", "file": "services/agent-orchestrator/tests/test/test_generator_oracle_quota.py", "test_name": "test_ac34_api_op_gets_happy_and_error_cases_and_default_api_test_stays_one_per_op"},
+  {"ac_id": "AC-35", "file": "services/agent-orchestrator/tests/test/test_generator_oracle_quota.py", "test_name": "test_ac35_gap_export_is_deterministic_negative_control_and_matrix_intact"},
+  {"ac_id": "AC-35", "file": "services/agent-orchestrator/tests/test/test_generator_coverage.py", "test_name": "test_two_runs_are_byte_identical_and_duplicate_edges_collapse"},
+  {"ac_id": "AC-35", "file": "services/agent-orchestrator/tests/test/test_generator_coverage.py", "test_name": "test_missing_rows_are_listable_and_json_serialisable"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_oracle_quota.py", "test_name": "test_ac36_released_invariants_hold_with_f107_wired_in"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_scenario.py", "test_name": "test_generated_feature_parses_with_trace_and_data_tags"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_ten_flows_yield_at_least_fifty_cases_and_five_per_flow"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_bind_ratio_is_at_least_ninety_five_percent"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_naive_regeneration_is_zero_byte_diff"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_no_case_without_assertions_and_no_skip_on_bound"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_every_case_has_a_requirement_ref"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_generator_package_never_imports_agents_or_eval"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_chain_completes_with_a_raising_agent_runtime_stub"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_api_test.py", "test_name": "test_each_api_op_gets_an_httpx_test_asserting_status_and_schema"},
+  {"ac_id": "AC-37", "file": "services/agent-orchestrator/tests/test/test_generator_oracle_quota.py", "test_name": "test_ac37_missing_evidence_reports_shortfall_or_missing_and_empty_model_is_zero"}
+]

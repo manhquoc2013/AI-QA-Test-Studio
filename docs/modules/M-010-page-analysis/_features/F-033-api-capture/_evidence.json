@@ -1,14 +1,78 @@
 {
-  "white_box": true,
+  "white_box": false,
   "black_box": false,
   "gates": {},
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-14T04:07:46.386Z",
+      "at": "2026-12-23T04:17:42.915Z",
       "ran": true,
-      "pass": true,
-      "commands": 14,
-      "failed": [],
+      "pass": false,
+      "commands": 19,
+      "failed": [
+        {
+          "command": "cargo test -p qa-supervisor --test supervisor_lifecycle",
+          "exit_code": 101,
+          "output_tail": "stop blocked for 2.9560903s behind wait_timeout's polling\n\n\nfailures:\n    spawn_timeout_is_enforced_even_when_wait_timeout_is_longer\n    wait_timeout_does_not_block_stop\n\ntest result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.15s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s\n     Running tests\\supervisor_lifecycle.rs (D:\\Cache\\cargo-target\\debug\\deps\\supervisor_lifecycle-68b679cdec9d5053.exe)\nerror: test failed, to rerun pass `-p qa-supervisor --test supervisor_lifecycle`",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 9399
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+        },
+        {
+          "command": "npx tsc --noEmit -p apps/desktop-ui/tsconfig.json",
+          "exit_code": 1,
+          "output_tail": "\u001b[41m                                                                               \u001b[0m\n\u001b[41m\u001b[37m                This is not the tsc command you are looking for                \u001b[0m\n\u001b[41m                                                                               \u001b[0m\n\nTo get access to the TypeScript compiler, \u001b[34mtsc\u001b[0m, from the command line either:\n\n- Use \u001b[1mnpm install typescript\u001b[0m to first add TypeScript to your project \u001b[1mbefore\u001b[0m using npx\n- Use \u001b[1myarn\u001b[0m to avoid accidentally running code from un-installed packages",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 7952
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/api/test_ws_bridge.py",
+          "exit_code": 1,
+          "output_tail": "============================= test session starts =============================\nplatform win32 -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: d:\\Works\\Tools\\AI-QA-Test-Studio\\services\\agent-orchestrator\nconfigfile: pyproject.toml\nplugins: anyio-4.15.1, platformdirs-4.12.4\ncollected 10 items\n\nservices\\agent-orchestrator\\tests\\test\\api\\test_ws_bridge.py",
+          "failed_tests": [],
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 2205
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass."
+        }
+      ],
       "summaries": [
         {
           "command": "cargo check --workspace --all-targets",
@@ -21,13 +85,13 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 58684
+            "duration_ms": 421
           }
         },
         {
           "command": "cargo test -p qa-supervisor --test supervisor_lifecycle",
-          "ok": true,
-          "exit_code": 0,
+          "ok": false,
+          "exit_code": 101,
           "summary": {
             "runner": "unparsed",
             "files": null,
@@ -35,7 +99,7 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 8756
+            "duration_ms": 9399
           }
         },
         {
@@ -49,7 +113,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 2535
+            "duration_ms": 3517
           }
         },
         {
@@ -63,7 +127,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 2473
+            "duration_ms": 4049
           }
         },
         {
@@ -73,11 +137,11 @@
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 14,
+            "pass": 46,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 903
+            "duration_ms": 1505
           }
         },
         {
@@ -87,11 +151,11 @@
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 105,
+            "pass": 137,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1285
+            "duration_ms": 3088
           }
         },
         {
@@ -105,7 +169,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 3058
+            "duration_ms": 11038
           }
         },
         {
@@ -119,7 +183,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 1767
+            "duration_ms": 5683
           }
         },
         {
@@ -133,7 +197,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 6099
+            "duration_ms": 12564
           }
         },
         {
@@ -147,7 +211,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 2996
+            "duration_ms": 4065
           }
         },
         {
@@ -161,7 +225,7 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 5384
+            "duration_ms": 10641
           }
         },
         {
@@ -171,11 +235,11 @@
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 44,
+            "pass": 47,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 6578
+            "duration_ms": 28855
           }
         },
         {
@@ -189,11 +253,39 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 335
+            "duration_ms": 2086
           }
         },
         {
-          "command": "tsc --noEmit -p apps/desktop-ui/tsconfig.json",
+          "command": "npx tsc --noEmit -p apps/desktop-ui/tsconfig.json",
+          "ok": false,
+          "exit_code": 1,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 7952
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test_ipc_contract.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 4114
+          }
+        },
+        {
+          "command": "cargo test -p qa-runner-mcp --test tools_contract",
           "ok": true,
           "exit_code": 0,
           "summary": {
@@ -203,12 +295,54 @@
             "fail": null,
             "skip": null,
             "todo": null,
-            "duration_ms": 4201
+            "duration_ms": 4436
+          }
+        },
+        {
+          "command": "cargo test -p qa-runner-mcp --test tools_list",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 742
+          }
+        },
+        {
+          "command": "cargo test -p qa-core-py --test contract_shape",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 258
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/api/test_ws_bridge.py",
+          "ok": false,
+          "exit_code": 1,
+          "summary": {
+            "runner": "unparsed",
+            "files": null,
+            "pass": null,
+            "fail": null,
+            "skip": null,
+            "todo": null,
+            "duration_ms": 2205
           }
         }
       ],
       "stale_expected_red": []
     }
   },
-  "at": "2026-12-14T04:07:46.508Z"
+  "at": "2026-12-23T04:17:43.429Z"
 }
