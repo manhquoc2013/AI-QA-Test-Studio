@@ -171,6 +171,11 @@
     ],
     "F-127": [
       "pytest services/agent-orchestrator/tests/test/test_cross_model_evaluator.py"
+    ],
+    "F-124": [
+      "pytest services/agent-orchestrator/tests/test/test_vision_scan_assist.py",
+      "pytest services/agent-orchestrator/tests/test/test_vision_policy_budget.py services/agent-orchestrator/tests/test/test_vision_redacted_capture.py services/agent-orchestrator/tests/test/test_vision_zero_leak.py services/agent-orchestrator/tests/test/test_vision_grounding_guard.py",
+      "pytest services/agent-orchestrator/tests/test/test_target_desktop_scan.py"
     ]
   },
   "retired": [

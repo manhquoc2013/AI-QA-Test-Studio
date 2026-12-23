@@ -9,7 +9,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T10:15:02Z
+last-updated: 2026-12-23T10:41:54Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
@@ -20,7 +20,7 @@ stage-starts:
   engineering-qa-engineer-wave-2: 2026-12-23T09:33:26Z
   utility-security-auditor-review: 2026-12-23T10:05:37Z
   engineering-code-reviewer: 2026-12-23T10:05:37Z
-  utility-evidence-auditor: 2026-12-23T10:11:32Z
+  utility-evidence-auditor: 2026-12-23T10:41:54Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -66,41 +66,23 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T07:20:58Z
   engineering-qa-engineer-wave-2:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: SEAT_MUTATION_SHARED_TREE
-        description: Runtime seat-mutation shadow charge on docs/intel/_run-claim.json (shared ai-kit claim ledger mutated by bookkeeping in the shared worktree) rejected the qa-engineer wave-2 Pass 5 times; the QA content is Pass per the qa-engineer wave-2 receipts (27 passed, ruff exit 0, check_layers OK 235 files, 12/12 AC, report committed), not re-run in this deferral round. Deferring as a known infrastructure defect so the lane can release; owner software-project-manager / platform.
-        check: pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py -q
-        task_id: ses_91c3f58552f252b6914006cff17c55e3136a3687b801381427dd2ec598b2db3d
-    completed-at: 2026-12-23T10:05:23Z
-    rework-receipt:
-      checkpoint: msg_2a25cd13700159yJkDjraHmDp2
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 6
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - utility-security-auditor-design
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-23T10:32:54Z
     validation-receipt:
       candidate:
-        revision: 6cf281fcb7a4b3793a50619cddf3baf8f74f4aff
-        tree: bf255f60dd162909e58b9744b1caa1a2bf0638707d5beb6bf870be8f2a2cc941
+        revision: 541e2e9397e6ac1dd79293e93bd67c5b31f03320
+        tree: e48eb0f0e4a59894ec187bda237396c02a8249d14c177ffd1258ca03bd9bdbfb
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 5ba99d2612303163f14650d37b2bcea6e140d6f96e56e09a09990ce0468fcaba
-        inputs: f0c2e6b6053ddf0747b7e973346ef1f03f329ab3c62fdb0691f8320e5fdf0f2a
+        gates: cab1fe1d69b52f154f1377660586e58473d4a878a4cf76249c7f0d437f16c7ca
+        inputs: 239071d8c5331937a98ae17ed2c4331a92c5888d53f8c187b13f5247cc88e264
         lane: M-032
       stage: engineering-qa-engineer-wave-2
-      session: ses_91c3f58552f252b6914006cff17c55e3136a3687b801381427dd2ec598b2db3d
+      session: ses_a587f76b98a59d8a53764e69e82a6ee53714469721d2990f88d49c26647caf66
       seat: qa-engineer
       artifact: docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w2.md
-    deferred: true
   utility-security-auditor-review:
     verdict: Pass
     artifact: docs/modules/M-032-test-suite-assertion/security/06-security-review.md
@@ -138,7 +120,7 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
 kpi:
-  tokens-total: 131348867
+  tokens-total: 131494717
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
     engineering-business-analyst: 4307108
@@ -148,7 +130,7 @@ kpi:
     engineering-backend-developer-wave-1: 358765
     engineering-code-reviewer: 107134
     utility-security-auditor-review: 285117
-    engineering-qa-engineer-wave-2: 53775
+    engineering-qa-engineer-wave-2: 145850
     utility-evidence-auditor: 188919
   tokens-by-feature: {}
   appetite-turns: 1032
@@ -163,9 +145,9 @@ kpi:
     engineering-backend-developer-wave-1: 0.0084
     engineering-code-reviewer: 0.0034
     utility-security-auditor-review: 0.0111
-    engineering-qa-engineer-wave-2: 0.0021
+    engineering-qa-engineer-wave-2: 0.0037
     utility-evidence-auditor: 0.0064
-  cost-usd: 3.210599999999999
+  cost-usd: 3.214299999999999
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -195,6 +177,7 @@ rework-count:
   utility-security-auditor-review: 3
   engineering-code-reviewer: 1
   engineering-qa-engineer-wave-2: 3
+  utility-evidence-auditor: 1
 locked-fields: []
 version: 1
 finalizers: []
@@ -219,7 +202,7 @@ review-rounds:
 requeued-at:
   utility-security-auditor-review: 2026-12-23T09:33:26.350Z
   engineering-code-reviewer: 2026-12-23T09:33:26.350Z
-  utility-evidence-auditor: 2026-12-23T09:33:26.350Z
+  utility-evidence-auditor: 2026-12-23T10:41:54.124Z
   engineering-qa-engineer-wave-2: 2026-12-23T09:33:26.350Z
 reopened-at: 2026-12-23T09:33:26Z
 reopened-reason: stage_rollback via update_state
@@ -260,10 +243,10 @@ Thực thể TestSuite hạng nhất (bảng test_suites + suite_cases, CRUD, ch
 - utility-security-auditor-design: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
 - utility-security-auditor-review: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
-- utility-evidence-auditor: running (started 2026-12-23 10:11Z)
+- utility-evidence-auditor: running (started 2026-12-23 10:41Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -273,7 +256,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1516 min against a triage budget of 306 min (5.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1543 min against a triage budget of 306 min (5.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

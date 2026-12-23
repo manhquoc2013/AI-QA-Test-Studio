@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:13Z
-last-updated: 2026-12-23T10:14:09Z
+last-updated: 2026-12-23T10:36:10Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:13Z
@@ -36,7 +36,7 @@ completed-stages:
     artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/design/00-design-plan.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T01:15:43Z
+    completed-at: 2026-12-23T10:34:02Z
   engineering-qa-engineer-wave-1:
     verdict: Pass
     artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w1.md
@@ -49,36 +49,23 @@ completed-stages:
     performed: in-seat
     acting-agent: software-project-manager
     completed-at: 2026-12-23T09:30:35Z
-  engineering-code-reviewer:
-    verdict: Pass
-    artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T09:41:13Z
-    validation-receipt:
-      candidate:
-        revision: c364e33801bb358ad180a2a40b583a6c07e8f0a1
-        tree: 7f0aa91e97b49b7175ce30da876f860ae26879f2afccf742d51eb68da66b6885
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 54fd2f70e3d20e8868373c1557d43d099dcf755745dc241b02f363d3e87e3562
-        inputs: eb70532709587d23974530a9b90c42802eae676d27e675f5449abf646db19cb5
-        lane: M-029/F-126
-      stage: engineering-code-reviewer
-      session: ses_1703f9f94b947346492de747ce5eafad26e3ab526e2ecfd160fa3ea1f98e2959
-      seat: code-reviewer
-      artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/reviewer/08-review-report.md
   engineering-qa-engineer-wave-2:
     verdict: Changes-requested
     artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T10:14:09Z
+    blockers:
+      - code: SEAT_MUTATION_SHADOW
+        description: Engine seat-mutation shadow charge on shared-tree files changed by other lanes during this seat's run; no product or oracle defect — QA wave-2 verification is substantively Pass (83 passed; 7 passed; ruff exit 0; acceptance map 33/33).
+        check: git status --porcelain -- docs/intel/_run-claim.json (prints " M docs/intel/_run-claim.json"; git diff --name-only 1913314b8..HEAD -- docs/intel/_run-claim.json prints docs/intel/_run-claim.json)
+        task_id: ses_64cf6c6f33789342b4ea9dac7250a1322d80cf21406f60ca0972aedff3efcf08
+    completed-at: 2026-12-23T10:31:51Z
     rework-receipt:
-      checkpoint: msg_2a264cee60012RlsGuvy1DdrXv
+      checkpoint: msg_2a2750d59001Bd20HfTY59Zq2n
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 2
+      round: 3
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -86,16 +73,34 @@ completed-stages:
         - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: 074db5fe51ef0e8f24bb445dbffa35c0984ca558
-        tree: bf255f60dd162909e58b9744b1caa1a2bf0638707d5beb6bf870be8f2a2cc941
+        revision: 1913314b8f1645d017e54250d9ccdb3089f1b833
+        tree: e48eb0f0e4a59894ec187bda237396c02a8249d14c177ffd1258ca03bd9bdbfb
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 5ba99d2612303163f14650d37b2bcea6e140d6f96e56e09a09990ce0468fcaba
-        inputs: f0c2e6b6053ddf0747b7e973346ef1f03f329ab3c62fdb0691f8320e5fdf0f2a
+        gates: cab1fe1d69b52f154f1377660586e58473d4a878a4cf76249c7f0d437f16c7ca
+        inputs: 239071d8c5331937a98ae17ed2c4331a92c5888d53f8c187b13f5247cc88e264
         lane: M-029/F-126
       stage: engineering-qa-engineer-wave-2
-      session: ses_6200ac0c84763c6d6332695aa9d22d9b64c181ad68b382958689d35248e3ba75
+      session: ses_64cf6c6f33789342b4ea9dac7250a1322d80cf21406f60ca0972aedff3efcf08
       seat: qa-engineer
       artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T10:36:08Z
+    validation-receipt:
+      candidate:
+        revision: 43134f31cacc9743af916c24f429a0d2cff196e7
+        tree: e48eb0f0e4a59894ec187bda237396c02a8249d14c177ffd1258ca03bd9bdbfb
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: cab1fe1d69b52f154f1377660586e58473d4a878a4cf76249c7f0d437f16c7ca
+        inputs: 239071d8c5331937a98ae17ed2c4331a92c5888d53f8c187b13f5247cc88e264
+        lane: M-029/F-126
+      stage: engineering-code-reviewer
+      session: ses_1703f9f94b947346492de747ce5eafad26e3ab526e2ecfd160fa3ea1f98e2959
+      seat: code-reviewer
+      artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/reviewer/08-review-report.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:13Z
@@ -107,7 +112,7 @@ kpi:
 escalated-from-class: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
-  engineering-code-reviewer: 1
+  engineering-code-reviewer: 2
 locked-fields: []
 version: 1
 partial-redo: []
@@ -123,10 +128,10 @@ clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-22T10:43:54.018Z
   engineering-backend-developer-wave-1: 2026-12-22T10:43:54.018Z
-  engineering-code-reviewer: 2026-12-23T03:57:20.871Z
+  engineering-code-reviewer: 2026-12-23T10:34:08.939Z
 review-rounds:
   engineering-qa-engineer-wave-1: 4
-  engineering-qa-engineer-wave-2: 2
+  engineering-qa-engineer-wave-2: 3
 ---
 # Pipeline State: Usage & Cost Ledger by Routing Tier
 
@@ -140,8 +145,8 @@ review-rounds:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-code-reviewer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
+- engineering-code-reviewer: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -151,7 +156,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1512 min against a triage budget of 18 min (its share of 306 min shared by 17 modules) (84.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1534 min against a triage budget of 18 min (its share of 306 min shared by 17 modules) (85.2x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

@@ -4,11 +4,9 @@
   "gates": {},
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-23T08:38:19.848Z",
+      "at": "2026-12-23T10:37:26.585Z",
       "ran": true,
       "pass": true,
-      "commands": 2,
-      "failed": [],
       "summaries": [
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_suites_api.py services/agent-orchestrator/tests/test/test_assertion_library.py services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py services/agent-orchestrator/tests/test/test_m032_assertion_library.py",
@@ -21,8 +19,10 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 5171
-          }
+            "duration_ms": 5075
+          },
+          "at": "2026-12-23T10:40:26.477Z",
+          "input_revision": "inputs-git:7bae7b39cddb10a76848519b880263146f01790838d799e27276122c5564b04f"
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_suite_storage.py services/agent-orchestrator/tests/test/test_suite_migration_v10.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test_pom_codegen.py",
@@ -35,12 +35,33 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 20855
-          }
+            "duration_ms": 16171
+          },
+          "at": "2026-12-23T10:41:11.483Z",
+          "input_revision": "inputs-git:8d4b0db5b5b599605b0fdd78f136448c0aaee17d5d5a9817ab8baa26fa4df654"
         }
       ],
-      "stale_expected_red": []
+      "commands": 2,
+      "failed": [],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": true,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_suites_api.py services/agent-orchestrator/tests/test/test_assertion_library.py services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py services/agent-orchestrator/tests/test/test_m032_assertion_library.py": {
+          "at": "2026-12-23T10:40:26.477Z",
+          "input_revision": "inputs-git:7bae7b39cddb10a76848519b880263146f01790838d799e27276122c5564b04f",
+          "ok": true,
+          "exit_code": 0
+        },
+        "pytest services/agent-orchestrator/tests/test/test_suite_storage.py services/agent-orchestrator/tests/test/test_suite_migration_v10.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test_pom_codegen.py": {
+          "at": "2026-12-23T10:41:11.483Z",
+          "input_revision": "inputs-git:8d4b0db5b5b599605b0fdd78f136448c0aaee17d5d5a9817ab8baa26fa4df654",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
     }
   },
-  "at": "2026-12-23T08:38:20.107Z"
+  "at": "2026-12-23T10:37:27.183Z",
+  "merged_at": "2026-12-23T10:41:11.483Z"
 }
