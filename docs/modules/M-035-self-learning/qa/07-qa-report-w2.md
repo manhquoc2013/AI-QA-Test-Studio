@@ -7,22 +7,22 @@ verdict: Pass
 confidence: high
 features: [F-114, F-115, F-116]
 ac-covered: [AC-1..AC-20]
-validation-revision: e0ffe48ebf9bb915cb6a58179fdc5fcc687bb270
-revision-tested: e0ffe48eb (HEAD observed; diff 9ec371158..HEAD and working tree are empty on all M-035 app/learning, api routers, oracle and slice test paths; the only M-035 change since 9ec371158 is design/00-design-plan.md lines 22/26 recording S-2 and R-1)
+validation-revision: 1159ff4fdd1ce4e9ac4498d7e6b2d9b3373b1407
+revision-tested: 1159ff4fd (HEAD observed; diff e0ffe48eb..HEAD and working tree are empty on all M-035 app/learning, api routers, oracle and slice test paths; code is byte-identical to the reworked candidate 9ec371158 and prior QA run e0ffe48eb)
 last-updated: 2026-12-23
 ---
 # M-035 — QA wave-2 verification (final candidate: F-114, F-115, F-116)
 
 ## Summary — Pass (high)
-All 20 acceptance oracles (AC-1..AC-20) plus the 3 developer slice files execute green on the handed-over revision: **38 passed / 38** (no skips/xfails). Ruff and layer-invariant gates exit 0. The two earlier deviations are now recorded in the revised design plan (line 22 S-2 FTS candidate re-rank by confidence/updated_at/rowid; line 26 R-1 optional keyword-only `case_id`/`run_id` on `after_recurrent_heal`), so no open design contradiction remains. Frozen F-11x oracles untouched; no `app/**`/`tests/**` edited by this seat; nothing committed.
+All 20 acceptance oracles (AC-1..AC-20) plus the 3 developer slice files execute green on the handed-over revision: **38 passed / 38** (no skips/xfails). Ruff and layer-invariant gates exit 0. S-2 (FTS candidate re-rank by confidence/updated_at/rowid) and R-1 (optional keyword-only `case_id`/`run_id` on `after_recurrent_heal`) are recorded in `design/00-design-plan.md:22,26` and match code, so no open design/deviation defect remains. Frozen F-11x oracles untouched; no `app/**`/`tests/**` edited by this seat; nothing committed.
 
-## Receipts (fresh this attempt, validation revision e0ffe48eb)
+## Receipts (fresh this attempt, validation revision 1159ff4fd)
 | # | Command (cwd) | Exit | Result |
 |---|---|---|---|
-| 1 | test_runner, exact 6 files `test_f114_coverage_gap_synthesis.py`, `test_f115_misunderstanding_detector.py`, `test_f116_recurrent_failure_optimizer.py`, `test_learning_{core,misunderstanding,recurrent}_slice.py` (`services/agent-orchestrator`) | 0 | receipt `run_call_00_NkeWw6HdxPe9hxTr17G85233` → **38 passed / 38 total** (4.11s) |
+| 1 | test_runner, exact 6 files `test_f114_coverage_gap_synthesis.py`, `test_f115_misunderstanding_detector.py`, `test_f116_recurrent_failure_optimizer.py`, `test_learning_{core,misunderstanding,recurrent}_slice.py` (`services/agent-orchestrator`) | 0 | receipt `run_call_00_zAndwA7zAIp5PsutGA7g2605` → **38 passed / 38 total** (5.37s, fresh re-run) |
 | 2 | `python -m ruff check app tests` (`services/agent-orchestrator`, typed lint tool) | 0 | `All checks passed!` |
 | 3 | `python scripts/check_layers.py` (repo root) | 0 | `check_layers: OK — 235 file(s) scanned, imports clean` |
-| 4 | `git diff --stat 9ec371158 HEAD` + `git status --porcelain` on M-035 app/test paths (repo root) | 0 | empty — product and test code byte-identical to the rework candidate; only `design/00-design-plan.md` changed (2 lines, S-2/R-1) |
+| 4 | `git diff --stat e0ffe48eb HEAD` + `git status --porcelain` on M-035 product/test paths (repo root) | 0 | empty — code byte-identical to reworked candidate; HEAD `1159ff4fd` equals validation revision |
 
 Typecheck: NONE (Python service).
 
@@ -34,8 +34,8 @@ Every `test_name` in the map resolves to one `def test_ac<N>_…` (20 definition
 
 ## Findings and deviations
 - No product defect, oracle defect or flake. Earlier wave-1 oracle fixes (AC-14/15 FK fixtures, AC-16 FTS shadow snapshot, AC-20 other-project row) and the `_IncludedRouter` traversal fix remain green.
-- S-1 (`guidance.py` limits candidates to `LEARNING_SOURCE_KINDS`) and R-1 (hook accepts/merges `case_id`/`run_id`) hold under receipts #1/#2.
-- S-2 and R-1 are accepted and recorded in `design/00-design-plan.md:22,26` (commit 67293d9fb), matching code (`guidance.py:44-63,70`; `hooks.py:77-112`); no remaining design/code mismatch.
+- S-1 (`guidance.py` limits candidates to `LEARNING_SOURCE_KINDS`), S-2 (re-rank per revised design plan:22) and R-1 (hooks.py:77-112 accepts/merges `case_id`/`run_id`, plan:26) hold under receipts #1/#2.
+- The earlier Pass refusal was a seat-mutation shadow charge on shared-tree `docs/intel/_run-claim.json` (since committed in 11a6cd18d), not a product finding; this run on `1159ff4fd` is clean with only the report written.
 - Residual host wiring: `runner_healer.py` should pass `case_id`/`run_id` to `after_recurrent_heal` — owner `orchestrator` / M-013, non-blocking for M-035.
 
 ## Notes
