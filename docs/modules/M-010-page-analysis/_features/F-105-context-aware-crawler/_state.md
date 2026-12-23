@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T08:59:06Z
-last-updated: 2026-12-23T06:07:01Z
+last-updated: 2026-12-23T06:26:10Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:59:06Z
@@ -50,7 +50,7 @@ completed-stages:
     artifact: docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/dev/05-dev-w1-f-105-context-aware-crawler.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T06:07:01Z
+    completed-at: 2026-12-23T06:26:09Z
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T08:59:06Z
@@ -107,7 +107,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1268 min against a triage budget of 61 min (its share of 306 min shared by 5 modules) (20.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1287 min against a triage budget of 61 min (its share of 306 min shared by 5 modules) (21.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
