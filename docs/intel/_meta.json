@@ -638,15 +638,15 @@
       "version": 1
     },
     "docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w1.md": {
-      "content_hash": "sha256:834e544f72bf7982ee4a72e4f1cfe5d5d4ab15cfd003bfa666f16c5490ef29b5",
-      "last_modified": "2026-12-23T03:25:46Z",
+      "content_hash": "sha256:fbc421153e4709975fa918cacd4163850368e9d1ab27be9f7879559858993f1c",
+      "last_modified": "2026-12-23T03:57:10Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "f7c3ff0b071f40b1dcd1a3427d995ee1f9199518",
+      "signed_blob": "86b4e6b7a7eb0a8b1f2ed05ce325fb555a3705e0",
       "signed_stage": "engineering-qa-engineer-wave-1",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-025-vision-fallback/_state.md": {
       "content_hash": "sha256:6c1eeebd2106ea6f5b5ffdda7137771bd09c9b4baec132cad22b44ec866adf01",
@@ -882,6 +882,23 @@
       "signed_blob": "f94351a323c25230753cf546fe895604385977ea",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 2
+    },
+    "docs/modules/M-034-model-router/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:4a289e8e1f6078cf35aa2d0d83abaafdef4c1eb8dfab13e4ae6de67e56f11b06",
+      "last_modified": "2026-12-23T03:57:56Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "6b908ec9c1a1a98319a34257461c2b7d4a0be072",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 1
+    },
+    "docs/modules/M-035-self-learning/_state.md": {
+      "content_hash": "sha256:22c4acaf094940cce33cfdbdacab3f79a611d1c5379effee9eaaa8b4c174caf6",
+      "last_modified": "2026-12-23T04:02:25Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 1
     },
     "docs/modules/M-035-self-learning/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:8940536cf4ef66c74cc8f7d8954c15c124d8fe096b69cf8e5e639cf7d1efed76",

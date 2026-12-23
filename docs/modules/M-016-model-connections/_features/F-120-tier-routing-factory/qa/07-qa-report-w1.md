@@ -31,7 +31,7 @@ source: ba/00-lean-spec.md (F-120-AC-1..7, BR-F120-1..8, NFR-1..4); feature-brie
 |---|---|---|
 | `app.models.tier_router` (NEW-1, M-034/F-112 owns) | `resolve_tier_route(settings, role, *, scope, scope_id)` returns an object with `effective_tier` (1..4), `provider_id`, `model`, or `None`. Tests never import it; they inject a stub or block it in `sys.modules`. | all AC-1/4/5/6/7; AC-2 blocks the module |
 | `LLMFactory(..., tier_router=None)` (NEW-2) | callable stub `(settings, role, *, scope, scope_id)`; `None` => lazy import, `ImportError`/exception/malformed => treated as no route; never passed signals | `_factory()` helper, `test_routing_off_is_f060_identical`, `test_route_miss_*` |
-| `binding_resolver.routed_binding(base, *, provider, effective_tier, model)` + `ResolvedBinding.tier: int\|None`, `.source` (`"route"` / `"role_binding"`) | keeps `max_tokens` and `fallback` from the role binding; provider drives `base_url`/`timeout`/`secret_ref`; `source="route"` | `test_routed_binding_keeps_fallback_max_tokens_and_marks_source` |
+| `binding_resolver.routed_binding(base, *, provider, effective_tier, model)` + `ResolvedBinding.tier: int\|None`, `.source` (`"route"` / `"role_binding"`) | keeps `max_tokens` and `fallback` from the role binding; provider drives `base_url`/`timeout`/`secret_ref`; `source="tier"` (DR-5) | `test_routed_binding_keeps_fallback_max_tokens_and_marks_source` |
 | `FallbackClient(..., tier: str\|None)`, read-only `.tier`, `bind_context` stamps `replace(ctx, tier=str(effective_tier))` only when `ctx.tier is None` | routed calls stamp the ledger tier via F-126's existing column; explicit caller tier wins | `test_callcontext_explicit_tier_is_kept_and_unset_tier_is_stamped`, all ledger assertions |
 | Ledger (F-126, 16-col v10 surface) | `tier` column stores `"1".."4"` when routed, `"unassigned"` when off | AC-1/2/4/5/6 |
 | `/healthz`, `status()`, resolve projection | no new fields (DR-4 / OD-3); status key set unchanged; healthz never resolves routes/secrets | `test_routing_off_is_f060_identical`, `test_healthz_stays_200_with_router_error` |
@@ -91,3 +91,33 @@ green by landing NEW-2 (`tier_router`), S2 (`routed_binding`), `FallbackClient.t
   `pytest tests/test/test_llm_tier_routing.py tests/test/test_llm_factory.py tests/test/test_usage_tier_ledger.py tests/test/test_budget_guard.py -q`
   from `services/agent-orchestrator` after the factory/binding changes; the new
   file is the only delta against the green 32-test baseline above.
+
+## Rework amendment (oracle call-site repair)
+
+Implementation landed on main (`8ee04ccf6`); the wave-1 oracle file still carried
+seven call-site assumptions written before the concrete seams were visible. All
+seven were repaired in `services/agent-orchestrator/tests/test/test_llm_tier_routing.py`
+without changing any AC mapping, assertion intent or count (`acceptance-map.json`
+stays at 23 rows and is not edited here):
+
+| # | Site (test) | Was | Now (implemented seam) |
+|---|---|---|---|
+| 1 | L192 `test_routed_binding_keeps_fallback_max_tokens_and_marks_source` | `read_providers(h.store)` | `read_providers(h.store, scope="global", scope_id="")` — `scope`/`scope_id` are required keywords (`app/models/bindings.py:46`) |
+| 2 | L206 same test | `routed.source == "route"` | `routed.source == "tier"` — DR-5/NEW-3 (`app/llm/binding_resolver.py:89`) |
+| 3 | L311 `test_routing_off_is_f060_identical` | `read_bindings(h.store)` | `read_bindings(h.store, scope="global", scope_id="")` (`app/models/bindings.py:53`) |
+| 4 | L510 `test_routed_payload_masked_error_names_role_provider_scheme_only` | `reply.content == '{"ok": true}'` | `reply == '{"ok": true}'` — `FallbackClient.complete` returns `str` (`app/llm/factory.py:208`) |
+| 5 | L609–612 `test_routed_call_one_row_charged_routed_model` | `item.model` / `entry.calls` / `entry.cost_usd` | dict access `item["model"]` / `entry["calls"]` / `entry["cost_usd"]` — `role_model_stats` returns `RoleModelStats` TypedDict entries |
+| 6 | L547–548, L560 `test_leak_scan_20_routed_5_errors_clean` | leaking last repeating OK behaviour on `junk.m029.test`; expected 25 rows | `h.net._queues.pop("junk.m029.test", None)` before the 5×500 loop; `len(rows) == 26` (20 OK + 3×2 failed-attempt rows before the breaker opens; remaining 2 calls raise `ProviderUnavailable` with zero rows/requests) |
+| 7 | L626, L636, L637, L644 `test_budget_exceeded_on_routed_call` | `h.set_setting(...)` (if_revision=0) | `h.put_setting_value(...)` — negotiates the current revision, so the second/third write is not a 409 revision conflict |
+
+### Fresh receipts (current revision, oracle call-site repair)
+
+| Run | Command (cwd) | Outcome |
+|---|---|---|
+| wave-1 rework | `python -m pytest tests/test/test_llm_tier_routing.py -q` (`services/agent-orchestrator`) | exit 0 — **18 passed** in 4.88s |
+| reused frozen coverage | `python -m pytest tests/test/test_llm_factory.py tests/test/test_usage_tier_ledger.py tests/test/test_budget_guard.py -q` (`services/agent-orchestrator`) | exit 0 — **63 passed** in 9.50s |
+| lint | `python -m ruff check app tests` (`services/agent-orchestrator`) | exit 0 — All checks passed! |
+| invariant | `python scripts/check_layers.py` (repo root) | exit 0 — `check_layers: OK — 215 file(s) scanned, imports clean` |
+
+Verdict remains **Pass**; all F-120-AC-1..7 oracles now execute green against the
+landed implementation, with no gaps and no product failure on this revision.
