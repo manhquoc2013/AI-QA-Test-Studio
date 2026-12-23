@@ -1,0 +1,68 @@
+{
+  "white_box": false,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "ran": true,
+      "pass": false,
+      "summaries": [
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_compression_zero_leak.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_resolve.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py",
+          "ok": false,
+          "exit_code": 1,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 71,
+            "fail": 1,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 39966
+          },
+          "at": "2026-12-23T04:40:40.573Z",
+          "input_revision": "inputs-git:e5f0761476d395cd4a2be39cbc3e0aa8f020de2bd33e56bd10123c021318fa23"
+        }
+      ],
+      "commands": 1,
+      "failed": [
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_compression_zero_leak.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_resolve.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py",
+          "exit_code": 1,
+          "output_tail": "        'targets.enabled',\n        'ui.theme',\n        'usage.budget.max_cost_usd_per_run',\n        'usage.budget.max_tokens_per_run',\n        'vision.close_after_fail',\n        'vision.enabled',\n        'vision.max_calls_per_run',\n        'vision.max_calls_per_step',\n        'vision.max_image_bytes',\n        'vision.model_binding',\n    }\n======================== 1 failed, 71 passed in 38.39s ========================",
+          "failed_tests": [],
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 71,
+            "fail": 1,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 39966
+          },
+          "expected_red": {
+            "status": "refused",
+            "why": "owner-unknown",
+            "owner_inferred": false
+          },
+          "fix_hint": "Re-run exactly this command alone, read its output_tail and failed_tests, and fix the cause in the module that owns it; a red suite is not recorded as a pass.",
+          "at": "2026-12-23T04:40:40.573Z",
+          "input_revision": "inputs-git:e5f0761476d395cd4a2be39cbc3e0aa8f020de2bd33e56bd10123c021318fa23"
+        }
+      ],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": false,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_context_compression.py services/agent-orchestrator/tests/test/test_compression_zero_leak.py services/agent-orchestrator/tests/test/test_settings_registry.py services/agent-orchestrator/tests/test/test_settings_api.py services/agent-orchestrator/tests/test/test_settings_resolve.py services/agent-orchestrator/tests/test/test_agent_runtime_contracts.py": {
+          "at": "2026-12-23T04:40:40.573Z",
+          "input_revision": "inputs-git:e5f0761476d395cd4a2be39cbc3e0aa8f020de2bd33e56bd10123c021318fa23",
+          "ok": false,
+          "exit_code": 1
+        }
+      }
+    }
+  },
+  "at": "2026-12-23T04:30:33.677Z",
+  "merged_at": "2026-12-23T04:40:40.573Z"
+}

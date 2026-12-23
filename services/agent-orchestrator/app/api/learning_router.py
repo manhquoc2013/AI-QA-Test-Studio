@@ -1,4 +1,4 @@
-"""Learning HTTP routes (M-035 / F-114).
+"""Learning HTTP routes (M-035 / F-114, F-115).
 
 Mounted once in ``app.api.server`` behind ``_require_settings_token`` (TM-1), so
 an anonymous call is 401 before the request stream is read. Every handler fails
@@ -12,8 +12,11 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.evaluation.cross_model import CrossModelError
 from app.learning.coverage_gap import synthesize_coverage_gaps
+from app.learning.misunderstanding import scan_misunderstandings
 from app.learning.store import LearningStore
+from app.security.secret_masker import mask
 
 router = APIRouter()
 
@@ -23,6 +26,13 @@ class CoverageGapBody(BaseModel):
 
     project_id: str = Field(min_length=1, max_length=128)
     max_targets: int = Field(default=10, ge=1, le=100)
+
+
+class MisunderstandingScanBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    project_id: str = Field(min_length=1, max_length=128)
+    case_ids: list[str] | None = Field(default=None, max_length=100)
 
 
 def _state(request: Request) -> tuple[Any, Any, Any]:
@@ -75,6 +85,33 @@ def list_learning(project_id: str, request: Request) -> dict[str, Any]:
     _require_project(repository, project_id)
     items = LearningStore(connection, repository=repository).list_entries(project_id)
     return {"project_id": project_id, "items": items}
+
+
+@router.post("/learning/misunderstanding-scan")
+def misunderstanding_scan(
+    body: MisunderstandingScanBody, request: Request
+) -> dict[str, Any]:
+    connection, settings, repository = _require_storage(request)
+    _require_project(repository, body.project_id)
+    try:
+        return scan_misunderstandings(
+            connection,
+            settings,
+            repository,
+            project_id=body.project_id,
+            case_ids=body.case_ids,
+        )
+    except CrossModelError as exc:
+        status_code = int(getattr(exc, "status", 500) or 500)
+        raise HTTPException(
+            status_code=status_code,
+            detail={"code": exc.code, "message": mask(str(exc.message))[:300]},
+        ) from None
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_request", "message": mask(str(exc))[:300]},
+        ) from None
 
 
 __all__ = ["router"]

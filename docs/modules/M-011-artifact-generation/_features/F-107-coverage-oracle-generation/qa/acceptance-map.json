@@ -16,5 +16,10 @@
   {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_generator_package_never_imports_agents_or_eval"},
   {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_module_gate.py", "test_name": "test_chain_completes_with_a_raising_agent_runtime_stub"},
   {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_api_test.py", "test_name": "test_each_api_op_gets_an_httpx_test_asserting_status_and_schema"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_ten_flows_yield_at_least_fifty_cases_and_five_per_flow"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_every_case_has_a_resolvable_requirement_ref"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_case_schema.py", "test_name": "test_case_without_assertion_is_rejected_never_padded_with_skip"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_bound_generation_has_asserts_and_zero_skip"},
+  {"ac_id": "AC-36", "file": "services/agent-orchestrator/tests/test/test_generator_script.py", "test_name": "test_regenerating_the_same_case_is_byte_identical_and_not_rewritten"},
   {"ac_id": "AC-37", "file": "services/agent-orchestrator/tests/test/test_generator_oracle_quota.py", "test_name": "test_ac37_missing_evidence_reports_shortfall_or_missing_and_empty_model_is_zero"}
 ]
