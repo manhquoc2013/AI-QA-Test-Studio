@@ -294,6 +294,17 @@
       "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 2
     },
+    "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:f5a01d172d66e6cf04b0f42eef039f7a9eb7bd5bfc4e75b00714ffcc8b79c969",
+      "last_modified": "2026-12-23T01:17:59Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "2fa0246d392a74c066699566e34599a9ea4d2183",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
+    },
     "docs/modules/M-014-extension-platform/_state.md": {
       "content_hash": "sha256:31197804144176aaab7205fe4d263af804a44246b2783f86a01173b879e20b52",
       "last_modified": "2026-12-09T12:02:43Z",
@@ -648,10 +659,10 @@
       "version": 1
     },
     "docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs/_state.md": {
-      "content_hash": "sha256:5edecee5866b4d5ad0b3807b42167fda5ac992709dc054a12c5aefb053d9d325",
-      "last_modified": "2026-12-22T10:39:55Z",
+      "content_hash": "sha256:0334362f0dd65a926e6238864c3fc91eb9494670e93434f0dee9e466d4494453",
+      "last_modified": "2026-12-23T01:16:10Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:e630b722544e42f434216ed142dbe3e5af83d7a561ed559dbf194996f813f555",
