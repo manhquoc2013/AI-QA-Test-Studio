@@ -154,6 +154,9 @@
     "M-033": [
       "pytest services/agent-orchestrator/tests/test/test_export_document.py services/agent-orchestrator/tests/test/test_export_formats.py services/agent-orchestrator/tests/test/test_export_route.py services/agent-orchestrator/tests/test/test_video_report_embedding.py",
       "pytest services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_campaign_report.py services/agent-orchestrator/tests/test/test_report_diagram.py services/agent-orchestrator/tests/test/test_f118_video_evidence.py"
+    ],
+    "M-035": [
+      "pytest services/agent-orchestrator/tests/test/test_f114_coverage_gap_synthesis.py services/agent-orchestrator/tests/test/test_f115_misunderstanding_detector.py services/agent-orchestrator/tests/test/test_f116_recurrent_failure_optimizer.py services/agent-orchestrator/tests/test/test_learning_core_slice.py services/agent-orchestrator/tests/test/test_learning_misunderstanding_slice.py services/agent-orchestrator/tests/test/test_learning_recurrent_slice.py"
     ]
   },
   "retired": [

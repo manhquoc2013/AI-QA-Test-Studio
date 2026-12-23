@@ -1,47 +1,39 @@
 ---
 module: M-035
-module-name: "Self-Learning Harness"
 stage: engineering-qa-engineer-wave-2
-agent: engineering-qa-engineer
 verdict: Pass
 confidence: high
 features: [F-114, F-115, F-116]
 ac-covered: [AC-1..AC-20]
-validation-revision: 1159ff4fdd1ce4e9ac4498d7e6b2d9b3373b1407
-revision-tested: 1159ff4fd (HEAD observed; diff e0ffe48eb..HEAD and working tree are empty on all M-035 app/learning, api routers, oracle and slice test paths; code is byte-identical to the reworked candidate 9ec371158 and prior QA run e0ffe48eb)
+validation-revision: 5d83030ee2bee74c837350bdc3ee2ef88faa09ae
+revision-tested: 5d83030ee (HEAD == validation revision; no M-035 working-tree diff on product/oracle/slice/design paths)
 last-updated: 2026-12-23
 ---
-# M-035 — QA wave-2 verification (final candidate: F-114, F-115, F-116)
-
+# M-035 — QA wave-2 verification (F-114, F-115, F-116)
 ## Summary — Pass (high)
-All 20 acceptance oracles (AC-1..AC-20) plus the 3 developer slice files execute green on the handed-over revision: **38 passed / 38** (no skips/xfails). Ruff and layer-invariant gates exit 0. S-2 (FTS candidate re-rank by confidence/updated_at/rowid) and R-1 (optional keyword-only `case_id`/`run_id` on `after_recurrent_heal`) are recorded in `design/00-design-plan.md:22,26` and match code, so no open design/deviation defect remains. Frozen F-11x oracles untouched; no `app/**`/`tests/**` edited by this seat; nothing committed.
+All 20 acceptance oracles (AC-1..AC-20) + 3 slice files green on **5d83030ee**: **38 passed / 38** (no skips/xfails); ruff and
+layer gates exit 0. Deviations match code: S-2 (`design/00-design-plan.md:22`; `app/learning/guidance.py:44-70` re-rank +
+`LEARNING_SOURCE_KINDS` filter at :70) and R-1 (`design/00-design-plan.md:26`; `app/learning/hooks.py:77-112` optional
+`case_id`/`run_id` merged only when absent). Frozen oracles untouched; no `app/**`/`tests/**` edited; this seat committed nothing.
 
-## Receipts (fresh this attempt, validation revision 1159ff4fd)
+## Receipts (fresh on 5d83030ee)
 | # | Command (cwd) | Exit | Result |
 |---|---|---|---|
-| 1 | test_runner, exact 6 files `test_f114_coverage_gap_synthesis.py`, `test_f115_misunderstanding_detector.py`, `test_f116_recurrent_failure_optimizer.py`, `test_learning_{core,misunderstanding,recurrent}_slice.py` (`services/agent-orchestrator`) | 0 | receipt `run_call_00_zAndwA7zAIp5PsutGA7g2605` → **38 passed / 38 total** (5.37s, fresh re-run) |
-| 2 | `python -m ruff check app tests` (`services/agent-orchestrator`, typed lint tool) | 0 | `All checks passed!` |
-| 3 | `python scripts/check_layers.py` (repo root) | 0 | `check_layers: OK — 235 file(s) scanned, imports clean` |
-| 4 | `git diff --stat e0ffe48eb HEAD` + `git status --porcelain` on M-035 product/test paths (repo root) | 0 | empty — code byte-identical to reworked candidate; HEAD `1159ff4fd` equals validation revision |
-
-Typecheck: NONE (Python service).
+| 1 | test_runner `pytest` 6 exact files `-q` (`services/agent-orchestrator`) | 0 | `run_call_00_Gp2t6gg9ANjbi9vnhElN4839` → **38 passed / 38** (6.43s) |
+| 2 | test_runner same 6 files `-v` (`services/agent-orchestrator`) | 0 | `run_call_00_1EKZemGkNv7UyhaTL0rs0470` → **38 passed / 38** (9.13s) |
+| 3 | `python -m ruff check app tests` (`services/agent-orchestrator`) | 0 | `All checks passed!` |
+| 4 | `python scripts/check_layers.py` (repo root) | 0 | `check_layers: OK — 235 file(s) scanned, imports clean` |
+| 5 | ai-kit-gate `--declare white_box --module M-035 "<6-file pytest>"` | 0 | added `white_box_scopes.M-035` in `docs/intel/_gates.json` (declare runs no tests) |
+| 6 | ai-kit-gate `--scope white_box --module M-035` (repo root) | 0 | `white_box: true`, 38 pass / 0 fail / 0 skip (5185ms), `gateFindings: []` |
 
 ## Coverage vs `qa/acceptance-map.json` (20/20)
-- F-114 AC-1..AC-7 → `test_f114_coverage_gap_synthesis.py` (7/7 pass).
-- F-115 AC-8..AC-13 → `test_f115_misunderstanding_detector.py` (6/6 pass).
-- F-116 AC-14..AC-20 → `test_f116_recurrent_failure_optimizer.py` (7/7 pass).
-Every `test_name` in the map resolves to one `def test_ac<N>_…` (20 definitions) and passed in receipt #1. Slices in receipt #1: `test_learning_core_slice.py` (8), `test_learning_misunderstanding_slice.py` (5), `test_learning_recurrent_slice.py` (5, covering S-1 kind filter and R-1 id merge).
+F-114 AC-1..AC-7 → `tests/test/test_f114_coverage_gap_synthesis.py` (7/7); F-115 AC-8..AC-13 → `test_f115_misunderstanding_detector.py`
+(6/6); F-116 AC-14..AC-20 → `test_f116_recurrent_failure_optimizer.py` (7/7); every `test_name` resolves to one `def test_ac<N>_…`
+(20 defs), all passed in #1/#2/#6. Slices: core 8, misunderstanding 5, recurrent 5 (S-1/S-2/R-1). Typecheck: NONE (Python service).
 
-## Findings and deviations
-- No product defect, oracle defect or flake. Earlier wave-1 oracle fixes (AC-14/15 FK fixtures, AC-16 FTS shadow snapshot, AC-20 other-project row) and the `_IncludedRouter` traversal fix remain green.
-- S-1 (`guidance.py` limits candidates to `LEARNING_SOURCE_KINDS`), S-2 (re-rank per revised design plan:22) and R-1 (hooks.py:77-112 accepts/merges `case_id`/`run_id`, plan:26) hold under receipts #1/#2.
-- The earlier Pass refusal was a seat-mutation shadow charge on shared-tree `docs/intel/_run-claim.json` (since committed in 11a6cd18d), not a product finding; this run on `1159ff4fd` is clean with only the report written.
-- Residual host wiring: `runner_healer.py` should pass `case_id`/`run_id` to `after_recurrent_heal` — owner `orchestrator` / M-013, non-blocking for M-035.
-
-## Notes
-- `qa/acceptance-map.json` still carries the wave-1 baseline `status: "fail"` text for all 20 entries; receipt #1 supersedes it. Left untouched (only `qa/07-qa-report-w2.md` is in this stage's docs write scope) — owner `qa-engineer` may flip to `pass`.
-- No browser/visual criterion in M-035 (HTTP JSON service only); no rendered-UI receipt owed.
-
-## Assumptions
-- `assumption:` Ran the brief's exact six-file battery rather than the whole `services/agent-orchestrator/tests` suite, per the runtime test-scope note; orchestrator can request a whole-service regression at release.
-- `assumption:` Zero-DDL / `SCHEMA_VERSION`-unchanged invariants rest on developer reports and `check_layers.py`; no separate schema-diff check was run.
+## Findings
+Gate rework resolved: M-035 had no bounded white-box command (intake affected-tests-empty); receipts #5/#6 add and run it, 0 gate findings.
+No product/oracle/flake defect; prior refusal was shared-tree `docs/intel/_run-claim.json` seat-mutation shadow (harness), not product.
+Residual `runner_healer.py` `case_id`/`run_id` wiring — owner `orchestrator`/M-013. `qa/acceptance-map.json` wave-1 `status:"fail"`
+text superseded by #1/#2/#6, untouched (stage scope names only this report) — `qa-engineer` may flip it. `note:` no browser criterion.
+`assumption:` zero-DDL/`SCHEMA_VERSION` rests on dev report + `check_layers.py`. Orchestrator to commit `docs/intel/_gates.json`.
