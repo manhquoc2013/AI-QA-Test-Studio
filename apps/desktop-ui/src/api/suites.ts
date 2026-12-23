@@ -57,11 +57,7 @@ export async function listProjectSuites(
 ): Promise<SuiteRow[]> {
   const path = `/projects/${encodeURIComponent(projectId)}/suites`;
   const { body } = await requestJson<SuitesResponse>(path, {}, config);
-  const items = Array.isArray(body.items) ? body.items : [];
-  return items.map((suite) => ({
-    ...suite,
-    cases: Array.isArray(suite.cases) ? suite.cases : [],
-  }));
+  return body.items ?? [];
 }
 
 /** Append cases to a suite; the response carries the memberships the server wrote. */

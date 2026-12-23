@@ -33,7 +33,12 @@ function reasonLabel(reason: string): string {
   return REASON_LABEL[reason] ?? reason;
 }
 
-type ApproveNote = { role: string; tone: "ok" | "error"; text: string };
+type ApproveNote = { key: string; tone: "ok" | "error"; text: string };
+
+/** Identity of one suggestion — a note keyed to it cannot attach to a later one. */
+function suggestionKey(suggestion: Suggestion): string {
+  return `${suggestion.role}:${suggestion.from_model}:${suggestion.to_model}`;
+}
 
 export function ModelRecommendations() {
   const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null);
@@ -69,6 +74,7 @@ export function ModelRecommendations() {
   const approve = async (suggestion: Suggestion) => {
     if (approvingRole !== null) return;
     const { role, from_model, to_model } = suggestion;
+    const key = suggestionKey(suggestion);
     setApprovingRole(role);
     setApproveNote(null);
     try {
@@ -76,7 +82,7 @@ export function ModelRecommendations() {
       const existing = current.bindings[role] ?? null;
       if (!existing || existing.model !== from_model) {
         setApproveNote({
-          role,
+          key,
           tone: "error",
           text: `Phân vai của ${roleInfo(role).label} không còn dùng ${from_model} — gợi ý đã cũ, chưa áp dụng. Hãy tải lại.`,
         });
@@ -88,11 +94,11 @@ export function ModelRecommendations() {
       };
       await saveBindings(nextBindings, current.revision);
       setApproveNote({
-        role,
+        key,
         tone: "ok",
         text: `Đã cập nhật ${roleInfo(role).label} sang ${to_model} và làm mới gợi ý.`,
       });
-      setReloadKey((key) => key + 1);
+      setReloadKey((currentKey) => currentKey + 1);
     } catch (cause) {
       let text = messageOf(cause, "Không lưu được phân vai model.");
       if (cause instanceof SettingsConflictError) {
@@ -102,10 +108,16 @@ export function ModelRecommendations() {
       } else if (cause instanceof SettingsValidationError) {
         text = `Dịch vụ từ chối giá trị phân vai (422): ${cause.message}`;
       }
-      setApproveNote({ role, tone: "error", text });
+      setApproveNote({ key, tone: "error", text });
     } finally {
       setApprovingRole(null);
     }
+  };
+
+  /** Manual reload drops any earlier approval note; post-approve reload keeps it. */
+  const reload = () => {
+    setApproveNote(null);
+    setReloadKey((currentKey) => currentKey + 1);
   };
 
   return (
@@ -123,11 +135,21 @@ export function ModelRecommendations() {
           size="sm"
           variant="ghost"
           disabled={loading}
-          onClick={() => setReloadKey((key) => key + 1)}
+          onClick={reload}
         >
           Tải lại
         </Button>
       </div>
+
+      {approveNote ? (
+        <p
+          key={approveNote.key}
+          className={approveNote.tone === "error" ? "settings-note ui-note--danger" : "settings-note"}
+          role={approveNote.tone === "error" ? "alert" : "status"}
+        >
+          {approveNote.text}
+        </p>
+      ) : null}
 
       {loading ? (
         <StateView
@@ -141,7 +163,7 @@ export function ModelRecommendations() {
           title="Không tải được gợi ý model"
           description={error}
           action={
-            <Button type="button" size="sm" onClick={() => setReloadKey((key) => key + 1)}>
+            <Button type="button" size="sm" onClick={reload}>
               Thử lại
             </Button>
           }
@@ -156,8 +178,7 @@ export function ModelRecommendations() {
           {suggestions.map((suggestion) => {
             const { role, from_model, to_model, reason, estimated_saving_pct, quality_comparable, calls } =
               suggestion;
-            const key = `${role}:${from_model}:${to_model}`;
-            const note = approveNote && approveNote.role === role ? approveNote : null;
+            const key = suggestionKey(suggestion);
             return (
               <li key={key} className="settings-role-row">
                 <p className="settings-note">
@@ -186,14 +207,6 @@ export function ModelRecommendations() {
                     Duyệt
                   </Button>
                 </div>
-                {note ? (
-                  <p
-                    className={note.tone === "error" ? "settings-note ui-note--danger" : "settings-note"}
-                    role={note.tone === "error" ? "alert" : "status"}
-                  >
-                    {note.text}
-                  </p>
-                ) : null}
               </li>
             );
           })}

@@ -55,6 +55,15 @@ None persisted. UI codes to the NEW OD-2 (`/projects/{id}/suites`, `/suites/{id}
 ## Open risks
 - Executable oracle is mock-fetch + source-contract; rendered DOM/visual proof is owed to wave-2/UAT (owner: qa-engineer). Live E2E waits for the F-108/F-113 routes to be mounted (owners: M-032/F-108, M-034/F-113).
 - `Suggestion` carries no `provider_id`; approval changes `model` only and rejects stale `from_model` client-side (design assumption, owner: BA M-034/F-113).
+- Review rework added no test file (QA-owned oracle): an executable/render assertion that the AC-31 success note stays in the DOM after the post-approve reload settles (e.g. delayed second `fetchModelRecommendations` response) is owed to qa-engineer; current AC-31 test is a source regex.
+
+## Review rework — attempt 4 (addresses `reviewer/08-review-report.md`, Changes-requested)
+- **Blocking (AC-31 success note hidden by reload StateView and tied to the approved row)** — `components/settings/ModelRecommendations.tsx:36-41, 74-115, 144-152, 178-183`: `approveNote` is now `{ key: role:from_model:to_model, tone, text }` rendered as its own `<p role="status|alert">` above the loading/error/empty/list branch (React `key` = suggestion key, so a stale note cannot attach to a new suggestion). Post-approve reload keeps the note (`setReloadKey`), while manual "Tải lại"/"Thử lại" (`reload`, lines 117-121, 138, 166) clears it. Per-row note markup removed.
+- **Non-blocking 1 (double-click add)** — `components/workbench/SuiteTree.tsx:59, 66-79, 239`: `addingKey` in-flight guard on `addCase` (drop, keyboard button, retry) + `disabled` on the "Thêm vào bộ test" button; cleared in `finally` so retry stays possible.
+- **Non-blocking 2 (stale drag state / member button without activation)** — `SuiteTree.tsx:20-21, 54, 177-192`: `onDragEnd` clears `draggingCaseId`; member case `Button` now opens the case (`onClick -> onSelectCase`), label "Mở case … (kéo để thêm sang bộ test khác)"; wired in `components/workbench/TestTree.tsx:226-229` from `rows` through the existing `onSelectCase` prop.
+- **Non-blocking 3 (redundant `cases` normalisation)** — `api/suites.ts:60`: `listProjectSuites` returns `body.items ?? []` per declared OD-2 shape; no per-suite re-shaping.
+- **Non-blocking 4 (note keyed by role only)** — folded into the blocker fix (keyed by suggestion identity).
+- Re-run after rework (cwd `apps/desktop-ui`): `node --test tests/suite_workbench.test.ts tests/assertion_badge.test.ts tests/model_recommendations.test.ts` → exit 0, **21 passed / 0 failed** (`run_call_01_uEwh732jc9rqUsTL4HC30751`); frozen baseline 4 files → exit 0, **27 passed / 0 failed** (`run_call_00_Chk6eXBZwGe8OHlSq4OE7181`); `npm run typecheck` exit 0; `node scripts/check-tokens.mjs` exit 0 (0 colour literals, contrast OK).
 
 ## Journal line for `docs/JOURNAL.md`
 "M-020/F-121 wave-1 dev: shipped suite workbench (`api/suites.ts`, `SuiteTree.tsx`, TestTree/App seams), assertion badges (`assertions.ts`, IsoCaseForm `payloadJson`), model recommendations (`api/models.ts` + `ModelRecommendations.tsx` tab with CAS approve); 21/21 F-121 oracle tests, 27/27 frozen baseline, tsc + check-tokens exit 0."
