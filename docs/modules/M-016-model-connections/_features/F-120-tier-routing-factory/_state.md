@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:02Z
-last-updated: 2026-12-23T08:34:18Z
+last-updated: 2026-12-23T08:36:31Z
 current-stage: engineering-code-reviewer
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:02Z
@@ -54,13 +54,13 @@ completed-stages:
     artifact: docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T08:34:17Z
+    completed-at: 2026-12-23T08:36:29Z
     rework-receipt:
-      checkpoint: msg_2a2096acb001UFwcIehrHdpKAW
+      checkpoint: msg_2a20b71b70016ndZB9HbKbBjFO
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 7
+      round: 8
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -68,7 +68,7 @@ completed-stages:
         - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: cfaf1d9d220195ecd736fe5ebf11bf915e7f84e8
+        revision: b2df11ac4162224424faa8561f94840454e5fe84
         tree: a30ddfc4e74ebc0b6a412663b813f97d6f12ab860080743960d9adb99a5a371c
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 97c3956bdadadde776f6caf536066ae15bc9187287d3e2ad2ba53d07a34b3cb1
@@ -103,7 +103,7 @@ feature-req: |
   dev-unit: ""
 clarification-notes: ""
 review-rounds:
-  engineering-code-reviewer: 7
+  engineering-code-reviewer: 8
 requeued-at:
   engineering-code-reviewer: 2026-12-23T08:32:39.157Z
   engineering-qa-engineer-wave-2: 2026-12-23T08:32:39.157Z
@@ -141,7 +141,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1412 min against a triage budget of 28 min (its share of 306 min shared by 11 modules) (50.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1414 min against a triage budget of 28 min (its share of 306 min shared by 11 modules) (50.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
