@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T08:59:06Z
-last-updated: 2026-12-23T05:19:31Z
+last-updated: 2026-12-23T05:23:41Z
 current-stage: engineering-backend-developer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:59:06Z
@@ -39,24 +39,11 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T04:48:34Z
   engineering-qa-engineer-wave-1:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/qa/07-qa-report-w1.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: SHADOW_CHARGE_INFRA
-        description: seat-mutation shadow charge on docs/intel/_run-claim.json from other lanes' claim/heartbeat activity; QA wave-1 artifacts are complete, committed and verified (no QA defect) — known infrastructure defect to defer so the lane proceeds to backend-developer wave-1.
-        task_id: ses_e887f598ea59f780493631818cd8e8b99a2e28bff2391575755bc64f214bbeea
-    completed-at: 2026-12-23T05:18:52Z
-    rework-receipt:
-      checkpoint: msg_2a1565ca60010Zuv1ieLE3YhU2
-      targets:
-        - engineering-business-analyst
-      invalidated: []
-      round: 6
-      upstream:
-        - engineering-business-analyst
-    deferred: true
+    completed-at: 2026-12-23T05:23:40Z
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T08:59:06Z
@@ -100,7 +87,7 @@ deferred-defects:
 
 - engineering-business-analyst: Pass (2026-12-23)
 - engineering-solution-designer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-1: Changes-requested (2026-12-23)
+- engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: running (started 2026-12-23 05:19Z)
 - engineering-qa-engineer-wave-2: queued
 - engineering-code-reviewer: queued
@@ -113,7 +100,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1220 min against a triage budget of 61 min (its share of 306 min shared by 5 modules) (19.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1225 min against a triage budget of 61 min (its share of 306 min shared by 5 modules) (20.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-backend-developer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

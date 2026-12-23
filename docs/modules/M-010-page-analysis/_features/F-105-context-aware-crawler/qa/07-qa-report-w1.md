@@ -60,3 +60,9 @@ Pre-dev classification: **product red expected** (`crawl_context_aware`, `Contex
 
 - Diff of reworked `ba/00-lean-spec.md` vs `ai-studio/lane/TRI-1797929801218-4563-mxzgqg0l`: 1 line, Non-goals only — `; không copy mã \`knowledges/\` (D-10).` merged to `, không copy mã \`knowledges/\` (D-10).` Punctuation-only; AC-6..AC-13, BR-1..BR-8, non-goals substance and seam text unchanged, so the 16 tests, `acceptance-map.json` and pinned seam above stand unmodified.
 - Re-ran on main HEAD `b8e304670` (which committed the 4 restored files; `git diff --stat <lane> -- <4 files>` is now empty — all byte-identical, tracked): `pytest tests/explorer/test_context_aware_crawler.py -q` (cwd `services/agent-orchestrator`) → exit 1, **15 failed / 1 passed / 16 total** in 3.01 s (`run_call_01_uqe9Tqu4MoYTVBHZSkiT1357`): same 13× missing `app.explorer.context_crawler` seam + 1× missing `explorer.context_aware.enabled` setting + 1× baseline green; `python -m ruff check app tests` → exit 0 `All checks passed!`.
+
+## Re-verification (attempt 3) — 2026-12-23
+
+- Fresh exact-file run (cwd `services/agent-orchestrator`): `pytest tests/explorer/test_context_aware_crawler.py -q` → exit 1, **15 failed / 1 passed / 16 total** in 2.39 s (`run_call_00_lr6WfiwJMmDfJBlFjpMd4197`). Same pre-dev profile: 13× `F-105 seam missing (crawl_context_aware/ContextCrawlConfig): ["No module named 'app.explorer.context_crawler'"]`, 1× `explorer.context_aware.enabled must ship in SHIPPED_SETTING_KEYS`, 1 green baseline-preservation test `test_f105_ac12_no_new_migration_dependency_or_route`. No collection errors, no skips.
+- `python -m ruff check app tests` → exit 0, `All checks passed!`.
+- `qa/acceptance-map.json` (16 entries, AC-6..AC-13) and both oracle files (`tests/explorer/test_context_aware_crawler.py`, `tests/explorer/context_crawler_fixture.py`) confirmed present and unchanged; no path outside this report edited in this attempt (no `docs/intel/**`, no `app/**`, no `_state.md`).
