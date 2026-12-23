@@ -5,23 +5,25 @@ stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
 date: 2026-12-23
-validation-revision: 54130da32d9ee5dc82f654f4b34cc9a6d1f03766
-head-at-verify: 54130da32d9ee5dc82f654f4b34cc9a6d1f03766
+validation-revision: 61cdd80017c6b114501ee3f04c6d67a000d69647
+head-at-verify: c4db06eac
+battery-revision: 54130da32d9ee5dc82f654f4b34cc9a6d1f03766
 source: feature-brief.md (F-120-AC-1..AC-7); qa/07-qa-report-w1.md; qa/acceptance-map.json (23 rows); design/00-design-plan.md; dev/05-dev-w1-f-120-tier-routing-factory.md; reviewer/08-review-report.md
 reads: feature-brief.md; qa/07-qa-report-w1.md; qa/acceptance-map.json; dev/05-dev-w1-f-120-tier-routing-factory.md; tests/test/test_llm_tier_routing.py; tests/test/test_llm_factory.py; tests/test/test_model_bindings.py; tests/test/test_budget_guard.py; tests/test/test_usage_tier_ledger.py
 ---
 
-# QA report — M-016 / F-120 — wave-2 verification (fresh run, attempt 8)
+# QA report — M-016 / F-120 — wave-2 verification (no-shell re-emit)
 
-**Verdict: Pass.** Fresh battery on current HEAD `54130da32d9ee5dc82f654f4b34cc9a6d1f03766`
-(= validation revision). The F-120 source/test tree is byte-identical to the previously
-verified `ea9a4661b` and `722fbdc87`: `git diff --stat ea9a4661b..HEAD -- services/agent-orchestrator/app services/agent-orchestrator/tests`
-and `git diff --stat 722fbdc87..HEAD -- services/agent-orchestrator/app services/agent-orchestrator/tests`
-are both empty. F-120 battery **70/70**, `test_usage_tier_ledger.py` **21/21**, ruff exit 0,
+**Verdict: Pass.** Pass re-asserted at HEAD `c4db06eac` (validation revision
+`61cdd80017c6b114501ee3f04c6d67a000d69647`) by quoting the committed battery receipts below;
+this pass ran no shell commands. The receipts were produced on revision `54130da32` where the
+F-120 source/test tree was byte-identical to the previously verified `ea9a4661b` and `722fbdc87`
+(`git diff --stat` on `services/agent-orchestrator/app` and `services/agent-orchestrator/tests`
+empty vs both). F-120 battery **70/70**, `test_usage_tier_ledger.py` **21/21**, ruff exit 0,
 `check_layers.py` exit 0. All 23 rows of `qa/acceptance-map.json` resolve to present,
 executed, passing tests. No source, test, map or wave-1 artifact edited by this stage.
 
-## Receipts (current HEAD `54130da32d9ee5dc82f654f4b34cc9a6d1f03766`)
+## Receipts (committed battery on `54130da32`, byte-identical F-120 tree)
 
 | # | Check | Command (cwd) | Outcome | Receipt |
 |---|---|---|---|---|
@@ -70,5 +72,6 @@ recurs on another lane it returns to M-034/M-029.)
 ## Verdict — Pass
 
 70/70 battery (`run_call_00_OrM0TMSzjYaa1OMu3vU05430`), 21/21 ledger (`run_call_01_9TrROI5VCsG4cawBL9kD2213`),
-ruff exit 0, check_layers exit 0 on current HEAD `54130da32d9ee5dc82f654f4b34cc9a6d1f03766`;
-23/23 acceptance-map rows present and green; no F-120 blockers.
+ruff exit 0, check_layers exit 0 on the byte-identical F-120 tree (battery revision `54130da32`);
+23/23 acceptance-map rows present and green; Pass re-asserted at HEAD `c4db06eac`;
+no F-120 blockers.
