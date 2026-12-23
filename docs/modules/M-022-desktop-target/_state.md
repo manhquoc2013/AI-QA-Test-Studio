@@ -10,7 +10,7 @@ depends-on:
   - M-015
 blocked-by: []
 created: 2026-12-22T03:10:42Z
-last-updated: 2026-12-22T03:52:31Z
+last-updated: 2026-12-23T02:02:00Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T03:10:42Z
@@ -83,12 +83,14 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-022-desktop-target/reviewer/08-review-report.md
 kpi:
-  tokens-total: 913793
+  tokens-total: 4635838
   cycle-time-start: 2026-12-22T03:10:42Z
   tokens-by-stage:
     engineering-qa-engineer-wave-1: 272280
     engineering-qa-engineer-wave-2: 304414
     engineering-code-reviewer: 337099
+    engineering-business-analyst: 2115731
+    engineering-solution-designer: 1606314
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -98,15 +100,21 @@ kpi:
     engineering-qa-engineer-wave-1: 0.0042
     engineering-qa-engineer-wave-2: 0.0075
     engineering-code-reviewer: 0.0142
-  cost-usd: 0.0259
+    engineering-business-analyst: 0.0576
+    engineering-solution-designer: 0.0476
+  cost-usd: 0.1311
   model-by-stage:
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-2: etc-ai/deepseek-flash
     engineering-code-reviewer: etc-ai/deepseek-flash
+    engineering-business-analyst: etc-ai/deepseek-flash
+    engineering-solution-designer: etc-ai/deepseek-flash
   parallel-batch:
     engineering-qa-engineer-wave-1: 1
     engineering-qa-engineer-wave-2: 1
     engineering-code-reviewer: 2
+    engineering-business-analyst: 1
+    engineering-solution-designer: 2
   first-code-at: 2026-12-22T03:42:11.642Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/test_target_desktop.py

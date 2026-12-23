@@ -1,0 +1,9 @@
+[
+  {"ac_id": "AC-25", "file": "services/agent-orchestrator/tests/test/test_orchestrator_planning.py", "test_name": "test_ac25_dynamic_plan_seeds_trimmed_steps_in_order_then_executes"},
+  {"ac_id": "AC-26", "file": "services/agent-orchestrator/tests/test/test_orchestrator_planning.py", "test_name": "test_ac26_invalid_plan_and_planner_crash_write_nothing"},
+  {"ac_id": "AC-27", "file": "services/agent-orchestrator/tests/test/test_orchestrator_planning.py", "test_name": "test_ac27_memory_row_scope_mask_dedupe_and_disabled"},
+  {"ac_id": "AC-28", "file": "services/agent-orchestrator/tests/test/test_orchestrator_planning.py", "test_name": "test_ac28_resume_without_plan_rebuilds_from_memory"},
+  {"ac_id": "AC-29", "file": "services/agent-orchestrator/tests/test/test_orchestrator_planning.py", "test_name": "test_ac29_explicit_plan_path_unchanged"},
+  {"ac_id": "AC-30", "file": "services/agent-orchestrator/tests/test/test_orchestrator_planning.py", "test_name": "test_ac30_runtime_planner_stable_key_and_replay"},
+  {"ac_id": "AC-31", "file": "services/agent-orchestrator/tests/test/test_orchestrator_planning.py", "test_name": "test_ac31_memory_write_failure_is_best_effort"}
+]

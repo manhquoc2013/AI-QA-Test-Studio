@@ -67,10 +67,10 @@
       "version": 6
     },
     "docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/_state.md": {
-      "content_hash": "sha256:8d7e1feccf3703bc163258293af06ceff3ebc4970ee0b8d6f8dff0838c0d63a4",
-      "last_modified": "2026-12-22T10:45:54Z",
+      "content_hash": "sha256:fbb44b5b698d24365ad7f069c1ad27773165849e99e289dda79bcc9b79cd3498",
+      "last_modified": "2026-12-23T01:54:18Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:afa4afc0190d069db0c08b1868905d356beb1f87ef3b35905f8d26f4706e3348",
