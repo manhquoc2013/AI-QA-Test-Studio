@@ -631,6 +631,12 @@
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 1
     },
+    "docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/_state.md": {
+      "content_hash": "sha256:3f8fe5a781a0dab7acc2cfc20e96034efb0c0039a7cf9b17e1e494b58cd82b99",
+      "last_modified": "2026-12-23T03:56:03Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 1
+    },
     "docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:834e544f72bf7982ee4a72e4f1cfe5d5d4ab15cfd003bfa666f16c5490ef29b5",
       "last_modified": "2026-12-23T03:25:46Z",
