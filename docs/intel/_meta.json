@@ -418,15 +418,15 @@
       "version": 1
     },
     "docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:87d9c8364c4c95212a9257413609d9876f80deb5b3473e369baf41c5df177727",
-      "last_modified": "2026-12-23T08:00:29Z",
+      "content_hash": "sha256:b2634be403a59b6cd13a482a4f444de7abcb2c46001e7ec7a86054a91bf7d61a",
+      "last_modified": "2026-12-23T08:12:32Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "a37c40764b7fcfdd19e2d664532a4b3eb5c7ce02",
+      "signed_blob": "5d0ab24d60a70fce3292613b3241a325758f9ce0",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-016-model-connections/_state.md": {
       "content_hash": "sha256:145a27d2271a6780bb9f66f45e1855994ada5089ebb6491e5db58d34b84f77d9",
@@ -967,10 +967,10 @@
       "version": 2
     },
     "docs/modules/M-032-test-suite-assertion/_state.md": {
-      "content_hash": "sha256:866f1e625d201e711391b383ec3fd0987bba95adb10a176ae92c812d6f151721",
-      "last_modified": "2026-12-23T07:56:51Z",
+      "content_hash": "sha256:937329819ce7bcea0bd984946b8324ef4a472d0d96d85524c2aa01d06debe465",
+      "last_modified": "2026-12-23T08:12:47Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:305a3a4018dbdf123a5c50ae3cb1ad98a002046d8d159bd9032c22b68c1a7600",
@@ -984,15 +984,15 @@
       "version": 2
     },
     "docs/modules/M-032-test-suite-assertion/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:6eceef8f0a405528bb734499af29f7ebd2e8c7cd84f86a85427180f3704ba98d",
-      "last_modified": "2026-12-23T07:51:15Z",
+      "content_hash": "sha256:001fb0266fbc58da7ecbcbed8169111668c4e51b56adbfe097075311ef66ae80",
+      "last_modified": "2026-12-23T08:15:20Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "89292bcd7dbd2f43ccd81d2d93a2449aa68fee2c",
+      "signed_blob": "d926534da993717aef9e82f595f633fb918ab2f1",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-033-test-document-export/_state.md": {
       "content_hash": "sha256:ad805c914ce7fcf80738feba34bfb1c996f9257981d3756dc810eab5d1bf1259",
