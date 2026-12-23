@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:26Z
-last-updated: 2026-12-23T10:48:11Z
+last-updated: 2026-12-23T10:51:50Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:26Z
@@ -95,6 +95,28 @@ completed-stages:
       session: ses_cf20b5eae38bfd4165b323fdee8965bccff80be14d0c962f4fb4ae2f5ead2025
       seat: security-auditor
       artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/security/06-security-review.md
+  engineering-qa-engineer-wave-2:
+    verdict: Changes-requested
+    artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: NEED_MODULE_SCOPE_WRITE
+        description: "Append the 7 F-106 rows (AC-20..AC-26) verbatim from docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/acceptance-map.json to docs/modules/M-002-core-storage/qa/acceptance-map.json (currently ends at AC-19). The QA wave-2 session write guard refused the path as outside its declared feature-qc output. Non-blocking for F-106 behaviour: all gates green."
+        task_id: ses_3ffd92e2f55cd4c8b62677e2bbc429cc25c6b835df847033494a7f630753cb72
+    completed-at: 2026-12-23T10:51:50Z
+    rework-receipt:
+      checkpoint: msg_2a2875ea5001A9UPoKM5j9zk2T
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:01:26Z
@@ -121,6 +143,7 @@ clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 1
   engineering-code-reviewer: 2
+  engineering-qa-engineer-wave-2: 1
 requeued-at:
   utility-security-auditor-review: 2026-12-23T01:57:28.015Z
 ---
@@ -139,7 +162,7 @@ requeued-at:
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
 - utility-security-auditor-review: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-22 10:44Z)
+- engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
 - utility-evidence-auditor: queued
 
 Artifacts and timings: frontmatter `completed-stages`.
@@ -150,7 +173,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1547 min against a triage budget of 51 min (its share of 306 min shared by 6 modules) (30.3x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1550 min against a triage budget of 51 min (its share of 306 min shared by 6 modules) (30.4x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

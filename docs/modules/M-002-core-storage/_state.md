@@ -6,7 +6,7 @@ status: done
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-23T02:49:54Z
+last-updated: 2026-12-23T10:51:52Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
@@ -86,17 +86,17 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-002-core-storage/reviewer/08-review-report.md
 kpi:
-  tokens-total: 76481607
+  tokens-total: 78050183
   cycle-time-start: 2026-11-30T03:08:43Z
   tokens-by-stage:
     engineering-business-analyst: 5598797
     engineering-solution-designer: 1580173
     engineering-qa-engineer-wave-1: 493156
     engineering-backend-developer-wave-1: 789982
-    engineering-qa-engineer-wave-2: 2669671
-    engineering-code-reviewer: 3829936
+    engineering-qa-engineer-wave-2: 910955
+    engineering-code-reviewer: 270592
     utility-security-auditor-design: 453866
-    utility-security-auditor-review: 474940
+    utility-security-auditor-review: 387029
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -107,17 +107,17 @@ kpi:
     engineering-solution-designer: 0.0604
     engineering-qa-engineer-wave-1: 0.0106
     engineering-backend-developer-wave-1: 0.0194
-    engineering-qa-engineer-wave-2: 0.3195
-    engineering-code-reviewer: 0.0877
+    engineering-qa-engineer-wave-2: 0.0257
+    engineering-code-reviewer: 0.0083
     utility-security-auditor-design: 0.016
-    utility-security-auditor-review: 0.0138
-  cost-usd: 3.4114000000000004
+    utility-security-auditor-review: 0.0166
+  cost-usd: 3.4620000000000006
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
     engineering-qa-engineer-wave-1: etc-ai/deepseek-flash
     engineering-backend-developer-wave-1: etc-ai/deepseek-flash
-    engineering-qa-engineer-wave-2: etc-ai/deepseek-v4-pro
+    engineering-qa-engineer-wave-2: etc-ai/deepseek-flash
     engineering-code-reviewer: etc-ai/deepseek-flash
     utility-security-auditor-design: etc-ai/deepseek-flash
     utility-security-auditor-review: etc-ai/deepseek-flash

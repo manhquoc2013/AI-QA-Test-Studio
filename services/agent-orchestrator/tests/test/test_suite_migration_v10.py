@@ -370,7 +370,8 @@ def test_ac25_migrate_refuses_v11_with_exact_message(tmp_path: Path) -> None:
 
 
 def _git_blob_sha1(path: Path) -> str:
-    data = path.read_bytes()
+    # Normalise CRLF→LF so the hash is the git blob, independent of checkout eol.
+    data = path.read_bytes().replace(b"\r\n", b"\n")
     header = f"blob {len(data)}\0".encode("ascii")
     return hashlib.sha1(header + data).hexdigest()
 
