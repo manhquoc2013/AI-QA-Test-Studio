@@ -6,7 +6,7 @@ status: done
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-23T11:32:32Z
+last-updated: 2026-12-23T11:40:31Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
@@ -86,7 +86,7 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-002-core-storage/reviewer/08-review-report.md
 kpi:
-  tokens-total: 88862841
+  tokens-total: 90983756
   cycle-time-start: 2026-11-30T03:08:43Z
   tokens-by-stage:
     engineering-business-analyst: 5598797
@@ -94,7 +94,7 @@ kpi:
     engineering-qa-engineer-wave-1: 493156
     engineering-backend-developer-wave-1: 789982
     engineering-qa-engineer-wave-2: 801636
-    engineering-code-reviewer: 1029414
+    engineering-code-reviewer: 103417
     utility-security-auditor-design: 453866
     utility-security-auditor-review: 918966
     utility-evidence-auditor: 1898252
@@ -109,11 +109,11 @@ kpi:
     engineering-qa-engineer-wave-1: 0.0106
     engineering-backend-developer-wave-1: 0.0194
     engineering-qa-engineer-wave-2: 0.0208
-    engineering-code-reviewer: 0.0259
+    engineering-code-reviewer: 0.0032
     utility-security-auditor-design: 0.016
     utility-security-auditor-review: 0.0276
     utility-evidence-auditor: 0.0574
-  cost-usd: 3.7554000000000007
+  cost-usd: 3.8080000000000007
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash

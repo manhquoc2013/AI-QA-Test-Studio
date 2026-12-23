@@ -24,3 +24,8 @@ Pass — bound to HEAD 13b709be8 (code equals rework 0d3ca18b1 + 67391f2aa; QA o
 - QA wave-2 green receipts predate final HEAD 13b709be8; exact-file re-run on this revision is a release gate item (`qa-engineer` wave-2 carries an open shadow-charge bookkeeping blocker on M-032 evidence files — outside F-106 code — due at release).
 - F-108 `/suites` optional `project_id` residual (outside F-106).
 - Worktree shows EOL-only `M` state across many files (Windows `w/crlf` vs `i/lf`); `git diff --ignore-cr-at-eol` is empty on F-106 paths.
+# Pass re-assertion
+Pass re-asserted from the committed report at HEAD 13b709be8 with no new commands run; AC-20..AC-26 confirmations and deferred QA items above stand.
+
+# Pass re-assertion (round 6)
+Pass verdict re-asserted, bound to HEAD 13b709be8, with no new shell commands or tests run in this round. AC-20..AC-26 confirmations stand: plain `CREATE` v10 DDL (`_V10_DDL` via `_LADDER[10]`) inside `BEGIN IMMEDIATE` with rollback to `user_version=9` on failure; suite CRUD/membership/reorder on `SingleWriterQueue` with bound-parameter SQL and in-tx project-ownership resolution; `_suite_row` raises `ValueError` on corrupt/non-object `criteria_json`; `update_suite` decodes before commit; explicit `suite_id` is trimmed; `TestSuite`/`SuiteCase` are `__test__ = False` and re-exported by `app/models/sop.py`; QA oracle edits (`test_suite_migration_v10.py:374`, `test_suite_storage.py:314,481`) are committed. Deferred QA items listed under Untested edges remain due at release.

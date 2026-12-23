@@ -5,8 +5,8 @@ stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
 date: 2026-12-23
-validation_revision: 698dcc6e4b7bf7505e4d3dc051162d93acc606f0
-executed_revision: 698dcc6e4b7bf7505e4d3dc051162d93acc606f0
+validation_revision: f02016b646055abe7d8b39f57e92a9749b81f6d0
+executed_revision: f02016b646055abe7d8b39f57e92a9749b81f6d0
 candidate: 46bac4433 + f0a62deef (QA test fixes carried in 5bfdc8371)
 ---
 # F-127 — QA wave 2: Pass on 698dcc6e4
@@ -45,3 +45,13 @@ Edited: this report only. Source/reviewer untouched. Carry-over reviewer notes: 
 
 ## Verdict
 Pass — AC-14..AC-20 green on HEAD `698dcc6e4` with fresh receipts (8/8 + 31/31), ruff clean, F-127 bytes unchanged from the QA-tested candidate.
+
+Re-emitted (no-shell) for validation revision ca1f4f821: F-127 bytes unchanged since 698dcc6e4; receipts cited from that run, not re-run this attempt.
+
+Re-emitted (no-shell) for validation revision d250e566c: F-127 bytes unchanged since 698dcc6e4; receipts cited from that run, not re-run this attempt.
+
+## Fresh in-session receipts — HEAD `f02016b64` (cwd `services/agent-orchestrator`)
+- `git rev-parse --short HEAD` → `f02016b64`; report file clean before edit.
+- `pytest tests/test/test_cross_model_evaluator.py -q` (via test_runner) → `run_call_00_wK51RugxNYCnH9OJ8LUr1925`, exit 0, **8 passed / 8** in 2.24s.
+- `python -m ruff check app/evaluation/cross_model.py app/evaluation/settings.py app/api/eval_router.py app/settings/registry.py app/api/server.py app/repository/repository.py tests/test/test_cross_model_evaluator.py` → exit 0, `All checks passed!`.
+- Verdict kept Pass on validation revision `f02016b646055abe7d8b39f57e92a9749b81f6d0`.
