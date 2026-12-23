@@ -12,7 +12,7 @@ depends-on:
   - M-029
 blocked-by: []
 created: 2026-12-19T02:56:30Z
-last-updated: 2026-12-21T07:38:42Z
+last-updated: 2026-12-23T01:12:18Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:56:30Z
@@ -138,17 +138,17 @@ completed-stages:
       seat: security-auditor
       artifact: docs/modules/M-030-work-evaluation/security/06-security-review.md
 kpi:
-  tokens-total: 65750534
+  tokens-total: 130044349
   cycle-time-start: 2026-12-19T02:56:30Z
   tokens-by-stage:
-    engineering-business-analyst: 3829317
-    engineering-solution-designer: 5658806
-    engineering-qa-engineer-wave-1: 10911903
+    engineering-business-analyst: 3773614
+    engineering-solution-designer: 2992401
+    engineering-qa-engineer-wave-1: 7854414
     utility-security-auditor-design: 849563
-    engineering-backend-developer-wave-1: 12409581
+    engineering-backend-developer-wave-1: 10132154
     engineering-qa-engineer-wave-2: 7456340
     utility-security-auditor-review: 2721213
-    engineering-code-reviewer: 6047180
+    engineering-code-reviewer: 3325377
     utility-evidence-auditor: 3301117
   tokens-by-feature: {}
   appetite-turns: 0
@@ -156,16 +156,16 @@ kpi:
   appetite-shared-by: 1
   lane-class: ""
   cost-by-stage:
-    engineering-business-analyst: 0.0849
-    engineering-solution-designer: 0.164
-    engineering-qa-engineer-wave-1: 0.1982
+    engineering-business-analyst: 0.0929
+    engineering-solution-designer: 0.0629
+    engineering-qa-engineer-wave-1: 0.1288
     utility-security-auditor-design: 0.0352
-    engineering-backend-developer-wave-1: 0.2151
+    engineering-backend-developer-wave-1: 0.1532
     engineering-qa-engineer-wave-2: 0.1527
     utility-security-auditor-review: 0.0739
-    engineering-code-reviewer: 0.1277
+    engineering-code-reviewer: 0.0825
     utility-evidence-auditor: 0.0785
-  cost-usd: 1.4429
+  cost-usd: 2.5202
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -178,13 +178,13 @@ kpi:
     utility-evidence-auditor: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
-    engineering-solution-designer: 3
-    engineering-qa-engineer-wave-1: 3
+    engineering-solution-designer: 1
+    engineering-qa-engineer-wave-1: 1
     utility-security-auditor-design: 1
-    engineering-backend-developer-wave-1: 2
+    engineering-backend-developer-wave-1: 1
     engineering-qa-engineer-wave-2: 3
     utility-security-auditor-review: 3
-    engineering-code-reviewer: 3
+    engineering-code-reviewer: 1
     utility-evidence-auditor: 1
   first-code-at: 2026-12-21T06:57:54.210Z
   first-code-latency-ms: 187284210
