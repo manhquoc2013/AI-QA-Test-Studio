@@ -115,3 +115,17 @@ Status: BLOCKED — stage engineering-code-reviewer is NOT recorded; F-127 is NO
   seats. Next action unchanged from attempt 6: retry the fresh qa-engineer dispatch when no
   live contract holds app/agents/test_architect.py, then record Pass, release, commit leftover
   lane paths, append JOURNAL.
+
+## Update — attempt 8: dispatch cooldown + un-resumable child
+
+- After the lease freed, one fresh @qa-engineer dispatch was admitted (ses_5176027634ba37b6a01c6ac1946bb6236ce44efdcf2c46006da03155da6f1a75) but the worktree
+  re-dirtied before its admission check: `The claim worktree holds no clean committed validation
+  candidate, so no validator is dispatched.`
+- Tree cleared to fully empty (5914968fe). Next fresh @qa-engineer dispatch refused:
+  `a FRESH @qa-engineer dispatch is on cooldown — its last 3 attempts under this session all
+  failed (errors or Blocked verdicts) ... until its window lapses on its own at
+  2026-12-23T11:01:57.833Z`.
+- Resume of that child refused: `Session ses_5176027634ba37b6a01c6ac1946bb6236ce44efdcf2c46006da03155da6f1a75
+  no longer carries the current task-contract publication capability`.
+- Next action: after 2026-12-23T11:01:57Z, on a fully clean tree dispatch a fresh qa-engineer
+  for engineering-qa-engineer-wave-2, record its Pass at settle, then release.
