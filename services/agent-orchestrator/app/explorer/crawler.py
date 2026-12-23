@@ -374,7 +374,8 @@ _FIELD_ROLES = frozenset(
 )
 _TRIGGER_ROLES = frozenset({"button", "link"})
 _CAPTCHA_RE = re.compile(r"captcha|recaptcha|hcaptcha|robot", re.IGNORECASE)
-_EMAIL_SAMPLE = "qa.sample@example.com"
+# removed (R-9): dead constant that held an invalid e-mail placeholder; use _email_sample().
+# _EMAIL_SAMPLE = "qa.sample@example.com"
 
 
 def _email_sample() -> str:
