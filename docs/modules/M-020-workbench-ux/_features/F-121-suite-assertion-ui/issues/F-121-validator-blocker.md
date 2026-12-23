@@ -9,6 +9,17 @@ verdict: Blocked
 
 # F-121 validator blocker — QA wave-2 and code-reviewer round 2 refused
 
+> **UPDATE 2026-12-23 10:16Z (round 9 — dispatch lease contention)** — the qa-engineer cooldown has
+> lapsed, but the FRESH `qa-engineer` dispatch for `engineering-qa-engineer-wave-2` is now refused at
+> admission by a rolling write-scope lease on `services/agent-orchestrator/app/agents/test_architect.py`
+> (a path outside F-121's `write_scope`): each dispatch waits 240 s (`budget.taskWriteLeaseWaitSeconds`)
+> then refuses, and the holder rotates across peer lanes' live QA wave-2 contracts —
+> `tct_efb0d8d7` (M-025/F-124 QA, ses_6a6f94f7…), `tct_24e4397e` (M-013/F-119 QA, ses_24687c62…),
+> `tct_a5bc06ea` (M-030/F-127 QA r5, ses_246a172e…, running at 10:15:56Z). Three attempts, all refused.
+> Next action: retry the fresh `qa-engineer` dispatch when no peer qa-engineer contract holds
+> `test_architect.py` (check `ticket get` on the peer QA contracts for `running`), then follow the
+> round-8 recipe below.
+>
 > **UPDATE 2026-12-23 09:46Z (round 8 handoff)** — `engineering-code-reviewer` is now recorded
 > **Pass** (`validation-receipt.candidate.revision c9c66df6a`, 09:25:41Z). `engineering-qa-engineer-wave-2`
 > is the only open stage; its last record is **Changes-requested round 7** (09:40:43Z) even though the
