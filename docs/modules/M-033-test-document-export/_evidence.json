@@ -1,0 +1,46 @@
+{
+  "white_box": true,
+  "black_box": false,
+  "gates": {},
+  "diagnostics": {
+    "white_box": {
+      "at": "2026-12-23T07:16:37.020Z",
+      "ran": true,
+      "pass": true,
+      "commands": 2,
+      "failed": [],
+      "summaries": [
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_export_document.py services/agent-orchestrator/tests/test/test_export_formats.py services/agent-orchestrator/tests/test/test_export_route.py services/agent-orchestrator/tests/test/test_video_report_embedding.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 11,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 3258
+          }
+        },
+        {
+          "command": "pytest services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_campaign_report.py services/agent-orchestrator/tests/test/test_report_diagram.py services/agent-orchestrator/tests/test/test_f118_video_evidence.py",
+          "ok": true,
+          "exit_code": 0,
+          "summary": {
+            "runner": "pytest",
+            "files": null,
+            "pass": 37,
+            "fail": 0,
+            "skip": 0,
+            "todo": 0,
+            "duration_ms": 5718
+          }
+        }
+      ],
+      "stale_expected_red": []
+    }
+  },
+  "at": "2026-12-23T07:16:37.188Z"
+}
