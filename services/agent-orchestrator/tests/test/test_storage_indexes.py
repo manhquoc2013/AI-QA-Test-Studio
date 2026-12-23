@@ -15,14 +15,16 @@ ROOT = Path(__file__).resolve().parents[4]
 MIGRATIONS = ROOT / "services" / "agent-orchestrator" / "app" / "storage" / "migrations.py"
 
 #: Git blob identity of app/storage/migrations.py at the v10 head (F-106 AC-24
-#: re-pin; the index itself is unchanged since the v8 step).
-PINNED_MIGRATIONS_BLOB = "c889adefcae0e24d559a753ab8d9c6b7f7681728"
+#: re-pin; the index itself is unchanged since the v8 step). This is the
+#: repository blob (LF-normalised), so the pin holds on LF and CRLF worktrees.
+PINNED_MIGRATIONS_BLOB = "e92bc368e7e5c3731fda1af3f2ca1335b202e10a"
 
 INDEX_NAME = "idx_runs_case_created"
 
 
 def _blob_sha1(path: Path) -> str:
-    data = path.read_bytes()
+    # Normalise CRLF→LF so the hash is the git blob, independent of checkout eol.
+    data = path.read_bytes().replace(b"\r\n", b"\n")
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
@@ -58,9 +60,9 @@ def _assert_index_contract(conn: Any, label: str) -> None:
 def test_f103_ac10_idx_runs_case_created_exists_and_serves_case_time_query(
     tmp_path: Path,
 ) -> None:
-    # 0 diff on app/storage/migrations.py (owned by M-029/F-096).
+    # Migrations blob pin: re-pinned to the v10 head (F-106 AC-24).
     assert _blob_sha1(MIGRATIONS) == PINNED_MIGRATIONS_BLOB, (
-        "app/storage/migrations.py changed during M-031 (AC-10 requires 0 diff; "
+        "app/storage/migrations.py no longer matches the pinned v10 blob ("
         f"baseline blob={PINNED_MIGRATIONS_BLOB}, current blob={_blob_sha1(MIGRATIONS)})"
     )
 

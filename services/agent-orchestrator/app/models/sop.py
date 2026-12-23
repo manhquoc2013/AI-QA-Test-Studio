@@ -2,7 +2,7 @@
 
 Canonical implementation lives in app.schemas.sop_models (brief contract); the
 QA oracle pins `app.models.sop` — seam mismatch reported in
-dev/05-dev-w1-core-storage.md.
+dev/05-dev-w1-f-106-suite-storage-v9.md.
 """
 from app.schemas.sop_models import (  # noqa: F401
     AutomationRef,

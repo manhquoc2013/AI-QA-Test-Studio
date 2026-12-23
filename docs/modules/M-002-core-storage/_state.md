@@ -6,7 +6,7 @@ status: done
 depends-on: []
 blocked-by: []
 created: 2026-11-30T03:08:43Z
-last-updated: 2026-12-22T10:44:31Z
+last-updated: 2026-12-23T01:17:16Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-11-30T03:08:43Z
@@ -86,7 +86,7 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-002-core-storage/reviewer/08-review-report.md
 kpi:
-  tokens-total: 48636480
+  tokens-total: 53711635
   cycle-time-start: 2026-11-30T03:08:43Z
   tokens-by-stage:
     engineering-business-analyst: 5598797
@@ -96,6 +96,7 @@ kpi:
     engineering-qa-engineer-wave-2: 2669671
     engineering-code-reviewer: 444345
     utility-security-auditor-design: 453866
+    utility-security-auditor-review: 474940
   tokens-by-feature: {}
   appetite-turns: 0
   appetite-wall-clock-ms: 0
@@ -109,7 +110,8 @@ kpi:
     engineering-qa-engineer-wave-2: 0.3195
     engineering-code-reviewer: 0.1005
     utility-security-auditor-design: 0.016
-  cost-usd: 2.8757
+    utility-security-auditor-review: 0.0138
+  cost-usd: 2.9689
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -118,6 +120,7 @@ kpi:
     engineering-qa-engineer-wave-2: etc-ai/deepseek-v4-pro
     engineering-code-reviewer: etc-ai/deepseek-v4-pro
     utility-security-auditor-design: etc-ai/deepseek-flash
+    utility-security-auditor-review: etc-ai/deepseek-flash
   parallel-batch:
     engineering-business-analyst: 1
     engineering-solution-designer: 2
@@ -126,6 +129,7 @@ kpi:
     engineering-qa-engineer-wave-2: 1
     engineering-code-reviewer: 1
     utility-security-auditor-design: 1
+    utility-security-auditor-review: 2
   first-code-at: 2026-11-30T04:56:03.638Z
   first-code-seat: engineering-qa-engineer
   first-code-path: services/agent-orchestrator/tests/conftest.py

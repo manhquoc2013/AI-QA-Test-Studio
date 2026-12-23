@@ -6,8 +6,9 @@ leaves ``review_flag`` and every persisted row unchanged:
 
 1. opt-in flag ``evaluation.cross_model.enabled`` (disabled -> typed shape,
    zero LLM calls, zero writes);
-2. model selection: ``evaluator_model != generator_model`` (typed 409 errors,
-   before any case read or model call);
+2. model selection: neither the evaluator's primary model nor its paired
+   fallback model may equal ``generator_model`` (typed 409 errors, before any
+   case read or model call);
 3. every requested case id belongs to the project (404 ``case_not_found``);
 4. grounding through the existing FTS5 search, project-scoped and capped at
    ``top_k`` chunks (no requirement chunk -> ``no_requirement_context``, zero
@@ -259,13 +260,32 @@ def _dedupe_case_ids(case_ids: Any) -> list[str]:
 # -- model selection ---------------------------------------------------------
 
 
-def _bound_model(factory: Any, role: str) -> str | None:
+def _binding_models(factory: Any, role: str) -> tuple[str, tuple[str, ...]] | None:
+    """``(primary_model, every_model_the_runtime_may_call)`` for one role.
+
+    ``ResolvedBinding`` carries an optional ``fallback`` that
+    ``LLMFactory.runtime_for`` pairs into the runtime, so the fallback model
+    can be called on primary failure or an open breaker; both models count
+    for the cross-model rule (F127-R1). ``None`` when the role has no usable
+    binding or primary model.
+    """
     try:
         binding = factory.resolve_binding(role)
     except Exception:
         return None
-    model = str(getattr(binding, "model", "") or "").strip()
-    return model or None
+    primary = str(getattr(binding, "model", "") or "").strip()
+    if not primary:
+        return None
+    models: list[str] = [primary]
+    seen: set[int] = {id(binding)}
+    fallback = getattr(binding, "fallback", None)
+    while fallback is not None and id(fallback) not in seen:
+        seen.add(id(fallback))
+        model = str(getattr(fallback, "model", "") or "").strip()
+        if model and model not in models:
+            models.append(model)
+        fallback = getattr(fallback, "fallback", None)
+    return primary, tuple(models)
 
 
 def _select_generator(
@@ -281,14 +301,14 @@ def _select_generator(
     explicit = str(generator_model or "").strip()
     if explicit:
         return canonical, explicit
-    model = _bound_model(factory, canonical)
-    if model is None:
+    resolved = _binding_models(factory, canonical)
+    if resolved is None:
         raise CrossModelError(
             "cross_model_unavailable",
             f"generator role {canonical!r} has no resolvable model binding",
             status=409,
         )
-    return canonical, model
+    return canonical, resolved[0]
 
 
 def _select_evaluator(
@@ -302,25 +322,31 @@ def _select_evaluator(
                 f"evaluator_role must be a catalog LLM role, got {evaluator_role!r}",
                 status=422,
             )
-        model = _bound_model(factory, canonical)
-        if model is None:
+        resolved = _binding_models(factory, canonical)
+        if resolved is None:
             raise CrossModelError(
                 "cross_model_unavailable",
                 f"evaluator role {canonical!r} has no resolvable model binding",
                 status=409,
             )
-        if model == generator_model:
+        model, models = resolved
+        if generator_model in models:
             raise CrossModelError(
                 "same_model",
                 f"evaluator role {canonical!r} resolves to the generator model "
-                f"{generator_model!r}; a different model is required",
+                f"{generator_model!r} on its primary or fallback binding; "
+                "a different model is required",
                 status=409,
             )
         return canonical, model
     for canonical in catalog.LLM_ROLES:
-        model = _bound_model(factory, canonical)
-        if model is not None and model != generator_model:
-            return canonical, model
+        resolved = _binding_models(factory, canonical)
+        if resolved is None:
+            continue
+        model, models = resolved
+        if generator_model in models:
+            continue
+        return canonical, model
     raise CrossModelError(
         "cross_model_unavailable",
         "no catalog LLM role is bound to a model different from the generator",
