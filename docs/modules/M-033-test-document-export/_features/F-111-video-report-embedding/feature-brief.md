@@ -1,18 +1,21 @@
 ---
 id: F-111
-name: "Video Evidence Report Embedding"
+name: Video Evidence Report Embedding
 slug: video-report-embedding
 module-id: M-033
 status: proposed
 classification: local
 priority: medium
-created: "2026-12-22T09:01:43Z"
-last-updated: "2026-12-22T09:01:43Z"
+created: 2026-12-22T09:01:43Z
+last-updated: 2026-12-23T03:51:58Z
 locked-fields: []
 version: 1
 consumed_by_modules: []
+source-paths:
+  - services/agent-orchestrator/app/evidence/report.py
+  - services/agent-orchestrator/app/evidence/campaign_report.py
+  - services/agent-orchestrator/tests/test/test_video_report_embedding.py
 ---
-
 # Feature: Video Evidence Report Embedding
 
 ## Description

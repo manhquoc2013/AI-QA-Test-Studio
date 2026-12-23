@@ -102,6 +102,16 @@ def _traces(conn, run_id=None):
     ).fetchall()
 
 
+def _model_snapshot(conn):
+    """SiteModel JSON with save timestamps dropped (two saves never share created_at)."""
+    model = SiteModelStore(conn).latest(PROJECT_ID)
+    data = dict(model) if isinstance(model, dict) else model
+    if isinstance(data, dict):
+        for key in ("created_at", "updated_at", "saved_at"):
+            data.pop(key, None)
+    return json.dumps(data, sort_keys=True, default=str)
+
+
 def _seed_trace(conn, *, run_id, case_id, outcome, step_no=1):
     store = VisionTraceStore(conn)
     store.insert(
@@ -435,9 +445,7 @@ def test_ac21_disabled_no_capture_no_row_same_model(tmp_path):
     assert baseline.page_count == 2
     assert baseline.element_count == 2
     assert baseline.error_count == 0
-    base_model = json.dumps(
-        SiteModelStore(base_conn).latest(PROJECT_ID), sort_keys=True, default=str
-    )
+    base_model = _model_snapshot(base_conn)
 
     mod = _scan_assist()
     # constants pinned by the design contract (D5)
@@ -522,9 +530,7 @@ def test_ac21_disabled_no_capture_no_row_same_model(tmp_path):
     assert hooked.flow_count == baseline.flow_count
     assert hooked.case_count == baseline.case_count
     assert hooked.error_count == 0 and hooked.error_code is None
-    hook_model = json.dumps(
-        SiteModelStore(hook_conn).latest(PROJECT_ID), sort_keys=True, default=str
-    )
+    hook_model = _model_snapshot(hook_conn)
     assert hook_model == base_model
     assert hook_capture.calls == []
     assert _traces(hook_conn) == []
@@ -555,7 +561,7 @@ def test_ac22_trigger_once_row_identity_and_redacted_payload(tmp_path):
     mod = _scan_assist()
     fix = secret_fixture()
     needles = raw_secret_needles(fix)
-    secret_text = " ".join(str(value) for value in fix.values())
+    secret_text = fix["text"]
 
     envelopes = _desktop_envelopes()
     home = envelopes["home"]
@@ -676,7 +682,7 @@ def test_ac23_accept_region_adds_element_after_a11y_and_in_suite(tmp_path):
     mod = _scan_assist()
     fix = secret_fixture()
     needles = raw_secret_needles(fix)
-    secret_text = " ".join(str(value) for value in fix.values())
+    secret_text = fix["text"]
     raw_label = secret_text + " " + ("x" * 120)
     envelopes = _desktop_envelopes()
     home = envelopes["home"]
@@ -1064,13 +1070,17 @@ def test_ac26_failure_outcomes_one_row_no_raise(tmp_path):
     assert len(rows) == 1 and rows[0][9] == "IMAGE_TOO_LARGE"
 
     # ADAPTER_ERROR: adapter raises -> typed outcome, one row, no exception
-    conn, run_id, res = attempt("adapter", client=ScriptedLLM([]))
+    conn, run_id, res = attempt(
+        "adapter", capture=_Capture(make_png(300, 200)), client=ScriptedLLM([])
+    )
     assert res.outcome == "ADAPTER_ERROR" and res.elements == ()
     rows = _traces(conn, run_id)
     assert len(rows) == 1 and rows[0][9] == "ADAPTER_ERROR"
 
     # hostile reply object: no exception escapes; GUARD_ERROR carries no image
-    conn, run_id, res = attempt("guard", client=_ExplodingClient())
+    conn, run_id, res = attempt(
+        "guard", capture=_Capture(make_png(300, 200)), client=_ExplodingClient()
+    )
     assert res.outcome in ("GUARD_ERROR", "ADAPTER_ERROR", "REJECTED")
     assert res.elements == ()
     rows = _traces(conn, run_id)
@@ -1125,13 +1135,14 @@ def test_ac27_zero_leak_scan_assist(tmp_path, caplog):
     mod = _scan_assist()
     fix = secret_fixture()
     needles = raw_secret_needles(fix)
-    secret_text = " ".join(str(value) for value in fix.values())
+    secret_text = fix["text"]
     password_box = (10, 10, 60, 20)
     elements_meta = ({"kind": "password", "bbox": list(password_box)},)
 
     envelopes = _desktop_envelopes()
     home = envelopes["home"]
-    home["nodes"][1]["name"] = "Settings " + secret_text
+    # secret goes on the non-tapped window node so the Settings tap transition stays intact
+    home["nodes"][0]["name"] = "Vision Home " + secret_text
     capture = _Capture(make_png(300, 200), elements=elements_meta)
     label = "VisionSave " + secret_text
     client = ScriptedLLM(
@@ -1140,7 +1151,7 @@ def test_ac27_zero_leak_scan_assist(tmp_path, caplog):
     conn, _ = _fresh_db(tmp_path / "seam")
     settings = _settings(conn, enabled=True, binding=BINDING)
     url = "desktop://prof/secret"
-    a11y = ({"role": "button", "name": "Settings " + secret_text},)
+    a11y = ({"role": "window", "name": "Vision Home " + secret_text},)
 
     with caplog.at_level(logging.DEBUG):
         result = _assist(mod, conn, settings, capture=capture, client=client).assist(
@@ -1187,7 +1198,7 @@ def test_ac27_zero_leak_scan_assist(tmp_path, caplog):
     hook_conn, _ = _fresh_db(tmp_path / "hook")
     hook_settings = _settings(hook_conn, enabled=True, binding=BINDING)
     hook_envelopes = _desktop_envelopes()
-    hook_envelopes["home"]["nodes"][1]["name"] = "Settings " + secret_text
+    hook_envelopes["home"]["nodes"][0]["name"] = "Vision Home " + secret_text
     hook_capture = _Capture(make_png(300, 200), elements=elements_meta)
     hook_client = ScriptedLLM(
         [_reply([{"bbox_norm": list(UNNAMED_REGION), "label": "VisionSave " + secret_text}])]
