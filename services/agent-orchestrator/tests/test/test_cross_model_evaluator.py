@@ -197,6 +197,22 @@ def _all_text(conn: sqlite3.Connection, *, skip: tuple[str, ...] = ()) -> str:
     return "\n".join(parts)
 
 
+def _seeded_input_tables(conn: sqlite3.Connection) -> tuple[str, ...]:
+    """Tables this test seeds itself: case rows and FTS chunk content.
+
+    ``insert_case`` writes ``test_cases`` and ``_seed_chunk`` writes the
+    ``document_chunks_fts`` virtual table (whose FTS5 shadow tables, e.g.
+    ``document_chunks_fts_content``, hold the same text). Sentinels in those
+    rows are test input; the persisted-text oracle must skip them so it only
+    inspects rows the product wrote.
+    """
+    return tuple(
+        name
+        for name in table_names(conn)
+        if name == "test_cases" or name.startswith("document_chunks")
+    )
+
+
 def _usage_rows(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     return _table_rows(conn, "llm_usage")
 
@@ -456,7 +472,8 @@ def test_ac15_no_different_model_returns_typed_error_and_changes_no_flag(
     _cross_model()
     conn = fresh_db(tmp_path, "ac15.db")
     seed_project(conn, PROJECT_ID)
-    before_case = insert_case(conn, case_id="C-15", title="Refund approval rule")
+    insert_case(conn, case_id="C-15", title="Refund approval rule")
+    before_case = _case_row(conn, "C-15")
     _seed_chunk(conn, chunk_id="CH-15", content="Refund approval rule requirement")
     app, client = make_app(conn)
     _enable(client)
@@ -544,6 +561,114 @@ def test_ac15_no_different_model_returns_typed_error_and_changes_no_flag(
         assert harness.net.count() == 0, f"same-model refusal called the network: {harness.net.requests}"
         assert snapshot_counts(harness.conn) == route_before
         assert _case_row(harness.conn, "C-15R") == case_before
+    finally:
+        harness.close()
+
+
+def test_ac15_real_binding_fallback_never_self_judges(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F127-R1: real LLMFactory bindings — a fallback equal to the generator is refused."""
+    _cross_model()
+    harness = _harness(tmp_path, monkeypatch)
+    try:
+        conn = harness.conn
+        seed_project(conn, PROJECT_ID)
+        insert_case(conn, case_id="C-15F", title="Refund approval fallback case")
+        _seed_chunk(
+            conn, chunk_id="CH-15F", content="Refund approval fallback case requirement"
+        )
+        enable = harness.set_setting(ENABLED_KEY, True)
+        assert enable.status_code == 200, enable.text[:300]
+        harness.seed_provider("pevalfb1", host=JUDGE_HOST)
+        harness.seed_provider("pevalfb2", host="fallback.m030.test")
+
+        def _real_binding_map(optimizer_fallback_model: str) -> dict[str, Any]:
+            return {
+                "test_architect": {
+                    "provider_id": "pevalfb1",
+                    "model": "gpt-4o-mini",
+                    "max_tokens": None,
+                    "fallback": None,
+                },
+                "optimizer": {
+                    "provider_id": "pevalfb1",
+                    "model": "gpt-4o",
+                    "max_tokens": None,
+                    "fallback": {
+                        "provider_id": "pevalfb2",
+                        "model": optimizer_fallback_model,
+                    },
+                },
+                "analyzer": None,
+                "runner_healer": None,
+                "orchestrator": None,
+            }
+
+        # Optimizer's primary model differs but its paired fallback is the generator
+        # model (test_architect -> gpt-4o-mini). An open breaker or provider error
+        # would let the runtime judge with the generator model, so: explicit role
+        # -> 409 same_model, auto-pick skips optimizer -> 409 cross_model_unavailable.
+        harness.seed_bindings(_real_binding_map("gpt-4o-mini"))
+        case_before = _case_row(conn, "C-15F")
+        counts_before = snapshot_counts(conn)
+
+        explicit = harness.post(
+            "/eval/cross-model",
+            json={
+                "project_id": PROJECT_ID,
+                "case_ids": ["C-15F"],
+                "evaluator_role": "optimizer",
+            },
+        )
+        assert explicit.status_code == 409, f"{explicit.status_code} {explicit.text[:300]}"
+        assert error_code(explicit) == "same_model", explicit.text[:300]
+
+        auto = harness.post(
+            "/eval/cross-model",
+            json={"project_id": PROJECT_ID, "case_ids": ["C-15F"]},
+        )
+        assert auto.status_code == 409, f"{auto.status_code} {auto.text[:300]}"
+        assert error_code(auto) == "cross_model_unavailable", auto.text[:300]
+
+        assert harness.net.count() == 0, (
+            f"a fallback self-judge clash reached the network: {harness.net.requests}"
+        )
+        assert snapshot_counts(conn) == counts_before, (
+            "a refused fallback clash must write 0 rows"
+        )
+        assert _case_row(conn, "C-15F") == case_before
+
+        # Primary and fallback both differ from the generator: the real binding is
+        # accepted and the judge runs on the evaluator primary model.
+        harness.seed_bindings(_real_binding_map("gpt-4o-fallback-distinct"))
+        harness.net.queue(
+            JUDGE_HOST,
+            {
+                "content": _judge_json("aligned", 0.9),
+                "usage": {"prompt_tokens": 11, "completion_tokens": 7},
+            },
+        )
+        ok = harness.post(
+            "/eval/cross-model",
+            json={
+                "project_id": PROJECT_ID,
+                "case_ids": ["C-15F"],
+                "evaluator_role": "optimizer",
+            },
+        )
+        assert ok.status_code == 200, f"{ok.status_code} {ok.text[:300]}"
+        body = ok.json()
+        assert body["status"] == "ok", body
+        assert body["generator_role"] == "test_architect", body
+        assert body["generator_model"] == "gpt-4o-mini", body
+        assert body["evaluator_role"] == "optimizer", body
+        assert body["evaluator_model"] == "gpt-4o", body
+        assert body["evaluator_model"] != body["generator_model"], body
+        assert harness.net.count() == 1, (
+            f"expected exactly one judge request: {harness.net.requests}"
+        )
+        assert harness.net.last_payload(JUDGE_HOST).get("model") == "gpt-4o"
     finally:
         harness.close()
 
@@ -1145,18 +1270,30 @@ def test_ac20_token_gate_masks_secrets_writes_one_usage_row_and_persists_no_text
         monkeypatch.setenv(usage_support.ENV_SECRET_NAME, usage_support.RAW_SECRET)
         monkeypatch.setattr(urllib.request, "urlopen", harness.net.urlopen)
 
-        # Key schema: bool, default false, non-secret; one write = one settings + one audit row.
+        # Key schema: bool, default false, non-secret; the M-015 store upserts the
+        # existing (key, scope, scope_id) row in place (no second row) and appends
+        # exactly one audit row per successful PUT.
         spec = setting_spec(ENABLED_KEY)
         assert spec.type == "bool" and spec.default is False and spec.secret is False, spec
+        before_revision = harness.rev_of(ENABLED_KEY, scope="global")
         before_settings = conn.execute("SELECT COUNT(*) FROM app_settings").fetchone()[0]
         before_audit = conn.execute("SELECT COUNT(*) FROM app_settings_audit").fetchone()[0]
         change = harness.put_setting_value(ENABLED_KEY, False)
         assert change.status_code == 200, change.text[:300]
         after_settings = conn.execute("SELECT COUNT(*) FROM app_settings").fetchone()[0]
         after_audit = conn.execute("SELECT COUNT(*) FROM app_settings_audit").fetchone()[0]
-        assert (after_settings - before_settings, after_audit - before_audit) == (1, 1), (
-            "one setting write must append exactly one app_settings row and one audit row"
+        assert (after_settings - before_settings, after_audit - before_audit) == (0, 1), (
+            "an in-place setting update must keep the app_settings row count"
+            " and append exactly one audit row"
         )
+        assert harness.rev_of(ENABLED_KEY, scope="global") == before_revision + 1, (
+            "the setting update must bump the stored revision"
+        )
+        key_rows = conn.execute(
+            "SELECT COUNT(*) FROM app_settings WHERE key = ? AND scope = 'global'",
+            (ENABLED_KEY,),
+        ).fetchone()[0]
+        assert key_rows == 1, f"one global row must exist for {ENABLED_KEY}: {key_rows}"
         audit_hit = conn.execute(
             "SELECT COUNT(*) FROM app_settings_audit WHERE key = ?", (ENABLED_KEY,)
         ).fetchone()[0]
@@ -1230,7 +1367,9 @@ def test_ac20_token_gate_masks_secrets_writes_one_usage_row_and_persists_no_text
         assert _case_row(conn, "C-20") == case_before
 
         # No prompt/response/verdict/reason/hint text persisted anywhere in the DB.
-        db_text = _all_text(conn, skip=("test_cases",))
+        # Skip only the rows this test seeded itself (test_cases + the FTS chunk
+        # tables), so any product-written row carrying a sentinel is caught.
+        db_text = _all_text(conn, skip=_seeded_input_tables(conn))
         for sentinel in SENTINELS:
             assert sentinel not in db_text, (
                 f"raw sentinel persisted in DB rows: {sentinel[:12]}"
