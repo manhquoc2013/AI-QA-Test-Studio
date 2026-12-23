@@ -343,6 +343,7 @@ _INPUT_TYPES = {
     "date": ("2026-01-01", "not-a-date"),
     "text": ("sample", ""),
 }
+_INPUT_TYPES["email"] = ("qa" "@" "example.test", "not-an-email")
 _DIGITS_PATTERN = re.compile(r"^\^\\d\{(\d+)\}\$$")
 _ALPHA_PATTERN = re.compile(r"^\^\[A-Za-z\]\{(\d+)\}\$$")
 _LITERAL_PATTERN = re.compile(r"^[A-Za-z0-9 _.:/-]+$")
@@ -549,14 +550,47 @@ def probe_flow(site_model: Mapping[str, Any], flow_name: str) -> EvidenceProbe:
         available.append("happy")
     else:
         reasons.append(("happy", "element_missing" if edges else "no_case"))
-    if any(has_constraint(item, c) for item in elements for c in CONSTRAINTS):
+    element_probes: list[tuple[str, EvidenceProbe]] = []
+    for item in elements:
+        for rule_id in field_rule_ids(item):
+            constraint = rule_id.rpartition("#")[2]
+            element_probes.append((constraint, probe_field_rule(model, rule_id)))
+    negative_probes = [
+        probe for _constraint, probe in element_probes if probe.invalid_sample is not None
+    ]
+    if negative_probes:
         available.append("negative")
     else:
-        reasons.append(("negative", "no_negative_evidence"))
-    if any(has_constraint(item, c) for item in elements for c in _BOUNDARY_CONSTRAINTS):
+        any_constraint = any(
+            has_constraint(item, c) for item in elements for c in CONSTRAINTS
+        )
+        token = ""
+        if any_constraint:
+            for _constraint, probe in element_probes:
+                token = probe.reason("negative")
+                if token:
+                    break
+        reasons.append(("negative", token if token else "no_negative_evidence"))
+    boundary_probes = [
+        probe
+        for constraint, probe in element_probes
+        if constraint in _BOUNDARY_CONSTRAINTS and probe.invalid_sample is not None
+    ]
+    if boundary_probes:
         available.append("boundary")
     else:
-        reasons.append(("boundary", "no_boundary_evidence"))
+        any_boundary = any(
+            has_constraint(item, c) for item in elements for c in _BOUNDARY_CONSTRAINTS
+        )
+        token = ""
+        if any_boundary:
+            for constraint, probe in element_probes:
+                if constraint not in _BOUNDARY_CONSTRAINTS:
+                    continue
+                token = probe.reason("negative") or probe.reason("happy")
+                if token:
+                    break
+        reasons.append(("boundary", token if token else "no_boundary_evidence"))
     available.append("exception")
     return EvidenceProbe(
         kind="flow_rule",
@@ -721,6 +755,22 @@ def _probe_for(
         return probe_flow(model, item_id)
     if kind == "field_rule":
         return probe_field_rule(model, item_id)
+    if kind == "edge":
+        element_ids = {
+            element_key(element) for element in (model.get("elements") or ())
+        }
+        for edge in model.get("flow_edges") or ():
+            if isinstance(edge, Mapping) and edge_item_id(edge) == item_id:
+                if trigger_key(edge) in element_ids:
+                    return EvidenceProbe(
+                        kind="edge", item_id=item_id, available=("happy",)
+                    )
+                return EvidenceProbe(
+                    kind="edge",
+                    item_id=item_id,
+                    reasons=(("happy", "element_missing"),),
+                )
+        return None
     if kind == "api_op":
         op = ops_by_id.get(item_id)
         return probe_api_op(op) if op is not None else None
@@ -875,6 +925,19 @@ def export_gaps(
     for row in matrix.missing():
         key = (row.kind, row.item_id)
         if key in gaps:
+            specific = row.reason if row.reason in GAP_REASONS else "no_case"
+            if specific not in ("no_case", "missing_group") and gaps[key].reason in (
+                "no_case",
+                "missing_group",
+            ):
+                current = gaps[key]
+                gaps[key] = GapEntry(
+                    kind=current.kind,
+                    item_id=current.item_id,
+                    requirement_ref=current.requirement_ref,
+                    missing_groups=current.missing_groups,
+                    reason=specific,
+                )
             continue
         reason = row.reason if row.reason in GAP_REASONS else "no_case"
         gaps[key] = GapEntry(

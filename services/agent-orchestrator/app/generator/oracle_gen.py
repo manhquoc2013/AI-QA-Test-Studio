@@ -18,8 +18,10 @@ from app.generator.scenario import (
     GROUP_PREFIX,
     TRACE_PREFIX,
     FeatureDoc,
+    OrphanStepError,
     Scenario,
     Step,
+    generate_scenarios,
     scenario_group,
 )
 
@@ -98,7 +100,7 @@ def _first_rule(
             if constraint not in constraints:
                 continue
             probe = coverage.probe_field_rule(model, rule_id)
-            if probe.invalid_sample is not None or probe.valid_sample is not None:
+            if probe.invalid_sample is not None:
                 return element, rule_id, probe
     return None, "", None
 
@@ -109,7 +111,12 @@ def _flow_group_scenarios(
     name: str,
 ) -> list[Scenario]:
     entry = probe.entry_url or _clean(model.get("entry_url")) or "/"
-    edges = list(probe.edges)
+    element_keys = {
+        coverage.element_key(item)
+        for item in (model.get("elements") or ())
+        if isinstance(item, Mapping)
+    }
+    edges = [edge for edge in probe.edges if coverage.trigger_key(edge) in element_keys]
     out: list[Scenario] = []
     if probe.supports("happy") and edges:
         steps: list[Step] = [Step("Given", f'người dùng mở trang "{entry}"')]
@@ -431,9 +438,60 @@ def generate_constrained(
 
 
 def _default_doc(flow: Mapping[str, Any], model: Mapping[str, Any]) -> FeatureDoc | None:
-    from app.generator.scenario import generate_scenarios
-
     try:
         return generate_scenarios(flow, model)
-    except Exception:
+    except OrphanStepError:
+        return _resolvable_default_doc(flow, model)
+
+
+def _resolvable_default_doc(
+    flow: Mapping[str, Any], model: Mapping[str, Any]
+) -> FeatureDoc | None:
+    """Default edge doc restricted to trigger-resolvable edges (never fabricates a step)."""
+    name = _clean(_field(flow, "name"))
+    if not name:
         return None
+    element_keys = {
+        coverage.element_key(item)
+        for item in (model.get("elements") or ())
+        if isinstance(item, Mapping)
+    }
+    edges = sorted(
+        [
+            edge
+            for edge in (model.get("flow_edges") or ())
+            if isinstance(edge, Mapping)
+            and _clean(edge.get("flow_name")) == name
+            and coverage.trigger_key(edge) in element_keys
+        ],
+        key=lambda edge: (
+            _clean(edge.get("from_url")),
+            _clean(edge.get("to_url")),
+            coverage.trigger_key(edge),
+        ),
+    )
+    if not edges:
+        return None
+    entry = _clean(_field(flow, "entry_url")) or _clean(model.get("entry_url"))
+    steps: list[Step] = [Step("Given", f'người dùng mở trang "{entry}"')]
+    for edge in edges:
+        item = coverage.edge_item_id(edge)
+        trigger = edge.get("trigger") or {}
+        label = _clean(trigger.get("name")) or _clean(trigger.get("role")) or "phần tử"
+        from_url = _clean(edge.get("from_url"))
+        to_url = _clean(edge.get("to_url"))
+        steps.append(Step("When", f'bấm "{label}" trên "{from_url}"', item, to_url))
+        steps.append(Step("Then", f'điều hướng tới "{to_url}"', item, to_url))
+    scenario = Scenario(
+        scenario_id="scn_" + sha256_hex(name)[:12],
+        title=f"{name} — đường đi chính",
+        tags=(TRACE_PREFIX + name, DATA_PREFIX + DATA_TAG, GROUP_PREFIX + "happy"),
+        steps=tuple(steps),
+    )
+    return FeatureDoc(
+        flow_id=name,
+        title=name,
+        tags=(),
+        background=(),
+        scenarios=(scenario,),
+    )
