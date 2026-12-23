@@ -8,7 +8,9 @@ Pinned seam (wave 1, expected RED until the developer wave ships it):
       max_states=15, max_depth=2, max_errors=3,
   ) -> DesktopScanResult
   DesktopScanResult fields: site_hash, page_count, element_count, flow_count,
-      edge_count, case_count, suite_id, truncated_reason
+      edge_count, case_count, suite_id, truncated_reason, error_count,
+      error_code (+ the additive, keyword-only, default-off F-124
+      ``vision_assist=None`` hook / optional ``vision_assist`` summary)
 
 The scripted fixture replaces only the ``agent-desktop`` boundary
 (``_run_allowlisted`` + ``shutil.which``); the real DesktopTargetAdapter,
@@ -780,10 +782,72 @@ def test_ac19_frozen_contracts_result_shape_no_new_deps_offline_and_secret_maski
         "uvicorn[standard]>=0.30,<1",
     ]
     source = inspect.getsource(desktop)
-    assert "app.vision" not in source
     assert "AgentRuntime" not in source
     assert "autogen" not in source.lower()
     assert "openai" not in source.lower()
+
+    # AC-19 (amended after the F-123/F-124 settlement): the F-124 vision hook is
+    # additive, keyword-only and default-off; with vision disabled (the default)
+    # the scan makes zero capture/vision/LLM/client calls, writes zero vision
+    # trace rows, and still completes with sockets blocked.
+    vision_param = inspect.signature(desktop.scan_desktop_app).parameters.get(
+        "vision_assist"
+    )
+    assert vision_param is not None
+    assert vision_param.kind is inspect.Parameter.KEYWORD_ONLY
+    assert vision_param.default is None
+
+    from app.vision.capture import VisionCapturePipeline
+    from app.vision.policy import VisionPolicy
+
+    def _no_net(*args, **kwargs):
+        raise AssertionError("scan must not open a network socket")
+
+    monkeypatch.setattr(socket.socket, "connect", _no_net)
+
+    decisions: list = []
+    real_evaluate = VisionPolicy.evaluate
+
+    def _spy_evaluate(self, **kwargs):
+        decision = real_evaluate(self, **kwargs)
+        decisions.append(decision)
+        return decision
+
+    def _forbid_capture(*args, **kwargs):
+        raise AssertionError("vision capture must not run while vision is off")
+
+    monkeypatch.setattr(VisionPolicy, "evaluate", _spy_evaluate)
+    monkeypatch.setattr(VisionCapturePipeline, "capture_redacted", _forbid_capture)
+
+    unnamed_screens = {
+        "home": {
+            "title": "Home",
+            "nodes": [
+                {
+                    "role": "button",
+                    "clickable": True,
+                    "bounds_px": [10, 10, 80, 30],
+                    "enabled": True,
+                },
+                {"role": "button", "name": "Next", "enabled": True},
+            ],
+        },
+        "after": {"title": "After", "nodes": []},
+    }
+    unnamed_transitions = {("home", "Next"): "after"}
+    conn_off, _ = _fresh_db(tmp_path / "vision-off")
+    fake_off = _FakeDesktop(unnamed_screens, unnamed_transitions, entry="home")
+    _patch_cli(monkeypatch, fake_off, tmp_path / "tool-vision-off")
+    off_result = _scan(conn_off, settings=_settings(conn_off, enabled=True))
+    assert _get(off_result, "page_count") == 2
+    assert _get(off_result, "error_count") == 0
+    assert decisions, "unnamed clickable node must reach the vision policy gate"
+    assert all(d.allowed is False for d in decisions)
+    assert all(d.refusal == "VISION_DISABLED" for d in decisions)
+    assert _count(conn_off, "vision_traces") == 0
+    off_assist = _get(off_result, "vision_assist")
+    if off_assist is not None:
+        assert int(_get(off_assist, "calls", 0) or 0) == 0
 
     # SecretMasker + offline: scan succeeds with sockets blocked, no raw secret stored
     secret = "S3cr3t-" + "Value-9911"
@@ -799,11 +863,6 @@ def test_ac19_frozen_contracts_result_shape_no_new_deps_offline_and_secret_maski
     conn, workspace = _fresh_db(tmp_path / "secret")
     fake = _FakeDesktop(secret_screens, secret_transitions, entry="home")
     _patch_cli(monkeypatch, fake, tmp_path / "tool-secret")
-
-    def _no_net(*args, **kwargs):
-        raise AssertionError("scan must not open a network socket")
-
-    monkeypatch.setattr(socket.socket, "connect", _no_net)
     scan_result = _scan(conn, settings=_settings(conn, enabled=True))
     assert _get(scan_result, "page_count") == 2
     model = _model(conn)
