@@ -4,9 +4,9 @@ module: M-025-vision-fallback
 stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
-head-revision: 6cf281fcb7a4b3793a50619cddf3baf8f74f4aff
-validation-revision: 6cf281fcb7a4b3793a50619cddf3baf8f74f4aff
-generated-at: 2026-12-23T12:30:00Z
+head-revision: 698dcc6e4b7bf7505e4d3dc051162d93acc606f0
+validation-revision: 698dcc6e4b7bf7505e4d3dc051162d93acc606f0
+generated-at: 2026-12-23T13:10:00Z
 inputs:
   - feature-brief.md (AC-21..AC-27)
   - design/00-design-plan.md (D1..D6)
@@ -23,8 +23,8 @@ inputs:
 
 # F-124 — QA Wave 2 (re-run) — Verification Battery
 
-Re-run on validation revision `6cf281fcb7a4b3793a50619cddf3baf8f74f4aff` (HEAD).
-`git diff --stat 6cf281fcb --` over `app/vision`, `app/targets/desktop.py`, both
+Re-run on validation revision `698dcc6e4b7bf7505e4d3dc051162d93acc606f0` (HEAD).
+`git diff --stat HEAD --` over `app/vision`, `app/targets/desktop.py`, both
 F-124/F-123 test files, `app/storage/migrations.py`, `app/settings/registry.py`,
 `app/evidence/store.py` and `apps/desktop-ui` is empty, so the executed bytes equal the
 validation revision. F-123's committed `87bdfdf56` (`_scan_desktop_app` `truncated_reason`
@@ -43,9 +43,9 @@ registry keys, `V2_KINDS`, no IPC/migration/Rust diff). Reviewer blocker
 
 | # | Command (cwd) | Result | Exit |
 |---|---|---|---|
-| R1 | `python -m pytest tests/test/test_vision_scan_assist.py -q` (`services/agent-orchestrator`) — `test_runner` receipt `run_call_00_nNxQHUAtE6AcIBspQZpa0872` | **8 passed**, 8 total (3.47s) | 0 |
-| R2 | `python -m pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_capture.py tests/test/test_vision_zero_leak.py tests/test/test_vision_grounding_guard.py -q` (`services/agent-orchestrator`) — receipt `run_call_01_vWPyU1UmvyUTS0oIN1Ns9807` | **21 passed**, 21 total (7.05s) | 0 |
-| R3 | `python -m pytest tests/test/test_target_desktop_scan.py -q` (`services/agent-orchestrator`) — receipt `run_call_02_NcPy4fyi1OvGYRZlyKby6253` | **7 passed**, 7 total (3.96s) | 0 |
+| R1 | `python -m pytest tests/test/test_vision_scan_assist.py -q` (`services/agent-orchestrator`) — `test_runner` receipt `run_call_00_mnUYqVY1x90h9cBpAxgn6092` | **8 passed**, 8 total (6.20s) | 0 |
+| R2 | `python -m pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_capture.py tests/test/test_vision_zero_leak.py tests/test/test_vision_grounding_guard.py -q` (`services/agent-orchestrator`) — receipt `run_call_01_n6dll2BwEGm1ehG5QDWB1725` | **21 passed**, 21 total (8.28s) | 0 |
+| R3 | `python -m pytest tests/test/test_target_desktop_scan.py -q` (`services/agent-orchestrator`) — receipt `run_call_02_czEEZp1T0VHlFCRw3feN7990` | **7 passed**, 7 total (4.87s) | 0 |
 | R4 | `python -m ruff check app tests` (`services/agent-orchestrator`) | `All checks passed!` | 0 |
 | R5 | `python scripts/check_layers.py` (repo root) | `check_layers: OK — 235 file(s) scanned, imports clean` | 0 |
 
@@ -71,7 +71,7 @@ All 21 `qa/acceptance-map.json` entries (unchanged) execute in R1–R3.
 ## Cross-lane notes
 
 - F-123's former `assert "app.vision" not in source` guard (previously at `:783`) was
-  relaxed and is no longer present on `6cf281fcb` (the test now imports `app.vision` at
+  relaxed and is no longer present on `698dcc6e4` (the test now imports `app.vision` at
   `test_target_desktop_scan.py:800-801`); the suite is 7/7 green here. AC-16/AC-18
   relocation oracles remain F-123-owned; no F-123 file edited.
 
