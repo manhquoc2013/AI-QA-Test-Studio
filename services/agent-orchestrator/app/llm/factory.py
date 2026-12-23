@@ -432,6 +432,8 @@ class LLMFactory:
             )
             return binding, None, None
         decision = self._route(canonical)
+        # Ruling (c): the opt-in switch is a non-empty models.routing_bindings map.
+        routing_on = bool(read_tier_map(self._settings, scope=self._scope, scope_id=self._scope_id))
         if decision.source == "tier_map":
             binding = resolve_binding_entry(
                 self._settings,
@@ -441,9 +443,7 @@ class LLMFactory:
                 scope_id=self._scope_id,
             )
             return binding, decision.tier, decision.tier_label
-        if decision.source == "none" and read_tier_map(
-            self._settings, scope=self._scope, scope_id=self._scope_id
-        ):
+        if decision.source == "none" and routing_on:
             raise ModelNotConfigured(
                 decision.role,
                 "role does not call an LLM and a tier map is configured",
@@ -452,10 +452,11 @@ class LLMFactory:
         binding = resolve_binding(
             self._settings, decision.role, scope=self._scope, scope_id=self._scope_id
         )
-        if decision.source == "none":
-            # Deterministic role on the key-absent baseline keeps the old path.
+        if decision.source == "none" or not routing_on:
+            # Routing off (key absent/empty) or deterministic baseline: no tier label,
+            # so the ledger keeps the F-060 "unassigned" contract.
             return binding, None, None
-        # AC-4: any uses_llm route carries its effective tier label ("1".."4").
+        # AC-4: with routing on, any uses_llm route carries its tier label ("1".."4").
         return binding, decision.tier, decision.tier_label
 
     def _route_for(self, role: str) -> tuple[int, str, str] | None:
