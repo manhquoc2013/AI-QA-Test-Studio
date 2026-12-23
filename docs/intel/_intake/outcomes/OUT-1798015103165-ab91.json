@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "kind": "verdict",
+  "at": 1798015103165,
+  "triage_id": "TRI-1797929801218-4563",
+  "task_id": "ses_b7229a06f0a8a9d4f098fdbab53f2c4b4b6fa299efb91250e5dc2015ab8b9311",
+  "seat": "qa-engineer",
+  "verdict": "Pass",
+  "attribution": "brief"
+}
