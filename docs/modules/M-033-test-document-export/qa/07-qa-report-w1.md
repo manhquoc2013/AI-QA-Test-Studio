@@ -5,8 +5,8 @@ wave: 1
 verdict: Pass
 date: 2026-12-23
 features: "F-110 ISO 29119 Test Document Export; F-111 Video Evidence Report Embedding"
-source: "ba/00-lean-spec.md (AC-1..AC-11; rework 1 NFR-5 via 354856511); _features/F-110-test-doc-export/feature-brief.md; _features/F-111-video-report-embedding/feature-brief.md; design/00-design-plan.md (frozen in tree, committed at c0e2b7628/865ffce2c)"
-revision: "HEAD 71eff5b90 (oracle tests committed at 92c17c396; QA docs committed at 2103ddee6; fresh re-run receipts in §4)"
+source: "ba/00-lean-spec.md (AC-1..AC-11; rework 2 — NFR-5 aligned with frozen design); _features/F-110-test-doc-export/feature-brief.md; _features/F-111-video-report-embedding/feature-brief.md; design/00-design-plan.md (frozen in tree, committed at c0e2b7628/865ffce2c)"
+revision: "HEAD 9a6c81ff6 (oracle tests committed at 92c17c396; QA docs committed at 2103ddee6; fresh re-run receipts in §4)"
 ---
 
 # QA Wave 1 — acceptance oracle for M-033 (F-110, F-111)
@@ -20,7 +20,7 @@ Wave 1 owns the **executable acceptance oracle** for AC-1..AC-11. This report an
 test case and record its baseline outcome before development.
 
 The oracle tests are the five files declared in the two feature briefs' `source-paths`
-(now tracked in git at commit `92c17c396`):
+(tracked in git at commit `92c17c396`):
 
 | File | Criteria |
 |---|---|
@@ -83,13 +83,15 @@ Working directory for all Python runs: `services/agent-orchestrator`.
 
 | Run | Command | Result |
 |---|---|---|
-| Oracle baseline (fresh re-run on HEAD `71eff5b90`) | `pytest tests/test/test_export_document.py tests/test/test_export_formats.py tests/test/test_export_route.py tests/test/test_video_report_embedding.py -q` | **11 failed / 11 total, exit 1 — expected RED** (`run_call_00_CCEh44keROwCow7hrTEm7362`) |
-| Frozen regression baseline (same revision) | `pytest tests/test/test_f047_evidence_v2.py tests/test/test_campaign_report.py tests/test/test_report_diagram.py tests/test/test_f118_video_evidence.py -q` | **37 passed / 37 total, exit 0** (`run_call_01_Nb8yXg6GBg9d2NKOmLjZ0802`) |
+| Oracle baseline (fresh re-run, HEAD `9a6c81ff6`) | `pytest tests/test/test_export_document.py tests/test/test_export_formats.py tests/test/test_export_route.py tests/test/test_video_report_embedding.py -q` | **11 failed / 11 total, exit 1 — expected RED** (`run_call_01_OjFuyGDG9r11m424Rlnk0297`) |
+| Frozen regression baseline (same revision) | `pytest tests/test/test_f047_evidence_v2.py tests/test/test_campaign_report.py tests/test/test_report_diagram.py tests/test/test_f118_video_evidence.py -q` | **37 passed / 37 total, exit 0** (`run_call_02_fEHjYiQfKqmhUYVqpUbj7793`) |
 | Declared verify command | `python -m ruff check app tests` | No violations found, All checks passed, exit 0 |
 
-Earlier receipt (previous revision `674c00542`, same test bytes): oracle
-`run_call_00_uxuGZcaln52HPg1cV9Ed3337` (11 failed / 11 total), frozen regression
-`run_call_01_MRONP2Lk8gsRFVQbdcRt1120` (37 passed), ruff on oracle files exit 0.
+Earlier receipts (same oracle bytes): HEAD `71eff5b90` — oracle
+`run_call_00_CCEh44keROwCow7hrTEm7362` (11 failed / 11 total), frozen regression
+`run_call_01_Nb8yXg6GBg9d2NKOmLjZ0802` (37 passed); HEAD `674c00542` — oracle
+`run_call_00_uxuGZcaln52HPg1cV9Ed3337`, regression `run_call_01_MRONP2Lk8gsRFVQbdcRt1120`.
+The 11 failures are identical pre-development gaps on every run.
 
 First oracle run (`run_call_00_w6IV2mGWlPxIPtgvHAn77068`, 11 failed / 11 total) exposed an
 **oracle defect**: `collect_attrs` collected every HTML attribute, so `<html lang="en">`
@@ -116,9 +118,9 @@ an assertion (no import/collection error).
 |---|---|
 | NFR-1 / QA-1 (1,000 cases ≤10 s per format) | **Not in the AC-1..AC-11 acceptance oracle**; design assigns QA-1 to `test_m033_export_docs.py` (dev/design test). Gap noted for wave 2; no timing threshold asserted here to avoid flaky CI. |
 | NFR-2 / QA-2 (401 before SQL, no env/absolute-path leak) | AC-5 401 gate (missing + wrong token); AC-6 env sentinel and tmp path leak checks across all formats. "Before any SQL" is not directly observable from HTTP status alone; the route guard-order behaviour is covered by AC-5, SQL-before-auth is a design/implementation property to check in wave 2. |
-| NFR-3 / QA-3 (stdlib only, schema untouched) | AC-1/AC-4 structural checks + AC-4 zero DB writes; `check_layers.py` and dependency diff run in the project gate. Lean-spec rework 1 closes the NFR-3 marker via OD-1/design D-1..D-3 (stdlib-only). |
+| NFR-3 / QA-3 (stdlib only, schema untouched) | AC-1/AC-4 structural checks + AC-4 zero DB writes; `check_layers.py` and dependency diff run in the project gate. Rework 2 closes the NFR-3 marker via OD-1/design D-1..D-3 (stdlib-only). |
 | NFR-4 / QA-4 (repeatability, cross-format agreement) | AC-4 fully covers double-export equality (timestamp normalized), fixed ZIP timestamps, format case-order agreement. |
-| NFR-5 / QA-5 (render/evidence errors never crash; input errors typed) | Rework-1 NFR-5 pins input errors 401/404/422 typed (AC-5) with no separate 500 code, and requires render/evidence failures not to crash the route or report (AC-9/AC-10/AC-11). Oracle covers 401/404/422 in AC-5 and zero-byte/tampered/corrupt/symlink/absent fixtures in AC-9/AC-10/AC-11 with no exception escaping. |
+| NFR-5 / QA-5 (render/evidence errors never crash; input errors typed) | Rework 2 NFR-5 pins input errors 401/404/422 typed (AC-5) with no separate 500 code, and requires render/evidence failures not to crash the route or report (AC-9/AC-10/AC-11). Oracle covers 401/404/422 in AC-5 and zero-byte/tampered/corrupt/symlink/absent fixtures in AC-9/AC-10/AC-11 with no exception escaping. |
 
 ## 6. Deferred / manual checks (named, not silently skipped)
 
@@ -129,30 +131,26 @@ an assertion (no import/collection error).
 2. **Office/PDF reader open** (Word/Excel/Acrobat) is not available as a machine oracle in
    this run; structural validity is machine-checked (ZIP members, XML well-formedness,
    `%PDF-`, CMap text extraction). Real-reader spot check belongs to QA wave 2 / UAT.
-3. **NFR-5 render-error path**: per rework-1 NFR-5 the design pins 401/404/422 typed input
+3. **NFR-5 render-error path**: per rework 2 NFR-5 the design pins 401/404/422 typed input
    errors and "no crash" for renderer/evidence failures, with no separate 500 wire code.
    The oracle therefore asserts 401/404/422 and non-raising evidence fixtures rather than
    monkeypatching a private renderer seam; wave 2 should spot-check a forced renderer
    failure against the built implementation for "no unhandled exception".
 
-## 7. Rework review (BA round 1) — earlier findings
+## 7. Rework review (BA round 1 + round 2) — earlier findings
 
 - **Earlier blocker `COMMIT_PERMISSION_DENIED` — resolved**: the five oracle test files are
-  now tracked/committed at `92c17c396` (`services/agent-orchestrator/tests/test/`
-  `m033_oracle_support.py`, `test_export_document.py`, `test_export_formats.py`,
-  `test_export_route.py`, `test_video_report_embedding.py`), and the QA docs at
-  `2103ddee6`. `git status --porcelain` for those paths is clean.
-- **Reworked `ba/00-lean-spec.md` (rework 1) reviewed** from commit `354856511`: AC-1..AC-11,
-  BR-1..BR-8 and both feature briefs are unchanged; NFR-5 now reads "lỗi đầu vào trả mã
-  typed 401/404/422 (AC-5), không đặt mã 500 riêng" and "0 unhandled exception trên biên
-  AC-5/AC-9/AC-10/AC-11"; NFR-3 marker closed by OD-1; "Tệp chạm" updated to
-  `app/repository/repository.py` + `app/api/exports_router.py`; docs markers closed by
-  OD-1/OD-2. This matches the oracle in §2/§5; no AC or oracle change required.
-- **Observation for BA/orchestrator**: at HEAD `71eff5b90` the shared-worktree sweep
-  reverted `ba/00-lean-spec.md` to its pre-rework bytes (same for `_state.md`/feature
-  metadata in the working copy). The rework 1 content exists in commit `354856511`; BA
-  owner should re-land it so the frozen spec on main carries the reworked NFR-5. QA's
-  report and oracle remain valid either way (AC/BR unchanged).
+  tracked/committed at `92c17c396` and the QA docs at `2103ddee6`; the updated report was
+  swept into main at `904ce9505`. `git status --porcelain` for the oracle paths is clean.
+- **Rework 2 reviewed and verified on disk**: `ba/00-lean-spec.md` carries `rework: 2` and
+  `rework-note`; NFR-5 now reads "Lỗi render … không làm crash route/báo cáo (AC-9/AC-10/AC-11);
+  lỗi đầu vào trả mã typed 401/404/422 (AC-5), không đặt mã 500 riêng" with target "0
+  unhandled exception trên biên AC-5/AC-9/AC-10/AC-11; 401/404/422 typed". AC-1..AC-11,
+  BR-1..BR-8 and both feature briefs are unchanged; both NFR-3/NFR-5 markers are closed by
+  OD-1/OD-2. This matches §2/§5 of this report; no AC or oracle change required.
+- **Earlier observation resolved**: the shared-worktree sweep at HEAD `71eff5b90` had
+  reverted `ba/00-lean-spec.md` to pre-rework bytes; BA round 2 re-landed the reworked
+  content. No outstanding BA finding remains from this seat.
 
 ## 8. Risks and notes for the next seats
 
@@ -176,6 +174,6 @@ an assertion (no import/collection error).
 ## 9. Verdict
 
 **Pass (wave 1 complete)** — oracle authored and committed for all 11 criteria across
-F-110 and F-111, baseline re-executed on HEAD `71eff5b90` (11/11 expected RED, frozen
-37/37 green, `python -m ruff check app tests` clean), acceptance map in sync, rework 1
-reviewed, and the remaining manual/wave-2 items are named above.
+F-110 and F-111, baseline re-executed on HEAD `9a6c81ff6` (11/11 expected RED, frozen
+37/37 green, `python -m ruff check app tests` clean), acceptance map in sync, rework 2
+verified, and the remaining manual/wave-2 items are named above.
