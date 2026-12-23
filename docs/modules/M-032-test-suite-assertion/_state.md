@@ -9,7 +9,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T10:46:16Z
+last-updated: 2026-12-23T10:46:58Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
@@ -17,7 +17,7 @@ stage-starts:
   engineering-qa-engineer-wave-1: 2026-12-23T03:13:20Z
   utility-security-auditor-design: 2026-12-23T03:25:43Z
   engineering-backend-developer-wave-1: 2026-12-23T04:30:41Z
-  engineering-qa-engineer-wave-2: 2026-12-23T10:46:16Z
+  engineering-qa-engineer-wave-2: 2026-12-23T10:46:58Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -122,7 +122,7 @@ new-aggregate-unjustified: ""
 rework-count:
   utility-security-auditor-review: 3
   engineering-code-reviewer: 1
-  engineering-qa-engineer-wave-2: 4
+  engineering-qa-engineer-wave-2: 5
   utility-evidence-auditor: 1
 locked-fields: []
 version: 1
@@ -149,7 +149,7 @@ requeued-at:
   utility-security-auditor-review: 2026-12-23T10:46:16.197Z
   engineering-code-reviewer: 2026-12-23T10:46:16.197Z
   utility-evidence-auditor: 2026-12-23T10:46:16.197Z
-  engineering-qa-engineer-wave-2: 2026-12-23T10:46:16.197Z
+  engineering-qa-engineer-wave-2: 2026-12-23T10:46:58.182Z
 reopened-at: 2026-12-23T10:46:16Z
 reopened-reason: stage_rollback via update_state
 deferred-defects:
