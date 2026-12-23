@@ -9,7 +9,7 @@ depends-on:
   - M-030
 blocked-by: []
 created: 2026-12-22T08:58:53Z
-last-updated: 2026-12-23T08:07:25Z
+last-updated: 2026-12-23T08:09:50Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:53Z
@@ -60,13 +60,13 @@ completed-stages:
     artifact: docs/modules/M-035-self-learning/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T08:01:28Z
+    completed-at: 2026-12-23T08:09:41Z
     rework-receipt:
-      checkpoint: msg_2a1eb5798001U2aBkzT1Bv7OnU
+      checkpoint: msg_2a1f2ce7d001zMorFGZwBvmb1J
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 4
+      round: 5
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -74,8 +74,8 @@ completed-stages:
         - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: a6ef2d7d876c5f372d164c998e5930a9c06f9a6a
-        tree: 4daeb1b1ac3d07b628747048f47590409d8028ea2b7d729982599f6c4a7f4f47
+        revision: 9ec3711586f27e9357ec686778e4f5ce3a370540
+        tree: 54d2793680a90c41bfd45fe8d365948c7d3505fd18206a0029074f9e50aeb43f
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
         inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
@@ -89,13 +89,13 @@ completed-stages:
     artifact: docs/modules/M-035-self-learning/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T08:01:25Z
+    completed-at: 2026-12-23T08:09:47Z
     rework-receipt:
-      checkpoint: msg_2a1eb5798001U2aBkzT1Bv7OnU
+      checkpoint: msg_2a1f2ce7d001zMorFGZwBvmb1J
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 2
+      round: 3
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -103,8 +103,8 @@ completed-stages:
         - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: 4370f99ecfa2ecfb0159feb27a179fe70824d4ca
-        tree: 4daeb1b1ac3d07b628747048f47590409d8028ea2b7d729982599f6c4a7f4f47
+        revision: 9ec3711586f27e9357ec686778e4f5ce3a370540
+        tree: 54d2793680a90c41bfd45fe8d365948c7d3505fd18206a0029074f9e50aeb43f
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
         inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
@@ -114,15 +114,15 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-035-self-learning/reviewer/08-review-report.md
 kpi:
-  tokens-total: 45077600
+  tokens-total: 48150290
   cycle-time-start: 2026-12-22T08:58:53Z
   tokens-by-stage:
     engineering-business-analyst: 3357226
     engineering-solution-designer: 2766606
     engineering-qa-engineer-wave-1: 7202670
     engineering-backend-developer-wave-1: 1433997
-    engineering-qa-engineer-wave-2: 608763
-    engineering-code-reviewer: 1536088
+    engineering-qa-engineer-wave-2: 908248
+    engineering-code-reviewer: 2164442
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -133,9 +133,9 @@ kpi:
     engineering-solution-designer: 0.0692
     engineering-qa-engineer-wave-1: 0.1665
     engineering-backend-developer-wave-1: 0.0357
-    engineering-qa-engineer-wave-2: 0.0174
-    engineering-code-reviewer: 0.054
-  cost-usd: 1.1491000000000002
+    engineering-qa-engineer-wave-2: 0.0221
+    engineering-code-reviewer: 0.0672
+  cost-usd: 1.2384000000000002
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -177,8 +177,8 @@ clarification-notes: ""
 requeued-at:
   engineering-backend-developer-wave-1: 2026-12-23T05:08:52.882Z
 review-rounds:
-  engineering-qa-engineer-wave-2: 4
-  engineering-code-reviewer: 2
+  engineering-qa-engineer-wave-2: 5
+  engineering-code-reviewer: 3
 ---
 # Pipeline State: Self-Learning Harness
 
@@ -204,7 +204,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1388 min against a triage budget of 77 min (its share of 306 min shared by 4 modules) (18.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1391 min against a triage budget of 77 min (its share of 306 min shared by 4 modules) (18.2x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

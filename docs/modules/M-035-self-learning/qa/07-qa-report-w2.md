@@ -7,22 +7,22 @@ verdict: Pass
 confidence: high
 features: [F-114, F-115, F-116]
 ac-covered: [AC-1..AC-20]
-validation-revision: a6ef2d7d876c5f372d164c998e5930a9c06f9a6a
-revision-tested: a6ef2d7d8 (HEAD 331edd08b; empty diff a6ef2d7d8..HEAD under services/app/tests/apps/crates/scripts; later commit touches only M-032 _state.md)
+validation-revision: 9ec3711586f27e9357ec686778e4f5ce3a370540
+revision-tested: 9ec371158 (HEAD observed 722fbdc87; diff 9ec371158..HEAD and working tree are empty on all M-035 app/learning, api routers and oracle/slice test paths; later commits touch only docs)
 last-updated: 2026-12-23
 ---
-# M-035 — QA wave-2 verification (F-114, F-115, F-116)
+# M-035 — QA wave-2 verification (rework candidate: F-114, F-115, F-116)
 
 ## Summary — Pass (high)
-All 20 acceptance oracles (AC-1..AC-20) plus the 3 developer slice files execute green on the delivered candidate: **36 passed / 36** (no skips/xfails). Ruff and layer-invariant gates exit 0. No product defect, oracle defect or flake observed; no `app/**`, `tests/**` or other module file edited; nothing committed.
+All 20 acceptance oracles (AC-1..AC-20) plus the 3 developer slice files execute green on the reworked candidate: **38 passed / 38** (2 new slice tests added by the rework; no skips/xfails). Ruff and layer-invariant gates exit 0. Rework changed `app/learning/guidance.py` (source-kind filter) and `app/learning/hooks.py` (optional `case_id`/`run_id`); frozen F-11x oracles and `learning_oracle_support.py` are byte-identical to the previously passed candidate. No product or oracle defect observed; no `app/**`/`tests/**` edited by this seat, nothing committed.
 
-## Receipts (fresh this attempt, validation revision)
+## Receipts (fresh this attempt, validation revision 9ec371158)
 | # | Command (cwd) | Exit | Result |
 |---|---|---|---|
-| 1 | `python -m pytest tests/test/test_f114_coverage_gap_synthesis.py tests/test/test_f115_misunderstanding_detector.py tests/test/test_f116_recurrent_failure_optimizer.py tests/test/test_learning_core_slice.py tests/test/test_learning_misunderstanding_slice.py tests/test/test_learning_recurrent_slice.py -q` (`services/agent-orchestrator`) | 0 | **36 passed in 8.03s** (36 test functions collected == 36 passed) |
-| 2 | `python -m ruff check app tests` (`services/agent-orchestrator`) | 0 | `All checks passed!` |
+| 1 | test_runner, exact 6 files `test_f114_coverage_gap_synthesis.py`, `test_f115_misunderstanding_detector.py`, `test_f116_recurrent_failure_optimizer.py`, `test_learning_{core,misunderstanding,recurrent}_slice.py` (`services/agent-orchestrator`) | 0 | receipt `run_call_01_P4i0FDuvp7rMYiPYrDlh0173` → **38 passed / 38 total** (6.06s) |
+| 2 | `python -m ruff check app tests` (`services/agent-orchestrator`, typed lint tool) | 0 | `All checks passed!` |
 | 3 | `python scripts/check_layers.py` (repo root) | 0 | `check_layers: OK — 235 file(s) scanned, imports clean` |
-| 4 | `git diff --stat a6ef2d7d8 HEAD -- services apps crates scripts` (repo root) | 0 | empty — code/tests byte-identical to assigned validation revision; working tree clean under those paths (only `docs/intel/*` metadata modified) |
+| 4 | `git diff --stat 9ec371158 HEAD` + `git status --porcelain` on M-035 app/test paths (repo root) | 0 | empty — verified code identical to validation revision; working tree clean under `services/agent-orchestrator/{app/learning,tests/test}` |
 
 Typecheck: NONE (Python service).
 
@@ -30,16 +30,18 @@ Typecheck: NONE (Python service).
 - F-114 AC-1..AC-7 → `test_f114_coverage_gap_synthesis.py` (7/7 pass).
 - F-115 AC-8..AC-13 → `test_f115_misunderstanding_detector.py` (6/6 pass).
 - F-116 AC-14..AC-20 → `test_f116_recurrent_failure_optimizer.py` (7/7 pass).
-Every `test_name` in the map resolves to exactly one `def test_ac<N>_…` in its mapped file (20 definitions) and passed in receipt #1. Slices also green: `test_learning_core_slice.py` (8), `test_learning_misunderstanding_slice.py` (5), `test_learning_recurrent_slice.py` (3). Delivered surface present at `9377e2e3f` (ancestor of validation revision): `app/learning/{coverage_gap,guidance,hooks,misunderstanding,recurrent,settings,store}.py`, `app/api/learning_{,recurrent_}router.py`.
+Every `test_name` in the map resolves to one `def test_ac<N>_…` (20 definitions) and passed in receipt #1. Slices in receipt #1: `test_learning_core_slice.py` (8), `test_learning_misunderstanding_slice.py` (5), `test_learning_recurrent_slice.py` (5; was 3 — rework added 2 guarding the new kind filter and hook id merge).
 
-## Defects found
-None. The four frozen-oracle defects from developer wave 1 (AC-14/15 FK fixtures, AC-16 FTS shadow-table snapshot, AC-20 other-project row) and the `_IncludedRouter` traversal fix all hold green at AC-14..AC-20 and the slice files.
-
-## Notes (non-blocking, outside this stage's docs write scope)
-- `qa/acceptance-map.json` still carries the wave-1 baseline `status: "fail"` evidence text for all 20 entries; receipt #1 supersedes it. Left untouched (only `qa/07-qa-report-w2.md` is in scope); owner `qa-engineer` may flip status to `pass` referencing this report.
-- Dev-reported deviation: `app/learning/guidance.py` re-ranks FTS candidates (confidence/updated_at/rowid) instead of design's "keep bm25 order" to satisfy frozen AC-16; AC-16 passes as written — design intent belongs to `solution-designer` if it should change.
+## Earlier findings re-checked on the rework
+- Prior wave-2 notes (acceptance-map baseline status, guidance re-rank vs design, exact-file battery assumption) stand unchanged; none was a blocker.
+- Rework S-1 (guidance admits only `LEARNING_SOURCE_KINDS`, no `startswith("learning.")`) and R-1 (`after_recurrent_heal(..., case_id, run_id)` merges ids into outcome) covered by the 2 new slice tests, green in receipt #1; AC-16 guidance still passes on the changed `guidance.py`.
 - No browser/visual criterion in M-035 (HTTP JSON service only); no rendered-UI receipt owed.
 
+## Open risks (non-blocking, not owned by this seat)
+- S-2: `app/learning/guidance.py` re-ranks FTS candidates (confidence/updated_at/rowid) vs design "keep bm25 order"; AC-16 passes as written — owner `solution-designer`.
+- R-1 host wiring: `runner_healer.py` should pass `case_id`/`run_id` to `after_recurrent_heal` — owner `orchestrator` / M-013.
+- `qa/acceptance-map.json` still carries the wave-1 baseline `status: "fail"` text for all 20 entries; receipt #1 supersedes it. Left untouched (only `qa/07-qa-report-w2.md` is in scope) — owner `qa-engineer` may flip to `pass`.
+
 ## Assumptions
-- `assumption:` Ran the brief's exact six-file battery rather than the whole `services/agent-orchestrator/tests` suite, per the runtime test-scope note; orchestrator can request a whole-service regression if needed at release.
+- `assumption:` Ran the brief's exact six-file battery rather than the whole `services/agent-orchestrator/tests` suite, per the runtime test-scope note; orchestrator can request a whole-service regression at release.
 - `assumption:` Zero-DDL / `SCHEMA_VERSION`-unchanged invariants rest on developer reports and `check_layers.py`; no separate schema-diff check was run.
