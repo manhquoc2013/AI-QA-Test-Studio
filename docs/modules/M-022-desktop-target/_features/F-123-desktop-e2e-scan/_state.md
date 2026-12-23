@@ -8,12 +8,13 @@ depends-on: []
 blocked-by:
   - engineering-backend-developer-wave-1
 created: 2026-12-22T09:02:10Z
-last-updated: 2026-12-23T04:47:53Z
-current-stage: engineering-qa-engineer-wave-1
+last-updated: 2026-12-23T04:55:15Z
+current-stage: engineering-backend-developer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:10Z
   engineering-solution-designer: 2026-12-23T01:50:12Z
   engineering-qa-engineer-wave-1: 2026-12-23T04:47:53Z
+  engineering-backend-developer-wave-1: 2026-12-23T04:55:15Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -21,7 +22,6 @@ project: ""
 docs-path: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan
 intel-path: docs/intel
 stages-queue:
-  - engineering-qa-engineer-wave-1
   - engineering-backend-developer-wave-1
   - engineering-code-reviewer
   - engineering-qa-engineer-wave-2
@@ -39,6 +39,12 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T02:01:58Z
+  engineering-qa-engineer-wave-1:
+    verdict: Pass
+    artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/07-qa-report-w1.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T04:55:14Z
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:10Z
@@ -80,8 +86,8 @@ review-rounds:
 
 - engineering-business-analyst: Pass (2026-12-23)
 - engineering-solution-designer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-1: running (started 2026-12-23 04:47Z)
-- engineering-backend-developer-wave-1: queued
+- engineering-qa-engineer-wave-1: Pass (2026-12-23)
+- engineering-backend-developer-wave-1: running (started 2026-12-23 04:55Z)
 - engineering-code-reviewer: queued
 - engineering-qa-engineer-wave-2: queued
 
@@ -89,7 +95,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-1** — Ready to start. Input: `docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/module-brief.md`.
+**engineering-backend-developer-wave-1** — ⛔ BLOCKED. This stage returned a blocking verdict; the pipeline is HALTED here and will NOT auto-advance until the blocker is resolved and the stage is re-recorded with a passing verdict.
 
 ## Next Action
 
