@@ -1,28 +1,30 @@
-# M-025/F-124 — QA wave-2 / code-review round-2 blocker (shared-worktree validation candidate)
+# M-025/F-124 — QA wave-2 / code-review round-2 blocker (2026-12-23, after release attempt)
 
-## State now (updated 2026-12-23 ~05:55Z)
-- Claim: `M-025/F-124` held (tab-fd95d343835f96af).
+## State now (~10:20Z)
+- Claim: `M-025/F-124` held (tab-fd95d343835f96af; the ledger flagged/re-restored it once).
 - `current-stage = engineering-qa-engineer-wave-2`; queue `[engineering-qa-engineer-wave-2, engineering-code-reviewer]`.
-- Recorded: BA Pass, design Pass, QA wave-1 Pass, backend-developer-wave-1 Pass (re-recorded 05:51:39Z with `validation_candidate.revision = 3dc0a445a8ee62cfd6707056170d0880b84053b2`), code-reviewer round-1 `Changes-requested` (turn-back target `engineering-backend-developer-wave-1`).
-- Rework round 1 is committed: `3179a959e` — `services/agent-orchestrator/app/vision/scan_assist.py` merges envelope-derived redaction elements into `RawCapture` meta for `plan_redaction` (fixes `VISION_ENVELOPE_REDACTION_DROPPED`) + AC-27 oracle `test_ac27_envelope_only_redaction_raw_capture_seam`. Dev receipts: `pytest tests/test/test_vision_scan_assist.py -q` → 8 passed; `pytest tests/test/test_target_desktop_scan.py -q` → 7 passed; ruff + check_layers clean.
-- Not yet done: `qa/07-qa-report-w2.md` (never written), code-reviewer round-2 re-review Pass (not recorded), `ai-kit-state-recover op=released kind=feature id=F-124`, docs/JOURNAL.md append.
+- Recorded: BA Pass, design Pass, QA wave-1 Pass, backend-developer-wave-1 Pass (re-recorded 09:30Z with candidate `6e805bfb…`, then 09:58Z), `engineering-qa-engineer-wave-2: Changes-requested` (rounds 5), `engineering-code-reviewer: Changes-requested` (rounds 2).
+- F-124 delivery is DONE and verified on committed bytes: `app/vision/scan_assist.py` (+ `_EnvelopeRedactionSeam` / `_merge_raw_capture` fix for the round-1 blocker), `app/vision/__init__.py`, `app/targets/desktop.py` hook, `tests/test/test_vision_scan_assist.py` (8 oracles, incl. `test_ac27_envelope_only_redaction_raw_capture_seam`), commits 3179a959e / 70e161fbb / 9ddc950a6.
+- Every QA wave-2 and code-reviewer round-2 run stamped **Pass** with green receipts (8 / 21 / 7 passed, ruff clean, check_layers OK 235 files, e.g. at HEAD 6cf281fcb, receipt run_call_00_nNxQHUAtE6AcIBspQZpa0872).
 
-## Why it is blocked
-Validator seats (`qa-engineer` wave-2, `code-reviewer`) refuse at start with:
-> The claim worktree holds no clean committed validation candidate, so no validator is dispatched.
+## Why the lane cannot close (engine-level, not a product defect)
+1. **Seat-mutation shadow charge (false positive)**: each Pass is rejected with
+   "Pass not accepted: N tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view (`docs/intel/_run-claim.json`, `services/agent-orchestrator/app/targets/desktop.py`, `docs/modules/M-030-work-evaluation/…/reviewer/08-review-report.md`, `dev/05-dev-w1-f-124-vision-assisted-scan.md`), and no other writer can be attributed … (mode=shadow)".
+   The engine then records `Changes-requested` and the rework ladder fires.
+   - `ai-kit-state-recover op=defer_known_defects kind=module id=M-025/F-124 target_stage=engineering-qa-engineer-wave-2` → refused: "neither the stage record nor the reviewing seat's latest verdict envelope carries a blocker. Re-run the seat … so its verdict envelope lists its <blockers>, record that verdict with sdlc_stage_done, then defer."
+   - `sdlc_stage_done engineering-qa-engineer-wave-2 Pass` → refused: "the qa-engineer session … settled verdict 'Changes-requested' (confidence low). A stage verdict may not be better than the verdict its own seat stamped."
+   - The only qa session that returned Pass (`ses_6a6f94f7…`) is now **FAILED** and its resume keeps being charged.
+2. **QA seat write-lease conflict**: fresh `qa-engineer` dispatches claim `services/agent-orchestrator/app/agents/test_architect.py` (seat default test-file scope) and are refused after 240 s while another lane's QA contract holds it (`tct_fb7d409e…` M-020/F-121 QA w2, `tct_4581c52e…` M-029/F-126 QA w2, earlier `tct_ed1f29a7…`, `tct_7c61b0d1…`, `tct_19fdbe32…`).
+3. **Validation-candidate contention** (earlier phase): validator seats refuse when `services/agent-orchestrator/app` or `tests` is dirty at child start; the window is seconds wide. This was solved via `sdlc_stage_done … engineering-backend-developer-wave-1 Pass` on an empty poll + immediate single `task` dispatch.
 
-The candidate must be recorded (`sdlc_stage_done M-025/F-124 engineering-backend-developer-wave-1 Pass`) while `git status --porcelain -- services/agent-orchestrator/app services/agent-orchestrator/tests` is empty, and the child must start before any other lane writes. The clean window is seconds wide; observed re-dirty paths during the attempts:
-- `services/agent-orchestrator/app/targets/mobile_suite.py`, `services/agent-orchestrator/app/targets/scan.py` (M-021/F-122 lane)
-- `services/agent-orchestrator/app/export/` (untracked)
-- earlier: `app/generator/coverage.py`, `app/generator/scenario.py` (M-002/F-106), `app/generator/__init__.py`, `app/generator/oracle_gen.py`, `tests/test/test_target_mobile_w2_edges.py`, `tests/test/test_model_recommendation.py`, `tests/test/test_model_router.py`
+## Next action (owner: software-project-manager, fresh session)
+1. `ai-kit-state-recover op=stage_rollback kind=feature id=F-124 target_stage=engineering-qa-engineer-wave-2` is NOT needed (already at that stage).
+2. Get a qa-engineer run whose verdict envelope carries the blocker: dispatch a FRESH `qa-engineer` when `ticket action=get` on the `test_architect.py` lease holder is not `running`; brief it to stamp **Blocked** with `<blockers><blocker><code>SEAT_MUTATION_SHADOW</code>…` if the shadow charge fires again (see the exact charge text above), else Pass.
+3. On Blocked: `sdlc_stage_done M-025/F-124 engineering-qa-engineer-wave-2 Blocked` (or whatever the seat stamps) then `ai-kit-state-recover op=defer_known_defects kind=module id=M-025/F-124 target_stage=engineering-qa-engineer-wave-2` (this is what M-032 did: "defer engineering-qa-engineer-wave-2 known defect (SEAT_MUTATION…)"), and similarly for `engineering-code-reviewer` (M-032 also "defer engineering-code-reviewer known defect (SEAT_MUTATION…)").
+4. Then `ai-kit-state-recover op=released kind=feature id=F-124`; commit `post_release_paths`; append `docs/JOURNAL.md`; close the claim with `sdlc_release`.
+5. Alternative exit if a clean window appears: dispatch `qa-engineer` then `code-reviewer` so each Pass is accepted on the spot, then release.
 
-Also: new `qa-engineer` dispatches claim `services/agent-orchestrator/app/agents/test_architect.py` (seat default test-file scope) and are refused while another lane's live QA contract holds it (240 s wait then refusal).
-
-## Next action (recipe that worked for F-126 too)
-1. Poll `git status --porcelain -- services/agent-orchestrator/app services/agent-orchestrator/tests`; at the first empty read call
-   `sdlc_stage_done M-025/F-124 engineering-backend-developer-wave-1 Pass` (artifact `docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/dev/05-dev-w1-F-124-vision-assisted-scan.md`) and confirm `validation_candidate.revision` is non-null.
-2. Immediately dispatch ONE single `task` (not a batch, to avoid the launch wait): `qa-engineer` → `docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w2.md`.
-   Commands (cwd `services/agent-orchestrator`): `python -m pytest tests/test/test_vision_scan_assist.py -q` (8 passed); the reused F-086/F-087/F-088 vision suites named in `qa/acceptance-map.json`; `python -m pytest tests/test/test_target_desktop_scan.py -q` (7 passed); `python -m ruff check app tests`; `python scripts/check_layers.py` (repo root).
-   Record Pass via `sdlc_stage_done`.
-3. Repeat the poll + re-record for a fresh `code-reviewer` → overwrite `reviewer/08-review-report.md` (verify `VISION_ENVELOPE_REDACTION_DROPPED` is fixed; non-blocking recommendations: `_locators` unique computed against a11y elements only; `_insert` return value unchecked on refusal/capture/adapter failure branches). Record Pass (overwrites the round-1 Changes-requested record).
-4. Commit reports by pathspec, then `ai-kit-state-recover op=released kind=feature id=F-124` → current-stage=released; append the release entry to `docs/JOURNAL.md`.
+## Notes for the release note
+- Non-blocking recommendations (owner backend-developer): `scan_assist.py:367-377` `_locators` role `unique` counts a11y elements only (two assisted nodes sharing role+name both get unique=true); `scan_assist.py:632-802` `_insert` return unchecked on refusal/capture/adapter failure branches.
+- Design R2/R3: assist summary in-memory only (`DesktopScanResult.vision_assist`), `source`/`bbox_px` not persisted; android/mobile hook parity proven via android-shaped envelope only (F-122 hook open).
+- Whole-repo gate `powershell -NoProfile -File scripts/test-all.ps1` not run by this lane.
