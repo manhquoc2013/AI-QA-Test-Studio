@@ -7,14 +7,15 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:01Z
-last-updated: 2026-12-23T11:04:44Z
-current-stage: engineering-code-reviewer
+last-updated: 2026-12-23T11:13:48Z
+current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:01Z
   engineering-solution-designer: 2026-12-22T09:18:27Z
   engineering-qa-engineer-wave-1: 2026-12-22T10:11:46Z
   engineering-backend-developer-wave-1: 2026-12-22T10:42:15Z
   engineering-code-reviewer: 2026-12-23T11:00:28Z
+  engineering-qa-engineer-wave-2: 2026-12-23T11:13:48Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -22,7 +23,6 @@ project: ""
 docs-path: docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing
 intel-path: docs/intel
 stages-queue:
-  - engineering-code-reviewer
   - engineering-qa-engineer-wave-2
 completed-stages:
   engineering-business-analyst:
@@ -50,22 +50,23 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T10:43:30Z
   engineering-code-reviewer:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/reviewer/08-review-report.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T11:04:42Z
-    rework-receipt:
-      checkpoint: msg_2a2931891001lz2qyGZGFrpuud
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 6
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-23T11:13:46Z
+    validation-receipt:
+      candidate:
+        revision: d0fe867697d8e4463303395a21041e05cb47b6ec
+        tree: e1df7495a2fe233fb149189b7bc1ab957ab09ad523c3145df3572f583302aa2c
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 02c8a45e3c0f9159fce0989dcc80d6302a787cb9e3cba9ff30b358a57c5ec483
+        inputs: dc60d90b2e946b2658e26554c90d763b824a0016caf17b6d4c1f9e32f13fa8da
+        lane: M-013/F-119
+      stage: engineering-code-reviewer
+      session: ses_4410a41387eae41f70c7f9895f34bd093ab18b31ec2011e77ca9bc7efdb90bba
+      seat: code-reviewer
+      artifact: docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/reviewer/08-review-report.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:01Z
@@ -113,20 +114,20 @@ reopened-reason: stage_rollback via update_state
 - engineering-solution-designer: Pass (2026-12-22)
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-code-reviewer: Changes-requested (2026-12-23)
-- engineering-qa-engineer-wave-2: queued
+- engineering-code-reviewer: Pass (2026-12-23)
+- engineering-qa-engineer-wave-2: running (started 2026-12-23 11:13Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-code-reviewer** — Ready to start. Input: `docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/module-brief.md`.
+**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/module-brief.md`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1563 min against a triage budget of 31 min (its share of 306 min shared by 10 modules) (51.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1572 min against a triage budget of 31 min (its share of 306 min shared by 10 modules) (51.4x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
-Next stage `engineering-code-reviewer` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
