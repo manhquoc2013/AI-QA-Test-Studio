@@ -17,12 +17,15 @@ from starlette.concurrency import run_in_threadpool
 
 from app.targets.core import TargetCore, is_targets_enabled  # noqa: F401 (re-export)
 from app.targets.errors import TargetError, status_for
+from app.targets.mobile_suite import generate_mobile_suite
+from app.targets.scan import MobileScanService
 
 router = APIRouter(prefix="/targets")
 
 MAX_PROFILE_BODY_BYTES = 256 * 1024
 MAX_ACT_BODY_BYTES = 256 * 1024
 MAX_SNAPSHOT_BODY_BYTES = 1024 * 1024
+MAX_MOBILE_BODY_BYTES = 16 * 1024
 
 
 class _PayloadTooLarge(Exception):
@@ -152,3 +155,49 @@ async def act_on_target(request: Request) -> Any:
     except TargetError as exc:
         return _error(exc)
     return {"result": result}
+
+
+@router.post("/scan")
+async def scan_mobile_target(request: Request) -> Any:
+    """F-122: Android context scan into the 6 SiteModel tables (16 KiB body)."""
+    try:
+        body = await _read_json(request, MAX_MOBILE_BODY_BYTES)
+        state = request.app.state
+        settings = getattr(state, "settings", None)
+        service = MobileScanService(state.repository.connection, settings=settings)
+        result = await run_in_threadpool(
+            service.scan,
+            body.get("project_id"),
+            body.get("profile_id"),
+            max_screens=body.get("max_screens"),
+            max_steps=body.get("max_steps"),
+        )
+    except _PayloadTooLarge:
+        return _too_large()
+    except TargetError as exc:
+        return _error(exc)
+    return {"scan": result}
+
+
+@router.post("/suites")
+async def generate_mobile_e2e_suite(request: Request) -> Any:
+    """F-122: mobile E2E suite from one scanned SiteModel (16 KiB body)."""
+    try:
+        body = await _read_json(request, MAX_MOBILE_BODY_BYTES)
+        state = request.app.state
+        settings = getattr(state, "settings", None)
+        result = await run_in_threadpool(
+            generate_mobile_suite,
+            state.repository,
+            state.repository.connection,
+            project_id=body.get("project_id"),
+            profile_id=body.get("profile_id"),
+            site_hash=body.get("site_hash"),
+            site_model_id=body.get("site_model_id"),
+            settings=settings,
+        )
+    except _PayloadTooLarge:
+        return _too_large()
+    except TargetError as exc:
+        return _error(exc)
+    return {"suite": result}
