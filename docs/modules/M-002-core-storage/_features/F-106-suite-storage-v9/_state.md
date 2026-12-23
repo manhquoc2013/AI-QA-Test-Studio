@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:26Z
-last-updated: 2026-12-23T11:13:21Z
+last-updated: 2026-12-23T11:18:05Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:26Z
@@ -59,6 +59,36 @@ completed-stages:
     performed: in-seat
     acting-agent: software-project-manager
     completed-at: 2026-12-23T11:07:42Z
+  engineering-qa-engineer-wave-2:
+    verdict: Changes-requested
+    artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T11:18:05Z
+    rework-receipt:
+      checkpoint: msg_2a29f5871001kkSthlnmNhbh7b
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 3
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
+    validation-receipt:
+      candidate:
+        revision: 9b132ed59c8b94a87287fe10051b2264619a5e8a
+        tree: e1df7495a2fe233fb149189b7bc1ab957ab09ad523c3145df3572f583302aa2c
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 5162f3e7abeb144fc3664e7291f5ceb1b5f0fc6e6e8b8ae2128d8b78303d242b
+        inputs: f33c52cb43e3e481564714f850f8c01d55c90eb35771d8703e43712cd9932e8f
+        lane: M-002/F-106
+      stage: engineering-qa-engineer-wave-2
+      session: ses_e40a0e4fec857624317461de25bb4972794cd56d73b1187c11b6b81989152fef
+      seat: qa-engineer
+      artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w2.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:01:26Z
@@ -87,7 +117,7 @@ clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 1
   engineering-code-reviewer: 2
-  engineering-qa-engineer-wave-2: 2
+  engineering-qa-engineer-wave-2: 3
 requeued-at:
   utility-security-auditor-review: 2026-12-23T11:13:21.788Z
   engineering-code-reviewer: 2026-12-23T11:07:44.348Z
@@ -106,7 +136,7 @@ requeued-at:
 - utility-security-auditor-design: Pass (2026-12-22)
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 11:13Z)
+- engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
 - utility-security-auditor-review: queued
 - engineering-code-reviewer: queued
 - utility-evidence-auditor: queued
@@ -119,7 +149,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1572 min against a triage budget of 51 min (its share of 306 min shared by 6 modules) (30.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1577 min against a triage budget of 51 min (its share of 306 min shared by 6 modules) (30.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 

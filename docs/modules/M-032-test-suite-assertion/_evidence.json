@@ -4,11 +4,9 @@
   "gates": {},
   "diagnostics": {
     "white_box": {
-      "at": "2026-12-23T10:43:48.677Z",
+      "at": "2026-12-23T11:17:08.723Z",
       "ran": true,
       "pass": true,
-      "commands": 2,
-      "failed": [],
       "summaries": [
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_suites_api.py services/agent-orchestrator/tests/test/test_assertion_library.py services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py services/agent-orchestrator/tests/test/test_m032_assertion_library.py",
@@ -21,8 +19,10 @@
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 5223
-          }
+            "duration_ms": 6818
+          },
+          "at": "2026-12-23T11:18:10.049Z",
+          "input_revision": "inputs-git:c0747129ce52bd4ced94d4f4127cd83b4dfcae5c3152ddb79aee8b8e838333f5"
         },
         {
           "command": "pytest services/agent-orchestrator/tests/test/test_suite_storage.py services/agent-orchestrator/tests/test/test_suite_migration_v10.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test_pom_codegen.py",
@@ -31,16 +31,29 @@
           "summary": {
             "runner": "pytest",
             "files": null,
-            "pass": 44,
+            "pass": 46,
             "fail": 0,
             "skip": 0,
             "todo": 0,
-            "duration_ms": 20531
+            "duration_ms": 17010
           }
         }
       ],
-      "stale_expected_red": []
+      "commands": 2,
+      "failed": [],
+      "stale_expected_red": [],
+      "partial": true,
+      "full_run": true,
+      "merged_commands": {
+        "pytest services/agent-orchestrator/tests/test/test_suites_api.py services/agent-orchestrator/tests/test/test_assertion_library.py services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py services/agent-orchestrator/tests/test/test_m032_assertion_library.py": {
+          "at": "2026-12-23T11:18:10.049Z",
+          "input_revision": "inputs-git:c0747129ce52bd4ced94d4f4127cd83b4dfcae5c3152ddb79aee8b8e838333f5",
+          "ok": true,
+          "exit_code": 0
+        }
+      }
     }
   },
-  "at": "2026-12-23T10:43:48.886Z"
+  "at": "2026-12-23T11:17:08.892Z",
+  "merged_at": "2026-12-23T11:18:10.049Z"
 }
