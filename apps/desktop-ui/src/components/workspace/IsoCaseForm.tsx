@@ -1,9 +1,13 @@
+import { useMemo } from "react";
 import type { TestCase, RunStatus } from "../../types/sop";
-import { Button, StateView } from "../../ui";
+import { Badge, Button, StateView } from "../../ui";
+import { assertionKindLabel, parseAssertionSummaries } from "./assertions";
 
 interface IsoCaseFormProps {
   testCase: TestCase | null;
   onSave?: (testCase: TestCase) => void;
+  /** `payload_json` of the selected `test_cases` row (assertions live there). */
+  payloadJson?: unknown;
 }
 
 /**
@@ -11,7 +15,11 @@ interface IsoCaseFormProps {
  * Read-only view of the case fields; every field is labelled so a screen
  * reader can operate it by role and name.
  */
-export function IsoCaseForm({ testCase, onSave }: IsoCaseFormProps) {
+export function IsoCaseForm({ testCase, onSave, payloadJson }: IsoCaseFormProps) {
+  const assertionSummaries = useMemo(
+    () => parseAssertionSummaries(payloadJson),
+    [payloadJson],
+  );
   if (!testCase) {
     return (
       <div className="ui-pane-scroll">
@@ -87,6 +95,22 @@ export function IsoCaseForm({ testCase, onSave }: IsoCaseFormProps) {
           </>
         ) : null}
       </dl>
+      <div className="ui-stack">
+        <strong>Assertion</strong>
+        {assertionSummaries.length === 0 ? (
+          <p className="ui-note">Chưa có assertion</p>
+        ) : (
+          <ul className="ui-row" aria-label="Assertion của test case">
+            {assertionSummaries.map((summary) => (
+              <li key={summary.kind}>
+                <Badge size="sm" tone="neutral">
+                  {assertionKindLabel(summary.kind)} ×{summary.count}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <div className="ui-actions">
         <Button type="submit" variant="primary">
           Lưu thay đổi

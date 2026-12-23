@@ -53,6 +53,7 @@ import {
 } from "./providers";
 import { McpConnections } from "./McpConnections";
 import { RoleBindings } from "./RoleBindings";
+import { ModelRecommendations } from "./ModelRecommendations";
 import { runtimeConfig } from "../../runtime";
 import { ReasoningStatus, loadReasoningOverride, type ReasoningOverride } from "./ReasoningStatus";
 import { IconButton, StateView } from "../../ui";
@@ -96,6 +97,7 @@ function useReasoningOverride(): ReasoningOverride | null {
 }
 
 type SettingsTab =
+  | "recommendations"
   | "general"
   | "providers"
   | "bindings"
@@ -111,6 +113,7 @@ const SETTINGS_TABS: ReadonlyArray<{ id: SettingsTab; label: string }> = [
   { id: "general", label: "Giao diện" },
   { id: "providers", label: "Nhà cung cấp model" },
   { id: "bindings", label: "Phân vai model" },
+  { id: "recommendations", label: "Gợi ý model" },
   { id: "reasoning", label: "Suy luận" },
   { id: "tools", label: "MCP" },
   { id: "skills", label: "Kỹ năng" },
@@ -1098,6 +1101,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             {tab === "advanced" && <ConfigurationCenter section="advanced" />}
 
             {tab === "audit" && <AuditLog />}
+            {tab === "recommendations" && <ModelRecommendations />}
           </section>
         </div>
       </div>
