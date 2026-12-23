@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:11Z
-last-updated: 2026-12-23T10:05:07Z
+last-updated: 2026-12-23T10:08:26Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:11Z
@@ -56,18 +56,30 @@ completed-stages:
     artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T10:05:05Z
+    completed-at: 2026-12-23T10:08:25Z
     rework-receipt:
-      checkpoint: msg_2a25c7d16001rpNlWu1T77SqOo
+      checkpoint: msg_2a25f9d48001vmxcRaschFr2YJ
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 4
+      round: 5
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
         - engineering-qa-engineer-wave-1
         - engineering-business-analyst
+    validation-receipt:
+      candidate:
+        revision: 6cf281fcb7a4b3793a50619cddf3baf8f74f4aff
+        tree: bf255f60dd162909e58b9744b1caa1a2bf0638707d5beb6bf870be8f2a2cc941
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 5ba99d2612303163f14650d37b2bcea6e140d6f96e56e09a09990ce0468fcaba
+        inputs: f0c2e6b6053ddf0747b7e973346ef1f03f329ab3c62fdb0691f8320e5fdf0f2a
+        lane: M-025/F-124
+      stage: engineering-qa-engineer-wave-2
+      session: ses_6a6f94f7cd29949e2fe9766f73d941ae7d3e833c2b0dc96416767c26956ca0da
+      seat: qa-engineer
+      artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/qa/07-qa-report-w2.md
   engineering-code-reviewer:
     verdict: Changes-requested
     artifact: docs/modules/M-025-vision-fallback/_features/F-124-vision-assisted-scan/reviewer/08-review-report.md
@@ -128,7 +140,7 @@ requeued-at:
   engineering-code-reviewer: 2026-12-23T09:58:48.847Z
 review-rounds:
   engineering-code-reviewer: 2
-  engineering-qa-engineer-wave-2: 4
+  engineering-qa-engineer-wave-2: 5
 reopened-at: 2026-12-23T09:54:54Z
 reopened-reason: stage_rollback via update_state
 ---
@@ -155,7 +167,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1503 min against a triage budget of 20 min (its share of 306 min shared by 15 modules) (73.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1506 min against a triage budget of 20 min (its share of 306 min shared by 15 modules) (73.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
