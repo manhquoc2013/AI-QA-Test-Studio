@@ -76,7 +76,9 @@ def _typed(resp: Any, status: int, code: str | None = None) -> dict[str, Any]:
     detail = resp.json().get("detail")
     assert isinstance(detail, dict), resp.json()
     if status == 422:
-        assert set(detail) in ({"code", "message"}, {"code", "message", "field"}), detail
+        # DR-1 line 28: every 422 adds a static ``field``, never a submitted value.
+        assert set(detail) == {"code", "message", "field"}, detail
+        assert isinstance(detail["field"], str) and detail["field"].strip(), detail
     else:
         assert set(detail) == {"code", "message"}, detail
     if code is not None:
@@ -214,6 +216,7 @@ def test_batch_membership_is_atomic_and_ordered(client):
         422,
         "case_not_in_project",
     )
+    assert foreign["field"] == "case_ids"
     assert "D1" not in json.dumps(foreign)
     assert _case_rows(conn, suite["id"]) == [("C2", 0), ("C1", 1)]
 
@@ -237,7 +240,7 @@ def test_batch_membership_is_atomic_and_ordered(client):
     )
     assert reordered.status_code == 200, reordered.text
     assert _case_rows(conn, suite["id"]) == [("C1", 0), ("C2", 1)]
-    _typed(
+    mismatch = _typed(
         http.put(
             f"/suites/{suite['id']}/cases",
             headers=HEADERS,
@@ -246,6 +249,8 @@ def test_batch_membership_is_atomic_and_ordered(client):
         422,
         "membership_mismatch",
     )
+    assert mismatch["field"] == "case_ids"
+    assert _case_rows(conn, suite["id"]) == [("C1", 0), ("C2", 1)]
 
     after_remove = http.delete(
         f"/suites/{suite['id']}/cases/C1", headers=HEADERS, params={"project_id": PROJECT_A}
@@ -328,6 +333,21 @@ def test_token_gate_runs_before_sql_and_body_is_bounded(client):
             ("get", f"/projects/{PROJECT_A}/suites", {}),
             ("patch", f"/suites/{suite['id']}", {"json": {"project_id": PROJECT_A, "name": "X"}}),
             ("delete", f"/suites/{suite['id']}", {"params": {"project_id": PROJECT_A}}),
+            (
+                "post",
+                f"/suites/{suite['id']}/cases",
+                {"json": {"project_id": PROJECT_A, "case_ids": ["C1"]}},
+            ),
+            (
+                "put",
+                f"/suites/{suite['id']}/cases",
+                {"json": {"project_id": PROJECT_A, "case_ids": ["C1"]}},
+            ),
+            (
+                "delete",
+                f"/suites/{suite['id']}/cases/C1",
+                {"params": {"project_id": PROJECT_A}},
+            ),
             ("post", f"/suites/{suite['id']}/run", {"json": {"project_id": PROJECT_A}}),
         )
         for method, path, kwargs in calls:

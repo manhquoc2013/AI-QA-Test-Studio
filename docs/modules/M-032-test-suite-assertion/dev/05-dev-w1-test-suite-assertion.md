@@ -1,29 +1,34 @@
-# M-032 wave 1 — backend delivery (rework after code-review: API node check)
+# M-032 wave 1 — backend delivery (rework 2: finding closure)
 
 ## Work orders delivered
-- WO-suite-api → `implemented` (reviewer Pass; untouched this rework).
-- WO-assertion-lib → `implemented`: closed blocker `API-NODE-CHECK-MISSING` (AC-10 / DR-2 line 16 / SEC-M032-05) and the malformed-hint fallback (`MALFORMED-EMPTY-HINT-FALLBACK`).
+- WO-suite-api → `implemented`: closed `422-FIELD-ABSENT-ON-SERVICE-REFUSALS` and the SEC-M032-05 401-membership-route gap.
+- WO-assertion-lib → `implemented` (closed at `dd628afed`, re-verified on disk): `API_NODE_CHECK_MISSING` + `MALFORMED-EMPTY-HINT-FALLBACK` stay closed.
 
 ## Files changed
-`app/generator/api_test.py` (`API_ALLOWED_IMPORTS={"os","httpx","re"}`; `render_api_test_file` calls `assert_no_injected_nodes(tree, allowed_imports=API_ALLOWED_IMPORTS)`); `app/browser/pom_codegen.py` (`getattr` added to `_FORBIDDEN_NAMES`); `app/generator/case.py` (`classify_then_assertion` keeps a reserved kind on empty/missing value → typed refusal, 0 lines); `tests/test/test_assertion_library.py`.
+`app/suites/router.py:48-53` (`_refusal` adds static `field` on 422); `app/suites/service.py:24-78` (`SuiteError.field=""`; `InvalidRequestError.field="body"`; `CaseNotInProjectError`/`MembershipMismatchError.field="case_ids"`); `tests/test/test_suites_api.py` (`_typed` requires non-blank `field` on 422, pins `case_ids`, 401-before-SQL probe covers POST/PUT/DELETE membership routes).
 
-## Tests owed (test seat)
-- `tests/test/test_assertion_library.py::test_api_producer_runs_family_node_check_and_refuses_getattr_and_eval` — AC-10/SEC-M032-05: `getattr`/`eval`/`exec`/`__import__` refused; `render_api_test_file` itself raises `SourceInjectionError` when a renderer emits a forbidden node or import.
-- `tests/test/test_assertion_library.py::test_classifier_keeps_legacy_and_maps_hints` — AC-11/DR-2: `equals:`, `contains:`, `visible:`, `regex:`, `count=`, `status=`, `status_code=`, `json_path=` / `json_path=data.id` refuse typed (`ValueError`), never fall back to legacy `url`/`text`.
-- Receipts (cwd `services/agent-orchestrator`): slice `pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py -q` → 27 passed (`run_call_00_Az26oQ8yCfiu4I3MhImy4458`); regressions `test_generator_case_schema.py test_generator_script.py test_generator_api_test.py tests/test_pom_codegen.py` → 28 passed (`run_call_00_XLjvGuRLJlaHipbejsqO2910`). Oracle `test_m032_assertion_library.py` AC-10 stays green with no oracle edit.
+## Finding disposition
+- `API_NODE_CHECK_MISSING` — closed: `render_api_test_file` calls `assert_no_injected_nodes(tree, allowed_imports=API_ALLOWED_IMPORTS)` (`app/generator/api_test.py:151`), `getattr` in `_FORBIDDEN_NAMES` (`app/browser/pom_codegen.py:29`), producer test `tests/test/test_assertion_library.py:163`.
+- `MALFORMED-EMPTY-HINT-FALLBACK` — closed at `app/generator/case.py:104-124`; reserved prefixes keep their kind and refuse typed.
+- `422-FIELD-ABSENT-ON-SERVICE-REFUSALS` — fixed: 422 details are `{code,message,field}`; non-422 stays `{code,message}`; oracle `_assert_typed_in` accepts the shape.
+- SEC-M032-05 untested edge — fixed: 401-before-SQL probe now covers all 8 `/suites*` routes, 0 SQL statements.
+- `MALFORMED-HINT-ABORTS-CASE-SET` (reviewer suggestion, `app/generator/case.py`, outside write scope, oracle AC-11 accepts `ValidationError`) — left non-blocking.
+- `JSON-PATH-EXPECTED-IS-STRING` — spec decision, owner `engineering-solution-designer`; NFR-5 p95 probe 5.81 ms (QA wave-2), owner `qa-engineer`.
+
+## Tests owed / receipts (cwd `services/agent-orchestrator`)
+- `pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py -q` → 27 passed, exit 0 (`run_call_00_zj7N7HIHEMIMtW1NpzTU3749`).
+- `pytest tests/test/test_suites_api.py -q` → 5 passed, exit 0 (`run_call_01_ldID4799acy4MDVTFRQ98558`).
 
 ## Build, lint and typecheck
-- `python -m ruff check app tests` → All checks passed (exit 0).
-- Brief inspect check: `python <session-scratch>/check_m032_guard.py` → `OK`, exit 0 (same two asserts; inline `python -c` refused by seat policy, so run from a script).
-- typecheck: NONE for Python (`tsc` covers `apps/desktop-ui` only).
+- `python -m ruff check app tests` → `All checks passed!`, exit 0. `python scripts/check_layers.py` (repo root) → `OK — 235 file(s) scanned, imports clean`, exit 0.
+- typecheck: NONE for Python.
 
 ## Data and contract changes
-none — no schema/route/field change; refusal behaviour aligned to DR-2/AC-11.
+none — additive static `field` on 422 per DR-1 line 28; rollback = revert `_refusal` field emission.
 
 ## Method
-Design DR-2 + SEC-M032-05. Producer delegates to existing `pom_codegen.assert_no_injected_nodes`; `_FORBIDDEN_NAMES - allowed` keeps `os`/`re` usable in API output while blocking `getattr`/`eval`/`exec`/`__import__`. Classifier keeps the reserved kind; `Assertion` field validation refuses empty values with 0 lines.
+DR-1 line 28 ("422 adds `field`", static vocabulary, never submitted input): router reads the field hint from the typed `SuiteError` class and emits it only for 422.
 
 ## Open risks
-- `JSON-PATH-EXPECTED-IS-STRING` (spec-level question: `json_path` expected stays a string) — owner `engineering-solution-designer`.
-- `422-FIELD-ABSENT-ON-SERVICE-REFUSALS` nit (`app/suites/router.py`/`service.py`) — outside this write scope; owner backend-developer on next WO-suite-api touch.
-- Journal line (out of write scope): "M-032/F-109 rework: `render_api_test_file` runs `assert_no_injected_nodes(tree, allowed_imports={'os','httpx','re'})`; `getattr` added to `_FORBIDDEN_NAMES`; malformed reserved Then-hints refuse typed instead of falling back to `url`."
+- `MALFORMED-HINT-ABORTS-CASE-SET` suggestion — outside this write scope; owner backend-developer on next WO-assertion-lib touch.
+- `JSON-PATH-EXPECTED-IS-STRING` — owner `engineering-solution-designer`; NFR-5 timing pin — owner `qa-engineer`.

@@ -23,6 +23,8 @@ class SuiteError(Exception):
 
     status = 400
     code = "invalid_request"
+    # Static 422 field hint (DR-1: every 422 adds ``field``); never submitted input.
+    field = ""
 
     def __init__(self, message: str) -> None:
         super().__init__(message)
@@ -32,6 +34,7 @@ class SuiteError(Exception):
 class InvalidRequestError(SuiteError):
     status = 422
     code = "invalid_request"
+    field = "body"
 
 
 class ProjectNotFoundError(SuiteError):
@@ -67,11 +70,13 @@ class CaseAlreadyInSuiteError(SuiteError):
 class CaseNotInProjectError(SuiteError):
     status = 422
     code = "case_not_in_project"
+    field = "case_ids"
 
 
 class MembershipMismatchError(SuiteError):
     status = 422
     code = "membership_mismatch"
+    field = "case_ids"
 
 
 def _view(suite: Mapping[str, Any], cases: Sequence[Mapping[str, Any]]) -> dict[str, Any]:

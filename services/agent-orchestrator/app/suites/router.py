@@ -46,10 +46,10 @@ def _invalid(field: str, message: str) -> HTTPException:
 
 
 def _refusal(exc: SuiteError) -> HTTPException:
-    return HTTPException(
-        status_code=exc.status,
-        detail={"code": exc.code, "message": exc.message},
-    )
+    detail: dict[str, Any] = {"code": exc.code, "message": exc.message}
+    if exc.status == 422 and exc.field:
+        detail["field"] = exc.field
+    return HTTPException(status_code=exc.status, detail=detail)
 
 
 def _service(request: Request) -> SuiteService:
