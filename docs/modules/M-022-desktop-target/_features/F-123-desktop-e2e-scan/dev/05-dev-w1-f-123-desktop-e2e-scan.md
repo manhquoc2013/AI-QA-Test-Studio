@@ -1,18 +1,20 @@
-# F-123 WO-f123-scan — desktop e2e scan (wave 1, rework 5)
+# F-123 WO-f123-scan — desktop e2e scan (wave 1, rework 6)
 ## Work orders delivered
-- WO-f123-scan → `implemented`: `SCAN_RELOCATE_SNAPSHOT_NOT_FATAL` fix committed in `d5a1c7406` (`git status --porcelain -- desktop.py` clean at HEAD `2a3bcac9b`): `_relocate` snapshot failures (`desktop.py:959-983`) classify like the main-loop snapshot catch — `TARGET_DISABLED` re-raised, other `TargetError` sets `fatal_code`/`error_code`/`stop_expansion` and returns `None`; caller (`:1028-1032`) stops without `navigation_error` when fatal; act errors stay budgeted; partial summary unsaved with `error_code`, prior SiteModel/suite/case rows untouched.
-- AC-13..AC-19 green on committed candidate; QA wave-2 verified independently (`qa/07-qa-report-w2.md`, Pass, no defect findings); no app source changed this rework.
+- WO-f123-scan → `implemented`: QA wave-2 residual finding 1 fixed at `desktop.py:1269-1281` — a fatal mid-scan stop now sets `truncated_reason="navigation_error"` (member of the closed AC-16/S1 `_TRUNCATION` enum) while `error_code` still carries the typed cause (`TARGET_ERROR`/`TOOL_UNAVAILABLE`); non-fatal `stop_reason` is validated against `_TRUNCATION` (constant now referenced) with `"navigation_error"` fallback. No other behaviour changed.
+- QA wave-2 finding 2 (AC-19 oracle pins F-124 refusal `VISION_DISABLED` and `VisionCapturePipeline.capture_redacted`) lives in QA-owned `tests/test/test_target_desktop_scan.py:844-846`, outside dev write scope; owner qa-engineer with M-025/F-124. Current `app/vision` still exports both (`app/vision/outcomes.py:30`, `app/vision/capture.py:112,160`) and the oracle is green.
 ## Files changed
-- `services/agent-orchestrator/app/targets/desktop.py` only (no app source changed since `d5a1c7406`).
+- `services/agent-orchestrator/app/targets/desktop.py` only (scope diff `desktop.py`; peer `_state.md` edits in worktree are not mine).
 ## Tests owed (test seat: qa-engineer)
 - `cd services/agent-orchestrator && python -m pytest tests/test/test_target_desktop_scan.py tests/test/test_target_desktop.py tests/test/test_target_desktop_evidence.py -q`
-- Current receipt (HEAD `2a3bcac9b`): 25 passed, 25 total (exit 0); QA wave-2 independent receipt `run_call_00_Wq8flSMe5eclBX50EsRO2678` 25/25 passed (exit 0).
+- Current receipt (uncommitted working tree): test_runner `run_call_00_hugWJIvIUQsuTr8r7Pm85500` → 25 passed, 25 total (exit 0).
+- Owed oracle: AC-16/AC-18 partial-scan cases should assert `truncated_reason == "navigation_error"` (inside the AC-16 enum) on mid-scan fatal while `error_code` stays typed; owner qa-engineer.
 ## Build, lint and typecheck
-- `cd services/agent-orchestrator && python -m ruff check app tests` → All checks passed (exit 0); `python scripts/check_layers.py` → OK, 228 files (exit 0); typecheck/build: NONE declared for Python.
+- `cd services/agent-orchestrator && python -m ruff check app tests` → All checks passed (exit 0); `python scripts/check_layers.py` → OK, 235 files (exit 0); typecheck/build: NONE declared for Python.
 ## Data and contract changes
-- none; rollback = revert the `_relocate`/caller hunk in `desktop.py` (restores budgeted `navigation_error` behaviour).
+- none; rollback = revert the `desktop.py:1269-1281` hunk (restores `truncated_reason = fatal_code`).
 ## Method
-- Design plan S3c: mid-relocation snapshot loss is a tool/state failure → fatal (except `TARGET_DISABLED` propagation), partial summary unsaved, no DB write; act errors stay budgeted. Rejected: keeping relocation snapshot in the caller's budgeted catch (violates AC-16/AC-18(b)). Thresholds: `DEFAULT_MAX_ERRORS=3` (S1).
+- S1/S3c + AC-16 closed enum: map fatal mid-scan stop to `"navigation_error"` inside `_TRUNCATION` so `truncated_reason` stays in the frozen enum while `error_code` preserves the typed fatal cause (QA w2 option "map to an enum member and drop/use `_TRUNCATION`"). Rejected: keeping `fatal_code` in `truncated_reason` (outside AC-16 enum); dropping `_TRUNCATION` (S1 contract). Thresholds: `DEFAULT_MAX_ERRORS=3`, `_TRUNCATION` 6 members (S1).
 ## Open risks with an owner
-- none blocking. QA wave-2 residual non-blocking: `_TRUNCATION` unreferenced / `truncated_reason=fatal_code` outside the AC-16 enum (`desktop.py:641-650,1270`) — owner solution-designer / business-analyst (design S3c documents `truncated_reason=code`); AC-19 oracle pins F-124 `VISION_DISABLED` string — owner qa-engineer with M-025/F-124.
-- Journal (`docs/JOURNAL.md` outside my write scope) suggested line: `fix(M-022/F-123): relocation snapshot failures fatal, partial unsaved with error_code, prior SiteModel/suite rows kept`.
+- Design S3c/BR-4 wording still puts fatal code ahead of the truncation enum stress: owner solution-designer/business-analyst reconciles with the AC-16 enum decision now implemented.
+- AC-19 oracle depends on F-124 refusal string `VISION_DISABLED` / `capture_redacted` rename — owner qa-engineer with M-025/F-124.
+- Journal (`docs/JOURNAL.md` outside write scope) suggested line: `fix(M-022/F-123): fatal scan stop keeps truncated_reason inside AC-16 enum (navigation_error), error_code carries typed cause; _TRUNCATION enforced`.
