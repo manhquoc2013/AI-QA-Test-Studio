@@ -5,42 +5,38 @@ stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
 date: 2026-12-23
-validation-revision: ea9a4661bc9af27995810d10e0650accf4a9a22c
-head-at-verify: ea9a4661bc9af27995810d10e0650accf4a9a22c
+validation-revision: 54130da32d9ee5dc82f654f4b34cc9a6d1f03766
+head-at-verify: 54130da32d9ee5dc82f654f4b34cc9a6d1f03766
 source: feature-brief.md (F-120-AC-1..AC-7); qa/07-qa-report-w1.md; qa/acceptance-map.json (23 rows); design/00-design-plan.md; dev/05-dev-w1-f-120-tier-routing-factory.md; reviewer/08-review-report.md
 reads: feature-brief.md; qa/07-qa-report-w1.md; qa/acceptance-map.json; dev/05-dev-w1-f-120-tier-routing-factory.md; tests/test/test_llm_tier_routing.py; tests/test/test_llm_factory.py; tests/test/test_model_bindings.py; tests/test/test_budget_guard.py; tests/test/test_usage_tier_ledger.py
 ---
 
-# QA report — M-016 / F-120 — wave-2 verification (fresh run, attempt 7)
+# QA report — M-016 / F-120 — wave-2 verification (fresh run, attempt 8)
 
-**Verdict: Pass.** Fresh battery on current HEAD `ea9a4661bc9af27995810d10e0650accf4a9a22c`
-(= validation revision). F-120 source/test paths are byte-identical to the previously
-verified `722fbdc87` (`git diff 722fbdc87..HEAD -- services/agent-orchestrator/app services/agent-orchestrator/tests`
-is empty). F-120 battery **70/70**, `test_usage_tier_ledger.py` **21/21**, ruff exit 0,
+**Verdict: Pass.** Fresh battery on current HEAD `54130da32d9ee5dc82f654f4b34cc9a6d1f03766`
+(= validation revision). The F-120 source/test tree is byte-identical to the previously
+verified `ea9a4661b` and `722fbdc87`: `git diff --stat ea9a4661b..HEAD -- services/agent-orchestrator/app services/agent-orchestrator/tests`
+and `git diff --stat 722fbdc87..HEAD -- services/agent-orchestrator/app services/agent-orchestrator/tests`
+are both empty. F-120 battery **70/70**, `test_usage_tier_ledger.py` **21/21**, ruff exit 0,
 `check_layers.py` exit 0. All 23 rows of `qa/acceptance-map.json` resolve to present,
-executed, passing tests. Prior wave-2 reports were archived by the rollback
-(`.archive/2026-12-23T08-05-35Z/`, `08-24-38Z/`, `08-28-43Z/`, `08-32-39Z/`); this file is
-fresh for `ea9a4661b`. No source, test, map or wave-1 artifact edited by this stage.
-F-120 source/test tree clean.
+executed, passing tests. No source, test, map or wave-1 artifact edited by this stage.
 
-## Receipts (current HEAD `ea9a4661bc9af27995810d10e0650accf4a9a22c`)
+## Receipts (current HEAD `54130da32d9ee5dc82f654f4b34cc9a6d1f03766`)
 
 | # | Check | Command (cwd) | Outcome | Receipt |
 |---|---|---|---|---|
-| 1 | F-120 battery | `pytest tests/test/test_llm_tier_routing.py tests/test/test_llm_factory.py tests/test/test_model_bindings.py tests/test/test_budget_guard.py -q` (`services/agent-orchestrator`) | exit 0 — **70 passed, 70 total** (12.60s) | `run_call_00_cEX3B9e9qQKF4OsS0UDt7496` |
-| 2 | Ledger suite | `pytest tests/test/test_usage_tier_ledger.py -q` (`services/agent-orchestrator`) | exit 0 — **21 passed, 21 total** (5.45s) | `run_call_01_Baj8pr4JvnDGqkLUZEMH9453` |
+| 1 | F-120 battery | `pytest tests/test/test_llm_tier_routing.py tests/test/test_llm_factory.py tests/test/test_model_bindings.py tests/test/test_budget_guard.py -q` (`services/agent-orchestrator`) | exit 0 — **70 passed, 70 total** (13.63s) | `run_call_00_OrM0TMSzjYaa1OMu3vU05430` |
+| 2 | Ledger suite | `pytest tests/test/test_usage_tier_ledger.py -q` (`services/agent-orchestrator`) | exit 0 — **21 passed, 21 total** (2.37s) | `run_call_01_9TrROI5VCsG4cawBL9kD2213` |
 | 3 | Lint | `python -m ruff check app tests` (`services/agent-orchestrator`) | exit 0 — `All checks passed!` | — |
 | 4 | Layer invariants | `python scripts/check_layers.py` (repo root) | exit 0 — `check_layers: OK — 235 file(s) scanned, imports clean` | — |
-
-Also confirmed via `python -m pytest <same 4 files> -q` from `services/agent-orchestrator`:
-70 passed in 14.20s, exit 0 (same command, same result).
 
 Battery composition: 18 (`test_llm_tier_routing`) + 11 (`test_llm_factory`) + 10 (`test_model_bindings`) + 16 (`test_budget_guard`) defs, 70 executed cases with parametrization.
 
 ## Acceptance-map coverage (23/23 rows, all passing in receipt #1)
 
 All 23 declared test names confirmed present in their declared files (`grep` on
-`^def <name>(` across `services/agent-orchestrator/tests/test/` returns 23/23 matches).
+`^def <name>(` across `services/agent-orchestrator/tests/test/` returns 23/23 matches:
+12 + 6 in `test_llm_tier_routing.py`, 4 in `test_llm_factory.py`, 1 in `test_budget_guard.py`).
 
 | AC | Rows | Executed tests (`services/agent-orchestrator/tests/test/`) |
 |---|---|---|
@@ -52,15 +48,15 @@ All 23 declared test names confirmed present in their declared files (`grep` on
 | F-120-AC-6 | 3 | `test_llm_tier_routing.py::{test_routed_call_one_row_charged_routed_model, test_budget_exceeded_on_routed_call}`; `test_budget_guard.py::test_ac9_token_limit_allows_equal_boundary_and_runs_under_limit` |
 | F-120-AC-7 | 4 | `test_llm_tier_routing.py::{test_route_miss_unknown_disabled_or_router_error_degrades_to_binding, test_both_unusable_raises_model_not_configured_code, test_healthz_stays_200_with_router_error}`; `test_llm_factory.py::test_healthz_never_resolves_a_secret` |
 
-## Cross-module finding (resolved — not F-120)
+## Cross-module finding (not F-120 — currently green)
 
 `test_usage_tier_ledger.py::test_ac24_summary_unchanged_with_tier_and_existing_http_contracts_hold`
 (line 1212, M-029/F-126 oracle) was red on earlier revisions because M-034/F-112
 (`5698ea515`) registered `models.tier_bindings` in `app/api/server.py:164`. It is **not F-120**
 (F-120 registers no settings key; owner M-034/M-029). On this revision it is **green**:
-commit `109ee8511` renamed the key to `models.routing_bindings`; receipt #2 shows the whole
-file 21/21 including AC-24. No F-120 follow-up. (Flagged for awareness only — if it recurs
-on another lane it returns to M-034/M-029.)
+M-034 commit `109ee8511` renamed the key to `models.routing_bindings`; receipt #2 shows the
+whole file 21/21 including AC-24. No F-120 follow-up. (Flagged for awareness only — if it
+recurs on another lane it returns to M-034/M-029.)
 
 ## Notes and gaps
 
@@ -73,6 +69,6 @@ on another lane it returns to M-034/M-029.)
 
 ## Verdict — Pass
 
-70/70 battery (`run_call_00_cEX3B9e9qQKF4OsS0UDt7496`), 21/21 ledger (`run_call_01_Baj8pr4JvnDGqkLUZEMH9453`),
-ruff exit 0, check_layers exit 0 on current HEAD `ea9a4661bc9af27995810d10e0650accf4a9a22c`;
+70/70 battery (`run_call_00_OrM0TMSzjYaa1OMu3vU05430`), 21/21 ledger (`run_call_01_9TrROI5VCsG4cawBL9kD2213`),
+ruff exit 0, check_layers exit 0 on current HEAD `54130da32d9ee5dc82f654f4b34cc9a6d1f03766`;
 23/23 acceptance-map rows present and green; no F-120 blockers.

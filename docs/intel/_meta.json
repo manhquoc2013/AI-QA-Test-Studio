@@ -317,10 +317,10 @@
       "version": 4
     },
     "docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/_state.md": {
-      "content_hash": "sha256:6bc2a9497b7b3749b3165c7ed1e13dc56135afba88aa863737c0284699c45ad3",
-      "last_modified": "2026-12-23T08:51:30Z",
+      "content_hash": "sha256:3640b029129570494e5c4a2386bba03ae781471a046a754e65301732e5ddc460",
+      "last_modified": "2026-12-23T09:14:28Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 4
+      "version": 5
     },
     "docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:5ee70ce27f14eae0eed8e90962e9bd33e72eb18f0480c8e4a2b65f9ace687df7",
@@ -340,6 +340,13 @@
       "locked_fields": [
         "content_hash"
       ],
+      "rework": {
+        "archived": "docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/.archive/2026-12-23T09-14-28Z-signed-copy/qa/07-qa-report-w2.md",
+        "opened_at": "2026-12-23T09:14:28Z",
+        "opened_by": "stage_rollback",
+        "seat": "qa-engineer",
+        "stage": "engineering-qa-engineer-wave-2"
+      },
       "signed_blob": "8bea84b736d8d0e37044130683dc6ac4225ef639",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 1
