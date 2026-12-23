@@ -9,12 +9,32 @@ verdict: Blocked
 
 # F-121 validator blocker — QA wave-2 and code-reviewer round 2 refused
 
-> **RESOLVED 2026-12-23 (attempt 5)** — a clean code/test/UI window opened once M-033's export
-> leftovers were committed (`7c1ed4f64`). QA wave-2 (`ses_75dc3b20…`) and code-reviewer round 2
-> (`ses_439ec515…`) both ran and returned **Pass / high** on delivered revision `f549365b8`
-> (candidate commit `c8a63bc50`): F-121 oracles 21/21, frozen baseline 27/27, `check-tokens`
-> exit 0, `tsc --noEmit` exit 0; AC-31 rework verified with focused source-contract assertions
-> in `apps/desktop-ui/tests/model_recommendations.test.ts`. Stage records + release follow.
+> **UPDATE 2026-12-23 (attempt 5)** — the clean window opened (`7c1ed4f64`); QA wave-2
+> (`ses_75dc3b20…`) and code-reviewer round 2 (`ses_439ec515…`) both returned **Pass / high** on
+> revision `f549365b8` (candidate `c8a63bc50`): F-121 oracles 21/21, frozen baseline 27/27,
+> `check-tokens` exit 0, `tsc --noEmit` exit 0; AC-31 rework verified with focused source-contract
+> assertions in `apps/desktop-ui/tests/model_recommendations.test.ts`.
+>
+> **Still open:** the engine refused BOTH Pass records — first `MCP_E_VERIFICATION_FAILED`
+> ("no clean committed delivery is available", worktree dirty at child settle), then after
+> clearing the worktree `MCP_E_VERIFICATION_FAILED` ("the approved commit or verification inputs
+> have changed") because peer lanes committed `dd628afed` (M-032) and the cleanup commits between
+> validation and record. Per the gate's fix line I ran
+> `ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2`
+> (rework_count 1; prior `qa/07-qa-report-w2.md` archived to `.archive/2026-12-23T06-28-32Z/`).
+> Re-dispatching QA wave-2 is then refused at admission:
+> "Write-scope conflict: `services/agent-orchestrator/app/agents/test_architect.py` is held by
+> live contract `tct_93eba775-a3a2-44cf-93a3-23c98787b6c2` (session `ses_2706509a…`, M-032
+> qa-engineer, still running)".
+>
+> **Next action:** once that M-032 qa-engineer contract settles (C3 shared path lease) AND
+> `git status --porcelain` is empty, dispatch fresh `qa-engineer` for
+> `engineering-qa-engineer-wave-2` (write_scope: `qa/07-qa-report-w2.md`,
+> `apps/desktop-ui/tests/model_recommendations.test.ts`; archived report is the reference),
+> record its Pass with `sdlc_stage_done` IMMEDIATELY (before any peer commit moves HEAD), then
+> the code-reviewer round-2 Pass (its session `ses_439ec515…` already returned Pass on
+> `f549365b8`; resume refused with `PASS_SENT_BACK_UNCITED` — re-dispatch or record against the
+> same revision), then `ai-kit-state-recover op=released kind=feature id=F-121` + JOURNAL.
 
 ## Lane state at handoff
 
