@@ -156,6 +156,14 @@ review-rounds:
 requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-23T07:17:11.266Z
   engineering-code-reviewer: 2026-12-23T07:17:11.266Z
+release-blocked:
+  gate: release_revision
+  code: MCP_E_VERIFICATION_FAILED
+  fingerprint: state-released:release_revision:engineering-qa-engineer-wave-2
+  message: "Validation for engineering-qa-engineer-wave-2 cannot certify this release: the approved commit or verification inputs have changed."
+  named-exit: The commit or the verification inputs changed after engineering-qa-engineer-wave-2 was validated, so its Pass certifies different code. A producing stage's next Pass record requeues every validator bound to an older candidate by itself; when no producing stage records again, software-project-manager requeues engineering-qa-engineer-wave-2 with ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2. qa-engineer then records its own Pass against the current commit before release.
+  owner: software-project-manager
+  at: 2026-12-23T07:31:14Z
 ---
 # Pipeline State: Test Document Export
 
@@ -181,11 +189,11 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=M-033`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
+Release blocked by gate `release_revision` (MCP_E_VERIFICATION_FAILED). Resolve the gate finding per its own fix hint — do NOT retry the release unchanged — then re-run `ai-kit-state-recover op=released kind=module id=M-033`. Named exit: The commit or the verification inputs changed after engineering-qa-engineer-wave-2 was validated, so its Pass certifies different code. A producing stage's next Pass record requeues every validator bound to an older candidate by itself; when no producing stage records again, software-project-manager requeues engineering-qa-engineer-wave-2 with ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2. qa-engineer then records its own Pass against the current commit before release. Owner: `software-project-manager`.
 
 ## Active Blockers
 
-none
+⛔ Release blocked — gate: release_revision, code: MCP_E_VERIFICATION_FAILED, since: 2026-12-23T07:31:14Z. Validation for engineering-qa-engineer-wave-2 cannot certify this release: the approved commit or verification inputs have changed. Named exit: The commit or the verification inputs changed after engineering-qa-engineer-wave-2 was validated, so its Pass certifies different code. A producing stage's next Pass record requeues every validator bound to an older candidate by itself; when no producing stage records again, software-project-manager requeues engineering-qa-engineer-wave-2 with ai-kit-state-recover op=stage_rollback target_stage=engineering-qa-engineer-wave-2. qa-engineer then records its own Pass against the current commit before release. Owner: software-project-manager.
 
 ## Wave Tracker
 
