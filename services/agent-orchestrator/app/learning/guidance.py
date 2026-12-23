@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.learning.settings import is_learning_enabled
+from app.learning.store import LEARNING_SOURCE_KINDS
 
 GUIDANCE_HEADER = "## Learned guidance"
 
@@ -66,7 +67,7 @@ def guidance_block(
         if str(row.get("status") or "active") != "active":
             continue
         source_kind = str(row.get("source_kind") or "")
-        if not source_kind.startswith("learning."):
+        if source_kind not in LEARNING_SOURCE_KINDS:
             continue
         content = str(row.get("content") or "").strip()
         if not content:
