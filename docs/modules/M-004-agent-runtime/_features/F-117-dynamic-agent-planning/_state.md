@@ -3,12 +3,12 @@ feature-id: F-117
 feature-name: Dynamic Agent Planning (Orchestrator)
 module-id: M-004
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:59Z
-last-updated: 2026-12-23T11:01:15Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T12:28:02Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:59Z
   engineering-solution-designer: 2026-12-22T09:18:36Z
@@ -22,9 +22,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
-  - engineering-code-reviewer
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -37,7 +35,7 @@ completed-stages:
     artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/design/00-design-plan.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-22T09:34:09Z
+    completed-at: 2026-12-23T12:26:12Z
   engineering-qa-engineer-wave-1:
     verdict: Pass
     artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w1.md
@@ -51,34 +49,41 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T10:53:51Z
   engineering-qa-engineer-wave-2:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T11:01:15Z
-    rework-receipt:
-      checkpoint: msg_2a28ff9f5001zkmP789vUcWZO7
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 3
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-23T12:27:35Z
     validation-receipt:
       candidate:
-        revision: f5a10b1692441610f2f3d056cce3f171252f5a40
-        tree: 0e37e66d7a834795f84c53040d25b39c2f2452b5753165b90c3c0576fcf7b6e0
+        revision: 7d2a9bc467d0ff1f5cf4d9a2fb4c08670956efe1
+        tree: 4634ea6c0f2c08aa7e53a2c9e8344269143fb13ca3bd143141501e51ac8dab3c
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 02c8a45e3c0f9159fce0989dcc80d6302a787cb9e3cba9ff30b358a57c5ec483
-        inputs: dc60d90b2e946b2658e26554c90d763b824a0016caf17b6d4c1f9e32f13fa8da
+        gates: 884a54e03503498deff047d6c26e4fc3eb443b7148fac957be30123c9384d6dc
+        inputs: 2c548661be82b6840e3a4b3a49cdb9216834867f2af401ca12601453b7768f04
         lane: M-004/F-117
       stage: engineering-qa-engineer-wave-2
-      session: ses_429a8f4cd774d3f85f14637e229e7538fcc08f57e8d39c758379a9296b8516ae
+      session: ses_d6dea39940599cd0a2e5ae15dfaa3ff191401ea79d458c877eb6bc5dac3f91eb
       seat: qa-engineer
       artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w2.md
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T12:23:52Z
+    validation-receipt:
+      candidate:
+        revision: 45305be5e8acc74d9bd91e0280ff31bc4a092a27
+        tree: 4634ea6c0f2c08aa7e53a2c9e8344269143fb13ca3bd143141501e51ac8dab3c
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 4bc1e154ec811671bccffc1d5f1f526961bc6dcc6247c9b9853bfd1f7c2abe98
+        inputs: b18c355c7efa9fe06689cd72ad2f242528b2ac2aaf8c3d6467a29b98985c6c14
+        lane: M-004/F-117
+      stage: engineering-code-reviewer
+      session: ses_b7edc029dfdf2418d9fdcdd5ec7252e6a5cdfbad7eeee0e5e7b076a0441cc5ad
+      seat: code-reviewer
+      artifact: docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/reviewer/08-review-report.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:01:59Z
@@ -111,6 +116,30 @@ requeued-at:
   engineering-code-reviewer: 2026-12-23T10:53:55.725Z
 review-rounds:
   engineering-qa-engineer-wave-2: 3
+release-revision: 4de2a47eae3431327a566a866fe105e3ee33ddb9
+release-close-records:
+  docs/intel/knowledge/lesson/f-117-rework.md:
+    sha256: e8d21aab981d19effb8eb4f8eceb67d0eb8b971deeee2c2aec89ebb64e881d97
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-029--6dc824.md:
+    sha256: 7c92d6af66dc6185d5210f007bdddc071f919c1a9e8c567879a3eb63aa566c7d
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-004--786b8c.md:
+    sha256: f8c7ff968fe6815abd7c0b28737bb916516b3296948e7c901c580a8cfd721a99
+    shared: false
+  docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/release/10-release-note.md:
+    sha256: 823e02ded58d5822f249a7a2ecc988ca59f4113502ae92fa93ecf279ad7612f3
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_orchestrator_planning.py services/agent-orchestrator/tests/test/test_orchestrator_resume.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Dynamic Agent Planning (Orchestrator)
 
@@ -121,23 +150,21 @@ review-rounds:
 ## Stage Progress
 
 - engineering-business-analyst: Pass (2026-12-22)
-- engineering-solution-designer: Pass (2026-12-22)
+- engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
-- engineering-code-reviewer: running (started 2026-12-22 10:54Z)
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
+- engineering-code-reviewer: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1559 min against a triage budget of 38 min (its share of 306 min shared by 8 modules) (40.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 

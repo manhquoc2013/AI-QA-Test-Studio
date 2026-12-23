@@ -192,6 +192,9 @@
     ],
     "F-121": [
       "node --test apps/desktop-ui/tests/suite_workbench.test.ts apps/desktop-ui/tests/assertion_badge.test.ts apps/desktop-ui/tests/model_recommendations.test.ts"
+    ],
+    "F-126": [
+      "pytest services/agent-orchestrator/tests/test/test_usage_tier_ledger.py services/agent-orchestrator/tests/test/test_usage_ledger.py services/agent-orchestrator/tests/test/test_budget_guard.py services/agent-orchestrator/tests/test/test_pricing_catalog.py"
     ]
   },
   "retired": [

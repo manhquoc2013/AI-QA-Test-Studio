@@ -100,6 +100,17 @@
       "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 4
     },
+    "docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:21dd18cf1f7512a462d8615cd46ac9b5e72b6225566e95dfb4da8196dae51533",
+      "last_modified": "2026-12-23T12:27:38Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "dc43016d1bb5f436e031c069668fdc08bf8ba461",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
+    },
     "docs/modules/M-004-agent-runtime/_state.md": {
       "content_hash": "sha256:f7f7a65e2ad15d9f5d6aeabb6e9634efdb0d0b5b268f1247de5e0a510800c227",
       "last_modified": "2026-12-08T06:36:01Z",
@@ -939,10 +950,10 @@
       "version": 2
     },
     "docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/_state.md": {
-      "content_hash": "sha256:0de5c32636f0ca41307f21bee0d22c6ac877f79edbc9577f02fb0929536b8c6e",
-      "last_modified": "2026-12-22T10:43:54Z",
+      "content_hash": "sha256:69a7578db52a4ae5337be6dbab50154077513f252bdc47354a7e94dfed068d43",
+      "last_modified": "2026-12-23T12:30:07Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 3
     },
     "docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:97e1819479be64bbcf6e9eae1f6f01e9476811ed6ece03659b5678dfb215076c",
@@ -953,6 +964,17 @@
       ],
       "signed_blob": "a377c96d8ab5b7079e82b22d8b2ce2e49ceae560",
       "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 2
+    },
+    "docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:56e145d366a8a01e4c50de3df3864ec4c7916833421d15d1670b25347ebd0320",
+      "last_modified": "2026-12-23T12:28:40Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "f64934d279a56c47d208461dcc4ef8a35088a216",
+      "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 2
     },
     "docs/modules/M-029-model-usage/_state.md": {
