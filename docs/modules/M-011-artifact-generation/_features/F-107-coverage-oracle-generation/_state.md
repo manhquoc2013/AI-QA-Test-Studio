@@ -3,11 +3,11 @@ feature-id: F-107
 feature-name: Coverage Oracle Constrained Generation
 module-id: M-011
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:27Z
-last-updated: 2026-12-23T08:47:11Z
+last-updated: 2026-12-23T08:47:43Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:27Z
@@ -122,6 +122,36 @@ reopen-resolution:
   re-recorded:
     - "engineering-code-reviewer: Pass (dispatched)"
     - "engineering-qa-engineer-wave-2: Pass (dispatched)"
+release-revision: db0eccdfaba3508173f5a5d42f630c1db5927521
+release-close-records:
+  docs/intel/knowledge/lesson/f-107-rework.md:
+    sha256: 41b3e045b57076a981e938d118826aff70875e72bb7bbf681da360b00c6e4a7e
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-032--0e7979.md:
+    sha256: 96eaec9f4a284562c5bf26d3c11b3b329c13c06d098307e1884be5cd44850a35
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-016--4671c2.md:
+    sha256: 284393705212f4aa9508d4a431db18a0a6f64509b6635c88fd539c8645a2ebd1
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-011--790d31.md:
+    sha256: 8634a7d01eec21d77b3992d24c673026e8006e959369fbabf59a3d3702440cac
+    shared: false
+  docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/release/10-release-note.md:
+    sha256: 91d410f889d107bcc19e672e89353c47c18c453a7ec73630f866ff43c6593924
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_generator_oracle_quota.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_generator_coverage.py services/agent-orchestrator/tests/test/test_generator_scenario.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test/test_generator_module_gate.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Coverage Oracle Constrained Generation
 
@@ -146,7 +176,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=F-107`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
