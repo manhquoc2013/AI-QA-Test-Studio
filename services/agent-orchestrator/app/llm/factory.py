@@ -427,9 +427,10 @@ class LLMFactory:
     ) -> tuple[ResolvedBinding, int | None, str | None]:
         canonical = normalize_role(role)
         if canonical is None:
-            binding = resolve_binding(
-                self._settings, role, scope=self._scope, scope_id=self._scope_id
-            )
+            # D-6 seam: honour an instance-level ``resolve_binding`` override
+            # (hosts/tests patch the factory, not the module function) — the
+            # un-overridden path is byte-identical to the module call below.
+            binding = self.resolve_binding(role)
             return binding, None, None
         decision = self._route(canonical)
         # Ruling (c): the opt-in switch is a non-empty models.routing_bindings map.
