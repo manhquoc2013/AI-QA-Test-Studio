@@ -8,7 +8,7 @@ depends-on: []
 blocked-by:
   - utility-evidence-auditor
 created: 2026-12-22T09:01:26Z
-last-updated: 2026-12-23T12:03:05Z
+last-updated: 2026-12-23T12:07:55Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:26Z
@@ -28,6 +28,8 @@ docs-path: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9
 intel-path: docs/intel
 stages-queue:
   - utility-evidence-auditor
+  - engineering-code-reviewer
+  - utility-security-auditor-review
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -65,55 +67,19 @@ completed-stages:
     artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T11:56:52Z
+    completed-at: 2026-12-23T12:07:54Z
     validation-receipt:
       candidate:
-        revision: 1626faf24ea339523c4bef4b65507bb32ffd1cdd
-        tree: 93adfc71f545fd0972449739714ec1de1158b7dd2e9095ea31c41631e53c90ba
+        revision: 751c527326b729bddeac2cdc8ac1bb388ec35d3d
+        tree: e3af92bebec2ef5fc186fc20c878a0e8d904958b00e05b89f32c8af18ff6e270
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 4bc1e154ec811671bccffc1d5f1f526961bc6dcc6247c9b9853bfd1f7c2abe98
         inputs: b18c355c7efa9fe06689cd72ad2f242528b2ac2aaf8c3d6467a29b98985c6c14
         lane: M-002/F-106
       stage: engineering-qa-engineer-wave-2
-      session: ses_5f7a9cfed5a168ab0b2728a57517302305f04eb348d942a3c9d941d540b92be7
+      session: ses_bee92578b2c65784ec8516a371a67f05e548961ccf106f32b9a1b6ce11f2991a
       seat: qa-engineer
       artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w2.md
-  utility-security-auditor-review:
-    verdict: Pass
-    artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/security/06-security-review.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T11:57:44Z
-    validation-receipt:
-      candidate:
-        revision: 1626faf24ea339523c4bef4b65507bb32ffd1cdd
-        tree: 93adfc71f545fd0972449739714ec1de1158b7dd2e9095ea31c41631e53c90ba
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 4bc1e154ec811671bccffc1d5f1f526961bc6dcc6247c9b9853bfd1f7c2abe98
-        inputs: b18c355c7efa9fe06689cd72ad2f242528b2ac2aaf8c3d6467a29b98985c6c14
-        lane: M-002/F-106
-      stage: utility-security-auditor-review
-      session: ses_cada49b880ce39f0676028068eceba109d4741b2ec2158c4e64025f711225bb2
-      seat: security-auditor
-      artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/security/06-security-review.md
-  engineering-code-reviewer:
-    verdict: Pass
-    artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T11:58:43Z
-    validation-receipt:
-      candidate:
-        revision: 1626faf24ea339523c4bef4b65507bb32ffd1cdd
-        tree: 93adfc71f545fd0972449739714ec1de1158b7dd2e9095ea31c41631e53c90ba
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 4bc1e154ec811671bccffc1d5f1f526961bc6dcc6247c9b9853bfd1f7c2abe98
-        inputs: b18c355c7efa9fe06689cd72ad2f242528b2ac2aaf8c3d6467a29b98985c6c14
-        lane: M-002/F-106
-      stage: engineering-code-reviewer
-      session: ses_0366e490d1eea66f098dc7bd6814a95f8673667f356e38726b68d14569c9b6b9
-      seat: code-reviewer
-      artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/reviewer/08-review-report.md
   utility-evidence-auditor:
     verdict: Changes-requested
     artifact: docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/evidence-audit/09-evidence-audit-report.md
@@ -153,8 +119,8 @@ kpi:
   lane-class: C3
 escalated-from-class: ""
 rework-count:
-  utility-security-auditor-review: 3
-  engineering-code-reviewer: 2
+  utility-security-auditor-review: 4
+  engineering-code-reviewer: 3
   engineering-qa-engineer-wave-2: 4
 locked-fields: []
 version: 1
@@ -174,8 +140,8 @@ review-rounds:
   engineering-qa-engineer-wave-2: 6
   utility-evidence-auditor: 2
 requeued-at:
-  utility-security-auditor-review: 2026-12-23T11:57:21.459Z
-  engineering-code-reviewer: 2026-12-23T11:58:09.273Z
+  utility-security-auditor-review: 2026-12-23T12:08:01.252Z
+  engineering-code-reviewer: 2026-12-23T12:08:01.252Z
   engineering-qa-engineer-wave-2: 2026-12-23T11:56:02.916Z
   utility-evidence-auditor: 2026-12-23T11:45:20.557Z
 deferred-defects:
@@ -208,9 +174,9 @@ deferred-defects:
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-qa-engineer-wave-2: Pass (2026-12-23)
-- utility-security-auditor-review: Pass (2026-12-23)
-- engineering-code-reviewer: Pass (2026-12-23)
 - utility-evidence-auditor: Changes-requested (2026-12-23)
+- engineering-code-reviewer: running (started 2026-12-23 11:58Z)
+- utility-security-auditor-review: running (started 2026-12-23 11:57Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
