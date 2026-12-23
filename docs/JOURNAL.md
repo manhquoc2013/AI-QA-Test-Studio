@@ -239,3 +239,4 @@
 - Released M-013/F-119 at a0734ed9c2dc14f884e87dfebe3b5cbcacd35dbc.
 - Released M-020/F-121 at 724a7b1f9c1eaead8ca1f57cddf9cc6ddbcdd1bd.
 - Released M-016/F-120 at 1626faf24ea339523c4bef4b65507bb32ffd1cdd.
+- Released M-002/F-106 at c42676d1d03379d8da5ee2128463e33b94b75033.

@@ -28,3 +28,5 @@ Surface: realized F-106 diff at HEAD `13b709be8` (code equals rework `0d3ca18b1`
 |---|---|---|
 | — | — | No Critical/High open; TM-1 and TM-2 verified against their oracles; no new finding in the rework |
 ## Verdict — Pass (medium confidence: source, config and traced paths read at HEAD 13b709be8; no test execution or write this seat; residual TM-1/TM-2 risk and M-032 optional `project_id` on GET/PATCH handed to M-032/F-108)
+
+Re-certified 2026-12-23 (r12): Pass re-asserted against the current candidate (HEAD f9f2c8680); TM-1/TM-2 closure unchanged.
