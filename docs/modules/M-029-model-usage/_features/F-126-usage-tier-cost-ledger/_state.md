@@ -24,6 +24,7 @@ docs-path: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger
 intel-path: docs/intel
 stages-queue:
   - engineering-qa-engineer-wave-2
+  - engineering-code-reviewer
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -49,24 +50,6 @@ completed-stages:
     performed: in-seat
     acting-agent: software-project-manager
     completed-at: 2026-12-23T09:30:35Z
-  engineering-code-reviewer:
-    verdict: Pass
-    artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/reviewer/08-review-report.md
-    performed: dispatched
-    acting-agent: software-project-manager
-    completed-at: 2026-12-23T09:41:13Z
-    validation-receipt:
-      candidate:
-        revision: c364e33801bb358ad180a2a40b583a6c07e8f0a1
-        tree: 7f0aa91e97b49b7175ce30da876f860ae26879f2afccf742d51eb68da66b6885
-        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
-        gates: 54fd2f70e3d20e8868373c1557d43d099dcf755745dc241b02f363d3e87e3562
-        inputs: eb70532709587d23974530a9b90c42802eae676d27e675f5449abf646db19cb5
-        lane: M-029/F-126
-      stage: engineering-code-reviewer
-      session: ses_1703f9f94b947346492de747ce5eafad26e3ab526e2ecfd160fa3ea1f98e2959
-      seat: code-reviewer
-      artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/reviewer/08-review-report.md
   engineering-qa-engineer-wave-2:
     verdict: Changes-requested
     artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md
@@ -112,7 +95,7 @@ kpi:
 escalated-from-class: ""
 rework-count:
   engineering-qa-engineer-wave-1: 1
-  engineering-code-reviewer: 1
+  engineering-code-reviewer: 2
 locked-fields: []
 version: 1
 partial-redo: []
@@ -128,7 +111,7 @@ clarification-notes: ""
 requeued-at:
   engineering-qa-engineer-wave-1: 2026-12-22T10:43:54.018Z
   engineering-backend-developer-wave-1: 2026-12-22T10:43:54.018Z
-  engineering-code-reviewer: 2026-12-23T03:57:20.871Z
+  engineering-code-reviewer: 2026-12-23T10:34:08.939Z
 review-rounds:
   engineering-qa-engineer-wave-1: 4
   engineering-qa-engineer-wave-2: 3
@@ -145,8 +128,8 @@ review-rounds:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-code-reviewer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
+- engineering-code-reviewer: running (started 2026-12-23 01:52Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
