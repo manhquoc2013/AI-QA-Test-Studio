@@ -3,15 +3,16 @@ module: M-013
 feature: F-118
 stage: engineering-qa-engineer-wave-2
 output: qa-report-w2
-validation_revision: 44e81fed2e4de54e7bf50e043d9adb2429f031f0
+validation_revision: 9926a60870b97b07f3c1ef61c5bc81cfde4b29f0
 verdict: Pass
 depends-on: design/00-design-plan.md; qa/acceptance-map.json; qa/07-qa-report-w1.md; dev/05-dev-w1-F-118-video-evidence-capture.md
 ---
 
 # F-118 Video Evidence Capture — QA wave 2 report
 
-- Stage: `engineering-qa-engineer-wave-2` (fresh revalidation on the moved commit; the prior signed copy is archived at `.archive/2026-12-23T09-14-28Z-signed-copy/qa/07-qa-report-w2.md`).
-- Validation revision: `44e81fed2e4de54e7bf50e043d9adb2429f031f0` (current HEAD of the shared worktree that every command below ran on).
+- Stage: `engineering-qa-engineer-wave-2` (fresh revalidation on the moved commit after the release gate's `_gates.json` fix; the prior signed copy is archived under `.archive/2026-12-23T09-25-42Z-signed-copy/qa/07-qa-report-w2.md`).
+- Validation revision: `9926a60870b97b07f3c1ef61c5bc81cfde4b29f0` (current HEAD of the shared worktree that every command below ran on).
+- Gate declaration: `docs/intel/_gates.json` now carries `white_box_scopes.F-118 = ["pytest services/agent-orchestrator/tests/test/test_f118_video_evidence.py"]` (lines 165–167, added in `136b30243`, present at HEAD `9926a6087`). The scope names exactly the acceptance oracle file reported below.
 - F-118 drift check: `git diff --stat ebb1180b0 HEAD -- app/evidence/video.py app/campaigns/service.py app/agents/runner_healer.py app/cli/campaign_run.py tests/test/test_f118_video_evidence.py` is empty — delivered source and the AC-56 oracle (`WO-video-evidence-ac56-oracle`) are byte-identical to the reviewed/committed state. No source, test, design or `_state.md` file was edited by this seat this round; only this report was written.
 - Environment: Windows, Python 3.12, workdir `services/agent-orchestrator`, real `target/debug/qa-runner-mcp.exe`.
 - Scope: AC-55..AC-60 against `design/00-design-plan.md` (incl. `WO-video-evidence-ac56-oracle`, R4) and `qa/acceptance-map.json` (16 mapped test functions / 19 collected tests); regression files named by the developer (F-052/F-045/F-079); lint.
@@ -30,7 +31,7 @@ File: `services/agent-orchestrator/tests/test/test_f118_video_evidence.py`, func
 
 Function name and the other 15 oracle functions are unchanged; `qa/acceptance-map.json` is unchanged.
 
-## Executed results on `44e81fed2`
+## Executed results on `9926a6087`
 
 ### 1. Acceptance oracle (16 mapped functions / 19 collected tests)
 
@@ -39,19 +40,19 @@ Command (workdir `services/agent-orchestrator`): `python -m pytest tests/test/te
 
 | Run | Receipt | Result | Exit |
 |---|---|---|---|
-| R1 (fresh on `44e81fed2`) | `run_call_01_u6zALNBZBBwdovyiGCZh2526` | 19 passed, 19 total (5.75 s) | 0 |
-| R2 (fresh, determinism check) | `run_call_00_yWvtgOnMGnEqt5bZVjbV0047` | 19 passed, 19 total (5.96 s) | 0 |
+| R1 (fresh on `9926a6087`) | `run_call_01_k8Ygyg727SaAYMRLMleN1978` | 19 passed, 19 total (10.55 s) | 0 |
+| R2 (fresh, determinism check) | `run_call_00_1XP8yA1Ahry2fPmjTkQ41657` | 19 passed, 19 total (7.60 s) | 0 |
 
 ### 2. Regression files named by the developer (F-052/F-045/F-079)
 
 Command (workdir `services/agent-orchestrator`):
 `pytest tests/test/test_f052_campaign_lifecycle.py tests/test/test_f045_runner_healer.py tests/test/test_target_desktop_evidence.py tests/test/test_target_mobile_evidence.py tests/test/test_campaign_evidence_root_binding.py -q`
 
-- Receipt `run_call_01_Q6cEn7KFJJS3NUY0d6Gu7895`: **50 passed, 50 total, exit 0** (19.27 s).
+- Receipt `run_call_01_V8zQvbNJiqkFDCfeqxpW9357`: **50 passed, 50 total, exit 0** (12.83 s).
 
 ### 3. Lint
 
-Command (workdir `services/agent-orchestrator`): `python -m ruff check app tests` → `All checks passed!`, exit 0 (workspace lint tool, fresh on `44e81fed2`).
+Command (workdir `services/agent-orchestrator`): `python -m ruff check app tests` → `All checks passed!`, exit 0 (workspace lint tool, fresh on `9926a6087`).
 
 ## Acceptance verdict (AC-55..AC-60)
 
@@ -68,6 +69,6 @@ Design consistency: every one of the 16 mapped oracle functions is green; design
 
 ## Observations and gaps
 
-- `note:` R4 root cause is unchanged and outside F-118 scope: the intermittent `UNKNOWN` with `exit_code == 0` comes from the pre-existing `qa-runner-mcp` summary-count capture seam (`app/campaigns/verdict.py:55`); fix owner is the runner/backend runtime (`crates/qa-runner-mcp`). Neither R1 nor R2 hit it on `44e81fed2`.
-- `note:` Working tree at execution carried unrelated shared-worktree files (`docs/intel/_run-claim.json` modified, two untracked `docs/intel/_intake/outcomes/*.json`); this seat left them untouched. No production source, test file, design plan, feature brief, acceptance map or `_state.md` was modified by this seat this round; only this report was written.
+- `note:` R4 root cause is unchanged and outside F-118 scope: the intermittent `UNKNOWN` with `exit_code == 0` comes from the pre-existing `qa-runner-mcp` summary-count capture seam (`app/campaigns/verdict.py:55`); fix owner is the runner/backend runtime (`crates/qa-runner-mcp`). Neither R1 nor R2 hit it on `9926a6087`.
+- `note:` Working tree at execution carried unrelated shared-worktree files from other lanes (M-020/F-121 docs, M-032 `_state.md`, `docs/intel/_meta.json`, `docs/intel/_run-claim.json`, untracked `docs/intel/_intake/outcomes/*.json`); this seat left them untouched. No production source, test file, design plan, feature brief, acceptance map or `_state.md` was modified by this seat this round; only this report was written.
 - No browser/live UI evidence required for this backend slice; all claims rest on the executed pytest/ruff receipts above.

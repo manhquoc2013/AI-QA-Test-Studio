@@ -3,12 +3,12 @@ feature-id: F-118
 feature-name: Video Evidence Capture
 module-id: M-013
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:00Z
-last-updated: 2026-12-23T09:25:42Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T09:27:52Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:00Z
   engineering-solution-designer: 2026-12-22T10:13:03Z
@@ -22,8 +22,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -67,6 +66,24 @@ completed-stages:
       session: ses_47baead2c8875782bc2bf62563a3ac102d4aa55bc2e164094ce4f3a7950847ca
       seat: code-reviewer
       artifact: docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/reviewer/08-review-report.md
+  engineering-qa-engineer-wave-2:
+    verdict: Pass
+    artifact: docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T09:27:22Z
+    validation-receipt:
+      candidate:
+        revision: 9926a60870b97b07f3c1ef61c5bc81cfde4b29f0
+        tree: 9f7756028deefa86d290b996d0c787ec248f8bb8787f7d347faa4b11d59b8b59
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 54fd2f70e3d20e8868373c1557d43d099dcf755745dc241b02f363d3e87e3562
+        inputs: eb70532709587d23974530a9b90c42802eae676d27e675f5449abf646db19cb5
+        lane: M-013/F-118
+      stage: engineering-qa-engineer-wave-2
+      session: ses_d7e247f8958a91db3ae74c807141a4cf8e672f9f3300712a4af9e6597a5c48cf
+      seat: qa-engineer
+      artifact: docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/qa/07-qa-report-w2.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:00Z
@@ -103,6 +120,41 @@ review-rounds:
   engineering-backend-developer-wave-1: 1
 reopened-at: 2026-12-23T09:25:42Z
 reopened-reason: stage_rollback via update_state
+reopen-resolution:
+  reopened-at: 2026-12-23T09:25:42Z
+  closed-at: 2026-12-23T09:27:22Z
+  re-recorded:
+    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
+release-revision: 9926a60870b97b07f3c1ef61c5bc81cfde4b29f0
+release-close-records:
+  docs/intel/knowledge/lesson/f-118-rework.md:
+    sha256: 864d57efb445381e470cc07dfd3d7d07e28f709d9dc695aab89fb51e30ac8e12
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-032--0e7979.md:
+    sha256: 5cfc82422cd5aa2946535320cb8b06df32a92f8cdc4f518f227297ddc55dd2df
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-013--230dbb.md:
+    sha256: 3941657fa5b28a5c0706f06835068dd9d05bb45ae197f9bff03124a2ea2810e9
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-016--4671c2.md:
+    sha256: 8018152156c03871a91fe98e42986fd2d47c39480360d1b244aab2482fd8f691
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-020--578e51.md:
+    sha256: b395a5caa91b5f658cd202873a1713a2db57c75c0e0665621bbae17122852140
+    shared: false
+  docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/release/10-release-note.md:
+    sha256: bcdce226bb63d9dfd397cc408a86ee4a8aecc44f1508533944098bc23be140a2
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_f118_video_evidence.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Video Evidence Capture
 
@@ -117,19 +169,17 @@ reopened-reason: stage_rollback via update_state
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 09:25Z)
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1464 min against a triage budget of 34 min (its share of 306 min shared by 9 modules) (43.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
