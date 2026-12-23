@@ -4,9 +4,9 @@ module: M-025-vision-fallback
 stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
-head-revision: bb3e110ed803aa4f82862565a8c6dc45a6654ce5
-validation-revision: 9ddc950a6bc874db12c00ccd7e554a429092b575
-generated-at: 2026-12-23T11:20:00Z
+head-revision: 6cf281fcb7a4b3793a50619cddf3baf8f74f4aff
+validation-revision: 6cf281fcb7a4b3793a50619cddf3baf8f74f4aff
+generated-at: 2026-12-23T12:30:00Z
 inputs:
   - feature-brief.md (AC-21..AC-27)
   - design/00-design-plan.md (D1..D6)
@@ -23,11 +23,13 @@ inputs:
 
 # F-124 — QA Wave 2 (re-run) — Verification Battery
 
-Re-run after `op=stage_rollback`. Battery executed fresh on HEAD `bb3e110e` (HEAD moved
-from validation revision `9ddc950a6` during the run); `git diff --stat 9ddc950a6 --`
-over `app/vision`, `app/targets/desktop.py`, both F-124/F-123 test files,
-`app/storage/migrations.py`, `app/settings/registry.py`, `app/evidence/store.py` and
-`apps/desktop-ui` is empty, so the executed bytes equal the validation revision.
+Re-run on validation revision `6cf281fcb7a4b3793a50619cddf3baf8f74f4aff` (HEAD).
+`git diff --stat 6cf281fcb --` over `app/vision`, `app/targets/desktop.py`, both
+F-124/F-123 test files, `app/storage/migrations.py`, `app/settings/registry.py`,
+`app/evidence/store.py` and `apps/desktop-ui` is empty, so the executed bytes equal the
+validation revision. F-123's committed `87bdfdf56` (`_scan_desktop_app` `truncated_reason`
+enum mapping) is unrelated to the F-124 vision hook and `test_target_desktop_scan.py`
+stays 7/7 green.
 
 ## Verdict: **Pass**
 
@@ -41,9 +43,9 @@ registry keys, `V2_KINDS`, no IPC/migration/Rust diff). Reviewer blocker
 
 | # | Command (cwd) | Result | Exit |
 |---|---|---|---|
-| R1 | `python -m pytest tests/test/test_vision_scan_assist.py -q` (`services/agent-orchestrator`) | **8 passed** in 3.81s | 0 |
-| R2 | `python -m pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_capture.py tests/test/test_vision_zero_leak.py tests/test/test_vision_grounding_guard.py -q` (`services/agent-orchestrator`) | **21 passed** in 4.66s | 0 |
-| R3 | `python -m pytest tests/test/test_target_desktop_scan.py -q` (`services/agent-orchestrator`) | **7 passed** in 5.77s | 0 |
+| R1 | `python -m pytest tests/test/test_vision_scan_assist.py -q` (`services/agent-orchestrator`) — `test_runner` receipt `run_call_00_nNxQHUAtE6AcIBspQZpa0872` | **8 passed**, 8 total (3.47s) | 0 |
+| R2 | `python -m pytest tests/test/test_vision_policy_budget.py tests/test/test_vision_redacted_capture.py tests/test/test_vision_zero_leak.py tests/test/test_vision_grounding_guard.py -q` (`services/agent-orchestrator`) — receipt `run_call_01_vWPyU1UmvyUTS0oIN1Ns9807` | **21 passed**, 21 total (7.05s) | 0 |
+| R3 | `python -m pytest tests/test/test_target_desktop_scan.py -q` (`services/agent-orchestrator`) — receipt `run_call_02_NcPy4fyi1OvGYRZlyKby6253` | **7 passed**, 7 total (3.96s) | 0 |
 | R4 | `python -m ruff check app tests` (`services/agent-orchestrator`) | `All checks passed!` | 0 |
 | R5 | `python scripts/check_layers.py` (repo root) | `check_layers: OK — 235 file(s) scanned, imports clean` | 0 |
 
@@ -68,9 +70,10 @@ All 21 `qa/acceptance-map.json` entries (unchanged) execute in R1–R3.
 
 ## Cross-lane notes
 
-- F-123 `tests/test/test_target_desktop_scan.py:783` (`assert "app.vision" not in source`)
-  was relaxed in the F-123 lane (F-123 brief AC-18(c)/AC-19 amended); the suite is 7/7
-  green here. AC-16/AC-18 relocation oracles remain F-123-owned; no F-123 file edited.
+- F-123's former `assert "app.vision" not in source` guard (previously at `:783`) was
+  relaxed and is no longer present on `6cf281fcb` (the test now imports `app.vision` at
+  `test_target_desktop_scan.py:800-801`); the suite is 7/7 green here. AC-16/AC-18
+  relocation oracles remain F-123-owned; no F-123 file edited.
 
 ## Residual risks / gaps
 

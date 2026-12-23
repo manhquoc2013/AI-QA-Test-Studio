@@ -1267,9 +1267,14 @@ def _scan_desktop_app(
         )
     )
     if fatal_code is not None:
-        truncated_reason: str | None = fatal_code
+        # A mid-scan snapshot/tool loss stops the crawl: keep truncated_reason
+        # inside the closed AC-16 enum (_TRUNCATION) and let error_code carry
+        # the typed stop cause (TARGET_ERROR/TOOL_UNAVAILABLE/...).
+        truncated_reason: str | None = "navigation_error"
     elif stop_reason is not None:
-        truncated_reason = stop_reason
+        truncated_reason = (
+            stop_reason if stop_reason in _TRUNCATION else "navigation_error"
+        )
     elif any(p["truncated_reason"] == "tree_truncated" for p in model_pages):
         truncated_reason = "tree_truncated"
     else:
