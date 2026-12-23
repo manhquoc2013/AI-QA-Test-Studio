@@ -1018,6 +1018,13 @@
       "locked_fields": [
         "content_hash"
       ],
+      "rework": {
+        "archived": "docs/modules/M-032-test-suite-assertion/.archive/2026-12-23T09-30-06Z-signed-copy/qa/07-qa-report-w2.md",
+        "opened_at": "2026-12-23T09:30:06Z",
+        "opened_by": "utility-evidence-auditor",
+        "seat": "qa-engineer",
+        "stage": "engineering-qa-engineer-wave-2"
+      },
       "signed_blob": "587adafac1dc7bfd9f97c68e5b1e9279ea32c413",
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 4

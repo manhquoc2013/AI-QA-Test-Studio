@@ -9,7 +9,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:41Z
-last-updated: 2026-12-23T09:25:49Z
+last-updated: 2026-12-23T09:30:16Z
 current-stage: utility-evidence-auditor
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:41Z
@@ -119,8 +119,31 @@ completed-stages:
       session: ses_baad6d8f31ef304b1de1599ed87fa2477df8302ade62d9646d2cc7b386d2864a
       seat: code-reviewer
       artifact: docs/modules/M-032-test-suite-assertion/reviewer/08-review-report.md
+  utility-evidence-auditor:
+    verdict: Changes-requested
+    artifact: docs/modules/M-032-test-suite-assertion/evidence-audit/09-evidence-audit-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T09:29:58Z
+    rework-receipt:
+      checkpoint: msg_2a23c6616001D8HJOINUbnjt7c
+      targets:
+        - engineering-qa-engineer-wave-2
+        - utility-security-auditor-review
+        - engineering-code-reviewer
+      invalidated: []
+      round: 9
+      upstream:
+        - engineering-qa-engineer-wave-2
+        - utility-security-auditor-review
+        - engineering-code-reviewer
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - utility-security-auditor-design
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
 kpi:
-  tokens-total: 127281371
+  tokens-total: 128870101
   cycle-time-start: 2026-12-22T08:58:41Z
   tokens-by-stage:
     engineering-business-analyst: 4307108
@@ -131,7 +154,7 @@ kpi:
     engineering-code-reviewer: 2185445
     utility-security-auditor-review: 2392729
     engineering-qa-engineer-wave-2: 261986
-    utility-evidence-auditor: 69249
+    utility-evidence-auditor: 1588730
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -146,8 +169,8 @@ kpi:
     engineering-code-reviewer: 0.0548
     utility-security-auditor-review: 0.1002
     engineering-qa-engineer-wave-2: 0.0082
-    utility-evidence-auditor: 0.0025
-  cost-usd: 3.1136999999999992
+    utility-evidence-auditor: 0.0347
+  cost-usd: 3.148399999999999
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -167,7 +190,7 @@ kpi:
     engineering-code-reviewer: 4
     utility-security-auditor-review: 4
     engineering-qa-engineer-wave-2: 1
-    utility-evidence-auditor: 2
+    utility-evidence-auditor: 1
   first-code-at: 2026-12-23T03:24:24.409Z
   first-code-seat: qa-engineer
   first-code-path: services/agent-orchestrator/tests/test/test_m032_suite_entity_api.py
@@ -197,7 +220,7 @@ review-rounds:
   engineering-backend-developer-wave-1: 2
   engineering-code-reviewer: 5
   engineering-qa-engineer-wave-2: 2
-  utility-evidence-auditor: 8
+  utility-evidence-auditor: 9
 requeued-at:
   utility-security-auditor-review: 2026-12-23T08:52:03.161Z
   engineering-code-reviewer: 2026-12-23T08:52:03.161Z
@@ -231,7 +254,7 @@ Thực thể TestSuite hạng nhất (bảng test_suites + suite_cases, CRUD, ch
 - engineering-qa-engineer-wave-2: Pass (2026-12-23)
 - utility-security-auditor-review: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
-- utility-evidence-auditor: running (started 2026-12-23 09:25Z)
+- utility-evidence-auditor: Changes-requested (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -241,7 +264,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1467 min against a triage budget of 306 min (4.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1471 min against a triage budget of 306 min (4.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `utility-evidence-auditor` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
