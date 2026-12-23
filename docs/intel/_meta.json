@@ -968,14 +968,14 @@
     },
     "docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md": {
       "content_hash": "sha256:56e145d366a8a01e4c50de3df3864ec4c7916833421d15d1670b25347ebd0320",
-      "last_modified": "2026-12-23T12:28:40Z",
+      "last_modified": "2026-12-23T12:31:36Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
       "signed_blob": "f64934d279a56c47d208461dcc4ef8a35088a216",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 2
+      "version": 3
     },
     "docs/modules/M-029-model-usage/_state.md": {
       "content_hash": "sha256:84a9a14608eed2525f9ecfee61d519cd5f9ab194097cf0acdaefb1d721f650aa",

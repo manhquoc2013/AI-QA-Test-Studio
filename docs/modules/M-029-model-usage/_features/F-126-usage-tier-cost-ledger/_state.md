@@ -3,12 +3,12 @@ feature-id: F-126
 feature-name: Usage & Cost Ledger by Routing Tier
 module-id: M-029
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:13Z
-last-updated: 2026-12-23T12:30:07Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T12:31:46Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:13Z
   engineering-solution-designer: 2026-12-22T09:19:00Z
@@ -22,8 +22,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -67,6 +66,24 @@ completed-stages:
       session: ses_7a8177a9ccf865dcb5f6b888bdb001900766061763cef6c7ca35a2dbfa2e0728
       seat: code-reviewer
       artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/reviewer/08-review-report.md
+  engineering-qa-engineer-wave-2:
+    verdict: Pass
+    artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T12:31:32Z
+    validation-receipt:
+      candidate:
+        revision: d3318ffb9313bda0c7e312cb85a27273a8e7750e
+        tree: fec30e2120f0659c3e6211a2070243fd58f8127c70f35d3f980abc25f951eb9f
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 884a54e03503498deff047d6c26e4fc3eb443b7148fac957be30123c9384d6dc
+        inputs: 2c548661be82b6840e3a4b3a49cdb9216834867f2af401ca12601453b7768f04
+        lane: M-029/F-126
+      stage: engineering-qa-engineer-wave-2
+      session: ses_9bcf6969447f061f28b5ce37970fbdda79904d3ca7829aa6078d4f2afc461dd2
+      seat: qa-engineer
+      artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:13Z
@@ -103,6 +120,32 @@ review-rounds:
   engineering-code-reviewer: 1
 reopened-at: 2026-12-23T12:30:07Z
 reopened-reason: stage_rollback via update_state
+reopen-resolution:
+  reopened-at: 2026-12-23T12:30:07Z
+  closed-at: 2026-12-23T12:31:32Z
+  re-recorded:
+    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
+release-revision: d3318ffb9313bda0c7e312cb85a27273a8e7750e
+release-close-records:
+  docs/intel/knowledge/lesson/f-126-rework.md:
+    sha256: 73d108c73033a604b47763a8c288b46e3e1546a76eea1bcfc0ee4e4b97936143
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-029--6dc824.md:
+    sha256: bc799bbe97e0ec8ddbc596b741abbe21a7296227d5f0768eafdecf3b203290fa
+    shared: false
+  docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/release/10-release-note.md:
+    sha256: 649c837773f381bc660e4d21d82f2dade130187912ce7347f7a5f904d0ab38ad
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_usage_tier_ledger.py services/agent-orchestrator/tests/test/test_usage_ledger.py services/agent-orchestrator/tests/test/test_budget_guard.py services/agent-orchestrator/tests/test/test_pricing_catalog.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Usage & Cost Ledger by Routing Tier
 
@@ -117,19 +160,17 @@ reopened-reason: stage_rollback via update_state
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 12:30Z)
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1648 min against a triage budget of 18 min (its share of 306 min shared by 17 modules) (91.6x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
