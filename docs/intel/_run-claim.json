@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T06:26:36.069Z",
+  "last_modified_at": "2026-12-23T06:34:34.645Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -737,7 +737,7 @@
       "status": "in_progress",
       "claimed_by": "tab-f1e4e6e258d41aba",
       "claimed_at": "2026-12-23T06:06:21.542Z",
-      "heartbeat_at": "2026-12-23T06:26:10.164Z",
+      "heartbeat_at": "2026-12-23T06:34:34.638Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:14.942Z",
       "completed_at": null,
@@ -757,7 +757,7 @@
       "status": "in_progress",
       "claimed_by": "tab-e45df27a24b63e56",
       "claimed_at": "2026-12-23T06:26:27.339Z",
-      "heartbeat_at": "2026-12-23T06:26:27.339Z",
+      "heartbeat_at": "2026-12-23T06:34:34.638Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:23.114Z",
       "completed_at": null,
@@ -839,7 +839,7 @@
       "status": "in_progress",
       "claimed_by": "tab-06ebe8504e8fd975",
       "claimed_at": "2026-12-23T05:58:24.336Z",
-      "heartbeat_at": "2026-12-23T06:24:33.612Z",
+      "heartbeat_at": "2026-12-23T06:34:34.638Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:29.841Z",
       "completed_at": null,
@@ -860,7 +860,7 @@
       "status": "in_progress",
       "claimed_by": "tab-8d41f0c627287d65",
       "claimed_at": "2026-12-23T03:20:27.037Z",
-      "heartbeat_at": "2026-12-23T06:24:33.612Z",
+      "heartbeat_at": "2026-12-23T06:34:34.638Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:40:23.697Z",
       "completed_at": null,
@@ -987,7 +987,7 @@
       "status": "in_progress",
       "claimed_by": "tab-8f5b88ce10742201",
       "claimed_at": "2026-12-23T05:49:04.292Z",
-      "heartbeat_at": "2026-12-23T06:26:36.068Z",
+      "heartbeat_at": "2026-12-23T06:34:34.638Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:37:54.933Z",
       "completed_at": null,
@@ -1013,7 +1013,7 @@
       "status": "in_progress",
       "claimed_by": "tab-847ee978a01db271",
       "claimed_at": "2026-12-23T03:24:11.667Z",
-      "heartbeat_at": "2026-12-23T06:25:19.945Z",
+      "heartbeat_at": "2026-12-23T06:34:34.638Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:06.134Z",
       "completed_at": null,
@@ -1038,7 +1038,7 @@
       "status": "in_progress",
       "claimed_by": "tab-5011c2db82005998",
       "claimed_at": "2026-12-23T03:14:03.048Z",
-      "heartbeat_at": "2026-12-23T06:25:22.183Z",
+      "heartbeat_at": "2026-12-23T06:34:34.638Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:09.867Z",
       "completed_at": null,
@@ -1059,10 +1059,10 @@
         "M-030"
       ],
       "topo_level": 7,
-      "status": "orphaned",
-      "claimed_by": null,
-      "claimed_at": "2026-12-23T03:19:43.168Z",
-      "heartbeat_at": "2026-12-23T05:45:31.680Z",
+      "status": "in_progress",
+      "claimed_by": "tab-e5fc4adca8412ca8",
+      "claimed_at": "2026-12-23T06:27:51.490Z",
+      "heartbeat_at": "2026-12-23T06:34:34.638Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:09.017Z",
       "completed_at": null,
@@ -1071,10 +1071,11 @@
       "name": "Self-Learning Harness",
       "slug": "self-learning",
       "risk_path": "M",
-      "claimed_pid": null,
-      "claimed_host": null,
-      "claimed_host_id": null,
-      "previous_claimed_by": "tab-e5fc4adca8412ca8"
+      "claimed_pid": 14152,
+      "claimed_host": "PTPM-QUOCTM-PC",
+      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "previous_claimed_by": "tab-e5fc4adca8412ca8",
+      "restored_at": "2026-12-23T06:27:51.490Z"
     }
   },
   "tabs": {
@@ -1677,7 +1678,7 @@
     },
     "tab-8f5b88ce10742201": {
       "started_at": "2026-12-23T03:03:32.406Z",
-      "last_seen": "2026-12-23T06:26:36.068Z",
+      "last_seen": "2026-12-23T06:34:34.638Z",
       "claimed_modules": [
         "M-032"
       ],
@@ -1711,7 +1712,7 @@
     },
     "tab-e45df27a24b63e56": {
       "started_at": "2026-12-23T03:13:48.252Z",
-      "last_seen": "2026-12-23T06:26:27.339Z",
+      "last_seen": "2026-12-23T06:34:34.638Z",
       "claimed_modules": [
         "M-011/F-107"
       ],
@@ -1725,7 +1726,7 @@
     },
     "tab-5011c2db82005998": {
       "started_at": "2026-12-23T03:14:03.048Z",
-      "last_seen": "2026-12-23T06:25:22.183Z",
+      "last_seen": "2026-12-23T06:34:34.638Z",
       "claimed_modules": [
         "M-034"
       ],
@@ -1759,15 +1760,17 @@
     },
     "tab-e5fc4adca8412ca8": {
       "started_at": "2026-12-23T03:19:43.168Z",
-      "last_seen": "2026-12-23T05:45:31.680Z",
-      "claimed_modules": [],
+      "last_seen": "2026-12-23T06:34:34.638Z",
+      "claimed_modules": [
+        "M-035"
+      ],
       "completed_modules": [],
       "failed_modules": [],
       "skipped_modules": []
     },
     "tab-8d41f0c627287d65": {
       "started_at": "2026-12-23T03:20:27.038Z",
-      "last_seen": "2026-12-23T06:24:33.612Z",
+      "last_seen": "2026-12-23T06:34:34.638Z",
       "claimed_modules": [
         "M-021/F-122"
       ],
@@ -1777,7 +1780,7 @@
     },
     "tab-847ee978a01db271": {
       "started_at": "2026-12-23T03:24:11.667Z",
-      "last_seen": "2026-12-23T06:25:19.945Z",
+      "last_seen": "2026-12-23T06:34:34.638Z",
       "claimed_modules": [
         "M-033"
       ],
@@ -1801,7 +1804,7 @@
     },
     "tab-06ebe8504e8fd975": {
       "started_at": "2026-12-23T03:34:28.468Z",
-      "last_seen": "2026-12-23T06:24:33.612Z",
+      "last_seen": "2026-12-23T06:34:34.638Z",
       "claimed_modules": [
         "M-020/F-121"
       ],
@@ -1814,7 +1817,7 @@
     },
     "tab-f1e4e6e258d41aba": {
       "started_at": "2026-12-23T03:45:12.792Z",
-      "last_seen": "2026-12-23T06:26:10.164Z",
+      "last_seen": "2026-12-23T06:34:34.638Z",
       "claimed_modules": [
         "M-010/F-105"
       ],
@@ -1857,5 +1860,5 @@
       "skipped_modules": []
     }
   },
-  "version": 3140
+  "version": 3166
 }

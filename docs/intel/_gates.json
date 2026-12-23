@@ -138,6 +138,11 @@
     ],
     "M-034": [
       "pytest services/agent-orchestrator/tests/test/test_model_router.py services/agent-orchestrator/tests/test/test_model_recommendation.py services/agent-orchestrator/tests/test/test_usage_tier_ledger.py services/agent-orchestrator/tests/test/test_llm_tier_routing.py services/agent-orchestrator/tests/test/test_context_compression.py"
+    ],
+    "M-010/F-105": [
+      "pytest services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py",
+      "pytest services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py services/agent-orchestrator/tests/explorer/test_crawler_fixture.py services/agent-orchestrator/tests/explorer/test_element_form_fixture.py services/agent-orchestrator/tests/explorer/test_api_capture_har.py services/agent-orchestrator/tests/explorer/test_flow_graph_samples.py services/agent-orchestrator/tests/explorer/test_site_model_store.py",
+      "pytest services/agent-orchestrator/tests/test/test_mcp_binding.py services/agent-orchestrator/tests/test/test_explorer_crawler.py services/agent-orchestrator/tests/test/test_explorer_element_model.py services/agent-orchestrator/tests/test/test_explorer_api_capture.py services/agent-orchestrator/tests/test/test_explorer_flow_graph.py services/agent-orchestrator/tests/test/test_explorer_site_model_store.py services/agent-orchestrator/tests/browser/test_mcp_binding_adapter.py"
     ]
   },
   "retired": [

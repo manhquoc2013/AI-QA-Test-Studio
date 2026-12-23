@@ -2,11 +2,11 @@
 id: AM-c1fece1da57ccfbb
 kind: sdlc-run
 topic: M-025
-tags: ["M-025","code-reviewer"]
+tags: ["M-025","F-124","backend-developer"]
 importance: 0.5
-agent: code-reviewer
-created: 2026-12-21T02:15:45.403Z
-updated: 2026-12-21T02:55:20.890Z
+agent: backend-developer
+created: 2026-12-23T02:17:29.966Z
+updated: 2026-12-23T03:59:49.194Z
 ---
 
-[M-025] code-reviewer: B-1 closed at 09ba79541: `app/agents/runner_healer.py:340-376` now reads `vision_context["a11y_text"]` (legacy `text` fallback) and accepts `viewport` as `{"width","height"}` or a 2-sequence, normalising to `(w, h)`; new `tests/test/test_runner_healer_vision_hook.py:91-206` drives production `Runne…; B-2 closed at 09ba79541: `tests/test/test_context_compression.py:959-976` appends `*VISION_SETTING_KEYS` to the expected union while keeping the equality assertion; QA battery 2 (context compression + settings) 68/68 exit 0. `test_f045_runner_healer.py:381-384` uniquifies the canary `run_id`, asser…; Security core re-confirmed on the delta: default-off kill switch, fail-closed redaction before adapter, SecretMasker + PII mask before compressor/budget gate/adapter, `mask_messages` preserves image data URI and text-only payloads, no `build_patch`/`healing_patches`/diff in `app/vision/`, no image/…; Non-blocking suggestions: S-5 `runner_healer.py:352-371` malformed viewport silently defaults to `(300, 200)` instead of skipping the hook (fail-soft; `selector_matches` still gates); S-1 `capture.py:131` redaction verified before downscale, not re-verified on final bytes; S-2 `parse_bbox_norm` yie…; Gates: QA wave-2 receipts on 09ba79541 cited (21/21, 68/68, 75/75, 15/15; ruff and check_layers exit 0); reviewer scoped `ruff` on the four reworked files → All checks passed, exit 0. This seat holds no test-runner grant, so pytest execution evidence is QA's; B-1/B-2 c
+[M-025/F-124] backend-developer: WO-f124-assist implemented: `services/agent-orchestrator/app/vision/scan_assist.py` (D1..D5 constants/types, `has_unnamed_interactive_node`, `VisionScanAssist.assist`, `assist_scan_state`, `new_scan_run_id`, `AssistedElement`, `ScanAssistResult`) with additive re-exports in `app/vision/__init__.py`…; WO-f124-desktop-hook implemented (F-124 slice): `services/agent-orchestrator/app/targets/desktop.py` accepts trailing kw-only `vision_assist=None`, defaults fail-closed, calls the assist once per triggered state, appends assisted elements after a11y elements, carries aggregate `vision_assist` on `D…; Fresh slice receipt `run_call_00_ET_D09hedfMwLObIDp9ZJi05629` (`pytest tests/test/test_vision_scan_assist.py -q`, cwd `services/agent-orchestrator`): 7 passed, 7 total (exit 0).; Gates after last edit: `python -m ruff check app tests` → All checks passed! (exit 0); `python scripts/check_layers.py` → `check_layers: OK — 215 file(s) scanned, imports clean` (exit 0).; deferred (cross-lane, not a F-124 blocker): F-123 oracle `tests/test/test_target_desktop_scan.py:783` `assert "app.vision" not in source` still fails (receipt `run_call_00_JJ61MMOYDB3q0nfHLDfG4464`: 6 passed, 1 failed, AC-16/AC-18 relocation oracles passed on HEAD) — owned by the F-123 lane (`agent…; assumption: extra region keys are ignored rather than rejected (AC-25 allows ignore-or-reject, oracle expects ignore); labels masked via `mask_vision_text` (superset of `mask()`, PII per AC-27)
