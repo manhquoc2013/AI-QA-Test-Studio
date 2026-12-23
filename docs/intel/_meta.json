@@ -222,10 +222,10 @@
       "version": 3
     },
     "docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/_state.md": {
-      "content_hash": "sha256:69802f06555c49d241cc3614de0af4c62fda7136ffeb13de9595339a4c748e9d",
-      "last_modified": "2026-12-23T06:06:40Z",
+      "content_hash": "sha256:4d75354d6a3071b1291cc3193e93daa94286b774c0edca8c5dc76b11b9e498f4",
+      "last_modified": "2026-12-23T07:00:56Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:6db18fe5d40f84f2d1c67d97e7dc46540a1839d7a9ca0dea0f8474bef36b6bd9",
@@ -547,10 +547,10 @@
       "version": 3
     },
     "docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/_state.md": {
-      "content_hash": "sha256:539c3538e82a254794e5ffc955e051fd80c3ffd0ed1edc8fd0b5568ea237340a",
-      "last_modified": "2026-12-23T05:00:29Z",
+      "content_hash": "sha256:c0c056a25fb1f249403c7e490cd1c39ce9a6a804499cfc93e70a3f03024d2ee8",
+      "last_modified": "2026-12-23T07:05:55Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:e350ebba54f6fbf251e13e1df0f4b0fc5307c58bef9919da2364678e926879a9",
@@ -562,6 +562,17 @@
       "signed_blob": "40bcfe4de0e1a55d7b5adc536d5a34e38f2d61c7",
       "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 2
+    },
+    "docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:173f9820ac49e4759741a58f8894ac6a9cfea9dcd747190707c0c8e4fc64fc5b",
+      "last_modified": "2026-12-23T07:04:22Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "c5deb778e4ffd6e00b77a1c2e13776843d202e57",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
     },
     "docs/modules/M-021-mobile-target-core/qa/07-qa-report-w2.md": {
       "content_hash": "sha256:86014aeebff70fb9cd1e480a295edff75484b45921f36bf28c9f3cb83fedaf78",
