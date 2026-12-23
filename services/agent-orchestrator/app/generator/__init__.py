@@ -28,9 +28,12 @@ from app.generator.canonical import (
 from app.generator.case import CaseSet, generate_cases, persist_case_set, render_case_json
 from app.generator.coverage import (
     CoverageMatrix,
+    GAP_FILE,
     build_coverage_matrix,
     check_volume,
+    export_gaps,
     render_coverage_json,
+    write_gaps_json,
 )
 from app.generator.scenario import generate_scenarios, render
 from app.generator.script import BoundScript, write_bound_script
@@ -184,6 +187,15 @@ def generate_all(
     api_set = generate_api_tests(model)
     for api_case in api_set.cases:
         _write(f"api/test_{safe_segment(api_case.op_key, max_len=48)}.py", api_case.source)
+
+    gap_entries = export_gaps(
+        model,
+        scenarios=docs,
+        cases=case_set.cases,
+        api_cases=api_set.cases,
+    )
+    if write_gaps_json(root, gap_entries):
+        written.append(GAP_FILE)
 
     report = compute_bind_report(case_set.cases, scripts, api_set, model)
     _write("bind_report.json", render_bind_report(report))
