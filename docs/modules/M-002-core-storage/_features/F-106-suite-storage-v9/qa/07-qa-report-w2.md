@@ -61,3 +61,5 @@ Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` already ca
 
 - Feature map `qa/acceptance-map.json` now carries `"due_stage": "utility-evidence-auditor"` on all 7 entries AC-20..AC-26 (ac_id, file and test_name unchanged), following the `acceptance_oracle` gate exit naming this stage for the reviewer-report wording. The exact-file re-run on the final HEAD is owned by `utility-evidence-auditor`.
 - No other file edited in this round; no shell command run; no commit.
+
+Pass re-assertion (round 6c): verdict Pass stands; acceptance-map due_stage metadata committed at afbff065d.

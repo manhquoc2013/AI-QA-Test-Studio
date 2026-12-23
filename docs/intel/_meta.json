@@ -351,10 +351,10 @@
       "version": 3
     },
     "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/_state.md": {
-      "content_hash": "sha256:0647fe266854688a4776129d4180627176dd1c3e52ec52421486c1a5ab88c9df",
-      "last_modified": "2026-12-23T11:35:20Z",
+      "content_hash": "sha256:27a9e8df0ba5d9ba11e5ebbbbaf561dd3d98c1e7784f6ddbdf46eee6261c54fd",
+      "last_modified": "2026-12-23T11:43:32Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 7
+      "version": 8
     },
     "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:e13b91eb25174e92d200e33d179c76e8cc43cff6c6a370b616d094d176a3534b",
