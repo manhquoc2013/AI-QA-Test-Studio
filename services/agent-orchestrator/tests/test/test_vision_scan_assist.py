@@ -1240,3 +1240,172 @@ def test_ac27_zero_leak_scan_assist(tmp_path, caplog):
     assert "from knowledges" not in lowered_source
     assert "import knowledges" not in lowered_source
     assert "knowledges/" not in lowered_source
+
+
+def test_ac27_envelope_only_redaction_raw_capture_seam(tmp_path):
+    """AC-27 (VISION_ENVELOPE_REDACTION_DROPPED): envelope-only sensitive nodes."""
+    mod = _scan_assist()
+    fix = secret_fixture()
+
+    # (1) password (by role) + PII text node exist ONLY in the envelope; the
+    # RawCapture seam returns an empty meta (no meta elements), so the region
+    # list must come from the envelope and both boxes must be blacked out.
+    envelopes = _desktop_envelopes()
+    home = envelopes["home"]
+    password_box = (40, 80, 60, 20)
+    pii_box = (40, 120, 100, 16)
+    home["nodes"].append(
+        {
+            "ref": "@snap-home:e4",
+            "role": "password",
+            "name": "Secret field",
+            "value": "",
+            "bounds_px": list(password_box),
+            "enabled": True,
+            "clickable": False,
+            "depth": 1,
+            "parent_ref": None,
+        }
+    )
+    home["nodes"].append(
+        {
+            "ref": "@snap-home:e5",
+            "role": "text",
+            "name": "account",
+            "value": fix["text"],
+            "bounds_px": list(pii_box),
+            "enabled": True,
+            "clickable": False,
+            "depth": 1,
+            "parent_ref": None,
+        }
+    )
+    raw_png = make_png(300, 200)
+    capture = _Capture(raw_png)  # meta.elements is empty: nothing comes from the seam
+    client = ScriptedLLM(
+        [_reply([{"bbox_norm": list(UNNAMED_REGION), "label": "VisionSave"}])]
+    )
+    conn, _ = _fresh_db(tmp_path / "envelope")
+    settings = _settings(conn, enabled=True, binding=BINDING)
+    result = _assist(mod, conn, settings, capture=capture, client=client).assist(
+        _request(
+            mod,
+            envelope=home,
+            url="desktop://prof/envelope",
+            client=client,
+            capture=capture,
+        )
+    )
+    assert result.outcome == "RESOLVED"
+    assert len(capture.calls) == 1 and len(client.chat_calls) == 1
+    rows = _traces(conn)
+    assert len(rows) == 1 and rows[0][9] == "RESOLVED" and rows[0][8] == 1
+    user_content = client.chat_calls[0]["messages"][-1]["content"]
+    data_uri = image_part(user_content)["image_url"]["url"]
+    sent = base64.b64decode(data_uri.split(",", 1)[1])
+    assert sent != raw_png
+    width, height, pixels = png_decode(sent)
+    assert (width, height) == (300, 200)
+    for box in (password_box, pii_box):
+        bx, by, bw, bh = box
+        for y in range(by, by + bh):
+            for x in range(bx, bx + bw):
+                assert pixels[y][x] == (0, 0, 0), (
+                    f"envelope-only sensitive region not redacted at {x},{y}"
+                )
+    assert pixels[20][250] == (255, 255, 255)
+
+    # (2) an invalid envelope-only region fails closed: out-of-viewport bounds
+    # and a non-positive-area bound both yield REDACTION_FAILED, one row, no call.
+    invalid_cases = [
+        ("overflow", [290, 190, 50, 50]),
+        ("zero_area", [0, 0, 0, 0]),
+    ]
+    for name, bounds in invalid_cases:
+        bad_envelopes = _desktop_envelopes()
+        bad_home = bad_envelopes["home"]
+        bad_home["nodes"].append(
+            {
+                "ref": "@snap-home:e4",
+                "role": "password",
+                "name": "Bad field",
+                "value": "",
+                "bounds_px": list(bounds),
+                "enabled": True,
+                "clickable": False,
+                "depth": 1,
+                "parent_ref": None,
+            }
+        )
+        bad_conn, _ = _fresh_db(tmp_path / f"invalid-{name}")
+        bad_settings = _settings(bad_conn, enabled=True, binding=BINDING)
+        bad_capture = _Capture(make_png(300, 200))
+        bad_client = ScriptedLLM([_reply([])])
+        bad_result = _assist(
+            mod, bad_conn, bad_settings, capture=bad_capture, client=bad_client
+        ).assist(
+            _request(
+                mod,
+                envelope=bad_home,
+                url=f"desktop://prof/invalid-{name}",
+                client=bad_client,
+                capture=bad_capture,
+            )
+        )
+        assert bad_result.outcome == "REDACTION_FAILED", name
+        assert bad_result.elements == ()
+        assert bad_client.calls == []
+        bad_rows = _traces(bad_conn)
+        assert len(bad_rows) == 1 and bad_rows[0][9] == "REDACTION_FAILED"
+        assert bad_rows[0][7] is None
+
+    # (3) a password node matched by accessible name only (role is a plain
+    # textbox, no "password" in the role) is still redacted.
+    name_envelopes = _desktop_envelopes()
+    name_home = name_envelopes["home"]
+    name_box = (150, 80, 60, 20)
+    name_home["nodes"].append(
+        {
+            "ref": "@snap-home:e4",
+            "role": "textbox",
+            "name": "Password",
+            "value": "",
+            "bounds_px": list(name_box),
+            "enabled": True,
+            "clickable": False,
+            "depth": 1,
+            "parent_ref": None,
+        }
+    )
+    name_raw = make_png(300, 200)
+    name_capture = _Capture(name_raw)
+    name_client = ScriptedLLM(
+        [_reply([{"bbox_norm": list(UNNAMED_REGION), "label": "VisionSave"}])]
+    )
+    name_conn, _ = _fresh_db(tmp_path / "name-only")
+    name_settings = _settings(name_conn, enabled=True, binding=BINDING)
+    name_result = _assist(
+        mod, name_conn, name_settings, capture=name_capture, client=name_client
+    ).assist(
+        _request(
+            mod,
+            envelope=name_home,
+            url="desktop://prof/name-only",
+            client=name_client,
+            capture=name_capture,
+        )
+    )
+    assert name_result.outcome == "RESOLVED"
+    name_content = name_client.chat_calls[0]["messages"][-1]["content"]
+    name_uri = image_part(name_content)["image_url"]["url"]
+    name_sent = base64.b64decode(name_uri.split(",", 1)[1])
+    assert name_sent != name_raw
+    n_width, n_height, name_pixels = png_decode(name_sent)
+    assert (n_width, n_height) == (300, 200)
+    nx, ny, nw, nh = name_box
+    for y in range(ny, ny + nh):
+        for x in range(nx, nx + nw):
+            assert name_pixels[y][x] == (0, 0, 0), (
+                f"accessible-name password region not redacted at {x},{y}"
+            )
+    assert name_pixels[20][250] == (255, 255, 255)
