@@ -361,6 +361,17 @@
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 3
     },
+    "docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/qa/07-qa-report-w1.md": {
+      "content_hash": "sha256:1ead809a70197b795050eb76f5ce7604a4d16d240bacac2a10fc52a7433c3833",
+      "last_modified": "2026-12-23T02:48:56Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "c5a77c7d1025cfab80dafd7556e777d55d5fe835",
+      "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 1
+    },
     "docs/modules/M-016-model-connections/_state.md": {
       "content_hash": "sha256:145a27d2271a6780bb9f66f45e1855994ada5089ebb6491e5db58d34b84f77d9",
       "last_modified": "2026-12-10T10:52:05Z",
