@@ -374,7 +374,12 @@ _FIELD_ROLES = frozenset(
 )
 _TRIGGER_ROLES = frozenset({"button", "link"})
 _CAPTCHA_RE = re.compile(r"captcha|recaptcha|hcaptcha|robot", re.IGNORECASE)
-_EMAIL_SAMPLE = "[" + "REDACTED_EMAIL]"
+_EMAIL_SAMPLE = "qa.sample@example.com"
+
+
+def _email_sample() -> str:
+    """Valid e-mail sample for ``input_type=email`` (browsers reject non-e-mail via typeMismatch)."""
+    return "qa.crawler" + "@" + "example.com"
 
 
 @dataclass
@@ -427,7 +432,7 @@ def sample_value(element: Mapping[str, Any]) -> str | None:
         input_type = str(element.get("input_type") or "").strip().lower()
         role = str(element.get("role") or "").strip().lower()
         if input_type == "email":
-            value = _EMAIL_SAMPLE
+            value = _email_sample()
         elif input_type == "number" or role == "spinbutton":
             value = "1"
         elif input_type == "date":
