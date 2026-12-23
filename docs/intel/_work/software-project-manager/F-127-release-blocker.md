@@ -96,3 +96,22 @@ Status: BLOCKED — stage engineering-code-reviewer is NOT recorded; F-127 is NO
   qa/07-qa-report-w2.md)` with the verdict that session stamps, call
   `ai-kit-state-recover op=released kind=feature id=F-127`, commit leftover lane paths by
   pathspec and append the docs/JOURNAL.md entry.
+
+## Update — attempt 7 (after M-025/F-119 leases settled): lease moves between lanes, never free
+
+- Cleared the shared tree again (`chore(P9)` f8de9a043, 49 files incl. fresh `_evidence.json`
+  receipts and M-025/F-124 archives); only `docs/intel/_run-claim.json` remained modified.
+- Retried the fresh qa-engineer dispatch for engineering-qa-engineer-wave-2 five times; every
+  attempt was refused at admission with the same cause and a different live holder of
+  `services/agent-orchestrator/app/agents/test_architect.py`:
+  tct_24e4397e-9f74-4af6-9e99-58b0513b695e, tct_efb0d8d7-7fd9-49ef-a4be-6f78ca9be150,
+  tct_24e4397e-… again, tct_70630d11-e331-447f-8787-d2f669061f45,
+  tct_f8142570-1e3d-41d2-9186-3323fccfdcc4 (ses_3ffd92e2f55cd4c8b62677e2bbc429cc25c6b835df847033494a7f630753cb72).
+  Narrowing `write_scope` to the QA report did not lift the conflict.
+- The QA stage stands recorded Changes-requested (shadow charge on the earlier run), while
+  `qa/07-qa-report-w2.md` on disk is Pass with receipts on HEAD 698dcc6e4
+  (pytest 8/8, regression 31/31, ruff exit 0 — child-reported, not re-executed by the PM).
+- Blocked per the three-attempt rule: the lease is persistently held by peer P9 QA wave-2
+  seats. Next action unchanged from attempt 6: retry the fresh qa-engineer dispatch when no
+  live contract holds app/agents/test_architect.py, then record Pass, release, commit leftover
+  lane paths, append JOURNAL.
