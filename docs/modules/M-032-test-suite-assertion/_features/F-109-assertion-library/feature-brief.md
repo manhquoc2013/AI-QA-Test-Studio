@@ -1,18 +1,25 @@
 ---
 id: F-109
-name: "Reusable Assertion Library"
+name: Reusable Assertion Library
 slug: assertion-library
 module-id: M-032
 status: proposed
 classification: local
 priority: medium
-created: "2026-12-22T09:01:41Z"
-last-updated: "2026-12-23T00:00:00Z"
+created: 2026-12-22T09:01:41Z
+last-updated: 2026-12-23T05:53:04Z
 locked-fields: []
 version: 2
 consumed_by_modules: []
+source-paths:
+  - services/agent-orchestrator/app/generator/assertions.py
+  - services/agent-orchestrator/app/schemas/test_artifact.py
+  - services/agent-orchestrator/app/browser/pom_codegen.py
+  - services/agent-orchestrator/app/generator/api_test.py
+  - services/agent-orchestrator/app/generator/case.py
+  - services/agent-orchestrator/tests/test/test_m032_assertion_library.py
+  - services/agent-orchestrator/tests/test/test_assertion_library.py
 ---
-
 # Feature: Reusable Assertion Library
 
 ## Description
