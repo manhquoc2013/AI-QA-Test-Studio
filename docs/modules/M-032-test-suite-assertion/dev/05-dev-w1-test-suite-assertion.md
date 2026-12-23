@@ -1,33 +1,31 @@
-# M-032 wave 1 — backend delivery (rework 2: finding closure)
+# M-032 wave 1 — backend delivery (rework 3: QA wave-2 gate finding closure)
 
 ## Work orders delivered
-- WO-suite-api → `implemented`: closed `422-FIELD-ABSENT-ON-SERVICE-REFUSALS` and the SEC-M032-05 401-membership-route gap.
-- WO-assertion-lib → `implemented` (closed at `dd628afed`, re-verified on disk): `API_NODE_CHECK_MISSING` + `MALFORMED-EMPTY-HINT-FALLBACK` stay closed.
+- WO-suite-api → `implemented` (unchanged this round; all findings previously closed remain green).
+- WO-assertion-lib → `implemented` (unchanged this round; `API_NODE_CHECK_MISSING` + `MALFORMED-EMPTY-HINT-FALLBACK` stay closed).
 
 ## Files changed
-`app/suites/router.py:48-53` (`_refusal` adds static `field` on 422); `app/suites/service.py:24-78` (`SuiteError.field=""`; `InvalidRequestError.field="body"`; `CaseNotInProjectError`/`MembershipMismatchError.field="case_ids"`); `tests/test/test_suites_api.py` (`_typed` requires non-blank `field` on 422, pins `case_ids`, 401-before-SQL probe covers POST/PUT/DELETE membership routes).
+None this round. The single QA wave-2 finding (`white_box_suite · white-box-suite-incomplete`: `docs/intel/_gates.json` lacked `white_box_scopes.M-032`) was a gate-declaration issue owned and fixed by qa-engineer in commit `56ba4e987` (two bounded M-032 commands); no product or test file changed. Verified `git status --porcelain -- services/agent-orchestrator` is empty and `git diff --stat 672093c1d HEAD -- services/agent-orchestrator/app services/agent-orchestrator/tests` is empty (code identical to the QA-validated revision).
 
 ## Finding disposition
-- `API_NODE_CHECK_MISSING` — closed: `render_api_test_file` calls `assert_no_injected_nodes(tree, allowed_imports=API_ALLOWED_IMPORTS)` (`app/generator/api_test.py:151`), `getattr` in `_FORBIDDEN_NAMES` (`app/browser/pom_codegen.py:29`), producer test `tests/test/test_assertion_library.py:163`.
-- `MALFORMED-EMPTY-HINT-FALLBACK` — closed at `app/generator/case.py:104-124`; reserved prefixes keep their kind and refuse typed.
-- `422-FIELD-ABSENT-ON-SERVICE-REFUSALS` — fixed: 422 details are `{code,message,field}`; non-422 stays `{code,message}`; oracle `_assert_typed_in` accepts the shape.
-- SEC-M032-05 untested edge — fixed: 401-before-SQL probe now covers all 8 `/suites*` routes, 0 SQL statements.
-- `MALFORMED-HINT-ABORTS-CASE-SET` (reviewer suggestion, `app/generator/case.py`, outside write scope, oracle AC-11 accepts `ValidationError`) — left non-blocking.
-- `JSON-PATH-EXPECTED-IS-STRING` — spec decision, owner `engineering-solution-designer`; NFR-5 p95 probe 5.81 ms (QA wave-2), owner `qa-engineer`.
+- `white_box_suite · white-box-suite-incomplete` — closed: `docs/intel/_gates.json` → `white_box_scopes.M-032` now declares the 4-file M-032 pytest command and the M-002/M-011 suite-storage/assertion regression command; QA wave-2 report on disk (`qa/07-qa-report-w2.md`) re-issued as Pass with `blocking_findings: []`, 12/12 AC, defects none.
+- `422-FIELD-ABSENT-ON-SERVICE-REFUSALS` / SEC-M032-05 401 edge — stay closed (27/27 exact M-032 tests green).
+- `API_NODE_CHECK_MISSING` / `MALFORMED-EMPTY-HINT-FALLBACK` — stay closed (38/38 assertion + generator battery green).
 
-## Tests owed / receipts (cwd `services/agent-orchestrator`)
-- `pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py -q` → 27 passed, exit 0 (`run_call_00_zj7N7HIHEMIMtW1NpzTU3749`).
-- `pytest tests/test/test_suites_api.py -q` → 5 passed, exit 0 (`run_call_01_ldID4799acy4MDVTFRQ98558`).
+## Tests owed / receipts (cwd `services/agent-orchestrator`, fresh this round)
+- `pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py -q` → 27 passed, exit 0 (`run_call_01_D0CsJNQ04YfIeByG6HkL8037`).
+- `pytest tests/test/test_assertion_library.py tests/test/test_generator_case_schema.py tests/test/test_generator_script.py tests/test/test_generator_api_test.py tests/test_pom_codegen.py -q` → 38 passed, exit 0 (`run_call_00_zwhPrAxFulgG7KuuU0vG7593`) — WO-assertion-lib verify list (note `test_pom_codegen.py` lives at `tests/test_pom_codegen.py`, not under `tests/test/`).
+- `pytest tests/test/test_suites_api.py -q` → 5 passed, exit 0 (`run_call_01_bAT35EvchTsNG27x7tle3218`) — WO-suite-api verify command.
 
 ## Build, lint and typecheck
-- `python -m ruff check app tests` → `All checks passed!`, exit 0. `python scripts/check_layers.py` (repo root) → `OK — 235 file(s) scanned, imports clean`, exit 0.
+- `python -m ruff check app tests` (`services/agent-orchestrator`) → `All checks passed!`, exit 0. `python scripts/check_layers.py` (repo root) → `check_layers: OK — 235 file(s) scanned, imports clean`, exit 0.
 - typecheck: NONE for Python.
 
 ## Data and contract changes
-none — additive static `field` on 422 per DR-1 line 28; rollback = revert `_refusal` field emission.
+none — no schema, route, event or field change this round; existing additive `field` on 422 rollback remains revert `_refusal` field emission.
 
 ## Method
-DR-1 line 28 ("422 adds `field`", static vocabulary, never submitted input): router reads the field hint from the typed `SuiteError` class and emits it only for 422.
+DR-1 line 28 and DR-2 as designed; this round is re-verification only after QA's gate declaration, with exact-file receipts re-run on the current tree.
 
 ## Open risks
 - `MALFORMED-HINT-ABORTS-CASE-SET` suggestion — outside this write scope; owner backend-developer on next WO-assertion-lib touch.
