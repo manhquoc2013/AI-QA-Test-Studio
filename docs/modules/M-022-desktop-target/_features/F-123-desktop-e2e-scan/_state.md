@@ -5,9 +5,10 @@ module-id: M-022
 pipeline-type: sdlc
 status: in-progress
 depends-on: []
-blocked-by: []
+blocked-by:
+  - engineering-backend-developer-wave-1
 created: 2026-12-22T09:02:10Z
-last-updated: 2026-12-23T03:31:28Z
+last-updated: 2026-12-23T04:47:28Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:10Z
@@ -46,11 +47,11 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T03:13:00Z
   engineering-backend-developer-wave-1:
-    verdict: Pass
-    artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/dev/05-dev-w1-F-123-desktop-e2e-scan.md
+    verdict: Blocked
+    artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/dev/05-dev-w1-f-123-desktop-e2e-scan.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T03:31:27Z
+    completed-at: 2026-12-23T04:47:28Z
   engineering-code-reviewer:
     verdict: Changes-requested
     artifact: docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/reviewer/08-review-report.md
@@ -119,7 +120,7 @@ review-rounds:
 - engineering-business-analyst: Pass (2026-12-23)
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
-- engineering-backend-developer-wave-1: Pass (2026-12-23)
+- engineering-backend-developer-wave-1: Blocked (2026-12-23)
 - engineering-code-reviewer: Changes-requested (2026-12-23)
 - engineering-qa-engineer-wave-2: running (started 2026-12-23 03:14Z)
 
@@ -131,13 +132,15 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1109 min against a triage budget of 22 min (its share of 306 min shared by 14 modules) (50.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+⛔ BLOCKED at `engineering-backend-developer-wave-1` — a stage returned a blocking verdict (Blocked/Fail) and the pipeline is HALTED. The run will NOT auto-advance. RECOVERY (owned by the orchestrator `software-project-manager`, best-first): (1) if the blocking finding is real, resume the seat that owns it with the finding, re-run that stage, then record the verdict its re-run stamps to lift the halt; (2) if the stage was routed or sequenced wrongly, rewind it — `ai-kit-state-recover op=stage_rollback kind=module id=F-123 stage=engineering-backend-developer-wave-1` — and re-dispatch from there; (3) if the acceptance genuinely cannot hold, close it out by releasing the module as failed. All three END the halt; waiting does not, and no operator approval is required for any of them. Waiting is also bounded by a clock: the engine reminds the session holding the claim once the pipeline has been idle past its configured warning window, `ai-kit sdlc stalled` lists every pipeline idle past a threshold, and when no session holds it `ai-kit sdlc state update --op close_stalled` closes it as failed with a recorded reason.
 
 ## Active Blockers
 
-none
+⛔ 1 blocking stage(s) — the pipeline is HALTED and will not auto-advance. See Next Action for the recovery.
+
+| Blocked stage | Recorded verdict |
+|---|---|
+| engineering-backend-developer-wave-1 | Blocked |
 
 ## Wave Tracker
 

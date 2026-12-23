@@ -7,9 +7,10 @@ depends-on:
   - M-011
   - M-013
   - M-030
-blocked-by: []
+blocked-by:
+  - engineering-backend-developer-wave-1
 created: 2026-12-22T08:58:53Z
-last-updated: 2026-12-23T04:02:25Z
+last-updated: 2026-12-23T04:46:48Z
 current-stage: engineering-backend-developer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:53Z
@@ -48,14 +49,20 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T03:02:09Z
+  engineering-backend-developer-wave-1:
+    verdict: Blocked
+    artifact: docs/modules/M-035-self-learning/dev/05-dev-w1-m035-misunderstanding.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T04:46:45Z
 kpi:
-  tokens-total: 17838527
+  tokens-total: 20239956
   cycle-time-start: 2026-12-22T08:58:53Z
   tokens-by-stage:
     engineering-business-analyst: 3357226
     engineering-solution-designer: 2766606
     engineering-qa-engineer-wave-1: 7202670
-    engineering-backend-developer-wave-1: 4512025
+    engineering-backend-developer-wave-1: 2401429
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -65,8 +72,8 @@ kpi:
     engineering-business-analyst: 0.0939
     engineering-solution-designer: 0.0692
     engineering-qa-engineer-wave-1: 0.1665
-    engineering-backend-developer-wave-1: 0.1116
-  cost-usd: 0.44120000000000004
+    engineering-backend-developer-wave-1: 0.0595
+  cost-usd: 0.5007
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -116,7 +123,7 @@ Harness tự học/tự tối ưu: đóng vòng coverage MISSING → tự sinh c
 - engineering-business-analyst: Pass (2026-12-23)
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
-- engineering-backend-developer-wave-1: running (started 2026-12-23 04:02Z)
+- engineering-backend-developer-wave-1: Blocked (2026-12-23)
 - engineering-qa-engineer-wave-2: queued
 - engineering-code-reviewer: queued
 
@@ -124,17 +131,19 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-backend-developer-wave-1** — Ready to start. Input: `docs/modules/M-035-self-learning/module-brief.md`.
+**engineering-backend-developer-wave-1** — ⛔ BLOCKED. This stage returned a blocking verdict; the pipeline is HALTED here and will NOT auto-advance until the blocker is resolved and the stage is re-recorded with a passing verdict.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1144 min against a triage budget of 77 min (its share of 306 min shared by 4 modules) (14.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-backend-developer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+⛔ BLOCKED at `engineering-backend-developer-wave-1` — a stage returned a blocking verdict (Blocked/Fail) and the pipeline is HALTED. The run will NOT auto-advance. RECOVERY (owned by the orchestrator `software-project-manager`, best-first): (1) if the blocking finding is real, resume the seat that owns it with the finding, re-run that stage, then record the verdict its re-run stamps to lift the halt; (2) if the stage was routed or sequenced wrongly, rewind it — `ai-kit-state-recover op=stage_rollback kind=module id=M-035 stage=engineering-backend-developer-wave-1` — and re-dispatch from there; (3) if the acceptance genuinely cannot hold, close it out by releasing the module as failed. All three END the halt; waiting does not, and no operator approval is required for any of them. Waiting is also bounded by a clock: the engine reminds the session holding the claim once the pipeline has been idle past its configured warning window, `ai-kit sdlc stalled` lists every pipeline idle past a threshold, and when no session holds it `ai-kit sdlc state update --op close_stalled` closes it as failed with a recorded reason.
 
 ## Active Blockers
 
-none
+⛔ 1 blocking stage(s) — the pipeline is HALTED and will not auto-advance. See Next Action for the recovery.
+
+| Blocked stage | Recorded verdict |
+|---|---|
+| engineering-backend-developer-wave-1 | Blocked |
 
 ## Wave Tracker
 

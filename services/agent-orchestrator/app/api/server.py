@@ -84,6 +84,7 @@ from app.api.mcp_connections_router import router as mcp_connections_router
 from app.api.mcp_policy_router import router as mcp_policy_router
 from app.models.provider_probe import ProbeCache
 from app.repository.repository import Repository
+from app.suites.router import router as suites_router
 from app.mcp.lifecycle import McpLifecycle
 from app.settings.registry import (
     DEFAULT_SETTING_KEYS,
@@ -161,7 +162,7 @@ SHIPPED_SETTING_KEYS: tuple[SettingKey, ...] = (
     + LEARNING_SETTING_KEYS
     # M-013/F-118: ``evidence.video.enabled`` — opt-in Playwright video, default off.
     + EVIDENCE_SETTING_KEYS
-    # M-034/F-112: ``models.tier_bindings`` — tier -> binding map, default {}.
+    # M-034/F-112: ``models.routing_bindings`` — tier -> binding map, default {}.
     + ROUTER_SETTING_KEYS
     # M-034/F-113: ``models.recommend.*`` — recommendation thresholds (defaults).
     + tuple(RECOMMEND_SETTING_KEYS.values())
@@ -528,6 +529,9 @@ def create_app(    *,
     # same single gate, mounted exactly once each (SEC-M030-01).
     app.include_router(eval_router, dependencies=[Depends(_require_settings_token)])
     app.include_router(scorecard_router, dependencies=[Depends(_require_settings_token)])
+    # M-032 / F-108: TestSuite CRUD, membership and run-design behind the same
+    # single gate, mounted exactly once (TM-1 / SEC-M032-01).
+    app.include_router(suites_router, dependencies=[Depends(_require_settings_token)])
 
     @app.websocket("/ws")
     async def ws_bridge(websocket: WebSocket) -> None:

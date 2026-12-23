@@ -1,18 +1,23 @@
 ---
 id: F-112
-name: "Role-Tier Model Router"
+name: Role-Tier Model Router
 slug: role-tier-router
 module-id: M-034
 status: proposed
 classification: local
 priority: medium
-created: "2026-12-22T09:01:44Z"
-last-updated: "2026-12-23T00:00:00Z"
+created: 2026-12-22T09:01:44Z
+last-updated: 2026-12-23T04:47:21Z
 locked-fields: []
 version: 1
 consumed_by_modules: []
+source-paths:
+  - services/agent-orchestrator/app/llm/router.py
+  - services/agent-orchestrator/app/llm/binding_resolver.py
+  - services/agent-orchestrator/app/llm/factory.py
+  - services/agent-orchestrator/app/agents/runtime.py
+  - services/agent-orchestrator/tests/test/test_model_router.py
 ---
-
 # Feature: Role-Tier Model Router
 
 ## Description
