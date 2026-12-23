@@ -987,9 +987,9 @@ def test_f080_ac7_shipped_composition_keeps_existing_keys_and_adds_context_compr
         *STORAGE_SETTING_KEYS,
         # M-023 / F-081: memory.* merged into the shipped catalog.
         *MEMORY_SETTING_KEYS,
-        # M-030 / F-127: evaluation.cross_model.* merged into the shipped catalog.
+        # M-030 / F-127: evaluation.cross_model.enabled merged into the shipped catalog.
         *EVALUATION_SETTING_KEYS,
-        # M-013 / F-118: evidence.video.* merged into the shipped catalog.
+        # M-013 / F-118: evidence.video.enabled merged into the shipped catalog.
         *EVIDENCE_SETTING_KEYS,
     ]
     keys = [spec.key for spec in SHIPPED_SETTING_KEYS]
