@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:01:27Z
-last-updated: 2026-12-23T05:46:56Z
+last-updated: 2026-12-23T06:01:34Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:01:27Z
@@ -50,6 +50,39 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T05:46:54Z
+  engineering-code-reviewer:
+    verdict: Changes-requested
+    artifact: docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    blockers:
+      - code: B1
+        description: "Happy flow scenario (and exception anchor) reuses all `probe.edges`, including edges whose trigger element is absent, emitting steps bound to a non-existent element (AC-9/AC-37 violation). Filter to trigger-resolvable edges; add a regression test with an orphan edge. Next action: developer rework."
+        request_ref: AC-37
+        check: python C:\Users\quoctm\AppData\Local\Temp\ai-studio\sessions\0eea9a579500ba36ae08c346e0508c42abb9f540ae49ee01a2e942f135704f91\repro_f107.py
+        task_id: ses_2a4598a76c7b3c33f08806734df2bb260c26145e6b957bbf9ff337f03f72e4ae
+      - code: B2
+        description: "MISSING edge entries get `no_case` from `_probe_for` (no edge branch) and `export_gaps` dedupe suppresses the matrix's `element_missing` / `dangling_scenario_ref` reason. Probe edge evidence or prefer the specific matrix reason; add a gap-reason assertion. Next action: developer rework."
+        request_ref: AC-35
+        check: python C:\Users\quoctm\AppData\Local\Temp\ai-studio\sessions\0eea9a579500ba36ae08c346e0508c42abb9f540ae49ee01a2e942f135704f91\repro_f107.py
+        task_id: ses_2a4598a76c7b3c33f08806734df2bb260c26145e6b957bbf9ff337f03f72e4ae
+      - code: B3
+        description: "`_default_doc` swallows bare `Exception` (including typed `OrphanStepError`), silently dropping all default edge cases for that flow. Catch only the typed error and surface a reason, or propagate. Next action: developer rework."
+        request_ref: AC-37
+        check: python C:\Users\quoctm\AppData\Local\Temp\ai-studio\sessions\0eea9a579500ba36ae08c346e0508c42abb9f540ae49ee01a2e942f135704f91\repro_f107.py
+        task_id: ses_2a4598a76c7b3c33f08806734df2bb260c26145e6b957bbf9ff337f03f72e4ae
+    completed-at: 2026-12-23T06:01:34Z
+    rework-receipt:
+      checkpoint: msg_2a17d9f50001qa6A2fuwFKLaaV
+      targets:
+        - engineering-backend-developer-wave-1
+      invalidated: []
+      round: 1
+      upstream:
+        - engineering-backend-developer-wave-1
+        - engineering-solution-designer
+        - engineering-qa-engineer-wave-1
+        - engineering-business-analyst
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:01:27Z
@@ -74,6 +107,7 @@ feature-req: |
 clarification-notes: ""
 review-rounds:
   engineering-qa-engineer-wave-1: 5
+  engineering-code-reviewer: 1
 ---
 # Pipeline State: Coverage Oracle Constrained Generation
 
@@ -87,8 +121,8 @@ review-rounds:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
+- engineering-code-reviewer: Changes-requested (2026-12-23)
 - engineering-qa-engineer-wave-2: running (started 2026-12-23 05:46Z)
-- engineering-code-reviewer: running (started 2026-12-23 05:46Z)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
@@ -98,7 +132,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1245 min against a triage budget of 44 min (its share of 306 min shared by 7 modules) (28.5x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1260 min against a triage budget of 44 min (its share of 306 min shared by 7 modules) (28.8x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
