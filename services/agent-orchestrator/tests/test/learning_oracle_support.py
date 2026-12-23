@@ -80,13 +80,16 @@ JUDGE_HOST = "judge.m035.test"
 INSECURE_HOST = "insecure.m035.test"
 FALLBACK_HOST = "fallback.m035.test"
 
-#: Oracle fixture tables this test seeds itself (raw sentinels live there on purpose).
+#: Oracle fixture tables the tests seed themselves (raw sentinels live there on
+#: purpose). The six SiteModelStore tables are the v2 migration shapes in
+#: ``app/storage/migrations.py`` (``_SITE_MODEL_V2``).
 SEEDED_INPUT_TABLES = (
-    "site_elements",
-    "site_flow_edges",
-    "site_flows",
-    "site_pages",
     "site_models",
+    "pages",
+    "elements",
+    "flows",
+    "flow_edges",
+    "api_ops",
     "document_chunks_fts",
     "document_chunks_fts_data",
     "document_chunks_fts_idx",
