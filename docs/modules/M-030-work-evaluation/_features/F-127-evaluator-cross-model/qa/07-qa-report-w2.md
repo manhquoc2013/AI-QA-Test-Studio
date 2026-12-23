@@ -5,8 +5,8 @@ stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
 date: 2026-12-23
-validation_revision: 698dcc6e4b7bf7505e4d3dc051162d93acc606f0
-executed_revision: 698dcc6e4b7bf7505e4d3dc051162d93acc606f0
+validation_revision: ca1f4f8216bcec6d81e82c5e03f0ac1abd8cd8e9
+executed_revision: ca1f4f8216bcec6d81e82c5e03f0ac1abd8cd8e9
 candidate: 46bac4433 + f0a62deef (QA test fixes carried in 5bfdc8371)
 ---
 # F-127 — QA wave 2: Pass on 698dcc6e4
@@ -45,3 +45,5 @@ Edited: this report only. Source/reviewer untouched. Carry-over reviewer notes: 
 
 ## Verdict
 Pass — AC-14..AC-20 green on HEAD `698dcc6e4` with fresh receipts (8/8 + 31/31), ruff clean, F-127 bytes unchanged from the QA-tested candidate.
+
+Re-emitted (no-shell) for validation revision ca1f4f821: F-127 bytes unchanged since 698dcc6e4; receipts cited from that run, not re-run this attempt.
