@@ -1,28 +1,22 @@
-# M-029/F-126 QA wave-2 blocker — attempt 7 (2026-12-23 ~10:25Z / 17:25+07)
+# M-029/F-126 QA wave-2 blocker — attempt 8 (2026-12-23 ~10:40Z / 17:40+07)
 
-## State now (machine)
-- Claim: `M-029/F-126` held (tab-fc83e06f9d3cf672).
-- `current-stage = engineering-qa-engineer-wave-2`; queue `[engineering-qa-engineer-wave-2]` (code-reviewer already Pass).
-- `engineering-code-reviewer`: **Pass recorded** (09:41:13Z, artifact `reviewer/08-review-report.md`, candidate c364e3380; ruff + check_layers green; AC-19..AC-24 mapped; F126-R1/R2 non-blocking).
-- `engineering-qa-engineer-wave-2`: recorded **Changes-requested** (round 2 of the rework ladder) — NOT a product defect: engine `[seat-mutation]` shadow charge on the shared tracked ledger `docs/intel/_run-claim.json` (other lanes' claims/heartbeats changed it while the qa-engineer seat ran). The seat's own envelope was **Pass/high**:
-  - candidate `074db5fe51ef0e8f24bb445dbffa35c0984ca558` (ancestor of HEAD, F-126 files byte-identical to wave-1's `de724efc3`);
-  - `pytest test_usage_tier_ledger.py test_usage_ledger.py test_budget_guard.py test_usage_migration_v8.py -q` → 83 passed (run_call_00_VdBk2AiGcmF8HOsIEUeo0705);
-  - `pytest test_pricing_catalog.py -q` → 7 passed (run_call_01_CjUvNrOJzOTTZlpwPHD63084);
-  - `python -m ruff check app tests` → exit 0; acceptance map 33/33; AC-24 holds (M-034 key = `models.routing_bindings`).
-- `qa/07-qa-report-w2.md` exists, committed, verdict Pass, candidate 074db5fe5.
-- Two earlier qa-engineer seats (ses_2c21fbb1 attempt 6, ses_6200ac0c attempt 7) hit the same shadow charge on `docs/intel/_run-claim.json`.
+## State (machine)
+- Claim held (tab-fc83e06f9d3cf672). `current-stage = engineering-qa-engineer-wave-2`; queue ready level = `[engineering-qa-engineer-wave-2]` only.
+- `engineering-code-reviewer`: **Pass recorded** on candidate `ac830eb30ff86fe8cef75d2f1aae91f033062f5d` (rev `43134f31c`); earlier report archived (replan).
+- `engineering-solution-designer`: **Pass recorded** 10:34:02Z — `design/00-design-plan.md` replan round 2 (no design change, S1–S5 untouched; SEAT_MUTATION_SHADOW deferred as infra).
+- `engineering-qa-engineer-wave-2`: recorded **Changes-requested round 3** with one blocker `SEAT_MUTATION_SHADOW` (engine seat-mutation shadow charge on shared tracked `docs/intel/_run-claim.json`; no product/ocean defect). Report `qa/07-qa-report-w2.md` is verdict **Pass**: 83 passed (run_call_01_zc6EhRQBUkBOwxy6zjZx0173), 7 passed (run_call_02_vRqEX6fPaRbC4N4d3z7n3145), ruff exit 0, acceptance map 33/33, candidate 1913314b8 (identical F-126 bytes to de724efc3). AC-24 holds (`models.routing_bindings`).
 
-## Why further progress stopped in this session
-1. `sdlc_stage_done … engineering-qa-engineer-wave-2 Pass` is refused: the qa session settled "Changes-requested (confidence low)" (shadow charge), verdict may not be better than the seat's stamp.
-2. Resume of that seat is refused `[PASS_SENT_BACK_UNCITED]` (contract tct_4581c52e already records Pass, nothing on its record rejected it) → resuming it fails.
-3. `ai-kit-state-recover op=defer_known_defects kind=feature id=F-126 target_stage=engineering-qa-engineer-wave-2` is refused: "review-rounds records 2 Changes-requested verdict(s) for it; deferral opens at round 4, after the re-plan round".
-4. Fresh qa-engineer dispatches (plain `task` and `task-batch`) were refused before the child started: `LLM.ToolFailure: Write-scope conflict: services/agent-orchestrator/app/agents/test_architect.py is held by live contract tct_… (session ses_…), still held after 240s` — other lanes' QA seats (F-121/F-124/F-125/F-108/F-119…, rotating) hold that path lease continuously.
-5. Polling: worktree clean for `services/agent-orchestrator/app|tests` at 10:15–10:20Z; at 10:20Z `tests/test/test_target_desktop_scan.py` is dirty (another lane). HEAD b9aedbaad.
+## Why not yet released
+- `ai-kit-state-recover op=defer_known_defects kind=feature id=F-126 target_stage=engineering-qa-engineer-wave-2 blocker_codes=SEAT_MUTATION_SHADOW` refused at round 3: "review-rounds records 3 Changes-requested verdict(s) for it; deferral opens at round 4, after the re-plan round."
+- Re-plan round 2 is DONE (designer Pass + code-reviewer Pass on the new candidate).
+- `qa-wave-2` next verdict = round 4. A fresh qa-engineer dispatch is on cooldown until **2026-12-23T10:44:33.979Z** (last 3 attempts under this parent+agent+work_stream failed). Resuming ses_64cf6c6f fails immediately (session is FAILED, cannot resume).
 
-## Recipe for the next attempt (precedent: M-035/M-009/M-010/F-105/M-020/F-121)
-1. Find a moment when `services/agent-orchestrator/app/agents/test_architect.py` has no live QA contract lease (retry `task` with subagent_type `qa-engineer`, work_stream `M-029/F-126`, output_artifact `docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md`; a 240s wait means still leased — retry later).
-2. Prompt must include: exact-file checks (`pytest tests/test/test_usage_tier_ledger.py tests/test/test_usage_ledger.py tests/test/test_budget_guard.py tests/test/test_usage_migration_v8.py -q` → 83; `pytest tests/test/test_pricing_catalog.py -q` → 7; `python -m ruff check app tests` exit 0; map 33/33) AND the seat-mutation instruction: if other lanes changed shared tracked files (`docs/intel/_run-claim.json`, …) during the run, return Changes-requested with the single blocker `SEAT_MUTATION_SHADOW` (no re-run); else Pass.
-3. Record the seat's verdict via `sdlc_stage_done`:
-   - If it stamps Pass and no shadow charge → stage Pass; then `ai-kit-state-recover op=released kind=feature id=F-126`, append `docs/JOURNAL.md` (line: F-126 wave-2 QA + code-reviewer Pass, candidate, receipts, release), commit `post_release_paths`.
-   - If shadow-charged again (round 3/4): `sdlc_stage_done … engineering-qa-engineer-wave-2 Changes-requested` (carries blocker SEAT_MUTATION_SHADOW), then at round 4 `ai-kit-state-recover op=defer_known_defects kind=feature id=F-126 target_stage=engineering-qa-engineer-wave-2 blocker_codes=SEAT_MUTATION_SHADOW`, then `sdlc_stage_done … engineering-qa-engineer-wave-2 Pass` (deferred defect stays in `key_findings` as debt), then release + JOURNAL.
-4. If instead the stage must record Changes-requested: the pipeline halts on this stage; do NOT send findings to backend-developer (there are none) — the blocker is environmental (seat-mutation shadow / write-lease), defer per step 3.
+## Next action (owner: software-project-manager) — right after 10:44:34Z
+1. Confirm `git status --porcelain -- services/agent-orchestrator/app services/agent-orchestrator/tests apps/desktop-ui` is empty (mint candidate if needed: `sdlc_stage_done M-029/F-126 engineering-backend-developer-wave-1 Pass` once, artifact `docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/dev/05-dev-w1-f-126-usage-tier-cost-ledger.md`, until `validation_candidate.revision` non-null — only if ready_level lists a developer stage; otherwise skip).
+2. Dispatch fresh `qa-engineer` (task, work_stream `M-029/F-126`, output_artifact `docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md`) with the prompt (copy from this attempt): exact-file checks (`pytest tests/test/test_usage_tier_ledger.py tests/test/test_usage_ledger.py tests/test/test_budget_guard.py tests/test/test_usage_migration_v8.py -q` → 83; `pytest tests/test/test_pricing_catalog.py -q` → 7; `python -m ruff check app tests` exit 0; map 33/33) AND the seat-mutation rule: if other lanes changed shared tracked files during the run → return Changes-requested with the single blocker `SEAT_MUTATION_SHADOW` (no code findings); else Pass. If the dispatch fails with a write-lease conflict on `services/agent-orchestrator/app/agents/test_architect.py` (other QA seats), retry later (240 s wait = still leased).
+3. Record what the seat stamps (`sdlc_stage_done … engineering-qa-engineer-wave-2 <verdict>`). If round 4 lands **Changes-requested with SEAT_MUTATION_SHADOW**:
+   - `ai-kit-state-recover op=defer_known_defects kind=feature id=F-126 target_stage=engineering-qa-engineer-wave-2 blocker_codes=SEAT_MUTATION_SHADOW`
+   - `sdlc_stage_done M-029/F-126 engineering-qa-engineer-wave-2 Pass` (artifact qa/07-qa-report-w2.md)
+   If round 4 lands **Pass** directly, just record Pass (no defer needed).
+4. `ai-kit-state-recover op=released kind=feature id=F-126`; append the JOURNAL entry to `docs/JOURNAL.md` (insert at line 2, newest first): F-126 released — usage.py tier ledger (`DEFAULT_TIER`/`normalize_tier`, 16/15-col PRAGMA insert, `role_model_stats`, Decimal cost), no migration (llm_usage tier stays with M-002/F-106 v10→v11 handoff; head v10), oracle `test_usage_tier_ledger.py` 21 AC-19..AC-24 → 83 passed + pricing 7 passed, ruff 0, map 33/33, QA wave-2 Pass, code-reviewer Pass (candidate ac830eb30 → release rev), M-034 key renamed `models.routing_bindings`; deferred SEAT_MUTATION_SHADOW (shared `docs/intel/_run-claim.json` churn); non-blocking F126-R1 (stale v10 comments) / F126-R2 (`_has_tier_column` catch-all).
+5. Commit `post_release_paths` + JOURNAL by pathspec; confirm `_state.md` shows `current-stage: released`.
