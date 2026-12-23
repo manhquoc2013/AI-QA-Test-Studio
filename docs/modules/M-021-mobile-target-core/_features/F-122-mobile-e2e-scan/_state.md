@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:05Z
-last-updated: 2026-12-23T05:57:08Z
+last-updated: 2026-12-23T05:57:14Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:05Z
@@ -49,7 +49,8 @@ completed-stages:
     artifact: docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/dev/05-dev-w1-F-122-mobile-e2e-scan.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T05:57:05Z
+    completed-at: 2026-12-23T05:57:14Z
+    handoff-checkpoint: msg_2a17964cb0016t1J1PsP2mvGEE
   engineering-qa-engineer-wave-2:
     verdict: Changes-requested
     artifact: docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/qa/07-qa-report-w2.md
