@@ -1,10 +1,10 @@
 {
   "artifacts": {
     "docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/_state.md": {
-      "content_hash": "sha256:0be6e2761c90aa93afe7cd753b3060e22506907325f9af9b3bc16b9d3f0bb98f",
-      "last_modified": "2026-12-23T11:49:01Z",
+      "content_hash": "sha256:0b915234432e734210c0c37e63461d4b33b1cf689dfc74622b83eec4f172a5f2",
+      "last_modified": "2026-12-23T11:58:09Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 3
+      "version": 6
     },
     "docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:12f5750252fb829df176a76c682ed3317a902dc45fef771c871b7b6966ce8177",
@@ -15,6 +15,17 @@
       ],
       "signed_blob": "bd7d3af6bd1c6136a77066a059f2e545a0c56720",
       "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 1
+    },
+    "docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:c7384e82ed4bf30fe34e3a5cdea5cc8c954991fac198b2d05eaff035805d0e4c",
+      "last_modified": "2026-12-23T11:56:55Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "aa4b5f07271e37003fd4e2aadc4ea1294fa2a1d4",
+      "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 1
     },
     "docs/modules/M-002-core-storage/_state.md": {
@@ -435,10 +446,10 @@
       "version": 3
     },
     "docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/_state.md": {
-      "content_hash": "sha256:b7a936a6a6a90218f437f946735cb118c873b63c806a654f3c7f3a1e7a9e1c94",
-      "last_modified": "2026-12-23T11:52:16Z",
+      "content_hash": "sha256:a0f7799e39b8e8a3662661fd4c1960f24e67e435793f7c9b3e2a5252793fff5e",
+      "last_modified": "2026-12-23T11:57:41Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 3
+      "version": 4
     },
     "docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:1ead809a70197b795050eb76f5ce7604a4d16d240bacac2a10fc52a7433c3833",

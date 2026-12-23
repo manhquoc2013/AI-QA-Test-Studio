@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T11:53:10.260Z",
+  "last_modified_at": "2026-12-23T12:00:33.844Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -696,7 +696,7 @@
       "status": "in_progress",
       "claimed_by": "tab-c4754c8b81f91e52",
       "claimed_at": "2026-12-23T10:43:01.959Z",
-      "heartbeat_at": "2026-12-23T11:50:39.471Z",
+      "heartbeat_at": "2026-12-23T11:58:44.274Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:18.161Z",
       "completed_at": null,
@@ -816,42 +816,42 @@
     "M-016/F-120": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
+      "status": "done",
       "claimed_by": "tab-cf6d5bb94c3f9726",
       "claimed_at": "2026-12-23T11:43:49.913Z",
-      "heartbeat_at": "2026-12-23T11:52:16.174Z",
+      "heartbeat_at": "2026-12-23T12:00:33.842Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:39:32.982Z",
-      "completed_at": null,
+      "completed_at": "2026-12-23T12:00:33.842Z",
       "auto_pass_count": 0,
       "attempt": 11,
       "name": "Tier Routing in LLM Factory",
       "slug": "F-120-tier-routing-factory",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-cf6d5bb94c3f9726",
       "restored_at": "2026-12-23T11:43:49.913Z"
     },
     "M-020/F-121": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
+      "status": "done",
       "claimed_by": "tab-06ebe8504e8fd975",
       "claimed_at": "2026-12-23T11:49:47.183Z",
-      "heartbeat_at": "2026-12-23T11:53:10.259Z",
+      "heartbeat_at": "2026-12-23T11:54:00.253Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:29.841Z",
-      "completed_at": null,
+      "completed_at": "2026-12-23T11:54:00.253Z",
       "auto_pass_count": 0,
       "attempt": 6,
       "name": "Test Suite & Assertion Workbench UI",
       "slug": "F-121-suite-assertion-ui",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-06ebe8504e8fd975",
       "restored_at": "2026-12-23T11:49:47.183Z"
     },
@@ -1806,11 +1806,11 @@
     },
     "tab-cf6d5bb94c3f9726": {
       "started_at": "2026-12-23T03:28:45.469Z",
-      "last_seen": "2026-12-23T11:52:16.174Z",
-      "claimed_modules": [
+      "last_seen": "2026-12-23T12:00:33.842Z",
+      "claimed_modules": [],
+      "completed_modules": [
         "M-016/F-120"
       ],
-      "completed_modules": [],
       "failed_modules": [
         "M-016/F-120",
         "M-016/F-120",
@@ -1826,11 +1826,11 @@
     },
     "tab-06ebe8504e8fd975": {
       "started_at": "2026-12-23T03:34:28.468Z",
-      "last_seen": "2026-12-23T11:53:10.259Z",
-      "claimed_modules": [
+      "last_seen": "2026-12-23T11:54:00.254Z",
+      "claimed_modules": [],
+      "completed_modules": [
         "M-020/F-121"
       ],
-      "completed_modules": [],
       "failed_modules": [
         "M-020/F-121",
         "M-020/F-121",
@@ -1872,7 +1872,7 @@
     },
     "tab-c4754c8b81f91e52": {
       "started_at": "2026-12-23T04:24:56.324Z",
-      "last_seen": "2026-12-23T11:50:39.471Z",
+      "last_seen": "2026-12-23T11:58:44.274Z",
       "claimed_modules": [
         "M-002/F-106"
       ],
@@ -1889,5 +1889,5 @@
       "skipped_modules": []
     }
   },
-  "version": 4246
+  "version": 4292
 }
