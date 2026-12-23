@@ -7,8 +7,8 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:03Z
-last-updated: 2026-12-23T11:50:44Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T11:53:10Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:03Z
   engineering-solution-designer: 2026-12-23T02:11:41Z
@@ -22,9 +22,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
-  - engineering-code-reviewer
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -50,6 +48,42 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T11:50:43Z
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T11:52:16Z
+    validation-receipt:
+      candidate:
+        revision: dd589b6304ba607b980a7e29f7ee956ce38dcc82
+        tree: 8b9563fbaab2000eb226cd3b4578b611633d491857d9b62565ed821985970701
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 4bc1e154ec811671bccffc1d5f1f526961bc6dcc6247c9b9853bfd1f7c2abe98
+        inputs: b18c355c7efa9fe06689cd72ad2f242528b2ac2aaf8c3d6467a29b98985c6c14
+        lane: M-020/F-121
+      stage: engineering-code-reviewer
+      session: ses_9238cd10fae0cec530180c8dbf76391151b92ef62a2b350a3187224d53b7d6a8
+      seat: code-reviewer
+      artifact: docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/reviewer/08-review-report.md
+  engineering-qa-engineer-wave-2:
+    verdict: Pass
+    artifact: docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T11:53:07Z
+    validation-receipt:
+      candidate:
+        revision: dd589b6304ba607b980a7e29f7ee956ce38dcc82
+        tree: 8b9563fbaab2000eb226cd3b4578b611633d491857d9b62565ed821985970701
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 4bc1e154ec811671bccffc1d5f1f526961bc6dcc6247c9b9853bfd1f7c2abe98
+        inputs: b18c355c7efa9fe06689cd72ad2f242528b2ac2aaf8c3d6467a29b98985c6c14
+        lane: M-020/F-121
+      stage: engineering-qa-engineer-wave-2
+      session: ses_7ab5078e0e01222f561e1960a900129ae542e2cb4e5c79ea39bef9511c912513
+      seat: qa-engineer
+      artifact: docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/qa/07-qa-report-w2.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:03Z
@@ -93,20 +127,18 @@ requeued-at:
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 11:50Z)
-- engineering-code-reviewer: running (started 2026-12-23 11:50Z)
+- engineering-code-reviewer: Pass (2026-12-23)
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1609 min against a triage budget of 26 min (its share of 306 min shared by 12 modules) (63.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Pipeline complete — the orchestrator (`software-project-manager`) records release by running the RELEASE OP itself: `ai-kit-state-recover op=released kind=module id=F-121`. Release is fleet-owned (owner decision 2026-07-30); the gates that can refuse it are mechanical, so a red gate is a defect to fix, never a person to wait for. Do NOT stop here and do NOT ask for approval.
 
 ## Active Blockers
 
