@@ -10,7 +10,7 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:46Z
-last-updated: 2026-12-23T05:34:01Z
+last-updated: 2026-12-23T05:36:43Z
 current-stage: engineering-qa-engineer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:46Z
@@ -48,26 +48,22 @@ completed-stages:
     artifact: docs/modules/M-033-test-document-export/qa/07-qa-report-w1.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: COMMIT_PERMISSION_DENIED
-        description: "Updated docs/modules/M-033-test-document-export/qa/07-qa-report-w1.md is modified in the working tree but this seat's bash grant is read-only git (`git *` denied), so `git add`/`git commit` cannot run. Next action: a seat with git-write commits that single path by pathspec; the oracle test files and acceptance-map.json are already committed."
-        task_id: ses_cdc96b63523b4b2a354e3c3f29fc7a0a02a97ceb70238c06cf1aacfdc6e74e39
-    completed-at: 2026-12-23T05:33:51Z
+    completed-at: 2026-12-23T05:36:38Z
     rework-receipt:
-      checkpoint: msg_2a16439e60019EZphy9itTTL39
+      checkpoint: msg_2a166c65d00192fwtztWBlFBQ8
       targets:
         - engineering-business-analyst
       invalidated: []
-      round: 3
+      round: 4
       upstream:
         - engineering-business-analyst
 kpi:
-  tokens-total: 32346089
+  tokens-total: 42652010
   cycle-time-start: 2026-12-22T08:58:46Z
   tokens-by-stage:
     engineering-business-analyst: 2122791
     engineering-solution-designer: 2055450
-    engineering-qa-engineer-wave-1: 9564101
+    engineering-qa-engineer-wave-1: 10305921
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -76,8 +72,8 @@ kpi:
   cost-by-stage:
     engineering-business-analyst: 0.0589
     engineering-solution-designer: 0.0521
-    engineering-qa-engineer-wave-1: 0.1676
-  cost-usd: 0.6764
+    engineering-qa-engineer-wave-1: 0.1758
+  cost-usd: 0.8522000000000001
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -108,7 +104,7 @@ feature-req: |
   dev-unit: ""
 clarification-notes: ""
 review-rounds:
-  engineering-qa-engineer-wave-1: 3
+  engineering-qa-engineer-wave-1: 4
 ---
 # Pipeline State: Test Document Export
 
@@ -134,7 +130,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1235 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (8.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1238 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (8.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
