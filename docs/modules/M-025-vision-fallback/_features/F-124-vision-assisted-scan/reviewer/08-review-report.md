@@ -2,29 +2,27 @@
 feature: F-124-vision-assisted-scan
 module: M-025-vision-fallback
 stage: engineering-code-reviewer
-verdict: Changes-requested
-inputs: [TRI-1797929801218-4563.json, feature-brief.md, ba/00-lean-spec.md, design/00-design-plan.md, dev/05-dev-w1-F-124-vision-assisted-scan.md, qa/07-qa-report-w1.md, qa/acceptance-map.json, ADR-003, ADR-006, ADR-019, ADR-020]
+agent: code-reviewer
+verdict: Pass
+last-updated: 2026-12-23
+inputs: [TRI-1797929801218-4563.json, feature-brief.md, ba/00-lean-spec.md, design/00-design-plan.md, dev/05-dev-w1-F-124-vision-assisted-scan.md, qa/07-qa-report-w2.md, qa/acceptance-map.json, ADR-003, ADR-006, ADR-019, ADR-020]
+validation-revision: 5c3ed2d73a26dce4c80da7738649d8ab65a3acb7
 ---
 ## Gates cited
-- `python -m pytest tests/test/test_vision_scan_assist.py -q` (cwd services/agent-orchestrator): 7 passed — QA receipt `07-qa-report-w1.md` for these source bytes; reviewer re-run refused by seat test permission (reviewer).
-- `python -m ruff check app tests` (cwd services/agent-orchestrator): All checks passed, exit 0 (reviewer, revision d2e854ed).
-- `python scripts/check_layers.py`: OK — 225 file(s), exit 0 (reviewer, revision d2e854ed).
-- Scratch repro `repro_redaction_elements.py`: RawCapture seam with empty `meta.elements` + constructor password element (10,10,60,20) -> pixel (20,15) stays `[255,255,255]`, `changed=False`; bytes seam -> `[0,0,0]`, `changed=True` (reviewer).
-
+- QA w2 R1–R3 (`qa/07-qa-report-w2.md:46-48`, revision `be6304418`): `test_vision_scan_assist.py` 8 passed; `test_vision_policy_budget` + `test_vision_redacted_capture` + `test_vision_zero_leak` + `test_vision_grounding_guard` 21 passed; `test_target_desktop_scan.py` 7 passed. `git diff be6304418 5c3ed2d7 -- services/agent-orchestrator/app services/agent-orchestrator/tests services/agent-orchestrator/pyproject.toml scripts/check_layers.py` is empty, so these receipts hold byte-identically for the handed-over revision.
+- This seat at `5c3ed2d7`: `python -m ruff check app tests` → All checks passed (exit 0); `python scripts/check_layers.py` → `check_layers: OK — 235 file(s) scanned` (exit 0). `python -m pytest` is refused by this seat's bash grant and no `test_runner` tool is exposed, so QA R1–R3 remain the test receipt.
 ## Scope inspected
-`services/agent-orchestrator/app/vision/scan_assist.py`, `app/vision/__init__.py`, `app/targets/desktop.py` (vision hook, `_scan_mask_env`, `DesktopScanResult.vision_assist`), `tests/test/test_vision_scan_assist.py`; contracts in `app/vision/{capture,redact,grounding,policy,fallback}.py`, `app/security/secret_masker.py`, `app/explorer/{element_model,store}.py`, `app/llm/adapter.py`, `app/generator/__init__.py`.
-
+`app/vision/scan_assist.py` (full), `app/vision/__init__.py`, `app/vision/capture.py`, `app/vision/redact.py`, `app/vision/grounding.py`, `app/vision/policy.py`, `app/targets/desktop.py:630-1404`, `app/targets/envelope.py`, `app/llm/adapter.py:495-543`, `app/explorer/element_model.py:175-250`, `app/browser/pom_codegen.py:110-150`, `tests/test/test_vision_scan_assist.py` (full); fix diff `c15e19705..5c3ed2d7` limited to F-124 paths; no sampling (small diff).
 ## Findings
 | label | impact × likelihood | path:line | failure scenario | evidence | required correction | owner |
 |---|---|---|---|---|---|---|
-| BLOCKER-1 | high × likely | `app/vision/scan_assist.py:619` (`app/vision/capture.py:95-112`) | A sensitive node present only in the state envelope (password/PII) is not blacked out on the outbound image: `VisionCapturePipeline` ignores its constructor `elements` whenever the seam returns `RawCapture` (the documented `CaptureSeam` shape and the test `_Capture`), planning redaction from `raw.meta` only; an invalid/out-of-bounds envelope region also fails open instead of `REDACTION_FAILED`. Breaks AC-27/BR-124-8/D4 zero-leak outbound. | Repro: RawCapture seam + empty meta -> pixel under password rect stays `[255,255,255]`; bytes seam -> `[0,0,0]`. No oracle covers envelope-only redaction. | In `scan_assist.py`, wrap the capture seam so the `RawCapture.meta.elements` given to the pipeline is the union of seam meta elements and `_redaction_elements(envelope)` before `plan_redaction`; also classify password by role OR name (`scan_assist.py:236` checks role only, D4 says role/name); add an AC-27 oracle where the sensitive node exists only in the envelope. | backend-developer (F-124) |
-| suggestion | medium × possible | `app/vision/scan_assist.py:361-371` | `_locators` counts `same_role_name` only in `a11y_elements`; two accepted regions producing the same role+name both get `unique=True` on the role rung. | code read | Count previously accepted assisted elements with the same role+name as well. | backend-developer |
-| suggestion | low × rare | `app/vision/scan_assist.py:437` | On refusal/capture/adapter failure branches the `_insert` return value is not checked, so a failed trace insert returns the outcome with no row and no `GUARD_ERROR trace_insert_failed` (parsed branches do check it). | code read | Check `trace_id is None` early or document the fail-open-to-no-row exception. | backend-developer |
-| note | — | `app/vision/scan_assist.py:338` | Design D2 says region items with extra keys are rejected; implementation ignores extra keys. AC-25 allows ignore-or-reject and the dev report records it. | feature-brief AC-25; dev report | Accepted; keep the deviation recorded. | n/a |
-
-## Verdict
-Changes-requested — BLOCKER-1 (envelope-derived redaction regions are dropped for `RawCapture` seams); AC-21..AC-26, D1–D3, D5, D6, trigger/row identity, strict-JSON-as-data, failure rows and additive hook otherwise conform.
-
+| S1 | medium × possible | `services/agent-orchestrator/app/vision/scan_assist.py:367-377` | Two accepted assisted elements share role+name: both get `unique=true` role locator although the page now has two matches, so the generated POM/suite locator is ambiguous. | `_locators` counts `same_role_name` against `a11y_elements` only, not against accepted assisted elements. | Count a11y + accepted assisted elements when computing role uniqueness (suggestion). | backend-developer |
+| S2 | medium × rare | `services/agent-orchestrator/app/vision/scan_assist.py:632-802` | A `vision_traces` insert failure on refusal/capture/adapter-failure branches returns the typed outcome with `trace_id=None` and no row, unlike parsed branches (`:817-827`, `:919-931`) which return `GUARD_ERROR trace_insert_failed`. | `_insert` returns `None` on exception (`:523-524`); its return is unchecked on those branches. | Check `trace_id` on every branch for one-row parity, or accept and document (suggestion). | backend-developer |
+| note | — | `services/agent-orchestrator/app/vision/scan_assist.py:411-461,674-682` | Prior BLOCKER (envelope redaction dropped for RawCapture seams) is resolved: `_EnvelopeRedactionSeam` unions envelope elements into `RawCapture.meta` (viewport, elements, sensitive_regions preserved; `meta=None` still fails closed); regression oracle `tests/test/test_vision_scan_assist.py:1245-1411` green in R1. | Fix diff `c15e19705..HEAD` + QA R1. | none. | — |
+| note | — | `services/agent-orchestrator/app/vision/scan_assist.py:850-857` | Extra keys in a region (`selector`, `code`) are ignored rather than rejected; AC-25 permits ignore/reject and the dev report documents it. | AC-25 text; dev report. | none. | — |
+| note | — | `services/agent-orchestrator/app/targets/desktop.py:746-771` | `_scan_mask_env` applies `mask_vision_text` (secrets + PII) to snapshot nodes on the default path too; real adapter envelopes were already secret-masked (`app/targets/envelope.py:45-51`), so the delta over F-123 is PII-class text only, required by AC-27 for persisted SiteModel/suite. | `_scan_mask_env` + `envelope.clean_scalar`. | none. | — |
+**Verdict: Pass** — AC-21..AC-27 / D1..D6 conform by inspection (fail-closed default, trigger predicate, one call per triggered state, row identity `scan:<profile>:<12hex>` / page url / step 1, policy refusals via F-086, strict-JSON reply as data, grounding single-node hit-test, one-row failure outcomes without raising, masked label rendered only via `string_literal`); prior blocker verified fixed; only S1/S2 suggestions remain.
 ## Untested edges
-- Reviewer did not re-execute pytest (seat permission denies test commands); QA receipt is for the same source revision.
-- No oracle exercises redaction regions sourced only from the envelope — the gap behind BLOCKER-1.
+- pytest was not run by this seat (grant denied, no `test_runner`); test proof is QA w2 R1–R3 on sources byte-identical to `5c3ed2d7`.
+- S1 (same role+name across assisted elements) and S2 (`trace_insert_failed` on failure branches) are not covered by the oracle.
+- A seam that is both callable and exposes `.capture` is routed to `.capture(viewport)` by `_EnvelopeRedactionSeam.capture:443-446` whereas `VisionCapturePipeline` prefers `seam()`; no such seam exists in the tree.
