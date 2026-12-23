@@ -161,6 +161,13 @@
     "F-107": [
       "pytest services/agent-orchestrator/tests/test/test_generator_oracle_quota.py",
       "pytest services/agent-orchestrator/tests/test/test_generator_coverage.py services/agent-orchestrator/tests/test/test_generator_scenario.py services/agent-orchestrator/tests/test/test_generator_case_schema.py services/agent-orchestrator/tests/test/test_generator_script.py services/agent-orchestrator/tests/test/test_generator_api_test.py services/agent-orchestrator/tests/test/test_generator_module_gate.py"
+    ],
+    "F-118": [
+      "pytest services/agent-orchestrator/tests/test/test_f118_video_evidence.py"
+    ],
+    "F-125": [
+      "pytest services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py",
+      "pytest services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_agent_profiles_api.py services/agent-orchestrator/tests/test/test_role_catalog.py services/agent-orchestrator/tests/test/test_role_readiness.py services/agent-orchestrator/tests/test/test_prompt_templates.py services/agent-orchestrator/tests/test/test_model_bindings.py services/agent-orchestrator/tests/test/test_llm_factory.py"
     ]
   },
   "retired": [

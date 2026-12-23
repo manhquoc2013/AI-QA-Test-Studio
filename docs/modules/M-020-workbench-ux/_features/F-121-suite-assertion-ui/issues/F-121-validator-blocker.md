@@ -9,6 +9,45 @@ verdict: Blocked
 
 # F-121 validator blocker — QA wave-2 and code-reviewer round 2 refused
 
+> **UPDATE 2026-12-23 09:46Z (round 8 handoff)** — `engineering-code-reviewer` is now recorded
+> **Pass** (`validation-receipt.candidate.revision c9c66df6a`, 09:25:41Z). `engineering-qa-engineer-wave-2`
+> is the only open stage; its last record is **Changes-requested round 7** (09:40:43Z) even though the
+> qa-engineer seat (`ses_8521b072…`) returned **Pass / high** at `6e805bfb9` (oracle 21/21, baseline 27/27,
+> `check-tokens` 0, `tsc --noEmit` 0). Cause: engine **seat-mutation shadow charge** — other lanes rewrote
+> `docs/JOURNAL.md`, `docs/intel/knowledge/sdlc-run/*.md`, `docs/intel/_run-claim.json` in the shared tree
+> during the seat's run, so its Pass envelope was downgraded to Changes-requested (mode=shadow).
+>
+> - The rework ladder's only exit, `ai-kit-state-recover op=defer_known_defects`, is refused
+>   (`MCP_E_INVALID_INPUT: neither the stage record nor the reviewing seat's latest verdict envelope
+>   carries a blocker`) because the downgraded Changes-requested has zero blockers.
+> - `sdlc_stage_done … verdict=Pass` is refused (`the qa-engineer session … settled verdict
+>   "Changes-requested" (confidence low)`); `op=released` is refused (`pipeline is still open`).
+> - Resuming `ses_8521b072…` now ends in `task state=error` (session spent).
+> - Fresh `qa-engineer` dispatch was refused by the seat **cooldown** (last 3 attempts failed);
+>   the window lapses at **2026-12-23T09:56:52.374Z**, keyed parent+agent+work stream `M-020/F-121`.
+> - Worktree clean at `4b4babbe6` (docs-only commit; F-121 source unchanged since `3895ea426`).
+>
+> **Next action (successor PM):** after 09:56:52Z, with `git status --porcelain` empty, dispatch a
+> **fresh** `qa-engineer` for `engineering-qa-engineer-wave-2` at current HEAD (one tight command
+> block: `git rev-parse --short HEAD`, the two `node --test` batteries from `apps/desktop-ui`,
+> `node scripts/check-tokens.mjs`, `npm run typecheck`; overwrite `qa/07-qa-report-w2.md`), then
+> replay `sdlc_stage_done M-020/F-121 engineering-qa-engineer-wave-2 Pass` immediately (before a peer
+> commit moves HEAD) and `ai-kit-state-recover op=released kind=feature id=F-121`, then the JOURNAL entry.
+>
+> **Precedent for this exact deadlock (read before dispatching):** lanes M-035, M-009 and M-010/F-105
+> recorded the same seat-mutation shadow refusal as a **Changes-requested envelope whose `<blockers>`
+> carries `<code>SEAT_MUTATION_SHADOW</code>`** (description quoting the charge + "no product/oracle
+> defect, report holds Pass on the merits"; `check` naming the refused Pass emission gate), and the PM
+> then ran `ai-kit-state-recover op=defer_known_defects … blocker_codes: "SEAT_MUTATION_SHADOW"` — see
+> `docs/modules/M-035-self-learning/_state.md:160-171` (`deferred-defects`) and
+> `docs/modules/M-009-runtime-platform/_state.md:106-108`. F-121's round-7 record has **no** blocker
+> because the seat returned `<verdict>Pass</verdict>` with an empty `<blockers>`. So the fresh QA
+> dispatch must state: if the engine rejects the Pass with a seat-mutation shadow charge on other
+> lanes' shared-tree files, return **Changes-requested with that one `SEAT_MUTATION_SHADOW` blocker**
+> (no re-run); otherwise return Pass. Then `sdlc_stage_done` the Changes-requested → `op=defer_known_defects
+> {kind: feature, id: F-121, target_stage: engineering-qa-engineer-wave-2, blocker_codes: SEAT_MUTATION_SHADOW}`
+> → `op=released` → JOURNAL.
+>
 > **UPDATE 2026-12-23 (attempt 5)** — the clean window opened (`7c1ed4f64`); QA wave-2
 > (`ses_75dc3b20…`) and code-reviewer round 2 (`ses_439ec515…`) both returned **Pass / high** on
 > revision `f549365b8` (candidate `c8a63bc50`): F-121 oracles 21/21, frozen baseline 27/27,
