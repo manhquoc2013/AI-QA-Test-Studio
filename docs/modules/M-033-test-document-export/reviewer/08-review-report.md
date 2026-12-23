@@ -6,13 +6,13 @@ verdict: Pass
 last-updated: 2026-12-23
 ---
 ## Gates cited
-- `python -m ruff check app tests` (cwd `services/agent-orchestrator`) → exit 0, "All checks passed!" on validation revision `641285785` (re-checked on current HEAD `442455433`; `git diff 641285785..HEAD` on all delivered M-033 app/tests paths is empty).
-- Re-review probe `probe_m033_rereview.py` (session scratch, cwd `services/agent-orchestrator`) → exit 0, `PROBE_OK`; B1/B2/B3 measurements below.
-- QA wave-2 receipts (content-identical code/tests): oracle `run_call_00_CeLrP1jFc0hw0uJkVSs68618` 11/11 passed; frozen regression `run_call_01_MocUeVgqhlQhuNzPi1MB7249` 37/37 passed; `docs/intel/_gates.json:154-157` declares `white_box_scopes["M-033"]`.
+- Fresh this session: typed `lint` → `python -m ruff check app tests` (cwd `services/agent-orchestrator`) → exit 0, "All checks passed!" on validation revision `2886c7885` (M-033 app/tests bytes identical to reviewed `641285785`/`8ca7ac875`; `git diff 641285785..HEAD` on all delivered M-033 paths is empty).
+- Fresh re-review probe `probe_m033_rereview.py` (session scratch, cwd `services/agent-orchestrator`) → exit 0, `PROBE_OK`; B1/B2/B3 measurements below.
+- QA wave-2 re-queued by rollback 2 (report archived; current receipt due at release gate). Earlier QA wave-2 receipts on identical code/tests: oracle 11/11, frozen regression 37/37; `docs/intel/_gates.json:154-157` still declares `white_box_scopes["M-033"]`.
 - pytest not permitted in this seat (dispatch denies `*pytest*`, no `test_runner` grant); reviewer modified no code/test file (`git status --porcelain -- services/agent-orchestrator/app services/agent-orchestrator/tests` empty).
 
 ## Scope inspected
-Current bytes of `app/export/{__init__,document,markdown,ooxml,pdf}.py`, `app/api/exports_router.py`, `app/api/server.py`, `app/repository/repository.py`, `app/evidence/{report,campaign_report}.py`, and the five oracle test files; rework-2 diff `17b0eabd7` hunks; `git diff 8ca7ac875..641285785` touches no M-033 source or test path. No sampling.
+Current bytes of `app/export/{__init__,document,markdown,ooxml,pdf}.py`, `app/api/exports_router.py`, `app/api/server.py`, `app/repository/repository.py`, `app/evidence/{report,campaign_report}.py`, and the five oracle test files; rework-2 diff `17b0eabd7` hunks; `git diff 641285785..2886c7885` touches no M-033 source or test path. No sampling.
 
 ## Findings
 | label | impact × likelihood | path:line | failure scenario | evidence | required correction | owner |
@@ -24,7 +24,7 @@ Current bytes of `app/export/{__init__,document,markdown,ooxml,pdf}.py`, `app/ap
 | N1 cosmetic duplicate timestamp on PDF page 1 | low × certain | `app/export/pdf.py:48,170-173` | "Generated at: <ts>" appears twice on page 1 (Helvetica header at y=800 and body CID line at y=780); not a contract violation, visual noise only | probe: 1 literal header + 1 body `Generated at:` line | Optional: drop body duplicate or header | backend-developer |
 
 ## Verdict
-Pass — prior blockers B1, B2, B3 confirmed fixed on the current bytes (`641285785` = reviewed `8ca7ac875`); no new defect found in the rework hunks; only cosmetic N1 remains optional.
+Pass — prior blockers B1, B2, B3 remain fixed on the current bytes (`2886c7885`; M-033 code/tests identical to reviewed `641285785`/`8ca7ac875`); no new defect found in the rework hunks; only cosmetic N1 remains optional.
 
 ## Untested edges
 No pytest execution in this seat (relying on QA wave-2 receipts on content-identical code); AC-8 real-browser offline playback and Word/Excel/Acrobat open checks remain manual UAT per QA wave-2; PDF embedded-font glyph substitution stays accepted risk R1 (product owner).
