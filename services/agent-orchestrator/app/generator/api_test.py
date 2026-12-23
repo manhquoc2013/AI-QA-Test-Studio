@@ -21,20 +21,18 @@ from typing import Any, Iterable, Mapping
 
 from app.browser.pom_codegen import identifier
 from app.generator import coverage as coverage_module
+from app.generator.assertions import (
+    JSON_PATH_HELPER,
+    _schema_asserts,
+    needs_json_path,
+    needs_re_import,
+    render_api_assertions,
+)
 from app.generator.canonical import GenerationLimitExceeded, redact
 
 BASE_URL_ENV = "QA_API_BASE_URL"
 MAX_API_OPS = 500
 BIND_THRESHOLD = 0.95
-
-_PY_TYPE = {
-    "string": "str",
-    "boolean": "bool",
-    "number": "(int, float)",
-    "integer": "int",
-    "array": "list",
-    "object": "dict",
-}
 
 
 @dataclass(frozen=True)
@@ -105,125 +103,31 @@ def _statuses(op: Mapping[str, Any]) -> list[int]:
     return values or [200]
 
 
-def _resolve_ref(root: Any, ref: str) -> Any:
-    """Resolve a local JSON pointer such as ``#/$defs/User`` against ``root``."""
-    if not isinstance(ref, str) or not ref.startswith("#"):
-        return None
-    pointer = ref[1:]
-    if pointer == "":
-        return root
-    if pointer.startswith("/"):
-        pointer = pointer[1:]
-    node = root
-    for raw_token in pointer.split("/"):
-        token = raw_token.replace("~1", "/").replace("~0", "~")
-        if isinstance(node, Mapping) and token in node:
-            node = node[token]
-        elif isinstance(node, list) and token.isdigit() and int(token) < len(node):
-            node = node[int(token)]
-        else:
-            return None
-    return node
-
-
-def _follow_ref(schema: Any, root: Any, depth: int = 0) -> Any:
-    """Follow a local ``$ref`` chain; stops on a cycle or the depth bound."""
-    current = schema
-    seen: set[str] = set()
-    while isinstance(current, Mapping) and isinstance(current.get("$ref"), str):
-        ref = current["$ref"].strip()
-        if not ref or ref in seen or depth >= 16:
-            return current
-        target = _resolve_ref(root, ref)
-        if target is None:
-            return current
-        seen.add(ref)
-        current = target
-        depth += 1
-    return current
-
-
-def _schema_asserts(
-    schema: Any, target: str, *, root: Any = None, _depth: int = 0
-) -> list[str]:
-    if root is None:
-        root = schema
-    if _depth > 16:
-        return []
-    if isinstance(schema, bool):
-        # JSON Schema boolean schema: True accepts anything, False rejects all.
-        return [] if schema else [f"assert False, {target!r} + ' is forbidden by schema'"]
-    if isinstance(schema, str):
-        python_type = _PY_TYPE.get(_clean(schema))
-        return [f"assert isinstance({target}, {python_type})"] if python_type else []
-    if not isinstance(schema, Mapping):
-        return []
-    ref = schema.get("$ref")
-    if isinstance(ref, str) and ref.strip():
-        ref_text = ref.strip()
-        resolved = _resolve_ref(root, ref_text)
-        if resolved is None:
-            return [f"assert {target} is not None  # unresolved $ref {ref_text!r}"]
-        return _schema_asserts(resolved, target, root=root, _depth=_depth + 1)
-    lines: list[str] = []
-    kind = _clean(schema.get("type"))
-    if kind == "object":
-        lines.append(f"assert isinstance({target}, dict)")
-        required = schema.get("required")
-        if isinstance(required, str):
-            required = [required]
-        elif not isinstance(required, (list, tuple, set)):
-            required = []
-        for key in required:
-            key_text = _clean(key)
-            if key_text:
-                lines.append(f"assert {key_text!r} in {target}")
-        properties = schema.get("properties")
-        if isinstance(properties, Mapping):
-            for key, sub in properties.items():
-                key_text = _clean(key)
-                if not key_text:
-                    continue
-                resolved_sub = _follow_ref(sub, root, _depth + 1)
-                if isinstance(resolved_sub, bool):
-                    if resolved_sub is False:
-                        lines.append(f"assert {key_text!r} not in {target}")
-                    continue
-                if isinstance(resolved_sub, str):
-                    python_type = _PY_TYPE.get(_clean(resolved_sub))
-                elif isinstance(resolved_sub, Mapping):
-                    python_type = _PY_TYPE.get(_clean(resolved_sub.get("type")))
-                else:
-                    python_type = None
-                if not python_type:
-                    continue
-                lines.append(f"if {key_text!r} in {target}:")
-                lines.append(f"    assert isinstance({target}[{key_text!r}], {python_type})")
-    elif kind in _PY_TYPE:
-        lines.append(f"assert isinstance({target}, {_PY_TYPE[kind]})")
-    return lines
-
-
 def render_api_test_file(op: Mapping[str, Any], *, base_url_env: str = BASE_URL_ENV) -> str:
     """Render one pytest module for one api_op; every value is ``repr``-escaped."""
     method = _method(op)
     path = _path(op)
     statuses = _statuses(op)
     schema = op.get("response_schema")
+    bound = list(op.get("assertions") or ())
+    # Render (and validate) every assertion before a single line is emitted:
+    # an unsupported kind or bad expected value raises with 0 lines of code.
+    bound_lines: list[str] = []
+    for assertion in bound:
+        bound_lines.extend(render_api_assertions(assertion))
+    needs_re = any(needs_re_import("api", assertion) for assertion in bound)
+    needs_path = any(needs_json_path(assertion) for assertion in bound)
     function_name = "test_" + identifier(f"{method}_{path}", fallback="api_op")
     header = (
         f"Generated by M-011 artifact generation for {method} {path}. "
         "Base URL comes from the environment; the case fails on a wrong status or schema."
     )
     status_tuple = "(" + ", ".join(str(item) for item in statuses) + ("," if len(statuses) == 1 else "") + ")"
-    lines = [
-        f"{header!r}",
-        "",
-        "import os",
-        "",
-        "import httpx",
-        "",
-        "",
+    import_lines = ["import os"]
+    if needs_re:
+        import_lines.append("import re")
+    lines = [f"{header!r}", "", *import_lines, "", "import httpx", "", ""]
+    lines += [
         f"def {function_name}() -> None:",
         f'    base_url = os.environ[{base_url_env!r}]',
         "    with httpx.Client(base_url=base_url, timeout=30.0) as client:",
@@ -236,7 +140,11 @@ def render_api_test_file(op: Mapping[str, Any], *, base_url_env: str = BASE_URL_
         lines += ["    " + line for line in schema_lines]
     else:
         lines.append("    # no response schema on the SiteModel: the status assert is the whole oracle")
+    if bound_lines:
+        lines += ["    " + line for line in bound_lines]
     source = "\n".join(lines) + "\n"
+    if needs_path:
+        source = source + "\n\n" + JSON_PATH_HELPER
     ast.parse(source)
     return source
 

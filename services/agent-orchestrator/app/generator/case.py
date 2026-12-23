@@ -22,7 +22,13 @@ from app.generator.canonical import canonical_json, make_case_key, redact, sha25
 from app.generator.scenario import FeatureDoc, Scenario
 from app.schemas.sop_models import Scenario as SopScenario
 from app.schemas.sop_models import SopArtifact, Story, TestStep
-from app.schemas.test_artifact import Assertion, CaseRejection, CaseSet, TestCaseArtifact
+from app.schemas.test_artifact import (
+    Assertion,
+    AssertionKind,
+    CaseRejection,
+    CaseSet,
+    TestCaseArtifact,
+)
 
 MIN_CASES_PER_FLOW = 5
 MAX_CASES = coverage_module.MAX_CASES
@@ -73,6 +79,49 @@ def _tag_value(tags: Iterable[str], prefix: str) -> str:
     return ""
 
 
+_NAMED_HINTS: tuple[tuple[str, AssertionKind], ...] = (
+    ("equals:", "equals"),
+    ("contains:", "contains"),
+    ("visible:", "visible"),
+    ("regex:", "regex"),
+)
+_VALUE_HINTS: tuple[tuple[str, AssertionKind], ...] = (
+    ("status_code=", "status_code"),
+    ("status=", "status"),
+    ("count=", "count"),
+)
+
+
+def classify_then_assertion(then_step: Any, trace: str) -> Assertion:
+    """Pure Then-step -> ``Assertion`` classifier (M-032 / F-109, DR-2).
+
+    A reserved hint prefix selects the kind; anything else keeps the legacy
+    rule (non-empty expected -> ``url``, else ``text``) byte-for-byte.
+    """
+    text = _clean(getattr(then_step, "expected", "") or "")
+    element = _clean(getattr(then_step, "element_id", "") or "")
+    target = element or trace
+    for prefix, kind in _NAMED_HINTS:
+        if text.startswith(prefix):
+            rest = text[len(prefix) :].strip()
+            if rest:
+                return Assertion(kind=kind, target=target, expected=rest)
+    if text.startswith("json_path="):
+        body = text[len("json_path=") :]
+        if "==" in body:
+            path, _, value = body.partition("==")
+            path_text, value_text = path.strip(), value.strip()
+            if path_text and value_text:
+                return Assertion(kind="json_path", target=path_text, expected=value_text)
+    for prefix, kind in _VALUE_HINTS:
+        if text.startswith(prefix):
+            rest = text[len(prefix) :].strip()
+            if rest:
+                return Assertion(kind=kind, target=target, expected=rest)
+    resolved = text or _clean(getattr(then_step, "text", "") or "")
+    return Assertion(kind="url" if text else "text", target=target, expected=resolved)
+
+
 def _scenario_case(
     doc: FeatureDoc,
     scenario: Scenario,
@@ -93,11 +142,7 @@ def _scenario_case(
         expected=expected,
     )
     target = _clean(then_step.element_id) or trace
-    assertion = Assertion(
-        kind="url" if _clean(then_step.expected) else "text",
-        target=target,
-        expected=expected,
-    )
+    assertion = classify_then_assertion(then_step, trace)
     return TestCaseArtifact(
         case_id="case_" + case_key[:16],
         title=f"{doc.flow_id} — bước {position + 1}",
