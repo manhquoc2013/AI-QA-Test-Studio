@@ -5,29 +5,30 @@ stage: engineering-qa-engineer-wave-2
 wave: 2
 verdict: Pass
 date: 2026-12-23
-validation-revision: 722fbdc87661da06d87499f7736a382c43f9b7c0
-head-at-verify: d6ecff2f4b8ce02d9de2b048b2b1daaa4ec60d43
+validation-revision: d6c892f9aee7315640636a206f8c4cf16a2dfc6b
+head-at-verify: d6c892f9aee7315640636a206f8c4cf16a2dfc6b
 source: feature-brief.md (F-120-AC-1..AC-7); qa/07-qa-report-w1.md; qa/acceptance-map.json (23 rows); design/00-design-plan.md; dev/05-dev-w1-f-120-tier-routing-factory.md
 reads: feature-brief.md; qa/07-qa-report-w1.md; qa/acceptance-map.json; dev/05-dev-w1-f-120-tier-routing-factory.md; tests/test/test_llm_tier_routing.py; tests/test/test_usage_tier_ledger.py; app/llm/factory.py; app/llm/router.py; app/agents/runtime.py
 ---
 
 # QA report — M-016 / F-120 — wave-2 verification
 
-**Verdict: Pass.** Fresh battery on validation revision `722fbdc87661da06d87499f7736a382c43f9b7c0`
-(F-120 source/test paths are byte-identical to previously verified `8091d8e34`;
-HEAD `d6ecff2f4` is doc-only ahead in M-035, `git diff 722fbdc87..HEAD` touches only M-035 docs):
-F-120 battery **70/70**, `test_usage_tier_ledger.py` **21/21**, ruff exit 0, `check_layers.py`
-exit 0. All 23 rows of `qa/acceptance-map.json` resolve to executed, passing tests.
-No source, test, map, design/ba or wave-1 artifact edited by this stage. Source/test
-tree clean (`git status --porcelain -- services/agent-orchestrator/app services/agent-orchestrator/tests`
-empty); working-tree modifications are other lanes' state/design docs.
+**Verdict: Pass.** Fresh battery on current HEAD `d6c892f9aee7315640636a206f8c4cf16a2dfc6b`
+(= validation revision). F-120 source/test paths are byte-identical to previously
+verified `722fbdc87` and `8091d8e34` (`git diff 722fbdc87..HEAD -- services/agent-orchestrator/app services/agent-orchestrator/tests`
+is empty). F-120 battery **70/70**, `test_usage_tier_ledger.py` **21/21**, ruff exit 0,
+`check_layers.py` exit 0. All 23 rows of `qa/acceptance-map.json` resolve to executed,
+passing tests. Prior wave-2 report was archived by the rollback
+(`.archive/2026-12-23T08-24-38Z/`, `.archive/2026-12-23T08-28-43Z/`); this file is fresh
+for `d6c892f9a`. No source, test, map or wave-1 artifact edited by this stage. Source/test
+tree clean.
 
-## Receipts (validation revision `722fbdc87`)
+## Receipts (current HEAD `d6c892f9a`)
 
 | # | Check | Command (cwd) | Outcome | Receipt |
 |---|---|---|---|---|
-| 1 | F-120 battery | `pytest tests/test/test_llm_tier_routing.py tests/test/test_llm_factory.py tests/test/test_model_bindings.py tests/test/test_budget_guard.py -q` (`services/agent-orchestrator`) | exit 0 — **70 passed, 70 total** (12.50s) | `run_call_02_OEmeOi93WSHS4VxyBe0c1389` |
-| 2 | Ledger suite | `pytest tests/test/test_usage_tier_ledger.py -q` (`services/agent-orchestrator`) | exit 0 — **21 passed, 21 total** (3.16s) | `run_call_03_KRsYIllIpMR0Ejl6SGPn9302` |
+| 1 | F-120 battery | `pytest tests/test/test_llm_tier_routing.py tests/test/test_llm_factory.py tests/test/test_model_bindings.py tests/test/test_budget_guard.py -q` (`services/agent-orchestrator`) | exit 0 — **70 passed, 70 total** (13.87s) | `run_call_00_cIa4RqJ1AXZWXN2I725A8360` |
+| 2 | Ledger suite | `pytest tests/test/test_usage_tier_ledger.py -q` (`services/agent-orchestrator`) | exit 0 — **21 passed, 21 total** (2.99s) | `run_call_01_Wl7syfk63V7DBu9hoKEx0693` |
 | 3 | Lint | `python -m ruff check app tests` (`services/agent-orchestrator`) | exit 0 — `All checks passed!` | — |
 | 4 | Layer invariants | `python scripts/check_layers.py` (repo root) | exit 0 — `check_layers: OK — 235 file(s) scanned, imports clean` | — |
 
@@ -62,4 +63,4 @@ All 23 test names confirmed present at their declared files and executed.
 
 ## Verdict — Pass
 
-70/70 battery, 21/21 ledger, ruff exit 0, check_layers exit 0 on validation revision `722fbdc87`; 23/23 acceptance-map rows executed and green; no F-120 blockers.
+70/70 battery, 21/21 ledger, ruff exit 0, check_layers exit 0 on current HEAD `d6c892f9a`; 23/23 acceptance-map rows executed and green; no F-120 blockers.
