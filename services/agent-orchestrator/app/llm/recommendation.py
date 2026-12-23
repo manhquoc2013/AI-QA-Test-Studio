@@ -197,7 +197,11 @@ def _quality_gate(
     candidate_quality = _dec(candidate.get("quality"))
     if current_quality is not None and candidate_quality is not None:
         tol = _dec(tolerance) or Decimal(0)
-        return bool(candidate_quality + tol >= current_quality)
+        if candidate_quality + tol < current_quality:
+            # AC-8(b): a quality regression beyond tolerance is rejected, not accepted.
+            return None
+        return True
+    # BR-8: missing quality disables the comparison (not comparable, still accepted).
     return False
 
 
