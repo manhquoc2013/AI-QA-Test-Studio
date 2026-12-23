@@ -512,6 +512,12 @@
       "signed_stage": "engineering-qa-engineer-wave-2",
       "version": 3
     },
+    "docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/_state.md": {
+      "content_hash": "sha256:41b308e9d64bf153a0e98b2de40bff743f2fb208ee014197c288b6c4cabfd7e3",
+      "last_modified": "2026-12-23T06:28:33Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
+      "version": 1
+    },
     "docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:e582a6f2c9a55a5fd23cf75afb74cfcf809d92368d300f3b0cc5a16bfbec6b88",
       "last_modified": "2026-12-23T02:44:25Z",
@@ -941,6 +947,12 @@
       ],
       "signed_blob": "e785f1ee0edf3b333f9aa9d75ef0266c2d1cd62d",
       "signed_stage": "engineering-qa-engineer-wave-1",
+      "version": 1
+    },
+    "docs/modules/M-034-model-router/_state.md": {
+      "content_hash": "sha256:e881714ef2edaccabc1f2a31fb45064550056091d46c6bf664b873b0e6b35f3f",
+      "last_modified": "2026-12-23T06:28:08Z",
+      "last_producer": "ai-kit/update_state(stage_rollback)",
       "version": 1
     },
     "docs/modules/M-034-model-router/qa/07-qa-report-w1.md": {
