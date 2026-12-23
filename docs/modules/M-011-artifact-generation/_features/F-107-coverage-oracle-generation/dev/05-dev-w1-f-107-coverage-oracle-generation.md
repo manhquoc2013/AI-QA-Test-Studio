@@ -1,29 +1,26 @@
-# Dev wave 1 — F-107 coverage oracle generation (D6 rework; QA wave-2 Pass confirmed)
+# Dev wave 1 — F-107 coverage oracle generation (S1 cleanup, re-certified at HEAD 52c1d6546)
 
 ## Work orders delivered
-- WO-f107-gen → `implemented`: D6 `_then_expected(sample)` (`oracle_gen.py:108-115`) = `("equals:" + sample) if sample else ""`, applied at both field-rule Then branches (happy `:257`, invalid `:282`); empty invalid sample (`required`) yields `expected=""` → legacy `text` assertion, never bare `"equals:"`.
-- WO-f107-quota → `implemented` (unchanged; review round 2 + round 3 Pass). WO-f107-wire → `implemented` (unchanged: `coverage_gaps.json` via `write_gaps_json`, tracked in `written`).
+- WO-f107-quota → `implemented`: `coverage.py` quota oracle + gap export; S1 dead `"email"` key removed this attempt, value still `("qa" "@" "example.test", "not-an-email")` via concatenation.
+- WO-f107-gen → `implemented` (unchanged since `ccc0f449a`): `oracle_gen.py` incl. D6 `_then_expected` (:108-115) + `scenario.py` `group:happy` tag. WO-f107-wire → `implemented` (unchanged): `coverage_gaps.json` beside `coverage.json`.
 
 ## Files changed
-- `services/agent-orchestrator/app/generator/oracle_gen.py`: `_then_expected` helper + two call sites in `_field_group_scenarios` (shipped in commit `ccc0f449a`; unchanged on current HEAD `a0e46b0d9`).
-- `git diff --stat ccc0f449a..HEAD -- app tests apps/desktop-ui` shows no change under `app/generator/` or its tests (only unrelated `explorer/crawler.py`, `suites/*`).
-- No other source file touched this or the prior attempt (`case.py`, `scenario.py`, `coverage.py`, `__init__.py`, oracle test untouched).
+- `services/agent-orchestrator/app/generator/coverage.py` `_INPUT_TYPES` (:338-346): dropped dead masked `"email"` literal key, added one comment; lookup is `.get(kind)` only, values/output unchanged. No other file changed since `ccc0f449a` on HEAD `52c1d6546`.
 
-## Tests owed (cwd `services/agent-orchestrator`, HEAD `a0e46b0d9`)
-- `pytest -q tests/test/test_generator_oracle_quota.py` — fresh this attempt, run_call_00_5y7sOpR0wEEX17Sjgf6C5810 → exit 0, **7 passed** (AC-31..AC-37; red before D6 was 3 passed / 4 failed `ValidationError: expected must not be empty`, run_call_00_RgjX9QLhJUmEAsAs5Gt76692 on `83f7563c1`).
-- 6-suite regression (`coverage|scenario|case_schema|script|api_test|module_gate`) — **41 passed**, harness reused QA wave-2's fresh run `run_call_02_Ahl1tqYTtSBxloYUnApG6852` (same tree, no writes since); own dev run `run_call_01_SN8TrOjB62MpiqorF5OO0081` was 41 passed on `83f7563c1`.
-- Owed to `qa-engineer` (non-blocking S2/R6): oracle nodes pinning orphan-edge flow `element_missing`, `no_case`→`element_missing` gap-reason upgrade, `input_type` samples, direct D6 empty-sample `text` assertion.
+## Tests owed (cwd `services/agent-orchestrator`)
+- `pytest -q tests/test/test_generator_oracle_quota.py` → `run_call_00_4G6iiUPOV9GLs3dYA6P65804` exit 0, **7 passed** (AC-31..AC-37: quota shape/status, D6 empty sample, gap determinism, empty model).
+- 6-suite regression (`coverage|scenario|case_schema|script|api_test|module_gate`) → `run_call_01_kHcTallSiMqvVxoSGPMB2091` exit 0, **41 passed** (AC-36 released invariants, NFR-2 0-byte regen).
+- QA wave-2 + code-reviewer reports on disk record Pass at `11eb3ac2e`/`5c139963a` (oracle 7/7, regression 41/41); this attempt's `coverage.py` hunk postdates them → both re-run on new bytes.
+- Owed to `qa-engineer` (non-blocking S1/S2): oracle nodes for orphan-edge flow `element_missing`, gap-reason upgrade, `input_type` sample provenance.
 
 ## Build, lint and typecheck
-- `python -m ruff check app tests` (cwd `services/agent-orchestrator`) → exit 0, "All checks passed!".
-- `python scripts/check_layers.py` (repo root) → exit 0, "check_layers: OK — 235 file(s) scanned, imports clean".
+- `python -m ruff check app tests` and `python -m ruff check app` (cwd `services/agent-orchestrator`) → exit 0, "All checks passed!"; `python scripts/check_layers.py` (root) → exit 0, "check_layers: OK — 235 file(s) scanned, imports clean".
 
 ## Data and contract changes
-- none: D6 keeps the `scenario`/`case`/`test_artifact` contract; rollback = restore `"equals:" + sample` at the two lines and drop `_then_expected`.
+- none; no schema/persisted state; `_INPUT_TYPES` value identical. Rollback = revert the `coverage.py` hunk.
 
 ## Method
-- D6 (design plan rev 2): `Then.expected = "equals:"+sample` only when `sample` non-empty; empty sample ⇒ `expected=""` so `classify_then_assertion` takes the legacy `text` branch with non-empty prose; `Then.element_id == rule_id` ⇒ `requirement_ref == rule_id`. Rejected: sentinel value (fabricates a hint), editing `case.py`/`test_artifact.py` (M-032/F-109), catching `ValidationError`.
+- Design plan D1–D6 (quota table over `build_coverage_matrix`, closed evidence probes, sorted timestamp-free gaps JSON, D6 `_then_expected`); S1 dead masked key removed because dict order is unobservable (`.get` only).
 
 ## Open risks
-- S1 (non-blocking): `coverage.py:339` dead initial `"email"` value overwritten at `:346`; cleanup blocked by the write-channel mask — owner `engineering-backend-developer-wave-1`.
-- S2 (non-blocking): orphan-edge / gap-reason-upgrade oracle nodes still owed — owner `qa-engineer`; QA wave-2 report (`qa/07-qa-report-w2.md`) records Pass on tree `c02b79908`.
+- S2 non-blocking oracle nodes owed — owner `qa-engineer`; S1 hunk postdates validation revision → QA wave-2 + code-reviewer re-run on new bytes — owner orchestrator/`qa-engineer`.

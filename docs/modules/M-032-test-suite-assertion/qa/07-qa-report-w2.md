@@ -7,24 +7,24 @@ verdict: Pass
 confidence: high
 features: [F-108, F-109]
 ac-covered: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12]
-validation-revision: bec5b324f097791967579a9ab7abe10829a64bf5
-revision-tested: bec5b324f097791967579a9ab7abe10829a64bf5
+validation-revision: a0e46b0d93dee8d89cc0056b966bdd4684bde968
+revision-tested: 5c139963a (code and tests byte-identical to a0e46b0d9; docs-only commits after it)
 last-updated: 2026-12-23
 ---
 # M-032 — QA wave-2 (fresh verifier): WO-verify-gates
 
 ## Summary — Pass (high)
-Fresh verification on validation candidate `bec5b324f097791967579a9ab7abe10829a64bf5`. All 12 acceptance cases (AC-1..AC-12) execute green, ruff and `check_layers.py` exit 0, and the M-002/M-011/M-020 regression batteries exit 0. Supersedes the prior wave-2 report (which tested `ccc0f449a`): since that revision, commit `27d8c999e` touched `app/suites/router.py`, `app/suites/service.py` and `tests/test/test_suites_api.py` (422 `field` on service refusals, 401 probe on all suites routes, extra assertions), so every gate was re-executed here from scratch.
+Fresh verification on the assigned validation revision `a0e46b0d93dee8d89cc0056b966bdd4684bde968` (shared main worktree, HEAD moved to `5c139963a` by other modules' docs commits during this stage). All 12 acceptance cases (AC-1..AC-12) execute green, ruff and `check_layers.py` exit 0, and the M-002/M-011/M-020 regression batteries exit 0. `git diff --stat a0e46b0d9..HEAD` (also vs the earlier tested candidate `bec5b324f`) has **zero diff** under `services/agent-orchestrator/app`, `services/agent-orchestrator/tests`, `apps/desktop-ui/src`, `apps/desktop-ui/tests` and `scripts`, so no code change exists to re-test; every gate was nevertheless re-executed fresh on this revision and its receipts are recorded below.
 
-## Receipts (executed this run)
+## Receipts (executed this attempt, fresh)
 | # | Command (cwd) | Exit | Result |
 |---|---|---|---|
 | 1 | `python -m ruff check app tests` (`services/agent-orchestrator`) | 0 | `All checks passed!` |
 | 2 | `python scripts/check_layers.py` (repo root) | 0 | `check_layers: OK — 235 file(s) scanned, imports clean` |
-| 3 | `pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py -q` (`services/agent-orchestrator`, test_runner) | 0 | **27 passed, 27 total** (3.28 s), receipt `run_call_00_BKO6LrOmbuc0bbCfPkxu0917` |
-| 4 | `pytest tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py -q` (`services/agent-orchestrator`, test_runner) | 0 | **12 passed, 12 total** (2.44 s), receipt `run_call_00_qGY3Qs2u0hEuJS7sbT2I8714` — AC-1..AC-12 oracle |
-| 5 | `pytest` 24-file regression battery (`services/agent-orchestrator`, test_runner; list below) | 0 | **140 passed, 140 total** (28.28 s), receipt `run_call_00_ld2YXEWVLyUmcphyfVEB1357` |
-| 6 | `node --test tests/suite_workbench.test.ts tests/assertion_badge.test.ts` (`apps/desktop-ui`, test_runner) | 0 | **15 passed, 0 failed** (0.51 s), receipt `run_call_01_Qk6TjjykrBPwHSd6a80T2264` — M-020/F-121 UI consumers |
+| 3 | `pytest tests/test/test_suites_api.py tests/test/test_assertion_library.py tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py -q` (`services/agent-orchestrator`, test_runner) | 0 | **27 passed, 27 total** (5.48 s), receipt `run_call_01_8uTvaKuyduZ9uMsjBPno5581` |
+| 4 | `pytest tests/test/test_m032_suite_entity_api.py tests/test/test_m032_assertion_library.py -q` (`services/agent-orchestrator`, test_runner) | 0 | **12 passed, 12 total** (2.56 s), receipt `run_call_00_jLvWK2F9lT58XwJOAZ6R3317` — AC-1..AC-12 oracle |
+| 5 | 24-file regression battery `pytest -q …` (`services/agent-orchestrator`, test_runner; list below) | 0 | **140 passed, 140 total** (28.81 s), receipt `run_call_00_F6EOTb0wIihgBAdaNoWG7463` |
+| 6 | `node --test tests/suite_workbench.test.ts tests/assertion_badge.test.ts` (`apps/desktop-ui`, test_runner) | 0 | **15 passed, 0 failed, 0 skipped** (0.50 s), receipt `run_call_01_ZYb1tFJ8NYPl0ytM7Cv85120` — M-020/F-121 UI consumers |
 
 24-file battery (receipt #5): the 4 M-032 files above + M-002 `test_suite_storage.py`, `test_suite_migration_v10.py`, `test_storage.py`, `test_storage_indexes.py`, `test_storage_connection_threads.py`, `test_migration_ladder_projects.py`, `test_gap_repository_write_tx.py`, `acceptance/test_f006_sqlite_schema.py`, `acceptance/test_f005_single_writer_queue.py`, `acceptance/test_f027_migration_rollback.py` + M-011 `test_generator_case_schema.py`, `test_generator_script.py`, `test_generator_api_test.py`, `tests/test_pom_codegen.py`, `test_generator_canonical.py`, `test_generator_scenario.py`, `test_generator_coverage.py`, `test_generator_module_gate.py`, `test_generator_oracle_quota.py`, `test_generator_hook.py`.
 
@@ -47,12 +47,13 @@ Fresh verification on validation candidate `bec5b324f097791967579a9ab7abe10829a6
 All 12 `test_name` values in `qa/acceptance-map.json` match the test functions present in the two oracle files (grep: exactly 12 `def test_ac<N>_` definitions, 6 + 6). No missing or extra acceptance map entries.
 
 ## Defects found
-None. No M-032 product or oracle defect was observed on `bec5b324f`; no source or test file was edited by this seat.
+None. No M-032 product or oracle defect was observed on the validation revision; no source or test file was edited by this seat.
 
 ## Revision / tree notes (shared main worktree)
-- HEAD moved `bec5b324f` → `03ba0534f` (two merge commits from other sessions) while the gates ran. `git diff --stat bec5b324f..03ba0534f` touches only `docs/intel/**` and other modules' `_state.md`/report files — **zero diff** under `services/agent-orchestrator/app`, `services/agent-orchestrator/tests`, `apps/desktop-ui/tests`, so all receipts remain valid for the current tree.
-- `git status --porcelain -- services/agent-orchestrator/app services/agent-orchestrator/tests apps/desktop-ui/tests` is empty (clean before and after the runs). Pre-existing uncommitted edits from other lanes under `docs/intel/**` and `docs/modules/M-010|M-011|M-016|M-021/**` were present and left untouched.
-- Count delta vs prior report: the exact 4-file run is 27 passed (previously 26) because `27d8c999e` extended `tests/test/test_suites_api.py`.
+- Assigned validation revision `a0e46b0d93dee8d89cc0056b966bdd4684bde968`; HEAD observed at `11eb3ac2e` and then `5c139963a` (other modules' docs commits: M-032 docs, M-021/F-122 docs). `git diff --stat a0e46b0d9..HEAD -- services/agent-orchestrator/app services/agent-orchestrator/tests apps/desktop-ui/tests apps/desktop-ui/src scripts` is **empty**, and `git log --oneline` for those paths over the same range is empty; all receipts therefore apply to the current tree.
+- No code change relative to the previously verified candidate `bec5b324f` either (`git diff --stat bec5b324f..HEAD` over the same paths is empty), which is why the same AC set and regression battery fully cover the delta.
+- `git status --porcelain` on M-032 code/test paths shows only CRLF line-ending noise (`--ignore-cr-at-eol` diff is empty); M-032 code and test content is clean. Uncommitted edits from other lanes under `docs/intel/**` and other modules were left untouched.
+- Note: `node --test` output reported `tests 15 / pass 15 / fail 0 / skipped 0`.
 
 ## Assumptions
-- `assumption:` The full `python -m pytest` suite was not executed; per the runtime test-scope note ("the exact-file test command") and the brief's allowance, the M-032 exact files plus the M-002/M-011/M-020 regression batteries above were run (159 Python tests + 15 node tests, all green). Overturnable by the orchestrator if a whole-suite gate is still required.
+- `assumption:` The full `python -m pytest` suite was not executed; per the runtime test-scope note ("the exact-file test command") and the brief's allowance, the M-032 exact files plus the M-002/M-011/M-020 regression batteries above were run (receipts #3–#6, all green). Overturnable by the orchestrator if a whole-suite gate is still required.
