@@ -56,3 +56,8 @@ Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` already ca
 - NO-SHELL re-assertion on revision `e063aee45`; no command or test was run in this round and no receipt is re-derived here. The Pass verdict is re-asserted from the committed receipts on the handed-over revision: AC-20..AC-26 exact-file oracle `run_call_00_AkMdpjmYokaUPJiXSpu77357` (18 passed / 18 total, exit 0), 14 AC-24 pinned files `run_call_01_um2q2gFEqCyade0o0fLm5462` (96 passed / 96 total, exit 0), `python -m ruff check app tests` exit 0 (`All checks passed!`), `python scripts/check_layers.py` exit 0 (`check_layers: OK — 235 file(s) scanned, imports clean`).
 - QA-owned oracle edits in the tree: `tests/test/test_suite_migration_v10.py:374` and `tests/test/test_suite_storage.py:314`, `tests/test/test_suite_storage.py:481`. Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` carries AC-1..AC-19 plus verbatim AC-20..AC-26 (lines 21-27). `docs/intel/_run-claim.json` untouched; no file committed.
 - Verdict: Pass.
+
+## Acceptance-map metadata
+
+- Feature map `qa/acceptance-map.json` now carries `"due_stage": "utility-evidence-auditor"` on all 7 entries AC-20..AC-26 (ac_id, file and test_name unchanged), following the `acceptance_oracle` gate exit naming this stage for the reviewer-report wording. The exact-file re-run on the final HEAD is owned by `utility-evidence-auditor`.
+- No other file edited in this round; no shell command run; no commit.
