@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T09:24:45.979Z",
+  "last_modified_at": "2026-12-23T09:29:26.334Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -774,21 +774,21 @@
     "M-013/F-118": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
+      "status": "done",
       "claimed_by": "tab-b5d95bb9d7ab79f9",
       "claimed_at": "2026-12-23T08:50:00.766Z",
-      "heartbeat_at": "2026-12-23T09:24:45.968Z",
+      "heartbeat_at": "2026-12-23T09:27:59.277Z",
       "current_stage": null,
       "started_at": "2026-12-22T09:11:31.164Z",
-      "completed_at": null,
+      "completed_at": "2026-12-23T09:27:59.277Z",
       "auto_pass_count": 0,
       "attempt": 2,
       "name": "Video Evidence Capture",
       "slug": "F-118-video-evidence-capture",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-b5d95bb9d7ab79f9",
       "restored_at": "2026-12-23T08:50:00.766Z"
     },
@@ -839,7 +839,7 @@
       "status": "in_progress",
       "claimed_by": "tab-06ebe8504e8fd975",
       "claimed_at": "2026-12-23T08:49:57.515Z",
-      "heartbeat_at": "2026-12-23T09:24:45.968Z",
+      "heartbeat_at": "2026-12-23T09:29:26.333Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:29.841Z",
       "completed_at": null,
@@ -987,7 +987,7 @@
       "status": "in_progress",
       "claimed_by": "tab-8f5b88ce10742201",
       "claimed_at": "2026-12-23T07:50:11.041Z",
-      "heartbeat_at": "2026-12-23T09:24:45.968Z",
+      "heartbeat_at": "2026-12-23T09:25:46.695Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:37:54.933Z",
       "completed_at": null,
@@ -1670,17 +1670,17 @@
     },
     "tab-b5d95bb9d7ab79f9": {
       "started_at": "2026-12-23T02:52:14.562Z",
-      "last_seen": "2026-12-23T09:24:45.968Z",
-      "claimed_modules": [
+      "last_seen": "2026-12-23T09:27:59.277Z",
+      "claimed_modules": [],
+      "completed_modules": [
         "M-013/F-118"
       ],
-      "completed_modules": [],
       "failed_modules": [],
       "skipped_modules": []
     },
     "tab-8f5b88ce10742201": {
       "started_at": "2026-12-23T03:03:32.406Z",
-      "last_seen": "2026-12-23T09:24:45.968Z",
+      "last_seen": "2026-12-23T09:25:46.695Z",
       "claimed_modules": [
         "M-032"
       ],
@@ -1813,7 +1813,7 @@
     },
     "tab-06ebe8504e8fd975": {
       "started_at": "2026-12-23T03:34:28.468Z",
-      "last_seen": "2026-12-23T09:24:45.968Z",
+      "last_seen": "2026-12-23T09:29:26.333Z",
       "claimed_modules": [
         "M-020/F-121"
       ],
@@ -1870,5 +1870,5 @@
       "skipped_modules": []
     }
   },
-  "version": 3600
+  "version": 3618
 }
