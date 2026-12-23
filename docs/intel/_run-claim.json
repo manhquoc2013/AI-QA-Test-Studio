@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "started_at": "2026-11-30T04:36:13.633Z",
-  "last_modified_at": "2026-12-23T07:38:21.077Z",
+  "last_modified_at": "2026-12-23T07:47:53.830Z",
   "modules": {
     "M-001": {
       "depends_on": [],
@@ -734,21 +734,21 @@
     "M-010/F-105": {
       "depends_on": [],
       "topo_level": 0,
-      "status": "in_progress",
+      "status": "done",
       "claimed_by": "tab-f1e4e6e258d41aba",
       "claimed_at": "2026-12-23T06:06:21.542Z",
-      "heartbeat_at": "2026-12-23T07:38:21.076Z",
+      "heartbeat_at": "2026-12-23T07:47:53.828Z",
       "current_stage": null,
       "started_at": "2026-12-23T01:38:14.942Z",
-      "completed_at": null,
+      "completed_at": "2026-12-23T07:47:53.828Z",
       "auto_pass_count": 0,
       "attempt": 3,
       "name": "Context-aware Crawler & Generated Test Suite",
       "slug": "F-105-context-aware-crawler",
       "risk_path": "M",
-      "claimed_pid": 14152,
-      "claimed_host": "PTPM-QUOCTM-PC",
-      "claimed_host_id": "3ca7e0db-307c-4693-aee0-111bd0bfc8aa",
+      "claimed_pid": null,
+      "claimed_host": null,
+      "claimed_host_id": null,
       "previous_claimed_by": "tab-de34ef03316a65f2"
     },
     "M-011/F-107": {
@@ -1816,11 +1816,11 @@
     },
     "tab-f1e4e6e258d41aba": {
       "started_at": "2026-12-23T03:45:12.792Z",
-      "last_seen": "2026-12-23T07:38:21.076Z",
-      "claimed_modules": [
+      "last_seen": "2026-12-23T07:47:53.828Z",
+      "claimed_modules": [],
+      "completed_modules": [
         "M-010/F-105"
       ],
-      "completed_modules": [],
       "failed_modules": [
         "M-010/F-105"
       ],
@@ -1859,5 +1859,5 @@
       "skipped_modules": []
     }
   },
-  "version": 3350
+  "version": 3359
 }

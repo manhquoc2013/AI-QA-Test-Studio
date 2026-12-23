@@ -199,6 +199,17 @@
       "signed_stage": "engineering-qa-engineer-wave-1",
       "version": 2
     },
+    "docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/qa/07-qa-report-w2.md": {
+      "content_hash": "sha256:04ce2dcde84b0e4057a15062cc1d477d520d8710daddc6db4a9d9e6dbe29ce51",
+      "last_modified": "2026-12-23T07:44:36Z",
+      "last_producer": "ai-kit/state-update(auto-lock-qa)",
+      "locked_fields": [
+        "content_hash"
+      ],
+      "signed_blob": "a6660c87935ca23e1f467645c3745c6619582576",
+      "signed_stage": "engineering-qa-engineer-wave-2",
+      "version": 1
+    },
     "docs/modules/M-010-page-analysis/_state.md": {
       "content_hash": "sha256:e69aec9eff77f6d9fcd4e7402e2b707bac80289ad7a2e938a492613924cbd544",
       "last_modified": "2026-12-09T03:59:25Z",
