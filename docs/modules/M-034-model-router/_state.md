@@ -10,12 +10,13 @@ depends-on:
   - M-029
 blocked-by: []
 created: 2026-12-22T08:58:50Z
-last-updated: 2026-12-23T03:47:09Z
-current-stage: engineering-qa-engineer-wave-1
+last-updated: 2026-12-23T03:58:02Z
+current-stage: engineering-backend-developer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:50Z
   engineering-solution-designer: 2026-12-23T02:17:37Z
   engineering-qa-engineer-wave-1: 2026-12-23T02:17:37Z
+  engineering-backend-developer-wave-1: 2026-12-23T03:57:54Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -23,7 +24,6 @@ project: ""
 docs-path: docs/modules/M-034-model-router
 intel-path: docs/intel
 stages-queue:
-  - engineering-qa-engineer-wave-1
   - engineering-backend-developer-wave-1
   - engineering-qa-engineer-wave-2
   - engineering-code-reviewer
@@ -44,26 +44,18 @@ completed-stages:
     acting-agent: software-project-manager
     completed-at: 2026-12-23T02:51:46Z
   engineering-qa-engineer-wave-1:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-034-model-router/qa/07-qa-report-w1.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T03:47:06Z
-    rework-receipt:
-      checkpoint: msg_2a1027ee00012PMM8gbEvXev5p
-      targets:
-        - engineering-business-analyst
-      invalidated: []
-      round: 1
-      upstream:
-        - engineering-business-analyst
+    completed-at: 2026-12-23T03:57:53Z
 kpi:
-  tokens-total: 8495873
+  tokens-total: 8759923
   cycle-time-start: 2026-12-22T08:58:50Z
   tokens-by-stage:
     engineering-business-analyst: 2245776
     engineering-solution-designer: 1714025
-    engineering-qa-engineer-wave-1: 4536072
+    engineering-qa-engineer-wave-1: 264050
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -72,8 +64,8 @@ kpi:
   cost-by-stage:
     engineering-business-analyst: 0.0563
     engineering-solution-designer: 0.0491
-    engineering-qa-engineer-wave-1: 0.0858
-  cost-usd: 0.19119999999999998
+    engineering-qa-engineer-wave-1: 0.0095
+  cost-usd: 0.2007
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -117,8 +109,8 @@ Engine model router theo tầng cho từng role (normalize_role + complexity + r
 - Intake: Ready for BA (2026-12-22)
 - engineering-business-analyst: Pass (2026-12-23)
 - engineering-solution-designer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-1: Changes-requested (2026-12-23)
-- engineering-backend-developer-wave-1: queued
+- engineering-qa-engineer-wave-1: Pass (2026-12-23)
+- engineering-backend-developer-wave-1: running (started 2026-12-23 03:57Z)
 - engineering-qa-engineer-wave-2: queued
 - engineering-code-reviewer: queued
 
@@ -126,13 +118,13 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-1** — Ready to start. Input: `docs/modules/M-034-model-router/module-brief.md`.
+**engineering-backend-developer-wave-1** — Ready to start. Input: `docs/modules/M-034-model-router/module-brief.md`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1128 min against a triage budget of 102 min (its share of 306 min shared by 3 modules) (11.1x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1139 min against a triage budget of 102 min (its share of 306 min shared by 3 modules) (11.2x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
-Next stage `engineering-qa-engineer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-backend-developer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 

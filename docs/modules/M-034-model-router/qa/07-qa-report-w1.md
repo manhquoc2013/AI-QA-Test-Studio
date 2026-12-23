@@ -6,8 +6,8 @@ verdict: Pass
 features: [F-112, F-113]
 ac-covered: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12]
 source: ba/00-lean-spec.md; _features/F-112-role-tier-router/feature-brief.md; _features/F-113-model-recommendation/feature-brief.md; design/00-design-plan.md
-revision: c566441c91e9430dc0545ebff3470c4814b14d4a
-verdict-summary: "Wave-1 test-first oracle authored for AC-1..AC-12 (27 cases, 2 files); all 27 collected and red for the expected implementation-absent reasons."
+revision: d0690f10120adabde4b8646f974730ea534a7055
+verdict-summary: "Wave-1 test-first oracle authored for AC-1..AC-12 (27 cases, 2 files); all 27 collected and red for the expected implementation-absent reasons (re-confirmed at HEAD d0690f10)."
 ---
 
 # M-034 — QA wave-1 acceptance oracle and report
@@ -46,8 +46,9 @@ Each criterion is pinned against the seam names of `design/00-design-plan.md`: `
 
 - Command: `pytest tests/test/test_model_router.py tests/test/test_model_recommendation.py -q` (via `test_runner` `op=run`)
 - Working directory: `services/agent-orchestrator`
-- Revision: `c566441c91e9430dc0545ebff3470c4814b14d4a`
-- Receipt: `run_call_00_ET_aYvtYS5cYYzP2FadGgA95736` — **27 collected, 27 failed, 0 passed** (exit 1), 4.82 s.
+- Revision: `d0690f10120adabde4b8646f974730ea534a7055` (oracle authored at `c566441c91e9430dc0545ebff3470c4814b14d4a`; files unchanged since)
+- Receipt (re-confirmation at HEAD): `run_call_00_ET_6k5St1Bb33VMHoSpDRA13579` — **27 collected, 27 failed, 0 passed** (exit 1), 5.76 s.
+- Prior receipt: `run_call_00_ET_aYvtYS5cYYzP2FadGgA95736` — **27 collected, 27 failed, 0 passed** (exit 1), 4.82 s at `c566441c91e9430dc0545ebff3470c4814b14d4a`.
 - Classification of the reds (all expected for a wave-1 test-first oracle):
   - 10 cases fail on the seam guard: `app.llm.router` (AC-1, AC-2, AC-6) or `app.llm.recommendation` (AC-7 x2, AC-8 x2, AC-9, AC-10, AC-12) not implemented yet.
   - 15 router cases reach HTTP and fail on `models.tier_bindings` = `unknown_key` (422) before payload validation (AC-3 valid + 12 invalid, AC-4, AC-5); the invalid-payload test asserts the code is not `unknown_key`, so it only goes green once real validation refuses the payload.
@@ -79,7 +80,7 @@ Each criterion is pinned against the seam names of `design/00-design-plan.md`: `
 <structured_summary>
 <key_findings>
 <item>Test-first oracle authored for AC-1..AC-12: `services/agent-orchestrator/tests/test/test_model_router.py` (AC-1..AC-6, 18 cases) and `services/agent-orchestrator/tests/test/test_model_recommendation.py` (AC-7..AC-12, 9 cases), plus `docs/modules/M-034-model-router/qa/acceptance-map.json`.</item>
-<item>Receipt `run_call_00_ET_aYvtYS5cYYzP2FadGgA95736`: `pytest tests/test/test_model_router.py tests/test/test_model_recommendation.py -q` in `services/agent-orchestrator` at c566441c91e9430dc0545ebff3470c4814b14d4a → 27 collected, 27 failed, 0 passed (exit 1); all reds are expected implementation-absent or pre-ship key/route absence, no collection or syntax failures.</item>
+<item>Receipt `run_call_00_ET_6k5St1Bb33VMHoSpDRA13579` (re-confirmed at HEAD d0690f10120adabde4b8646f974730ea534a7055; prior `run_call_00_ET_aYvtYS5cYYzP2FadGgA95736` at c566441c): `pytest tests/test/test_model_router.py tests/test/test_model_recommendation.py -q` in `services/agent-orchestrator` → 27 collected, 27 failed, 0 passed (exit 1), 5.76 s; all reds are expected implementation-absent or pre-ship key/route absence, no collection or syntax failures.</item>
 <item>risk: `services/agent-orchestrator/tests/test/test_context_compression.py:998` shipped-key pin must take the 6 new keys when they land (owner: WO-m034-recommend-api); oracle does not edit it.</item>
 <item>deferred: full Python suite / existing usage and models regression run is the orchestrator's gate; this seat ran only the two new oracle files.</item>
 </structured_summary>
