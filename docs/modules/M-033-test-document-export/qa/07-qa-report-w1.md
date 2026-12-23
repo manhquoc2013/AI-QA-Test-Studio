@@ -6,7 +6,7 @@ verdict: Pass
 date: 2026-12-23
 features: "F-110 ISO 29119 Test Document Export; F-111 Video Evidence Report Embedding"
 source: "ba/00-lean-spec.md (AC-1..AC-11; rework 2 — NFR-5 aligned with frozen design); _features/F-110-test-doc-export/feature-brief.md; _features/F-111-video-report-embedding/feature-brief.md; design/00-design-plan.md (frozen in tree, committed at c0e2b7628/865ffce2c)"
-revision: "HEAD 9a6c81ff6 (oracle tests committed at 92c17c396; QA docs committed at 2103ddee6; fresh re-run receipts in §4)"
+revision: "HEAD 2a3bcac9b (close-out round; oracle tests committed at 92c17c396; QA docs at 2103ddee6 / 904ce9505; fresh receipts in §4)"
 ---
 
 # QA Wave 1 — acceptance oracle for M-033 (F-110, F-111)
@@ -81,22 +81,29 @@ No existing product or test file was modified. Frozen files checked but left unt
 
 Working directory for all Python runs: `services/agent-orchestrator`.
 
+### Close-out round (HEAD `2a3bcac9b`)
+
 | Run | Command | Result |
 |---|---|---|
-| Oracle baseline (fresh re-run, HEAD `9a6c81ff6`) | `pytest tests/test/test_export_document.py tests/test/test_export_formats.py tests/test/test_export_route.py tests/test/test_video_report_embedding.py -q` | **11 failed / 11 total, exit 1 — expected RED** (`run_call_01_OjFuyGDG9r11m424Rlnk0297`) |
-| Frozen regression baseline (same revision) | `pytest tests/test/test_f047_evidence_v2.py tests/test/test_campaign_report.py tests/test/test_report_diagram.py tests/test/test_f118_video_evidence.py -q` | **37 passed / 37 total, exit 0** (`run_call_02_fEHjYiQfKqmhUYVqpUbj7793`) |
-| Declared verify command | `python -m ruff check app tests` | No violations found, All checks passed, exit 0 |
+| Oracle baseline | `pytest tests/test/test_export_document.py tests/test/test_export_formats.py tests/test/test_export_route.py tests/test/test_video_report_embedding.py -q` | **11 failed / 11 total, exit 1 — expected RED** (`run_call_01_mxEyKCpVyzt2CCc3Spcf6778`) |
+| Frozen regression baseline | `pytest tests/test/test_f047_evidence_v2.py tests/test/test_campaign_report.py tests/test/test_report_diagram.py tests/test/test_f118_video_evidence.py -q` | **37 passed / 37 total, exit 0** (`run_call_02_7hB61DexpJteo9q55hwX3160`) |
 
-Earlier receipts (same oracle bytes): HEAD `71eff5b90` — oracle
-`run_call_00_CCEh44keROwCow7hrTEm7362` (11 failed / 11 total), frozen regression
-`run_call_01_Nb8yXg6GBg9d2NKOmLjZ0802` (37 passed); HEAD `674c00542` — oracle
-`run_call_00_uxuGZcaln52HPg1cV9Ed3337`, regression `run_call_01_MRONP2Lk8gsRFVQbdcRt1120`.
-The 11 failures are identical pre-development gaps on every run.
+### Earlier receipts (same oracle bytes)
 
-First oracle run (`run_call_00_w6IV2mGWlPxIPtgvHAn77068`, 11 failed / 11 total) exposed an
-**oracle defect**: `collect_attrs` collected every HTML attribute, so `<html lang="en">`
-was treated as a link target and AC-11 failed for the wrong reason. Fixed in
-`m033_oracle_support.py` to collect only `href`/`src`; all reruns above are the valid
+- HEAD `4df85983b` / `4c69e11cc`: oracle `run_call_01_934m9hMncX4ATxSrAOrB6096` /
+  `run_call_00_zc96qbwyZlYvnYZghK4i3019` (11 failed / 11 total); frozen regression
+  `run_call_02_bgEWyRJsdohOKzmvyoBj9238` / `run_call_01_mWreoqQMNJ1tcnFBr2td3040` (37 passed).
+- HEAD `9a6c81ff6`: oracle `run_call_01_OjFuyGDG9r11m424Rlnk0297` (11 failed / 11 total),
+  regression `run_call_02_fEHjYiQfKqmhUYVqpUbj7793` (37 passed);
+  `python -m ruff check app tests` → No violations found, exit 0.
+- HEAD `71eff5b90`: oracle `run_call_00_CCEh44keROwCow7hrTEm7362`; regression
+  `run_call_01_Nb8yXg6GBg9d2NKOmLjZ0802`. HEAD `674c00542`: oracle
+  `run_call_00_uxuGZcaln52HPg1cV9Ed3337`; regression `run_call_01_MRONP2Lk8gsRFVQbdcRt1120`.
+
+The 11 failures are identical pre-development gaps on every run. The first oracle run
+(`run_call_00_w6IV2mGWlPxIPtgvHAn77068`) exposed an oracle defect (`collect_attrs` collected
+every HTML attribute so `<html lang="en">` looked like a link target); fixed in
+`m033_oracle_support.py` to collect only `href`/`src`, and all receipts above are the valid
 baseline where each failure is the expected product gap:
 
 | AC | Failure on current revision | Product anchor |
@@ -141,16 +148,21 @@ an assertion (no import/collection error).
 
 - **Earlier blocker `COMMIT_PERMISSION_DENIED` — resolved**: the five oracle test files are
   tracked/committed at `92c17c396` and the QA docs at `2103ddee6`; the updated report was
-  swept into main at `904ce9505`. `git status --porcelain` for the oracle paths is clean.
-- **Rework 2 reviewed and verified on disk**: `ba/00-lean-spec.md` carries `rework: 2` and
-  `rework-note`; NFR-5 now reads "Lỗi render … không làm crash route/báo cáo (AC-9/AC-10/AC-11);
-  lỗi đầu vào trả mã typed 401/404/422 (AC-5), không đặt mã 500 riêng" with target "0
-  unhandled exception trên biên AC-5/AC-9/AC-10/AC-11; 401/404/422 typed". AC-1..AC-11,
-  BR-1..BR-8 and both feature briefs are unchanged; both NFR-3/NFR-5 markers are closed by
-  OD-1/OD-2. This matches §2/§5 of this report; no AC or oracle change required.
+  swept into main at `904ce9505`. `git status` for the oracle paths is clean.
+- **Rework 2 reviewed and verified**: `ba/00-lean-spec.md` carries `rework: 2` + `rework-note`;
+  NFR-5 now reads "Lỗi render … không làm crash route/báo cáo (AC-9/AC-10/AC-11); lỗi đầu vào
+  trả mã typed 401/404/422 (AC-5), không đặt mã 500 riêng" with target "0 unhandled exception
+  trên biên AC-5/AC-9/AC-10/AC-11; 401/404/422 typed". AC-1..AC-11, BR-1..BR-8 and both
+  feature briefs are unchanged; both NFR-3/NFR-5 markers are closed by OD-1/OD-2. This
+  matches §2/§5 of this report; no AC or oracle change required.
 - **Earlier observation resolved**: the shared-worktree sweep at HEAD `71eff5b90` had
   reverted `ba/00-lean-spec.md` to pre-rework bytes; BA round 2 re-landed the reworked
   content. No outstanding BA finding remains from this seat.
+- **Close-out round note**: this attempt re-verified the committed report/map against HEAD
+  `2a3bcac9b`, confirmed M-033 docs and oracle files clean in git, re-ran both pytest
+  commands (§4 receipts `run_call_01_mxEyKCpVyzt2CCc3Spcf6778`,
+  `run_call_02_7hB61DexpJteo9q55hwX3160`), and refreshed the revision/receipt fields here
+  without touching the five oracle files or `acceptance-map.json`.
 
 ## 8. Risks and notes for the next seats
 
@@ -174,6 +186,6 @@ an assertion (no import/collection error).
 ## 9. Verdict
 
 **Pass (wave 1 complete)** — oracle authored and committed for all 11 criteria across
-F-110 and F-111, baseline re-executed on HEAD `9a6c81ff6` (11/11 expected RED, frozen
-37/37 green, `python -m ruff check app tests` clean), acceptance map in sync, rework 2
-verified, and the remaining manual/wave-2 items are named above.
+F-110 and F-111, close-out baseline re-executed on HEAD `2a3bcac9b` (11/11 expected RED,
+frozen 37/37 green), acceptance map in sync, rework 2 verified, and the remaining
+manual/wave-2 items are named above.
