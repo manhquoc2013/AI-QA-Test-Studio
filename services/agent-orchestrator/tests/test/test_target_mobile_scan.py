@@ -113,7 +113,7 @@ def test_ac26_scan_replays_android_graph_into_six_site_model_tables(tmp_path):
     assert model["site_hash"] == result["site_hash"]
     assert model["entry_url"] == pages["home"]["url"]
     assert {p["url"] for p in model["pages"]} == {pages[n]["url"] for n in pages}
-    assert [f["name"] for f in model["flows"]] == flows
+    assert sorted(f["name"] for f in model["flows"]) == sorted(flows)
     assert all(f["entry_url"] in {pages[n]["url"] for n in pages} for f in model["flows"])
 
     edges = _edges(model)

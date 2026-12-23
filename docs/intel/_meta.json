@@ -261,10 +261,10 @@
       "version": 4
     },
     "docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/_state.md": {
-      "content_hash": "sha256:d48fda79964cdd0bc9d25927a5fb5fd6f37389afc4cc28df3ae9a189d8b99252",
-      "last_modified": "2026-12-23T05:00:21Z",
+      "content_hash": "sha256:466d30359105e0c5b240417fffa5b448de2011649c5ef433f8b4e608e7dfcc2d",
+      "last_modified": "2026-12-23T05:09:12Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 2
+      "version": 3
     },
     "docs/modules/M-013-execution-healing/_features/F-118-video-evidence-capture/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:5ee70ce27f14eae0eed8e90962e9bd33e72eb18f0480c8e4a2b65f9ace687df7",
@@ -519,15 +519,15 @@
       "version": 1
     },
     "docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/qa/07-qa-report-w1.md": {
-      "content_hash": "sha256:6a6d2fbc8a92e21e2548ef77dcaf79a664e078160b73cfe6a7c9ae198e99f6d2",
-      "last_modified": "2026-12-23T04:34:16Z",
+      "content_hash": "sha256:e350ebba54f6fbf251e13e1df0f4b0fc5307c58bef9919da2364678e926879a9",
+      "last_modified": "2026-12-23T05:08:48Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "ab73338afce8ed56e4e37e070649a984d4a5f55a",
+      "signed_blob": "40bcfe4de0e1a55d7b5adc536d5a34e38f2d61c7",
       "signed_stage": "engineering-qa-engineer-wave-1",
-      "version": 1
+      "version": 2
     },
     "docs/modules/M-021-mobile-target-core/qa/07-qa-report-w2.md": {
       "content_hash": "sha256:86014aeebff70fb9cd1e480a295edff75484b45921f36bf28c9f3cb83fedaf78",
@@ -923,10 +923,10 @@
       "version": 1
     },
     "docs/modules/M-035-self-learning/_state.md": {
-      "content_hash": "sha256:4e8615c3422773b34c613ec1115c097f94725f1b519d412486264f16002cc3b2",
-      "last_modified": "2026-12-23T05:03:31Z",
+      "content_hash": "sha256:1aaa51f12c9d89c7d4f128054706feba106d132124ac2a0682fced1afce82dda",
+      "last_modified": "2026-12-23T05:08:53Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 2
+      "version": 3
     },
     "docs/modules/M-035-self-learning/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:8940536cf4ef66c74cc8f7d8954c15c124d8fe096b69cf8e5e639cf7d1efed76",

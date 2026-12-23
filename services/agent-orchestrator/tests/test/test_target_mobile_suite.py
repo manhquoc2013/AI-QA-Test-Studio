@@ -334,7 +334,7 @@ def test_ac30_case_payloads_and_bindings_only_carry_masked_text(tmp_path):
     generate_suite(repository, conn, site_hash=scan["site_hash"])
 
     payloads = "\n".join(row[6] for row in _case_rows(conn))
-    bindings = "\n".join(row[4] for row in conn.execute("SELECT locator_json FROM target_bindings"))
+    bindings = "\n".join(row[0] for row in conn.execute("SELECT locator_json FROM target_bindings"))
     blob = payloads + "\n" + bindings
     for raw in (SECRET_API_KEY, SECRET_PASSWORD):
         assert raw not in blob, "generated case payload/binding leaked a raw secret"
