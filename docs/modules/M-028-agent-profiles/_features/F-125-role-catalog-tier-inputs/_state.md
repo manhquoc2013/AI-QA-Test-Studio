@@ -3,12 +3,12 @@ feature-id: F-125
 feature-name: Role Catalog Tier & Complexity Inputs
 module-id: M-028
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:12Z
-last-updated: 2026-12-23T09:53:12Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T09:55:49Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:12Z
   engineering-solution-designer: 2026-12-22T09:19:22Z
@@ -22,8 +22,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -68,6 +67,24 @@ completed-stages:
       session: ses_b51c774b11c2027ed4b6e467f1cb80a6e826dec9d371e15af57aa679d0550cdd
       seat: code-reviewer
       artifact: docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs/reviewer/08-review-report.md
+  engineering-qa-engineer-wave-2:
+    verdict: Pass
+    artifact: docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T09:55:27Z
+    validation-receipt:
+      candidate:
+        revision: 6e4fb53ebb8685d07360ca0dafdef4a145766f64
+        tree: 7f0aa91e97b49b7175ce30da876f860ae26879f2afccf742d51eb68da66b6885
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: 5ba99d2612303163f14650d37b2bcea6e140d6f96e56e09a09990ce0468fcaba
+        inputs: f0c2e6b6053ddf0747b7e973346ef1f03f329ab3c62fdb0691f8320e5fdf0f2a
+        lane: M-028/F-125
+      stage: engineering-qa-engineer-wave-2
+      session: ses_2b24d3da5e3f1c8895d1a908a47f49cbdd8aa113ef6778aef746443f56d45aab
+      seat: qa-engineer
+      artifact: docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs/qa/07-qa-report-w2.md
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:12Z
@@ -102,6 +119,47 @@ requeued-at:
   engineering-code-reviewer: 2026-12-23T09:32:17.007Z
 reopened-at: 2026-12-23T09:52:58Z
 reopened-reason: stage_rollback via update_state
+reopen-resolution:
+  reopened-at: 2026-12-23T09:52:58Z
+  closed-at: 2026-12-23T09:55:27Z
+  re-recorded:
+    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
+release-revision: 9ddc950a6bc874db12c00ccd7e554a429092b575
+release-close-records:
+  docs/intel/knowledge/lesson/f-125-rework.md:
+    sha256: 2e9a3c5d55740ff0af58727fdb16f6dfa9f92238ba601fc9ce7d9852674b0310
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-032--0e7979.md:
+    sha256: 1db79083d9a808a03a0ee4244fade64c6e16c97c056ca4731e5b505a399a3efc
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-020--578e51.md:
+    sha256: 654c9b7ed58320b995c5010a0834652d9eb806b8cd7e417ec6af4dd0416fd56e
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-029--6dc824.md:
+    sha256: c870626e456922a2b2da055250f0d09640793dca5546c24f63db096d7907eed5
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-028--8b80c9.md:
+    sha256: 404cd665c565c5cc0f46891eacd521b3c7939b26350589a8b7bed336e9499736
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-025--c1fece.md:
+    sha256: 958d0a4972fa1ccd72273048830f2aad665175f2d26f601c626a253a5eb0b878
+    shared: false
+  docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs/release/10-release-note.md:
+    sha256: 27dfdccb7f90c42b3ad52f1325cfe0739febe4aaab8de11b28ff38e928778486
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_agent_profiles_api.py services/agent-orchestrator/tests/test/test_role_catalog.py services/agent-orchestrator/tests/test/test_role_readiness.py services/agent-orchestrator/tests/test/test_prompt_templates.py services/agent-orchestrator/tests/test/test_model_bindings.py services/agent-orchestrator/tests/test/test_llm_factory.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Role Catalog Tier & Complexity Inputs
 
@@ -116,19 +174,17 @@ reopened-reason: stage_rollback via update_state
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 09:52Z)
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-028-agent-profiles/_features/F-125-role-catalog-tier-inputs/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1491 min against a triage budget of 19 min (its share of 306 min shared by 16 modules) (78.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
