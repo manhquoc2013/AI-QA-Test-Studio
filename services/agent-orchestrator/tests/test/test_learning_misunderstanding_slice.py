@@ -270,8 +270,19 @@ def test_route_body_contract_and_router_registration() -> None:
         MisunderstandingScanBody.model_validate({"project_id": PROJECT_ID, "unexpected": True})
     with pytest.raises(ValidationError):
         MisunderstandingScanBody(project_id="")
-    routes = {
-        route.path: set(getattr(route, "methods", set()) or set())
-        for route in router.routes
-    }
+    routes: dict[str, set[str]] = {}
+    pending: list[object] = list(router.routes)
+    while pending:
+        route = pending.pop()
+        path = getattr(route, "path", None)
+        methods = getattr(route, "methods", None)
+        if isinstance(path, str) and methods:
+            routes[path] = set(methods)
+            continue
+        nested = getattr(route, "routes", None)
+        if nested is None:
+            inner = getattr(route, "router", None)
+            nested = getattr(inner, "routes", None) if inner is not None else None
+        if nested:
+            pending.extend(nested)
     assert "POST" in routes["/learning/misunderstanding-scan"]
