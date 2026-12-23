@@ -143,6 +143,9 @@
       "pytest services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py",
       "pytest services/agent-orchestrator/tests/explorer/test_context_aware_crawler.py services/agent-orchestrator/tests/explorer/test_crawler_fixture.py services/agent-orchestrator/tests/explorer/test_element_form_fixture.py services/agent-orchestrator/tests/explorer/test_api_capture_har.py services/agent-orchestrator/tests/explorer/test_flow_graph_samples.py services/agent-orchestrator/tests/explorer/test_site_model_store.py",
       "pytest services/agent-orchestrator/tests/test/test_mcp_binding.py services/agent-orchestrator/tests/test/test_explorer_crawler.py services/agent-orchestrator/tests/test/test_explorer_element_model.py services/agent-orchestrator/tests/test/test_explorer_api_capture.py services/agent-orchestrator/tests/test/test_explorer_flow_graph.py services/agent-orchestrator/tests/test/test_explorer_site_model_store.py services/agent-orchestrator/tests/browser/test_mcp_binding_adapter.py"
+    ],
+    "F-122": [
+      "pytest services/agent-orchestrator/tests/test/test_target_mobile_scan.py services/agent-orchestrator/tests/test/test_target_mobile_suite.py services/agent-orchestrator/tests/test/test_target_mobile_route.py services/agent-orchestrator/tests/test/test_target_mobile_compat.py services/agent-orchestrator/tests/test/test_target_mobile_w2_edges.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py"
     ]
   },
   "retired": [
