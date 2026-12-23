@@ -604,6 +604,7 @@ def test_ac16_budget_boundaries_truncated_reason_and_overrides(tmp_path, monkeyp
     assert _get(partial, "suite_id") is None
     assert _get(partial, "error_code") == "TARGET_ERROR"
     assert _get(partial, "error_code") in ERROR_CODES
+    assert _get(partial, "truncated_reason") == "navigation_error"
     assert _count(conn, "site_models") == 0
     assert _suites(conn) == []
     assert _project_case_ids(conn) == []
@@ -621,6 +622,7 @@ def test_ac16_budget_boundaries_truncated_reason_and_overrides(tmp_path, monkeyp
     assert _get(partial, "case_count") == 0
     assert _get(partial, "suite_id") is None
     assert _get(partial, "error_code") == "TOOL_UNAVAILABLE"
+    assert _get(partial, "truncated_reason") == "navigation_error"
     assert _count(conn, "site_models") == 0
     assert _suites(conn) == []
     assert _project_case_ids(conn) == []
@@ -633,6 +635,7 @@ def test_ac16_budget_boundaries_truncated_reason_and_overrides(tmp_path, monkeyp
     assert _get(partial, "case_count") == 0
     assert _get(partial, "suite_id") is None
     assert _get(partial, "error_code") in ERROR_CODES
+    assert _get(partial, "truncated_reason") == "navigation_error"
     assert _count(conn, "site_models") == 0
     assert _suites(conn) == []
     assert _project_case_ids(conn) == []
@@ -714,6 +717,7 @@ def test_ac18_rescan_is_idempotent_and_failed_rescan_keeps_previous_model(
         assert _get(failure, "suite_id") is None, label
         assert _get(failure, "error_code") == fail_code, label
         assert _get(failure, "error_code") in ERROR_CODES, label
+        assert _get(failure, "truncated_reason") == "navigation_error", label
 
         after = _model(conn)
         assert after is not None
