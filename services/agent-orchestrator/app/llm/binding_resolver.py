@@ -12,6 +12,7 @@ and the ref *scheme*; the ref key and the value never appear (F-060-AC-5).
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -55,6 +56,38 @@ class ResolvedBinding:
     secret_ref: str
     timeout: float
     fallback: "ResolvedBinding | None" = None
+    #: F-120: effective routing tier when a tier route supplied this target.
+    tier: int | None = None
+    #: F-120: ``"tier"`` when a tier route supplied this target, else the role binding.
+    source: str = "role_binding"
+
+
+def routed_binding(
+    base: ResolvedBinding,
+    *,
+    provider: Mapping[str, Any],
+    effective_tier: int,
+    model: str,
+) -> ResolvedBinding:
+    """Overlay a tier route target on a role binding (M-016 / F-120).
+
+    The routed provider record drives endpoint, timeout and secret ref and the
+    route names the model; ``max_tokens`` and the single ``fallback`` stay the
+    role binding's (AC-1, AC-4). Nothing here opens a secret.
+    """
+    return ResolvedBinding(
+        role=base.role,
+        provider_id=str(provider.get("id", "")),
+        kind=str(provider.get("kind", "")),
+        base_url=str(provider.get("base_url", "")),
+        model=model,
+        max_tokens=base.max_tokens,
+        secret_ref=str(provider.get("secret_ref", "")),
+        timeout=float(provider.get("timeout") or 60),
+        fallback=base.fallback,
+        tier=effective_tier,
+        source="tier",
+    )
 
 
 def _require_role(role: Any) -> str:
