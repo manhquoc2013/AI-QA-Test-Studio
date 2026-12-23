@@ -7,12 +7,13 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:02Z
-last-updated: 2026-12-23T02:31:12Z
-current-stage: engineering-qa-engineer-wave-1
+last-updated: 2026-12-23T02:48:56Z
+current-stage: engineering-backend-developer-wave-1
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:02Z
   engineering-solution-designer: 2026-12-23T01:53:52Z
   engineering-qa-engineer-wave-1: 2026-12-23T01:53:52Z
+  engineering-backend-developer-wave-1: 2026-12-23T02:48:56Z
 output-mode: lean
 repo-type: mono
 repo-path: .
@@ -20,7 +21,6 @@ project: ""
 docs-path: docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory
 intel-path: docs/intel
 stages-queue:
-  - engineering-qa-engineer-wave-1
   - engineering-backend-developer-wave-1
   - engineering-qa-engineer-wave-2
   - engineering-code-reviewer
@@ -37,6 +37,12 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T02:31:12Z
+  engineering-qa-engineer-wave-1:
+    verdict: Pass
+    artifact: docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/qa/07-qa-report-w1.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T02:48:55Z
 kpi:
   tokens-total: 0
   cycle-time-start: 2026-12-22T09:02:02Z
@@ -70,8 +76,8 @@ clarification-notes: ""
 
 - engineering-business-analyst: Pass (2026-12-23)
 - engineering-solution-designer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-1: running (started 2026-12-23 01:53Z)
-- engineering-backend-developer-wave-1: queued
+- engineering-qa-engineer-wave-1: Pass (2026-12-23)
+- engineering-backend-developer-wave-1: running (started 2026-12-23 02:48Z)
 - engineering-qa-engineer-wave-2: queued
 - engineering-code-reviewer: queued
 
@@ -79,13 +85,13 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-1** — Ready to start. Input: `docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/module-brief.md`.
+**engineering-backend-developer-wave-1** — Ready to start. Input: `docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/module-brief.md`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1049 min against a triage budget of 28 min (its share of 306 min shared by 11 modules) (37.7x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1067 min against a triage budget of 28 min (its share of 306 min shared by 11 modules) (38.4x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
-Next stage `engineering-qa-engineer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Next stage `engineering-backend-developer-wave-1` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
 ## Active Blockers
 
