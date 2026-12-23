@@ -3,12 +3,12 @@ feature-id: F-127
 feature-name: Cross-Model Evaluator for Misunderstanding Detection
 module-id: M-030
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:14Z
-last-updated: 2026-12-23T11:39:38Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T11:41:33Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:14Z
   engineering-solution-designer: 2026-12-22T09:22:19Z
@@ -22,8 +22,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
+stages-queue: []
 completed-stages:
   engineering-business-analyst:
     verdict: Pass
@@ -68,31 +67,14 @@ completed-stages:
       seat: code-reviewer
       artifact: docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/reviewer/08-review-report.md
   engineering-qa-engineer-wave-2:
-    verdict: Changes-requested
+    verdict: Pass
     artifact: docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    blockers:
-      - code: SEAT_MUTATION_SHARED_TREE
-        description: 'No-shell re-emit cannot satisfy the in-session verification gate: validation_revision d250e566c is recorded in qa/07-qa-report-w2.md with cited receipts from 698dcc6e4, but no pytest/ruff command was executed in this session because the dispatch forbids shell commands. Next action: a shell-capable verification owner binds fresh receipts to d250e566c (or confirms F-127 bytes unchanged). Exact charge text: "Verification required before Pass: no test, build, lint, or typecheck command was executed in this session."'
-        request_ref: '"Settled verdict envelope Pass naming validation revision d250e566c with qa/07-qa-report-w2.md edited; or Changes-requested with blocker SEAT_MUTATION_SHARED_TREE"'
-        check: pytest tests/test/test_cross_model_evaluator.py -q (no in-session receipt on d250e566c)
-        task_id: ses_0bc25516dcabc52e0f8ec94edd2c460a5c701cc4b15230662b9c43a01aa8a66c
-    completed-at: 2026-12-23T11:39:38Z
-    rework-receipt:
-      checkpoint: msg_2a2b31f3e001vwutOoMQ0G4Spv
-      targets:
-        - engineering-backend-developer-wave-1
-      invalidated: []
-      round: 3
-      upstream:
-        - engineering-backend-developer-wave-1
-        - engineering-solution-designer
-        - engineering-qa-engineer-wave-1
-        - engineering-business-analyst
+    completed-at: 2026-12-23T11:41:18Z
     validation-receipt:
       candidate:
-        revision: d250e566c99a5757e3eed57dbd5c04f09ffd0124
+        revision: f02016b646055abe7d8b39f57e92a9749b81f6d0
         tree: 767d377a64f480768166e77079737861f2ca1504a3b496ea14a5bbadb089e80b
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: f556aa6d976802b22609100183f654046606be2f9a922f98b38a65e8fb998fff
@@ -136,6 +118,39 @@ requeued-at:
   engineering-qa-engineer-wave-2: 2026-12-23T11:37:45.952Z
 reopened-at: 2026-12-23T11:37:45Z
 reopened-reason: stage_rollback via update_state
+reopen-resolution:
+  reopened-at: 2026-12-23T11:37:45Z
+  closed-at: 2026-12-23T11:41:18Z
+  re-recorded:
+    - "engineering-code-reviewer: Pass (dispatched)"
+    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
+release-revision: f02016b646055abe7d8b39f57e92a9749b81f6d0
+release-close-records:
+  docs/intel/knowledge/lesson/f-127-rework.md:
+    sha256: 4e4d43a8c5fc4ef7a8ac2258abbb49a4b2576d4a636aef413ed4814c13dd3c7c
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-013--230dbb.md:
+    sha256: 5aee1fec8644eaf403435544221aa4cdad80c943bf7b88582e016e37bbd7121a
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-002--407bf4.md:
+    sha256: f8e9f127c909d2cde8bf026b94dbffd7ce4a1effa4eadf046c4d459ec24de46f
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-030--5bbda6.md:
+    sha256: e5c63a00277c40ec470b8d0ac1df31376c27ace9e5023a9e7695b808fda878e6
+    shared: false
+  docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/release/10-release-note.md:
+    sha256: 7f97c30af70539cb28b905fb1de4fd2c3dacff671d74a48ed93dd4d64bc357eb
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_cross_model_evaluator.py
+        ok: true
+        exit_code: 0
 ---
 # Pipeline State: Cross-Model Evaluator for Misunderstanding Detection
 
@@ -150,19 +165,17 @@ reopened-reason: stage_rollback via update_state
 - engineering-qa-engineer-wave-1: Pass (2026-12-22)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
 - engineering-code-reviewer: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: Changes-requested (2026-12-23)
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1597 min against a triage budget of 17 min (its share of 306 min shared by 18 modules) (94.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
