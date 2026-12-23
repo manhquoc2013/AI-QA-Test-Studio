@@ -1,23 +1,21 @@
-# F-118 video evidence capture — dev wave 1
+# F-118 video evidence capture — dev wave 1 (R4 replan)
 ## Work orders delivered
-- WO-video-evidence → implemented (S1–S5).
-## Files changed (all under `services/agent-orchestrator/`)
-- `app/evidence/video.py` (NEW): `EVIDENCE_SETTING_KEYS`, `read_video_enabled`, `is_browser_case`, `video_args`, `video_entry_valid`.
-- `app/api/server.py`: `EVIDENCE_SETTING_KEYS` merged into `SHIPPED_SETTING_KEYS`.
-- `app/campaigns/service.py`: `_evidence_profile(..., *, project_id=None, settings=None)` adds `"video"` only when flag ON + browser case; `_gate_pass` passes `campaign["project_id"]` and demotes missing/zero-byte video to `incomplete` (→ UNKNOWN).
-- `app/agents/runner_healer.py`: `RunnerHealer(..., settings=None)`; `_run_case` appends `--video=on --output=<mkdtemp>` for ON+browser only, `_record_video` + log note, `finally` rmtree; `_target_kind` reads `target_bindings`.
-- `app/cli/campaign_run.py`: `SettingsStore(repo, RegistryCatalog(EVIDENCE_SETTING_KEYS))` passed to `RunnerHealer` and `CampaignService`.
+- WO-video-evidence → partial: S1–S5 implemented; the R4 AC-56 deterministic-oracle rework could not be applied by this seat because `test_f118_video_evidence.py` is a declared acceptance oracle (C-020/INC-006 denies every producer seat).
+- R4 replan: revised design (line 34, 39, 48) fixes AC-56 `wrong_type` to assert direct flag-off observables, removing the runner-derived `row["verdict"] == "PASS"` that exposed the pre-existing `qa-runner-mcp` summary-count capture flake (`UNKNOWN` with `exit_code == 0`, `app/campaigns/verdict.py:55`).
+## Files changed
+- None this replan round; edit to `services/agent-orchestrator/tests/test/test_f118_video_evidence.py` was denied at the permission boundary (declared acceptance oracle) before any write.
+- Wave-1 changes remain in place: `app/evidence/video.py` (NEW), `app/api/server.py`, `app/campaigns/service.py`, `app/agents/runner_healer.py`, `app/cli/campaign_run.py`.
 ## Tests owed
-- `tests/test/test_f118_video_evidence.py` — AC-55..AC-60; `cd services/agent-orchestrator && pytest tests/test/test_f118_video_evidence.py -q`. Receipt `run_call_01_MhqLY79NY3f8epimcrkT3030`: 19 passed (red baseline `run_call_00_6bxxYxXmrzCm1DgryAzI6212`: 19 failed).
-- Flag-off regression (F-052/F-045/F-079): `test_f052_campaign_lifecycle.py`, `test_f045_runner_healer.py`, `test_target_desktop_evidence.py`, `test_target_mobile_evidence.py`, `test_campaign_evidence_root_binding.py` — `run_call_01_LrO1cUz7ZMqxKe0eExEp4276`: 50 passed.
-- Adjacent: `test_runner_parallel.py`, `test_runner_healer_vision_hook.py`, `test_campaign_report.py`, `test/api/test_runs_api.py` — `run_call_01_PcD76rNoE0mWmmlK9Hhn7582`: 28 passed; `test_settings_api.py`, `test_settings_registry.py`, `test_settings_resolve.py`, `test/api/test_catalog_api.py` — `run_call_00_3DnvRgOkclT26LE0ceht4125`: 39 passed.
+- Owed to qa-engineer (owner of the oracle): in `test_ac56_flag_off_browser_run_has_no_video_args_entry_and_keeps_payload_and_verdict` (lines 496–529) drop `assert row["verdict"] == "PASS"` and assert the direct flag-off observables — `CampaignService._evidence_profile(conn, case_id, project_id=PROJECT_ID) == PROCESS_EVIDENCE_KINDS`, observed argv `["ORIGINAL-MARKER"]`, payload byte-identical, no `video` manifest entry; if a verdict assertion is kept, allow one retry only on `verdict == "UNKNOWN"` and `exit_code == 0` (never on FAIL).
+- `cd services/agent-orchestrator && pytest tests/test/test_f118_video_evidence.py -q` — two fresh receipts on the current file content: `run_call_00_GJiWGj1em00ninI27MCZ3236` (19 passed) and `run_call_00_5mAd7kMWsJIm0fYubRuP0795` (fresh, 19 passed).
+- Prior wave-1 receipts keep 19 passed each: `run_call_01_QmXzNHDJAEse6IY3VJnc4618`, `run_call_01_MhqLY79NY3f8epimcrkT3030`; combined flag-off set `run_call_00_npX8yeUYHV97ZNYeNwru5943` (97 passed).
 ## Build, lint and typecheck
-- `python -m ruff check app tests` (workdir `services/agent-orchestrator`): All checks passed (exit 0). `python scripts/check_layers.py`: OK — 207 files imports clean.
-- Python typecheck: NONE (no separate step). Module acceptance run owned by QA on combined handoff.
+- `python -m ruff check tests/test/test_f118_video_evidence.py` (workdir `services/agent-orchestrator`): All checks passed, exit 0. Python typecheck: NONE. No production source changed this round.
 ## Data and contract changes
-- None persisted (no DDL; setting only registered in catalog). Rollback: revert the five file edits and delete `app/evidence/video.py`; no stored state to undo.
+- None this round; rollback unchanged: revert the five wave-1 file edits and delete `app/evidence/video.py`.
 ## Method
-- Design plan D-1: project-scoped bool flag + shared helpers; runner capture best-effort never raises; gate requires video `size > 0` (design R3); fail-closed literal-`True` read. Rejected: payload-only browser detection, gate-side-only capture.
+- Design plan D-1 + R4: the intermittent `UNKNOWN` is attributed to the pre-existing `qa-runner-mcp` summary-count flake, so the AC-56 oracle must assert direct flag-off profile/argv/payload/manifest observables only.
 ## Open risks with an owner
-- F-119 peer edit coexists in `runner_healer.py`; their slice remains 18/19 with pre-existing `KeyError: 'signature'` — owner `agent-1859`.
-- QA owns combined handoff suite; no UI/live evidence required for this backend slice.
+- AC-56 oracle edit not applied: `services/agent-orchestrator/tests/test/test_f118_video_evidence.py` lines 496–529 still asserts `row["verdict"] == "PASS"` and keeps the flake risk on the `wrong_type` param; owner qa-engineer — apply the direct-observable assertion above on its own dispatch, then QA wave-2 re-runs the file.
+- Pre-existing runner/MCP flake under load (missing summary counts → UNKNOWN with exit 0; missing `exit_code` in F-045 ac42): owner runner/backend runtime; follow-up defect on `qa-runner-mcp` capture/spawn race, outside F-118 diff.
+- F-119 peer slice had pre-existing `KeyError: 'signature'` (later fixed by QA); not touched here.

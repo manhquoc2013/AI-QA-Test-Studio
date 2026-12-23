@@ -11,7 +11,7 @@ depends-on:
   - M-017
 blocked-by: []
 created: 2026-12-19T02:56:17Z
-last-updated: 2026-12-23T01:19:39Z
+last-updated: 2026-12-23T02:05:04Z
 current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-19T02:56:17Z
@@ -141,16 +141,16 @@ completed-stages:
       seat: security-auditor
       artifact: docs/modules/M-029-model-usage/security/06-security-review.md
 kpi:
-  tokens-total: 257374352
+  tokens-total: 260569328
   cycle-time-start: 2026-12-19T02:56:17Z
   tokens-by-stage:
     engineering-business-analyst: 250076
     engineering-solution-designer: 2728784
-    engineering-qa-engineer-wave-1: 1204126
+    engineering-qa-engineer-wave-1: 425863
     utility-security-auditor-design: 662826
-    engineering-backend-developer-wave-1: 2156178
+    engineering-backend-developer-wave-1: 501768
     engineering-qa-engineer-wave-2: 12516785
-    engineering-code-reviewer: 5795972
+    engineering-code-reviewer: 1063219
     utility-security-auditor-review: 3386144
     utility-evidence-auditor: 2420435
   tokens-by-feature: {}
@@ -161,14 +161,14 @@ kpi:
   cost-by-stage:
     engineering-business-analyst: 0.0139
     engineering-solution-designer: 0.0861
-    engineering-qa-engineer-wave-1: 0.0403
+    engineering-qa-engineer-wave-1: 0.0125
     utility-security-auditor-design: 0.0267
-    engineering-backend-developer-wave-1: 0.0522
+    engineering-backend-developer-wave-1: 0.0149
     engineering-qa-engineer-wave-2: 0.1654
-    engineering-code-reviewer: 0.1101
+    engineering-code-reviewer: 0.0301
     utility-security-auditor-review: 0.0959
     utility-evidence-auditor: 0.0511
-  cost-usd: 4.2892
+  cost-usd: 4.3870000000000005
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -186,7 +186,7 @@ kpi:
     utility-security-auditor-design: 1
     engineering-backend-developer-wave-1: 1
     engineering-qa-engineer-wave-2: 3
-    engineering-code-reviewer: 3
+    engineering-code-reviewer: 1
     utility-security-auditor-review: 3
     utility-evidence-auditor: 1
   first-code-at: 2026-12-21T05:35:55.352Z

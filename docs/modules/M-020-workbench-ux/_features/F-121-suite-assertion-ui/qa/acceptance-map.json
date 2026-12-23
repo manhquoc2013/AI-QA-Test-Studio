@@ -1,0 +1,29 @@
+[
+  {"ac_id": "AC-26", "file": "apps/desktop-ui/tests/suite_workbench.test.ts", "test_name": "AC-26 listProjectSuites GETs /projects/{id}/suites and preserves cases with order_no"},
+  {"ac_id": "AC-26", "file": "apps/desktop-ui/tests/suite_workbench.test.ts", "test_name": "AC-26 the Bộ test node lists suite name and case count and expands member cases in server order"},
+  {"ac_id": "AC-26", "file": "apps/desktop-ui/tests/suite_workbench.test.ts", "test_name": "AC-26 project with no suites shows a guided empty state through StateView"},
+  {"ac_id": "AC-26", "file": "apps/desktop-ui/tests/suite_workbench.test.ts", "test_name": "AC-26 suite load error renders StateView error with Thử lại that re-issues the same GET"},
+
+  {"ac_id": "AC-27", "file": "apps/desktop-ui/tests/suite_workbench.test.ts", "test_name": "AC-27 addSuiteCases POSTs {project_id, case_ids} to /suites/{id}/cases and maps rejections"},
+  {"ac_id": "AC-27", "file": "apps/desktop-ui/tests/suite_workbench.test.ts", "test_name": "AC-27 drag-and-drop and the keyboard \"Thêm vào bộ test\" control call the add path"},
+  {"ac_id": "AC-27", "file": "apps/desktop-ui/tests/suite_workbench.test.ts", "test_name": "AC-27 a rejected add never inserts locally and offers an error with retry; success reloads suites from the server"},
+
+  {"ac_id": "AC-28", "file": "apps/desktop-ui/tests/suite_workbench.test.ts", "test_name": "AC-28 runSuite POSTs /suites/{id}/run and returns campaign_id and run_ids"},
+  {"ac_id": "AC-28", "file": "apps/desktop-ui/tests/suite_workbench.test.ts", "test_name": "AC-28 Run Suite disables on an empty or pending suite and opens run_ids[0] in Runs"},
+
+  {"ac_id": "AC-29", "file": "apps/desktop-ui/tests/assertion_badge.test.ts", "test_name": "AC-29 parseAssertionSummaries groups payload_json.assertions by kind in first-seen order"},
+  {"ac_id": "AC-29", "file": "apps/desktop-ui/tests/assertion_badge.test.ts", "test_name": "AC-29 parseAssertionSummaries accepts an object payload and returns [] for missing or corrupt input"},
+  {"ac_id": "AC-29", "file": "apps/desktop-ui/tests/assertion_badge.test.ts", "test_name": "AC-29 IsoCaseForm renders one Badge per kind with count, an open label map, and \"Chưa có assertion\" when empty"},
+  {"ac_id": "AC-29", "file": "apps/desktop-ui/tests/assertion_badge.test.ts", "test_name": "AC-29 badges follow the selected case: App passes the selected row's payload_json to IsoCaseForm"},
+
+  {"ac_id": "AC-30", "file": "apps/desktop-ui/tests/model_recommendations.test.ts", "test_name": "AC-30 fetchModelRecommendations GETs /models/recommendations and surfaces 401 as an actionable error"},
+  {"ac_id": "AC-30", "file": "apps/desktop-ui/tests/model_recommendations.test.ts", "test_name": "AC-30 the Gợi ý model tab calls recommendations on open and renders the sentence with reason"},
+  {"ac_id": "AC-30", "file": "apps/desktop-ui/tests/model_recommendations.test.ts", "test_name": "AC-30 suggestions=[] renders a StateView empty state and an error/401 renders StateView error with retry"},
+
+  {"ac_id": "AC-31", "file": "apps/desktop-ui/tests/model_recommendations.test.ts", "test_name": "AC-31 fetchBindings and saveBindings PUT /models/bindings with if_revision and reject 409/422 as typed errors"},
+  {"ac_id": "AC-31", "file": "apps/desktop-ui/tests/model_recommendations.test.ts", "test_name": "AC-31 Duyệt fetches bindings, swaps only that role's model to to_model, and calls saveBindings with the revision"},
+  {"ac_id": "AC-31", "file": "apps/desktop-ui/tests/model_recommendations.test.ts", "test_name": "AC-31 success shows Đã cập nhật and refreshes; 409/422 shows an error and never the applied note"},
+
+  {"ac_id": "AC-32", "file": "apps/desktop-ui/tests/suite_workbench.test.ts", "test_name": "AC-32 F-121 surfaces render loading/empty/error through StateView with no hand-written state markup"},
+  {"ac_id": "AC-32", "file": "apps/desktop-ui/tests/suite_workbench.test.ts", "test_name": "AC-32 controls come from src/ui, the token gate is clean, and new controls are keyboard reachable with Vietnamese labels"}
+]

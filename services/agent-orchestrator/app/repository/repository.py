@@ -259,9 +259,15 @@ def _suite_row(row: Optional[sqlite3.Row]) -> dict[str, Any]:
     raw = suite.get("criteria_json")
     try:
         decoded = json.loads(raw) if isinstance(raw, str) and raw else {}
-    except (TypeError, ValueError):
-        decoded = {}
-    suite["criteria_json"] = decoded if isinstance(decoded, dict) else {}
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"suite {suite.get('id')!r} has corrupt criteria_json: {exc}"
+        ) from exc
+    if not isinstance(decoded, dict):
+        raise ValueError(
+            f"suite {suite.get('id')!r} criteria_json is not a JSON object"
+        )
+    suite["criteria_json"] = decoded
     return suite
 
 
@@ -1536,9 +1542,12 @@ class Repository:
             raise ValueError("project_id must be a non-empty string")
         clean_name = _suite_name(name)
         clean_description, criteria_text = _suite_details(description, criteria_json)
-        identifier = suite_id if suite_id is not None else _new_id("SUITE")
-        if not isinstance(identifier, str) or not identifier.strip():
-            raise ValueError(f"suite_id must be a trimmed non-empty string, got {suite_id!r}")
+        if suite_id is not None:
+            if not isinstance(suite_id, str) or not suite_id.strip():
+                raise ValueError(f"suite_id must be a non-empty string, got {suite_id!r}")
+            identifier = suite_id.strip()
+        else:
+            identifier = _new_id("SUITE")
         return self._queue.submit(
             self._create_suite_tx,
             identifier,
@@ -1655,11 +1664,14 @@ class Repository:
             row = conn.execute(
                 f"SELECT {_SUITE_SELECT} FROM test_suites WHERE id = ?", (suite_id,)
             ).fetchone()
+            # Decode before commit: a corrupt stored row raises ValueError and
+            # rolls the UPDATE back instead of persisting it.
+            suite = _suite_row(row)
         except Exception:
             conn.rollback()
             raise
         conn.commit()
-        return _suite_row(row)
+        return suite
 
     def delete_suite(self, suite_id: str, *, project_id: Optional[str] = None) -> bool:
         """Delete one suite; FK CASCADE removes its ``suite_cases`` memberships."""

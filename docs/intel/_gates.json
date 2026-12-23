@@ -132,6 +132,9 @@
     "M-022": [
       "pytest services/agent-orchestrator/tests/test/test_target_desktop.py services/agent-orchestrator/tests/test/test_target_desktop_evidence.py",
       "pytest services/agent-orchestrator/tests/test/test_target_adapter_core.py services/agent-orchestrator/tests/test/test_target_mobile_evidence.py"
+    ],
+    "M-004/F-117": [
+      "pytest services/agent-orchestrator/tests/test/test_orchestrator_planning.py services/agent-orchestrator/tests/test/test_orchestrator_resume.py"
     ]
   },
   "retired": [

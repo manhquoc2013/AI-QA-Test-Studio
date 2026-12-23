@@ -1,0 +1,12 @@
+[
+  {"ac_id": "AC-13", "file": "services/agent-orchestrator/tests/test/test_target_desktop_scan.py", "test_name": "test_ac13_opt_in_gate_profile_errors_and_tool_unavailable_zero_side_effects"},
+  {"ac_id": "AC-14", "file": "services/agent-orchestrator/tests/test/test_target_desktop_scan.py", "test_name": "test_ac14_three_screen_scan_builds_site_model_flows_suite_and_cases"},
+  {"ac_id": "AC-15", "file": "services/agent-orchestrator/tests/test/test_target_desktop_scan.py", "test_name": "test_ac15_bfs_edges_trigger_and_tap_role_filtering"},
+  {"ac_id": "AC-16", "file": "services/agent-orchestrator/tests/test/test_target_desktop_scan.py", "test_name": "test_ac16_budget_boundaries_truncated_reason_and_overrides"},
+  {"ac_id": "AC-17", "file": "services/agent-orchestrator/tests/test/test_target_desktop_scan.py", "test_name": "test_ac17_zero_flow_scan_creates_no_empty_suite"},
+  {"ac_id": "AC-18", "file": "services/agent-orchestrator/tests/test/test_target_desktop_scan.py", "test_name": "test_ac18_rescan_is_idempotent_and_failed_rescan_keeps_previous_model"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_target_desktop_scan.py", "test_name": "test_ac19_frozen_contracts_result_shape_no_new_deps_offline_and_secret_masking"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_target_desktop.py", "test_name": "test_ac3_fixture_envelope_snapshot_id_flags_refs_and_150_cap"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_target_desktop.py", "test_name": "test_ac1_opt_in_default_false_target_disabled_403_zero_spawn"},
+  {"ac_id": "AC-19", "file": "services/agent-orchestrator/tests/test/test_target_desktop.py", "test_name": "test_ac7_adapter_for_desktop_persistence_and_safe_logging"}
+]

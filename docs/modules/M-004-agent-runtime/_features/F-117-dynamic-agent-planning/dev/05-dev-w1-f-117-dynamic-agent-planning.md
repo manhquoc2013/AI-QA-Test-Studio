@@ -1,0 +1,13 @@
+# F-117 Wave 1 — backend delivery (WO-f117-orchestrator)
+
+- **Work orders delivered:** WO-f117-orchestrator → `implemented` (AC-25..AC-31). Slice fully green after QA fixed the AC-28 test assertion.
+- **Files changed:** `services/agent-orchestrator/app/agents/orchestrator.py`
+  - Added `PlanRequest`, `Planner`, `StepAction`, `plan_memory_content`, `runtime_planner`, `_validated_plan_names`, `_stored_plan_names`, `_plan_names_from_result`; `Orchestrator.__init__(..., *, planner=None, step_action=None)`, `plan_step_key`, `_remember_plan`, `_rebuild_from_memory`, `run_dynamic`, `resume(run_id, plan=None, *, step_action=None)`. `run`/`cancel` unchanged (explicit F-028 path; planner never invoked there).
+- **Tests owed** (cwd `services/agent-orchestrator`; `pytest tests/test/test_orchestrator_planning.py tests/test/test_orchestrator_resume.py -q`):
+  - `tests/test/test_orchestrator_planning.py` — AC-25..AC-31; fresh receipt `run_call_00_7xlO8eJprxfGPS34WQl62150` → 15 passed in 3.36s, exit 0 (7 F-117 oracles + 8 F-028 regression on the current tree).
+  - `tests/test/test_orchestrator_resume.py` — F-028 regression, in the same receipt: 8 passed.
+  - Constructor compatibility regression (`test_prompt_templates.py`, `test_review_llm_agent_fixes.py`, `test_tool_call_wiring.py`): receipt `run_call_00_sNiueVgj7hTxP9cZsmDI9096` → 45 passed.
+- **Build, lint and typecheck:** `python -m ruff check app tests` → `All checks passed!` (exit 0, fresh run on current tree); `python scripts/check_layers.py` → `check_layers: OK — 207 file(s) scanned` (exit 0, fresh run on current tree). No Python typecheck command is declared; ruff is the declared gate (no Rust file touched, so the cargo check suggestion is not owed).
+- **Data and contract changes:** none to schema (reuses `task_steps` + `project_memories`, v9). Public contract as designed: opt-in M-023 plan row (`kind="decision"`, `source_kind="orchestrator_plan"`, `source_id=run_id`, canonical JSON `{"run_id", "sub_goals":[{"index","name"}]}`), written best-effort after validation/`_ensure_run`. Rollback: revert `orchestrator.py`; memory rows are inert context.
+- **Method:** design plan D-1..D-3 — planner validated before `_ensure_run` (bad/missing plan ⇒ 0 rows/events), `runtime_planner` delegates to `AgentRuntime.run_step` with caller-supplied `system`/`schema` at step key `<run_id>:plan`, `resume(plan=None)` rebuilds from the active plan row and raises `ValueError` if `step_action` is missing. `SIMPLIFICATION` none needed.
+- **Open risks:** none blocking. OD-1 (registered planner prompt/role, owner software-project-manager / M-028/F-125) and OD-3 (plan revision via M-023 `supersedes`, owner product owner) remain as recorded in the design plan.
