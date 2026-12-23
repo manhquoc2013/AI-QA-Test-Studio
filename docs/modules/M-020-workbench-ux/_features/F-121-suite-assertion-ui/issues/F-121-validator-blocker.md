@@ -9,6 +9,34 @@ verdict: Blocked
 
 # F-121 validator blocker — QA wave-2 and code-reviewer round 2 refused
 
+> **UPDATE 2026-12-23 10:21Z (rounds 9–10 — fresh seat Passed on the merits, charged seat-mutation again)**
+> — the fresh `qa-engineer` dispatch was admitted (task `ses_83e7cf9109…`) and returned
+> **Pass / high** at `c465dc0ad`: oracle 21/21 (`run_call_01_IXP4FmXWV6ruMQo5lGP25618`), frozen
+> baseline 27/27 (`run_call_00_EAMioiYTeFXJhTwjIsDf9072`), `check-tokens` exit 0, `tsc --noEmit` exit 0,
+> all 21 acceptance-map rows AC-26..AC-32 green. The engine charged it again:
+> `[seat-mutation] Pass not accepted: 2 tracked file(s) in the SHARED tree changed … (docs/intel/_run-claim.json, docs/intel/_work/software-project-manager/F-124-qa-w2-blocker.md) … mode=shadow`.
+> Autopilot recorded **round 9 Changes-requested (blockers: [])**. The two charged files were then
+> committed by peers (adopted); `sdlc_stage_done … Pass` still refused (`the qa-engineer session …
+> settled verdict "Changes-requested" (confidence low)`); resuming `ses_83e7cf9109…` with an explicit
+> `SEAT_MUTATION_SHADOW` blocker envelope ended `task state=failed` (empty `task_error`) and autopilot
+> recorded **round 10 Changes-requested (blockers: [])**; `op=defer_known_defects` still refused
+> (`neither the stage record nor the reviewing seat's latest verdict envelope carries a blocker`).
+> Lane state committed at `b9aedbaad`. Note: a seat emits its envelope BEFORE the engine applies the
+> shadow charge, so the seat cannot pre-emptively name `SEAT_MUTATION_SHADOW`; the blocker only appears
+> if the seat is re-run/resumed and its envelope is captured after the charge — and resumes of a
+> settled/verification_pending QA contract fail in this harness.
+>
+> **UPDATE 2026-12-23 10:16Z (round 9 — dispatch lease contention)** — the qa-engineer cooldown has
+> lapsed, but the FRESH `qa-engineer` dispatch for `engineering-qa-engineer-wave-2` is now refused at
+> admission by a rolling write-scope lease on `services/agent-orchestrator/app/agents/test_architect.py`
+> (a path outside F-121's `write_scope`): each dispatch waits 240 s (`budget.taskWriteLeaseWaitSeconds`)
+> then refuses, and the holder rotates across peer lanes' live QA wave-2 contracts —
+> `tct_efb0d8d7` (M-025/F-124 QA, ses_6a6f94f7…), `tct_24e4397e` (M-013/F-119 QA, ses_24687c62…),
+> `tct_a5bc06ea` (M-030/F-127 QA r5, ses_246a172e…, running at 10:15:56Z). Three attempts, all refused.
+> Next action: retry the fresh `qa-engineer` dispatch when no peer qa-engineer contract holds
+> `test_architect.py` (check `ticket get` on the peer QA contracts for `running`), then follow the
+> round-8 recipe below.
+>
 > **UPDATE 2026-12-23 09:46Z (round 8 handoff)** — `engineering-code-reviewer` is now recorded
 > **Pass** (`validation-receipt.candidate.revision c9c66df6a`, 09:25:41Z). `engineering-qa-engineer-wave-2`
 > is the only open stage; its last record is **Changes-requested round 7** (09:40:43Z) even though the

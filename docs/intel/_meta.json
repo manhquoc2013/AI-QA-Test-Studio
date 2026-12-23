@@ -945,10 +945,10 @@
       "version": 2
     },
     "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/_state.md": {
-      "content_hash": "sha256:2843775746134b7889963f4bbae2668e0f603e8695ec28c776c9abf1507e870a",
-      "last_modified": "2026-12-23T10:05:12Z",
+      "content_hash": "sha256:855782a7ab10542dab8d2f3870ea47d46be65dd76c282b7611172e31464d4207",
+      "last_modified": "2026-12-23T10:18:48Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 4
+      "version": 5
     },
     "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:b42db69a7c7344c83f9e84d56f33840705294cbd2db1ee4185df3bdab13342c3",
@@ -962,15 +962,22 @@
       "version": 1
     },
     "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/qa/07-qa-report-w2.md": {
-      "content_hash": "sha256:67143114d21f4d8ffd4b23b6610658dbb9a0d3a672fbb25a49c93d8832020f2d",
-      "last_modified": "2026-12-23T01:30:38Z",
+      "content_hash": "sha256:05dbd19c0b748008fe222a3655612e09d4a511612f3ed3614d6f7e61c9899b47",
+      "last_modified": "2026-12-23T10:17:36Z",
       "last_producer": "ai-kit/state-update(auto-lock-qa)",
       "locked_fields": [
         "content_hash"
       ],
-      "signed_blob": "1250724a4d11f7f8d7917135d52fcd68679c2aab",
+      "rework": {
+        "archived": "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/.archive/2026-12-23T10-18-48Z-signed-copy/qa/07-qa-report-w2.md",
+        "opened_at": "2026-12-23T10:18:48Z",
+        "opened_by": "stage_rollback",
+        "seat": "qa-engineer",
+        "stage": "engineering-qa-engineer-wave-2"
+      },
+      "signed_blob": "0a2cdec844b080e2d8b902d62650ca336c9f6de1",
       "signed_stage": "engineering-qa-engineer-wave-2",
-      "version": 2
+      "version": 3
     },
     "docs/modules/M-030-work-evaluation/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:249a86a097634844b474bb881f69beb29fdaf3dad3167d3b2c926ea236fe80c8",

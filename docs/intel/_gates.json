@@ -168,6 +168,9 @@
     "F-125": [
       "pytest services/agent-orchestrator/tests/test/test_f125_role_catalog_tier.py",
       "pytest services/agent-orchestrator/tests/test/test_agent_profiles.py services/agent-orchestrator/tests/test/test_agent_profiles_api.py services/agent-orchestrator/tests/test/test_role_catalog.py services/agent-orchestrator/tests/test/test_role_readiness.py services/agent-orchestrator/tests/test/test_prompt_templates.py services/agent-orchestrator/tests/test/test_model_bindings.py services/agent-orchestrator/tests/test/test_llm_factory.py"
+    ],
+    "F-127": [
+      "pytest services/agent-orchestrator/tests/test/test_cross_model_evaluator.py"
     ]
   },
   "retired": [

@@ -7,7 +7,7 @@ status: in-progress
 depends-on: []
 blocked-by: []
 created: 2026-12-22T09:02:13Z
-last-updated: 2026-12-23T10:00:31Z
+last-updated: 2026-12-23T10:14:09Z
 current-stage: engineering-qa-engineer-wave-2
 stage-starts:
   engineering-business-analyst: 2026-12-22T09:02:13Z
@@ -72,13 +72,13 @@ completed-stages:
     artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md
     performed: dispatched
     acting-agent: software-project-manager
-    completed-at: 2026-12-23T10:00:31Z
+    completed-at: 2026-12-23T10:14:09Z
     rework-receipt:
-      checkpoint: msg_2a2585c320015b5RXIw2NtE9v8
+      checkpoint: msg_2a264cee60012RlsGuvy1DdrXv
       targets:
         - engineering-backend-developer-wave-1
       invalidated: []
-      round: 1
+      round: 2
       upstream:
         - engineering-backend-developer-wave-1
         - engineering-solution-designer
@@ -86,14 +86,14 @@ completed-stages:
         - engineering-business-analyst
     validation-receipt:
       candidate:
-        revision: a75cc66490e0fb6babca66b1a3eb3a8ef4b1f4c2
-        tree: 1ea3f8b17468849b9eaa2c875c6479cbc4935c51570010089af003e4ad8c1f79
+        revision: 074db5fe51ef0e8f24bb445dbffa35c0984ca558
+        tree: bf255f60dd162909e58b9744b1caa1a2bf0638707d5beb6bf870be8f2a2cc941
         locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
         gates: 5ba99d2612303163f14650d37b2bcea6e140d6f96e56e09a09990ce0468fcaba
         inputs: f0c2e6b6053ddf0747b7e973346ef1f03f329ab3c62fdb0691f8320e5fdf0f2a
         lane: M-029/F-126
       stage: engineering-qa-engineer-wave-2
-      session: ses_2c21fbb1d1fa476f7d79f2c5497556109f1de58edbd12ab7235bb706a08e50a3
+      session: ses_6200ac0c84763c6d6332695aa9d22d9b64c181ad68b382958689d35248e3ba75
       seat: qa-engineer
       artifact: docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md
 kpi:
@@ -126,7 +126,7 @@ requeued-at:
   engineering-code-reviewer: 2026-12-23T03:57:20.871Z
 review-rounds:
   engineering-qa-engineer-wave-1: 4
-  engineering-qa-engineer-wave-2: 1
+  engineering-qa-engineer-wave-2: 2
 ---
 # Pipeline State: Usage & Cost Ledger by Routing Tier
 
@@ -151,7 +151,7 @@ Artifacts and timings: frontmatter `completed-stages`.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1498 min against a triage budget of 18 min (its share of 306 min shared by 17 modules) (83.2x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
+⏱ OVER APPETITE — this work item has run 1512 min against a triage budget of 18 min (its share of 306 min shared by 17 modules) (84.0x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
 
 Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
 
