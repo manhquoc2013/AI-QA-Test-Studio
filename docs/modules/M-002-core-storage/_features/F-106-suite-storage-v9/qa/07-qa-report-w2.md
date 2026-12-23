@@ -50,3 +50,9 @@ Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` already ca
 - Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` carries AC-1..AC-19 plus verbatim AC-20..AC-26 (lines 21-27); no product source or oracle test edited in this attempt; `docs/intel/_run-claim.json` untouched.
 - Engine refusal quoted from prior Pass attempts: "Pass not accepted: 2 tracked file(s) in the SHARED tree changed while this seat's command ran inside its isolated view". The two affected files are the M-032 evidence files (F-108/F-109) `_evidence.json`, changed by parallel M-032 lanes (not this QA seat). Raised as the single SEAT_MUTATION_SHADOW blocker routed to software-project-manager; not a product defect and no product check is red.
 - Verdict returned: Changes-requested (single blocker SEAT_MUTATION_SHADOW, routed to software-project-manager; all F-106 gates green on e063aee45).
+
+## Pass re-assertion (round 6)
+
+- NO-SHELL re-assertion on revision `e063aee45`; no command or test was run in this round and no receipt is re-derived here. The Pass verdict is re-asserted from the committed receipts on the handed-over revision: AC-20..AC-26 exact-file oracle `run_call_00_AkMdpjmYokaUPJiXSpu77357` (18 passed / 18 total, exit 0), 14 AC-24 pinned files `run_call_01_um2q2gFEqCyade0o0fLm5462` (96 passed / 96 total, exit 0), `python -m ruff check app tests` exit 0 (`All checks passed!`), `python scripts/check_layers.py` exit 0 (`check_layers: OK — 235 file(s) scanned, imports clean`).
+- QA-owned oracle edits in the tree: `tests/test/test_suite_migration_v10.py:374` and `tests/test/test_suite_storage.py:314`, `tests/test/test_suite_storage.py:481`. Module-level `docs/modules/M-002-core-storage/qa/acceptance-map.json` carries AC-1..AC-19 plus verbatim AC-20..AC-26 (lines 21-27). `docs/intel/_run-claim.json` untouched; no file committed.
+- Verdict: Pass.
