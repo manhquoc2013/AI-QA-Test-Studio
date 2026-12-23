@@ -117,7 +117,7 @@ export function SuiteTree({
         ) : !suites || suites.length === 0 ? (
           <StateView
             state="empty"
-            description={`Dự án ${projectId} chưa có bộ test nào — kéo một test case vào đây để bắt đầu.`}
+            description={`Dự án ${projectId} chưa có bộ test nào — kéo một test case vào đây hoặc dùng nút Thêm vào bộ test.`}
           />
         ) : (
           <ul className="ui-list">
