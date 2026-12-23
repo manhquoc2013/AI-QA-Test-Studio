@@ -2,7 +2,7 @@
 feature-id: M-033
 feature-name: Test Document Export
 pipeline-type: sdlc
-status: in-progress
+status: done
 depends-on:
   - M-011
   - M-013
@@ -10,8 +10,8 @@ depends-on:
   - M-020
 blocked-by: []
 created: 2026-12-22T08:58:46Z
-last-updated: 2026-12-23T07:33:12Z
-current-stage: engineering-qa-engineer-wave-2
+last-updated: 2026-12-23T07:35:24Z
+current-stage: closed
 stage-starts:
   engineering-business-analyst: 2026-12-22T08:58:46Z
   engineering-solution-designer: 2026-12-23T04:03:09Z
@@ -24,9 +24,7 @@ repo-path: .
 project: ""
 docs-path: docs/modules/M-033-test-document-export
 intel-path: docs/intel
-stages-queue:
-  - engineering-qa-engineer-wave-2
-  - engineering-code-reviewer
+stages-queue: []
 completed-stages:
   consulting-intelligence-extractor:
     verdict: Ready for BA
@@ -55,16 +53,52 @@ completed-stages:
     performed: dispatched
     acting-agent: software-project-manager
     completed-at: 2026-12-23T06:30:09Z
+  engineering-code-reviewer:
+    verdict: Pass
+    artifact: docs/modules/M-033-test-document-export/reviewer/08-review-report.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T07:34:56Z
+    validation-receipt:
+      candidate:
+        revision: 2886c788550bb49462a239bd0c2b8ea6288af453
+        tree: 118bd45d9bdf961768e785600edfa0c205fc7baa30577d6cb74cce17fd22f723
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
+        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
+        lane: M-033
+      stage: engineering-code-reviewer
+      session: ses_4b10f5bc73b674056ff3672089706d0edbd29d61d31c6fa0691f1d4f20b098b6
+      seat: code-reviewer
+      artifact: docs/modules/M-033-test-document-export/reviewer/08-review-report.md
+  engineering-qa-engineer-wave-2:
+    verdict: Pass
+    artifact: docs/modules/M-033-test-document-export/qa/07-qa-report-w2.md
+    performed: dispatched
+    acting-agent: software-project-manager
+    completed-at: 2026-12-23T07:35:16Z
+    validation-receipt:
+      candidate:
+        revision: 2886c788550bb49462a239bd0c2b8ea6288af453
+        tree: 118bd45d9bdf961768e785600edfa0c205fc7baa30577d6cb74cce17fd22f723
+        locks: 4be338894393f3d211e6fd5974cb469e1843433e89e15d4fecf775592faaf9f7
+        gates: e824005e14606f4dbae23a8495254ce53cca50ec4ed90f711cfdafcabf240c03
+        inputs: 88e022264ab547737798c62214c023c786bd1e2ca61a11b6135575c51cf0840a
+        lane: M-033
+      stage: engineering-qa-engineer-wave-2
+      session: ses_dc05b1528685c4b81536889c605e29c18864d8c5646397dc12d1cd8d91f4e921
+      seat: qa-engineer
+      artifact: docs/modules/M-033-test-document-export/qa/07-qa-report-w2.md
 kpi:
-  tokens-total: 99973154
+  tokens-total: 102049728
   cycle-time-start: 2026-12-22T08:58:46Z
   tokens-by-stage:
     engineering-business-analyst: 2122791
     engineering-solution-designer: 2055450
     engineering-qa-engineer-wave-1: 364326
     engineering-backend-developer-wave-1: 1147046
-    engineering-qa-engineer-wave-2: 488707
-    engineering-code-reviewer: 915387
+    engineering-qa-engineer-wave-2: 772209
+    engineering-code-reviewer: 1304365
   tokens-by-feature: {}
   appetite-turns: 1032
   appetite-wall-clock-ms: 18360000
@@ -75,9 +109,9 @@ kpi:
     engineering-solution-designer: 0.0521
     engineering-qa-engineer-wave-1: 0.0101
     engineering-backend-developer-wave-1: 0.0245
-    engineering-qa-engineer-wave-2: 0.0125
-    engineering-code-reviewer: 0.0216
-  cost-usd: 1.8828000000000003
+    engineering-qa-engineer-wave-2: 0.0194
+    engineering-code-reviewer: 0.0263
+  cost-usd: 1.9285000000000003
   model-by-stage:
     engineering-business-analyst: etc-ai/deepseek-flash
     engineering-solution-designer: etc-ai/deepseek-flash
@@ -90,7 +124,7 @@ kpi:
     engineering-solution-designer: 2
     engineering-qa-engineer-wave-1: 1
     engineering-backend-developer-wave-1: 1
-    engineering-qa-engineer-wave-2: 1
+    engineering-qa-engineer-wave-2: 2
     engineering-code-reviewer: 2
   first-code-at: 2026-12-23T05:13:54.754Z
   first-code-seat: qa-engineer
@@ -123,6 +157,40 @@ requeued-at:
   engineering-code-reviewer: 2026-12-23T07:33:12.258Z
 reopened-at: 2026-12-23T07:33:12Z
 reopened-reason: stage_rollback via update_state
+reopen-resolution:
+  reopened-at: 2026-12-23T07:33:12Z
+  closed-at: 2026-12-23T07:35:16Z
+  re-recorded:
+    - "engineering-code-reviewer: Pass (dispatched)"
+    - "engineering-qa-engineer-wave-2: Pass (dispatched)"
+release-revision: 2886c788550bb49462a239bd0c2b8ea6288af453
+release-close-records:
+  docs/intel/knowledge/lesson/m-033-rework.md:
+    sha256: f14c7edc09c8e5fb80b64df7c3c98fd80a5e8c706c4aa484b57c5a03d11f2b39
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-010--95fe43.md:
+    sha256: 15ac9306b8d54c94124710f58c893808347d86a680a91c6cff0d63e9920450a6
+    shared: false
+  docs/intel/knowledge/sdlc-run/m-033--b50c00.md:
+    sha256: 617ba505d855eb2399b73d9b9a965ce086c7ee1b98847fab8cdb2d2403f823ba
+    shared: false
+  docs/modules/M-033-test-document-export/release/10-release-note.md:
+    sha256: 4352ff3cc1bcfc94e570e8ce9f6b56182a9f648c84e5c2790789c23d867faf5c
+    shared: false
+released: true
+release-gates:
+  white_box:
+    source: declared
+    ran: true
+    pass: true
+    results:
+      - command: pytest services/agent-orchestrator/tests/test/test_export_document.py services/agent-orchestrator/tests/test/test_export_formats.py services/agent-orchestrator/tests/test/test_export_route.py services/agent-orchestrator/tests/test/test_video_report_embedding.py
+        ok: true
+        exit_code: 0
+      - command: pytest services/agent-orchestrator/tests/test/test_f047_evidence_v2.py services/agent-orchestrator/tests/test/test_campaign_report.py services/agent-orchestrator/tests/test/test_report_diagram.py services/agent-orchestrator/tests/test/test_f118_video_evidence.py
+        ok: true
+        exit_code: 0
+contract-closure: "ticket closure for M-033: 0 accepted / 4 cancelled / 2 failed of 10 work item(s), plus 3 certified by this release record; 1 orchestrator run contract(s) of the releasing session deferred (tct_a82fa309-ced9-461a-897d-0ec1068758f1) — they settle when that run ends and are certified by this release record on the next closure"
 ---
 # Pipeline State: Test Document Export
 
@@ -137,20 +205,18 @@ Xuất tài liệu kiểm thử ISO 29119 từ dữ liệu test case/scenario/ev
 - engineering-solution-designer: Pass (2026-12-23)
 - engineering-qa-engineer-wave-1: Pass (2026-12-23)
 - engineering-backend-developer-wave-1: Pass (2026-12-23)
-- engineering-qa-engineer-wave-2: running (started 2026-12-23 07:33Z)
-- engineering-code-reviewer: queued
+- engineering-code-reviewer: Pass (2026-12-23)
+- engineering-qa-engineer-wave-2: Pass (2026-12-23)
 
 Artifacts and timings: frontmatter `completed-stages`.
 
 ## Current Stage
 
-**engineering-qa-engineer-wave-2** — Ready to start. Input: `docs/modules/M-033-test-document-export/module-brief.md`.
+**closed** — Pipeline complete.
 
 ## Next Action
 
-⏱ OVER APPETITE — this work item has run 1354 min against a triage budget of 153 min (its share of 306 min shared by 2 modules) (8.9x); the turn budget was 1032. You are past twice the appetite: CONVERGENCE IS NO LONGER OPTIONAL. Finish the stage in front of you with the evidence you already have and close the item — as delivered if its acceptance holds, as failed if it does not. Do NOT open new investigation, do NOT add scope, and do NOT re-dispatch a stage that has already passed. Both closures end the run; drifting does not.
-
-Next stage `engineering-qa-engineer-wave-2` — dispatched by the project manager (via the build receptionist) together with every other stage its last `sdlc_stage_done` listed in `next_dispatch.ready_level` (one task-batch per level); no slash command to run.
+Released — mechanical release evidence recorded (`released: true`).
 
 ## Active Blockers
 
