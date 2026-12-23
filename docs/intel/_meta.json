@@ -435,10 +435,10 @@
       "version": 3
     },
     "docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/_state.md": {
-      "content_hash": "sha256:cf201455b26bfadc81e6dad8d270db7c6015e6f324d9050161d66206af27268b",
-      "last_modified": "2026-12-23T08:32:39Z",
+      "content_hash": "sha256:b7a936a6a6a90218f437f946735cb118c873b63c806a654f3c7f3a1e7a9e1c94",
+      "last_modified": "2026-12-23T11:52:16Z",
       "last_producer": "ai-kit/update_state(stage_rollback)",
-      "version": 2
+      "version": 3
     },
     "docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/qa/07-qa-report-w1.md": {
       "content_hash": "sha256:1ead809a70197b795050eb76f5ce7604a4d16d240bacac2a10fc52a7433c3833",
