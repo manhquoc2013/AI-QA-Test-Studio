@@ -127,7 +127,7 @@ export function SuiteTree({
             description={`Dự án ${projectId} chưa có bộ test nào — kéo một test case vào đây hoặc dùng nút Thêm vào bộ test.`}
           />
         ) : (
-          <ul className="ui-list">
+          <ul className="ui-list" aria-busy={addingKey !== null ? true : undefined}>
             {suites.map((suite) => {
               const expanded = expandedSuiteId === suite.id;
               const suiteCaseCount = suite.cases.length;
@@ -137,9 +137,13 @@ export function SuiteTree({
                 <li
                   key={suite.id}
                   className="ui-stack"
-                  onDragOver={(event) => event.preventDefault()}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    if (addingKey !== null) event.dataTransfer.dropEffect = "none";
+                  }}
                   onDrop={(event) => {
                     event.preventDefault();
+                    if (addingKey !== null) return;
                     const dragged = event.dataTransfer.getData("text/plain") || draggingCaseId;
                     if (dragged) void addCase(suite.id, dragged);
                   }}
@@ -243,7 +247,7 @@ export function SuiteTree({
             disabled={!pickedSuiteId || !pickedCaseId || addingKey !== null || runningSuiteId !== null}
             onClick={() => void addCase(pickedSuiteId, pickedCaseId)}
           >
-            Thêm vào bộ test
+            {addingKey !== null ? "Đang thêm…" : "Thêm vào bộ test"}
           </Button>
         </fieldset>
       </div>
