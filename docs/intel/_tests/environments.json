@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "environments": [
+    {
+      "id": "p9-uat-scratch",
+      "name": "P9 UAT scratch — orchestrator 8791 + UI 1420",
+      "kind": "from-source",
+      "isolation": "per-runner",
+      "processes": [
+        {
+          "id": "orchestrator",
+          "command": "python",
+          "args": ["-m", "app.api.server"],
+          "cwd": "services/agent-orchestrator",
+          "port": 8791,
+          "env": {
+            "QA_ORCH_TOKEN": "dev-local-token",
+            "QA_ORCH_ORIGINS": "http://localhost:1420",
+            "QA_ORCH_PORT": "8791"
+          },
+          "health": {
+            "url": "http://127.0.0.1:{{port:orchestrator}}/healthz",
+            "status": 200
+          }
+        },
+        {
+          "id": "ui",
+          "command": "npm",
+          "args": ["run", "dev", "--", "--port", "{{port:ui}}", "--strictPort"],
+          "cwd": "apps/desktop-ui",
+          "port": 1420,
+          "env": {
+            "VITE_QA_ORCH_PORT": "8791",
+            "VITE_QA_ORCH_TOKEN": "dev-local-token"
+          },
+          "health": {
+            "url": "http://localhost:{{port:ui}}/",
+            "status": 200
+          }
+        }
+      ],
+      "store_env": { "orchestrator": ["QA_DB_PATH"] },
+      "seed_studio_session": {
+        "engine_process_id": "orchestrator",
+        "copy_paths": [],
+        "max_copy_bytes": 1048576
+      },
+      "target": { "base_url": "http://localhost:{{port:ui}}/" },
+      "endpoints": [
+        { "id": "api", "base_url": "http://127.0.0.1:{{port:orchestrator}}/" }
+      ]
+    }
+  ]
+}
