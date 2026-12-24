@@ -12,8 +12,14 @@
 ## Quyết định người dùng
 
 - `que_2a611f6d5001nRximPDGAGIE90` (2026-12-24): duyệt `exclusion_approved` cho **Python-seam UAT cases**
-  (13 feature: F-106, F-107, F-109, F-111, F-112, F-115, F-116, F-117, F-118, F-119, F-120, F-125, F-126).
-- Bằng chứng technical oracle: receipt `run_call_00_fhwEhnO63YtoiyST7oL90217` (21 file pytest → **186 passed / 0 failed**)
+  (13 feature: F-106, F-107, F-109, F-111, F-112, F-115, F-116, F-117, F-118, F-119, F-120, F-125, F-126;
+  mở rộng 6 item F-108/F-113/F-127 theo xác nhận dispatcher `msg_2a6546b06001fBhfo6saOJuTix`).
+- **Bằng chứng dứt điểm (2026-12-24, evidence report §7 dòng 141-164)**: receipt
+  **`run_call_00_lL5i4Hv6kO6a6A1ZllI49136` — 234 passed / 0 failed** (28 file pytest, 32.5s) phủ **toàn bộ 16 feature**
+  có case seam (gồm 7 file không có trong run 186: test_m032_suite_entity_api, test_m032_assertion_library,
+  test_model_bindings, test_pricing_catalog, test_f047_optimizer, test_f047_evidence_v2, test_eval_harness).
+  Đây là nguồn chính cho overrides; receipt 186 và battery receipts trước đó là subset.
+- Receipt trước: `run_call_00_fhwEhnO63YtoiyST7oL90217` (21 file pytest → **186 passed / 0 failed**)
   + battery receipts (306/353/307/298/41 passed; 140 node UI tests; 17 cargo) — dispatcher-reported, nguồn
   `reports/s-80574fa52156-eccfa4544621/P9-UAT-direct-execution-evidence.md` §1b dòng 57 + §4 dòng 83-91.
 
@@ -62,4 +68,9 @@ msg_2a6546b06001fBhfo6saOJuTix"):
   `test` op:read coverage line: `117/117 items have a case (open: 0; excluded pending approval: 0; orphan ci: labels: 8)`).
 - Stamped lineage trong `docs/intel/_tests/_results/suite.json` vẫn chỉ có Đợt 1: 0 pass / 16 error / 5 skip
   (run `agent-5957ac3e-5815-4f00-982c-0980cbd143aa`, environment) — chưa có từ-source governed run (engine fix pending).
+- **Cập nhật 2026-12-24 (đóng exclusion review, evidence report §7)**: receipt dứt điểm
+  `run_call_00_lL5i4Hv6kO6a6A1ZllI49136` — **234 passed / 0 failed** (28 file pytest) phủ 16 feature seam; cột "Nguồn
+  oracle" trong bảng trên dẫn nhãn từ run 186 (subset) — dùng bảng mapping feature → test file ở
+  `p9-uat-report.md` §18.2 / evidence report §7 làm bằng chứng chính. Kết luận: **không case exclude nào trả lại được
+  cho web-runner** (Python seam không có HTTP route); cả 62 case giữ `excluded`.
 - **Release-readiness: KHÔNG đủ điều kiện release.**

@@ -574,3 +574,66 @@ contrast nút chính 5.47:1 (WCAG AA); 0 console error; screenshots `3ccfc4a8-1b
    AC-30, AC-31 OPEN; còn nợ focus-walk, drag-drop reorder, ARIA name, persistence-after-refetch.
 3. Reconcile #2 overrides: `docs/intel/_tests/_overrides/` (by "user") — không do test-manager ghi; 62 case excluded.
 4. **Release-readiness: KHÔNG đủ điều kiện release.**
+
+## 18. Đóng exclusion review — technical oracle đầy đủ 234 passed (2026-12-24)
+
+**Nguồn:** dispatcher `msg_2a6aa3cde001H47s2pNpmowTRs` (user instruction "những cái đang exclude, xử lý luôn") +
+evidence report §7 (dòng 141-164) — đã đọc trực tiếp.
+
+### 18.1 Receipt dứt điểm
+
+- **`run_call_00_lL5i4Hv6kO6a6A1ZllI49136` — 234 passed / 0 failed** (28 file pytest, 32.5s), phủ toàn bộ 16 feature có
+  case seam (gồm 7 file không có trong run 186 trước: `test_m032_suite_entity_api`, `test_m032_assertion_library`,
+  `test_model_bindings`, `test_pricing_catalog`, `test_f047_optimizer`, `test_f047_evidence_v2`, `test_eval_harness`).
+- Receipt trước `run_call_00_fhwEhnO63YtoiyST7oL90217` (186 passed / 21 file) là subset; **234-pass là bằng chứng dứt
+  điểm** cho 62 exclusion.
+- Dispatcher-reported — test-manager không tự chạy pytest (đọc trực tiếp §7 dòng 141-164).
+
+### 18.2 Mapping feature → test file (từ §7)
+
+| Feature | Case excluded (Major/Normal) | Test file (passed) |
+|---|---|---|
+| F-106 | 3 | test_memory_migration_v9 (5) + test_migration_ladder_projects (5) |
+| F-107 | 3 | test_agent_runtime_contracts (4) + test_generator_coverage (6) |
+| F-108 | 1 | test_m032_suite_entity_api (6) |
+| F-109 | 2 | test_m032_assertion_library (6) + test_generator_case_schema (7) + test_generator_canonical (7) + test_generator_api_test (5) |
+| F-111 | 3 | test_campaign_report (5) + test_campaign_evidence_root_binding (6) + test_evidence_store (11) |
+| F-112 | 5 | test_role_catalog (5) + test_role_readiness (1) + test_llm_factory (11) + test_model_bindings (10) |
+| F-113 | 2 | test_model_bindings (10) + test_pricing_catalog (7) |
+| F-115 | 3 | test_f046_analyzer (7) + test_reasoning_signals (12) |
+| F-116 | 3 | test_f047_optimizer (5) + test_f047_evidence_v2 (8) |
+| F-117 | 3 | test_f052_campaign_lifecycle (21) + test_orchestrator_resume (8) |
+| F-118 | 3 | test_evidence_store (11) + test_campaign_report (5) |
+| F-119 | 5 | test_self_healing (14) + test_healing_patch_persistence (15) |
+| F-120 | 4 | test_llm_factory (11) + test_role_catalog (5) |
+| F-125 | 4 | test_role_catalog (5) + test_model_bindings (10) |
+| F-126 | 4 | test_usage_ledger (26) + test_work_scorecard (5) |
+| F-127 | 3 | test_eval_harness (6) |
+
+- Cột "Case excluded" của §7 đếm case Major/Normal (tổng 51); cộng **11 case Critical excluded** (F-106 J1, F-107 J1,
+  F-109 J1, F-111 J1, F-112 J1, F-115 J1, F-117 J1 + B1, F-119 J1, F-120 J1, F-126 J1) = **62 case** — ứng với
+  **66 coverage item** excluded (suite rev 68). Kiểm: 51 + 11 = 62.
+- 16 feature = 13 feature chính + F-108 (B1), F-113 (U1/U2), F-127 (U1/B1/U2).
+
+### 18.3 Kết luận xử lý exclusion
+
+- **Không case exclude nào trả lại được cho web-runner**: cả 62 case là Python seam, **không có HTTP route** — governed
+  runner web không thực thi được kể cả sau engine fix. Tất cả giữ `excluded` (suite rev 68; 66 coverage item) với lý do
+  đúng + bằng chứng oracle xanh trọn vẹn (receipt 234-pass + map §18.2 / report §7).
+- 40 case non-excluded là HTTP/UI — chờ engine fix để chạy governed có lineage (§17.2).
+- **Suite `excluded_reason` vẫn dẫn receipt 186** (`run_call_00_fhwEhnO63YtoiyST7oL90217`) — **không sửa** vì theo
+  contract của tool, đổi `excluded_reason` sẽ xoá approval đã ghi; receipt 234 + map ghi tại §18/§7 và trong overrides
+  file (đã cập nhật citation).
+- **Release-readiness: KHÔNG đủ điều kiện release.**
+
+### 18.4 Open-item list (cập nhật sau §18)
+
+1. `GOVERNED_LINEAGE_PENDING`: 40 case non-excluded (11 Critical + 29 Major/Normal) chờ engine fix → from-source
+   governed run theo kế hoạch §17.2; `_results/suite.json` vẫn external/unverified; 23 feature pending.
+2. `F121_VISUAL_PROOF_OPEN`: AC-26/29/32 partial (dispatcher); AC-27/28/30/31 OPEN; còn nợ focus-walk từng control,
+   drag-and-drop reorder, ARIA name từng control, persistence-after-refetch.
+3. Exclusion review: **ĐÓNG** — 62 case giữ `excluded`, oracle **234 passed** (receipt
+   `run_call_00_lL5i4Hv6kO6a6A1ZllI49136`), map feature→test file §18.2/§7; không case nào trả lại execution scope.
+4. Reconcile #2 overrides: `docs/intel/_tests/_overrides/` (by "user", 16 file); overrides file test-manager đã cập nhật
+   citation receipt 234.
+5. **Release-readiness: KHÔNG đủ điều kiện release.**

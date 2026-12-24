@@ -534,3 +534,24 @@ suite rev 66: 102 P9 cases = 22 Critical + 73 Major + 7 Normal/Minor).
    reorder, ARIA names, persistence-after-refetch.
 3. Reconcile #2 overrides at docs/intel/_tests/_overrides/ (by "user"; not written by test-manager).
 4. Release-readiness: KHÔNG đủ điều kiện release.
+
+## 18. Exclusion review closed — full technical oracle 234 passed (2026-12-24)
+
+- Source: dispatcher msg_2a6aa3cde001H47s2pNpmowTRs (user instruction "những cái đang exclude, xử lý luôn") + evidence
+  report §7 (lines 141-164) read directly.
+- Definitive receipt: run_call_00_lL5i4Hv6kO6a6A1ZllI49136 — 234 passed / 0 failed (28 pytest files, 32.5s), covers all
+  16 seam features (incl. 7 files not in the earlier 186 run: test_m032_suite_entity_api, test_m032_assertion_library,
+  test_model_bindings, test_pricing_catalog, test_f047_optimizer, test_f047_evidence_v2, test_eval_harness). The 186
+  receipt (run_call_00_fhwEhnO63YtoiyST7oL90217) is a subset. Dispatcher-reported; test-manager did not run pytest.
+- Per-feature test-file mapping recorded in report §18.2 (F-106 … F-127). The §7 "Case excluded" column counts the 51
+  Major/Normal excluded cases; plus 11 Critical excluded (F-106 J1, F-107 J1, F-109 J1, F-111 J1, F-112 J1, F-115 J1,
+  F-117 J1+B1, F-119 J1, F-120 J1, F-126 J1) = 62 cases ↔ 66 coverage items excluded (suite rev 68).
+- Conclusion: no excluded case is returnable to web-runner execution — all 62 are Python seam with no HTTP route;
+  all retained as excluded with the 234-pass oracle + file map as evidence; the 40 non-excluded cases are HTTP/UI,
+  awaiting engine fix for governed lineage.
+- Suite excluded_reason still cites the 186 receipt — NOT edited (changing reason clears the recorded approval per tool
+  contract); the 234 receipt + map live in report §18/§7 and the overrides file (citation updated).
+- Open items: (1) GOVERNED_LINEAGE_PENDING — 40 cases (11 Critical + 29 M/N) pending engine fix + from-source governed
+  run (§17.2); (2) F121_VISUAL_PROOF_OPEN — AC-26/29/32 partial (dispatcher), AC-27/28/30/31 open, remaining focus-walk,
+  drag-drop reorder, ARIA names, persistence-after-refetch; (3) exclusion review CLOSED (62 retained, 234-pass oracle);
+  (4) reconcile #2 overrides at docs/intel/_tests/_overrides/; (5) release-readiness KHÔNG đủ điều kiện release.
