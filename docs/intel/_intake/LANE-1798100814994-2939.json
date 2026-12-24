@@ -1,0 +1,57 @@
+{
+  "route_id": "LANE-1798100814994-2939",
+  "intent": {
+    "artifact": "sdlc_board",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1798100815002,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Chạy ai-kit sdlc uat-reconcile để persist 43 override waived (40 case P9, by:user) vào docs/intel/_tests/_overrides/ và xác nhận reconcile sạch — cập nhật readiness 23 feature sau chiến dịch UAT",
+  "reason": "Bước cuối chiến dịch UAT: cập nhật trạng thái SDLC (feature readiness, override persist) — thuộc sdlc-studio/software-project-manager; test-manager và dispatcher đều policy-denied verb uat-reconcile",
+  "signals": [
+    "suite rev 69: 109 excluded (66 seam + 43 waived), 8 legacy open, 102/102 P9 kết luận",
+    "verifier độc lập Pass 5 check + defect tài liệu đã sửa",
+    "test-manager policy-denied ai-kit uat-reconcile; dispatcher chỉ có ai-kit query/describe",
+    "quyết định waive người dùng 2026-12-24 (3 gap engine)"
+  ],
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "edit",
+    "targets": [
+      "docs/intel/_tests/_overrides/F-105.json",
+      "docs/intel/_tests/_overrides/F-108.json",
+      "docs/intel/_tests/_overrides/F-110.json",
+      "docs/intel/_tests/_overrides/F-113.json",
+      "docs/intel/_tests/_overrides/F-114.json",
+      "docs/intel/_tests/_overrides/F-121.json",
+      "docs/intel/_tests/_overrides/F-122.json",
+      "docs/intel/_tests/_overrides/F-123.json",
+      "docs/intel/_tests/_overrides/F-124.json",
+      "docs/intel/_tests/_overrides/F-127.json"
+    ],
+    "estimated_lines": 150,
+    "tier": "S2"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}

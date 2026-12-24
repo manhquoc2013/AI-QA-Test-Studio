@@ -1,0 +1,51 @@
+[
+  {
+    "tc_id": "P9-F121-UAT-J1",
+    "note": "User decision msg_2a72451150011wW4SQwVhaOee7; waived 2026-12-24 — engine gap (governed runner thiếu tool http / http_response strip headers-body / 2-process port cycle); xem P9-engine-gap-handoff.md; TÁI-KÍCH-HOẠT sau khi engine fix",
+    "by": "user",
+    "at": "2026-12-24T08:29:23.450Z",
+    "waived_run_id": null
+  },
+  {
+    "tc_id": "P9-F121-UAT-J2",
+    "note": "User decision msg_2a72451150011wW4SQwVhaOee7; waived 2026-12-24 — engine gap (governed runner thiếu tool http / http_response strip headers-body / 2-process port cycle); xem P9-engine-gap-handoff.md; TÁI-KÍCH-HOẠT sau khi engine fix",
+    "by": "user",
+    "at": "2026-12-24T08:29:23.452Z",
+    "waived_run_id": null
+  },
+  {
+    "tc_id": "P9-F121-UAT-J3",
+    "note": "User decision msg_2a72451150011wW4SQwVhaOee7; waived 2026-12-24 — engine gap (governed runner thiếu tool http / http_response strip headers-body / 2-process port cycle); xem P9-engine-gap-handoff.md; TÁI-KÍCH-HOẠT sau khi engine fix",
+    "by": "user",
+    "at": "2026-12-24T08:29:23.454Z",
+    "waived_run_id": null
+  },
+  {
+    "tc_id": "P9-F121-UAT-U1",
+    "note": "User decision msg_2a72451150011wW4SQwVhaOee7; waived 2026-12-24 — engine gap (governed runner thiếu tool http / http_response strip headers-body / 2-process port cycle); xem P9-engine-gap-handoff.md; TÁI-KÍCH-HOẠT sau khi engine fix",
+    "by": "user",
+    "at": "2026-12-24T08:29:23.457Z",
+    "waived_run_id": null
+  },
+  {
+    "tc_id": "P9-F121-UAT-U2",
+    "note": "User decision msg_2a72451150011wW4SQwVhaOee7; waived 2026-12-24 — engine gap (governed runner thiếu tool http / http_response strip headers-body / 2-process port cycle); xem P9-engine-gap-handoff.md; TÁI-KÍCH-HOẠT sau khi engine fix",
+    "by": "user",
+    "at": "2026-12-24T08:29:23.460Z",
+    "waived_run_id": null
+  },
+  {
+    "tc_id": "P9-F121-UAT-B1",
+    "note": "User decision msg_2a72451150011wW4SQwVhaOee7; waived 2026-12-24 — engine gap (governed runner thiếu tool http / http_response strip headers-body / 2-process port cycle); xem P9-engine-gap-handoff.md; TÁI-KÍCH-HOẠT sau khi engine fix",
+    "by": "user",
+    "at": "2026-12-24T08:29:23.462Z",
+    "waived_run_id": null
+  },
+  {
+    "tc_id": "P9-F121-UAT-A1",
+    "note": "User decision msg_2a72451150011wW4SQwVhaOee7; waived 2026-12-24 — engine gap (governed runner thiếu tool http / http_response strip headers-body / 2-process port cycle); xem P9-engine-gap-handoff.md; TÁI-KÍCH-HOẠT sau khi engine fix",
+    "by": "user",
+    "at": "2026-12-24T08:29:23.464Z",
+    "waived_run_id": null
+  }
+]

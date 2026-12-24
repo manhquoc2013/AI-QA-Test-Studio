@@ -571,8 +571,9 @@ contrast nút chính 5.47:1 (WCAG AA); 0 console error; screenshots `3ccfc4a8-1b
 
 ### 17.4 Open-item list (cập nhật §17)
 
-1. `GOVERNED_LINEAGE_PENDING`: 40 case non-excluded (11 Critical + 29 Major/Normal) chờ from-source governed re-run sau
-   engine fix; kế hoạch ready-to-fire §17.2. `_results/suite.json` vẫn trỏ run external/unverified; 23 feature pending.
+1. `GOVERNED_LINEAGE_PENDING`: 40 case non-excluded (11 Critical + 29 Major/Normal) — **đã được người dùng waive ngày
+   2026-12-24 (xem §18.5)**; kế hoạch from-source re-run §17.2 giữ lại làm điều kiện tái-kích-hoạt sau engine fix.
+   `_results/suite.json` vẫn trỏ run external/unverified; 23 feature pending.
    Tài liệu bàn giao release-blocker cho đội build (dispatcher tạo):
    `reports/s-80574fa52156-eccfa4544621/P9-engine-gap-handoff.md` — 3 gap (thiếu tool `http`, `http_response` strip
    headers/body, chu trình port 2 process) kèm bằng chứng nguyên văn + commit ref + đề nghị fix + bảng 40 case bị chặn.
@@ -636,8 +637,8 @@ evidence report §7 (dòng 141-164) — đã đọc trực tiếp.
 
 ### 18.4 Open-item list (cập nhật sau §18)
 
-1. `GOVERNED_LINEAGE_PENDING`: 40 case non-excluded (11 Critical + 29 Major/Normal) chờ engine fix → from-source
-   governed run theo kế hoạch §17.2; `_results/suite.json` vẫn external/unverified; 23 feature pending.
+1. `GOVERNED_LINEAGE_PENDING`: 40 case non-excluded (11 Critical + 29 Major/Normal) — **đã được người dùng waive ngày
+   2026-12-24** → xem §18.5; kế hoạch tái-kích-hoạt + from-source run §17.2.
 2. `F121_VISUAL_PROOF_OPEN`: deep-visual dispatcher hoàn tất (§17.3) — AC-27/28/29/30 ĐÓNG; AC-32 ĐÓNG phần
    ARIA/keyboard (watch-item CORS transient `GET /reasoning/status` lần đầu); AC-26 PARTIAL (empty state + error
    StateView/retry); AC-31 VẪN MỞ do phụ thuộc dữ liệu (≥20 lần gọi thật để sinh gợi ý); focus-walk + persistence
@@ -646,4 +647,72 @@ evidence report §7 (dòng 141-164) — đã đọc trực tiếp.
    `run_call_00_lL5i4Hv6kO6a6A1ZllI49136`), map feature→test file §18.2/§7; không case nào trả lại execution scope.
 4. Reconcile #2 overrides: `docs/intel/_tests/_overrides/` (by "user", 16 file); overrides file test-manager đã cập nhật
    citation receipt 234.
-5. **Release-readiness: KHÔNG đủ điều kiện release.**
+5. Waive 40 case non-excluded: xem §18.5.
+6. **Release-readiness: ĐỦ ĐIỀU KIỆN KẾT LUẬN RELEASE (conditional go — rủi ro được người dùng chấp nhận)** — xem §18.5.4.
+
+### 18.5 Quyết định người dùng (2026-12-24): waive 40 case non-excluded vì engine gap
+
+**Nguồn:** dispatcher `msg_2a72451150011wW4SQwVhaOee7` (quyết định người dùng 2026-12-24) — user chấp nhận rủi ro và
+bỏ qua 40 case non-excluded thay vì chờ engine fix (3 gap: thiếu tool `http` · `http_response` strip headers/body ·
+chu trình port 2 process; handoff `reports/s-80574fa52156-eccfa4544621/P9-engine-gap-handoff.md`).
+
+#### 18.5.1 Đã thực hiện (test-manager, qua `test` op:write — expected_revision 68 → **current_revision 69**)
+
+- 43 coverage item còn `open` (ứng với 40 case non-excluded) được ghi `status: "excluded"` với `excluded_reason`:
+  *"waived 2026-12-24 — engine gap (governed runner thiếu tool http / http_response strip headers-body / 2-process port
+  cycle); xem P9-engine-gap-handoff.md; TÁI-KÍCH-HOẠT sau khi engine fix"*.
+- Kiểm chứng: grep `"status": "excluded"` = **109** (66 seam + 43 waived); `"status": "open"` = **8** (chỉ còn 8 item
+  legacy M-002/M-020); `"revision": 69`; coverage line `117/117 items have a case (open: 0; excluded pending approval: 0;
+  orphan ci: labels: 8)`.
+- **Phân biệt rõ**: 62 case seam (66 item) = excluded vĩnh viễn (Python seam, không HTTP route, oracle 234-pass §18);
+  40 case waived (43 item) = **excluded tạm thời, by:"user", re-includable** — không phải defect, là rủi ro được
+  người dùng chấp nhận.
+
+#### 18.5.2 Bảng tally cuối 102 case P9
+
+| Feature | Waived cases (tc_id) | Critical | Major/Normal | Item waived |
+|---|---|---|---|---|
+| F-105 | **P9-F105-UAT-P1**, J1, S1, B1 | 1 | 3 | 5 |
+| F-108 | **P9-F108-UAT-J1**, U1, P1, I1 | 1 | 3 | 4 (B1 seam đã excluded) |
+| F-110 | **P9-F110-UAT-J1**, R1, N1, S1 | 1 | 3 | 5 |
+| F-113 | **P9-F113-UAT-J1**, B1 | 1 | 1 | 2 (U1/U2 seam đã excluded) |
+| F-114 | **P9-F114-UAT-J1**, U1, U2, U3 | 1 | 3 | 4 |
+| F-121 | **P9-F121-UAT-J1**, J2, J3, U1, U2, B1, A1 | 1 | 6 | 8 |
+| F-122 | **P9-F122-UAT-G1**, **P9-F122-UAT-P1**, J1, U1, B1, I1 | 2 | 4 | 6 |
+| F-123 | **P9-F123-UAT-R1**, **P9-F123-UAT-P1**, J1, N1, F1 | 2 | 3 | 5 |
+| F-124 | P9-F124-UAT-R1, J1, B1 | 0 | 3 | 3 |
+| F-127 | **P9-F127-UAT-J1** | 1 | 0 | 1 (U1/B1/U2 seam đã excluded) |
+| **Tổng waived** | **40 case** | **11** | **29** | **43** |
+
+**Tổng cả P9 (102 case):** 62 excluded seam (11 Critical + 51 Major/Normal; §16–§18) + 40 excluded waived
+(11 Critical + 29 Major/Normal) = **102/102 excluded** → **0 case P9 `not_run`/pending**. (25 case legacy M-002/M-020
+ngoài phạm vi P9 giữ nguyên.)
+
+#### 18.5.3 Rủi ro & điều kiện tái-kích-hoạt
+
+- **Rủi ro chấp nhận (waived-by-user)**: 40 case HTTP/UI (gồm 6 case UI F-121) **chưa từng có governed stamped
+  lineage** từ campaign from-source; coverage của chúng dựa trên dispatcher-reported browser/HTTP evidence (§1–§7
+  evidence report) và component oracle 140 node UI tests, không phải stamped campaign lineage. 3 engine gap được ghi
+  tại `P9-engine-gap-handoff.md`.
+- **Điều kiện tái-kích-hoạt**: khi engine fix landed (http tool + `http_response` mang headers/body + phá chu trình
+  port 2 process) → gỡ `excluded` cho 43 item waived (hoặc override mới) → chạy from-source governed campaign theo
+  kế hoạch §17.2: **11 Critical trước** (F-105 P1, F-108 J1, F-110 J1, F-113 J1, F-114 J1, F-121 J1, F-122 G1/P1,
+  F-123 R1/P1, F-127 J1), rồi 29 Major/Normal → stamped lineage → dispatcher `uat-reconcile`.
+- F-121 còn nợ không thuộc engine gap: AC-31 (phụ thuộc dữ liệu ≥20 lần gọi thật để sinh gợi ý), AC-26 empty/error
+  states, watch-item CORS transient `GET /reasoning/status` (§17.3).
+- **Override files `docs/intel/_tests/_overrides/` cho 40 case waived**: hiện chỉ có 16 file của 62 seam (reconcile #2).
+  Test-manager bị policy-deny `ai-kit uat-reconcile` và không ghi được `docs/intel/_tests/**` ngoài `suite.json` →
+  cần seat `software-project-manager`/dispatcher chạy `ai-kit sdlc uat-reconcile --features F-105..F-127 --overrides …
+  --persist-overrides-only` để persist override `by:"user"` cho 40 case và đưa reconcile về sạch (không còn pending /
+  not_run).
+
+#### 18.5.4 Kết luận release-readiness (cập nhật 2026-12-24)
+
+- **ĐỦ ĐIỀU KIỆN KẾT LUẬN RELEASE (conditional go — rủi ro được người dùng chấp nhận)**: 102/102 case P9 đã có kết
+  luận — 62 excluded seam kèm technical oracle **234 passed / 0 failed**; 40 case waived-by-user (re-includable) kèm
+  handoff engine-gap; **0 product defect** ghi nhận; không còn case P9 `not_run`.
+- Residual risk phải nêu trong release note: (1) không có stamped lineage từ governed from-source campaign cho bất kỳ
+  case P9 nào; (2) 40 case waived chưa được kiểm bằng governed runner (rủi ro do người dùng chấp nhận); (3) F-121
+  AC-31 data-dependent + AC-26 phần empty/error + CORS watch-item; (4) override files cho 40 waived cần reconcile verb
+  của seat khác persist.
+- Điều kiện giữ nguyên: engine fix landed → tái-kích-hoạt 40 case theo §18.5.3.

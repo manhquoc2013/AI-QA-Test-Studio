@@ -64,8 +64,11 @@ msg_2a6546b06001fBhfo6saOJuTix"):
 
 - Shape tham số `--overrides` / `--persist-overrides-only` do verb quyết định — test-manager không đọc được schema (policy-deny);
   seat chạy kiểm tra cú pháp verb và map dữ liệu bảng trên vào đúng shape.
-- Trạng thái suite sau khi ghi exclusion: **rev 68** (127 case = 25 legacy + 102 P9; 66 coverage item `status: excluded`;
-  `test` op:read coverage line: `117/117 items have a case (open: 0; excluded pending approval: 0; orphan ci: labels: 8)`).
+- Trạng thái suite sau khi ghi exclusion: **rev 69** (127 case = 25 legacy + 102 P9; **109 coverage item `status: excluded`**
+  = 66 seam + 43 waived theo quyết định người dùng waive 40 case non-excluded ngày 2026-12-24 — xem `p9-uat-report.md`
+  §18.5; còn 8 item legacy `open`; coverage line: `117/117 items have a case (open: 0; excluded pending approval: 0;
+  orphan ci: labels: 8)`). Override files `by:"user"` cho 43 item/40 case waived **chưa có** trong
+  `docs/intel/_tests/_overrides/` (hiện 16 file cho 62 seam) — cần reconcile verb của seat `software-project-manager`.
 - Stamped lineage trong `docs/intel/_tests/_results/suite.json` vẫn chỉ có Đợt 1: 0 pass / 16 error / 5 skip
   (run `agent-5957ac3e-5815-4f00-982c-0980cbd143aa`, environment) — chưa có từ-source governed run (engine fix pending).
 - **Cập nhật 2026-12-24 (đóng exclusion review, evidence report §7)**: receipt dứt điểm
@@ -73,4 +76,6 @@ msg_2a6546b06001fBhfo6saOJuTix"):
   oracle" trong bảng trên dẫn nhãn từ run 186 (subset) — dùng bảng mapping feature → test file ở
   `p9-uat-report.md` §18.2 / evidence report §7 làm bằng chứng chính. Kết luận: **không case exclude nào trả lại được
   cho web-runner** (Python seam không có HTTP route); cả 62 case giữ `excluded`.
-- **Release-readiness: KHÔNG đủ điều kiện release.**
+- **Release-readiness (cập nhật 2026-12-24, sau waive): ĐỦ ĐIỀU KIỆN KẾT LUẬN RELEASE — conditional go** (rủi ro được
+  người dùng chấp nhận) — xem `p9-uat-report.md` §18.5.4: 102/102 case P9 = 62 excluded seam (oracle 234 passed) + 40
+  excluded waived (re-includable); residual: không có stamped governed lineage cho case P9 nào; F-121 AC-31 still open.

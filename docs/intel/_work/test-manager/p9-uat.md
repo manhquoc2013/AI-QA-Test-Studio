@@ -569,7 +569,35 @@ suite rev 66: 102 P9 cases = 22 Critical + 73 Major + 7 Normal/Minor).
 - Suite excluded_reason still cites the 186 receipt — NOT edited (changing reason clears the recorded approval per tool
   contract); the 234 receipt + map live in report §18/§7 and the overrides file (citation updated).
 - Open items: (1) GOVERNED_LINEAGE_PENDING — 40 cases (11 Critical + 29 M/N) pending engine fix + from-source governed
-  run (§17.2); (2) F121_VISUAL_PROOF_OPEN — deep-visual dispatcher completed (§17.3): AC-27/28/29/30 CLOSED; AC-32 CLOSED
-  for ARIA/keyboard (CORS transient watch-item); AC-26 PARTIAL (empty state + error StateView/retry); AC-31 STILL OPEN
-  (data-dependent ≥20 real calls); focus-walk + persistence covered; (3) exclusion review CLOSED (62 retained, 234-pass oracle);
-  (4) reconcile #2 overrides at docs/intel/_tests/_overrides/; (5) release-readiness KHÔNG đủ điều kiện release.
+  run (§17.2) — **WAIVED BY USER 2026-12-24, see §18.5**; (2) F121_VISUAL_PROOF_OPEN — deep-visual dispatcher completed
+  (§17.3): AC-27/28/29/30 CLOSED; AC-32 CLOSED for ARIA/keyboard (CORS transient watch-item); AC-26 PARTIAL (empty state
+  + error StateView/retry); AC-31 STILL OPEN (data-dependent ≥20 real calls); focus-walk + persistence covered;
+  (3) exclusion review CLOSED (62 retained, 234-pass oracle); (4) reconcile #2 overrides at docs/intel/_tests/_overrides/;
+  (5) release-readiness: conditional go — see §18.5.4.
+
+### 18.5 User decision 2026-12-24: waive the 40 non-excluded cases (engine gap)
+
+- Source: dispatcher msg_2a72451150011wW4SQwVhaOee7 — user accepts risk and skips the 40 cases blocked by the 3 engine gaps
+  (missing http tool, http_response strips headers/body, two-process port cycle; handoff P9-engine-gap-handoff.md).
+- Executed via test op:write (expected_revision 68 → current_revision 69): the 43 remaining open coverage items (mapping
+  the 40 cases) set to status "excluded" with excluded_reason "waived 2026-12-24 — engine gap (governed runner thiếu tool
+  http / http_response strip headers-body / 2-process port cycle); xem P9-engine-gap-handoff.md; TÁI-KÍCH-HOẠT sau khi
+  engine fix". Verified: grep "status": "excluded" = 109 (66 seam + 43 waived); "status": "open" = 8 (legacy M-002/M-020
+  only); "revision": 69; coverage line 117/117 items have a case (open: 0; excluded pending approval: 0; orphan ci: 8).
+- Distinction: 62 seam cases = permanent excluded (Python seam, no HTTP route, 234-pass oracle); 40 waived cases = temporary
+  excluded, by:"user", re-includable.
+- Final tally 102 P9 cases: 62 seam excluded (11 Critical + 51 M/N) + 40 waived (11 Critical + 29 M/N) = 102/102 excluded;
+  0 P9 not_run/pending. Waived by feature: F-105 4 (P1 C, J1, S1, B1); F-108 4 (J1 C, U1, P1, I1); F-110 4 (J1 C, R1, N1,
+  S1); F-113 2 (J1 C, B1); F-114 4 (J1 C, U1, U2, U3); F-121 7 (J1 C, J2, J3, U1, U2, B1, A1); F-122 6 (G1 C, P1 C, J1,
+  U1, B1, I1); F-123 5 (R1 C, P1 C, J1, N1, F1); F-124 3 (R1, J1, B1); F-127 1 (J1 C). Items waived 43.
+- Risk accepted: none of the 102 P9 cases has stamped governed from-source lineage; the 40 waived rely on dispatcher-reported
+  HTTP/browser evidence + 140 node UI tests; handoff P9-engine-gap-handoff.md records the 3 gaps.
+- Re-activation condition: engine fix lands → remove excluded for the 43 waived items/override → run from-source governed
+  campaign per §17.2 (11 Critical first, then 29 Major/Normal) → stamped lineage → dispatcher uat-reconcile.
+- Override files docs/intel/_tests/_overrides/ currently hold only the 16 files for the 62 seam cases; the by:"user"
+  overrides for the 40 waived cases must be persisted by the software-project-manager/dispatcher via
+  `ai-kit sdlc uat-reconcile --features F-105..F-127 --overrides … --persist-overrides-only` (test-manager policy-denied).
+- Release-readiness (updated): CONDITIONAL GO — 102/102 P9 concluded (62 seam exclusions with 234-pass oracle + 40
+  waived-by-user with handoff), 0 product defect, no P9 not_run; residual risk documented in report §18.5.3/§18.5.4
+  (no governed stamped lineage for any P9 case; F-121 AC-31 data-dependent still open; CORS watch-item; wait for reconcile
+  verb to persist the 40 overrides).
