@@ -1,6 +1,10 @@
 {
   "schema_version": "1.0",
   "environments": [
-    { "id": "p9-uat-scratch", "name": "P9 UAT scratch probe", "target": {} }
+    {
+      "id": "p9-uat-scratch",
+      "name": "P9 UAT scratch probe",
+      "target": { "kind": "web" }
+    }
   ]
 }
