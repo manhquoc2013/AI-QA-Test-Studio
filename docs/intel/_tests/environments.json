@@ -4,7 +4,7 @@
     {
       "id": "p9-uat-scratch",
       "name": "P9 UAT scratch probe",
-      "target": { "kind": "web" }
+      "target": { "kind": "web", "base_url": "http://localhost:1420/" }
     }
   ]
 }
