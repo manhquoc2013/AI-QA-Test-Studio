@@ -4,7 +4,6 @@
     {
       "id": "p9-uat-scratch",
       "name": "P9 UAT scratch — orchestrator 8791 + UI 1420",
-      "isolation": "per-runner",
       "processes": [
         {
           "id": "orchestrator",
