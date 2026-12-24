@@ -31,7 +31,6 @@
             "id": "orchestrator",
             "command": "python",
             "args": ["-m", "app.api.server"],
-            "port": 8791,
             "env": {
               "QA_ORCH_TOKEN": "dev-local-token",
               "QA_ORCH_ORIGINS": "http://127.0.0.1:{{port:ui}}",
