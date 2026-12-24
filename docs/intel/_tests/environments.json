@@ -3,17 +3,35 @@
   "environments": [
     {
       "id": "p9-uat-scratch",
-      "name": "P9 UAT scratch probe",
-      "target": { "kind": "web", "base_url": "http://localhost:1420/" },
+      "name": "P9 UAT scratch — orchestrator + UI (from-source)",
+      "target": { "kind": "web", "base_url": "http://127.0.0.1:{{port:ui}}/" },
       "provisioner": {
         "kind": "from-source",
         "processes": [
           {
             "id": "orchestrator",
             "command": "python",
+            "args": ["-m", "app.api.server"],
+            "cwd": "services/agent-orchestrator",
+            "env": {
+              "QA_ORCH_TOKEN": "dev-local-token",
+              "QA_ORCH_ORIGINS": "http://127.0.0.1:{{port:ui}}",
+              "QA_ORCH_PORT": "{{port:orchestrator}}"
+            },
             "health_check": {
               "url": "http://127.0.0.1:{{port:orchestrator}}/healthz"
             }
+          },
+          {
+            "id": "ui",
+            "command": "npm",
+            "args": ["run", "dev"],
+            "cwd": "apps/desktop-ui",
+            "env": {
+              "VITE_QA_ORCH_PORT": "{{port:orchestrator}}",
+              "VITE_QA_ORCH_TOKEN": "dev-local-token"
+            },
+            "health_check": { "url": "http://127.0.0.1:{{port:ui}}/" }
           }
         ]
       }
