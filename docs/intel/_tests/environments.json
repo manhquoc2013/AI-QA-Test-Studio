@@ -22,7 +22,7 @@
               "--strictPort"
             ],
             "env": {
-              "VITE_QA_ORCH_PORT": "8791",
+              "VITE_QA_ORCH_PORT": "{{port:orchestrator}}",
               "VITE_QA_ORCH_TOKEN": "dev-local-token"
             },
             "health_check": { "url": "http://127.0.0.1:{{port:ui}}/" }
