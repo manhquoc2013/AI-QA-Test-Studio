@@ -8,7 +8,13 @@
       "provisioner": {
         "kind": "from-source",
         "processes": [
-          { "id": "orchestrator", "command": "python", "health_check": {} }
+          {
+            "id": "orchestrator",
+            "command": "python",
+            "health_check": {
+              "url": "http://127.0.0.1:{{port:orchestrator}}/healthz"
+            }
+          }
         ]
       }
     }
