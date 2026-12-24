@@ -7,7 +7,9 @@
       "target": { "kind": "web", "base_url": "http://localhost:1420/" },
       "provisioner": {
         "kind": "from-source",
-        "processes": [{ "id": "orchestrator", "command": "python" }]
+        "processes": [
+          { "id": "orchestrator", "command": "python", "health_check": {} }
+        ]
       }
     }
   ]
