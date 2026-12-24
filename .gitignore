@@ -198,3 +198,7 @@ cython_debug/
 .DS_Store
 ~/.DS_Store
 .DS_Store*
+
+.db
+.db-shm
+.db-wal
