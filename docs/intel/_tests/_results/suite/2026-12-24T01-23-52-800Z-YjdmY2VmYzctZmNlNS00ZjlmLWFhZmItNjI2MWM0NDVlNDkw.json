@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "YjdmY2VmYzctZmNlNS00ZjlmLWFhZmItNjI2MWM0NDVlNDkw",
+  "payload_hash": "bd815f32f2dd839634f8633ad0deb8efec7f32c3e5301a221c6d04fbe4059ddc",
+  "run_at": "2026-12-24T01:23:59.045Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a5ca969ffeDMzSAS1tE00TR0",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F111-UAT-J1",
+      "name": "F-111-J1 — Bundle có video hợp lệ → report.html có mục Video, <video controls>, <source> đúng MIME, CSP chỉ cho media cục bộ, link tải dự phòng, không script/URL ngoài",
+      "status": "error",
+      "error": "Không thực hiện được bước nào: case yêu cầu chạy harness Python trong services/agent-orchestrator (tạo 3 bundle fixture có video clip.webm/clip.mp4/clip.mkv, gọi EvidenceStore(root).render_report để sinh report.html rồi đọc HTML). Seat test-runner này chỉ được phép chạy các lệnh hash/query (shasum/Get-FileHash/reg query/sc query/schtasks /query) — không có quyền chạy Python/pytest, nên không thể tạo bundle hay render report. Cũng không có endpoint HTTP hay trang UI nào phục vụ report.html để quan sát qua trình duyệt. File harness test_video_report_embedding.py có tồn tại trong repo nhưng đọc mã nguồn không phải bằng chứng thực thi. Cả 2 kết quả mong đợi (AC-7, AC-8) không thể quan sát.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_62899a30-8165-4937-a0ba-63430ef8e0fa",
+        "campaign_attempt_id": "attempt-7c4a47e8-a488-4f17-86af-c530faed76a9",
+        "shard_id": "shard-33e61c7a5763f597",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "9ec4c99a42635843b42374d50d4978eb907e78d0f13886b27c6b9a9bd01e9f21",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "dbe18dc775f171d626bfd43f4e6004996fe233e694e58ec39642e05562466495"
+      },
+      "definition_snapshot": {
+        "group": "M-033 / F-111 — Video Evidence Report Embedding",
+        "test_case": {
+          "assertion_sha256": "9ec4c99a42635843b42374d50d4978eb907e78d0f13886b27c6b9a9bd01e9f21",
+          "authored_session": "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f",
+          "expected": [
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-7 Then: trang có mục Video với `<video controls>` và `<source src=\"<tên file tương đối một segment>\" type=\"<MIME đúng đuôi: .webm → video/webm, .mp4 → video/mp4>\">`; CSP của trang cho phép tải media cục bộ của chính bundle đó (không bị `default-src 'none'` chặn) trong khi vẫn cấm script và mọi origin từ xa. Machine check: HTML có <h2 id=\"video\">Video</h2>; <video controls và preload=\"none\"; webm → <source src=\"clip.webm\" type=\"video/webm\">, mp4 → <source src=\"clip.mp4\" type=\"video/mp4\">, mkv → <source src=\"clip.mkv\" không có type=; CSP default-src 'none', img-src chứa data:, media-src chỉ gồm token 'self' và file:, script-src 'none' (hoặc vắng mặt); HTML không chứa http:// hay https://.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-8 Then: trình duyệt không chặn video bởi CSP của trang, phần tử `<video>` trỏ tới file video trong bundle và có link dự phòng tải cùng file để vẫn lấy được video khi codec không phát được; trang không chứa script và không phát sinh request ra ngoài (không URL `http(s)` cho asset). Machine check: với webm/mp4 có <a ... href=\"clip.<ext>\" download ...> (link tải cùng file, HTML chứa \"download video\"), file clip.<ext> tồn tại cạnh report.html; không <script>, không thuộc tính on*= inline, không <iframe>, không src/href bắt đầu //; mọi src/href không phải data:/# resolve tới file tồn tại bên trong thư mục case C1.",
+              "no": 2
+            }
+          ],
+          "feature_id": "F-111",
+          "labels": [
+            "ci:F-111.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-111-J1 — Bundle có video hợp lệ → report.html có mục Video, <video controls>, <source> đúng MIME, CSP chỉ cho media cục bộ, link tải dự phòng, không script/URL ngoài",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Python 3.12 cwd services/agent-orchestrator; evidence root tạm; fixture record_bundle(root, \"P1\",\"R1\",\"C1\", files) ghi screenshot screen.png, trace trace.zip, log stdout.log, video clip.<ext> + manifest sha256/size khớp; chạy cho 3 bundle clip.webm, clip.mp4, clip.mkv.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-033-test-document-export/_features/F-111-video-report-embedding/feature-brief.md AC-7, AC-8; docs/modules/M-033-test-document-export/qa/acceptance-map.json AC-7; docs/modules/M-033-test-document-export/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given tạo 3 bundle hợp lệ tại root tạm với video clip.webm, clip.mp4, clip.mkv (đủ screenshot/trace/log/video, manifest sha256 + size khớp).",
+              "no": 1
+            },
+            {
+              "action": "When gọi EvidenceStore(root).render_report(\"P1\", \"R1\", \"C1\") cho từng bundle để ghi report.html.",
+              "no": 2
+            },
+            {
+              "action": "And đọc HTML: tìm heading Video, thẻ <video>, <source>, link tải dự phòng, CSP meta, <script>, iframe, handler inline on*=, URL http(s) hoặc protocol-relative; đối chiếu mọi src/href với thư mục case.",
+              "no": 3
+            },
+            {
+              "action": "Then đối chiếu cấu trúc mục Video, MIME theo đuôi, CSP media-src và tính offline không script/mạng.",
+              "no": 4
+            }
+          ],
+          "tc_id": "P9-F111-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "tc_id": "P9-F106-UAT-J1",
+  "branch": "environment",
+  "note": "Không thực hiện được precondition và bước nào: môi trường không cho khởi động lại orchestrator, không cho đọc SQLite, không cấp QA_DB_PATH, không có token gọi http://127.0.0.1:8791 và chỉ cho gọi HTTP tới http://localhost:1420/. Orchestrator đang chạy trên DB khác không phải fixture v9. Không quan sát được user_version=10, bảng test_suites/suite_cases hay dữ liệu C1/C2. Không có ảnh chụp lưu lại. Cần dựng môi trường có fixture v9, quyền khởi động lại orchestrator rồi chạy lại.",
+  "session_id": "ses_d5a5a4a51ffeZ0YpCzXu9tXY0A",
+  "updated_at": "2026-12-24T01:28:20.573Z"
+}

@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "OWZmODk1NWYtMDdjZi00NGZhLTgwMjQtNGEyYzk4YzEzM2I2",
+  "payload_hash": "584c62a302ca73e5c006c864752d8c0de50155eb86704e26656ab6b2d470a6ec",
+  "run_at": "2026-12-24T01:55:43.967Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a3ea26dffek9mWDZPzFhmmY9",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F127-UAT-J1",
+      "name": "F-127-J1 — POST /eval/cross-model khi evaluation.cross_model.enabled=true: judge chạy trên binding model khác generator; verdict thấp ⇒ review_flag + payload_json.review_flag = ASSUMPTION_NEEDS_REVIEW (1 transaction, field khác nguyên) + regeneration_hint; aligned ≥0.7 ⇒ không đổi flag; không tự xóa cờ",
+      "status": "error",
+      "error": "Không thực hiện được bước nào của case trong môi trường này: (1) bộ kiểm thử harness F-127 (test_cross_model_evaluator.py trên DB tạm) không chạy được — phiên này không được cấp quyền chạy lệnh kiểm thử bằng dòng lệnh và không có công cụ chạy test riêng; (2) không được cấp token API (QA_ORCH_TOKEN) nên không gọi được POST /eval/cross-model; (3) giao diện http://localhost:1420/ không có dữ liệu mẫu: 'Chưa chọn dự án', 'Chưa có Story/Scenario/Test Case nào' — tiền kiện (project A, case-low/case-high, binding gen-a/judge-b) không tồn tại. Các giá trị cần kiểm (payload_json.review_flag, field khác nguyên vẹn, số dòng llm_usage, regeneration_hint) không quan sát được bằng công cụ của phiên này. Không có kết quả nào được xác nhận; không có giao dịch dở nào được tạo.",
+      "screenshot_ref": "9e66d497-d7c0-4072-a7aa-7fede62b2f32",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/fa4d4f410eb649e614cf9aa641b1fdc8c8748fe9479de2b66a0244eb7fe9cbe1.jpg",
+      "lineage": {
+        "attempt_id": "tat_390b0e98-b787-4386-9ec3-7cc2b8cbf430",
+        "campaign_attempt_id": "attempt-ec0b064a-6546-47f6-881d-fb81fed3c97d",
+        "shard_id": "shard-3ab427aa80a84b8e",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "9409888f057c27719d2248f0c46d8f39414020e92bd2fde3b6db6768d38a7d53",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "0933c758b1dac5438bb4a01cfa5730bb6a0c249beaab4a467f28a4e38ab1810a"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-127 Cross-Model Evaluator",
+        "test_case": {
+          "assertion_sha256": "9409888f057c27719d2248f0c46d8f39414020e92bd2fde3b6db6768d38a7d53",
+          "authored_session": "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be",
+          "expected": [
+            {
+              "checkpoint_no": 1,
+              "expected": "F-127 AC-14 Then: khi cờ evaluation.cross_model.enabled bật, POST /eval/cross-model chấm các case qua model judge khác generator_model (evaluator_model ≠ generator_model), dùng requirement chunks cùng project đã mask; F-127 AC-17 Then: verdict thấp ⇒ test_cases.review_flag = ASSUMPTION_NEEDS_REVIEW và payload_json.review_flag cùng giá trị, ghi một giao dịch, không sửa field khác; regeneration_hint không rỗng. Machine check: 200; response có generator_model=\"gen-a\", evaluator_model=\"judge-b\"; case-low flag cả hai nơi == ASSUMPTION_NEEDS_REVIEW, field khác (title/steps/test_data) byte-identical; payload_json case-high đổi nội dung? không — case-high giữ nguyên; hint case-low không rỗng.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "F-127 AC-17 Then: verdict aligned confidence ≥0.7 (high) ⇒ không đổi flag; không tự xóa cờ đã có; 1 row llm_usage mỗi judge call. Machine check: case-high review_flag không đổi, regeneration_hint rỗng; llm_usage tăng đúng số judge call (role evaluator, provider+model judge-b); response không chứa prompt/response/secret thô.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-127 AC-17 Then: F-127 không bao giờ tự xóa ASSUMPTION_NEEDS_REVIEW. Machine check: case đã có cờ + verdict aligned/cao ⇒ cờ vẫn ASSUMPTION_NEEDS_REVIEW sau khi chấm; 0 transaction dở.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-127",
+          "labels": [
+            "ci:F-127.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-127-J1 — POST /eval/cross-model khi evaluation.cross_model.enabled=true: judge chạy trên binding model khác generator; verdict thấp ⇒ review_flag + payload_json.review_flag = ASSUMPTION_NEEDS_REVIEW (1 transaction, field khác nguyên) + regeneration_hint; aligned ≥0.7 ⇒ không đổi flag; không tự xóa cờ",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Harness tests/test/test_cross_model_evaluator.py (app HTTP + DB tạm, token QA_ORCH_TOKEN): project A có requirement chunks trong document_chunks_fts và 2 case sinh (case-low: steps/test_data có sentinel; case-high); role test_architect bind model gen-a (generator), role optimizer bind model judge-b; scripted transport trả verdict JSON (misunderstood 0.9 cho case-low, aligned 0.9 cho case-high, có regeneration_hint); evaluation.cross_model.enabled=true qua PUT /settings/evaluation.cross_model.enabled.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/feature-brief.md AC-14, AC-17; docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/qa/acceptance-map.json; docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given bật evaluation.cross_model.enabled=true; ghi snapshot test_cases (review_flag, payload_json) hai case; chạy POST /eval/cross-model {project_id: \"A\", case_ids: [\"case-low\", \"case-high\"]} với token.",
+              "no": 1
+            },
+            {
+              "action": "When đọc response (verdict/confidence/generator_model/evaluator_model/requirement_chunk_ids/regeneration_hint); đọc lại test_cases, payload_json, llm_usage.",
+              "no": 2
+            },
+            {
+              "action": "Then đặt trước cờ ASSUMPTION_NEEDS_REVIEW cho một case rồi chạy verdict aligned; xác nhận cờ không bị xóa.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F127-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be"
+          ]
+        }
+      }
+    }
+  ]
+}

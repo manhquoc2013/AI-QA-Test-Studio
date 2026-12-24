@@ -1,0 +1,44 @@
+{
+  "route_id": "LANE-1798074205622-7703",
+  "intent": {
+    "artifact": "uat_cases",
+    "operation": "run",
+    "surface": "test_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "test-studio"
+    ]
+  },
+  "created_at": 1798074205678,
+  "lane": "test-studio",
+  "owner": "studio:test",
+  "dispatch_target": "test-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Tổ chức chiến dịch UAT cho các luồng chính của 6 mục tiêu tối ưu P9 (đã release) trước khi release phiên bản mới — tạo bộ case UAT, chạy, ghi evidence pass/fail, báo cáo kết luận release.",
+  "reason": "Đây là deliverable kiểm thử (UAT journeys + acceptance evidence) — thuộc một lane Test Studio duy nhất theo routing, không phải code change.",
+  "signals": [
+    "18 lane P9 đã release với no-uat-cases",
+    "cần UAT luồng chính: quản lý suite+assertion, quét web/desktop/mobile, báo cáo+evidence ảnh/video+xuất tài liệu, provider/model+tier+usage ledger, tự học nhận diện hiểu sai",
+    "F-121 còn nợ proof DOM/visual AC-26..AC-32"
+  ],
+  "deliverable_kind": "uat_case",
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join"
+  ],
+  "scale": {
+    "unit": "program",
+    "targets": [],
+    "estimated_lines": 0,
+    "tier": "S3"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "dispatchTarget": "test-manager"
+  }
+}

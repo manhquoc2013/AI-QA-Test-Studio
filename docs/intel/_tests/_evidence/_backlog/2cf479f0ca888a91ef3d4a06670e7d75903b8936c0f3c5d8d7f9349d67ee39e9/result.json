@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "MDRiYmNkZTEtNTFkMC00MTY3LTg5YjQtM2M0ZGIzYWY0ZTlk",
+  "payload_hash": "761f3f90daf1e78666638eb56df2b0be41ca166d485072c3edd08872bc663807",
+  "run_at": "2026-12-24T01:41:40.065Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a509fc1ffeQb6tuiOvQT2emk",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F105-UAT-P1",
+      "name": "P9-F105-P1 — Token gate 401 trên settings explorer.context_aware.* khi thiếu/sai bearer, giá trị không đổi (AC-12)",
+      "status": "error",
+      "error": "Không thực hiện được trọn vẹn các bước và quan sát được một phần kết quả kỳ vọng. Case cần token loopback từ biến môi trường QA_ORCH_TOKEN để tạo project mới (POST /projects, bước 1) rồi gọi PUT/GET /settings/explorer.context_aware.* và GET /settings/audit kèm Authorization; lượt chạy này chỉ được cấp biến baseUrl trỏ tới http://localhost:1420/ (giao diện desktop UI), không có token nào được cung cấp, nên bước 1 và bước 5 không thực hiện được. Các lời gọi PUT kèm/không kèm Authorization (bước 2–3) không có kênh thực hiện trong phạm vi công cụ của lượt chạy (chỉ đọc được qua trình duyệt, không gửi được PUT). Đã quan sát trực tiếp một phần hành vi: lời gọi GET http://127.0.0.1:8791/settings/explorer.context_aware.enabled?scope=project&scope_id=... KHÔNG kèm Authorization trả 401 Unauthorized với nội dung {\"detail\":{\"code\":\"unauthorized\",\"expected\":\"bearer\"}} — khớp kỳ vọng 'GET thiếu bearer trả 401 trước khi đọc store' (checkpoint 4); ảnh chụp trạng thái này kèm theo. Orchestrator đang chạy (giao diện tại http://localhost:1420/ gọi http://127.0.0.1:8791/projects trả 200). Các kỳ vọng còn lại — PUT thiếu bearer trả 401 trước khi ghi, PUT bearer sai trả 401 không ghi settings, GET với token hợp lệ trả value=false, audit không có entry cho project này — chưa thể quan sát. Cần cấp token và quyền thực hiện đầy đủ các lời gọi HTTP (GET/PUT/POST) tới orchestrator tại http://127.0.0.1:8791 rồi chạy lại.",
+      "screenshot_ref": "633b63fc-438b-42c5-a157-93be79d86c9c",
+      "duration_ms": 0,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/cf1fba35702c08d741e770f7e1787b24d591449dddfe8d9c0c05ae494ee468bf.jpg",
+      "lineage": {
+        "attempt_id": "tat_3998db4e-a510-496d-881f-b865ce05468e",
+        "campaign_attempt_id": "attempt-7d2ac365-e342-4f02-89de-3bedca710b63",
+        "shard_id": "shard-ef813838d84b5747",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "7e79848788b4a632310c334da084b48cc0a9cad37dae1abfb46344cfc1cf462e",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "3d26e80a8c296dec89ef4c052f903c4c4d7811bf7bb3237c0a4dcaafeb5b6527"
+      },
+      "definition_snapshot": {
+        "group": "F-105 — Context-aware Crawler & Generated Test Suite",
+        "test_case": {
+          "assertion_sha256": "7e79848788b4a632310c334da084b48cc0a9cad37dae1abfb46344cfc1cf462e",
+          "authored_session": "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "AC-12 Then (verbatim) + Roles (verbatim): Local operator / caller (API, agent, CLI) — dùng token/route hiện có, không thêm quyền mới. Machine check: PUT thiếu bearer trả 401 trước khi ghi.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Machine check: PUT bearer sai trả 401, không ghi settings.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Machine check: GET thiếu bearer trả 401 trước khi đọc store.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-12 Then (verbatim): Given cờ opt-in context-aware vắng hoặc `false` (giá trị mặc định) ... Machine check: AFTER các lời gọi 401, GET với token hợp lệ trả value = false; audit không có entry ghi cho project này.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-105",
+          "labels": [
+            "ci:F-105.permission.1",
+            "p9",
+            "uat"
+          ],
+          "name": "P9-F105-P1 — Token gate 401 trên settings explorer.context_aware.* khi thiếu/sai bearer, giá trị không đổi (AC-12)",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; token loopback từ biến môi trường QA_ORCH_TOKEN. Project mới tạo ở bước 1 bằng token hợp lệ.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/feature-brief.md AC-12 + Roles/Permissions; docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/qa/acceptance-map.json AC-12"
+          },
+          "steps": [
+            {
+              "action": "Given: POST /projects {\"name\":\"P9 F105 P1\"} với token hợp lệ; lưu project_id.",
+              "no": 1
+            },
+            {
+              "action": "When: PUT /settings/explorer.context_aware.enabled body {\"scope\":\"project\",\"scope_id\":\"{project_id}\",\"value\":true,\"if_revision\":0} KHÔNG kèm Authorization.",
+              "no": 2
+            },
+            {
+              "action": "And: PUT cùng URL/body với Authorization: Bearer p9-wrong-token.",
+              "no": 3
+            },
+            {
+              "action": "And: GET /settings/explorer.context_aware.enabled?scope=project&scope_id={project_id} không kèm Authorization.",
+              "no": 4
+            },
+            {
+              "action": "Then: GET key trên với token hợp lệ; GET /settings/audit?scope=project&scope_id={project_id} với token.",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F105-UAT-P1",
+          "technique": "error-guessing",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8"
+          ]
+        }
+      }
+    }
+  ]
+}

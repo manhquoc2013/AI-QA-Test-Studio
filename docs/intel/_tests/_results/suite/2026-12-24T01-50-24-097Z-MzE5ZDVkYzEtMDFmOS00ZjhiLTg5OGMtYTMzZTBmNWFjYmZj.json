@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "MzE5ZDVkYzEtMDFmOS00ZjhiLTg5OGMtYTMzZTBmNWFjYmZj",
+  "payload_hash": "a60d0f5e2afca4da65384d90bb691e44861779503ff820f161a94b9ccaa897c9",
+  "run_at": "2026-12-24T01:50:29.185Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a45413dffexMrCGjLTq0gsI1",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F123-UAT-R1",
+      "name": "P9-F123-R1 — Cổng opt-in fail-closed cho target desktop + chỉ 1 key targets.enabled + SCHEMA_VERSION=10 (AC-13/19)",
+      "status": "error",
+      "error": "Không thực thi được bước nào: trong phiên chạy này không gửi được lời gọi HTTP nào tới máy chủ kiểm thử (kênh http không phát hành được lời gọi nào), nên việc tạo dự án \"P9 F123 R1\", profile desktop, các lời gọi GET /settings/targets.enabled, /settings/schema, POST /targets/snapshot, GET /healthz, GET /openapi.json và kiểm tra trạng thái sau đó đều chưa chạy. Không có quan sát nào cho 4 kết quả mong đợi; môi trường đã xác nhận sẵn sàng (orchestrator chạy tại http://127.0.0.1:8791, DB tạm).",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_d6e6889d-677f-4330-a6ca-37c2272e6502",
+        "campaign_attempt_id": "attempt-e827070c-38c1-4884-9345-1bbe5d6f01fc",
+        "shard_id": "shard-8bef01d5d74ca2f4",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "7e0103ee8e08edc103755cde5492fe90959d309efca7f819e3605f2a44339f9b",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "02690ddee6f3d674806ee6b89701abc142283e4d39ed1025818712dff114388c"
+      },
+      "definition_snapshot": {
+        "group": "F-123 — Desktop Accessibility Scan & Suite",
+        "test_case": {
+          "assertion_sha256": "7e0103ee8e08edc103755cde5492fe90959d309efca7f819e3605f2a44339f9b",
+          "authored_session": "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8",
+          "expected": [
+            {
+              "checkpoint_no": 3,
+              "expected": "AC-13 Then (verbatim): `TARGET_SETTING_KEYS` vẫn đúng `(\"targets.enabled\",)` default `false` (không thêm setting key). Machine check: GET /settings/targets.enabled scope project 200 value = false; /settings/schema chỉ có đúng 1 key targets.enabled (bool, default false), không key targets.* nào khác.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-13 Then (verbatim): opt-in tắt ⇒ `TargetError(\"TARGET_DISABLED\")` 403 trước profile read/snapshot/DB write (0 spawn, 0 row `site_models`/`test_suites`/`suite_cases`, 0 artifact) ... Machine check: POST /targets/snapshot trả 403 detail.code = TARGET_DISABLED.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-19 Then (verbatim): `DesktopScanResult` ... `SCHEMA_VERSION = 10` không đổi, 0 migration mới ... Machine check: GET /healthz 200 schema_version = 10; /openapi.json không có route scan desktop mới (không path chứa \"desktop\").",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 6,
+              "expected": "AC-13 Then (verbatim): ... 0 spawn, 0 row `site_models`/`test_suites`/`suite_cases`, 0 artifact ... Machine check: state AFTER: targets.enabled vẫn false; GET /projects/{project_id}/test-cases 0 case; 0 SideEffect/site model.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-123",
+          "labels": [
+            "ci:F-123.rule.1",
+            "p9",
+            "uat"
+          ],
+          "name": "P9-F123-R1 — Cổng opt-in fail-closed cho target desktop + chỉ 1 key targets.enabled + SCHEMA_VERSION=10 (AC-13/19)",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; token loopback từ biến môi trường QA_ORCH_TOKEN. F-123 không thêm route HTTP cho scan_desktop_app (Out of Scope: 'route/CLI/HTTP mới cho scan'); case kiểm cổng opt-in tương đương qua route target desktop sẵn có /targets/snapshot + settings + /healthz.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/feature-brief.md AC-13, AC-19; docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/acceptance-map.json AC-13, AC-19"
+          },
+          "steps": [
+            {
+              "action": "Given: POST /projects {\"name\":\"P9 F123 R1\"} với header Authorization: Bearer <token loopback từ biến môi trường QA_ORCH_TOKEN>; lưu project_id.",
+              "no": 1
+            },
+            {
+              "action": "And: POST /targets/profiles {\"project_id\":\"{project_id}\",\"kind\":\"desktop\",\"name\":\"p9-f123-r1\",\"config\":{\"app_ref\":\"p9-notepad\"}}; lưu profile_id.",
+              "no": 2
+            },
+            {
+              "action": "And: GET /settings/targets.enabled?scope=project&scope_id={project_id}; GET /settings/schema lọc key bắt đầu \"targets.\".",
+              "no": 3
+            },
+            {
+              "action": "When: POST /targets/snapshot body {\"project_id\":\"{project_id}\",\"profile_id\":\"{profile_id}\"} khi targets.enabled=false.",
+              "no": 4
+            },
+            {
+              "action": "And: GET /healthz; GET /openapi.json lọc path chứa \"desktop\".",
+              "no": 5
+            },
+            {
+              "action": "Then: GET /settings/targets.enabled?scope=project&scope_id={project_id} và GET /projects/{project_id}/test-cases.",
+              "no": 6
+            }
+          ],
+          "tc_id": "P9-F123-UAT-R1",
+          "technique": "decision-table",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8"
+          ]
+        }
+      }
+    }
+  ]
+}

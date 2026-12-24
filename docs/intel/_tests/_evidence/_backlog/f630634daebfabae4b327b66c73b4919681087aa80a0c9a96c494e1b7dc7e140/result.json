@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "ZDU0NjhkZWMtOTEzOS00MGJhLWI0MWQtNWEwOGFmNDI3MmQw",
+  "payload_hash": "fc5471dbbda82818f123ead8139211c7660655108038604ea37f8acbf1413419",
+  "run_at": "2026-12-24T01:27:41.688Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a5ca0aaffe2fTTkk7H5Buz1U",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F106-UAT-J1",
+      "name": "F-106-J1 — Nâng cấp DB v9 thật lên v10 khi khởi động: dữ liệu cũ nguyên vẹn, tạo suite, khởi động lại vẫn đọc được",
+      "status": "error",
+      "error": "Không thực hiện được precondition và bước nào: case yêu cầu một file SQLite v9 tại QA_DB_PATH chưa từng chạy orchestrator, rồi tự khởi động orchestrator trên DB đó và đọc PRAGMA user_version/sqlite_master. Seat chạy ca này không có quyền khởi động hay khởi động lại tiến trình orchestrator, không có quyền chạy công cụ đọc SQLite, không biết đường dẫn QA_DB_PATH, và không có token để gọi HTTP tới orchestrator http://127.0.0.1:8791 (token không được cung cấp cho lượt chạy; các lời gọi HTTP chỉ được phép tới origin http://localhost:1420/). Orchestrator đang chạy sẵn trên một DB khác không xác định, không phải fixture v9. Không quan sát được user_version=10, các bảng test_suites/suite_cases, hay dữ liệu C1/C2 của fixture.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_73eca977-e690-48e2-a6d2-91af06fbb89b",
+        "campaign_attempt_id": "attempt-8cbb8089-8703-40ee-84b9-4eb46330b7d4",
+        "shard_id": "shard-ef813838d84b5747",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "f42e33ecf62aa6a8cd921d4076afdde85e68345b76434cd55de63d069ea90c8c",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "271dd81634a9abe5d0475d8dc1dffed347e5a0b7b5652b040ddb62ab065a1e19"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-106 TestSuite Storage & Schema v10",
+        "test_case": {
+          "assertion_sha256": "f42e33ecf62aa6a8cd921d4076afdde85e68345b76434cd55de63d069ea90c8c",
+          "authored_session": "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "F-106 AC-25 Then: định nghĩa object schema của các bước v1..v9 giữ nguyên (không ALTER/DROP bảng cũ, không đổi DDL bước 1..9) và dữ liệu cũ còn nguyên sau migrate. Machine check: GET /healthz trả 200; GET /projects/proj-p9-old/test-cases trả đủ C1, C2 như fixture; số dòng projects/test_cases/execution_runs không đổi so với bước 1.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-106 AC-20 Then: `migrations.SCHEMA_VERSION == 10`, `_LADDER[10]` tồn tại, `test_suites` có các cột `id`, `project_id`, `name`, `description`, `criteria_json`, `created_at`, `updated_at`; `suite_cases` có các cột `suite_id`, `case_id`, `order_no`; `current_version(conn) == 10` và `PRAGMA user_version == 10`. Machine check: PRAGMA user_version đọc trên QA_DB_PATH == 10; sqlite_master có test_suites, suite_cases, index idx_suite_cases_order; đúng các cột liệt kê; không có bảng P9 nào khác.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "F-106 AC-23 Then: đọc lại suite thấy đúng tập case và thứ tự `order_no` mới. Machine check: POST suite trả 201 criteria_json {}; thêm C1, C2 trả 200/201; GET /projects/proj-p9-old/suites list đúng 1 suite \"Bộ nâng cấp\" với cases [C1=0, C2=1], case_count 2.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "F-106 AC-20/AC-25 Then: dữ liệu cũ còn nguyên và migrate lần hai là no-op (vẫn 10, không lỗi) khi khởi động lại. Machine check: sau restart GET /projects/proj-p9-old/suites vẫn liệt kê \"Bộ nâng cấp\" với [C1=0, C2=1]; GET /projects/proj-p9-old/test-cases vẫn đủ C1, C2; PRAGMA user_version vẫn 10; khởi động lại không ném lỗi.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-106",
+          "labels": [
+            "ci:F-106.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-106-J1 — Nâng cấp DB v9 thật lên v10 khi khởi động: dữ liệu cũ nguyên vẹn, tạo suite, khởi động lại vẫn đọc được",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Fixture SQLite v9 tại QA_DB_PATH: PRAGMA user_version=9, đã đi hết ladder v1..v9 theo app/storage/migrations.py, có project proj-p9-old với test case C1, C2 và 1 execution_run; KHÔNG có bảng test_suites/suite_cases. Chưa chạy orchestrator trên DB này. Cwd services/agent-orchestrator; khởi động python -m app.api.server với env QA_DB_PATH và QA_ORCH_TOKEN tại http://127.0.0.1:8791. Ghi số dòng projects/test_cases/execution_runs của proj-p9-old trước khi nâng cấp.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/feature-brief.md AC-20, AC-23, AC-25; qa/acceptance-map.json AC-20, AC-23, AC-25; qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given mở QA_DB_PATH bằng sqlite đọc PRAGMA user_version và sqlite_master (không có test_suites/suite_cases); ghi số dòng projects/test_cases/execution_runs",
+              "no": 1
+            },
+            {
+              "action": "When khởi động orchestrator trên DB đó; gọi GET /healthz (không token) và GET /projects/proj-p9-old/test-cases với token",
+              "no": 2
+            },
+            {
+              "action": "And đọc PRAGMA user_version và sqlite_master: bảng test_suites, suite_cases và index idx_suite_cases_order tồn tại",
+              "no": 3
+            },
+            {
+              "action": "And POST /projects/proj-p9-old/suites body {\"name\":\"Bộ nâng cấp\"}; POST /suites/{id}/cases body {\"project_id\":\"proj-p9-old\",\"case_ids\":[\"C1\",\"C2\"]}; GET /projects/proj-p9-old/suites",
+              "no": 4
+            },
+            {
+              "action": "And dừng rồi khởi động lại orchestrator trên cùng DB; gọi lại GET /projects/proj-p9-old/suites và GET /projects/proj-p9-old/test-cases",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F106-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21"
+          ]
+        }
+      }
+    }
+  ]
+}

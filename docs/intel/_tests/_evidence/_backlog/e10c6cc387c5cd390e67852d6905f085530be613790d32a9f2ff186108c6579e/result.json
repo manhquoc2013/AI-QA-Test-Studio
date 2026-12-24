@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "MjZhMWJjYmEtNzU3OC00MzQ1LWI4ODEtOTgzYTY3YjY1YTJh",
+  "payload_hash": "88e04f251f80ca23609e834935108c99f1ae3c98d722b9e6f5a86bd5eb70f9e7",
+  "run_at": "2026-12-24T01:25:26.841Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a5ca969ffeDMzSAS1tE00TR0",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F113-UAT-J1",
+      "name": "F-113-J1 — GET /models/recommendations trên DB rỗng trả suggestions=[] + thresholds mặc định; tab Gợi ý model hiển thị rỗng; gọi lặp read-only",
+      "status": "error",
+      "error": "Chỉ thực hiện được một phần, không thể xác minh hết case vì hai thiếu sót môi trường: (1) run không cấp token loopback QA_ORCH_TOKEN cho lời gọi trực tiếp (biến duy nhất là baseUrl) nên không tự gọi được GET /models/recommendations với token, không kiểm tra được nhánh query sai ⇒ 422 typed và nhánh route không đăng ký khi app không kèm settings key; (2) seat không có quyền truy cập DB (chỉ chạy được lệnh hash/query) nên không đối chiếu được số row app_settings/audit/models.bindings/llm_usage trước/sau — machine check của expected result 3 không quan sát được. Những gì quan sát trực tiếp (đều khớp): gọi không token trả 401 {\"detail\":{\"code\":\"unauthorized\",\"expected\":\"bearer\"}}; mở tab 'Gợi ý model' UI tự gọi GET /models/recommendations trả 200 body {\"suggestions\":[],\"thresholds\":{\"min_calls\":20,\"error_rate_threshold\":0.1,\"cost_usd_per_mtok_threshold\":5.0,\"min_saving_pct\":25,\"quality_tolerance\":0.05}} — đúng machine check AC-11 trên DB rỗng, không chứa prompt/response/secret; tab không có thẻ gợi ý, không nút Duyệt; request duy nhất là GET (2 lần StrictMode, body giống nhau từng byte), không PUT/POST, không request ra ngoài localhost; bảng Nhật ký cấu hình chỉ có 1 dòng mcp.connections từ trước (01:08:14Z), không entry mới khi mở tab. Expected result 2 về phía UI đã quan sát đủ; expected result 1 và 3 còn nhánh không quan sát được nên case ghi error.",
+      "screenshot_ref": "51d8097c-af11-45f1-8498-7284bd976d52",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/fa91ac5dd094f47da2283d0c1bcbfd705ecba00820883e534507b9cbae3e7a0c.jpg",
+      "lineage": {
+        "attempt_id": "tat_99e62d5a-b8a6-496d-a9d0-03a73d3cf981",
+        "campaign_attempt_id": "attempt-7c4a47e8-a488-4f17-86af-c530faed76a9",
+        "shard_id": "shard-33e61c7a5763f597",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "802ca84c4452d85bb62de7439cf42a904345946ad971466ff39690775d1b5c25",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "b8389d231b69f8b87180e65956ea4342f92fe0aa3a4d9740347c279cb9a1f142"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-113 Model Recommendation & Cost Scoring",
+        "test_case": {
+          "assertion_sha256": "802ca84c4452d85bb62de7439cf42a904345946ad971466ff39690775d1b5c25",
+          "authored_session": "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be",
+          "expected": [
+            {
+              "checkpoint_no": 1,
+              "expected": "F-113 AC-11 Then: không có token loopback ⇒ 401 trước khi đọc dữ liệu; có token ⇒ 200 {suggestions: [...], thresholds: {...}} read-only; query sai kiểu/giá trị ⇒ 422 typed; DB rỗng hoặc không có cặp đủ điều kiện ⇒ 200 suggestions=[] (không 500); route không đăng ký khi app dựng không kèm settings key. Machine check: 200; body có đúng 2 khoá suggestions=[] và thresholds={min_calls:20, error_rate_threshold:0.1, cost_usd_per_mtok_threshold:5.0, min_saving_pct:25, quality_tolerance:0.05}; không chứa prompt/response/secret.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "F-113 AC-10 Then: engine không tự ghi settings/bindings, không gọi LLM/network và không tạo audit row; duyệt gợi ý là hành vi tường minh của operator gọi PUT /models/bindings hiện có (F-059, if_revision) nên binding chỉ đổi sau thao tác đó; gọi lặp trên cùng snapshot không đổi trạng thái nào. Machine check: tab \"Gợi ý model\" mở được, không có thẻ gợi ý và không có nút Duyệt; request duy nhất tới /models/recommendations là GET, không có PUT/POST nào.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-113 AC-10 Then: engine không tự ghi settings/bindings, không gọi LLM/network và không tạo audit row; gọi lặp trên cùng snapshot không đổi trạng thái nào. Machine check: body lần 2 giống lần 1; số row app_settings, audit, models.bindings và llm_usage giống hệt snapshot trước khi bắt đầu; 0 request LLM/network.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-113",
+          "labels": [
+            "ci:F-113.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-113-J1 — GET /models/recommendations trên DB rỗng trả suggestions=[] + thresholds mặc định; tab Gợi ý model hiển thị rỗng; gọi lặp read-only",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Desktop UI dev server http://localhost:1420 và orchestrator http://127.0.0.1:8791 với DB scratch schema v10 rỗng (0 provider, 0 row llm_usage, chưa có app_settings cho models.recommend.*), token loopback từ biến môi trường QA_ORCH_TOKEN. Route GET /models/recommendations đã được mount cùng 5 key models.recommend.*; ghi snapshot số row app_settings, audit, models.bindings, llm_usage trước khi bắt đầu.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-034-model-router/_features/F-113-model-recommendation/feature-brief.md AC-10, AC-11; docs/modules/M-034-model-router/qa/acceptance-map.json F-113-AC-11; docs/modules/M-034-model-router/qa/07-qa-report-w1.md §2; apps/desktop-ui/src/components/settings/ModelRecommendations.tsx (F-121)"
+          },
+          "steps": [
+            {
+              "action": "Given gọi GET http://127.0.0.1:8791/models/recommendations?scope=global với header Authorization: Bearer <token loopback từ QA_ORCH_TOKEN>; ghi status và body JSON.",
+              "no": 1
+            },
+            {
+              "action": "When mở UI http://localhost:1420 → Cấu hình → tab \"Gợi ý model\"; quan sát nội dung tab và danh sách request mạng được gửi.",
+              "no": 2
+            },
+            {
+              "action": "Then gọi lại GET /models/recommendations lần thứ hai và so sánh snapshot app_settings, audit, models.bindings, llm_usage trước/sau toàn bộ các lời gọi.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F113-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be"
+          ]
+        }
+      }
+    }
+  ]
+}

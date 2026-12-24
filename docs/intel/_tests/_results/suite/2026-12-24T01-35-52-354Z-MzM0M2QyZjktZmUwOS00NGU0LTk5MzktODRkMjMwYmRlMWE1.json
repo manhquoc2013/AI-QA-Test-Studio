@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "MzM0M2QyZjktZmUwOS00NGU0LTk5MzktODRkMjMwYmRlMWE1",
+  "payload_hash": "1dd39239f614b84aec9082226df5c9f20709d60ede138e20ed0fbbfdea169fcb",
+  "run_at": "2026-12-24T01:36:45.013Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a4fa64dffeFY6NpoMtMG5Jy8",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F114-UAT-J1",
+      "name": "F-114-J1 — POST /learning/coverage-gap khi learning.enabled=true: chỉ xử lý dòng MISSING theo thứ tự flow_rule>field_rule>api_op, sinh case mang requirement_ref=item_id + assertion lưu UNBOUND đúng project; coverage tăng; gọi lại no_gaps 0 LLM",
+      "status": "error",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_194eb063-d73b-4cda-b4f9-8d815f6c1728",
+        "campaign_attempt_id": "attempt-e0b56599-0502-444d-9528-2e7b7eb90c9a",
+        "shard_id": "shard-33e61c7a5763f597",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "dd57d4be54ae8bf1c5393acac6ed68febf09b99a03355d88ffcd1056c563d9f0",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "ddd7e67c6b475a4aab00f1026ac9302ce224ca0d1a74724aee41c8320fd72d9c"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-114 Coverage-Gap Case Synthesis",
+        "test_case": {
+          "assertion_sha256": "dd57d4be54ae8bf1c5393acac6ed68febf09b99a03355d88ffcd1056c563d9f0",
+          "authored_session": "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "F-114 AC-1 Then: chỉ các dòng MISSING của coverage matrix được xử lý, theo thứ tự ưu tiên tất định flow_rule > field_rule > api_op; mỗi target tối đa 1 case draft. Machine check: targets list đúng các item MISSING theo đúng thứ tự; targets bị bỏ được thiết lập trong map loại flow_rule, field_rule, api_op (ít nhất 2 mỗi loại). F-114 AC-3 Then: mỗi draft hợp lệ có requirement_ref = item_id và ≥1 assertion, được persist UNBOUND cho đúng project; coverage matrix được dựng lại báo target đó COVERED. Machine check: số case mới == số target đã xử lý; mỗi case persisted mang requirement_ref đúng item_id, ≥1 assertion; coverage_after tăng so coverage_before; target xuất hiện COVERED, không còn MISSING.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "F-114 AC-4 Then: coverage_after/coverage_before/still_missing phản ánh đúng sau một lần rebuild. Machine check: response có status=\"ok\", synthesized ≥1, still_missing khớp số MISSING còn lại; GET /projects/A/learning trả entries đúng project A, không chứa entry của project B.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-114 AC-1 Then: target đã COVERED không bị sinh lại; gọi lại khi không còn MISSING ⇒ status=\"no_gaps\". Machine check: lần 2 trả status=\"no_gaps\", targets=[], synthesized=0, 0 llm_usage row mới, 0 case mới; tổng case sau 2 lần không đổi.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-114",
+          "labels": [
+            "ci:F-114.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-114-J1 — POST /learning/coverage-gap khi learning.enabled=true: chỉ xử lý dòng MISSING theo thứ tự flow_rule>field_rule>api_op, sinh case mang requirement_ref=item_id + assertion lưu UNBOUND đúng project; coverage tăng; gọi lại no_gaps 0 LLM",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Harness tests/test/test_f114_coverage_gap_synthesis.py (app HTTP harness + DB tạm): project A có SiteModel seed (seed_site_model) với targets MISSING thuộc đủ loại flow_rule, field_rule, api_op (ít nhất 2 dòng mỗi loại) + 1 scenario + 1 case hiện có (insert_case); role test_architect trỏ scripted transport trả JSON draft hợp lệ (requirement_ref đúng item_id, ≥1 assertion); settings learning.enabled=true ghi qua PUT /settings/learning.enabled; token loopback QA_ORCH_TOKEN.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-035-self-learning/_features/F-114-coverage-gap-synthesis/feature-brief.md AC-1, AC-3, AC-4; docs/modules/M-035-self-learning/qa/acceptance-map.json F-114-AC-1; docs/modules/M-035-self-learning/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given bật learning.enabled=true (global) và seed SiteModel + case như precondition; ghi snapshot case/coverage của project A.",
+              "no": 1
+            },
+            {
+              "action": "When POST /learning/coverage-gap {project_id: \"A\", max_targets: 10} với token; đọc body và GET /projects/A/learning.",
+              "no": 2
+            },
+            {
+              "action": "Then gọi lại POST /learning/coverage-gap lần 2 cùng payload; đối chiếu số case, coverage, llm_usage.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F114-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be"
+          ]
+        }
+      }
+    }
+  ]
+}

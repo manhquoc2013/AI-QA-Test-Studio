@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "tc_id": "P9-F113-UAT-J1",
+  "branch": "environment",
+  "note": "Phiên chạy không được cấp mã truy cập loopback và không có quyền đọc cơ sở dữ liệu nên không kiểm được nhánh có mã và đối chiếu số dòng. Quan sát được: yêu cầu thiếu mã trả 401; tab 'Gợi ý model' hiển thị rỗng kèm ngưỡng mặc định — khớp mô tả; các phần còn lại chưa xác nhận.",
+  "evidence_ref": "docs/intel/_tests/_results/suite/2026-12-24T01-45-00-036Z-settlement-ses_d5a4b62d8ffeG2qf2lV4Yf3t7Q.json",
+  "session_id": "ses_9e1f2c7dd820b0444515894719fa4ec15e70ee25f969c8d60b50550693dd8a57",
+  "updated_at": "2026-12-24T02:13:27.333Z"
+}

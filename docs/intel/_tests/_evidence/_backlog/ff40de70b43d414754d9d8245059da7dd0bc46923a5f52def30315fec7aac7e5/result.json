@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "YzE5Mzk4NzYtNWM0OS00NDU3LTlmMzctY2E2OGQ4ZjA3MzU1",
+  "payload_hash": "6270432b322cb4544017f48de36781ccb8df0627f9f89aa668621f97e7b796e6",
+  "run_at": "2026-12-24T01:50:22.066Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a45413dffexMrCGjLTq0gsI1",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F123-UAT-P1",
+      "name": "P9-F123-P1 — Token gate 401 trên /targets/profiles, /targets/snapshot, PUT settings targets.enabled; state không đổi (AC-13)",
+      "status": "error",
+      "error": "Không thực thi được bước nào: trong phiên chạy này không gửi được lời gọi HTTP nào tới máy chủ kiểm thử (kênh http không phát hành được lời gọi nào), nên việc tạo dự án \"P9 F123 P1\", profile desktop, các lời gọi thiếu bearer token tới POST /targets/profiles, POST /targets/snapshot, PUT /settings/targets.enabled và kiểm tra trạng thái sau đó đều chưa chạy. Không có quan sát nào cho 2 kết quả mong đợi; môi trường đã xác nhận sẵn sàng (orchestrator chạy tại http://127.0.0.1:8791, DB tạm).",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_ab2f48ba-5623-4eb2-8124-1969ef16d901",
+        "campaign_attempt_id": "attempt-e827070c-38c1-4884-9345-1bbe5d6f01fc",
+        "shard_id": "shard-8bef01d5d74ca2f4",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "b934d8523dd9dddd04d1ac60c5a4275b77d78a5f7c306a06d27c0413cdc06476",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "abd802fc0c58029380eb38cb40275150bf1aa5139f904514724f4e2cee5790e1"
+      },
+      "definition_snapshot": {
+        "group": "F-123 — Desktop Accessibility Scan & Suite",
+        "test_case": {
+          "assertion_sha256": "b934d8523dd9dddd04d1ac60c5a4275b77d78a5f7c306a06d27c0413cdc06476",
+          "authored_session": "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "AC-13 Then (verbatim) + Roles (verbatim): Feature không thêm route mạng; scan gọi nội bộ sau cổng opt-in; caller dùng token/route hiện có, không thêm quyền mới. Machine check: cả 3 lời gọi thiếu bearer (POST /targets/profiles, POST /targets/snapshot, PUT /settings/targets.enabled) đều trả 401 trước khi đọc thân/ghi.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Machine check: state AFTER các lời gọi 401: targets.enabled = false (không bị ghi); profile p9-f123-p1 còn nguyên, không tạo thêm profile/snapshot nào.",
+              "no": 2
+            }
+          ],
+          "feature_id": "F-123",
+          "labels": [
+            "ci:F-123.permission.1",
+            "p9",
+            "uat"
+          ],
+          "name": "P9-F123-P1 — Token gate 401 trên /targets/profiles, /targets/snapshot, PUT settings targets.enabled; state không đổi (AC-13)",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; token loopback từ biến môi trường QA_ORCH_TOKEN. Project + profile desktop tồn tại (tạo ở bước 1 bằng token hợp lệ).",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/feature-brief.md AC-13 + Roles/Permissions; docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/acceptance-map.json AC-13"
+          },
+          "steps": [
+            {
+              "action": "Given: POST /projects {\"name\":\"P9 F123 P1\"}; POST /targets/profiles kind desktop name p9-f123-p1 config {\"app_ref\":\"p9-notepad\"}; lưu project_id, profile_id.",
+              "no": 1
+            },
+            {
+              "action": "When: POST /targets/profiles body desktop KHÔNG kèm Authorization; POST /targets/snapshot body {\"project_id\":\"{project_id}\",\"profile_id\":\"{profile_id}\"} KHÔNG kèm Authorization; PUT /settings/targets.enabled KHÔNG kèm Authorization.",
+              "no": 2
+            },
+            {
+              "action": "Then: GET /settings/targets.enabled?scope=project&scope_id={project_id} và GET /targets/profiles?project_id={project_id} với token hợp lệ.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F123-UAT-P1",
+          "technique": "error-guessing",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8"
+          ]
+        }
+      }
+    }
+  ]
+}

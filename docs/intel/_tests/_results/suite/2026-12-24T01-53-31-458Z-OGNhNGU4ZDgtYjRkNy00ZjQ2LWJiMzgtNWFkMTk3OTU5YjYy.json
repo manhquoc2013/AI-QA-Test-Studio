@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "OGNhNGU4ZDgtYjRkNy00ZjQ2LWJiMzgtNWFkMTk3OTU5YjYy",
+  "payload_hash": "260c33c4f4546cacb22b6f16411e3df4185408ef399d9ef8e39d7f5b94ba76a0",
+  "run_at": "2026-12-24T01:53:48.086Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a3ff734ffe4sJvivAH9OOEAM",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F126-UAT-J1",
+      "name": "F-126-J1 — LedgeredClient ghi 1 row llm_usage kèm tier chuẩn hoá; role_model_stats trả entry (role,model) sắp tăng dần với calls/error_rate/tokens/cost_usd/cost_per_token/tiers; cost 2/8 + 1000/500 ⇒ 0.006 và 0.000004",
+      "status": "error",
+      "error": "Không thực thi được bước nào của ca. Ca yêu cầu chạy mã Python trên seam app/llm/usage.py của services/agent-orchestrator: tạo DB tạm với bảng llm_usage 16 cột, dùng provider giả lập và bảng giá 2/8 USD/Mtok cho model priced-a, gọi LedgeredClient 3 lần (2 thành công, 1 lỗi 400), đọc các row llm_usage mới, rồi gọi role_model_stats để đối chiếu tier, thứ tự sắp xếp và cost. Phiên chạy này không có khả năng chạy Python/pytest — shell của phiên chỉ được phép các lệnh tra cứu (tính hash, truy vấn), mọi lệnh python đều bị từ chối ngay trước khi chạy. Mục tiêu web http://localhost:1420/ là giao diện AI QA Test Studio (Test Explorer, workspace Test Case ISO 29119, Agent Stream) — ảnh chụp cho thấy không có bất kỳ màn hình nào hiển thị row llm_usage hay kết quả role_model_stats, nên không quan sát được 3 kết quả mong đợi (3 row tier=\"2\"; cost 0.006 và cost_per_token 0.000004; entry calls=3/failed_calls=1/error_rate=1/3/cost_usd=0.012 và alias browser_coder tier \"3\", roleless tier \"unassigned\"). Cần một môi trường chạy được Python/pytest trên services/agent-orchestrator (ví dụ qa-engineer chạy pytest test_usage_tier_ledger.py) để chạy lại ca.",
+      "screenshot_ref": "1bbb566b-c890-423e-afe8-921ecdb5119f",
+      "duration_ms": 0,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/fa4d4f410eb649e614cf9aa641b1fdc8c8748fe9479de2b66a0244eb7fe9cbe1.jpg",
+      "lineage": {
+        "attempt_id": "tat_64102334-32ad-4e3d-99b9-15fc9c366e24",
+        "campaign_attempt_id": "attempt-07e419d3-c8d5-47a8-9c21-44e55b7bd632",
+        "shard_id": "shard-8bef01d5d74ca2f4",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "79934872ebaff05a246c14a7c95efbb8ba81a849401f23832fde56966dc4a6a7",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "ed71056d0c070ef60abbf4fe454fadec5a96171caca70cdf214b9fa2d0074d72"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-126 Usage & Cost Ledger by Routing Tier",
+        "test_case": {
+          "assertion_sha256": "79934872ebaff05a246c14a7c95efbb8ba81a849401f23832fde56966dc4a6a7",
+          "authored_session": "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be",
+          "expected": [
+            {
+              "checkpoint_no": 1,
+              "expected": "F-126 AC-19 Then: mỗi row llm_usage ghi kèm tier chuẩn hoá; giá trị hợp lệ \"1\"..\"4\" giữ nguyên, còn lại (rỗng/None/sai kiểu/ngoài miền/không khớp regex) lưu \"unassigned\" thay vì lỗi; cột tier có trên surface 16 cột. Machine check: 3 row mới đều có tier=\"2\" (2 thành công + 1 failed); role=\"test_architect\". F-126 AC-22 Then: cost_usd = tokens_in × giá_in + tokens_out × giá_out tính bằng Decimal/Python, không SQL aggregate; role_model_stats trả entry theo cặp (role, model) sắp tăng dần theo (role, model). Machine check: cost 1000×2/1e6 + 500×8/1e6 = 0.006 USD; cost_per_token = 0.006/1500 = 0.000004.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "F-126 AC-23 Then: role_model_stats trả list entry {role, model, calls, failed_calls, error_rate, tokens_in, tokens_out, tokens_estimated_calls, cost_usd, cost_per_token, tiers} cộng bằng Python trên các row lọc được; model có bất kỳ row token > 0 nào không có pricing ⇒ cost_usd và cost_per_token của nhóm đó = null (không lấy 0 thay thế); row 0 token đóng góp 0 kể cả khi chưa có giá; tổng token = 0 ⇒ cost_per_token = null. Machine check: entry test_architect/priced-a có calls=3, failed_calls=1, error_rate=1/3, tokens_in=2000, tokens_out=1000, tokens_estimated_calls đếm đúng, cost_usd=0.012, cost_per_token=0.000004, tiers chứa \"2\" (có phản ánh failed).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-126 AC-19 Then: mỗi row llm_usage ghi kèm tier chuẩn hoá; F-126 AC-23 Then: role_model_stats trả list entry … tiers. Machine check: alias browser_coder ghi tier=\"3\" với role canonical optimizer; roleless ghi tier=\"unassigned\"; stats sắp xếp tất định theo (role, model), tiers chỉ gồm các tier thực có trong nhóm.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-126",
+          "labels": [
+            "ci:F-126.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-126-J1 — LedgeredClient ghi 1 row llm_usage kèm tier chuẩn hoá; role_model_stats trả entry (role,model) sắp tăng dần với calls/error_rate/tokens/cost_usd/cost_per_token/tiers; cost 2/8 + 1000/500 ⇒ 0.006 và 0.000004",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Seam app/llm/usage.py của services/agent-orchestrator (như tests/test/test_usage_tier_ledger.py, harness usage_oracle_support) trên DB tạm surface 16 cột llm_usage (ALTER TABLE llm_usage ADD COLUMN tier TEXT NOT NULL DEFAULT 'unassigned'): provider scripted transport; pricing 2 USD/Mtok input và 8 USD/Mtok output cho model priced-a; run_step gọi LedgeredClient với CallContext(role=\"test_architect\", tier=\"2\") (và alias role browser_coder → optimizer tier \"3\").",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/feature-brief.md AC-19, AC-21, AC-22, AC-23; docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/acceptance-map.json; docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given chạy 2 call thành công qua LedgeredClient (role test_architect tier \"2\", model priced-a: 1000 token in, 500 token out) và 1 call lỗi (400) cùng role/tier; đọc các row llm_usage mới.",
+              "no": 1
+            },
+            {
+              "action": "When gọi role_model_stats(conn, project_id, run_id, role=None, tier=None) và lọc role=\"test_architect\"; rồi lọc thêm tier=\"2\"; đổi thứ tự chèn dữ liệu (model z trước, model a sau) và gọi lại.",
+              "no": 2
+            },
+            {
+              "action": "Then gọi seam ledger với CallContext(role=\"browser_coder\", tier=\"3\") và một call roleless; đọc tier đã ghi và gọi lại role_model_stats để đối chiếu tiers set.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F126-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "N2YyMjdhMjctNDlhZC00ZTQ5LTg0ZWQtZTUxZjAzY2FiZGZi",
+  "payload_hash": "1727c9f6ec3de2d1486b2cb02c69015914db731e5b5b1aacfd26521ad110586c",
+  "run_at": "2026-12-24T01:46:00.092Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a46a0b4ffeTqeQmZYhVs4FKt",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F120-UAT-J1",
+      "name": "F-120-J1 — Route tầng dựng client từ provider+model của target (không phải model binding role), giữ max_tokens role, ghi 1 row llm_usage kèm tier, đổi route hiệu lực ngay",
+      "status": "error",
+      "error": "Không kiểm tra được kết quả mong đợi nào. Case yêu cầu chạy mã Python tại điểm ghép LLMFactory trong services/agent-orchestrator với harness kiểm thử và transport kịch bản: đọc model/timeout/secret_ref của client đã dựng, tầng gọi, payload gửi transport, các bản ghi llm_usage, và các hành vi ném ValueError/BudgetExceeded. Phiên chạy này không có quyền chạy Python/pytest (mọi lệnh chạy mã đều bị quy tắc quyền của phiên chặn), nên không dựng được môi trường kiểm tra dù các tệp harness (test_llm_tier_routing.py, usage_oracle_support.py) có trong dự án. Hành vi cũng không hiển thị trên giao diện web http://localhost:1420/ — trang chỉ là giao diện Test Studio, không có màn hình nào liên quan tới định tuyến mô hình hay bản ghi sử dụng. Bước 1 không thực hiện được nên cả 4 checkpoint đều chưa kiểm tra được. Cần một môi trường chạy được pytest/Python để thực hiện case này.",
+      "screenshot_ref": "de9786e2-4361-418d-a4d0-e87a2c785030",
+      "duration_ms": 0,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/fa4d4f410eb649e614cf9aa641b1fdc8c8748fe9479de2b66a0244eb7fe9cbe1.jpg",
+      "lineage": {
+        "attempt_id": "tat_18292107-a5f9-4caf-a27c-6c71d1edd1f3",
+        "campaign_attempt_id": "attempt-544feb64-7b94-4888-ae37-db23c2ed837f",
+        "shard_id": "shard-5466bb9a3dc681a6",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "257135572f5ab771dd54d170a8345bb7e1486f772cebfa9a205686ca53821cd5",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "52c2fa441938b0ff45f1cf2dcf445ef49c6577d4635bdd1124f50a5a22d067e9"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-120 Tier Routing Factory",
+        "test_case": {
+          "assertion_sha256": "257135572f5ab771dd54d170a8345bb7e1486f772cebfa9a205686ca53821cd5",
+          "authored_session": "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be",
+          "expected": [
+            {
+              "checkpoint_no": 1,
+              "expected": "F-120-AC-1 Then: client được dựng từ provider record của provider_id đó với _model = model của target (không phải model của binding role), _timeout/secret_ref theo provider record, max_tokens vẫn từ binding role, call mang CallContext.tier = str(tier) để row llm_usage ghi tầng đó, và mỗi lần resolve đọc cấu hình hiện hành nên đổi route có hiệu lực ở lần kế tiếp không cần restart. Machine check: client._model == \"cheap-route-model\" (khác role-arch-model), timeout/secret_ref của p-junk, max_tokens == 2048 từ binding role, CallContext.tier == \"2\"; đúng 1 row llm_usage mới với provider_id=p-junk, model=cheap-route-model, tier=\"2\", role=test_architect; cost_usd charge theo model đã route.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "F-120-AC-1 Then: mỗi lần resolve đọc cấu hình hiện hành nên đổi route có hiệu lực ở lần kế tiếp không cần restart. Machine check: cùng tiến trình, runtime_for(\"test_architect\") kế tiếp dựng client._model == \"cheap-route-v2\" và provider p-other; payload gửi transport dùng model mới; row llm_usage mới model=cheap-route-v2, tier=\"2\".",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-120-AC-3 Then: chỉ role uses_llm=true (test_architect, optimizer) nhận route; role tất định (analyzer tầng 0) và role không gọi LLM không bao giờ bị route sang model; alias browser_coder được xử lý như optimizer (tầng 3); role lạ vẫn ném ValueError như hiện tại; factory dùng tầng hiệu lực của router/F-125 (luôn trong 1..4 cho role LLM), không tự tính lại tầng hay giữ bảng tầng thứ hai. Machine check: browser_coder nhận client p-junk/model-t3 (entry tier \"3\") với role canonical optimizer, 1 row tier=\"3\"; analyzer không gửi request, 0 row llm_usage mới; runtime_for(\"ghost\") ném ValueError. F-120-AC-6 Then: nó vẫn được ghi đúng 1 row llm_usage như F-096/F-126 (kèm tier) và bị charge theo model đã route (estimate_cost dùng model của client). Machine check: row browser_coder cost_usd ứng với model-t3.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "F-120-AC-6 Then: nó vẫn được ghi đúng 1 row llm_usage như F-096/F-126 (kèm tier) và bị charge theo model đã route (estimate_cost dùng model của client), vượt hạn thì ném BudgetExceeded đúng như hiện tại; bật/tắt route không bao giờ bỏ qua budget guard. Machine check: khi hạn nhỏ hơn usage, run_step ném BudgetExceeded (không gửi thêm request, 0 row mới); khi nới hạn, 1 row mới được ghi với tier=\"2\" và cost_usd tính bằng model cheap-route-v2 (không phải role-arch-model).",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-120",
+          "labels": [
+            "ci:F-120.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-120-J1 — Route tầng dựng client từ provider+model của target (không phải model binding role), giữ max_tokens role, ghi 1 row llm_usage kèm tier, đổi route hiệu lực ngay",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Chạy tại seam LLMFactory của services/agent-orchestrator (cwd services/agent-orchestrator) với harness tests/test/usage_oracle_support.py + scripted transport (tests/test/test_llm_tier_routing.py; không gọi mạng thật), DB tạm: provider p-junk (enabled=true, secret_ref env://QA_UAT_KEY, timeout mặc định) và provider p-role (enabled=true, secret_ref env://QA_UAT_ROLE_KEY); models.bindings: test_architect→p-role/role-arch-model max_tokens=2048 fallback {provider p-fb, model role-fb-model}, optimizer→p-role/role-opt-model max_tokens=1500 fallback null; ghi models.routing_bindings tier \"2\"→{provider_id:p-junk, model:cheap-route-model, max_tokens:1024} bằng settings store (PUT /settings/models.routing_bindings nếu chạy HTTP).",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/feature-brief.md F-120-AC-1, F-120-AC-3, F-120-AC-6; docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/qa/acceptance-map.json F-120-AC-1; docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given gọi LLMFactory.runtime_for(\"test_architect\").run_step(...) (hoặc client_for(\"test_architect\")) với scripted transport trả 1 response; đọc client đã dựng (_model, _timeout, secret_ref), CallContext.tier, payload gửi transport và row llm_usage mới.",
+              "no": 1
+            },
+            {
+              "action": "When đổi models.routing_bindings tier \"2\" sang {provider_id: p-other, model: cheap-route-v2, max_tokens: 1024} (provider p-other enabled=true) qua settings write, rồi gọi lại runtime_for(\"test_architect\") không restart tiến trình; đọc client/payload mới.",
+              "no": 2
+            },
+            {
+              "action": "And gọi LLMFactory.runtime_for(\"browser_coder\").run_step(...) (alias) với entry tier \"3\" trỏ p-junk/model-t3 và gọi runtime_for(\"analyzer\").run_step(...) (role tất định tầng 0); kiểm tra client, số row llm_usage và giá charge.",
+              "no": 3
+            },
+            {
+              "action": "Then kiểm tra budget guard trên call routed: đặt hạn token/cost nhỏ hơn usage của call, gọi lại runtime_for(\"test_architect\").run_step(...); sau đó nới hạn và gọi lại, đối chiếu số row và cost tính theo model đã route.",
+              "no": 4
+            }
+          ],
+          "tc_id": "P9-F120-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be"
+          ]
+        }
+      }
+    }
+  ]
+}

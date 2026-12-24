@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "MTQ4Nzg0OTItZjA5Ni00Y2I0LTkzY2YtMzViYWUyMDE3NDI4",
+  "payload_hash": "31b5e5683be5d35fcac1851448d958c5ba93ce1819a6488233d78f90cd85bd87",
+  "run_at": "2026-12-24T02:10:46.419Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a3b8489ffexxE8w4epFkIO6i",
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 1,
+  "cases": [
+    {
+      "tc_id": "P9-F123-UAT-P1",
+      "name": "P9-F123-P1 — Token gate 401 trên /targets/profiles, /targets/snapshot, PUT settings targets.enabled; state không đổi (AC-13)",
+      "status": "skip",
+      "error": "Bỏ qua theo quyết định của người chạy ca: phiên này không gửi được lời gọi POST/PUT nào tới orchestrator tại 127.0.0.1:8791 và không được cấp token QA_ORCH_TOKEN, nên không thể tạo project/profile (bước 1), không thể kiểm 3 lời gọi thiếu bearer (POST /targets/profiles, POST /targets/snapshot, PUT /settings/targets.enabled) và không thể đọc lại trạng thái sau các lời gọi đó. Người chạy chọn bỏ qua thay vì cấp quyền truy cập + token. Observations thu được (chưa đủ để kết luận): orchestrator đang chạy và cổng token đang bật — các lời gọi không kèm bearer bị từ chối 401 {\"detail\":{\"code\":\"unauthorized\",\"expected\":\"bearer\"}} khi GET /targets/profiles, /settings/targets.enabled, /projects; /targets/snapshot chỉ nhận POST (405 khi GET).",
+      "executor": "agent",
+      "definition_snapshot": {
+        "group": "F-123 — Desktop Accessibility Scan & Suite",
+        "test_case": {
+          "assertion_sha256": "b934d8523dd9dddd04d1ac60c5a4275b77d78a5f7c306a06d27c0413cdc06476",
+          "authored_session": "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "AC-13 Then (verbatim) + Roles (verbatim): Feature không thêm route mạng; scan gọi nội bộ sau cổng opt-in; caller dùng token/route hiện có, không thêm quyền mới. Machine check: cả 3 lời gọi thiếu bearer (POST /targets/profiles, POST /targets/snapshot, PUT /settings/targets.enabled) đều trả 401 trước khi đọc thân/ghi.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Machine check: state AFTER các lời gọi 401: targets.enabled = false (không bị ghi); profile p9-f123-p1 còn nguyên, không tạo thêm profile/snapshot nào.",
+              "no": 2
+            }
+          ],
+          "feature_id": "F-123",
+          "labels": [
+            "ci:F-123.permission.1",
+            "p9",
+            "uat"
+          ],
+          "name": "P9-F123-P1 — Token gate 401 trên /targets/profiles, /targets/snapshot, PUT settings targets.enabled; state không đổi (AC-13)",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; token loopback từ biến môi trường QA_ORCH_TOKEN. Project + profile desktop tồn tại (tạo ở bước 1 bằng token hợp lệ).",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/feature-brief.md AC-13 + Roles/Permissions; docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/acceptance-map.json AC-13"
+          },
+          "steps": [
+            {
+              "action": "Given: POST /projects {\"name\":\"P9 F123 P1\"}; POST /targets/profiles kind desktop name p9-f123-p1 config {\"app_ref\":\"p9-notepad\"}; lưu project_id, profile_id.",
+              "no": 1
+            },
+            {
+              "action": "When: POST /targets/profiles body desktop KHÔNG kèm Authorization; POST /targets/snapshot body {\"project_id\":\"{project_id}\",\"profile_id\":\"{profile_id}\"} KHÔNG kèm Authorization; PUT /settings/targets.enabled KHÔNG kèm Authorization.",
+              "no": 2
+            },
+            {
+              "action": "Then: GET /settings/targets.enabled?scope=project&scope_id={project_id} và GET /targets/profiles?project_id={project_id} với token hợp lệ.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F123-UAT-P1",
+          "technique": "error-guessing",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8"
+          ]
+        }
+      }
+    }
+  ]
+}

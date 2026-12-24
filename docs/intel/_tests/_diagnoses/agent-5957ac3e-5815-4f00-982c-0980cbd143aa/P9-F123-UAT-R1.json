@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "tc_id": "P9-F123-UAT-R1",
+  "branch": "environment",
+  "note": "Phiên chạy không gửi được yêu cầu tới dịch vụ điều phối và không được cấp mã truy cập loopback, nên không tạo được dự án hay hồ sơ và không đọc được cài đặt hay lược đồ. Chưa quan sát được hành vi sản phẩm nào.",
+  "evidence_ref": "docs/intel/_tests/_results/suite/2026-12-24T01-50-24-097Z-MzE5ZDVkYzEtMDFmOS00ZjhiLTg5OGMtYTMzZTBmNWFjYmZj.json",
+  "session_id": "ses_9e1f2c7dd820b0444515894719fa4ec15e70ee25f969c8d60b50550693dd8a57",
+  "updated_at": "2026-12-24T02:13:35.702Z"
+}

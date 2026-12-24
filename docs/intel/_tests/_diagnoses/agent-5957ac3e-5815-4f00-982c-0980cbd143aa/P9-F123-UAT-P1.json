@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "tc_id": "P9-F123-UAT-P1",
+  "branch": "environment",
+  "note": "Không thực hiện được bước nào: phiên chạy không gửi được lời gọi POST/PUT nào tới orchestrator tại 127.0.0.1:8791 và không được cấp token QA_ORCH_TOKEN. Ảnh chỉ thấy phản hồi 401 khi GET thiếu bearer (code unauthorized, expected bearer), không thấy phản hồi POST /targets/profiles, POST /targets/snapshot, PUT /settings/targets.enabled hay trạng thái sau đó. Cần phiên gửi được POST/PUT và có token hợp lệ để chạy lại.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/cf1fba35702c08d741e770f7e1787b24d591449dddfe8d9c0c05ae494ee468bf/image",
+  "session_id": "ses_d5a41bdf3ffeMM9izgfO7UzjII",
+  "updated_at": "2026-12-24T02:02:12.613Z"
+}

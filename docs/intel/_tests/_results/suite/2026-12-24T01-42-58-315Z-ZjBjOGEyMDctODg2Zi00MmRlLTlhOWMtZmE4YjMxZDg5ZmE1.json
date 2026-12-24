@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "ZjBjOGEyMDctODg2Zi00MmRlLTlhOWMtZmE4YjMxZDg5ZmE1",
+  "payload_hash": "3f0d381cdc5371db265d55b6787331cd7055313868714b3c1b31d6d728c7122b",
+  "run_at": "2026-12-24T01:43:04.190Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a4989deffeibQurBoXSOsJY7",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F117-UAT-J1",
+      "name": "F-117-J1 — Plan động: planner gọi trước task_steps, seed PENDING 0..k-1 tên trim, session.started steps=k, RunReport DONE",
+      "status": "error",
+      "error": "Không thực hiện được bước nào của case. Các bước chuẩn yêu cầu chạy mã Python trong services/agent-orchestrator (tạo project bằng Repository.create_project, gọi Orchestrator(...).run_dynamic(\"R-AC25\", planner=...) rồi đọc get_task_steps, thứ tự event trên RecordingBus và RunReport), nhưng phiên chạy này không có quyền thực thi mã: shell của phiên chỉ được phép các lệnh băm/truy vấn nên không chạy được pytest hay Python. Hành vi này không quan sát được từ giao diện web http://localhost:1420/ hay qua HTTP. Tệp oracle test_orchestrator_planning.py (test_ac25_dynamic_plan_seeds_trimmed_steps_in_order_then_executes) có trên đĩa nhưng không thể chạy. Cần một phiên có quyền chạy pytest/Python trong services/agent-orchestrator để thực hiện case này.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_4b4f6c6d-d987-49b6-90f0-185170254303",
+        "campaign_attempt_id": "attempt-5ea69015-9fe4-4d6e-8aab-03d29a4d9c60",
+        "shard_id": "shard-5466bb9a3dc681a6",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "9dc2ed81dc9fb58e5be551adb43aa1157599191fd1293e48df083b5befec66b1",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "c473712371f5902534587bcf387ff52890d1f43ae6bb7704b2fdd836bbf2da27"
+      },
+      "definition_snapshot": {
+        "group": "M-004 / F-117 — Dynamic Agent Planning (Orchestrator)",
+        "test_case": {
+          "assertion_sha256": "9dc2ed81dc9fb58e5be551adb43aa1157599191fd1293e48df083b5befec66b1",
+          "authored_session": "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f",
+          "expected": [
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-25 Then: planner được gọi trước khi có bất kỳ dòng `task_steps` nào, và đúng `k` dòng `task_steps` được seed `PENDING` tại `step_index` `0..k-1` theo đúng thứ tự plan với `step_name` là tên mục tiêu con đã trim, tiếp theo là `session.started` hiện có (`steps=k`) và vòng `_execute` của F-028 trả `RunReport`. Machine check: planner gọi đúng 1 lần khi get_task_steps == []; PlanRequest có run_id \"R-AC25\", project_id, intent, step_key \"R-AC25:plan\"; ngay sau session.started: 3 dòng step_index [0,1,2], step_name [\"inspect login\",\"drive checkout\",\"verify order\"], state [PENDING,PENDING,PENDING], payload steps == 3.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-25 Then (vòng _execute trả RunReport): `RunReport` của F-028. Machine check: report.run_id \"R-AC25\", status DONE, executed (0,1,2), skipped (); recorder nhận [(\"inspect login\",0,\"R-AC25:00\"),(\"drive checkout\",1,\"R-AC25:01\"),(\"verify order\",2,\"R-AC25:02\")]; task_steps cuối [DONE,DONE,DONE]; execution_runs.status DONE; bus có đúng 3 event test.progress và event cuối session.completed steps == 3.",
+              "no": 2
+            }
+          ],
+          "feature_id": "F-117",
+          "labels": [
+            "ci:F-117.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-117-J1 — Plan động: planner gọi trước task_steps, seed PENDING 0..k-1 tên trim, session.started steps=k, RunReport DONE",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Python 3.12 cwd services/agent-orchestrator; DB tạm initialize_schema + migrate; project tạo bằng Repository.create_project(name=\"Dự án planning\"); RecordingBus ghi event; step_action recorder; memory tắt mặc định.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/feature-brief.md AC-25; docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/acceptance-map.json AC-25; docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given tạo project, run_id \"R-AC25\", intent \"plan the checkout regression\", planner trả [\"  inspect login  \", \"drive checkout\", \"  verify order  \"].",
+              "no": 1
+            },
+            {
+              "action": "When gọi Orchestrator(repository, runtime=None, events=bus, step_action=recorder).run_dynamic(\"R-AC25\", project_id=project_id, intent=intent, planner=planner).",
+              "no": 2
+            },
+            {
+              "action": "And ghi get_task_steps(run_id) tại lúc planner được gọi và ngay sau event session.started; ghi thứ tự event và lời gọi step_action.",
+              "no": 3
+            },
+            {
+              "action": "Then đối chiếu PlanRequest, seed task_steps, event, RunReport và execution_runs sau khi chạy.",
+              "no": 4
+            }
+          ],
+          "tc_id": "P9-F117-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f"
+          ]
+        }
+      }
+    }
+  ]
+}

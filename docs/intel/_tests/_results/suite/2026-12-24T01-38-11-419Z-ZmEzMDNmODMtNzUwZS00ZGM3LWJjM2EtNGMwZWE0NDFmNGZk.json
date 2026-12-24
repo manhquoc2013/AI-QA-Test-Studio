@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "ZmEzMDNmODMtNzUwZS00ZGM3LWJjM2EtNGMwZWE0NDFmNGZk",
+  "payload_hash": "82ca33e14ffc1be4fab81bd070666a4dd58afe19e2c252f5ab1221948cdfb692",
+  "run_at": "2026-12-24T01:39:59.263Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a4dea02ffe7qyteXbXSHl34c",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 1,
+  "cases": [
+    {
+      "tc_id": "P9-F110-UAT-J1",
+      "name": "F-110-J1 — Xuất đủ md/docx/xlsx/pdf: tệp hợp lệ, MIME + tên tệp đúng đuôi, nội dung ISO 29119 đủ trường, Unicode nguyên vẹn",
+      "status": "skip",
+      "error": "Điều kiện tiên quyết không được đáp ứng nên không thể chạy case — hành vi sản phẩm không đánh giá được. (1) Run này không được cấp token loopback: danh sách biến của run chỉ có baseUrl, không có QA_ORCH_TOKEN, nên không thể thực hiện bước gọi GET .../exports/md|docx|xlsx|pdf với header Authorization: Bearer như case yêu cầu. (2) Cơ sở dữ liệu chưa nạp dữ liệu mẫu: giao diện tại http://localhost:1420/ hiển thị 'Chưa có dự án nào' và 'Chưa có Story/Scenario/Test Case nào.' — không tồn tại P1/ST-01/SC-01/CASE-01/SC-02/CASE-02. Đã xác minh trực tiếp: orchestrator đang chạy tại http://127.0.0.1:8791 (giao diện báo 'Máy chủ: Đang kết nối'), nhưng GET http://127.0.0.1:8791/projects/P1/exports/md không kèm token trả về 401 với nội dung {\"detail\":{\"code\":\"unauthorized\",\"expected\":\"bearer\"}} (đã chụp màn hình trạng thái này). Cần: cấp token cho run và nạp dữ liệu mẫu (fixture DB seed P1/ST-01/SC-01/CASE-01/SC-02/CASE-02) rồi chạy lại case.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_8c02239b-9dad-4612-9434-0cdbdb0c32ac",
+        "campaign_attempt_id": "attempt-64bfce55-43c1-4a28-8d23-7767873bad67",
+        "shard_id": "shard-33e61c7a5763f597",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "e95fa9d8fc5995dbcc2e0485dd3f83c64d8d08ac1396d0dd7d1807a278c567ae",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "15ae237c7d3feeb7bf7820e0ad9d86738832b9c7ba17a012a15b96c5d00a7e51"
+      },
+      "definition_snapshot": {
+        "group": "M-033 / F-110 — ISO 29119 Test Document Export",
+        "test_case": {
+          "assertion_sha256": "e95fa9d8fc5995dbcc2e0485dd3f83c64d8d08ac1396d0dd7d1807a278c567ae",
+          "authored_session": "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f",
+          "expected": [
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-1 Then: nhận về tệp không rỗng đúng định dạng: `.md` là Markdown UTF-8; `.docx` là gói ZIP OOXML có `[Content_Types].xml` và `word/document.xml` well-formed; `.xlsx` là gói ZIP OOXML có `[Content_Types].xml` và `xl/workbook.xml` well-formed; `.pdf` bắt đầu bằng `%PDF-` và chứa text trích xuất được; phản hồi có `Content-Type` và tên tệp mang đúng đuôi định dạng. Machine check: cả 4 response HTTP 200, body không rỗng; Content-Type tương ứng md/docx/xlsx/pdf; Content-Disposition chứa filename=\"<tên>.<ext>\" đúng ext (.md/.docx/.xlsx/.pdf), không có /, \\, .., và có filename*=UTF-8''; docx/xlsx có [Content_Types].xml + word/document.xml / xl/workbook.xml parse XML thành công; pdf bắt đầu %PDF- và trích được text.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-2 Then: tài liệu chứa đủ cho từng case: mã/id case, tiêu đề, objective, `test_type`, `priority`, preconditions, các bước đúng thứ tự (action + expected result), postconditions, cùng ngữ cảnh story/scenario; phân nhóm theo cấu trúc Test Case Specification của ISO/IEC/IEEE 29119-3, thứ tự ổn định story → scenario → case; text Unicode/tiếng Việt giữ nguyên không mojibake. Machine check: cả 4 tài liệu chứa với từng case: mã/id, tiêu đề, objective, test_type, priority, preconditions, các bước đúng thứ tự action + expected result, postconditions, tên story/scenario; thứ tự xuất hiện story ST-01 → SC-01 → CASE-01 → SC-02 → CASE-02; heading/section theo Test Case Specification ISO/IEC/IEEE 29119-3; chuỗi tiếng Việt có dấu của CASE-02 xuất hiện nguyên văn (không mojibake).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-4 Then: bốn tài liệu có cùng tập case, cùng thứ tự và cùng bảng số đếm trạng thái; hai lần xuất cùng định dạng cho cùng nội dung (bỏ qua thời điểm sinh tài liệu). Machine check: 4 tài liệu cùng tập case id, cùng thứ tự, cùng bảng số đếm trạng thái; md xuất lần hai trùng lần đầu sau khi bỏ dòng/khối thời điểm sinh (generated_at).",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-110",
+          "labels": [
+            "ci:F-110.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-110-J1 — Xuất đủ md/docx/xlsx/pdf: tệp hợp lệ, MIME + tên tệp đúng đuôi, nội dung ISO 29119 đủ trường, Unicode nguyên vẹn",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; header Authorization: Bearer <token loopback từ biến môi trường QA_ORCH_TOKEN>. Fixture DB seed trước khi chạy: project P1 có story ST-01 'Thanh toán' → scenario SC-01 'Đăng nhập' → CASE-01 (payload ISO 29119: objective, test_type functional, priority High, preconditions, 2 bước action+expected_result, postconditions) và SC-02 → CASE-02 chứa tiếng Việt có dấu.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-033-test-document-export/_features/F-110-test-doc-export/feature-brief.md AC-1, AC-2, AC-4; docs/modules/M-033-test-document-export/qa/acceptance-map.json AC-1; docs/modules/M-033-test-document-export/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given project P1 đã seed sẵn story → scenario → test case theo precondition (fixture DB, không ghi SQL trong bước).",
+              "no": 1
+            },
+            {
+              "action": "When gọi GET http://127.0.0.1:8791/projects/P1/exports/md với Authorization: Bearer <token loopback từ QA_ORCH_TOKEN>.",
+              "no": 2
+            },
+            {
+              "action": "And lần lượt gọi GET .../exports/docx, .../exports/xlsx, .../exports/pdf cùng header.",
+              "no": 3
+            },
+            {
+              "action": "And mở từng body: md đọc UTF-8; docx/xlsx mở ZIP kiểm [Content_Types].xml, word/document.xml / xl/workbook.xml parse XML; pdf kiểm magic %PDF- và trích text; so tập case, thứ tự, bảng số đếm giữa 4 tài liệu; gọi lại md lần hai.",
+              "no": 4
+            },
+            {
+              "action": "Then đối chiếu định dạng/MIME/tên tệp, nội dung ISO 29119, Unicode và tính nhất quán 4 định dạng.",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F110-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f"
+          ]
+        }
+      }
+    }
+  ]
+}

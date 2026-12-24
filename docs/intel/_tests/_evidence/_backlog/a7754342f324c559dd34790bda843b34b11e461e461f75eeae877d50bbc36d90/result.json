@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "YmUzYzNmNGMtZWE5MS00MzJiLTgxNWEtOTNjZjVhNzU5YjYw",
+  "payload_hash": "81cc11b021c7247a8667e65f77494f0f8befb369fc5a4414c5db1a6586ede4dd",
+  "run_at": "2026-12-24T01:43:08.033Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a4989deffeibQurBoXSOsJY7",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F119-UAT-J1",
+      "name": "F-119-J1 — Lỗi lặp logic: 3 FAIL liên tiếp cùng chữ ký → 1 dòng healing_patches PENDING_APPROVAL loại logic nhắm step:2, diff steps.json, verdict FAIL, payload chưa sửa, liệt kê + chuyển REJECTED",
+      "status": "error",
+      "error": "Không thực hiện được bước nào của case. Các bước chuẩn yêu cầu chạy mã Python trong services/agent-orchestrator: seed DB tạm với project P1 + case TC-AC64, ghi 2 lượt FAIL lịch sử kèm evidence bundle, chạy CampaignService.design + RunnerHealer.run_campaign với binary qa-runner-mcp đã build và heal_provider kịch bản, rồi truy vấn bảng healing_patches và gọi repo.list_healing_patches / repo.set_healing_patch_status. Phiên chạy này không có quyền thực thi mã (shell chỉ được phép lệnh băm/truy vấn, không chạy được pytest, Python hay build binary Rust), nên không thể tạo dữ liệu hay chạy campaign. Hành vi này không quan sát được từ giao diện web http://localhost:1420/. Tệp oracle test_f119_recurrent_failure_healing.py có trên đĩa nhưng không thể chạy. Cần một phiên có quyền chạy pytest/Python và binary qa-runner-mcp trong services/agent-orchestrator để thực hiện case này.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_9c1250f4-9e4f-41ab-8b16-39ab75dfd090",
+        "campaign_attempt_id": "attempt-5ea69015-9fe4-4d6e-8aab-03d29a4d9c60",
+        "shard_id": "shard-5466bb9a3dc681a6",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "da1314101661b29a100507782153bfc7c0b20179aae8f6e1c00e45ea361a6057",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "18de2a6057d7e75df4fffef0221df308484bbd97e5f87a9b9ab803738fcab4f8"
+      },
+      "definition_snapshot": {
+        "group": "M-013 / F-119 — Recurrent Failure Self-Healing",
+        "test_case": {
+          "assertion_sha256": "da1314101661b29a100507782153bfc7c0b20179aae8f6e1c00e45ea361a6057",
+          "authored_session": "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f",
+          "expected": [
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-61 Then: kết quả heal của case trả về đúng một bản phân loại lỗi lặp với nhãn ∈ {`locator`, `logic`, `data`} gắn `run_id` mới nhất và dẫn ít nhất một `evidence_ref` resolve được từ bundle lượt đó. Machine check: provider gọi đúng 1 lần (case_id \"TC-AC64\", attempt 1); đúng 1 recurrent_healing label \"logic\", signature \"AssertionError | assertionerror: expected 'welcome' but got 'error'\", gắn run_id lượt mới nhất; evidence_refs không rỗng, mỗi ref file tồn tại trong evidence_dir và sha256 == sha256(file); result.status FAIL và execution_runs.verdict FAIL.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-64 Then: nó ghi đúng một dòng `healing_patches` loại `logic` nhắm vào `steps` của case (chỉ ra `step_no` bị sửa + unified diff phần thân `steps`) với `approval_status=PENDING_APPROVAL`; dòng này liệt kê được qua `list_healing_patches` và chuyển trạng thái được qua `set_healing_patch_status`; verdict của lượt chạy giữ nguyên `FAIL` và `steps`/payload của case chưa bị sửa trước khi người duyệt chấp thuận. Machine check: bảng healing_patches có đúng 1 dòng cho TC-AC64: run_id == run_id lượt mới nhất, approval_status PENDING_APPROVAL, loop_tier PERSIST_DIFF_085, old_selector \"step:2\", new_selector bắt đầu \"repeat:v1:\" với JSON envelope {kind:\"logic\", signature:..., evidence_refs:...}, unified_diff chứa a/test_cases/TC-AC64/steps.json, b/test_cases/TC-AC64/steps.json, dòng -\"expected_result\": \"Welcome\" và +\"expected_result\": \"Welcome back\"; payload_json trước == sau; list trả đúng 1 dòng patch_kind \"logic\", target \"step:2\", failure_signature, evidence_refs; set \"REJECTED\" trả approval_status REJECTED, patch_kind logic, payload_json vẫn không đổi.",
+              "no": 2
+            }
+          ],
+          "feature_id": "F-119",
+          "labels": [
+            "ci:F-119.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-119-J1 — Lỗi lặp logic: 3 FAIL liên tiếp cùng chữ ký → 1 dòng healing_patches PENDING_APPROVAL loại logic nhắm step:2, diff steps.json, verdict FAIL, payload chưa sửa, liệt kê + chuyển REJECTED",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Python 3.12 cwd services/agent-orchestrator; binary qa-runner-mcp đã build; DB tạm initialize_schema; project P1 + case TC-AC64 với payload command script in 'step=2 AssertionError: expected Welcome but got Error' exit 1, error_kind product, steps [1 goto /login expected 'login form', 2 assert_text welcome-banner expected 'Welcome'], test_data email; 2 lượt FAIL lịch sử đã ghi bằng repo.record_case_result + EvidenceStore.record_text(kind=log, filename=runner_log.txt) + manifest; heal_provider trả proposal confidence 0.9, target step:2, new_source JSON steps với step 2 expected_result 'Welcome back'.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/feature-brief.md AC-61, AC-64; docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/acceptance-map.json AC-61, AC-64; docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given seed TC-AC64 + 2 lượt FAIL lịch sử cùng message \"step=2 AssertionError: expected 'Welcome' but got 'Error'\" với bundle log hợp lệ trong evidence root; ghi nhớ payload_json bytes test_cases.",
+              "no": 1
+            },
+            {
+              "action": "When CampaignService(repo).design(P1, [\"TC-AC64\"], build_path=workspace) + start; RunnerHealer(repo, store, runner_binary=qa-runner-mcp, workspace_root=..., max_parallel=1, heal_provider=provider).run_campaign(campaign_id).",
+              "no": 2
+            },
+            {
+              "action": "And đọc kết quả case (recurrent_healing, status, run_id, evidence_dir); kiểm evidence_refs resolve + sha256; đọc execution_runs; đọc lại payload_json test_cases; truy vấn healing_patches theo case_id.",
+              "no": 3
+            },
+            {
+              "action": "And gọi repo.list_healing_patches(case_id=\"TC-AC64\"); gọi repo.set_healing_patch_status(patch_id, \"REJECTED\"); kiểm lại payload_json test_cases.",
+              "no": 4
+            },
+            {
+              "action": "Then đối chiếu phân loại logic, 1 dòng patch PENDING_APPROVAL, liệt kê/chuyển trạng thái được, verdict FAIL và dữ liệu case chưa sửa.",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F119-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f"
+          ]
+        }
+      }
+    }
+  ]
+}

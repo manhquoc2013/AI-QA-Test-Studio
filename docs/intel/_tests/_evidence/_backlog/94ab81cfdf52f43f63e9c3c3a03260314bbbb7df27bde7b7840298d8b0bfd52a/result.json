@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "YjdmZGFmNTctNDAxOS00YmU4LTg1MTYtOTg5YzQyNGI5NGJl",
+  "payload_hash": "e65672d028f8e771ea59814432574f70a6b51a971fe7df957c899dc51642c568",
+  "run_at": "2026-12-24T01:27:32.812Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a5ca0aaffe2fTTkk7H5Buz1U",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F105-UAT-P1",
+      "name": "P9-F105-P1 — Token gate 401 trên settings explorer.context_aware.* khi thiếu/sai bearer, giá trị không đổi (AC-12)",
+      "status": "error",
+      "error": "Không thực hiện được bước nào: lượt chạy không được cung cấp token để gọi orchestrator tại http://127.0.0.1:8791 (token không có trong danh sách biến của lượt chạy, chỉ có baseUrl), và các lời gọi HTTP của lượt chạy chỉ được phép tới origin http://localhost:1420/ chứ không tới orchestrator 127.0.0.1:8791. Không tạo được project mới bằng token hợp lệ (bước 1) nên không thể PUT/GET /settings/explorer.context_aware.* để quan sát 401, value=false hay audit rỗng. Toàn bộ kết quả kỳ vọng của case đều không quan sát được vì thiếu token và thiếu quyền gọi tới orchestrator.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_339b5729-753b-4d59-b35f-3c85cf92275f",
+        "campaign_attempt_id": "attempt-8cbb8089-8703-40ee-84b9-4eb46330b7d4",
+        "shard_id": "shard-ef813838d84b5747",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "7e79848788b4a632310c334da084b48cc0a9cad37dae1abfb46344cfc1cf462e",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "3c0d7f8085e84d8867e8a4195fa9a2af5cc15c8d38f0045fe0d32294873c6188"
+      },
+      "definition_snapshot": {
+        "group": "F-105 — Context-aware Crawler & Generated Test Suite",
+        "test_case": {
+          "assertion_sha256": "7e79848788b4a632310c334da084b48cc0a9cad37dae1abfb46344cfc1cf462e",
+          "authored_session": "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "AC-12 Then (verbatim) + Roles (verbatim): Local operator / caller (API, agent, CLI) — dùng token/route hiện có, không thêm quyền mới. Machine check: PUT thiếu bearer trả 401 trước khi ghi.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Machine check: PUT bearer sai trả 401, không ghi settings.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Machine check: GET thiếu bearer trả 401 trước khi đọc store.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-12 Then (verbatim): Given cờ opt-in context-aware vắng hoặc `false` (giá trị mặc định) ... Machine check: AFTER các lời gọi 401, GET với token hợp lệ trả value = false; audit không có entry ghi cho project này.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-105",
+          "labels": [
+            "ci:F-105.permission.1",
+            "p9",
+            "uat"
+          ],
+          "name": "P9-F105-P1 — Token gate 401 trên settings explorer.context_aware.* khi thiếu/sai bearer, giá trị không đổi (AC-12)",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; token loopback từ biến môi trường QA_ORCH_TOKEN. Project mới tạo ở bước 1 bằng token hợp lệ.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/feature-brief.md AC-12 + Roles/Permissions; docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/qa/acceptance-map.json AC-12"
+          },
+          "steps": [
+            {
+              "action": "Given: POST /projects {\"name\":\"P9 F105 P1\"} với token hợp lệ; lưu project_id.",
+              "no": 1
+            },
+            {
+              "action": "When: PUT /settings/explorer.context_aware.enabled body {\"scope\":\"project\",\"scope_id\":\"{project_id}\",\"value\":true,\"if_revision\":0} KHÔNG kèm Authorization.",
+              "no": 2
+            },
+            {
+              "action": "And: PUT cùng URL/body với Authorization: Bearer p9-wrong-token.",
+              "no": 3
+            },
+            {
+              "action": "And: GET /settings/explorer.context_aware.enabled?scope=project&scope_id={project_id} không kèm Authorization.",
+              "no": 4
+            },
+            {
+              "action": "Then: GET key trên với token hợp lệ; GET /settings/audit?scope=project&scope_id={project_id} với token.",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F105-UAT-P1",
+          "technique": "error-guessing",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8"
+          ]
+        }
+      }
+    }
+  ]
+}

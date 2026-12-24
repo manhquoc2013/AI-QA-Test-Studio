@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "tc_id": "P9-F111-UAT-J1",
+  "branch": "environment",
+  "note": "Môi trường chạy không cho phép thực thi mã Python và không có lệnh chạy tệp kiểm thử chính xác, nên không tạo được các gói bằng chứng và không sinh được báo cáo HTML; giao diện không phục vụ báo cáo nào. Chưa quan sát được hành vi sản phẩm.",
+  "evidence_ref": "docs/intel/_tests/_results/suite/2026-12-24T01-27-08-115Z-ZmJjYjFmNjAtZTE5OC00Y2JmLWFjOGEtODUxZGQ5YjU1YTE4.json",
+  "session_id": "ses_9e1f2c7dd820b0444515894719fa4ec15e70ee25f969c8d60b50550693dd8a57",
+  "updated_at": "2026-12-24T02:13:27.286Z"
+}

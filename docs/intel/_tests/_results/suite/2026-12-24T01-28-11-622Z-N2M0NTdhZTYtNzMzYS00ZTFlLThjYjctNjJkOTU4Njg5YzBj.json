@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "N2M0NTdhZTYtNzMzYS00ZTFlLThjYjctNjJkOTU4Njg5YzBj",
+  "payload_hash": "d66b3b0b4b8c5a3d46587ca261aade8480913aeb9c6def56af5a7d96a842c8f8",
+  "run_at": "2026-12-24T01:28:51.346Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a5702e4ffeg4M9srtXt4QXyH",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F115-UAT-J1",
+      "name": "F-115-J1 — POST /learning/misunderstanding-scan khi hai cờ bật: gọi F-127 evaluate_cases; case verdict thấp ghi đúng 1 entry active project_memories (learning.misunderstanding) + proposal; aligned chỉ đếm; F-115 không sửa case/review_flag",
+      "status": "error",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_bec34ea8-6ff5-4a1d-aa64-cce1513b1161",
+        "campaign_attempt_id": "attempt-610c200a-6422-4000-9939-271ac4423a84",
+        "shard_id": "shard-33e61c7a5763f597",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "ad2978822b9949d8ae73071c230fdaa31ee264129620bbf37c273b73c32327dd",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "da30f8f754758103d0b9a107fd26654f2ce2229b91a8a60f9e813267beab516e"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-115 Misunderstanding Detection Evaluator",
+        "test_case": {
+          "assertion_sha256": "ad2978822b9949d8ae73071c230fdaa31ee264129620bbf37c273b73c32327dd",
+          "authored_session": "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be",
+          "expected": [
+            {
+              "checkpoint_no": 1,
+              "expected": "F-115 AC-8 Then: khi cả hai opt-in cờ bật, mỗi case được chấm qua đúng đường F-127 (evaluate_cases) — F-115 không tự gọi LLM, không tự chọn model. Machine check: 2 case được chấm; số llm_usage row == số judge call; verdict dùng đúng evaluator model khác generator model.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "F-115 AC-10 Then: verdict thấp (misunderstood/flagged) sinh đúng 1 entry active trong project_memories source_kind=\"learning.misunderstanding\", kind=\"decision\", content có nội dung [misunderstanding] đã mask, provenance gồm case_id, requirement_chunk_ids đã sort, verdict, confidence, generator_model, evaluator_model; proposal gồm case_id/chunk ids/regeneration_hint masked/evaluator_model; verdict aligned hoặc no_requirement_context không ghi entry, chỉ đếm. Machine check: đúng 1 entry cho case-flag (không entry cho case-ok), counts sum == số case đã quét; GET /projects/A/learning liệt kê entry đó, không chứa entry project B. F-115 AC-11 Then: F-115 không gọi LLM và không tự sửa review_flag — chỉ F-127 đổi flag; payload_json.steps/test_data của case không bị sinh lại, giữ byte-identical. Machine check: payload_json case-flag/case-ok giống trước; review_flag chỉ do F-127 đặt (ASSUMPTION_NEEDS_REVIEW cho verdict thấp, không đổi cho aligned).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-115 AC-10 Then: content/proposal masked, không chứa secret thô. Machine check: 0 sentinel trong entry/response/DB; regeneration_hint không rỗng và đã mask.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-115",
+          "labels": [
+            "ci:F-115.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-115-J1 — POST /learning/misunderstanding-scan khi hai cờ bật: gọi F-127 evaluate_cases; case verdict thấp ghi đúng 1 entry active project_memories (learning.misunderstanding) + proposal; aligned chỉ đếm; F-115 không sửa case/review_flag",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Harness tests/test/test_f115_misunderstanding_detector.py (app HTTP harness + DB tạm, token QA_ORCH_TOKEN): project A có 2 case sinh (case-flag verdict thấp outcome=misunderstood, case-ok aligned confidence cao); requirement chunks trong document_chunks_fts cho case-flag; role test_architect và optimizer bind hai model KHÁC nhau cùng trỏ scripted transport trả JSON verdict; learning.enabled=true và evaluation.cross_model.enabled=true ghi qua PUT /settings/<key>; project B có entry riêng.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-035-self-learning/_features/F-115-misunderstanding-detector/feature-brief.md AC-8, AC-10, AC-11; docs/modules/M-035-self-learning/qa/acceptance-map.json; docs/modules/M-035-self-learning/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given bật learning.enabled=true và evaluation.cross_model.enabled=true; chạy POST /learning/misunderstanding-scan {project_id: \"A\", case_ids: [\"case-flag\", \"case-ok\"]} với token.",
+              "no": 1
+            },
+            {
+              "action": "When đọc response, GET /projects/A/learning, project_memories và bảng test_cases (review_flag + payload_json của 2 case).",
+              "no": 2
+            },
+            {
+              "action": "Then quét entry/response tìm sentinel secret; đối chiếu counts và số llm_usage row.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F115-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be"
+          ]
+        }
+      }
+    }
+  ]
+}

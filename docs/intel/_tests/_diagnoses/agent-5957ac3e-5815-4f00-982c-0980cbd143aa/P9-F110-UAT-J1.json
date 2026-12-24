@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "tc_id": "P9-F110-UAT-J1",
+  "branch": "environment",
+  "note": "Không đánh giá được hành vi vì môi trường chạy thiếu hai điều kiện: không được cấp token loopback nên GET http://127.0.0.1:8791/projects/P1/exports/md trả 401 {\"detail\":{\"code\":\"unauthorized\",\"expected\":\"bearer\"}}; và cơ sở dữ liệu chưa nạp dữ liệu mẫu nên giao diện báo \"Chưa có dự án nào\" và \"Chưa có Story/Scenario/Test Case nào.\" — không có P1/ST-01/SC-01/CASE-01/SC-02/CASE-02. Cần cấp token, nạp dữ liệu mẫu rồi chạy lại.",
+  "evidence_ref": "docs/intel/_tests/_evidence/_backlog/0d2e4962b14352907de8cb777dd167b4df6d28b43d06c01c660ebb996ed45cf9/image",
+  "session_id": "ses_d5a5a4a51ffeZ0YpCzXu9tXY0A",
+  "updated_at": "2026-12-24T01:24:44.025Z"
+}

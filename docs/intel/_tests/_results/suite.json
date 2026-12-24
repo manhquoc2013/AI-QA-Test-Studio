@@ -1,29 +1,15 @@
 {
   "schema_version": "1.0",
   "test_plan_id": "suite",
-  "run_id": "agent-545f52d4-0742-4a61-bc06-01950852ef6b",
-  "run_at": "2026-12-12T08:37:04.390Z",
-  "agent": "deterministic-replay",
-  "session_id": "ses_d969a2801ffeL6xtcHk74tJ83z",
-  "manifest_id": "manifest-0983ab48ec480ee8334f",
-  "manifest_sha256": "0983ab48ec480ee8334f0d832891106f5f7dfc5e3e80a7f874b8f1fbffd198c4",
-  "build_identity": {
-    "schema_version": "1.0",
-    "identity_id": "external-a920ec4b12be",
-    "kind": "external",
-    "trust": "unverified-target",
-    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
-    "created_at": "2026-12-12T08:36:51.826Z",
-    "build_id": "unbound",
-    "version": "external",
-    "channel": "external",
-    "dirty": false,
-    "change_count": 0
-  },
-  "total": 17,
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "run_at": "2026-12-24T02:10:46.419Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a3b8489ffexxE8w4epFkIO6i",
+  "base_url": "",
+  "total": 38,
   "passed": 9,
-  "failed": 7,
-  "skipped": 1,
+  "failed": 23,
+  "skipped": 6,
   "cases": [
     {
       "tc_id": "M020-AC20-1440L",
@@ -2866,6 +2852,1804 @@
           "written_sessions": [
             "ses_ade6947b117b2ac964efc2729e64bb95779f9202dd853cc7c26a197b5445e35f",
             "ses_bd0a067b89cb5f94d8a23129ca8858925530a21eed4e87b25cac53e3f6a176ae"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F110-UAT-J1",
+      "name": "F-110-J1 — Xuất đủ md/docx/xlsx/pdf: tệp hợp lệ, MIME + tên tệp đúng đuôi, nội dung ISO 29119 đủ trường, Unicode nguyên vẹn",
+      "status": "skip",
+      "error": "Điều kiện tiên quyết không được đáp ứng nên không thể chạy case — hành vi sản phẩm không đánh giá được. (1) Run này không được cấp token loopback: danh sách biến của run chỉ có baseUrl, không có QA_ORCH_TOKEN, nên không thể thực hiện bước gọi GET .../exports/md|docx|xlsx|pdf với header Authorization: Bearer như case yêu cầu. (2) Cơ sở dữ liệu chưa nạp dữ liệu mẫu: giao diện tại http://localhost:1420/ hiển thị 'Chưa có dự án nào' và 'Chưa có Story/Scenario/Test Case nào.' — không tồn tại P1/ST-01/SC-01/CASE-01/SC-02/CASE-02. Đã xác minh trực tiếp: orchestrator đang chạy tại http://127.0.0.1:8791 (giao diện báo 'Máy chủ: Đang kết nối'), nhưng GET http://127.0.0.1:8791/projects/P1/exports/md không kèm token trả về 401 với nội dung {\"detail\":{\"code\":\"unauthorized\",\"expected\":\"bearer\"}} (đã chụp màn hình trạng thái này). Cần: cấp token cho run và nạp dữ liệu mẫu (fixture DB seed P1/ST-01/SC-01/CASE-01/SC-02/CASE-02) rồi chạy lại case.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_8c02239b-9dad-4612-9434-0cdbdb0c32ac",
+        "campaign_attempt_id": "attempt-64bfce55-43c1-4a28-8d23-7767873bad67",
+        "shard_id": "shard-33e61c7a5763f597",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "e95fa9d8fc5995dbcc2e0485dd3f83c64d8d08ac1396d0dd7d1807a278c567ae",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "15ae237c7d3feeb7bf7820e0ad9d86738832b9c7ba17a012a15b96c5d00a7e51"
+      },
+      "definition_snapshot": {
+        "group": "M-033 / F-110 — ISO 29119 Test Document Export",
+        "test_case": {
+          "assertion_sha256": "e95fa9d8fc5995dbcc2e0485dd3f83c64d8d08ac1396d0dd7d1807a278c567ae",
+          "authored_session": "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f",
+          "expected": [
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-1 Then: nhận về tệp không rỗng đúng định dạng: `.md` là Markdown UTF-8; `.docx` là gói ZIP OOXML có `[Content_Types].xml` và `word/document.xml` well-formed; `.xlsx` là gói ZIP OOXML có `[Content_Types].xml` và `xl/workbook.xml` well-formed; `.pdf` bắt đầu bằng `%PDF-` và chứa text trích xuất được; phản hồi có `Content-Type` và tên tệp mang đúng đuôi định dạng. Machine check: cả 4 response HTTP 200, body không rỗng; Content-Type tương ứng md/docx/xlsx/pdf; Content-Disposition chứa filename=\"<tên>.<ext>\" đúng ext (.md/.docx/.xlsx/.pdf), không có /, \\, .., và có filename*=UTF-8''; docx/xlsx có [Content_Types].xml + word/document.xml / xl/workbook.xml parse XML thành công; pdf bắt đầu %PDF- và trích được text.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-2 Then: tài liệu chứa đủ cho từng case: mã/id case, tiêu đề, objective, `test_type`, `priority`, preconditions, các bước đúng thứ tự (action + expected result), postconditions, cùng ngữ cảnh story/scenario; phân nhóm theo cấu trúc Test Case Specification của ISO/IEC/IEEE 29119-3, thứ tự ổn định story → scenario → case; text Unicode/tiếng Việt giữ nguyên không mojibake. Machine check: cả 4 tài liệu chứa với từng case: mã/id, tiêu đề, objective, test_type, priority, preconditions, các bước đúng thứ tự action + expected result, postconditions, tên story/scenario; thứ tự xuất hiện story ST-01 → SC-01 → CASE-01 → SC-02 → CASE-02; heading/section theo Test Case Specification ISO/IEC/IEEE 29119-3; chuỗi tiếng Việt có dấu của CASE-02 xuất hiện nguyên văn (không mojibake).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-4 Then: bốn tài liệu có cùng tập case, cùng thứ tự và cùng bảng số đếm trạng thái; hai lần xuất cùng định dạng cho cùng nội dung (bỏ qua thời điểm sinh tài liệu). Machine check: 4 tài liệu cùng tập case id, cùng thứ tự, cùng bảng số đếm trạng thái; md xuất lần hai trùng lần đầu sau khi bỏ dòng/khối thời điểm sinh (generated_at).",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-110",
+          "labels": [
+            "ci:F-110.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-110-J1 — Xuất đủ md/docx/xlsx/pdf: tệp hợp lệ, MIME + tên tệp đúng đuôi, nội dung ISO 29119 đủ trường, Unicode nguyên vẹn",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; header Authorization: Bearer <token loopback từ biến môi trường QA_ORCH_TOKEN>. Fixture DB seed trước khi chạy: project P1 có story ST-01 'Thanh toán' → scenario SC-01 'Đăng nhập' → CASE-01 (payload ISO 29119: objective, test_type functional, priority High, preconditions, 2 bước action+expected_result, postconditions) và SC-02 → CASE-02 chứa tiếng Việt có dấu.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-033-test-document-export/_features/F-110-test-doc-export/feature-brief.md AC-1, AC-2, AC-4; docs/modules/M-033-test-document-export/qa/acceptance-map.json AC-1; docs/modules/M-033-test-document-export/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given project P1 đã seed sẵn story → scenario → test case theo precondition (fixture DB, không ghi SQL trong bước).",
+              "no": 1
+            },
+            {
+              "action": "When gọi GET http://127.0.0.1:8791/projects/P1/exports/md với Authorization: Bearer <token loopback từ QA_ORCH_TOKEN>.",
+              "no": 2
+            },
+            {
+              "action": "And lần lượt gọi GET .../exports/docx, .../exports/xlsx, .../exports/pdf cùng header.",
+              "no": 3
+            },
+            {
+              "action": "And mở từng body: md đọc UTF-8; docx/xlsx mở ZIP kiểm [Content_Types].xml, word/document.xml / xl/workbook.xml parse XML; pdf kiểm magic %PDF- và trích text; so tập case, thứ tự, bảng số đếm giữa 4 tài liệu; gọi lại md lần hai.",
+              "no": 4
+            },
+            {
+              "action": "Then đối chiếu định dạng/MIME/tên tệp, nội dung ISO 29119, Unicode và tính nhất quán 4 định dạng.",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F110-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F111-UAT-J1",
+      "name": "F-111-J1 — Bundle có video hợp lệ → report.html có mục Video, <video controls>, <source> đúng MIME, CSP chỉ cho media cục bộ, link tải dự phòng, không script/URL ngoài",
+      "status": "error",
+      "error": "Không thực hiện được bước 1 và 2: môi trường chạy của runner không cho phép thực thi Python (chỉ được chạy các lệnh kiểm tra checksum/truy vấn hệ thống), nên không tạo được 3 bundle với clip.webm/clip.mp4/clip.mkv, không gọi được hàm sinh report.html, và cũng không có trang nào trên http://localhost:1420/ phục vụ report.html — tab Evidence của ứng dụng hiện 'Chưa có run nào. Bằng chứng (screenshot, snapshot, log) xuất hiện sau khi chạy test.' Đã kiểm tra toàn bộ workspace: không tồn tại file report.html nào để đối chiếu. Vì vậy cả hai kết quả kỳ vọng AC-7 và AC-8 chưa thể quan sát. Cần cấp quyền thực thi Python cho runner rồi chạy lại case này.",
+      "screenshot_ref": "a57ee966-626f-4fa3-a535-f1c742ab03a9",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/ba319ba66735e5b6f023313d7d0cefb510cc566d5db830760a43923f7c76aafa.jpg",
+      "lineage": {
+        "attempt_id": "tat_72be7a44-fbdc-4e19-927c-06900acbb28c",
+        "campaign_attempt_id": "attempt-134705b3-371e-480d-aad4-6d80bcc0afdf",
+        "shard_id": "shard-33e61c7a5763f597",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "9ec4c99a42635843b42374d50d4978eb907e78d0f13886b27c6b9a9bd01e9f21",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "9d692be384fc54aa12aa4607b94ef789dbb4e7fb4c0bd9ac5abc08e1862785ee"
+      },
+      "definition_snapshot": {
+        "group": "M-033 / F-111 — Video Evidence Report Embedding",
+        "test_case": {
+          "assertion_sha256": "9ec4c99a42635843b42374d50d4978eb907e78d0f13886b27c6b9a9bd01e9f21",
+          "authored_session": "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f",
+          "expected": [
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-7 Then: trang có mục Video với `<video controls>` và `<source src=\"<tên file tương đối một segment>\" type=\"<MIME đúng đuôi: .webm → video/webm, .mp4 → video/mp4>\">`; CSP của trang cho phép tải media cục bộ của chính bundle đó (không bị `default-src 'none'` chặn) trong khi vẫn cấm script và mọi origin từ xa. Machine check: HTML có <h2 id=\"video\">Video</h2>; <video controls và preload=\"none\"; webm → <source src=\"clip.webm\" type=\"video/webm\">, mp4 → <source src=\"clip.mp4\" type=\"video/mp4\">, mkv → <source src=\"clip.mkv\" không có type=; CSP default-src 'none', img-src chứa data:, media-src chỉ gồm token 'self' và file:, script-src 'none' (hoặc vắng mặt); HTML không chứa http:// hay https://.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-8 Then: trình duyệt không chặn video bởi CSP của trang, phần tử `<video>` trỏ tới file video trong bundle và có link dự phòng tải cùng file để vẫn lấy được video khi codec không phát được; trang không chứa script và không phát sinh request ra ngoài (không URL `http(s)` cho asset). Machine check: với webm/mp4 có <a ... href=\"clip.<ext>\" download ...> (link tải cùng file, HTML chứa \"download video\"), file clip.<ext> tồn tại cạnh report.html; không <script>, không thuộc tính on*= inline, không <iframe>, không src/href bắt đầu //; mọi src/href không phải data:/# resolve tới file tồn tại bên trong thư mục case C1.",
+              "no": 2
+            }
+          ],
+          "feature_id": "F-111",
+          "labels": [
+            "ci:F-111.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-111-J1 — Bundle có video hợp lệ → report.html có mục Video, <video controls>, <source> đúng MIME, CSP chỉ cho media cục bộ, link tải dự phòng, không script/URL ngoài",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Python 3.12 cwd services/agent-orchestrator; evidence root tạm; fixture record_bundle(root, \"P1\",\"R1\",\"C1\", files) ghi screenshot screen.png, trace trace.zip, log stdout.log, video clip.<ext> + manifest sha256/size khớp; chạy cho 3 bundle clip.webm, clip.mp4, clip.mkv.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-033-test-document-export/_features/F-111-video-report-embedding/feature-brief.md AC-7, AC-8; docs/modules/M-033-test-document-export/qa/acceptance-map.json AC-7; docs/modules/M-033-test-document-export/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given tạo 3 bundle hợp lệ tại root tạm với video clip.webm, clip.mp4, clip.mkv (đủ screenshot/trace/log/video, manifest sha256 + size khớp).",
+              "no": 1
+            },
+            {
+              "action": "When gọi EvidenceStore(root).render_report(\"P1\", \"R1\", \"C1\") cho từng bundle để ghi report.html.",
+              "no": 2
+            },
+            {
+              "action": "And đọc HTML: tìm heading Video, thẻ <video>, <source>, link tải dự phòng, CSP meta, <script>, iframe, handler inline on*=, URL http(s) hoặc protocol-relative; đối chiếu mọi src/href với thư mục case.",
+              "no": 3
+            },
+            {
+              "action": "Then đối chiếu cấu trúc mục Video, MIME theo đuôi, CSP media-src và tính offline không script/mạng.",
+              "no": 4
+            }
+          ],
+          "tc_id": "P9-F111-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F113-UAT-J1",
+      "name": "P9-F113-UAT-J1",
+      "status": "error",
+      "error": "Chỉ thực hiện được một phần, không thể xác minh hết case vì hai thiếu sót môi trường: (1) run không cấp token loopback QA_ORCH_TOKEN cho lời gọi trực tiếp (biến duy nhất là baseUrl) nên không tự gọi được GET /models/recommendations với token, không kiểm tra được nhánh query sai ⇒ 422 typed và nhánh route không đăng ký khi app không kèm settings key; (2) seat không có quyền truy cập DB (chỉ chạy được lệnh hash/query) nên không đối chiếu được số row app_settings/audit/models.bindings/llm_usage trước/sau — machine check của expected result 3 không quan sát được. Những gì quan sát trực tiếp (đều khớp): gọi không token trả 401 {\"detail\":{\"code\":\"unauthorized\",\"expected\":\"bearer\"}}; mở tab 'Gợi ý model' UI tự gọi GET /models/recommendations trả 200 body {\"suggestions\":[],\"thresholds\":{\"min_calls\":20,\"error_rate_threshold\":0.1,\"cost_usd_per_mtok_threshold\":5.0,\"min_saving_pct\":25,\"quality_tolerance\":0.05}} — đúng machine check AC-11 trên DB rỗng, không chứa prompt/response/secret; tab không có thẻ gợi ý, không nút Duyệt; request duy nhất là GET (2 lần StrictMode, body giống nhau từng byte), không PUT/POST, không request ra ngoài localhost; bảng Nhật ký cấu hình chỉ có 1 dòng mcp.connections từ trước (01:08:14Z), không entry mới khi mở tab. Expected result 2 về phía UI đã quan sát đủ; expected result 1 và 3 còn nhánh không quan sát được nên case ghi error.",
+      "executor": "agent"
+    },
+    {
+      "tc_id": "P9-F114-UAT-J1",
+      "name": "F-114-J1 — POST /learning/coverage-gap khi learning.enabled=true: chỉ xử lý dòng MISSING theo thứ tự flow_rule>field_rule>api_op, sinh case mang requirement_ref=item_id + assertion lưu UNBOUND đúng project; coverage tăng; gọi lại no_gaps 0 LLM",
+      "status": "error",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_194eb063-d73b-4cda-b4f9-8d815f6c1728",
+        "campaign_attempt_id": "attempt-e0b56599-0502-444d-9528-2e7b7eb90c9a",
+        "shard_id": "shard-33e61c7a5763f597",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "dd57d4be54ae8bf1c5393acac6ed68febf09b99a03355d88ffcd1056c563d9f0",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "ddd7e67c6b475a4aab00f1026ac9302ce224ca0d1a74724aee41c8320fd72d9c"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-114 Coverage-Gap Case Synthesis",
+        "test_case": {
+          "assertion_sha256": "dd57d4be54ae8bf1c5393acac6ed68febf09b99a03355d88ffcd1056c563d9f0",
+          "authored_session": "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "F-114 AC-1 Then: chỉ các dòng MISSING của coverage matrix được xử lý, theo thứ tự ưu tiên tất định flow_rule > field_rule > api_op; mỗi target tối đa 1 case draft. Machine check: targets list đúng các item MISSING theo đúng thứ tự; targets bị bỏ được thiết lập trong map loại flow_rule, field_rule, api_op (ít nhất 2 mỗi loại). F-114 AC-3 Then: mỗi draft hợp lệ có requirement_ref = item_id và ≥1 assertion, được persist UNBOUND cho đúng project; coverage matrix được dựng lại báo target đó COVERED. Machine check: số case mới == số target đã xử lý; mỗi case persisted mang requirement_ref đúng item_id, ≥1 assertion; coverage_after tăng so coverage_before; target xuất hiện COVERED, không còn MISSING.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "F-114 AC-4 Then: coverage_after/coverage_before/still_missing phản ánh đúng sau một lần rebuild. Machine check: response có status=\"ok\", synthesized ≥1, still_missing khớp số MISSING còn lại; GET /projects/A/learning trả entries đúng project A, không chứa entry của project B.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-114 AC-1 Then: target đã COVERED không bị sinh lại; gọi lại khi không còn MISSING ⇒ status=\"no_gaps\". Machine check: lần 2 trả status=\"no_gaps\", targets=[], synthesized=0, 0 llm_usage row mới, 0 case mới; tổng case sau 2 lần không đổi.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-114",
+          "labels": [
+            "ci:F-114.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-114-J1 — POST /learning/coverage-gap khi learning.enabled=true: chỉ xử lý dòng MISSING theo thứ tự flow_rule>field_rule>api_op, sinh case mang requirement_ref=item_id + assertion lưu UNBOUND đúng project; coverage tăng; gọi lại no_gaps 0 LLM",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Harness tests/test/test_f114_coverage_gap_synthesis.py (app HTTP harness + DB tạm): project A có SiteModel seed (seed_site_model) với targets MISSING thuộc đủ loại flow_rule, field_rule, api_op (ít nhất 2 dòng mỗi loại) + 1 scenario + 1 case hiện có (insert_case); role test_architect trỏ scripted transport trả JSON draft hợp lệ (requirement_ref đúng item_id, ≥1 assertion); settings learning.enabled=true ghi qua PUT /settings/learning.enabled; token loopback QA_ORCH_TOKEN.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-035-self-learning/_features/F-114-coverage-gap-synthesis/feature-brief.md AC-1, AC-3, AC-4; docs/modules/M-035-self-learning/qa/acceptance-map.json F-114-AC-1; docs/modules/M-035-self-learning/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given bật learning.enabled=true (global) và seed SiteModel + case như precondition; ghi snapshot case/coverage của project A.",
+              "no": 1
+            },
+            {
+              "action": "When POST /learning/coverage-gap {project_id: \"A\", max_targets: 10} với token; đọc body và GET /projects/A/learning.",
+              "no": 2
+            },
+            {
+              "action": "Then gọi lại POST /learning/coverage-gap lần 2 cùng payload; đối chiếu số case, coverage, llm_usage.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F114-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F115-UAT-J1",
+      "name": "F-115-J1 — POST /learning/misunderstanding-scan khi hai cờ bật: gọi F-127 evaluate_cases; case verdict thấp ghi đúng 1 entry active project_memories (learning.misunderstanding) + proposal; aligned chỉ đếm; F-115 không sửa case/review_flag",
+      "status": "error",
+      "error": "Không thực hiện được bước nào: môi trường lượt chạy không cho phép chạy Python/pytest (harness test_f115_misunderstanding_detector.py tồn tại nhưng lệnh python bị quyền hạn từ chối, chỉ được phép lệnh tra hash/trạng thái dịch vụ), nên không dựng được DB tạm, hai model bind trỏ scripted transport, requirement chunks, sentinel secret hay bật hai cờ qua PUT /settings/<key>. Token QA_ORCH_TOKEN không được cấp cho lượt chạy này (biến duy nhất là baseUrl) nên không gọi được POST /learning/misunderstanding-scan và GET /projects/A/learning; cũng không có công cụ đọc bảng project_memories/test_cases/llm_usage. Ứng dụng tại http://localhost:1420/ đang trống (\"Chưa chọn dự án\", \"Chưa có Story/Scenario/Test Case nào\") nên không có project A/B nào để quét. Cả ba kết quả kỳ vọng của AC-8, AC-10, AC-11 đều không quan sát được. Cần môi trường chạy được Python, có dữ liệu mẫu và token rồi chạy lại.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_bec34ea8-6ff5-4a1d-aa64-cce1513b1161",
+        "campaign_attempt_id": "attempt-610c200a-6422-4000-9939-271ac4423a84",
+        "shard_id": "shard-33e61c7a5763f597",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "ad2978822b9949d8ae73071c230fdaa31ee264129620bbf37c273b73c32327dd",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "bd104010b94877e0003a97236a53eac2e295a6efe8720e392913a22b1233e210"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-115 Misunderstanding Detection Evaluator",
+        "test_case": {
+          "assertion_sha256": "ad2978822b9949d8ae73071c230fdaa31ee264129620bbf37c273b73c32327dd",
+          "authored_session": "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be",
+          "expected": [
+            {
+              "checkpoint_no": 1,
+              "expected": "F-115 AC-8 Then: khi cả hai opt-in cờ bật, mỗi case được chấm qua đúng đường F-127 (evaluate_cases) — F-115 không tự gọi LLM, không tự chọn model. Machine check: 2 case được chấm; số llm_usage row == số judge call; verdict dùng đúng evaluator model khác generator model.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "F-115 AC-10 Then: verdict thấp (misunderstood/flagged) sinh đúng 1 entry active trong project_memories source_kind=\"learning.misunderstanding\", kind=\"decision\", content có nội dung [misunderstanding] đã mask, provenance gồm case_id, requirement_chunk_ids đã sort, verdict, confidence, generator_model, evaluator_model; proposal gồm case_id/chunk ids/regeneration_hint masked/evaluator_model; verdict aligned hoặc no_requirement_context không ghi entry, chỉ đếm. Machine check: đúng 1 entry cho case-flag (không entry cho case-ok), counts sum == số case đã quét; GET /projects/A/learning liệt kê entry đó, không chứa entry project B. F-115 AC-11 Then: F-115 không gọi LLM và không tự sửa review_flag — chỉ F-127 đổi flag; payload_json.steps/test_data của case không bị sinh lại, giữ byte-identical. Machine check: payload_json case-flag/case-ok giống trước; review_flag chỉ do F-127 đặt (ASSUMPTION_NEEDS_REVIEW cho verdict thấp, không đổi cho aligned).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-115 AC-10 Then: content/proposal masked, không chứa secret thô. Machine check: 0 sentinel trong entry/response/DB; regeneration_hint không rỗng và đã mask.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-115",
+          "labels": [
+            "ci:F-115.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-115-J1 — POST /learning/misunderstanding-scan khi hai cờ bật: gọi F-127 evaluate_cases; case verdict thấp ghi đúng 1 entry active project_memories (learning.misunderstanding) + proposal; aligned chỉ đếm; F-115 không sửa case/review_flag",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Harness tests/test/test_f115_misunderstanding_detector.py (app HTTP harness + DB tạm, token QA_ORCH_TOKEN): project A có 2 case sinh (case-flag verdict thấp outcome=misunderstood, case-ok aligned confidence cao); requirement chunks trong document_chunks_fts cho case-flag; role test_architect và optimizer bind hai model KHÁC nhau cùng trỏ scripted transport trả JSON verdict; learning.enabled=true và evaluation.cross_model.enabled=true ghi qua PUT /settings/<key>; project B có entry riêng.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-035-self-learning/_features/F-115-misunderstanding-detector/feature-brief.md AC-8, AC-10, AC-11; docs/modules/M-035-self-learning/qa/acceptance-map.json; docs/modules/M-035-self-learning/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given bật learning.enabled=true và evaluation.cross_model.enabled=true; chạy POST /learning/misunderstanding-scan {project_id: \"A\", case_ids: [\"case-flag\", \"case-ok\"]} với token.",
+              "no": 1
+            },
+            {
+              "action": "When đọc response, GET /projects/A/learning, project_memories và bảng test_cases (review_flag + payload_json của 2 case).",
+              "no": 2
+            },
+            {
+              "action": "Then quét entry/response tìm sentinel secret; đối chiếu counts và số llm_usage row.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F115-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F105-UAT-P1",
+      "name": "P9-F105-P1 — Token gate 401 trên settings explorer.context_aware.* khi thiếu/sai bearer, giá trị không đổi (AC-12)",
+      "status": "error",
+      "error": "Không thực hiện được trọn vẹn các bước và quan sát được một phần kết quả kỳ vọng. Case cần token loopback từ biến môi trường QA_ORCH_TOKEN để tạo project mới (POST /projects, bước 1) rồi gọi PUT/GET /settings/explorer.context_aware.* và GET /settings/audit kèm Authorization; lượt chạy này chỉ được cấp biến baseUrl trỏ tới http://localhost:1420/ (giao diện desktop UI), không có token nào được cung cấp, nên bước 1 và bước 5 không thực hiện được. Các lời gọi PUT kèm/không kèm Authorization (bước 2–3) không có kênh thực hiện trong phạm vi công cụ của lượt chạy (chỉ đọc được qua trình duyệt, không gửi được PUT). Đã quan sát trực tiếp một phần hành vi: lời gọi GET http://127.0.0.1:8791/settings/explorer.context_aware.enabled?scope=project&scope_id=... KHÔNG kèm Authorization trả 401 Unauthorized với nội dung {\"detail\":{\"code\":\"unauthorized\",\"expected\":\"bearer\"}} — khớp kỳ vọng 'GET thiếu bearer trả 401 trước khi đọc store' (checkpoint 4); ảnh chụp trạng thái này kèm theo. Orchestrator đang chạy (giao diện tại http://localhost:1420/ gọi http://127.0.0.1:8791/projects trả 200). Các kỳ vọng còn lại — PUT thiếu bearer trả 401 trước khi ghi, PUT bearer sai trả 401 không ghi settings, GET với token hợp lệ trả value=false, audit không có entry cho project này — chưa thể quan sát. Cần cấp token và quyền thực hiện đầy đủ các lời gọi HTTP (GET/PUT/POST) tới orchestrator tại http://127.0.0.1:8791 rồi chạy lại.",
+      "screenshot_ref": "633b63fc-438b-42c5-a157-93be79d86c9c",
+      "duration_ms": 0,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/cf1fba35702c08d741e770f7e1787b24d591449dddfe8d9c0c05ae494ee468bf.jpg",
+      "lineage": {
+        "attempt_id": "tat_3998db4e-a510-496d-881f-b865ce05468e",
+        "campaign_attempt_id": "attempt-7d2ac365-e342-4f02-89de-3bedca710b63",
+        "shard_id": "shard-ef813838d84b5747",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "7e79848788b4a632310c334da084b48cc0a9cad37dae1abfb46344cfc1cf462e",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "3d26e80a8c296dec89ef4c052f903c4c4d7811bf7bb3237c0a4dcaafeb5b6527"
+      },
+      "definition_snapshot": {
+        "group": "F-105 — Context-aware Crawler & Generated Test Suite",
+        "test_case": {
+          "assertion_sha256": "7e79848788b4a632310c334da084b48cc0a9cad37dae1abfb46344cfc1cf462e",
+          "authored_session": "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "AC-12 Then (verbatim) + Roles (verbatim): Local operator / caller (API, agent, CLI) — dùng token/route hiện có, không thêm quyền mới. Machine check: PUT thiếu bearer trả 401 trước khi ghi.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Machine check: PUT bearer sai trả 401, không ghi settings.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Machine check: GET thiếu bearer trả 401 trước khi đọc store.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-12 Then (verbatim): Given cờ opt-in context-aware vắng hoặc `false` (giá trị mặc định) ... Machine check: AFTER các lời gọi 401, GET với token hợp lệ trả value = false; audit không có entry ghi cho project này.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-105",
+          "labels": [
+            "ci:F-105.permission.1",
+            "p9",
+            "uat"
+          ],
+          "name": "P9-F105-P1 — Token gate 401 trên settings explorer.context_aware.* khi thiếu/sai bearer, giá trị không đổi (AC-12)",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; token loopback từ biến môi trường QA_ORCH_TOKEN. Project mới tạo ở bước 1 bằng token hợp lệ.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/feature-brief.md AC-12 + Roles/Permissions; docs/modules/M-010-page-analysis/_features/F-105-context-aware-crawler/qa/acceptance-map.json AC-12"
+          },
+          "steps": [
+            {
+              "action": "Given: POST /projects {\"name\":\"P9 F105 P1\"} với token hợp lệ; lưu project_id.",
+              "no": 1
+            },
+            {
+              "action": "When: PUT /settings/explorer.context_aware.enabled body {\"scope\":\"project\",\"scope_id\":\"{project_id}\",\"value\":true,\"if_revision\":0} KHÔNG kèm Authorization.",
+              "no": 2
+            },
+            {
+              "action": "And: PUT cùng URL/body với Authorization: Bearer p9-wrong-token.",
+              "no": 3
+            },
+            {
+              "action": "And: GET /settings/explorer.context_aware.enabled?scope=project&scope_id={project_id} không kèm Authorization.",
+              "no": 4
+            },
+            {
+              "action": "Then: GET key trên với token hợp lệ; GET /settings/audit?scope=project&scope_id={project_id} với token.",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F105-UAT-P1",
+          "technique": "error-guessing",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F106-UAT-J1",
+      "name": "F-106-J1 — Nâng cấp DB v9 thật lên v10 khi khởi động: dữ liệu cũ nguyên vẹn, tạo suite, khởi động lại vẫn đọc được",
+      "status": "skip",
+      "steps": [
+        {
+          "no": 1,
+          "action": "Mở QA_DB_PATH đọc PRAGMA user_version và sqlite_master, ghi số dòng projects/test_cases/execution_runs",
+          "status": "skip"
+        },
+        {
+          "no": 2,
+          "action": "Khởi động orchestrator trên DB fixture; GET /healthz; GET /projects/proj-p9-old/test-cases",
+          "status": "skip"
+        },
+        {
+          "no": 3,
+          "action": "Đọc PRAGMA user_version và sqlite_master: test_suites, suite_cases, idx_suite_cases_order",
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "action": "POST suite, POST cases, GET suites",
+          "status": "skip"
+        },
+        {
+          "no": 5,
+          "action": "Khởi động lại orchestrator; GET lại suites và test-cases",
+          "status": "skip"
+        }
+      ],
+      "error": "Điều kiện tiên quyết không hội tụ trong môi trường lần chạy này nên không thực hiện được bước nào và không quan sát được tiêu chí nào. (1) Không có cơ sở dữ liệu SQLite v9 mẫu: biến QA_DB_PATH không được cấp cho lần chạy này (biến khả dụng chỉ có baseUrl), không có tệp .db/.sqlite nào trong workspace, và phiên làm việc này không có quyền chạy công cụ đọc/ghi SQLite hoặc tiến trình — không thể tạo fixture, không đọc được PRAGMA user_version hay sqlite_master, không ghi được số dòng projects/test_cases/execution_runs trước nâng cấp. (2) Không có quyền khởi động lại orchestrator — lệnh chạy tiến trình bị quyền của phiên từ chối. (3) Không có mã token: GET http://127.0.0.1:8791/projects/proj-p9-old/test-cases và GET http://127.0.0.1:8791/projects/proj-p9-old/suites đều trả 401 với nội dung \"unauthorized\", \"expected: bearer\" (ảnh chụp: quan sát 6a0a51f2-419c-44e4-a3de-c561ba02871b). (4) Orchestrator đang chạy sẵn tại http://127.0.0.1:8791 (ngoài mục tiêu được duyệt http://localhost:1420/) trả /healthz 200 với schema_version 10 (ảnh chụp: quan sát d29e930d-a85a-4d90-90fa-1db2e9fc1d22) — đây không phải cơ sở dữ liệu fixture v9, nên không kiểm chứng được hành trình v9→v10 trên dữ liệu cũ, không xác nhận được bảng test_suites/suite_cases và index idx_suite_cases_order trên DB fixture. Chỉ quan sát được ở mức mã nguồn: SCHEMA_VERSION = 10 và _LADDER có bước 10 (_v10_test_suites) trong services/agent-orchestrator/app/storage/migrations.py — đây không phải kiểm tra máy trên DB như case yêu cầu. Cần dựng môi trường có fixture v9, quyền khởi động lại orchestrator và cấp token rồi chạy lại — đúng như phân tích lần trước (environment).",
+      "screenshot_ref": "d29e930d-a85a-4d90-90fa-1db2e9fc1d22",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/788ed5c2893bcd8b9591659794097fbdd498fa3e74cd1b72ec53e825398c8edc.jpg",
+      "lineage": {
+        "attempt_id": "tat_deada71a-fc3e-435b-afca-643851e43c37",
+        "campaign_attempt_id": "attempt-9f7a0973-7ae7-4296-8ed1-c567a060aff8",
+        "shard_id": "shard-ef813838d84b5747",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "f42e33ecf62aa6a8cd921d4076afdde85e68345b76434cd55de63d069ea90c8c",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "e23a48ca8e89accf8fd92f5e460d15847e16ef2e6bd4c6e84bc3d15f3d8ef757"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-106 TestSuite Storage & Schema v10",
+        "test_case": {
+          "assertion_sha256": "f42e33ecf62aa6a8cd921d4076afdde85e68345b76434cd55de63d069ea90c8c",
+          "authored_session": "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "F-106 AC-25 Then: định nghĩa object schema của các bước v1..v9 giữ nguyên (không ALTER/DROP bảng cũ, không đổi DDL bước 1..9) và dữ liệu cũ còn nguyên sau migrate. Machine check: GET /healthz trả 200; GET /projects/proj-p9-old/test-cases trả đủ C1, C2 như fixture; số dòng projects/test_cases/execution_runs không đổi so với bước 1.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-106 AC-20 Then: `migrations.SCHEMA_VERSION == 10`, `_LADDER[10]` tồn tại, `test_suites` có các cột `id`, `project_id`, `name`, `description`, `criteria_json`, `created_at`, `updated_at`; `suite_cases` có các cột `suite_id`, `case_id`, `order_no`; `current_version(conn) == 10` và `PRAGMA user_version == 10`. Machine check: PRAGMA user_version đọc trên QA_DB_PATH == 10; sqlite_master có test_suites, suite_cases, index idx_suite_cases_order; đúng các cột liệt kê; không có bảng P9 nào khác.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "F-106 AC-23 Then: đọc lại suite thấy đúng tập case và thứ tự `order_no` mới. Machine check: POST suite trả 201 criteria_json {}; thêm C1, C2 trả 200/201; GET /projects/proj-p9-old/suites list đúng 1 suite \"Bộ nâng cấp\" với cases [C1=0, C2=1], case_count 2.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "F-106 AC-20/AC-25 Then: dữ liệu cũ còn nguyên và migrate lần hai là no-op (vẫn 10, không lỗi) khi khởi động lại. Machine check: sau restart GET /projects/proj-p9-old/suites vẫn liệt kê \"Bộ nâng cấp\" với [C1=0, C2=1]; GET /projects/proj-p9-old/test-cases vẫn đủ C1, C2; PRAGMA user_version vẫn 10; khởi động lại không ném lỗi.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-106",
+          "labels": [
+            "ci:F-106.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-106-J1 — Nâng cấp DB v9 thật lên v10 khi khởi động: dữ liệu cũ nguyên vẹn, tạo suite, khởi động lại vẫn đọc được",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Fixture SQLite v9 tại QA_DB_PATH: PRAGMA user_version=9, đã đi hết ladder v1..v9 theo app/storage/migrations.py, có project proj-p9-old với test case C1, C2 và 1 execution_run; KHÔNG có bảng test_suites/suite_cases. Chưa chạy orchestrator trên DB này. Cwd services/agent-orchestrator; khởi động python -m app.api.server với env QA_DB_PATH và QA_ORCH_TOKEN tại http://127.0.0.1:8791. Ghi số dòng projects/test_cases/execution_runs của proj-p9-old trước khi nâng cấp.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-002-core-storage/_features/F-106-suite-storage-v9/feature-brief.md AC-20, AC-23, AC-25; qa/acceptance-map.json AC-20, AC-23, AC-25; qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given mở QA_DB_PATH bằng sqlite đọc PRAGMA user_version và sqlite_master (không có test_suites/suite_cases); ghi số dòng projects/test_cases/execution_runs",
+              "no": 1
+            },
+            {
+              "action": "When khởi động orchestrator trên DB đó; gọi GET /healthz (không token) và GET /projects/proj-p9-old/test-cases với token",
+              "no": 2
+            },
+            {
+              "action": "And đọc PRAGMA user_version và sqlite_master: bảng test_suites, suite_cases và index idx_suite_cases_order tồn tại",
+              "no": 3
+            },
+            {
+              "action": "And POST /projects/proj-p9-old/suites body {\"name\":\"Bộ nâng cấp\"}; POST /suites/{id}/cases body {\"project_id\":\"proj-p9-old\",\"case_ids\":[\"C1\",\"C2\"]}; GET /projects/proj-p9-old/suites",
+              "no": 4
+            },
+            {
+              "action": "And dừng rồi khởi động lại orchestrator trên cùng DB; gọi lại GET /projects/proj-p9-old/suites và GET /projects/proj-p9-old/test-cases",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F106-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F107-UAT-J1",
+      "name": "F-107-J1 — Sinh ràng buộc đủ nhóm → quota report SATISFIED, coverage.json + coverage_gaps.json, tái sinh 0 byte diff",
+      "status": "error",
+      "error": "Không thực hiện được bước nào của case (bước 1–5 đều không chạy được). Case chạy ở tầng Python: cần dựng SiteModel 10 flow, gọi trực tiếp các hàm sinh ràng buộc (generate_constrained), đánh giá quota (evaluate_quota), đọc coverage.json / coverage_gaps.json trong thư mục tạm và so sánh 0 byte diff khi tái sinh — đường sinh artifact không có route HTTP riêng. Kiểm tra thực tế trong lần chạy này: (1) môi trường chạy không cho phép thực thi Python — các lệnh chạy mã bị quyền của phiên chạy từ chối, chỉ cho phép lệnh tra cứu file/mã băm; (2) trang http://localhost:1420/ là giao diện workspace AI Studio, không có chức năng nào của F-107; mã nguồn services/agent-orchestrator chỉ có route /learning/coverage-gap và các route learning khác, không route nào gọi generate_constrained hay trả quota report/coverage_gaps.json; (3) công cụ đọc mã trong trình duyệt không khả dụng trong lần chạy được quản lý. Toàn bộ kết quả kỳ vọng AC-31 đến AC-35 (quota report SATISFIED, case 4 nhóm cho flow/field/api, gap list, 0 byte diff) chưa thể quan sát — không phải sản phẩm lỗi mà là môi trường thiếu khả năng thực thi Python. Cần cấp quyền thực thi Python (chạy pytest/mã Python trong services/agent-orchestrator) rồi chạy lại case này.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_0408b502-9cd5-4a1d-8101-248c146556d1",
+        "campaign_attempt_id": "attempt-d156ee05-6511-4ad1-8405-be1d82e9e524",
+        "shard_id": "shard-ef813838d84b5747",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "509eff410f38cc9244d2d6abbc0d642d70169b07b39af6c3f85763e891ff3336",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "7968e2fa0a3738f60c072f9ffbd954ac55c81b023eb3815b438b745103d76c11"
+      },
+      "definition_snapshot": {
+        "group": "M-011 / F-107 — Coverage Oracle Constrained Generation",
+        "test_case": {
+          "assertion_sha256": "509eff410f38cc9244d2d6abbc0d642d70169b07b39af6c3f85763e891ff3336",
+          "authored_session": "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f",
+          "expected": [
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-31 Then: nó trả một quota report có đúng một entry cho mỗi `item_id` trong `coverage.target_ids(site_model)` (không thừa, không thiếu, gồm cả `edge`, mỗi `requirement_ref` resolve được về SiteModel), mỗi entry ghi loại requirement, ngưỡng tối thiểu theo loại (`edge` = `{happy: 1}`), số đã quan sát theo từng nhóm happy/negative/boundary/exception và trạng thái `SATISFIED` / `SHORTFALL` / `MISSING`; đủ ngưỡng ⇒ `SATISFIED`, thiếu bất kỳ nhóm nào ⇒ `SHORTFALL` kèm đúng tên nhóm thiếu, không có case nào ⇒ `MISSING`. Machine check: mỗi item_id của target_ids(model) có đúng 1 entry, entries sắp xếp theo (kind, item_id); mỗi entry requirement_ref == item_id; required đúng theo loại (edge {happy:1}; flow_rule happy/negative/boundary/exception = 1; field_rule happy 1 + negative 1; api_op happy 1 + negative 1); observed có đủ 4 khoá happy/negative/boundary/exception; entry đủ ngưỡng status SATISFIED, thiếu nhóm status SHORTFALL với missing_groups đúng tên nhóm, không entry nào MISSING.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-32 Then: flow đó có ≥1 case happy (đi hết các edge của flow), ≥1 case negative (dữ liệu sai/thiếu/lặp; [CẦN BỔ SUNG: số negative case N cho mỗi flow_rule]), ≥1 case boundary (min/max/±1 suy từ ràng buộc `required`/`pattern`/`maxlength`/`options`/`input_type` của phần tử trong flow; [CẦN BỔ SUNG: định nghĩa boundary cho flow_rule khi flow không có ràng buộc nào]) và ≥1 case exception (timeout, lỗi hệ thống, mất mạng); mọi case mang `requirement_ref` đúng bằng tên `flow_rule`, có ≥1 assertion, scenario sinh ra qua `lint()` không có lỗi, và chạy lại cùng SiteModel cho 0 byte diff. Machine check: mỗi flow có case đủ 4 group happy/negative/boundary/exception, mọi case requirement_ref == tên flow, ≥1 assertion, không chứa pytest.skip; app.scenario.lint(scenario) == [] và scenario happy có tổng bước Then == số edge của flow; render(scenario), render_case_json(case_set), render_gaps_json(gaps) của lần 2 giống hệt từng byte lần 1.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-33 Then: requirement đó có ≥2 case với `requirement_ref` bằng field_rule id: ≥1 case hợp lệ (dữ liệu thỏa constraint) và ≥1 case không hợp lệ hoặc biên sát ngưỡng (required ⇒ rỗng/thiếu; pattern ⇒ chuỗi không khớp; maxlength ⇒ độ dài `maxlength+1` hoặc `maxlength`; options ⇒ giá trị ngoài danh sách); mỗi case có ≥1 assertion và không chứa `pytest.skip`. Machine check: mỗi field_rule id (<element_key>#<constraint>) có ≥2 case cùng requirement_ref: ≥1 happy + ≥1 negative|boundary, payload non-happy khác payload happy, mỗi case ≥1 assertion, không chứa pytest.skip; riêng maxlength=13 có giá trị dài 13 trong happy và dài 13/14 trong non-happy.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-34 Then: trên artifact set của site có ≥1 case happy mang `requirement_ref` bằng api item id và kỳ vọng status 2xx, cùng ≥1 case lỗi mang cùng `requirement_ref` với kỳ vọng 4xx/5xx hoặc validation error; mỗi case có assertion và không chứa `pytest.skip`; đầu ra mặc định của F-040 (`generate_api_tests` đúng 1 test/api_op, AC-26) không đổi. Machine check: mỗi api_op target có ≥1 case happy expected_status 2xx và ≥1 case lỗi expected_status 4xx/5xx, cùng requirement_ref/op_key; source chứa assert và không chứa pytest.skip; app.generator.api_test.generate_api_tests(model) trả đúng 1 dòng def test_ cho mỗi api_op (số case == len(api_ops)).",
+              "no": 4
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-35 Then: mọi requirement `MISSING` trong coverage matrix hoặc thiếu nhóm theo quota được xuất thành gap list JSON deterministic cạnh `coverage.json` (mỗi entry: `kind`, `item_id`, `requirement_ref`, `missing_groups`, `reason`; tên file/schema tại Open Decisions của lean spec); input đủ ngưỡng ⇒ gap list rỗng và mọi requirement `SATISFIED`; negative control (cố ý bỏ một nhóm) ⇒ gap list chỉ đúng requirement + nhóm bị thiếu; `coverage.json` giữ nguyên schema `coverage_matrix/1` và round-trip của F-036. Machine check: artifact_root có coverage.json (schema coverage_matrix/1) và coverage_gaps.json (schema coverage_gaps/1) cạnh nhau; parse_coverage_json/render_coverage_json round-trip đúng bytes; input đủ ngưỡng ⇒ gaps == () và coverage_gaps.json entries == []; generate_all cùng model cũng ghi đủ 2 file và coverage_gaps.json bằng render_gaps_json(export_gaps(...)).",
+              "no": 5
+            }
+          ],
+          "feature_id": "F-107",
+          "labels": [
+            "ci:F-107.journey.1",
+            "ci:F-107.rule.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-107-J1 — Sinh ràng buộc đủ nhóm → quota report SATISFIED, coverage.json + coverage_gaps.json, tái sinh 0 byte diff",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Python 3.12, cwd services/agent-orchestrator; fixture SiteModel 10 flow như test_generator_oracle_quota.py::_site_model(flows=10) (mỗi flow có edge + phần tử ràng buộc required/maxlength, 10 api_op statuses 200/400 + request_schema); thư mục tạm ghi được artifact_root. Ca chạy ở seam Python vì đường sinh artifact không có route HTTP riêng.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/feature-brief.md AC-31, AC-32, AC-33, AC-34, AC-35; docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/qa/acceptance-map.json AC-31; docs/modules/M-011-artifact-generation/_features/F-107-coverage-oracle-generation/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given dựng SiteModel 10 flow + api_op đủ bằng chứng (flow có phần tử required=True, maxlength=8; api_op POST /api/checkout statuses [200, 400] + request_schema {\"type\":\"object\",\"properties\":{\"email\":{\"type\":\"string\"}}}).",
+              "no": 1
+            },
+            {
+              "action": "When gọi app.generator.oracle_gen.generate_constrained(model, project_id=\"project-1\", site_hash=str(model[\"site_hash\"]), artifact_root=tmp_path).",
+              "no": 2
+            },
+            {
+              "action": "And gọi app.generator.coverage.evaluate_quota(model, cases=case_set.cases, scenarios=scenarios, api_cases=api_cases) và đối chiếu target_ids(model).",
+              "no": 3
+            },
+            {
+              "action": "And đọc coverage.json, coverage_gaps.json trong artifact_root; chạy lại generate_constrained cùng input và so sánh render(scenario), render_case_json(case_set), render_gaps_json(gaps).",
+              "no": 4
+            },
+            {
+              "action": "Then quan sát quota report, gap list và cây artifact và đối chiếu Expected results.",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F107-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F108-UAT-J1",
+      "name": "F-108-J1 — Tạo/đọc/list suite, thêm case theo thứ tự, chạy suite thành campaign designed, PATCH và DELETE giữ test case",
+      "status": "error",
+      "error": "Không thực hiện được bước nào của ca. Orchestrator http://127.0.0.1:8791 có phản hồi nhưng trả 401 với nội dung {\"detail\":{\"code\":\"unauthorized\",\"expected\":\"bearer\"}} tại GET /projects/proj-p9-a/suites — mọi lời gọi /suites* đều yêu cầu token Bearer, mà lượt chạy này không được cấp token nào (biến duy nhất là baseUrl; QA_ORCH_TOKEN không có). Target được phép của lượt chạy là http://localhost:1420/ — đó là giao diện ứng dụng 'AI QA Test Studio', không phục vụ API /suites*. Do không đọc được dữ liệu nên cũng không xác nhận được dữ liệu mẫu proj-p9-a (C1, C2, C3) đã được nạp chưa. Chưa quan sát được bất kỳ kết quả mong đợi nào: (1) tạo suite trả 201 với criteria_json {} và case_count 0; (2) cases đúng thứ tự gửi C3, C1, C2 với order_no 0,1,2; (3) campaign designed với run_ids []; (4) PATCH cập nhật description và DELETE trả 200 {deleted: <suite_id>} với GET sau đó 404 mà test case C1, C2, C3 còn nguyên. Cần: cấp token Bearer cho lượt chạy, cho phép origin orchestrator, và nạp dữ liệu mẫu rồi chạy lại.",
+      "screenshot_ref": "1a2ea660-c045-4b06-a672-cf1627a987ef",
+      "duration_ms": 0,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/cf1fba35702c08d741e770f7e1787b24d591449dddfe8d9c0c05ae494ee468bf.jpg",
+      "lineage": {
+        "attempt_id": "tat_4e13e75d-86d5-4df8-b8da-92105e7bdc56",
+        "campaign_attempt_id": "attempt-ee28b139-b1ed-44d8-abe5-b535626b7617",
+        "shard_id": "shard-ef813838d84b5747",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "8f014ba02ce8445dfad5e786e046315cf4751e35b60bd78d5b5806d4d35e21eb",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "4c1402fbc06446938c4835e743e2069d14a32de1c90cac6ffc4141bdf91343d8"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-108 TestSuite Entity & Suite Runs",
+        "test_case": {
+          "assertion_sha256": "8f014ba02ce8445dfad5e786e046315cf4751e35b60bd78d5b5806d4d35e21eb",
+          "authored_session": "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "F-108 AC-1 Then: tạo trả 201 kèm `{id, project_id, name, description, criteria_json, created_at, updated_at}` (ghi bảng `test_suites`, `criteria_json` mặc định `{}`); suite mới có `case_count=0, cases=[]`. Machine check: POST trả 201 với criteria_json {} và case_count 0; GET /suites/{suite_id}?project_id=proj-p9-a trả đúng suite mới cases [] case_count 0.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-108 AC-3 Then: POST thêm all-or-nothing theo đúng thứ tự gửi, append sau max `order_no` hiện có, trả 200/201 kèm danh sách case cập nhật (suite object hoặc `{suite_id, items:[...]}`, có `case_id`/`order_no`); cases sắp theo `order_no, case_id`. Machine check: GET /projects/proj-p9-a/suites trả đúng 1 suite với cases [{case_id:\"C3\",order_no:0},{case_id:\"C1\",order_no:1},{case_id:\"C2\",order_no:2}] (đúng thứ tự gửi, không alphabet), case_count=3 == len(cases).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "F-108 AC-4 Then: gọi `CampaignService.design(project_id, case_ids)` với đúng danh sách case theo `order_no, case_id`, trả 201 `{campaign_id, project_id, status:\"designed\", case_count, case_ids, run_ids: []}` (campaign `designed` chưa spawn run nên `run_ids` rỗng); campaign ở trạng thái `designed`, không tự `start`, không spawn runner. Machine check: POST /suites/{suite_id}/run trả 201 project_id \"proj-p9-a\", status \"designed\", case_count 3, case_ids [\"C3\",\"C1\",\"C2\"], run_ids []; GET /projects/proj-p9-a/runs có campaign_id đó ở trạng thái designed.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "F-108 AC-2 Then: PATCH cập nhật đúng các trường gửi (ít nhất 1 trường), giữ `id`/`project_id`/`created_at`, bump `updated_at`, trả suite sau cập nhật; DELETE trả 200 kèm `{deleted: suite_id}`, xoá suite + membership (FK CASCADE) nhưng không xoá test case/story/scenario, GET sau đó 404. Machine check: sau PATCH description đổi, name giữ nguyên, id/project_id/created_at giữ nguyên, updated_at không giảm; DELETE trả 200 {deleted: <suite_id>}; GET /suites/{suite_id}?project_id=proj-p9-a trả 404; GET /projects/proj-p9-a/test-cases vẫn có C1, C2, C3.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-108",
+          "labels": [
+            "ci:F-108.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-108-J1 — Tạo/đọc/list suite, thêm case theo thứ tự, chạy suite thành campaign designed, PATCH và DELETE giữ test case",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791 với token loopback từ QA_ORCH_TOKEN (mọi lời gọi HTTP mang Authorization: Bearer <token>). Fixture DB seed trước khi chạy: project proj-p9-a có test case C1, C2, C3 và chưa có suite nào; project proj-p9-b có test case C9. Ca ở tầng HTTP API /suites* với fixture đã seed, không ghi SQL trong bước.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-032-test-suite-assertion/_features/F-108-test-suite-entity/feature-brief.md AC-1..AC-4; qa/acceptance-map.json AC-1..AC-4; qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given xác nhận proj-p9-a chưa có suite: GET /projects/proj-p9-a/suites",
+              "no": 1
+            },
+            {
+              "action": "When POST /projects/proj-p9-a/suites body {\"name\":\"Bộ hồi quy P9\"}; lưu suite_id; rồi GET /suites/{suite_id}?project_id=proj-p9-a",
+              "no": 2
+            },
+            {
+              "action": "And POST /suites/{suite_id}/cases body {\"project_id\":\"proj-p9-a\",\"case_ids\":[\"C3\",\"C1\",\"C2\"]}; rồi GET /projects/proj-p9-a/suites",
+              "no": 3
+            },
+            {
+              "action": "And POST /suites/{suite_id}/run body {\"project_id\":\"proj-p9-a\"}; lưu campaign_id; rồi GET /projects/proj-p9-a/runs",
+              "no": 4
+            },
+            {
+              "action": "And PATCH /suites/{suite_id} body {\"project_id\":\"proj-p9-a\",\"description\":\"Mô tả cập nhật\"}; đọc lại suite; rồi DELETE /suites/{suite_id}?project_id=proj-p9-a; gọi GET /suites/{suite_id}?project_id=proj-p9-a và GET /projects/proj-p9-a/test-cases",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F108-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F109-UAT-J1",
+      "name": "F-109-J1 — 11 kind assertion round-trip payload_json nguyên bytes; chạy suite giữ nguyên; UI hiện badge theo kind và số lượng, legacy chỉ URL",
+      "status": "error",
+      "steps": [
+        {
+          "no": 1,
+          "status": "fail"
+        },
+        {
+          "no": 2,
+          "status": "skip"
+        },
+        {
+          "no": 3,
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "status": "skip"
+        }
+      ],
+      "error": "Không thực hiện được case vì điều kiện mẫu chưa tồn tại trên môi trường. Đã kiểm tra trực tiếp: (1) Trên UI http://localhost:1420, hộp thoại 'Chọn dự án' hiện 'Chưa có dự án nào — Workspace này chưa có dự án nào'; phản hồi GET /projects trên orchestrator (127.0.0.1:8791, do chính trang gọi và trả 200) là danh sách rỗng {\"items\":[]}. Vì vậy không có project proj-p9-assert, không có case TC-AS11 (12 assertion thuộc 11 kind) và TC-AS-LEGACY. (2) Không có giá trị sha256 payload_json gốc từ fixture để so sánh, nên không thể xác nhận 'giống từng byte fixture'. (3) lượt chạy không được cấp token orchestrator (không có biến token nào ngoài địa chỉ trang), nên không thể tự gọi trực tiếp API orchestrator để tạo/chạy suite. (4) Test Explorer trống ('Chưa có Story/Scenario/Test Case nào'), nên không thể chọn TC-AS11 đọc 11 badge assertion hay chọn TC-AS-LEGACY đọc badge 'URL ×1'. Cần: cấp token, cho phép gọi trực tiếp orchestrator, nạp dữ liệu mẫu proj-p9-assert (TC-AS11, TC-AS-LEGACY) và cung cấp sha256 fixture gốc.",
+      "screenshot_ref": "877a5926-71ba-4813-a5fd-7c6a6dc1b462",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/0d2e4962b14352907de8cb777dd167b4df6d28b43d06c01c660ebb996ed45cf9.jpg",
+      "lineage": {
+        "attempt_id": "tat_03e07dfa-d8be-4a31-9d31-53589d7213b2",
+        "campaign_attempt_id": "attempt-416d2341-733d-4228-bc3e-80eca85ff61c",
+        "shard_id": "shard-ef813838d84b5747",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "72e9a868641840a33ad0403978d157ad4e7381754573bcb94567627c4d145d9c",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "05b05ff4157f6af86a48475e7ada345e4762ef2175b5ad6114b0e2496d9d6444"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-109 Reusable Assertion Library",
+        "test_case": {
+          "assertion_sha256": "72e9a868641840a33ad0403978d157ad4e7381754573bcb94567627c4d145d9c",
+          "authored_session": "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "F-109 AC-7 Then: payload JSON đã lưu của case cũ (kind `text`/`url`/...) vẫn parse không đổi bytes/`case_key`; field vẫn tên `kind`/`target`/`expected`. Machine check: sha256 payload_json của TC-AS11 và TC-AS-LEGACY trả về giống từng byte fixture; mọi phần tử assertions chỉ có khoá kind, target, expected; run suite trả case_ids có TC-AS11 nguyên vẹn.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-109 AC-7 Then: `AssertionKind` giữ 5 kind cũ (`visible`, `text`, `url`, `status`, `schema`) và thêm 6 kind `equals`, `contains`, `status_code`, `json_path`, `count`, `regex`. Machine check (F-121 AC-29): vùng \"Assertion của test case\" hiện đủ 11 badge: \"Hiển thị ×1\", \"Nội dung ×2\", \"URL ×1\", \"Trạng thái ×1\", \"Lược đồ ×1\", \"equals ×1\", \"contains ×1\", \"status_code ×1\", \"json_path ×1\", \"count ×1\", \"regex ×1\".",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "F-109 AC-7 Then (payload cũ): case legacy chỉ chứa kind url. Machine check: chọn TC-AS-LEGACY vùng assertion chỉ hiện badge \"URL ×1\" và không hiện badge nào khác.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-109",
+          "labels": [
+            "ci:F-109.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-109-J1 — 11 kind assertion round-trip payload_json nguyên bytes; chạy suite giữ nguyên; UI hiện badge theo kind và số lượng, legacy chỉ URL",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Desktop UI http://localhost:1420 (viewport 1440×900, theme Sáng) và orchestrator http://127.0.0.1:8791 với token QA_ORCH_TOKEN. Fixture DB seed trước: project proj-p9-assert có case TC-AS11 với payload_json.assertions gồm 12 phần tử thuộc 11 kind: visible ×1, text ×2, url ×1, status ×1, schema ×1, equals ×1, contains ×1, status_code ×1, json_path ×1, count ×1, regex ×1 (mỗi phần tử chỉ có khoá kind, target, expected); và case TC-AS-LEGACY với payload_json.assertions gồm 1 phần tử kind url. Ghi sha256 payload_json gốc của TC-AS11 và TC-AS-LEGACY từ fixture.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-032-test-suite-assertion/_features/F-109-assertion-library/feature-brief.md AC-7; docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/feature-brief.md AC-29; qa/acceptance-map.json AC-7"
+          },
+          "steps": [
+            {
+              "action": "Given với token: GET /projects/proj-p9-assert/test-cases; ghi payload_json của TC-AS11 và TC-AS-LEGACY và so sha256 với fixture",
+              "no": 1
+            },
+            {
+              "action": "When tạo suite chứa TC-AS11 qua POST /projects/proj-p9-assert/suites + POST /suites/{id}/cases rồi POST /suites/{id}/run; đọc case_ids trả về và GET lại test-cases",
+              "no": 2
+            },
+            {
+              "action": "And mở UI http://localhost:1420, chọn project proj-p9-assert, chọn case TC-AS11 trong Test Explorer và đọc các badge trong vùng assertion \"Assertion của test case\" của form ISO 29119",
+              "no": 3
+            },
+            {
+              "action": "And chọn case TC-AS-LEGACY và đọc vùng assertion",
+              "no": 4
+            }
+          ],
+          "tc_id": "P9-F109-UAT-J1",
+          "technique": "equivalence",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F117-UAT-B1",
+      "name": "F-117-B1 — Resume không plan dựng lại từ memory: bỏ qua DONE, không nhân bản (run_id, step_index); memory tắt/không plan ⇒ KeyError",
+      "status": "error",
+      "error": "Không thực hiện được bước nào của case: case yêu cầu chạy mã Python trong thư mục services/agent-orchestrator (dựng Orchestrator với cơ sở dữ liệu tạm, chạy run \"R-AC28\", gọi resume không truyền plan, rồi truy vấn bảng task_steps và bảng memory), nhưng phiên chạy này không có quyền thực thi Python — lệnh chạy Python bị chính sách quyền của phiên từ chối (chỉ được phép các lệnh kiểm tra hash và truy vấn service/registry). Hành vi này cũng không quan sát được qua giao diện http://localhost:1420/ hay qua HTTP: không có cách nào đưa hàm step_action tùy biến ném RuntimeError tại bước 1 hay gọi resume từ trong tiến trình qua UI. Vì vậy chưa kiểm được bất kỳ kết quả mong đợi nào của AC-28 (khung screenshot đính kèm cho thấy trang mục tiêu chỉ là giao diện Test Studio trống, không có điểm nào để chạy kịch bản này). Cần một môi trường chạy được Python/pytest trong thư mục dịch vụ, hoặc cấp quyền thực thi mã Python cho phiên chạy.",
+      "screenshot_ref": "c59a5ab8-d60d-45fe-85ad-6773cd7585b0",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/fa4d4f410eb649e614cf9aa641b1fdc8c8748fe9479de2b66a0244eb7fe9cbe1.jpg",
+      "lineage": {
+        "attempt_id": "tat_93829bae-f01d-4e32-8a5f-b2921d241f55",
+        "campaign_attempt_id": "attempt-2de7683a-b634-4c8b-a766-027239b542a6",
+        "shard_id": "shard-5466bb9a3dc681a6",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "9999ff0f2c72d01fdb3f03246dd768ade70c3fa4c469272037232844e800acb6",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "53c70aff9379a94551d98d8db1dc736fb04e2fa7223e3ba8aeb6273dad84358b"
+      },
+      "definition_snapshot": {
+        "group": "M-004 / F-117 — Dynamic Agent Planning (Orchestrator)",
+        "test_case": {
+          "assertion_sha256": "9999ff0f2c72d01fdb3f03246dd768ade70c3fa4c469272037232844e800acb6",
+          "authored_session": "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f",
+          "expected": [
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-28 Then: Orchestrator recall plan đã lưu cho `project_id` đó từ project memory, dựng lại đúng danh sách step có thứ tự và chạy tiếp tại step đầu tiên chưa `DONE`, không bao giờ chạy lại step `DONE` và không tạo dòng thứ hai cho mỗi `(run_id, step_index)`; một batch sau gọi `recall(connection, project_id, query, settings=...)` với văn bản mục tiêu con nhận được dòng plan đã lưu. Machine check: resumed.status DONE, skipped (0,), executed (1,2); recorder nhận [(\"run smoke suite\",1,\"R-AC28:01\"),(\"publish report\",2,\"R-AC28:02\")]; task_steps cuối [DONE,DONE,DONE] step_index [0,1,2] step_name == names; mỗi cặp (run_id, step_index) chỉ 1 dòng; số dòng plan memory của run vẫn == 1; recall trả hit id == id dòng plan, source_kind \"orchestrator_plan\", source_id \"R-AC28\".",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-28 Then (memory tắt/không có plan): Given memory tắt hoặc không có plan cho run, when `resume(run_id)` không truyền plan, then giữ `KeyError` như F-028. Machine check: resume memory tắt → KeyError; run lạ → KeyError; run không có plan memory → KeyError; run có plan memory nhưng không truyền step_action → ValueError; run chạy memory tắt tạo 0 dòng project_memories và resume không plan → KeyError.",
+              "no": 2
+            }
+          ],
+          "feature_id": "F-117",
+          "labels": [
+            "ci:F-117.state.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-117-B1 — Resume không plan dựng lại từ memory: bỏ qua DONE, không nhân bản (run_id, step_index); memory tắt/không plan ⇒ KeyError",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Python 3.12 cwd services/agent-orchestrator; DB tạm + migrate; project_id; MemorySettings(enabled=True); ba tên step [\"inspect login\",\"run smoke suite\",\"publish report\"]; run \"R-AC28\" chạy lần đầu với step_action ném RuntimeError tại index 1.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/feature-brief.md AC-28; docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/acceptance-map.json AC-28; docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given chạy Orchestrator(repository, events=RecordingBus(), settings=MemorySettings(enabled=True)).run_dynamic(\"R-AC28\", project_id=project_id, intent=\"verify the checkout flow\", planner=_static_planner(names), step_action=crash_index_1) → report FAILED, task_steps [DONE, FAILED, PENDING].",
+              "no": 1
+            },
+            {
+              "action": "When dựng Orchestrator mới (cache plan trong tiến trình rỗng, cùng settings enabled) và gọi fresh.resume(\"R-AC28\", step_action=recorder) KHÔNG truyền plan.",
+              "no": 2
+            },
+            {
+              "action": "And gọi app.memory.recall.recall(connection, project_id, \"inspect login\", settings=...) và kiểm bảng task_steps có nhóm (run_id, step_index) trùng không.",
+              "no": 3
+            },
+            {
+              "action": "And gọi resume không plan cho biến thể: settings tắt; run id lạ; run không có plan memory (chỉ execution_runs RUNNING); run có task_steps explicit path không có plan memory; run chạy memory tắt rồi resume memory tắt.",
+              "no": 4
+            },
+            {
+              "action": "Then đối chiếu báo cáo resume, task_steps, memory row và exception các biến thể không hợp lệ.",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F117-UAT-B1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F117-UAT-J1",
+      "name": "F-117-J1 — Plan động: planner gọi trước task_steps, seed PENDING 0..k-1 tên trim, session.started steps=k, RunReport DONE",
+      "status": "skip",
+      "error": "Điều kiện tiên quyết không đạt: case yêu cầu chạy mã Python trong thư mục services/agent-orchestrator (tạo dự án, chạy kế hoạch động cho R-AC25, đọc các bước công việc, thứ tự sự kiện và báo cáo), nhưng phiên chạy này không có quyền thực thi Python/pytest — lệnh chạy mã bị quyền của phiên chặn (chỉ cho phép các lệnh tra cứu/đối chiếu, không có python hay pytest). Các kết quả mong đợi (thứ tự planner/task_steps, state PENDING→DONE, RunReport, sự kiện trên bus) là hành vi nội bộ của bộ điều phối, không quan sát được qua giao diện http://localhost:1420/ hay qua HTTP. Chưa kiểm được kết quả mong đợi nào; cần một môi trường chạy được Python trong thư mục dịch vụ để chạy lại case này.",
+      "duration_ms": 120000,
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_a13dbca2-dd75-4f41-8f6d-2f88ceee9216",
+        "campaign_attempt_id": "attempt-5c58650d-8300-4510-9a2c-3ef269ff05fc",
+        "shard_id": "shard-5466bb9a3dc681a6",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "9dc2ed81dc9fb58e5be551adb43aa1157599191fd1293e48df083b5befec66b1",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "4b4b3914a03b046b79c9af91468e17eb9a7c19dec99a91960b03d8a6fcb750cc"
+      },
+      "definition_snapshot": {
+        "group": "M-004 / F-117 — Dynamic Agent Planning (Orchestrator)",
+        "test_case": {
+          "assertion_sha256": "9dc2ed81dc9fb58e5be551adb43aa1157599191fd1293e48df083b5befec66b1",
+          "authored_session": "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f",
+          "expected": [
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-25 Then: planner được gọi trước khi có bất kỳ dòng `task_steps` nào, và đúng `k` dòng `task_steps` được seed `PENDING` tại `step_index` `0..k-1` theo đúng thứ tự plan với `step_name` là tên mục tiêu con đã trim, tiếp theo là `session.started` hiện có (`steps=k`) và vòng `_execute` của F-028 trả `RunReport`. Machine check: planner gọi đúng 1 lần khi get_task_steps == []; PlanRequest có run_id \"R-AC25\", project_id, intent, step_key \"R-AC25:plan\"; ngay sau session.started: 3 dòng step_index [0,1,2], step_name [\"inspect login\",\"drive checkout\",\"verify order\"], state [PENDING,PENDING,PENDING], payload steps == 3.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-25 Then (vòng _execute trả RunReport): `RunReport` của F-028. Machine check: report.run_id \"R-AC25\", status DONE, executed (0,1,2), skipped (); recorder nhận [(\"inspect login\",0,\"R-AC25:00\"),(\"drive checkout\",1,\"R-AC25:01\"),(\"verify order\",2,\"R-AC25:02\")]; task_steps cuối [DONE,DONE,DONE]; execution_runs.status DONE; bus có đúng 3 event test.progress và event cuối session.completed steps == 3.",
+              "no": 2
+            }
+          ],
+          "feature_id": "F-117",
+          "labels": [
+            "ci:F-117.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-117-J1 — Plan động: planner gọi trước task_steps, seed PENDING 0..k-1 tên trim, session.started steps=k, RunReport DONE",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Python 3.12 cwd services/agent-orchestrator; DB tạm initialize_schema + migrate; project tạo bằng Repository.create_project(name=\"Dự án planning\"); RecordingBus ghi event; step_action recorder; memory tắt mặc định.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/feature-brief.md AC-25; docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/acceptance-map.json AC-25; docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given tạo project, run_id \"R-AC25\", intent \"plan the checkout regression\", planner trả [\"  inspect login  \", \"drive checkout\", \"  verify order  \"].",
+              "no": 1
+            },
+            {
+              "action": "When gọi Orchestrator(repository, runtime=None, events=bus, step_action=recorder).run_dynamic(\"R-AC25\", project_id=project_id, intent=intent, planner=planner).",
+              "no": 2
+            },
+            {
+              "action": "And ghi get_task_steps(run_id) tại lúc planner được gọi và ngay sau event session.started; ghi thứ tự event và lời gọi step_action.",
+              "no": 3
+            },
+            {
+              "action": "Then đối chiếu PlanRequest, seed task_steps, event, RunReport và execution_runs sau khi chạy.",
+              "no": 4
+            }
+          ],
+          "tc_id": "P9-F117-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F119-UAT-J1",
+      "name": "F-119-J1 — Lỗi lặp logic: 3 FAIL liên tiếp cùng chữ ký → 1 dòng healing_patches PENDING_APPROVAL loại logic nhắm step:2, diff steps.json, verdict FAIL, payload chưa sửa, liệt kê + chuyển REJECTED",
+      "status": "error",
+      "error": "Không kiểm được kết quả mong đợi nào vì không thực hiện được bước nào: case yêu cầu dựng cơ sở dữ liệu tạm, ghi 2 lượt FAIL lịch sử, chạy chiến dịch bằng mã Python (CampaignService/RunnerHealer) trong services/agent-orchestrator với binary qa-runner-mcp, rồi truy vấn bảng healing_patches — nhưng phiên chạy này không có quyền chạy Python/pytest (chỉ được phép các lệnh tra cứu/hash), binary qa-runner-mcp cũng không tìm thấy trong workspace. Hành vi cần kiểm (dòng healing_patches PENDING_APPROVAL, verdict FAIL, payload không đổi, list/set status) hoàn toàn nằm sau lớp mã backend, không quan sát được qua giao diện http://localhost:1420/ — trang hiện tại chỉ là Test Studio trống (\"Chưa có Story/Scenario/Test Case nào\", \"Chưa có hoạt động của agent trong phiên này\"), không hiển thị dữ liệu chiến dịch hay healing_patches. Cần một môi trường chạy được Python 3.12 + pytest và binary qa-runner-mcp đã build để thực thi case.",
+      "screenshot_ref": "967a83cd-c370-497c-9fe0-976ac6f4165a",
+      "duration_ms": 0,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/fa4d4f410eb649e614cf9aa641b1fdc8c8748fe9479de2b66a0244eb7fe9cbe1.jpg",
+      "lineage": {
+        "attempt_id": "tat_9349be7e-fa1a-4523-b4a7-112019b71644",
+        "campaign_attempt_id": "attempt-fca5f226-be7b-4b21-a514-897536b0d115",
+        "shard_id": "shard-5466bb9a3dc681a6",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "da1314101661b29a100507782153bfc7c0b20179aae8f6e1c00e45ea361a6057",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "c908db71a5c293c6de3d677e666d1fc6c2a07d8c9f9914ce02a94420429bfe28"
+      },
+      "definition_snapshot": {
+        "group": "M-013 / F-119 — Recurrent Failure Self-Healing",
+        "test_case": {
+          "assertion_sha256": "da1314101661b29a100507782153bfc7c0b20179aae8f6e1c00e45ea361a6057",
+          "authored_session": "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f",
+          "expected": [
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-61 Then: kết quả heal của case trả về đúng một bản phân loại lỗi lặp với nhãn ∈ {`locator`, `logic`, `data`} gắn `run_id` mới nhất và dẫn ít nhất một `evidence_ref` resolve được từ bundle lượt đó. Machine check: provider gọi đúng 1 lần (case_id \"TC-AC64\", attempt 1); đúng 1 recurrent_healing label \"logic\", signature \"AssertionError | assertionerror: expected 'welcome' but got 'error'\", gắn run_id lượt mới nhất; evidence_refs không rỗng, mỗi ref file tồn tại trong evidence_dir và sha256 == sha256(file); result.status FAIL và execution_runs.verdict FAIL.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-64 Then: nó ghi đúng một dòng `healing_patches` loại `logic` nhắm vào `steps` của case (chỉ ra `step_no` bị sửa + unified diff phần thân `steps`) với `approval_status=PENDING_APPROVAL`; dòng này liệt kê được qua `list_healing_patches` và chuyển trạng thái được qua `set_healing_patch_status`; verdict của lượt chạy giữ nguyên `FAIL` và `steps`/payload của case chưa bị sửa trước khi người duyệt chấp thuận. Machine check: bảng healing_patches có đúng 1 dòng cho TC-AC64: run_id == run_id lượt mới nhất, approval_status PENDING_APPROVAL, loop_tier PERSIST_DIFF_085, old_selector \"step:2\", new_selector bắt đầu \"repeat:v1:\" với JSON envelope {kind:\"logic\", signature:..., evidence_refs:...}, unified_diff chứa a/test_cases/TC-AC64/steps.json, b/test_cases/TC-AC64/steps.json, dòng -\"expected_result\": \"Welcome\" và +\"expected_result\": \"Welcome back\"; payload_json trước == sau; list trả đúng 1 dòng patch_kind \"logic\", target \"step:2\", failure_signature, evidence_refs; set \"REJECTED\" trả approval_status REJECTED, patch_kind logic, payload_json vẫn không đổi.",
+              "no": 2
+            }
+          ],
+          "feature_id": "F-119",
+          "labels": [
+            "ci:F-119.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-119-J1 — Lỗi lặp logic: 3 FAIL liên tiếp cùng chữ ký → 1 dòng healing_patches PENDING_APPROVAL loại logic nhắm step:2, diff steps.json, verdict FAIL, payload chưa sửa, liệt kê + chuyển REJECTED",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Python 3.12 cwd services/agent-orchestrator; binary qa-runner-mcp đã build; DB tạm initialize_schema; project P1 + case TC-AC64 với payload command script in 'step=2 AssertionError: expected Welcome but got Error' exit 1, error_kind product, steps [1 goto /login expected 'login form', 2 assert_text welcome-banner expected 'Welcome'], test_data email; 2 lượt FAIL lịch sử đã ghi bằng repo.record_case_result + EvidenceStore.record_text(kind=log, filename=runner_log.txt) + manifest; heal_provider trả proposal confidence 0.9, target step:2, new_source JSON steps với step 2 expected_result 'Welcome back'.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/feature-brief.md AC-61, AC-64; docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/acceptance-map.json AC-61, AC-64; docs/modules/M-013-execution-healing/_features/F-119-recurrent-failure-healing/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given seed TC-AC64 + 2 lượt FAIL lịch sử cùng message \"step=2 AssertionError: expected 'Welcome' but got 'Error'\" với bundle log hợp lệ trong evidence root; ghi nhớ payload_json bytes test_cases.",
+              "no": 1
+            },
+            {
+              "action": "When CampaignService(repo).design(P1, [\"TC-AC64\"], build_path=workspace) + start; RunnerHealer(repo, store, runner_binary=qa-runner-mcp, workspace_root=..., max_parallel=1, heal_provider=provider).run_campaign(campaign_id).",
+              "no": 2
+            },
+            {
+              "action": "And đọc kết quả case (recurrent_healing, status, run_id, evidence_dir); kiểm evidence_refs resolve + sha256; đọc execution_runs; đọc lại payload_json test_cases; truy vấn healing_patches theo case_id.",
+              "no": 3
+            },
+            {
+              "action": "And gọi repo.list_healing_patches(case_id=\"TC-AC64\"); gọi repo.set_healing_patch_status(patch_id, \"REJECTED\"); kiểm lại payload_json test_cases.",
+              "no": 4
+            },
+            {
+              "action": "Then đối chiếu phân loại logic, 1 dòng patch PENDING_APPROVAL, liệt kê/chuyển trạng thái được, verdict FAIL và dữ liệu case chưa sửa.",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F119-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F120-UAT-J1",
+      "name": "F-120-J1 — Route tầng dựng client từ provider+model của target (không phải model binding role), giữ max_tokens role, ghi 1 row llm_usage kèm tier, đổi route hiệu lực ngay",
+      "status": "error",
+      "error": "Không kiểm tra được kết quả mong đợi nào. Case yêu cầu chạy mã Python tại điểm ghép LLMFactory trong services/agent-orchestrator với harness kiểm thử và transport kịch bản: đọc model/timeout/secret_ref của client đã dựng, tầng gọi, payload gửi transport, các bản ghi llm_usage, và các hành vi ném ValueError/BudgetExceeded. Phiên chạy này không có quyền chạy Python/pytest (mọi lệnh chạy mã đều bị quy tắc quyền của phiên chặn), nên không dựng được môi trường kiểm tra dù các tệp harness (test_llm_tier_routing.py, usage_oracle_support.py) có trong dự án. Hành vi cũng không hiển thị trên giao diện web http://localhost:1420/ — trang chỉ là giao diện Test Studio, không có màn hình nào liên quan tới định tuyến mô hình hay bản ghi sử dụng. Bước 1 không thực hiện được nên cả 4 checkpoint đều chưa kiểm tra được. Cần một môi trường chạy được pytest/Python để thực hiện case này.",
+      "screenshot_ref": "de9786e2-4361-418d-a4d0-e87a2c785030",
+      "duration_ms": 0,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/fa4d4f410eb649e614cf9aa641b1fdc8c8748fe9479de2b66a0244eb7fe9cbe1.jpg",
+      "lineage": {
+        "attempt_id": "tat_18292107-a5f9-4caf-a27c-6c71d1edd1f3",
+        "campaign_attempt_id": "attempt-544feb64-7b94-4888-ae37-db23c2ed837f",
+        "shard_id": "shard-5466bb9a3dc681a6",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "257135572f5ab771dd54d170a8345bb7e1486f772cebfa9a205686ca53821cd5",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "52c2fa441938b0ff45f1cf2dcf445ef49c6577d4635bdd1124f50a5a22d067e9"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-120 Tier Routing Factory",
+        "test_case": {
+          "assertion_sha256": "257135572f5ab771dd54d170a8345bb7e1486f772cebfa9a205686ca53821cd5",
+          "authored_session": "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be",
+          "expected": [
+            {
+              "checkpoint_no": 1,
+              "expected": "F-120-AC-1 Then: client được dựng từ provider record của provider_id đó với _model = model của target (không phải model của binding role), _timeout/secret_ref theo provider record, max_tokens vẫn từ binding role, call mang CallContext.tier = str(tier) để row llm_usage ghi tầng đó, và mỗi lần resolve đọc cấu hình hiện hành nên đổi route có hiệu lực ở lần kế tiếp không cần restart. Machine check: client._model == \"cheap-route-model\" (khác role-arch-model), timeout/secret_ref của p-junk, max_tokens == 2048 từ binding role, CallContext.tier == \"2\"; đúng 1 row llm_usage mới với provider_id=p-junk, model=cheap-route-model, tier=\"2\", role=test_architect; cost_usd charge theo model đã route.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "F-120-AC-1 Then: mỗi lần resolve đọc cấu hình hiện hành nên đổi route có hiệu lực ở lần kế tiếp không cần restart. Machine check: cùng tiến trình, runtime_for(\"test_architect\") kế tiếp dựng client._model == \"cheap-route-v2\" và provider p-other; payload gửi transport dùng model mới; row llm_usage mới model=cheap-route-v2, tier=\"2\".",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-120-AC-3 Then: chỉ role uses_llm=true (test_architect, optimizer) nhận route; role tất định (analyzer tầng 0) và role không gọi LLM không bao giờ bị route sang model; alias browser_coder được xử lý như optimizer (tầng 3); role lạ vẫn ném ValueError như hiện tại; factory dùng tầng hiệu lực của router/F-125 (luôn trong 1..4 cho role LLM), không tự tính lại tầng hay giữ bảng tầng thứ hai. Machine check: browser_coder nhận client p-junk/model-t3 (entry tier \"3\") với role canonical optimizer, 1 row tier=\"3\"; analyzer không gửi request, 0 row llm_usage mới; runtime_for(\"ghost\") ném ValueError. F-120-AC-6 Then: nó vẫn được ghi đúng 1 row llm_usage như F-096/F-126 (kèm tier) và bị charge theo model đã route (estimate_cost dùng model của client). Machine check: row browser_coder cost_usd ứng với model-t3.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "F-120-AC-6 Then: nó vẫn được ghi đúng 1 row llm_usage như F-096/F-126 (kèm tier) và bị charge theo model đã route (estimate_cost dùng model của client), vượt hạn thì ném BudgetExceeded đúng như hiện tại; bật/tắt route không bao giờ bỏ qua budget guard. Machine check: khi hạn nhỏ hơn usage, run_step ném BudgetExceeded (không gửi thêm request, 0 row mới); khi nới hạn, 1 row mới được ghi với tier=\"2\" và cost_usd tính bằng model cheap-route-v2 (không phải role-arch-model).",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-120",
+          "labels": [
+            "ci:F-120.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-120-J1 — Route tầng dựng client từ provider+model của target (không phải model binding role), giữ max_tokens role, ghi 1 row llm_usage kèm tier, đổi route hiệu lực ngay",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Chạy tại seam LLMFactory của services/agent-orchestrator (cwd services/agent-orchestrator) với harness tests/test/usage_oracle_support.py + scripted transport (tests/test/test_llm_tier_routing.py; không gọi mạng thật), DB tạm: provider p-junk (enabled=true, secret_ref env://QA_UAT_KEY, timeout mặc định) và provider p-role (enabled=true, secret_ref env://QA_UAT_ROLE_KEY); models.bindings: test_architect→p-role/role-arch-model max_tokens=2048 fallback {provider p-fb, model role-fb-model}, optimizer→p-role/role-opt-model max_tokens=1500 fallback null; ghi models.routing_bindings tier \"2\"→{provider_id:p-junk, model:cheap-route-model, max_tokens:1024} bằng settings store (PUT /settings/models.routing_bindings nếu chạy HTTP).",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/feature-brief.md F-120-AC-1, F-120-AC-3, F-120-AC-6; docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/qa/acceptance-map.json F-120-AC-1; docs/modules/M-016-model-connections/_features/F-120-tier-routing-factory/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given gọi LLMFactory.runtime_for(\"test_architect\").run_step(...) (hoặc client_for(\"test_architect\")) với scripted transport trả 1 response; đọc client đã dựng (_model, _timeout, secret_ref), CallContext.tier, payload gửi transport và row llm_usage mới.",
+              "no": 1
+            },
+            {
+              "action": "When đổi models.routing_bindings tier \"2\" sang {provider_id: p-other, model: cheap-route-v2, max_tokens: 1024} (provider p-other enabled=true) qua settings write, rồi gọi lại runtime_for(\"test_architect\") không restart tiến trình; đọc client/payload mới.",
+              "no": 2
+            },
+            {
+              "action": "And gọi LLMFactory.runtime_for(\"browser_coder\").run_step(...) (alias) với entry tier \"3\" trỏ p-junk/model-t3 và gọi runtime_for(\"analyzer\").run_step(...) (role tất định tầng 0); kiểm tra client, số row llm_usage và giá charge.",
+              "no": 3
+            },
+            {
+              "action": "Then kiểm tra budget guard trên call routed: đặt hạn token/cost nhỏ hơn usage của call, gọi lại runtime_for(\"test_architect\").run_step(...); sau đó nới hạn và gọi lại, đối chiếu số row và cost tính theo model đã route.",
+              "no": 4
+            }
+          ],
+          "tc_id": "P9-F120-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F121-UAT-J1",
+      "name": "F-121-J1 — Node 'Bộ test' liệt kê S1 rồi S2, mở thấy case theo order_no; S2 rỗng hiện hướng dẫn + Run Suite disabled; thêm case bằng bàn phím gọi POST /suites/{id}/cases; kéo-thả TC-UI-2; Run Suite gọi đúng một POST và mở Runs",
+      "status": "skip",
+      "error": "Tiền condition không đáp ứng trên target: case yêu cầu fixture DB proj-p9-ui với test case TC-UI-1, TC-UI-2 và suite S1 \"Bộ một\" (2 case), S2 \"Bộ hai\" (rỗng). Quan sát trực tiếp: mở http://localhost:1420 (viewport đã đặt 1440×900), orchestrator 127.0.0.1:8791 đang chạy (GET /projects trả 200) nhưng danh sách dự án rỗng — hộp thoại \"Chọn dự án\" hiện \"Chưa có dự án nào. Workspace này chưa có dự án nào.\" sau khi bấm \"Tải lại\" và sau khi tải lại trang. Không có dự án nào để chọn nên không tải được node \"Bộ test\", các bước 2–5 không thực hiện được. Không thể tự dựng fixture đúng như case chốt: mã dự án và mã test case do dịch vụ sinh (chính hộp thoại ghi \"Mã dự án do dịch vụ sinh\"; POST /projects chỉ nhận name, không route nào ghim mã proj-p9-ui/TC-UI-1/TC-UI-2), trong khi expected result chốt nguyên văn project_id \"proj-p9-ui\" và case_ids [\"TC-UI-1\"]. Cần bên vận hành môi trường tạo fixture DB proj-p9-ui (hoặc cho phép chạy với fixture tương đương và cập nhật lại case) rồi chạy lại case này.",
+      "screenshot_ref": "8fd969bc-a1d5-46cd-b435-e0d7d21a57f9",
+      "duration_ms": 0,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/529e2de520a7ff25b38148b9f55b34e349e20aff37d56e19488baa2da5cd1ca6.jpg",
+      "lineage": {
+        "attempt_id": "tat_f20347dd-172d-44d9-b41c-61570fe24b91",
+        "campaign_attempt_id": "attempt-5ea69015-9fe4-4d6e-8aab-03d29a4d9c60",
+        "shard_id": "shard-5466bb9a3dc681a6",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "98257c912d446984bebcdd911753412457a0f05b671b0ba6613bd59f15d4eaac",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "c942377c3152234336d2da2edc6dfcb525140c0c325f767e8dd0e219f5fdad64"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-121 Suite & Assertion Workbench UI",
+        "test_case": {
+          "assertion_sha256": "98257c912d446984bebcdd911753412457a0f05b671b0ba6613bd59f15d4eaac",
+          "authored_session": "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "F-121 AC-26 Then: có node \"Bộ test\" liệt kê các suite của dự án từ `GET /projects/{project_id}/suites`, mỗi suite hiện tên và số case, mở suite thấy case theo thứ tự `order_no`; suite rỗng thì nút bị vô hiệu kèm lý do. Machine check: node \"Bộ test\" liệt kê \"Bộ một — 2 case\" rồi \"Bộ hai — 0 case\"; mở S1 thấy TC-UI-1 rồi TC-UI-2 đúng order_no; chọn S2 thấy dòng \"Bộ test rỗng — thêm case trước khi chạy.\" và nút \"Run Suite\" disabled.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-121 AC-27 Then: UI gọi `POST /suites/{suite_id}/cases` để thêm case, rồi tải lại để case xuất hiện trong suite theo thứ tự của server; lỗi tải hiện `StateView` lỗi với nút \"Thử lại\". Machine check: POST /suites/{S2}/cases body {\"project_id\":\"proj-p9-ui\",\"case_ids\":[\"TC-UI-1\"]}; sau tải lại node S2 hiện \"Bộ hai — 1 case\" và TC-UI-1 trong danh sách.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "F-121 AC-27 Then (kéo-thả tương đương thêm case): thả TC-UI-2 vào S2 gọi POST /suites/{S2}/cases rồi tải lại để case xuất hiện theo thứ tự server. Machine check: S2 có 2 case theo thứ tự server; node hiện \"Bộ hai — 2 case\".",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "F-121 AC-28 Then: UI gọi `POST /suites/{suite_id}/run`, nút bị vô hiệu/ở trạng thái đang chạy trong lúc chờ (không gửi trùng), thành công thì hiển thị campaign/run id trả về và mở đúng campaign đó ở khu vực Runs. Machine check: đúng một POST /suites/{S2}/run; khi đang chờ nút hiện \"Đang chạy…\" và disabled; sau khi trả về khu vực Runs active và campaign_id trả về được hiển thị (Mã chiến dịch đang mở: <campaign_id> khi có run; với run_ids rỗng hiện StateView \"Chưa có lượt chạy\").",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-121",
+          "labels": [
+            "ci:F-121.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-121-J1 — Node 'Bộ test' liệt kê S1 rồi S2, mở thấy case theo order_no; S2 rỗng hiện hướng dẫn + Run Suite disabled; thêm case bằng bàn phím gọi POST /suites/{id}/cases; kéo-thả TC-UI-2; Run Suite gọi đúng một POST và mở Runs",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Desktop UI http://localhost:1420 (viewport 1440×900, theme Sáng); orchestrator 8791 với token QA_ORCH_TOKEN. Fixture DB proj-p9-ui: test case TC-UI-1, TC-UI-2; suite S1 \"Bộ một\" có TC-UI-1 (order 0), TC-UI-2 (order 1); suite S2 \"Bộ hai\" rỗng. Ghi chú theo thiết kế: POST /suites/{id}/run trả {campaign_id, project_id, status:\"designed\", case_count, case_ids, run_ids: []} (F-108 AC-4, không spawn run) nên khu vực Runs mở đúng campaign/campaign_id; hiển thị campaign khi có run hoặc StateView \"Chưa có lượt chạy\" khi run_ids rỗng.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/feature-brief.md AC-26, AC-27, AC-28; qa/acceptance-map.json AC-26..AC-28; qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 (1440×900, theme Sáng), chọn project proj-p9-ui; Test Explorer tải node \"Bộ test\"",
+              "no": 1
+            },
+            {
+              "action": "When mở rộng node \"Bộ test\" và quan sát danh sách suite; mở rộng S1; chọn S2 và quan sát trạng thái rỗng + nút \"Run Suite\"",
+              "no": 2
+            },
+            {
+              "action": "And dùng fieldset \"Thêm test case vào bộ test bằng bàn phím\": chọn \"Chọn bộ test\" = S2, \"Chọn test case\" = TC-UI-1, bấm \"Thêm vào bộ test\"; đọc network log và danh sách sau khi tải lại",
+              "no": 3
+            },
+            {
+              "action": "And kéo-thả TC-UI-2 vào node S2; đọc lại danh sách S2 theo thứ tự server",
+              "no": 4
+            },
+            {
+              "action": "And chọn S2 rồi bấm \"Run Suite\"; quan sát trạng thái nút khi chờ, network log và khu vực Runs sau khi trả về",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F121-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F122-UAT-G1",
+      "name": "P9-F122-G1 — Cổng opt-in fail-closed trên /targets/scan và /targets/suites; iOS 501 sau khi bật (AC-29/31)",
+      "status": "error",
+      "error": "Không gửi được lời gọi HTTP nào tới dịch vụ điều phối tại http://127.0.0.1:8791: phiên chạy này không có phương tiện nào để gửi lời gọi HTTP tới gốc máy chủ đó (yêu cầu bị chặn trước khi chạy, và các lệnh mạng trong shell đều không được phép), cũng không có mã phiên (token) để dịch vụ chấp nhận. Bản thân dịch vụ vẫn đang chạy bình thường — giao diện tại http://localhost:1420/ hiển thị 'Máy chủ: Đã kết nối' và lấy dữ liệu thành công từ http://127.0.0.1:8791/projects với mã phản hồi 200 (quan sát từ nhật ký mạng của trang) — nhưng chưa tạo được dự án hay profile nào, nên cả 4 kết quả mong đợi (403 TARGET_DISABLED khi opt-in tắt, 404 NOT_FOUND cho dự án lạ, 501 UNSUPPORTED_PLATFORM cho profile iOS sau khi bật, và trạng thái sau: targets.enabled = true, 0 test case, không có suite nào) đều chưa kiểm chứng được. Cần một phiên chạy gửi được lời gọi HTTP tới máy chủ kiểm thử kèm mã phiên để chạy lại ca này.",
+      "screenshot_ref": "6bd6dcd1-b116-4601-90cc-1eba14bb56ce",
+      "duration_ms": 420000,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/fa4d4f410eb649e614cf9aa641b1fdc8c8748fe9479de2b66a0244eb7fe9cbe1.jpg",
+      "lineage": {
+        "attempt_id": "tat_937bb0e9-9639-48e1-81f1-343d58dc67e9",
+        "campaign_attempt_id": "attempt-a77587cc-8d32-4f8d-b144-d004aa493402",
+        "shard_id": "shard-8bef01d5d74ca2f4",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "cd29af63b82dd079834fbcbdd6a7cb205636c737da574d636c0c3a4cc85e2f9e",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "42861e3bbc008466514ff8126c43144e1356dcf97d0af69f9b655a1e70b754cb"
+      },
+      "definition_snapshot": {
+        "group": "F-122 — Mobile E2E Context Scan & Suite",
+        "test_case": {
+          "assertion_sha256": "cd29af63b82dd079834fbcbdd6a7cb205636c737da574d636c0c3a4cc85e2f9e",
+          "authored_session": "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8",
+          "expected": [
+            {
+              "checkpoint_no": 3,
+              "expected": "AC-29 Then (verbatim): opt-in tắt ⇒ `TARGET_DISABLED` (403), 0 subprocess `adb`, 0 dòng ghi ... Machine check: POST /targets/scan và /targets/suites đều trả 403 detail.code = TARGET_DISABLED.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-29 Then (verbatim): project/profile lạ ⇒ `NOT_FOUND` (404) ... Machine check: project lạ trả 404 detail.code = NOT_FOUND (pre-check tồn tại trước cổng opt-in).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-29 Then (verbatim): yêu cầu quét iOS ⇒ `UNSUPPORTED_PLATFORM` (501) ... Machine check: sau PUT opt-in 200, POST /targets/scan profile iOS trả 501 detail.code = UNSUPPORTED_PLATFORM.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 6,
+              "expected": "AC-29 Then (verbatim): ... 0 dòng ghi khi lỗi ... Machine check: state AFTER: targets.enabled = true; GET /projects/{project_id}/test-cases 0 case; không có SiteModel/suite nào được tạo.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-122",
+          "labels": [
+            "ci:F-122.rule.1",
+            "p9",
+            "uat"
+          ],
+          "name": "P9-F122-G1 — Cổng opt-in fail-closed trên /targets/scan và /targets/suites; iOS 501 sau khi bật (AC-29/31)",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; token loopback từ biến môi trường QA_ORCH_TOKEN. Project và profile tạo mới ở các bước đầu.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/feature-brief.md AC-29, AC-31; docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/qa/acceptance-map.json AC-29, AC-31"
+          },
+          "steps": [
+            {
+              "action": "Given: POST /projects {\"name\":\"P9 F122 G1\"}; lưu project_id.",
+              "no": 1
+            },
+            {
+              "action": "And: POST /targets/profiles kind android name p9-f122-g1-a config {\"app_ref\":\"com.example.p9app\",\"device_ref\":\"emulator-5554\"} → A; kind ios name p9-f122-g1-ios config {\"app_ref\":\"com.example.p9app\"} → I.",
+              "no": 2
+            },
+            {
+              "action": "When: POST /targets/scan body {\"project_id\":\"{project_id}\",\"profile_id\":\"{A}\"} khi targets.enabled chưa ghi; rồi POST /targets/suites body {\"project_id\":\"{project_id}\",\"profile_id\":\"{A}\",\"site_hash\":\"abc\"}.",
+              "no": 3
+            },
+            {
+              "action": "And: POST /targets/scan body {\"project_id\":\"p9-khong-ton-tai\",\"profile_id\":\"{A}\"}.",
+              "no": 4
+            },
+            {
+              "action": "And: PUT /settings/targets.enabled value true if_revision 0; rồi POST /targets/scan body {\"project_id\":\"{project_id}\",\"profile_id\":\"{I}\"}.",
+              "no": 5
+            },
+            {
+              "action": "Then: GET /settings/targets.enabled?scope=project&scope_id={project_id} và GET /projects/{project_id}/test-cases.",
+              "no": 6
+            }
+          ],
+          "tc_id": "P9-F122-UAT-G1",
+          "technique": "decision-table",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F122-UAT-P1",
+      "name": "P9-F122-P1 — Token gate 401 trước khi đọc thân trên /targets/scan, /targets/suites, /targets/profiles (AC-31)",
+      "status": "error",
+      "error": "Không thực hiện được bước nào của ca kiểm: phiên chạy không có khả năng gửi lời gọi HTTP (POST/GET kèm header Authorization và thân 17 KB) tới máy chủ kiểm thử tại http://127.0.0.1:8791. Công cụ gọi HTTP trực tiếp (http) không chạy được trong phiên này; trình duyệt chỉ được phép ở đúng trang http://localhost:1420/ và không cho chạy mã trang (evaluate bị chặn), nên không thể tạo project/profile hay gọi thiếu/sai bearer tới /targets/scan, /targets/suites, /targets/profiles để kiểm 3 kết quả mong đợi. Đã xác nhận máy chủ orchestrator ĐANG CHẠY và nghe tại http://127.0.0.1:8791/ (trang giao diện gọi GET /projects trả 200; tiến trình chạy với biến QA_ORCH_TOKEN, cổng 8791, origin http://localhost:1420) — vấn đề nằm ở khả năng gửi lời gọi HTTP của phiên chạy, không phải máy chủ chết. Chưa có quan sát nào cho các bước 1–4. Cần phiên chạy gửi được lời gọi HTTP tới http://127.0.0.1:8791 để chạy lại ca.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_92006352-6f7d-42af-a26d-9cd9b8c736b8",
+        "campaign_attempt_id": "attempt-6d5ca950-2225-4dbd-ba89-71a324033d9b",
+        "shard_id": "shard-8bef01d5d74ca2f4",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "068b9b08cb5d5bc682eec6d645d912faf684ad78f305ffae4c06683e3ba66b72",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "dc5b90a82fa903bc0d499f18ded99b02cc6bf226c6f0459676ee6e9b4428ef33"
+      },
+      "definition_snapshot": {
+        "group": "F-122 — Mobile E2E Context Scan & Suite",
+        "test_case": {
+          "assertion_sha256": "068b9b08cb5d5bc682eec6d645d912faf684ad78f305ffae4c06683e3ba66b72",
+          "authored_session": "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "AC-31 Then (verbatim): thiếu/sai token ⇒ 401 trước khi đọc thân ... Machine check: POST /targets/scan thiếu bearer trả 401; bearer sai + thân > 16 KiB trả 401 (không phải 413).",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "AC-31 Then (verbatim): thiếu/sai token ⇒ 401 trước khi đọc thân ... Machine check: POST /targets/suites thiếu bearer 401; GET /targets/profiles thiếu bearer 401.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "Machine check: state AFTER các lời gọi 401: targets.enabled = false (không bị ghi); profile p9-f122-p1 còn nguyên, không tạo profile/site model/suite mới.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-122",
+          "labels": [
+            "ci:F-122.permission.1",
+            "p9",
+            "uat"
+          ],
+          "name": "P9-F122-P1 — Token gate 401 trước khi đọc thân trên /targets/scan, /targets/suites, /targets/profiles (AC-31)",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; token loopback từ biến môi trường QA_ORCH_TOKEN. Project + profile Android tồn tại (tạo ở bước 1 bằng token hợp lệ).",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/feature-brief.md AC-31; docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/qa/acceptance-map.json AC-31"
+          },
+          "steps": [
+            {
+              "action": "Given: POST /projects {\"name\":\"P9 F122 P1\"}; POST /targets/profiles kind android name p9-f122-p1 config {\"app_ref\":\"com.example.p9app\",\"device_ref\":\"emulator-5554\"}; lưu project_id, profile_id.",
+              "no": 1
+            },
+            {
+              "action": "When: POST /targets/scan body hợp lệ KHÔNG Authorization; POST /targets/scan bearer sai \"p9-wrong-token\" với thân > 16 KiB (ví dụ 17000 byte).",
+              "no": 2
+            },
+            {
+              "action": "And: POST /targets/suites KHÔNG Authorization; GET /targets/profiles KHÔNG Authorization.",
+              "no": 3
+            },
+            {
+              "action": "Then: GET /settings/targets.enabled?scope=project&scope_id={project_id} và GET /targets/profiles?project_id={project_id} với token hợp lệ.",
+              "no": 4
+            }
+          ],
+          "tc_id": "P9-F122-UAT-P1",
+          "technique": "error-guessing",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F123-UAT-P1",
+      "name": "P9-F123-P1 — Token gate 401 trên /targets/profiles, /targets/snapshot, PUT settings targets.enabled; state không đổi (AC-13)",
+      "status": "skip",
+      "error": "Bỏ qua theo quyết định của người chạy ca: phiên này không gửi được lời gọi POST/PUT nào tới orchestrator tại 127.0.0.1:8791 và không được cấp token QA_ORCH_TOKEN, nên không thể tạo project/profile (bước 1), không thể kiểm 3 lời gọi thiếu bearer (POST /targets/profiles, POST /targets/snapshot, PUT /settings/targets.enabled) và không thể đọc lại trạng thái sau các lời gọi đó. Người chạy chọn bỏ qua thay vì cấp quyền truy cập + token. Observations thu được (chưa đủ để kết luận): orchestrator đang chạy và cổng token đang bật — các lời gọi không kèm bearer bị từ chối 401 {\"detail\":{\"code\":\"unauthorized\",\"expected\":\"bearer\"}} khi GET /targets/profiles, /settings/targets.enabled, /projects; /targets/snapshot chỉ nhận POST (405 khi GET).",
+      "executor": "agent",
+      "definition_snapshot": {
+        "group": "F-123 — Desktop Accessibility Scan & Suite",
+        "test_case": {
+          "assertion_sha256": "b934d8523dd9dddd04d1ac60c5a4275b77d78a5f7c306a06d27c0413cdc06476",
+          "authored_session": "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "AC-13 Then (verbatim) + Roles (verbatim): Feature không thêm route mạng; scan gọi nội bộ sau cổng opt-in; caller dùng token/route hiện có, không thêm quyền mới. Machine check: cả 3 lời gọi thiếu bearer (POST /targets/profiles, POST /targets/snapshot, PUT /settings/targets.enabled) đều trả 401 trước khi đọc thân/ghi.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "Machine check: state AFTER các lời gọi 401: targets.enabled = false (không bị ghi); profile p9-f123-p1 còn nguyên, không tạo thêm profile/snapshot nào.",
+              "no": 2
+            }
+          ],
+          "feature_id": "F-123",
+          "labels": [
+            "ci:F-123.permission.1",
+            "p9",
+            "uat"
+          ],
+          "name": "P9-F123-P1 — Token gate 401 trên /targets/profiles, /targets/snapshot, PUT settings targets.enabled; state không đổi (AC-13)",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; token loopback từ biến môi trường QA_ORCH_TOKEN. Project + profile desktop tồn tại (tạo ở bước 1 bằng token hợp lệ).",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/feature-brief.md AC-13 + Roles/Permissions; docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/acceptance-map.json AC-13"
+          },
+          "steps": [
+            {
+              "action": "Given: POST /projects {\"name\":\"P9 F123 P1\"}; POST /targets/profiles kind desktop name p9-f123-p1 config {\"app_ref\":\"p9-notepad\"}; lưu project_id, profile_id.",
+              "no": 1
+            },
+            {
+              "action": "When: POST /targets/profiles body desktop KHÔNG kèm Authorization; POST /targets/snapshot body {\"project_id\":\"{project_id}\",\"profile_id\":\"{profile_id}\"} KHÔNG kèm Authorization; PUT /settings/targets.enabled KHÔNG kèm Authorization.",
+              "no": 2
+            },
+            {
+              "action": "Then: GET /settings/targets.enabled?scope=project&scope_id={project_id} và GET /targets/profiles?project_id={project_id} với token hợp lệ.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F123-UAT-P1",
+          "technique": "error-guessing",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F123-UAT-R1",
+      "name": "P9-F123-R1 — Cổng opt-in fail-closed cho target desktop + chỉ 1 key targets.enabled + SCHEMA_VERSION=10 (AC-13/19)",
+      "status": "error",
+      "error": "Không thực thi được bước nào: trong phiên chạy này không gửi được lời gọi HTTP nào tới máy chủ kiểm thử (kênh http không phát hành được lời gọi nào), nên việc tạo dự án \"P9 F123 R1\", profile desktop, các lời gọi GET /settings/targets.enabled, /settings/schema, POST /targets/snapshot, GET /healthz, GET /openapi.json và kiểm tra trạng thái sau đó đều chưa chạy. Không có quan sát nào cho 4 kết quả mong đợi; môi trường đã xác nhận sẵn sàng (orchestrator chạy tại http://127.0.0.1:8791, DB tạm).",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_d6e6889d-677f-4330-a6ca-37c2272e6502",
+        "campaign_attempt_id": "attempt-e827070c-38c1-4884-9345-1bbe5d6f01fc",
+        "shard_id": "shard-8bef01d5d74ca2f4",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "7e0103ee8e08edc103755cde5492fe90959d309efca7f819e3605f2a44339f9b",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "02690ddee6f3d674806ee6b89701abc142283e4d39ed1025818712dff114388c"
+      },
+      "definition_snapshot": {
+        "group": "F-123 — Desktop Accessibility Scan & Suite",
+        "test_case": {
+          "assertion_sha256": "7e0103ee8e08edc103755cde5492fe90959d309efca7f819e3605f2a44339f9b",
+          "authored_session": "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8",
+          "expected": [
+            {
+              "checkpoint_no": 3,
+              "expected": "AC-13 Then (verbatim): `TARGET_SETTING_KEYS` vẫn đúng `(\"targets.enabled\",)` default `false` (không thêm setting key). Machine check: GET /settings/targets.enabled scope project 200 value = false; /settings/schema chỉ có đúng 1 key targets.enabled (bool, default false), không key targets.* nào khác.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-13 Then (verbatim): opt-in tắt ⇒ `TargetError(\"TARGET_DISABLED\")` 403 trước profile read/snapshot/DB write (0 spawn, 0 row `site_models`/`test_suites`/`suite_cases`, 0 artifact) ... Machine check: POST /targets/snapshot trả 403 detail.code = TARGET_DISABLED.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-19 Then (verbatim): `DesktopScanResult` ... `SCHEMA_VERSION = 10` không đổi, 0 migration mới ... Machine check: GET /healthz 200 schema_version = 10; /openapi.json không có route scan desktop mới (không path chứa \"desktop\").",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 6,
+              "expected": "AC-13 Then (verbatim): ... 0 spawn, 0 row `site_models`/`test_suites`/`suite_cases`, 0 artifact ... Machine check: state AFTER: targets.enabled vẫn false; GET /projects/{project_id}/test-cases 0 case; 0 SideEffect/site model.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-123",
+          "labels": [
+            "ci:F-123.rule.1",
+            "p9",
+            "uat"
+          ],
+          "name": "P9-F123-R1 — Cổng opt-in fail-closed cho target desktop + chỉ 1 key targets.enabled + SCHEMA_VERSION=10 (AC-13/19)",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; token loopback từ biến môi trường QA_ORCH_TOKEN. F-123 không thêm route HTTP cho scan_desktop_app (Out of Scope: 'route/CLI/HTTP mới cho scan'); case kiểm cổng opt-in tương đương qua route target desktop sẵn có /targets/snapshot + settings + /healthz.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/feature-brief.md AC-13, AC-19; docs/modules/M-022-desktop-target/_features/F-123-desktop-e2e-scan/qa/acceptance-map.json AC-13, AC-19"
+          },
+          "steps": [
+            {
+              "action": "Given: POST /projects {\"name\":\"P9 F123 R1\"} với header Authorization: Bearer <token loopback từ biến môi trường QA_ORCH_TOKEN>; lưu project_id.",
+              "no": 1
+            },
+            {
+              "action": "And: POST /targets/profiles {\"project_id\":\"{project_id}\",\"kind\":\"desktop\",\"name\":\"p9-f123-r1\",\"config\":{\"app_ref\":\"p9-notepad\"}}; lưu profile_id.",
+              "no": 2
+            },
+            {
+              "action": "And: GET /settings/targets.enabled?scope=project&scope_id={project_id}; GET /settings/schema lọc key bắt đầu \"targets.\".",
+              "no": 3
+            },
+            {
+              "action": "When: POST /targets/snapshot body {\"project_id\":\"{project_id}\",\"profile_id\":\"{profile_id}\"} khi targets.enabled=false.",
+              "no": 4
+            },
+            {
+              "action": "And: GET /healthz; GET /openapi.json lọc path chứa \"desktop\".",
+              "no": 5
+            },
+            {
+              "action": "Then: GET /settings/targets.enabled?scope=project&scope_id={project_id} và GET /projects/{project_id}/test-cases.",
+              "no": 6
+            }
+          ],
+          "tc_id": "P9-F123-UAT-R1",
+          "technique": "decision-table",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F126-UAT-J1",
+      "name": "F-126-J1 — LedgeredClient ghi 1 row llm_usage kèm tier chuẩn hoá; role_model_stats trả entry (role,model) sắp tăng dần với calls/error_rate/tokens/cost_usd/cost_per_token/tiers; cost 2/8 + 1000/500 ⇒ 0.006 và 0.000004",
+      "status": "error",
+      "error": "Không thực thi được bước nào của ca. Ca yêu cầu chạy mã Python trên seam app/llm/usage.py của services/agent-orchestrator: tạo DB tạm với bảng llm_usage 16 cột, dùng provider giả lập và bảng giá 2/8 USD/Mtok cho model priced-a, gọi LedgeredClient 3 lần (2 thành công, 1 lỗi 400), đọc các row llm_usage mới, rồi gọi role_model_stats để đối chiếu tier, thứ tự sắp xếp và cost. Phiên chạy này không có khả năng chạy Python/pytest — shell của phiên chỉ được phép các lệnh tra cứu (tính hash, truy vấn), mọi lệnh python đều bị từ chối ngay trước khi chạy. Mục tiêu web http://localhost:1420/ là giao diện AI QA Test Studio (Test Explorer, workspace Test Case ISO 29119, Agent Stream) — ảnh chụp cho thấy không có bất kỳ màn hình nào hiển thị row llm_usage hay kết quả role_model_stats, nên không quan sát được 3 kết quả mong đợi (3 row tier=\"2\"; cost 0.006 và cost_per_token 0.000004; entry calls=3/failed_calls=1/error_rate=1/3/cost_usd=0.012 và alias browser_coder tier \"3\", roleless tier \"unassigned\"). Cần một môi trường chạy được Python/pytest trên services/agent-orchestrator (ví dụ qa-engineer chạy pytest test_usage_tier_ledger.py) để chạy lại ca.",
+      "screenshot_ref": "1bbb566b-c890-423e-afe8-921ecdb5119f",
+      "duration_ms": 0,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/fa4d4f410eb649e614cf9aa641b1fdc8c8748fe9479de2b66a0244eb7fe9cbe1.jpg",
+      "lineage": {
+        "attempt_id": "tat_64102334-32ad-4e3d-99b9-15fc9c366e24",
+        "campaign_attempt_id": "attempt-07e419d3-c8d5-47a8-9c21-44e55b7bd632",
+        "shard_id": "shard-8bef01d5d74ca2f4",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "79934872ebaff05a246c14a7c95efbb8ba81a849401f23832fde56966dc4a6a7",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "ed71056d0c070ef60abbf4fe454fadec5a96171caca70cdf214b9fa2d0074d72"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-126 Usage & Cost Ledger by Routing Tier",
+        "test_case": {
+          "assertion_sha256": "79934872ebaff05a246c14a7c95efbb8ba81a849401f23832fde56966dc4a6a7",
+          "authored_session": "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be",
+          "expected": [
+            {
+              "checkpoint_no": 1,
+              "expected": "F-126 AC-19 Then: mỗi row llm_usage ghi kèm tier chuẩn hoá; giá trị hợp lệ \"1\"..\"4\" giữ nguyên, còn lại (rỗng/None/sai kiểu/ngoài miền/không khớp regex) lưu \"unassigned\" thay vì lỗi; cột tier có trên surface 16 cột. Machine check: 3 row mới đều có tier=\"2\" (2 thành công + 1 failed); role=\"test_architect\". F-126 AC-22 Then: cost_usd = tokens_in × giá_in + tokens_out × giá_out tính bằng Decimal/Python, không SQL aggregate; role_model_stats trả entry theo cặp (role, model) sắp tăng dần theo (role, model). Machine check: cost 1000×2/1e6 + 500×8/1e6 = 0.006 USD; cost_per_token = 0.006/1500 = 0.000004.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "F-126 AC-23 Then: role_model_stats trả list entry {role, model, calls, failed_calls, error_rate, tokens_in, tokens_out, tokens_estimated_calls, cost_usd, cost_per_token, tiers} cộng bằng Python trên các row lọc được; model có bất kỳ row token > 0 nào không có pricing ⇒ cost_usd và cost_per_token của nhóm đó = null (không lấy 0 thay thế); row 0 token đóng góp 0 kể cả khi chưa có giá; tổng token = 0 ⇒ cost_per_token = null. Machine check: entry test_architect/priced-a có calls=3, failed_calls=1, error_rate=1/3, tokens_in=2000, tokens_out=1000, tokens_estimated_calls đếm đúng, cost_usd=0.012, cost_per_token=0.000004, tiers chứa \"2\" (có phản ánh failed).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-126 AC-19 Then: mỗi row llm_usage ghi kèm tier chuẩn hoá; F-126 AC-23 Then: role_model_stats trả list entry … tiers. Machine check: alias browser_coder ghi tier=\"3\" với role canonical optimizer; roleless ghi tier=\"unassigned\"; stats sắp xếp tất định theo (role, model), tiers chỉ gồm các tier thực có trong nhóm.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-126",
+          "labels": [
+            "ci:F-126.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-126-J1 — LedgeredClient ghi 1 row llm_usage kèm tier chuẩn hoá; role_model_stats trả entry (role,model) sắp tăng dần với calls/error_rate/tokens/cost_usd/cost_per_token/tiers; cost 2/8 + 1000/500 ⇒ 0.006 và 0.000004",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Seam app/llm/usage.py của services/agent-orchestrator (như tests/test/test_usage_tier_ledger.py, harness usage_oracle_support) trên DB tạm surface 16 cột llm_usage (ALTER TABLE llm_usage ADD COLUMN tier TEXT NOT NULL DEFAULT 'unassigned'): provider scripted transport; pricing 2 USD/Mtok input và 8 USD/Mtok output cho model priced-a; run_step gọi LedgeredClient với CallContext(role=\"test_architect\", tier=\"2\") (và alias role browser_coder → optimizer tier \"3\").",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/feature-brief.md AC-19, AC-21, AC-22, AC-23; docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/acceptance-map.json; docs/modules/M-029-model-usage/_features/F-126-usage-tier-cost-ledger/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given chạy 2 call thành công qua LedgeredClient (role test_architect tier \"2\", model priced-a: 1000 token in, 500 token out) và 1 call lỗi (400) cùng role/tier; đọc các row llm_usage mới.",
+              "no": 1
+            },
+            {
+              "action": "When gọi role_model_stats(conn, project_id, run_id, role=None, tier=None) và lọc role=\"test_architect\"; rồi lọc thêm tier=\"2\"; đổi thứ tự chèn dữ liệu (model z trước, model a sau) và gọi lại.",
+              "no": 2
+            },
+            {
+              "action": "Then gọi seam ledger với CallContext(role=\"browser_coder\", tier=\"3\") và một call roleless; đọc tier đã ghi và gọi lại role_model_stats để đối chiếu tiers set.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F126-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be"
+          ]
+        }
+      }
+    },
+    {
+      "tc_id": "P9-F127-UAT-J1",
+      "name": "F-127-J1 — POST /eval/cross-model khi evaluation.cross_model.enabled=true: judge chạy trên binding model khác generator; verdict thấp ⇒ review_flag + payload_json.review_flag = ASSUMPTION_NEEDS_REVIEW (1 transaction, field khác nguyên) + regeneration_hint; aligned ≥0.7 ⇒ không đổi flag; không tự xóa cờ",
+      "status": "error",
+      "error": "Không thực hiện được bước nào của case trong môi trường này: (1) bộ kiểm thử harness F-127 (test_cross_model_evaluator.py trên DB tạm) không chạy được — phiên này không được cấp quyền chạy lệnh kiểm thử bằng dòng lệnh và không có công cụ chạy test riêng; (2) không được cấp token API (QA_ORCH_TOKEN) nên không gọi được POST /eval/cross-model; (3) giao diện http://localhost:1420/ không có dữ liệu mẫu: 'Chưa chọn dự án', 'Chưa có Story/Scenario/Test Case nào' — tiền kiện (project A, case-low/case-high, binding gen-a/judge-b) không tồn tại. Các giá trị cần kiểm (payload_json.review_flag, field khác nguyên vẹn, số dòng llm_usage, regeneration_hint) không quan sát được bằng công cụ của phiên này. Không có kết quả nào được xác nhận; không có giao dịch dở nào được tạo.",
+      "screenshot_ref": "9e66d497-d7c0-4072-a7aa-7fede62b2f32",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/fa4d4f410eb649e614cf9aa641b1fdc8c8748fe9479de2b66a0244eb7fe9cbe1.jpg",
+      "lineage": {
+        "attempt_id": "tat_390b0e98-b787-4386-9ec3-7cc2b8cbf430",
+        "campaign_attempt_id": "attempt-ec0b064a-6546-47f6-881d-fb81fed3c97d",
+        "shard_id": "shard-3ab427aa80a84b8e",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "9409888f057c27719d2248f0c46d8f39414020e92bd2fde3b6db6768d38a7d53",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "0933c758b1dac5438bb4a01cfa5730bb6a0c249beaab4a467f28a4e38ab1810a"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-127 Cross-Model Evaluator",
+        "test_case": {
+          "assertion_sha256": "9409888f057c27719d2248f0c46d8f39414020e92bd2fde3b6db6768d38a7d53",
+          "authored_session": "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be",
+          "expected": [
+            {
+              "checkpoint_no": 1,
+              "expected": "F-127 AC-14 Then: khi cờ evaluation.cross_model.enabled bật, POST /eval/cross-model chấm các case qua model judge khác generator_model (evaluator_model ≠ generator_model), dùng requirement chunks cùng project đã mask; F-127 AC-17 Then: verdict thấp ⇒ test_cases.review_flag = ASSUMPTION_NEEDS_REVIEW và payload_json.review_flag cùng giá trị, ghi một giao dịch, không sửa field khác; regeneration_hint không rỗng. Machine check: 200; response có generator_model=\"gen-a\", evaluator_model=\"judge-b\"; case-low flag cả hai nơi == ASSUMPTION_NEEDS_REVIEW, field khác (title/steps/test_data) byte-identical; payload_json case-high đổi nội dung? không — case-high giữ nguyên; hint case-low không rỗng.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 2,
+              "expected": "F-127 AC-17 Then: verdict aligned confidence ≥0.7 (high) ⇒ không đổi flag; không tự xóa cờ đã có; 1 row llm_usage mỗi judge call. Machine check: case-high review_flag không đổi, regeneration_hint rỗng; llm_usage tăng đúng số judge call (role evaluator, provider+model judge-b); response không chứa prompt/response/secret thô.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-127 AC-17 Then: F-127 không bao giờ tự xóa ASSUMPTION_NEEDS_REVIEW. Machine check: case đã có cờ + verdict aligned/cao ⇒ cờ vẫn ASSUMPTION_NEEDS_REVIEW sau khi chấm; 0 transaction dở.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-127",
+          "labels": [
+            "ci:F-127.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-127-J1 — POST /eval/cross-model khi evaluation.cross_model.enabled=true: judge chạy trên binding model khác generator; verdict thấp ⇒ review_flag + payload_json.review_flag = ASSUMPTION_NEEDS_REVIEW (1 transaction, field khác nguyên) + regeneration_hint; aligned ≥0.7 ⇒ không đổi flag; không tự xóa cờ",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Harness tests/test/test_cross_model_evaluator.py (app HTTP + DB tạm, token QA_ORCH_TOKEN): project A có requirement chunks trong document_chunks_fts và 2 case sinh (case-low: steps/test_data có sentinel; case-high); role test_architect bind model gen-a (generator), role optimizer bind model judge-b; scripted transport trả verdict JSON (misunderstood 0.9 cho case-low, aligned 0.9 cho case-high, có regeneration_hint); evaluation.cross_model.enabled=true qua PUT /settings/evaluation.cross_model.enabled.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/feature-brief.md AC-14, AC-17; docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/qa/acceptance-map.json; docs/modules/M-030-work-evaluation/_features/F-127-evaluator-cross-model/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given bật evaluation.cross_model.enabled=true; ghi snapshot test_cases (review_flag, payload_json) hai case; chạy POST /eval/cross-model {project_id: \"A\", case_ids: [\"case-low\", \"case-high\"]} với token.",
+              "no": 1
+            },
+            {
+              "action": "When đọc response (verdict/confidence/generator_model/evaluator_model/requirement_chunk_ids/regeneration_hint); đọc lại test_cases, payload_json, llm_usage.",
+              "no": 2
+            },
+            {
+              "action": "Then đặt trước cờ ASSUMPTION_NEEDS_REVIEW cho một case rồi chạy verdict aligned; xác nhận cờ không bị xóa.",
+              "no": 3
+            }
+          ],
+          "tc_id": "P9-F127-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_3cc41e17afb169462e26487a36106834b7c6289a9efb9f1a7a0200e2d0de55be"
           ]
         }
       }

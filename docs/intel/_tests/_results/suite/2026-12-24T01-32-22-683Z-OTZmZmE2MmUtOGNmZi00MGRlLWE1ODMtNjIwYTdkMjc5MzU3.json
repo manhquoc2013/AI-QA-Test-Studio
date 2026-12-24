@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "OTZmZmE2MmUtOGNmZi00MGRlLWE1ODMtNjIwYTdkMjc5MzU3",
+  "payload_hash": "4db7a2cf1d15d2cc8e60e53fc1a5e118f7a1f3a7f29556cc761277ba035f71c8",
+  "run_at": "2026-12-24T01:34:50.829Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a52a363ffeGT8WF7Rzo2Ycd2",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "http://localhost:1420/",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F108-UAT-J1",
+      "name": "F-108-J1 — Tạo/đọc/list suite, thêm case theo thứ tự, chạy suite thành campaign designed, PATCH và DELETE giữ test case",
+      "status": "error",
+      "error": "Không thực hiện được bước nào của ca. Orchestrator http://127.0.0.1:8791 có phản hồi nhưng trả 401 với nội dung {\"detail\":{\"code\":\"unauthorized\",\"expected\":\"bearer\"}} tại GET /projects/proj-p9-a/suites — mọi lời gọi /suites* đều yêu cầu token Bearer, mà lượt chạy này không được cấp token nào (biến duy nhất là baseUrl; QA_ORCH_TOKEN không có). Target được phép của lượt chạy là http://localhost:1420/ — đó là giao diện ứng dụng 'AI QA Test Studio', không phục vụ API /suites*. Do không đọc được dữ liệu nên cũng không xác nhận được dữ liệu mẫu proj-p9-a (C1, C2, C3) đã được nạp chưa. Chưa quan sát được bất kỳ kết quả mong đợi nào: (1) tạo suite trả 201 với criteria_json {} và case_count 0; (2) cases đúng thứ tự gửi C3, C1, C2 với order_no 0,1,2; (3) campaign designed với run_ids []; (4) PATCH cập nhật description và DELETE trả 200 {deleted: <suite_id>} với GET sau đó 404 mà test case C1, C2, C3 còn nguyên. Cần: cấp token Bearer cho lượt chạy, cho phép origin orchestrator, và nạp dữ liệu mẫu rồi chạy lại.",
+      "screenshot_ref": "1a2ea660-c045-4b06-a672-cf1627a987ef",
+      "duration_ms": 0,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/cf1fba35702c08d741e770f7e1787b24d591449dddfe8d9c0c05ae494ee468bf.jpg",
+      "lineage": {
+        "attempt_id": "tat_4e13e75d-86d5-4df8-b8da-92105e7bdc56",
+        "campaign_attempt_id": "attempt-ee28b139-b1ed-44d8-abe5-b535626b7617",
+        "shard_id": "shard-ef813838d84b5747",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "8f014ba02ce8445dfad5e786e046315cf4751e35b60bd78d5b5806d4d35e21eb",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "4c1402fbc06446938c4835e743e2069d14a32de1c90cac6ffc4141bdf91343d8"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-108 TestSuite Entity & Suite Runs",
+        "test_case": {
+          "assertion_sha256": "8f014ba02ce8445dfad5e786e046315cf4751e35b60bd78d5b5806d4d35e21eb",
+          "authored_session": "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "F-108 AC-1 Then: tạo trả 201 kèm `{id, project_id, name, description, criteria_json, created_at, updated_at}` (ghi bảng `test_suites`, `criteria_json` mặc định `{}`); suite mới có `case_count=0, cases=[]`. Machine check: POST trả 201 với criteria_json {} và case_count 0; GET /suites/{suite_id}?project_id=proj-p9-a trả đúng suite mới cases [] case_count 0.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-108 AC-3 Then: POST thêm all-or-nothing theo đúng thứ tự gửi, append sau max `order_no` hiện có, trả 200/201 kèm danh sách case cập nhật (suite object hoặc `{suite_id, items:[...]}`, có `case_id`/`order_no`); cases sắp theo `order_no, case_id`. Machine check: GET /projects/proj-p9-a/suites trả đúng 1 suite với cases [{case_id:\"C3\",order_no:0},{case_id:\"C1\",order_no:1},{case_id:\"C2\",order_no:2}] (đúng thứ tự gửi, không alphabet), case_count=3 == len(cases).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "F-108 AC-4 Then: gọi `CampaignService.design(project_id, case_ids)` với đúng danh sách case theo `order_no, case_id`, trả 201 `{campaign_id, project_id, status:\"designed\", case_count, case_ids, run_ids: []}` (campaign `designed` chưa spawn run nên `run_ids` rỗng); campaign ở trạng thái `designed`, không tự `start`, không spawn runner. Machine check: POST /suites/{suite_id}/run trả 201 project_id \"proj-p9-a\", status \"designed\", case_count 3, case_ids [\"C3\",\"C1\",\"C2\"], run_ids []; GET /projects/proj-p9-a/runs có campaign_id đó ở trạng thái designed.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "F-108 AC-2 Then: PATCH cập nhật đúng các trường gửi (ít nhất 1 trường), giữ `id`/`project_id`/`created_at`, bump `updated_at`, trả suite sau cập nhật; DELETE trả 200 kèm `{deleted: suite_id}`, xoá suite + membership (FK CASCADE) nhưng không xoá test case/story/scenario, GET sau đó 404. Machine check: sau PATCH description đổi, name giữ nguyên, id/project_id/created_at giữ nguyên, updated_at không giảm; DELETE trả 200 {deleted: <suite_id>}; GET /suites/{suite_id}?project_id=proj-p9-a trả 404; GET /projects/proj-p9-a/test-cases vẫn có C1, C2, C3.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-108",
+          "labels": [
+            "ci:F-108.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-108-J1 — Tạo/đọc/list suite, thêm case theo thứ tự, chạy suite thành campaign designed, PATCH và DELETE giữ test case",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791 với token loopback từ QA_ORCH_TOKEN (mọi lời gọi HTTP mang Authorization: Bearer <token>). Fixture DB seed trước khi chạy: project proj-p9-a có test case C1, C2, C3 và chưa có suite nào; project proj-p9-b có test case C9. Ca ở tầng HTTP API /suites* với fixture đã seed, không ghi SQL trong bước.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-032-test-suite-assertion/_features/F-108-test-suite-entity/feature-brief.md AC-1..AC-4; qa/acceptance-map.json AC-1..AC-4; qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given xác nhận proj-p9-a chưa có suite: GET /projects/proj-p9-a/suites",
+              "no": 1
+            },
+            {
+              "action": "When POST /projects/proj-p9-a/suites body {\"name\":\"Bộ hồi quy P9\"}; lưu suite_id; rồi GET /suites/{suite_id}?project_id=proj-p9-a",
+              "no": 2
+            },
+            {
+              "action": "And POST /suites/{suite_id}/cases body {\"project_id\":\"proj-p9-a\",\"case_ids\":[\"C3\",\"C1\",\"C2\"]}; rồi GET /projects/proj-p9-a/suites",
+              "no": 3
+            },
+            {
+              "action": "And POST /suites/{suite_id}/run body {\"project_id\":\"proj-p9-a\"}; lưu campaign_id; rồi GET /projects/proj-p9-a/runs",
+              "no": 4
+            },
+            {
+              "action": "And PATCH /suites/{suite_id} body {\"project_id\":\"proj-p9-a\",\"description\":\"Mô tả cập nhật\"}; đọc lại suite; rồi DELETE /suites/{suite_id}?project_id=proj-p9-a; gọi GET /suites/{suite_id}?project_id=proj-p9-a và GET /projects/proj-p9-a/test-cases",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F108-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21"
+          ]
+        }
+      }
+    }
+  ]
+}

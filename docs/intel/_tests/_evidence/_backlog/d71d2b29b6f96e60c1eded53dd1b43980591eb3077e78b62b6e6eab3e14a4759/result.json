@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "NGM0ZWU5NTAtMWFmNy00N2MxLTgwMzYtYzdlMTc0ODdmZTlk",
+  "payload_hash": "eedbca01f28f617f6375f90dbf860e1f6f7b7b9586edc9d53982d23c3fc6c914",
+  "run_at": "2026-12-24T01:46:27.834Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a46132effe8lHkSApnmrieHP",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F117-UAT-B1",
+      "name": "F-117-B1 — Resume không plan dựng lại từ memory: bỏ qua DONE, không nhân bản (run_id, step_index); memory tắt/không plan ⇒ KeyError",
+      "status": "error",
+      "error": "Không thực hiện được bước nào của case: case yêu cầu chạy mã Python trong thư mục services/agent-orchestrator (dựng Orchestrator với cơ sở dữ liệu tạm, chạy run \"R-AC28\", gọi resume không truyền plan, rồi truy vấn bảng task_steps và bảng memory), nhưng phiên chạy này không có quyền thực thi Python — lệnh chạy Python bị chính sách quyền của phiên từ chối (chỉ được phép các lệnh kiểm tra hash và truy vấn service/registry). Hành vi này cũng không quan sát được qua giao diện http://localhost:1420/ hay qua HTTP: không có cách nào đưa hàm step_action tùy biến ném RuntimeError tại bước 1 hay gọi resume từ trong tiến trình qua UI. Vì vậy chưa kiểm được bất kỳ kết quả mong đợi nào của AC-28 (khung screenshot đính kèm cho thấy trang mục tiêu chỉ là giao diện Test Studio trống, không có điểm nào để chạy kịch bản này). Cần một môi trường chạy được Python/pytest trong thư mục dịch vụ, hoặc cấp quyền thực thi mã Python cho phiên chạy.",
+      "screenshot_ref": "c59a5ab8-d60d-45fe-85ad-6773cd7585b0",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/fa4d4f410eb649e614cf9aa641b1fdc8c8748fe9479de2b66a0244eb7fe9cbe1.jpg",
+      "lineage": {
+        "attempt_id": "tat_93829bae-f01d-4e32-8a5f-b2921d241f55",
+        "campaign_attempt_id": "attempt-2de7683a-b634-4c8b-a766-027239b542a6",
+        "shard_id": "shard-5466bb9a3dc681a6",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "9999ff0f2c72d01fdb3f03246dd768ade70c3fa4c469272037232844e800acb6",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "53c70aff9379a94551d98d8db1dc736fb04e2fa7223e3ba8aeb6273dad84358b"
+      },
+      "definition_snapshot": {
+        "group": "M-004 / F-117 — Dynamic Agent Planning (Orchestrator)",
+        "test_case": {
+          "assertion_sha256": "9999ff0f2c72d01fdb3f03246dd768ade70c3fa4c469272037232844e800acb6",
+          "authored_session": "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f",
+          "expected": [
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-28 Then: Orchestrator recall plan đã lưu cho `project_id` đó từ project memory, dựng lại đúng danh sách step có thứ tự và chạy tiếp tại step đầu tiên chưa `DONE`, không bao giờ chạy lại step `DONE` và không tạo dòng thứ hai cho mỗi `(run_id, step_index)`; một batch sau gọi `recall(connection, project_id, query, settings=...)` với văn bản mục tiêu con nhận được dòng plan đã lưu. Machine check: resumed.status DONE, skipped (0,), executed (1,2); recorder nhận [(\"run smoke suite\",1,\"R-AC28:01\"),(\"publish report\",2,\"R-AC28:02\")]; task_steps cuối [DONE,DONE,DONE] step_index [0,1,2] step_name == names; mỗi cặp (run_id, step_index) chỉ 1 dòng; số dòng plan memory của run vẫn == 1; recall trả hit id == id dòng plan, source_kind \"orchestrator_plan\", source_id \"R-AC28\".",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-28 Then (memory tắt/không có plan): Given memory tắt hoặc không có plan cho run, when `resume(run_id)` không truyền plan, then giữ `KeyError` như F-028. Machine check: resume memory tắt → KeyError; run lạ → KeyError; run không có plan memory → KeyError; run có plan memory nhưng không truyền step_action → ValueError; run chạy memory tắt tạo 0 dòng project_memories và resume không plan → KeyError.",
+              "no": 2
+            }
+          ],
+          "feature_id": "F-117",
+          "labels": [
+            "ci:F-117.state.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-117-B1 — Resume không plan dựng lại từ memory: bỏ qua DONE, không nhân bản (run_id, step_index); memory tắt/không plan ⇒ KeyError",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Python 3.12 cwd services/agent-orchestrator; DB tạm + migrate; project_id; MemorySettings(enabled=True); ba tên step [\"inspect login\",\"run smoke suite\",\"publish report\"]; run \"R-AC28\" chạy lần đầu với step_action ném RuntimeError tại index 1.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/feature-brief.md AC-28; docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/acceptance-map.json AC-28; docs/modules/M-004-agent-runtime/_features/F-117-dynamic-agent-planning/qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given chạy Orchestrator(repository, events=RecordingBus(), settings=MemorySettings(enabled=True)).run_dynamic(\"R-AC28\", project_id=project_id, intent=\"verify the checkout flow\", planner=_static_planner(names), step_action=crash_index_1) → report FAILED, task_steps [DONE, FAILED, PENDING].",
+              "no": 1
+            },
+            {
+              "action": "When dựng Orchestrator mới (cache plan trong tiến trình rỗng, cùng settings enabled) và gọi fresh.resume(\"R-AC28\", step_action=recorder) KHÔNG truyền plan.",
+              "no": 2
+            },
+            {
+              "action": "And gọi app.memory.recall.recall(connection, project_id, \"inspect login\", settings=...) và kiểm bảng task_steps có nhóm (run_id, step_index) trùng không.",
+              "no": 3
+            },
+            {
+              "action": "And gọi resume không plan cho biến thể: settings tắt; run id lạ; run không có plan memory (chỉ execution_runs RUNNING); run có task_steps explicit path không có plan memory; run chạy memory tắt rồi resume memory tắt.",
+              "no": 4
+            },
+            {
+              "action": "Then đối chiếu báo cáo resume, task_steps, memory row và exception các biến thể không hợp lệ.",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F117-UAT-B1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_a4f72db70ccf1d55b6681fe489ae4b2f0eea3b8f0d71462be3f321457ee8755f"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "ODUyMDE0NWYtMDQ0Ny00NWE1LTg5ODQtNGY4NzE2YmRmYjhi",
+  "payload_hash": "a466c60de20afc30d6d807f9c2897863f95eb2f413828ed80cdb8958c9ad829e",
+  "run_at": "2026-12-24T01:50:07.892Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a45413dffexMrCGjLTq0gsI1",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F122-UAT-G1",
+      "name": "P9-F122-G1 — Cổng opt-in fail-closed trên /targets/scan và /targets/suites; iOS 501 sau khi bật (AC-29/31)",
+      "status": "error",
+      "error": "Không thực thi được bước nào: trong phiên chạy này không gửi được lời gọi HTTP nào tới máy chủ kiểm thử (kênh http không phát hành được lời gọi nào), nên việc tạo dự án \"P9 F122 G1\", hai profile, các lời gọi POST /targets/scan và POST /targets/suites, PUT /settings/targets.enabled và các lời gọi kiểm tra trạng thái đều chưa chạy. Không có quan sát nào cho 4 kết quả mong đợi; môi trường đã xác nhận sẵn sàng (orchestrator chạy tại http://127.0.0.1:8791, DB tạm).",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_10f39f17-c71a-45b2-8ca3-696e40a0d26a",
+        "campaign_attempt_id": "attempt-e827070c-38c1-4884-9345-1bbe5d6f01fc",
+        "shard_id": "shard-8bef01d5d74ca2f4",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "cd29af63b82dd079834fbcbdd6a7cb205636c737da574d636c0c3a4cc85e2f9e",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "1aad921ce015afd08ffb9f5e5b002610eb13deba7e30b8c1bd7f5f8169ca09e7"
+      },
+      "definition_snapshot": {
+        "group": "F-122 — Mobile E2E Context Scan & Suite",
+        "test_case": {
+          "assertion_sha256": "cd29af63b82dd079834fbcbdd6a7cb205636c737da574d636c0c3a4cc85e2f9e",
+          "authored_session": "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8",
+          "expected": [
+            {
+              "checkpoint_no": 3,
+              "expected": "AC-29 Then (verbatim): opt-in tắt ⇒ `TARGET_DISABLED` (403), 0 subprocess `adb`, 0 dòng ghi ... Machine check: POST /targets/scan và /targets/suites đều trả 403 detail.code = TARGET_DISABLED.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "AC-29 Then (verbatim): project/profile lạ ⇒ `NOT_FOUND` (404) ... Machine check: project lạ trả 404 detail.code = NOT_FOUND (pre-check tồn tại trước cổng opt-in).",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "AC-29 Then (verbatim): yêu cầu quét iOS ⇒ `UNSUPPORTED_PLATFORM` (501) ... Machine check: sau PUT opt-in 200, POST /targets/scan profile iOS trả 501 detail.code = UNSUPPORTED_PLATFORM.",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 6,
+              "expected": "AC-29 Then (verbatim): ... 0 dòng ghi khi lỗi ... Machine check: state AFTER: targets.enabled = true; GET /projects/{project_id}/test-cases 0 case; không có SiteModel/suite nào được tạo.",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-122",
+          "labels": [
+            "ci:F-122.rule.1",
+            "p9",
+            "uat"
+          ],
+          "name": "P9-F122-G1 — Cổng opt-in fail-closed trên /targets/scan và /targets/suites; iOS 501 sau khi bật (AC-29/31)",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Orchestrator chạy tại http://127.0.0.1:8791; token loopback từ biến môi trường QA_ORCH_TOKEN. Project và profile tạo mới ở các bước đầu.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/feature-brief.md AC-29, AC-31; docs/modules/M-021-mobile-target-core/_features/F-122-mobile-e2e-scan/qa/acceptance-map.json AC-29, AC-31"
+          },
+          "steps": [
+            {
+              "action": "Given: POST /projects {\"name\":\"P9 F122 G1\"}; lưu project_id.",
+              "no": 1
+            },
+            {
+              "action": "And: POST /targets/profiles kind android name p9-f122-g1-a config {\"app_ref\":\"com.example.p9app\",\"device_ref\":\"emulator-5554\"} → A; kind ios name p9-f122-g1-ios config {\"app_ref\":\"com.example.p9app\"} → I.",
+              "no": 2
+            },
+            {
+              "action": "When: POST /targets/scan body {\"project_id\":\"{project_id}\",\"profile_id\":\"{A}\"} khi targets.enabled chưa ghi; rồi POST /targets/suites body {\"project_id\":\"{project_id}\",\"profile_id\":\"{A}\",\"site_hash\":\"abc\"}.",
+              "no": 3
+            },
+            {
+              "action": "And: POST /targets/scan body {\"project_id\":\"p9-khong-ton-tai\",\"profile_id\":\"{A}\"}.",
+              "no": 4
+            },
+            {
+              "action": "And: PUT /settings/targets.enabled value true if_revision 0; rồi POST /targets/scan body {\"project_id\":\"{project_id}\",\"profile_id\":\"{I}\"}.",
+              "no": 5
+            },
+            {
+              "action": "Then: GET /settings/targets.enabled?scope=project&scope_id={project_id} và GET /projects/{project_id}/test-cases.",
+              "no": 6
+            }
+          ],
+          "tc_id": "P9-F122-UAT-G1",
+          "technique": "decision-table",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_f2f1ecb0b3a2f8711e93de58928ebb6e51fd7a8694f6a1e7473599e9d16373a8"
+          ]
+        }
+      }
+    }
+  ]
+}

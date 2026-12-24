@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "tc_id": "P9-F117-UAT-J1",
+  "branch": "environment",
+  "note": "Không bước nào chạy được: case yêu cầu chạy mã Python trong thư mục dịch vụ để tạo dự án, chạy kế hoạch động cho R-AC25 và đọc các bước công việc, thứ tự sự kiện cùng báo cáo, nhưng phiên chạy không có quyền thực thi Python/pytest. Hành vi này cũng không quan sát được qua giao diện http://localhost:1420/ hay HTTP. Chưa kiểm được kết quả mong đợi nào. Cần môi trường chạy được Python trong thư mục dịch vụ.",
+  "session_id": "ses_d5a566d72ffeIUFeL5SvaCRxPA",
+  "updated_at": "2026-12-24T01:43:24.086Z"
+}

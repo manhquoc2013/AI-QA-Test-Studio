@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "MmU1Mjc0M2MtZmZlMi00OTQzLWExZWEtNTNjOWRlYjMxMjk3",
+  "payload_hash": "062d68400913788585a3a74d3c715303cb96d052c5dda8b75593ac3bffa595a5",
+  "run_at": "2026-12-24T01:32:04.515Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a549cd0ffeWlj16E8nFFf0Sw",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-F109-UAT-J1",
+      "name": "F-109-J1 — 11 kind assertion round-trip payload_json nguyên bytes; chạy suite giữ nguyên; UI hiện badge theo kind và số lượng, legacy chỉ URL",
+      "status": "error",
+      "steps": [
+        {
+          "no": 1,
+          "status": "fail"
+        },
+        {
+          "no": 2,
+          "status": "skip"
+        },
+        {
+          "no": 3,
+          "status": "skip"
+        },
+        {
+          "no": 4,
+          "status": "skip"
+        }
+      ],
+      "error": "Không thực hiện được case vì điều kiện mẫu chưa tồn tại trên môi trường. Đã kiểm tra trực tiếp: (1) Trên UI http://localhost:1420, hộp thoại 'Chọn dự án' hiện 'Chưa có dự án nào — Workspace này chưa có dự án nào'; phản hồi GET /projects trên orchestrator (127.0.0.1:8791, do chính trang gọi và trả 200) là danh sách rỗng {\"items\":[]}. Vì vậy không có project proj-p9-assert, không có case TC-AS11 (12 assertion thuộc 11 kind) và TC-AS-LEGACY. (2) Không có giá trị sha256 payload_json gốc từ fixture để so sánh, nên không thể xác nhận 'giống từng byte fixture'. (3) lượt chạy không được cấp token orchestrator (không có biến token nào ngoài địa chỉ trang), nên không thể tự gọi trực tiếp API orchestrator để tạo/chạy suite. (4) Test Explorer trống ('Chưa có Story/Scenario/Test Case nào'), nên không thể chọn TC-AS11 đọc 11 badge assertion hay chọn TC-AS-LEGACY đọc badge 'URL ×1'. Cần: cấp token, cho phép gọi trực tiếp orchestrator, nạp dữ liệu mẫu proj-p9-assert (TC-AS11, TC-AS-LEGACY) và cung cấp sha256 fixture gốc.",
+      "screenshot_ref": "877a5926-71ba-4813-a5fd-7c6a6dc1b462",
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/0d2e4962b14352907de8cb777dd167b4df6d28b43d06c01c660ebb996ed45cf9.jpg",
+      "lineage": {
+        "attempt_id": "tat_03e07dfa-d8be-4a31-9d31-53589d7213b2",
+        "campaign_attempt_id": "attempt-416d2341-733d-4228-bc3e-80eca85ff61c",
+        "shard_id": "shard-ef813838d84b5747",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "72e9a868641840a33ad0403978d157ad4e7381754573bcb94567627c4d145d9c",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "05b05ff4157f6af86a48475e7ada345e4762ef2175b5ad6114b0e2496d9d6444"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-109 Reusable Assertion Library",
+        "test_case": {
+          "assertion_sha256": "72e9a868641840a33ad0403978d157ad4e7381754573bcb94567627c4d145d9c",
+          "authored_session": "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "F-109 AC-7 Then: payload JSON đã lưu của case cũ (kind `text`/`url`/...) vẫn parse không đổi bytes/`case_key`; field vẫn tên `kind`/`target`/`expected`. Machine check: sha256 payload_json của TC-AS11 và TC-AS-LEGACY trả về giống từng byte fixture; mọi phần tử assertions chỉ có khoá kind, target, expected; run suite trả case_ids có TC-AS11 nguyên vẹn.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-109 AC-7 Then: `AssertionKind` giữ 5 kind cũ (`visible`, `text`, `url`, `status`, `schema`) và thêm 6 kind `equals`, `contains`, `status_code`, `json_path`, `count`, `regex`. Machine check (F-121 AC-29): vùng \"Assertion của test case\" hiện đủ 11 badge: \"Hiển thị ×1\", \"Nội dung ×2\", \"URL ×1\", \"Trạng thái ×1\", \"Lược đồ ×1\", \"equals ×1\", \"contains ×1\", \"status_code ×1\", \"json_path ×1\", \"count ×1\", \"regex ×1\".",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "F-109 AC-7 Then (payload cũ): case legacy chỉ chứa kind url. Machine check: chọn TC-AS-LEGACY vùng assertion chỉ hiện badge \"URL ×1\" và không hiện badge nào khác.",
+              "no": 3
+            }
+          ],
+          "feature_id": "F-109",
+          "labels": [
+            "ci:F-109.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-109-J1 — 11 kind assertion round-trip payload_json nguyên bytes; chạy suite giữ nguyên; UI hiện badge theo kind và số lượng, legacy chỉ URL",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Desktop UI http://localhost:1420 (viewport 1440×900, theme Sáng) và orchestrator http://127.0.0.1:8791 với token QA_ORCH_TOKEN. Fixture DB seed trước: project proj-p9-assert có case TC-AS11 với payload_json.assertions gồm 12 phần tử thuộc 11 kind: visible ×1, text ×2, url ×1, status ×1, schema ×1, equals ×1, contains ×1, status_code ×1, json_path ×1, count ×1, regex ×1 (mỗi phần tử chỉ có khoá kind, target, expected); và case TC-AS-LEGACY với payload_json.assertions gồm 1 phần tử kind url. Ghi sha256 payload_json gốc của TC-AS11 và TC-AS-LEGACY từ fixture.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-032-test-suite-assertion/_features/F-109-assertion-library/feature-brief.md AC-7; docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/feature-brief.md AC-29; qa/acceptance-map.json AC-7"
+          },
+          "steps": [
+            {
+              "action": "Given với token: GET /projects/proj-p9-assert/test-cases; ghi payload_json của TC-AS11 và TC-AS-LEGACY và so sha256 với fixture",
+              "no": 1
+            },
+            {
+              "action": "When tạo suite chứa TC-AS11 qua POST /projects/proj-p9-assert/suites + POST /suites/{id}/cases rồi POST /suites/{id}/run; đọc case_ids trả về và GET lại test-cases",
+              "no": 2
+            },
+            {
+              "action": "And mở UI http://localhost:1420, chọn project proj-p9-assert, chọn case TC-AS11 trong Test Explorer và đọc các badge trong vùng assertion \"Assertion của test case\" của form ISO 29119",
+              "no": 3
+            },
+            {
+              "action": "And chọn case TC-AS-LEGACY và đọc vùng assertion",
+              "no": 4
+            }
+          ],
+          "tc_id": "P9-F109-UAT-J1",
+          "technique": "equivalence",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21"
+          ]
+        }
+      }
+    }
+  ]
+}

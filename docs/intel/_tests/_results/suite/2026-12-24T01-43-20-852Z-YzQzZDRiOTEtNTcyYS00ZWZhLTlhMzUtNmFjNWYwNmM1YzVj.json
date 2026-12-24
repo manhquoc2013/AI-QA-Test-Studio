@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-5957ac3e-5815-4f00-982c-0980cbd143aa",
+  "claim_id": "YzQzZDRiOTEtNTcyYS00ZWZhLTlhMzUtNmFjNWYwNmM1YzVj",
+  "payload_hash": "4598b985812bd11fd1c56c7dbc99ef9e8760108c664a44b8afba2cebf9de8639",
+  "run_at": "2026-12-24T01:45:00.171Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a4989deffeibQurBoXSOsJY7",
+  "manifest_id": "manifest-7fcb3dcab6268b229c15",
+  "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T01:21:14.868Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 1,
+  "cases": [
+    {
+      "tc_id": "P9-F121-UAT-J1",
+      "name": "F-121-J1 — Node 'Bộ test' liệt kê S1 rồi S2, mở thấy case theo order_no; S2 rỗng hiện hướng dẫn + Run Suite disabled; thêm case bằng bàn phím gọi POST /suites/{id}/cases; kéo-thả TC-UI-2; Run Suite gọi đúng một POST và mở Runs",
+      "status": "skip",
+      "error": "Tiền condition không đáp ứng trên target: case yêu cầu fixture DB proj-p9-ui với test case TC-UI-1, TC-UI-2 và suite S1 \"Bộ một\" (2 case), S2 \"Bộ hai\" (rỗng). Quan sát trực tiếp: mở http://localhost:1420 (viewport đã đặt 1440×900), orchestrator 127.0.0.1:8791 đang chạy (GET /projects trả 200) nhưng danh sách dự án rỗng — hộp thoại \"Chọn dự án\" hiện \"Chưa có dự án nào. Workspace này chưa có dự án nào.\" sau khi bấm \"Tải lại\" và sau khi tải lại trang. Không có dự án nào để chọn nên không tải được node \"Bộ test\", các bước 2–5 không thực hiện được. Không thể tự dựng fixture đúng như case chốt: mã dự án và mã test case do dịch vụ sinh (chính hộp thoại ghi \"Mã dự án do dịch vụ sinh\"; POST /projects chỉ nhận name, không route nào ghim mã proj-p9-ui/TC-UI-1/TC-UI-2), trong khi expected result chốt nguyên văn project_id \"proj-p9-ui\" và case_ids [\"TC-UI-1\"]. Cần bên vận hành môi trường tạo fixture DB proj-p9-ui (hoặc cho phép chạy với fixture tương đương và cập nhật lại case) rồi chạy lại case này.",
+      "screenshot_ref": "8fd969bc-a1d5-46cd-b435-e0d7d21a57f9",
+      "duration_ms": 0,
+      "executor": "agent",
+      "screenshot_path": "docs/intel/_tests/_evidence/_frames/529e2de520a7ff25b38148b9f55b34e349e20aff37d56e19488baa2da5cd1ca6.jpg",
+      "lineage": {
+        "attempt_id": "tat_f20347dd-172d-44d9-b41c-61570fe24b91",
+        "campaign_attempt_id": "attempt-5ea69015-9fe4-4d6e-8aab-03d29a4d9c60",
+        "shard_id": "shard-5466bb9a3dc681a6",
+        "manifest_id": "manifest-7fcb3dcab6268b229c15",
+        "manifest_sha256": "7fcb3dcab6268b229c1509ab07228da925d7a2ffd0011d8c9bde727e77fc4194",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "98257c912d446984bebcdd911753412457a0f05b671b0ba6613bd59f15d4eaac",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "c942377c3152234336d2da2edc6dfcb525140c0c325f767e8dd0e219f5fdad64"
+      },
+      "definition_snapshot": {
+        "group": "P9 UAT — F-121 Suite & Assertion Workbench UI",
+        "test_case": {
+          "assertion_sha256": "98257c912d446984bebcdd911753412457a0f05b671b0ba6613bd59f15d4eaac",
+          "authored_session": "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21",
+          "expected": [
+            {
+              "checkpoint_no": 2,
+              "expected": "F-121 AC-26 Then: có node \"Bộ test\" liệt kê các suite của dự án từ `GET /projects/{project_id}/suites`, mỗi suite hiện tên và số case, mở suite thấy case theo thứ tự `order_no`; suite rỗng thì nút bị vô hiệu kèm lý do. Machine check: node \"Bộ test\" liệt kê \"Bộ một — 2 case\" rồi \"Bộ hai — 0 case\"; mở S1 thấy TC-UI-1 rồi TC-UI-2 đúng order_no; chọn S2 thấy dòng \"Bộ test rỗng — thêm case trước khi chạy.\" và nút \"Run Suite\" disabled.",
+              "no": 1
+            },
+            {
+              "checkpoint_no": 3,
+              "expected": "F-121 AC-27 Then: UI gọi `POST /suites/{suite_id}/cases` để thêm case, rồi tải lại để case xuất hiện trong suite theo thứ tự của server; lỗi tải hiện `StateView` lỗi với nút \"Thử lại\". Machine check: POST /suites/{S2}/cases body {\"project_id\":\"proj-p9-ui\",\"case_ids\":[\"TC-UI-1\"]}; sau tải lại node S2 hiện \"Bộ hai — 1 case\" và TC-UI-1 trong danh sách.",
+              "no": 2
+            },
+            {
+              "checkpoint_no": 4,
+              "expected": "F-121 AC-27 Then (kéo-thả tương đương thêm case): thả TC-UI-2 vào S2 gọi POST /suites/{S2}/cases rồi tải lại để case xuất hiện theo thứ tự server. Machine check: S2 có 2 case theo thứ tự server; node hiện \"Bộ hai — 2 case\".",
+              "no": 3
+            },
+            {
+              "checkpoint_no": 5,
+              "expected": "F-121 AC-28 Then: UI gọi `POST /suites/{suite_id}/run`, nút bị vô hiệu/ở trạng thái đang chạy trong lúc chờ (không gửi trùng), thành công thì hiển thị campaign/run id trả về và mở đúng campaign đó ở khu vực Runs. Machine check: đúng một POST /suites/{S2}/run; khi đang chờ nút hiện \"Đang chạy…\" và disabled; sau khi trả về khu vực Runs active và campaign_id trả về được hiển thị (Mã chiến dịch đang mở: <campaign_id> khi có run; với run_ids rỗng hiện StateView \"Chưa có lượt chạy\").",
+              "no": 4
+            }
+          ],
+          "feature_id": "F-121",
+          "labels": [
+            "ci:F-121.journey.1",
+            "p9",
+            "uat"
+          ],
+          "name": "F-121-J1 — Node 'Bộ test' liệt kê S1 rồi S2, mở thấy case theo order_no; S2 rỗng hiện hướng dẫn + Run Suite disabled; thêm case bằng bàn phím gọi POST /suites/{id}/cases; kéo-thả TC-UI-2; Run Suite gọi đúng một POST và mở Runs",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "Desktop UI http://localhost:1420 (viewport 1440×900, theme Sáng); orchestrator 8791 với token QA_ORCH_TOKEN. Fixture DB proj-p9-ui: test case TC-UI-1, TC-UI-2; suite S1 \"Bộ một\" có TC-UI-1 (order 0), TC-UI-2 (order 1); suite S2 \"Bộ hai\" rỗng. Ghi chú theo thiết kế: POST /suites/{id}/run trả {campaign_id, project_id, status:\"designed\", case_count, case_ids, run_ids: []} (F-108 AC-4, không spawn run) nên khu vực Runs mở đúng campaign/campaign_id; hiển thị campaign khi có run hoặc StateView \"Chưa có lượt chạy\" khi run_ids rỗng.",
+          "priority": "Critical",
+          "source": {
+            "kind": "document",
+            "ref": "docs/modules/M-020-workbench-ux/_features/F-121-suite-assertion-ui/feature-brief.md AC-26, AC-27, AC-28; qa/acceptance-map.json AC-26..AC-28; qa/07-qa-report-w2.md"
+          },
+          "steps": [
+            {
+              "action": "Given mở http://localhost:1420 (1440×900, theme Sáng), chọn project proj-p9-ui; Test Explorer tải node \"Bộ test\"",
+              "no": 1
+            },
+            {
+              "action": "When mở rộng node \"Bộ test\" và quan sát danh sách suite; mở rộng S1; chọn S2 và quan sát trạng thái rỗng + nút \"Run Suite\"",
+              "no": 2
+            },
+            {
+              "action": "And dùng fieldset \"Thêm test case vào bộ test bằng bàn phím\": chọn \"Chọn bộ test\" = S2, \"Chọn test case\" = TC-UI-1, bấm \"Thêm vào bộ test\"; đọc network log và danh sách sau khi tải lại",
+              "no": 3
+            },
+            {
+              "action": "And kéo-thả TC-UI-2 vào node S2; đọc lại danh sách S2 theo thứ tự server",
+              "no": 4
+            },
+            {
+              "action": "And chọn S2 rồi bấm \"Run Suite\"; quan sát trạng thái nút khi chờ, network log và khu vực Runs sau khi trả về",
+              "no": 5
+            }
+          ],
+          "tc_id": "P9-F121-UAT-J1",
+          "technique": "state-transition",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_88f459612a2deb9dc014dfad2dd95a710afdcb6620a04b4f589f441bbf422b21"
+          ]
+        }
+      }
+    }
+  ]
+}
