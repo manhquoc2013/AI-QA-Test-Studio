@@ -188,3 +188,48 @@ without a shell-capable seat (verify seat rules allow only its bounded checks; n
 
 **State:** suite rev 58 unchanged (102 P9 cases, 117/117 items); wave-1 run `agent-5957ac3e-5815-4f00-982c-0980cbd143aa`
 stays 0 pass / 16 error / 5 skip (all environment); release-readiness stays **KHÔNG đủ điều kiện release**.
+
+## 11. `http_response` check probe + catalog composition (2026-12-24, second continuation)
+
+Dispatcher asked to re-author API-flow cases onto `check: http_response` (machine-certified), Python-seam cases to
+candidate-replay or approved exclusion, and to send an exact `environments.json` catalog JSON.
+
+**Schema measured by live write/read-back on a temporary case (`P9-PROBE-CHECK`, since deleted, suite back to
+127 cases / 102 P9, rev 66):**
+- `http_response` check accepts ONLY `{ "method": <str>, "url": <str>, "status": <int>, "json": [{"pointer": <str>, "equals": <any>}] }`.
+  Unknown keys are **silently stripped**: probed and dropped `headers`, `header`, `request_headers`, `auth`,
+  `authorization`, `bearer`, `token`, `body`, `payload`, `request_body`, `query`, nested `request/req/input/options`,
+  and sibling keys on the check object. `json` is the response assertion array (validator: "Expected array | undefined").
+- `request` (observer) check accepts only `{ "method", "status", "url_contains" }` — it pins an observed request, it
+  does not send one; headers/body/response_json stripped.
+- **No header field and no request-body field exist in either check.** Proven: a probe campaign
+  (`agent-d507c497-8305-4182-955e-d03576ce4960`, 1 case `P9-PROBE-CHECK` with `http_response GET /healthz 200`)
+  stamped `error`: "Khong thuc hien duoc buoc 1: khong goi duoc endpoint http://127.0.0.1:8791/healthz tu phiên chay
+  nay — cong cu goi HTTP truc tiep (http) khong kha dung voi seat chay kiem thu". So the check is **not self-executing
+  server-side**; the adaptive runner still must perform the request itself and its seat has no `http` tool.
+- Orchestrator auth is `Authorization: Bearer` header only (`services/agent-orchestrator/app/api/server.py:262-282`);
+  `?token=` is WebSocket-only (server.py:594); boot without `QA_ORCH_TOKEN` exits 2 (server.py:688-696). No other way
+  to supply the loopback token.
+- Consequence: `http_response` checks can certify only unauthenticated, bodyless calls (e.g. `GET /healthz` 200,
+  unauthenticated GET → 401); authenticated API flows (all 80+ POST/PUT/PATCH cases needing a token and JSON body)
+  **cannot** be expressed. `op:"script"` replay DSL is browser-only (goto/click/fill/press/wait/expect_*/screenshot —
+  no HTTP/CLI/Python action), so Python-seam candidate-replay is impossible too; exclusions need user approval
+  (`exclusion_approved` is not writable by test-manager).
+
+**Environment catalog:** no `environments.json` schema/example in workspace. Contract fields read from
+`test-environment`: catalog merged with Compose; from-source env declares processes/commands + health checks +
+target/endpoint `base_url` templates `http://127.0.0.1:{{port:<process-id>}}/...`; optional `store_env`,
+`isolation: per-runner`, `seed_studio_session{engine_process_id, copy_paths, max_copy_bytes}`; engine checks/starts
+Docker Desktop and "The model cannot provide a command, Compose service, image, volume, executable, debug endpoint, or
+capability". Exact catalog JSON skeleton sent to dispatcher; key nesting is inferred (no schema on disk).
+
+**State:** suite rev 66 (127 cases = 25 legacy + 102 P9, 117/117 items); no P9 case re-authored pending the schema
+gap; wave-1 results unchanged; release-readiness **KHÔNG đủ điều kiện release**.
+
+**Dispatcher confirmation (msg_2a5f4cf00001imqqHA1M1bftNT, 2026-12-24):** the measured gaps are **engine-level, not
+configurable from this workspace** — `test_studio.*` settings expose only cadence/capacity knobs (no runner tool
+roster); `permissions` can only allow/deny existing tools (cannot provision `http` to the governed runner); the
+"testing-and-environments" guide carries no exact `environments.json` JSON schema, so catalog authoring is **held**
+(guessing the file would risk breaking the test tooling); headers/body absence in `http_response` checks and the
+browser-only replay DSL are platform build limits. Campaign stays **frozen at suite rev 66** — no re-run and no
+re-authoring until the user's direction (dispatcher-executed UAT vs exclusions vs waiting for an engine fix) arrives.

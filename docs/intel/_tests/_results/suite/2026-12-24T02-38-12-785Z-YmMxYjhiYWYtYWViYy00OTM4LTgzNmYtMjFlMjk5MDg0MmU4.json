@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "test_plan_id": "suite",
+  "run_id": "agent-d507c497-8305-4182-955e-d03576ce4960",
+  "claim_id": "YmMxYjhiYWYtYWViYy00OTM4LTgzNmYtMjFlMjk5MDg0MmU4",
+  "payload_hash": "133ea4cc10c30df92079e488155473b8d90a46f4875bfca0eb6e106bbb4b926f",
+  "run_at": "2026-12-24T02:40:31.602Z",
+  "agent": "test-runner",
+  "session_id": "ses_d5a164e96ffeaSDwpKdM9Ogj8a",
+  "manifest_id": "manifest-cc285cdf6be48c83bd28",
+  "manifest_sha256": "cc285cdf6be48c83bd28e12252802e2cb5809e5fdc39f979af7473b8c8d67a11",
+  "build_identity": {
+    "schema_version": "1.0",
+    "identity_id": "external-a920ec4b12be",
+    "kind": "external",
+    "trust": "unverified-target",
+    "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+    "created_at": "2026-12-24T02:38:05.651Z",
+    "build_id": "unbound",
+    "version": "external",
+    "channel": "external",
+    "dirty": false,
+    "change_count": 0
+  },
+  "base_url": "",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-PROBE-CHECK",
+      "name": "P9 probe — http_response check schema",
+      "status": "error",
+      "error": "Khong thuc hien duoc buoc 1: khong goi duoc endpoint http://127.0.0.1:8791/healthz tu phiên chay nay — cong cu goi HTTP truc tiep (http) khong kha dung voi seat chay kiem thu, nen khong the xac nhan healthz tra ve 200 va /service = agent-orchestrator.",
+      "executor": "agent",
+      "lineage": {
+        "attempt_id": "tat_03acb59e-0f30-4715-bad2-255697ad323c",
+        "campaign_attempt_id": "attempt-41f849cf-7d0c-481c-b516-597712156d36",
+        "shard_id": "shard-27fb0cab7ff04f0f",
+        "manifest_id": "manifest-cc285cdf6be48c83bd28",
+        "manifest_sha256": "cc285cdf6be48c83bd28e12252802e2cb5809e5fdc39f979af7473b8c8d67a11",
+        "build_identity_id": "external-a920ec4b12be",
+        "build_content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+        "definition_sha256": "4d0a81aca9e9e7d81a01f8d55a58f7bc8e40778594f80cfe871d6946041e2a9e",
+        "executor_id": "adaptive-agent",
+        "executor_version": "1.0.0",
+        "target_fingerprint": "c6110e0f5e7b4759b7761ef69574629935f6e2674fb24c338c4278ec82dfde81",
+        "evidence_sha256": "1b5e7e37978441f8d363e094989e06bf3fcf15dcc9dcad73266c1da0f38bc3ef"
+      },
+      "definition_snapshot": {
+        "group": "F-105 — Context-aware Crawler & Generated Test Suite",
+        "test_case": {
+          "assertion_sha256": "4d0a81aca9e9e7d81a01f8d55a58f7bc8e40778594f80cfe871d6946041e2a9e",
+          "authored_session": "ses_dbeaed8cabc3da221e6faa2daccc4c7ee8b9cbcade1cf9c919c776d915da24c0",
+          "expected": [
+            {
+              "checkpoint_no": 1,
+              "checks": [
+                {
+                  "http_response": {
+                    "json": [
+                      {
+                        "equals": "agent-orchestrator",
+                        "pointer": "/service"
+                      }
+                    ],
+                    "method": "GET",
+                    "status": 200,
+                    "url": "http://127.0.0.1:8791/healthz"
+                  }
+                }
+              ],
+              "expected": "healthz 200",
+              "no": 1
+            }
+          ],
+          "feature_id": "F-105",
+          "labels": [
+            "p9"
+          ],
+          "name": "P9 probe — http_response check schema",
+          "oracle_confidence": "spec",
+          "origin": "agent",
+          "preconditions": "probe",
+          "priority": "Minor",
+          "source": {
+            "kind": "document",
+            "ref": "probe"
+          },
+          "steps": [
+            {
+              "action": "GET http://127.0.0.1:8791/healthz",
+              "no": 1
+            }
+          ],
+          "tc_id": "P9-PROBE-CHECK",
+          "test_type": "uat",
+          "written_sessions": [
+            "ses_dbeaed8cabc3da221e6faa2daccc4c7ee8b9cbcade1cf9c919c776d915da24c0"
+          ]
+        }
+      }
+    }
+  ]
+}

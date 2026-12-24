@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "run_id": "agent-d507c497-8305-4182-955e-d03576ce4960",
+  "tc_id": "P9-PROBE-CHECK",
+  "branch": "environment",
+  "note": "Không đánh giá được hành vi: phiên chạy không gọi được http://127.0.0.1:8791/healthz vì seat chạy kiểm thử không có cách gọi HTTP trực tiếp, và đích của lượt chạy khai http://localhost:1420/ nên 127.0.0.1:8791 nằm ngoài origin được phép (thử lại từ phiên chẩn đoán cũng bị chặn vì lý do này). Chưa có bản ghi môi trường nào khai endpoint http://127.0.0.1:8791; cần khai đích này trong môi trường chạy rồi chạy lại.",
+  "evidence_ref": "docs/intel/_tests/_runs/agent-d507c497-8305-4182-955e-d03576ce4960.json",
+  "session_id": "ses_d5a140094ffeeegZItpbWCXCHf",
+  "updated_at": "2026-12-24T02:41:18.085Z"
+}

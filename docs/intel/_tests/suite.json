@@ -9860,7 +9860,7 @@
   ],
   "id": "suite",
   "ready": true,
-  "revision": 58,
+  "revision": 66,
   "schema_version": "1.0",
   "sources": [
     "docs/modules/M-020-workbench-ux/_features/F-072-configuration-center/feature-brief.md",
@@ -9868,5 +9868,5 @@
     "docs/modules/M-020-workbench-ux/evidence-audit/acceptance-receipts.json"
   ],
   "title": "AI-QA Test Studio — Test Suite",
-  "updated_at": "2026-12-24T01:20:01.723Z"
+  "updated_at": "2026-12-24T02:48:49.133Z"
 }

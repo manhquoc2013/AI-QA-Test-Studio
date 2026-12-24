@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0",
+  "kind": "agent",
+  "run_id": "agent-d507c497-8305-4182-955e-d03576ce4960",
+  "state_revision": 11,
+  "state": "cancelled",
+  "session_id": "ses_d5a164e96ffeaSDwpKdM9Ogj8a",
+  "started_by_session_id": "ses_dbeaed8cabc3da221e6faa2daccc4c7ee8b9cbcade1cf9c919c776d915da24c0",
+  "requires_credentials": false,
+  "scope": {
+    "tc_ids": [
+      "P9-PROBE-CHECK"
+    ]
+  },
+  "target": "web",
+  "base_url": "http://localhost:1420/",
+  "stage_timings": [
+    {
+      "stage": "target.open-browser",
+      "ms": 1314,
+      "started_at": "2026-12-24T02:38:05.881Z"
+    },
+    {
+      "stage": "target.ready",
+      "ms": 1318,
+      "started_at": "2026-12-24T02:38:05.877Z"
+    },
+    {
+      "stage": "run.bind-context",
+      "ms": 0,
+      "started_at": "2026-12-24T02:38:07.220Z"
+    }
+  ],
+  "manifest": {
+    "schema_version": "1.0",
+    "manifest_id": "manifest-cc285cdf6be48c83bd28",
+    "manifest_sha256": "cc285cdf6be48c83bd28e12252802e2cb5809e5fdc39f979af7473b8c8d67a11",
+    "plan_sha256": "f5544263d283ea45c6ff2a6c28357ce30593a79baf5d9dfa5b4eb4cb7a9f2cba",
+    "campaign_run_id": "agent-d507c497-8305-4182-955e-d03576ce4960",
+    "created_at": "2026-12-24T02:38:05.829Z",
+    "suite": {
+      "id": "suite",
+      "path": "docs/intel/_tests/suite.json",
+      "content_sha256": "ede298552b08e81fc5012228d64c35d4f640167e3f0857479728fb294a9e4989"
+    },
+    "cases": [
+      {
+        "tc_id": "P9-PROBE-CHECK",
+        "test_type": "uat",
+        "definition_sha256": "4d0a81aca9e9e7d81a01f8d55a58f7bc8e40778594f80cfe871d6946041e2a9e",
+        "definition_snapshot": {
+          "group": "F-105 — Context-aware Crawler & Generated Test Suite",
+          "test_case": {
+            "assertion_sha256": "4d0a81aca9e9e7d81a01f8d55a58f7bc8e40778594f80cfe871d6946041e2a9e",
+            "authored_session": "ses_dbeaed8cabc3da221e6faa2daccc4c7ee8b9cbcade1cf9c919c776d915da24c0",
+            "expected": [
+              {
+                "checkpoint_no": 1,
+                "checks": [
+                  {
+                    "http_response": {
+                      "json": [
+                        {
+                          "equals": "agent-orchestrator",
+                          "pointer": "/service"
+                        }
+                      ],
+                      "method": "GET",
+                      "status": 200,
+                      "url": "http://127.0.0.1:8791/healthz"
+                    }
+                  }
+                ],
+                "expected": "healthz 200",
+                "no": 1
+              }
+            ],
+            "feature_id": "F-105",
+            "labels": [
+              "p9"
+            ],
+            "name": "P9 probe — http_response check schema",
+            "oracle_confidence": "spec",
+            "origin": "agent",
+            "preconditions": "probe",
+            "priority": "Minor",
+            "source": {
+              "kind": "document",
+              "ref": "probe"
+            },
+            "steps": [
+              {
+                "action": "GET http://127.0.0.1:8791/healthz",
+                "no": 1
+              }
+            ],
+            "tc_id": "P9-PROBE-CHECK",
+            "test_type": "uat",
+            "written_sessions": [
+              "ses_dbeaed8cabc3da221e6faa2daccc4c7ee8b9cbcade1cf9c919c776d915da24c0"
+            ]
+          }
+        },
+        "executor_id": "adaptive-agent",
+        "capacity_weight": 4
+      }
+    ],
+    "target": {
+      "source": "manual",
+      "kind": "web",
+      "readiness": "probe-passed",
+      "base_url": "http://localhost:1420/"
+    },
+    "variable_keys": [
+      "baseUrl"
+    ],
+    "requires_credentials": false,
+    "executor": {
+      "registry_version": "1.0",
+      "host_capacity": 8,
+      "shards": [
+        {
+          "shard_id": "shard-27fb0cab7ff04f0f",
+          "wave": 0,
+          "executor_id": "adaptive-agent",
+          "executor_version": "1.0.0",
+          "capacity_weight": 4,
+          "retry_limit": 1,
+          "tc_ids": [
+            "P9-PROBE-CHECK"
+          ]
+        }
+      ]
+    },
+    "build_identity": {
+      "schema_version": "1.0",
+      "identity_id": "external-a920ec4b12be",
+      "kind": "external",
+      "trust": "unverified-target",
+      "content_sha256": "a920ec4b12be219616909392479210e6e38362d1fa9f123a7e6fb328cf476036",
+      "created_at": "2026-12-24T02:38:05.651Z",
+      "build_id": "unbound",
+      "version": "external",
+      "channel": "external",
+      "dirty": false,
+      "change_count": 0
+    }
+  },
+  "created_at": "2026-12-24T02:38:05.829Z",
+  "updated_at": "2026-12-24T02:48:14.745Z",
+  "finished_at": "2026-12-24T02:48:09.453Z",
+  "total": 1,
+  "completed": 1,
+  "passed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "tc_id": "P9-PROBE-CHECK",
+      "state": "error",
+      "error": "Khong thuc hien duoc buoc 1: khong goi duoc endpoint http://127.0.0.1:8791/healthz tu phiên chay nay — cong cu goi HTTP truc tiep (http) khong kha dung voi seat chay kiem thu, nen khong the xac nhan healthz tra ve 200 va /service = agent-orchestrator.",
+      "candidate_note": "Re-run in a fresh attempt: the failure analyst attributed the previous failure to the environment, not the product (Không đánh giá được hành vi: phiên chạy không gọi được http://127.0.0.1:8791/healthz vì seat chạy kiểm thử không có cách gọi HTTP trực tiếp, và đích của lượt chạy khai http://localhost:1420/ nên 127.0.0.1:8791 nằm ngoài origin được phép (th). The re-run's outcome is the case's result"
+    }
+  ],
+  "attempts": [
+    {
+      "attempt_id": "attempt-41f849cf-7d0c-481c-b516-597712156d36",
+      "control_run_id": "agent-d507c497-8305-4182-955e-d03576ce4960-attempt-1",
+      "number": 1,
+      "session_id": "ses_d5a164e96ffeaSDwpKdM9Ogj8a",
+      "state": "completed",
+      "started_at": "2026-12-24T02:38:07.446Z",
+      "finished_at": "2026-12-24T02:40:40.840Z",
+      "shard_id": "shard-27fb0cab7ff04f0f",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false
+    },
+    {
+      "attempt_id": "attempt-f589095c-d86b-4947-9634-bf7a8ff2c2bc",
+      "control_run_id": "agent-d507c497-8305-4182-955e-d03576ce4960-attempt-2",
+      "number": 2,
+      "session_id": "ses_d5a135ea8ffeqXBK3HzYEjT9sa",
+      "state": "cancelled",
+      "started_at": "2026-12-24T02:41:18.157Z",
+      "finished_at": "2026-12-24T02:48:14.745Z",
+      "error": "The campaign was stopped.",
+      "shard_id": "shard-27fb0cab7ff04f0f",
+      "wave": 0,
+      "executor_id": "adaptive-agent",
+      "retry_limit": 1,
+      "retry_count": 0,
+      "retryable": false,
+      "diagnosed_retry": "P9-PROBE-CHECK"
+    }
+  ]
+}

@@ -184,3 +184,44 @@ không phải trường của catalog; seed fixture cũng không chạy được
 **Trạng thái:** suite rev 58 giữ nguyên (102 case P9, 117/117 item); kết quả Đợt 1 giữ nguyên 0 pass / 16 error /
 5 skip (tất cả environment); kết luận release-readiness vẫn **KHÔNG đủ điều kiện release**. Cần workspace owner
 khai báo catalog (hoặc cấp quyền harness) và một seat giữ `ai-kit-uat-reconcile` để backflow sau khi có kết quả thật.
+
+## 11. Probe `http_response` check + soạn catalog (continuation 2, 2026-12-24) — vẫn BLOCKED
+
+Dispatcher yêu cầu re-author case API sang `check: http_response` (máy chứng nhận, không cần quyền browser-write),
+case Python-seam sang candidate-replay hoặc exclusion có duyệt, và gửi JSON catalog `environments.json`.
+
+**Schema đo thực tế (ghi/đọc lại trên case tạm `P9-PROBE-CHECK`, đã xóa; suite về 127 case / 102 P9, rev 66):**
+- `http_response` chỉ nhận `{ "method": <str>, "url": <str>, "status": <int>, "json": [{"pointer", "equals"}] }`.
+  Khóa lạ bị **âm thầm loại bỏ**: đã thử và bị strip `headers`, `header`, `request_headers`, `auth`,
+  `authorization`, `bearer`, `token`, `body`, `payload`, `request_body`, `query`, object lồng
+  `request/req/input/options`, và khóa sibling trên object check. `json` là mảng assertion trên response.
+- Check quan sát `request` chỉ nhận `{ "method", "status", "url_contains" }` — ghim request đã xảy ra, không tự gửi.
+- **Không có trường headers và không có trường body.** Bằng chứng: campaign probe
+  `agent-d507c497-8305-4182-955e-d03576ce4960` (1 case `P9-PROBE-CHECK`, `http_response GET /healthz 200`) stamped
+  `error`: *"Khong thuc hien duoc buoc 1: khong goi duoc endpoint http://127.0.0.1:8791/healthz tu phiên chay nay —
+  cong cu goi HTTP truc tiep (http) khong kha dung voi seat chay kiem thu"*. Tức check **không tự thực thi phía
+  server**; runner adaptive vẫn phải tự gọi request và seat của nó không có tool `http`.
+- Gate orchestrator chỉ đọc header `Authorization: Bearer` (`app/api/server.py:262-282`); `?token=` chỉ cho
+  WebSocket (server.py:594); thiếu `QA_ORCH_TOKEN` thì không boot (server.py:688-696). Không có đường khác cấp token.
+- Hệ quả: `http_response` chỉ chứng nhận được call không-auth, không-body (`GET /healthz` 200, GET thiếu token → 401);
+  các luồng API có auth/body (POST/PUT/PATCH + token) **không thể** biểu diễn. DSL replay `op:"script"` chỉ có action
+  trình duyệt (goto/click/fill/press/wait/expect_*/screenshot — không có HTTP/CLI/Python) nên Python-seam cũng không
+  candidate-replay được; exclusion cần người dùng duyệt (`exclusion_approved` test-manager không ghi được).
+
+**Catalog:** không có schema/example `environments.json` trong workspace; trường đọc từ contract `test-environment`:
+processes/lệnh + health check + base_url template `http://127.0.0.1:{{port:<process-id>}}/...`, tùy chọn `store_env`,
+`isolation: per-runner`, `seed_studio_session{engine_process_id, copy_paths, max_copy_bytes}`; engine kiểm/tra Docker
+Desktop và "The model cannot provide a command, Compose service, image, volume, executable, debug endpoint, or
+capability". Đã gửi JSON skeleton cho dispatcher (tên khóa là suy luận vì không có schema trên đĩa).
+
+**Trạng thái:** suite rev 66 (127 case = 25 legacy + 102 P9, 117/117 item); chưa re-author case P9 nào vì gap schema;
+kết quả Đợt 1 không đổi; release-readiness **KHÔNG đủ điều kiện release**.
+
+**Xác nhận từ dispatcher (msg_2a5f4cf00001imqqHA1M1bftNT, 2026-12-24):** các gap đã đo là **engine-level, không cấu
+hình được từ workspace này** — `test_studio.*` chỉ có knob cadence/capacity (không có runner tool roster);
+`permissions` chỉ allow/deny tool hiện có (không cấp được tool `http` cho governed runner); guide
+"testing-and-environments" chỉ mô tả catalog bằng văn xuôi, không có JSON key schema chính xác nên **giữ lại** việc
+viết `docs/intel/_tests/environments.json` (viết đoán sẽ có rủi ro làm hỏng test tooling); thiếu headers/body trong
+`http_response` và DSL replay chỉ trình duyệt là giới hạn của platform build. Chiến dịch **đóng băng ở suite rev 66**
+— không chạy lại, không re-author case cho đến khi có chỉ đạo của người dùng (dispatcher tự chạy UAT / duyệt exclusion
+/ chờ engine fix).

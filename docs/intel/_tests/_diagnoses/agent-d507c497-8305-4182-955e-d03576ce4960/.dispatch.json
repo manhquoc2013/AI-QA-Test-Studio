@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.2",
+  "tc_ids": [
+    "P9-PROBE-CHECK"
+  ],
+  "requested_at": {
+    "P9-PROBE-CHECK": "2026-12-24T02:40:36.889Z"
+  },
+  "sessions": {
+    "P9-PROBE-CHECK": "ses_d5a140094ffeeegZItpbWCXCHf"
+  },
+  "request_keys": {
+    "P9-PROBE-CHECK": "diagnose-after:failure-history:agent-d507c497-8305-4182-955e-d03576ce4960:61ffa19cb6e6d7463c1204717c2b56a1a0a8d0d3d50ee91eac2f48262512b659"
+  },
+  "stalled": {}
+}
