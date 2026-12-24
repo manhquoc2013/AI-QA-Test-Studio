@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "report": "uat-completion",
+  "feature_id": "F-118",
+  "generated_note": "Regenerated projection — reflects the latest verified-lineage outcome per UAT case.",
+  "build_under_test": null,
+  "environment": null,
+  "run_id": null,
+  "run_at": null,
+  "entry_criteria": {
+    "uat_cases_seeded": true,
+    "results_recorded": false
+  },
+  "counts": {
+    "total": 3,
+    "pass": 0,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "not_run": 3
+  },
+  "cases": [
+    {
+      "tc_id": "P9-F118-UAT-J1",
+      "name": "F-118-J1 — Bật cờ theo project → case trình duyệt ghi video.webm vào bundle, manifest 1 entry kind=video, verify complete, dọn thư mục tạm, profile V2_KINDS+video",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F118-UAT-N1",
+      "name": "F-118-U1 — Cờ tắt/sai kiểu/đọc lỗi và target không phải trình duyệt: không --video/--output, không entry video, profile legacy giữ nguyên; thu video thất bại không crash, FAIL vẫn FAIL, PASS → UNKNOWN; store từ chối đường dẫn thoát",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F118-UAT-B1",
+      "name": "F-118-B1 — Biên profile cờ bật: thiếu/rỗng/hash lệch video ⇒ bundle incomplete + verdict UNKNOWN không PASS; đủ video ⇒ PASS; case FAIL vẫn ghi video",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    }
+  ],
+  "defects": [],
+  "exit_criteria": {
+    "all_critical_and_high_cases_pass": false,
+    "no_open_critical_or_high_defects": true,
+    "any_outcome_recorded": false
+  },
+  "verdict": "pending",
+  "readiness_qa": null,
+  "journey_ready": {
+    "verdict": "blocked",
+    "blocking_cases": [
+      "P9-F118-UAT-J1",
+      "P9-F118-UAT-N1",
+      "P9-F118-UAT-B1"
+    ],
+    "overrides_applied": []
+  }
+}

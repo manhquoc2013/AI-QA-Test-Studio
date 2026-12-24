@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "report": "uat-completion",
+  "feature_id": "F-109",
+  "generated_note": "Regenerated projection — reflects the latest verified-lineage outcome per UAT case.",
+  "build_under_test": null,
+  "environment": null,
+  "run_id": null,
+  "run_at": null,
+  "entry_criteria": {
+    "uat_cases_seeded": true,
+    "results_recorded": false
+  },
+  "counts": {
+    "total": 3,
+    "pass": 0,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "not_run": 3
+  },
+  "cases": [
+    {
+      "tc_id": "P9-F109-UAT-J1",
+      "name": "F-109-J1 — 11 kind assertion round-trip payload_json nguyên bytes; chạy suite giữ nguyên; UI hiện badge theo kind và số lượng, legacy chỉ URL",
+      "severity_if_failing": "critical",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F109-UAT-U1",
+      "name": "F-109-U1 — Assertion sai bị từ chối: ValidationError, AssertionValueError (count/status_code/regex/json_path), kind sai family AssertionUnsupportedError, escape injection + AST allow-list",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F109-UAT-B1",
+      "name": "F-109-B1 — Ma trận render kind × family (browser/API), import re chỉ khi cần, BOUND 0 pytest.skip, legacy byte-identical, classify_then_assertion",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    }
+  ],
+  "defects": [],
+  "exit_criteria": {
+    "all_critical_and_high_cases_pass": false,
+    "no_open_critical_or_high_defects": true,
+    "any_outcome_recorded": false
+  },
+  "verdict": "pending",
+  "readiness_qa": null,
+  "journey_ready": {
+    "verdict": "blocked",
+    "blocking_cases": [
+      "P9-F109-UAT-J1",
+      "P9-F109-UAT-U1",
+      "P9-F109-UAT-B1"
+    ],
+    "overrides_applied": []
+  }
+}

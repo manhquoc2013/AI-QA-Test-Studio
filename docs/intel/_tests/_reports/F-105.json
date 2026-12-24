@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "report": "uat-completion",
+  "feature_id": "F-105",
+  "generated_note": "Regenerated projection — reflects the latest verified-lineage outcome per UAT case.",
+  "build_under_test": null,
+  "environment": null,
+  "run_id": null,
+  "run_at": null,
+  "entry_criteria": {
+    "uat_cases_seeded": true,
+    "results_recorded": false
+  },
+  "counts": {
+    "total": 4,
+    "pass": 0,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "not_run": 4
+  },
+  "cases": [
+    {
+      "tc_id": "P9-F105-UAT-J1",
+      "name": "P9-F105-J1 — Bật opt-in context-aware, đặt ngân sách, đọc lại, audit rồi tắt cờ (AC-12)",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F105-UAT-S1",
+      "name": "P9-F105-S1 — Ghi lỗi giữa hành trình (422, 409 revision cũ) giữ nguyên trạng thái đã lưu (AC-12)",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F105-UAT-B1",
+      "name": "P9-F105-B1 — Biên 0 và lớp không hợp lệ của key explorer.context_aware.* trả 422, giá trị cũ giữ nguyên (AC-12)",
+      "severity_if_failing": "medium",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F105-UAT-P1",
+      "name": "P9-F105-P1 — Token gate 401 trên settings explorer.context_aware.* khi thiếu/sai bearer, giá trị không đổi (AC-12)",
+      "severity_if_failing": "critical",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    }
+  ],
+  "defects": [],
+  "exit_criteria": {
+    "all_critical_and_high_cases_pass": false,
+    "no_open_critical_or_high_defects": true,
+    "any_outcome_recorded": false
+  },
+  "verdict": "pending",
+  "readiness_qa": null,
+  "journey_ready": {
+    "verdict": "blocked",
+    "blocking_cases": [
+      "P9-F105-UAT-J1",
+      "P9-F105-UAT-S1",
+      "P9-F105-UAT-B1",
+      "P9-F105-UAT-P1"
+    ],
+    "overrides_applied": []
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "tc_id": "P9-F115-UAT-J1",
+    "note": "User exclusion_approved que_2a611f6d5001nRximPDGAGIE90; Python-seam UAT; oracle run_call_00_fhwEhnO63YtoiyST7oL90217 (186 passed); governed lineage pending.",
+    "by": "user",
+    "at": "2026-12-24T04:36:03.850Z",
+    "waived_run_id": null
+  },
+  {
+    "tc_id": "P9-F115-UAT-U1",
+    "note": "User exclusion_approved que_2a611f6d5001nRximPDGAGIE90; Python-seam UAT; oracle run_call_00_fhwEhnO63YtoiyST7oL90217 (186 passed); governed lineage pending.",
+    "by": "user",
+    "at": "2026-12-24T04:36:03.851Z",
+    "waived_run_id": null
+  },
+  {
+    "tc_id": "P9-F115-UAT-B1",
+    "note": "User exclusion_approved que_2a611f6d5001nRximPDGAGIE90; Python-seam UAT; oracle run_call_00_fhwEhnO63YtoiyST7oL90217 (186 passed); governed lineage pending.",
+    "by": "user",
+    "at": "2026-12-24T04:36:03.853Z",
+    "waived_run_id": null
+  },
+  {
+    "tc_id": "P9-F115-UAT-U2",
+    "note": "User exclusion_approved que_2a611f6d5001nRximPDGAGIE90; Python-seam UAT; oracle run_call_00_fhwEhnO63YtoiyST7oL90217 (186 passed); governed lineage pending.",
+    "by": "user",
+    "at": "2026-12-24T04:36:03.855Z",
+    "waived_run_id": null
+  }
+]

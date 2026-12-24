@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "report": "uat-completion",
+  "feature_id": "F-127",
+  "generated_note": "Regenerated projection — reflects the latest verified-lineage outcome per UAT case.",
+  "build_under_test": null,
+  "environment": null,
+  "run_id": null,
+  "run_at": null,
+  "entry_criteria": {
+    "uat_cases_seeded": true,
+    "results_recorded": false
+  },
+  "counts": {
+    "total": 4,
+    "pass": 0,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "not_run": 4
+  },
+  "cases": [
+    {
+      "tc_id": "P9-F127-UAT-J1",
+      "name": "F-127-J1 — POST /eval/cross-model khi evaluation.cross_model.enabled=true: judge chạy trên binding model khác generator; verdict thấp ⇒ review_flag + payload_json.review_flag = ASSUMPTION_NEEDS_REVIEW (1 transaction, field khác nguyên) + regeneration_hint; aligned ≥0.7 ⇒ không đổi flag; không tự xóa cờ",
+      "severity_if_failing": "critical",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F127-UAT-U1",
+      "name": "F-127-U1 — Cờ tắt/thiếu ⇒ disabled 0 LLM 0 ghi; không có model khác ⇒ 409 cross_model_unavailable/same_model; không chunk khớp ⇒ no_requirement_context 0 LLM; judge lỗi/schema sai ⇒ 502 judge_failed flag không đổi; case lạ ⇒ 404; top_k 0/21, case_ids rỗng, field lạ ⇒ 422",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F127-UAT-B1",
+      "name": "F-127-B1 — Grounding project-scoped top_k mặc định 5 cap 20; generator_model tường minh > binding generator_role (default test_architect); evaluator_role tường minh > role LLM đầu tiên có model khác; biên confidence 0.7; verdict ≠ aligned luôn thấp; /eval/run offline vẫn 0 LLM",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F127-UAT-U2",
+      "name": "F-127-U2 — Thiếu/sai bearer ⇒ 401 + WWW-Authenticate: Bearer trước DB/LLM; SecretMasker trước judge; 1 row llm_usage mỗi judge call; không lưu prompt/response/verdict trong DB/API/log; evaluation.cross_model.enabled bool non-secret ladder + audit",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    }
+  ],
+  "defects": [],
+  "exit_criteria": {
+    "all_critical_and_high_cases_pass": false,
+    "no_open_critical_or_high_defects": true,
+    "any_outcome_recorded": false
+  },
+  "verdict": "pending",
+  "readiness_qa": null,
+  "journey_ready": {
+    "verdict": "blocked",
+    "blocking_cases": [
+      "P9-F127-UAT-J1",
+      "P9-F127-UAT-U1",
+      "P9-F127-UAT-B1",
+      "P9-F127-UAT-U2"
+    ],
+    "overrides_applied": []
+  }
+}

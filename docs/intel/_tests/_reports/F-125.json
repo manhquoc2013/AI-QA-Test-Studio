@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "report": "uat-completion",
+  "feature_id": "F-125",
+  "generated_note": "Regenerated projection — reflects the latest verified-lineage outcome per UAT case.",
+  "build_under_test": null,
+  "environment": null,
+  "run_id": null,
+  "run_at": null,
+  "entry_criteria": {
+    "uat_cases_seeded": true,
+    "results_recorded": false
+  },
+  "counts": {
+    "total": 4,
+    "pass": 0,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "not_run": 4
+  },
+  "cases": [
+    {
+      "tc_id": "P9-F125-UAT-J1",
+      "name": "F-125-J1 — PUT /agents/profiles với tier 1..4 ⇒ revision+1, 1 row + 1 audit, GET trả tier; profile 9 field cũ 200 thêm tier:null; tier ghim tầng hiệu lực",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F125-UAT-U1",
+      "name": "F-125-U1 — tier sai kiểu ⇒ 422 invalid_type; ngoài miền 0/5/-1 ⇒ 422 out_of_range; 0 row + 0 audit; role lạ/field lạ/secret literal/thiếu token bị từ chối",
+      "severity_if_failing": "medium",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F125-UAT-B1",
+      "name": "F-125-B1 — Catalog 5 role cố định analyzer 0/orchestrator 1/test_architect 2/optimizer 3/runner_healer 4, alias browser_coder⇒3, role lạ⇒None; effective_tier biên minimal −1/high +1 clamp 1..4, role tất định bỏ qua pin",
+      "severity_if_failing": "medium",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F125-UAT-B2",
+      "name": "F-125-B2 — Hồi quy AC-22: GET /agents/roles 200 đúng 5 role, uses_llm chỉ test_architect/optimizer, missing_roles giữ nguyên; bindings 5 khoá shape; SCHEMA_VERSION 10; prompt golden SHA-256; check_layers exit 0",
+      "severity_if_failing": "medium",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    }
+  ],
+  "defects": [],
+  "exit_criteria": {
+    "all_critical_and_high_cases_pass": false,
+    "no_open_critical_or_high_defects": true,
+    "any_outcome_recorded": false
+  },
+  "verdict": "pending",
+  "readiness_qa": null,
+  "journey_ready": {
+    "verdict": "blocked",
+    "blocking_cases": [
+      "P9-F125-UAT-J1",
+      "P9-F125-UAT-U1",
+      "P9-F125-UAT-B1",
+      "P9-F125-UAT-B2"
+    ],
+    "overrides_applied": []
+  }
+}

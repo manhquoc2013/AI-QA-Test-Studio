@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "report": "uat-completion",
+  "feature_id": "F-122",
+  "generated_note": "Regenerated projection — reflects the latest verified-lineage outcome per UAT case.",
+  "build_under_test": null,
+  "environment": null,
+  "run_id": null,
+  "run_at": null,
+  "entry_criteria": {
+    "uat_cases_seeded": true,
+    "results_recorded": false
+  },
+  "counts": {
+    "total": 6,
+    "pass": 0,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "not_run": 6
+  },
+  "cases": [
+    {
+      "tc_id": "P9-F122-UAT-J1",
+      "name": "P9-F122-J1 — Hành trình project → profile Android (mask secret) → opt-in tắt → bật targets.enabled → /targets/suites fail-closed (AC-29/30/31)",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F122-UAT-G1",
+      "name": "P9-F122-G1 — Cổng opt-in fail-closed trên /targets/scan và /targets/suites; iOS 501 sau khi bật (AC-29/31)",
+      "severity_if_failing": "critical",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F122-UAT-U1",
+      "name": "P9-F122-U1 — Nhánh lỗi giữa hành trình: desktop 422, iOS 501, khác project 404, JSON hỏng 422, site_hash lạ 404 (AC-29)",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F122-UAT-B1",
+      "name": "P9-F122-B1 — Biên max_screens/max_steps (0, 51, 0, 301, bool, chuỗi) trả 422 INVALID_ARGS (AC-29)",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F122-UAT-P1",
+      "name": "P9-F122-P1 — Token gate 401 trước khi đọc thân trên /targets/scan, /targets/suites, /targets/profiles (AC-31)",
+      "severity_if_failing": "critical",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F122-UAT-I1",
+      "name": "P9-F122-I1 — Biên thân 16 KiB (16384 parse, 16385 → 413 trước parse), route additive, SCHEMA_VERSION=10 (AC-31/32)",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    }
+  ],
+  "defects": [],
+  "exit_criteria": {
+    "all_critical_and_high_cases_pass": false,
+    "no_open_critical_or_high_defects": true,
+    "any_outcome_recorded": false
+  },
+  "verdict": "pending",
+  "readiness_qa": null,
+  "journey_ready": {
+    "verdict": "blocked",
+    "blocking_cases": [
+      "P9-F122-UAT-J1",
+      "P9-F122-UAT-G1",
+      "P9-F122-UAT-U1",
+      "P9-F122-UAT-B1",
+      "P9-F122-UAT-P1",
+      "P9-F122-UAT-I1"
+    ],
+    "overrides_applied": []
+  }
+}

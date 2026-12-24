@@ -1,0 +1,49 @@
+{
+  "route_id": "LANE-1798086879951-48d9",
+  "intent": {
+    "artifact": "sdlc_board",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1798086879976,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "uat-reconcile lần 2 cho p9-uat với exclusion overrides (56+6 case seam đã duyệt) — persist trạng thái excluded vào SDLC, không release",
+  "reason": "Re-run ai-kit sdlc uat-reconcile với --overrides/--persist-overrides-only (exclusion đã được user duyệt, overrides do test-manager chuẩn bị) — thao tác trạng thái SDLC pipeline, seat giữ ai-kit-uat-reconcile là software-project-manager",
+  "signals": [
+    "uat-reconcile overrides",
+    "user exclusion approved",
+    "suite rev 67-68",
+    "no release"
+  ],
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "edit",
+    "targets": [
+      "docs/intel/_tests/suite.json",
+      "docs/intel/_work/test-manager/p9-uat-reconcile-overrides.md"
+    ],
+    "estimated_lines": 0,
+    "tier": "S0"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}

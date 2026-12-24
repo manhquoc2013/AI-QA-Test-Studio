@@ -1,0 +1,47 @@
+{
+  "route_id": "LANE-1798082570132-27c1",
+  "intent": {
+    "artifact": "uat_cases",
+    "operation": "run",
+    "surface": "test_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "test-studio"
+    ]
+  },
+  "created_at": 1798082570141,
+  "lane": "test-studio",
+  "owner": "studio:test",
+  "dispatch_target": "test-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Chạy lại campaign p9-uat qua governed runner trên môi trường from-source (environments.json do workspace owner ghi) để kết quả 102 case có verified lineage",
+  "reason": "Blocker UAT_UNVERIFIED_LINEAGE (từ reconcile) route tới test-manager: chạy lại campaign p9-uat qua governed runner trên môi trường from-source để kết quả có verified lineage",
+  "signals": [
+    "p9-uat lineage re-run",
+    "from-source environment",
+    "UAT_UNVERIFIED_LINEAGE owner test-manager",
+    "suite rev 66"
+  ],
+  "deliverable_kind": "uat_case",
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join"
+  ],
+  "scale": {
+    "unit": "program",
+    "targets": [
+      "docs/intel/_tests/suite.json"
+    ],
+    "estimated_lines": 0,
+    "tier": "S3"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "dispatchTarget": "test-manager"
+  }
+}

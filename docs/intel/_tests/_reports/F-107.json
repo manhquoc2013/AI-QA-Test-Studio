@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "report": "uat-completion",
+  "feature_id": "F-107",
+  "generated_note": "Regenerated projection — reflects the latest verified-lineage outcome per UAT case.",
+  "build_under_test": null,
+  "environment": null,
+  "run_id": null,
+  "run_at": null,
+  "entry_criteria": {
+    "uat_cases_seeded": true,
+    "results_recorded": false
+  },
+  "counts": {
+    "total": 4,
+    "pass": 0,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "not_run": 4
+  },
+  "cases": [
+    {
+      "tc_id": "P9-F107-UAT-J1",
+      "name": "F-107-J1 — Sinh ràng buộc đủ nhóm → quota report SATISFIED, coverage.json + coverage_gaps.json, tái sinh 0 byte diff",
+      "severity_if_failing": "critical",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F107-UAT-N1",
+      "name": "F-107-U1 — Negative control bỏ case boundary: gap list chỉ đúng checkout + boundary, JSON deterministic ghi 1 lần",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F107-UAT-B1",
+      "name": "F-107-B1 — Thiếu bằng chứng (required_only, api_op không schema) và SiteModel rỗng: SHORTFALL/MISSING kèm lý do typed, không bịa case, 0.0000",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F107-UAT-I1",
+      "name": "F-107-I1 — Bất biến đã released (AC-7/AC-26/AC-17/AC-29/AC-13/AC-16/AC-18) + oracle chỉ đọc, không sinh batch bù",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    }
+  ],
+  "defects": [],
+  "exit_criteria": {
+    "all_critical_and_high_cases_pass": false,
+    "no_open_critical_or_high_defects": true,
+    "any_outcome_recorded": false
+  },
+  "verdict": "pending",
+  "readiness_qa": null,
+  "journey_ready": {
+    "verdict": "blocked",
+    "blocking_cases": [
+      "P9-F107-UAT-J1",
+      "P9-F107-UAT-N1",
+      "P9-F107-UAT-B1",
+      "P9-F107-UAT-I1"
+    ],
+    "overrides_applied": []
+  }
+}

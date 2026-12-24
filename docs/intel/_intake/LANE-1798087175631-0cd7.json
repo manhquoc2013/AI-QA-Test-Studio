@@ -1,0 +1,47 @@
+{
+  "route_id": "LANE-1798087175631-0cd7",
+  "intent": {
+    "artifact": "uat_cases",
+    "operation": "run",
+    "surface": "test_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "test-studio"
+    ]
+  },
+  "created_at": 1798087175641,
+  "lane": "test-studio",
+  "owner": "studio:test",
+  "dispatch_target": "test-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Xử lý 2 blocker: ghi nhận trạng thái chờ engine fix cho 40 case API + cập nhật F-121 visual proof (dispatcher đang chạy nốt persistence/focus-walk)",
+  "reason": "Hai blocker từ reconcile #2 route về test-manager: GOVERNED_LINEAGE_PENDING (40 case API chưa có lineage, chờ engine fix) và F121_VISUAL_PROOF_OPEN (visual sâu + 6 case UI)",
+  "signals": [
+    "GOVERNED_LINEAGE_PENDING",
+    "F121_VISUAL_PROOF_OPEN",
+    "suite rev 68",
+    "no release"
+  ],
+  "deliverable_kind": "uat_case",
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join"
+  ],
+  "scale": {
+    "unit": "program",
+    "targets": [
+      "docs/intel/_tests/suite.json"
+    ],
+    "estimated_lines": 0,
+    "tier": "S3"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "dispatchTarget": "test-manager"
+  }
+}

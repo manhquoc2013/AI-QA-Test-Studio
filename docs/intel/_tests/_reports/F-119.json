@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "report": "uat-completion",
+  "feature_id": "F-119",
+  "generated_note": "Regenerated projection — reflects the latest verified-lineage outcome per UAT case.",
+  "build_under_test": null,
+  "environment": null,
+  "run_id": null,
+  "run_at": null,
+  "entry_criteria": {
+    "uat_cases_seeded": true,
+    "results_recorded": false
+  },
+  "counts": {
+    "total": 6,
+    "pass": 0,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "not_run": 6
+  },
+  "cases": [
+    {
+      "tc_id": "P9-F119-UAT-J1",
+      "name": "F-119-J1 — Lỗi lặp logic: 3 FAIL liên tiếp cùng chữ ký → 1 dòng healing_patches PENDING_APPROVAL loại logic nhắm step:2, diff steps.json, verdict FAIL, payload chưa sửa, liệt kê + chuyển REJECTED",
+      "severity_if_failing": "critical",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F119-UAT-D1",
+      "name": "F-119-D1 — Lỗi lặp data: 3 FAIL cùng chữ ký → 1 dòng healing_patches PENDING_APPROVAL loại data nhắm test_data:promo_code, diff test_data.json, verdict FAIL, test_data chưa đổi, chuyển APPLIED",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F119-UAT-U1",
+      "name": "F-119-U1 — Chuỗi <3 FAIL / có PASS xen / lệch chữ ký → không phân loại, 0 patch; bundle thiếu/hash lệch/step không map được → insufficient_evidence, 0 patch; không proposal → no_proposal",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F119-UAT-L1",
+      "name": "F-119-L1 — Nhãn locator chuyển tiếp F-045/F-046: ngưỡng 0.65/0.85, attempt 2..3, không tạo patch steps/test_data, verdict FAIL",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F119-UAT-S1",
+      "name": "F-119-S1 — Dedupe: đề xuất PENDING trùng (case, chữ ký, loại) không thêm dòng (patch_deduplicated cùng patch_id); sau REJECTED lần mới được ghi; dòng locator legacy giữ 10 khoá",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    },
+    {
+      "tc_id": "P9-F119-UAT-P1",
+      "name": "F-119-P1 — Đề xuất logic/data chỉ sửa đúng 1 bước/khoá, confidence ≥0.85, secret được mask [REDACTED_PASSWORD], proposal sai đích/ngoài ngưỡng bị từ chối",
+      "severity_if_failing": "high",
+      "status": "not-run",
+      "executor": null,
+      "evidence_kind": null,
+      "evidence_ref": null,
+      "signed_off_by": null,
+      "signoff_ref": null,
+      "error": null
+    }
+  ],
+  "defects": [],
+  "exit_criteria": {
+    "all_critical_and_high_cases_pass": false,
+    "no_open_critical_or_high_defects": true,
+    "any_outcome_recorded": false
+  },
+  "verdict": "pending",
+  "readiness_qa": null,
+  "journey_ready": {
+    "verdict": "blocked",
+    "blocking_cases": [
+      "P9-F119-UAT-J1",
+      "P9-F119-UAT-D1",
+      "P9-F119-UAT-U1",
+      "P9-F119-UAT-L1",
+      "P9-F119-UAT-S1",
+      "P9-F119-UAT-P1"
+    ],
+    "overrides_applied": []
+  }
+}

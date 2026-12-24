@@ -1,0 +1,49 @@
+{
+  "route_id": "LANE-1798082259485-1e89",
+  "intent": {
+    "artifact": "sdlc_board",
+    "operation": "update",
+    "surface": "sdlc_studio"
+  },
+  "routing_evidence": {
+    "status": "matched",
+    "candidates": [
+      "sdlc-studio"
+    ]
+  },
+  "created_at": 1798082259501,
+  "lane": "sdlc-studio",
+  "owner": "studio:sdlc",
+  "dispatch_target": "software-project-manager",
+  "routing_mode": "dispatch",
+  "request_summary": "Chạy ai-kit sdlc uat-reconcile cho campaign p9-uat: backflow kết quả 102 case UAT P9 (0 defect) vào trạng thái SDLC các module/feature đã release",
+  "reason": "uat-reconcile là thao tác trạng thái SDLC pipeline trên docs/modules/** — surface đúng là sdlc_studio; blocker route đã được runtime validate owner = software-project-manager (seat giữ ai-kit-uat-reconcile)",
+  "signals": [
+    "uat-reconcile p9-uat",
+    "22 Critical + 80 Major/Normal outcomes",
+    "0 product-defect",
+    "owner validated by runtime: software-project-manager"
+  ],
+  "evidence_basis": "intent",
+  "tools_named": [
+    "task-join",
+    "ai-kit"
+  ],
+  "scale": {
+    "unit": "edit",
+    "targets": [
+      "docs/intel/_tests/suite.json",
+      "docs/intel/_work/test-manager/p9-uat-report.md"
+    ],
+    "estimated_lines": 0,
+    "tier": "S0"
+  },
+  "posture": "relaxed",
+  "mode": "managed",
+  "dispatch_admission": {
+    "counted": false,
+    "partitionedWriters": false,
+    "capability": "software.coordinate",
+    "dispatchTarget": "software-project-manager"
+  }
+}
