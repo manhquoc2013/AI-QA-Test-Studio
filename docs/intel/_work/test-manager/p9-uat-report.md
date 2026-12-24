@@ -551,27 +551,35 @@ contrast nút chính 5.47:1 (WCAG AA); 0 console error; screenshots `3ccfc4a8-1b
 
 | AC | Yêu cầu (tóm tắt) | Bằng chứng dispatcher | Trạng thái |
 |---|---|---|---|
-| AC-26 | Node "Bộ test" liệt kê suite của project (tên + số case), mở suite thấy case theo `order_no`; dự án không suite → rỗng + hướng dẫn; lỗi → `StateView` + "Thử lại" | Test Explorer 1/1: suite "Bo mot (sua 2)" + case TC-UI-01 (uat High UNBOUND) hiển thị | **PARTIAL — dispatcher** (chỉ populated listing; số case/suite, thứ tự `order_no`, empty state, error StateView + retry: OPEN) |
-| AC-27 | Kéo-thả case vào suite (hoặc control bàn phím "Thêm vào bộ test") → `POST /suites/{id}/cases`; 4xx/5xx: case không xuất hiện + lỗi + thử lại | — | **OPEN** |
-| AC-28 | "Run Suite" → `POST /suites/{id}/run`; nút disable/đang chạy (không gửi trùng); mở đúng campaign ở Runs; suite rỗng disable; lỗi + thử lại | — | **OPEN** |
-| AC-29 | Badge assertion theo kind + số lượng từ `payload_json.assertions` (gồm kind mới F-109); không assertion → "Chưa có assertion"; đổi theo case chọn | Form ISO 29119 populate; assertion empty-state hiển thị | **PARTIAL — dispatcher** (chỉ empty-state; badge theo kind/số lượng + đổi theo case: OPEN) |
-| AC-30 | Mục "Gợi ý model" gọi `GET /models/recommendations`, render câu gợi ý + lý do; rỗng; lỗi/401 + "Thử lại" | — | **OPEN** |
-| AC-31 | Bấm duyệt gợi ý → `PUT /models/bindings` kèm `if_revision`; thành công báo cập nhật + làm mới; 409/422 báo lỗi, không hiện đã áp dụng | — | **OPEN** |
-| AC-32 | `StateView` cho loading/empty/error; control từ `src/ui`; không literal màu; node Bộ test, kéo-thả, Gợi ý model bàn phím được; nhãn tiếng Việt | Contrast nút chính 5.47:1 (WCAG AA); layout không overflow; a11y tree đủ landmark; 0 console error | **PARTIAL — dispatcher** (contrast, 0 console error, landmarks; ARIA name từng control, keyboard reachability, focus walk, không literal màu: OPEN) |
+| AC-26 | Node "Bộ test" liệt kê suite của project (tên + số case), mở suite thấy case theo `order_no`; dự án không suite → rỗng + hướng dẫn; lỗi → `StateView` + "Thử lại" | Test Explorer 1/1: suite "Bo mot (sua 2)" + case TC-UI-01 (uat High UNBOUND) hiển thị; suite hiện số case ("1 bộ test", "2 case"); GET suite detail `order_no:1/2`, DB `suite_cases` order_no 1/2 | **PARTIAL — dispatcher** (populated listing + số case + `order_no` đã có; còn OPEN: dự án không suite → empty state + hướng dẫn, error StateView + "Thử lại") |
+| AC-27 | Kéo-thả case vào suite (hoặc control bàn phím "Thêm vào bộ test") → `POST /suites/{id}/cases`; 4xx/5xx: case không xuất hiện + lỗi + thử lại | Đường bàn phím tương đương (F-073 AC-23): combobox "Thêm test case vào bộ test bằng bàn phím" chọn suite "Bo mot (sua 2)" + "TC-UI-02 — Gui form dang nhap" → "Thêm vào bộ test" → suite "2 case" (obs `6f66a9f2`); DB `suite_cases` TC-p9-ui-1 order_no=1, TC-p9-ui-2 order_no=2; reload giữ nguyên (obs `b868f475`, `77ef0806`) | **ĐÓNG — dispatcher** (deep-visual §1b dòng 62-63; nhánh 4xx/5xx + nút thử lại không có trong browser evidence — dựa vào component oracle 140 node UI tests, dispatcher-reported; thao tác kéo-thả vật lý không thực hiện, đi đường bàn phím theo AC) |
+| AC-28 | "Run Suite" → `POST /suites/{id}/run`; nút disable/đang chạy (không gửi trùng); mở đúng campaign ở Runs; suite rỗng disable; lỗi + thử lại | Click "Run Suite" (obs `c0ed76a9`) → campaign `CMP-0a3a4a6c…` (designed, `campaign_cases` = TC-p9-ui-1 + TC-p9-ui-2); UI điều hướng sang "Lượt chạy" (empty-state đúng vì campaign "designed" chưa có run) | **ĐÓNG — dispatcher** (deep-visual §1b dòng 64; nhánh disable/đang chạy, suite rỗng disable, lỗi + thử lại dựa vào component oracle 140 node UI tests, dispatcher-reported) |
+| AC-29 | Badge assertion theo kind + số lượng từ `payload_json.assertions` (gồm kind mới F-109); không assertion → "Chưa có assertion"; đổi theo case chọn | Empty-state "Assertion: Chưa có assertion" (payload `{}`, obs `9dc01bd8`); sau seed `payload_json.assertions` = visible×2 + status_code×1 → badge "Hiển thị ×2" + "status_code ×1" (kind mới fallback raw name, obs `3a3a93f6`) | **ĐÓNG — dispatcher** (deep-visual §1b dòng 65) |
+| AC-30 | Mục "Gợi ý model" gọi `GET /models/recommendations`, render câu gợi ý + lý do; rỗng; lỗi/401 + "Thử lại" | "Cấu hình" → "Gợi ý model" (obs `5c0ceda0`): heading + mô tả + nút "Tải lại" + empty-state "Chưa có gợi ý model nào — dịch vụ cần thêm lần gọi thật để đủ ngưỡng đề xuất." — khớp backend 200 `{suggestions:[], thresholds:{min_calls:20,…}}` | **ĐÓNG — dispatcher** (deep-visual §1b dòng 66; nhánh render gợi ý có dữ liệu + lỗi/401 + "Thử lại" dựa vào component oracle, dispatcher-reported) |
+| AC-31 | Bấm duyệt gợi ý → `PUT /models/bindings` kèm `if_revision`; thành công báo cập nhật + làm mới; 409/422 báo lỗi, không hiện đã áp dụng | — | **VẪN MỞ — phụ thuộc dữ liệu** (deep-visual §1b dòng 67: backend cần ≥20 lần gọi thật — `min_calls:20` — để sinh gợi ý; không có gợi ý để duyệt. Không phải lỗi UI) |
+| AC-32 | `StateView` cho loading/empty/error; control từ `src/ui`; không literal màu; node Bộ test, kéo-thả, Gợi ý model bàn phím được; nhãn tiếng Việt | Contrast nút chính 5.47:1 (WCAG AA); layout không overflow; a11y tree đủ landmark; 0 console error; nhãn tiếng Việt đầy đủ ("Thêm test case vào bộ test bằng bàn phím", "kéo để thêm sang bộ test khác", "Run Suite", "Gợi ý model", "Chưa có assertion"); tab-list Workspace; dialog Cấu hình 9 mục; combobox "reasoning.override" + textbox "reasoning.calibrated"; focus-walk qua tab-list + button/combobox focus-able (obs `8c06062f…`, `02eda5d3…`) | **ĐÓNG phần ARIA/keyboard — dispatcher** (deep-visual §1b dòng 68-69). **Watch-item CORS**: 1 fetch `GET /reasoning/status` (origin `http://localhost:1420` → `http://127.0.0.1:8791`) bị CORS block khi mở dialog Cấu hình lần đầu, KHÔNG tái diễn; server-side CORS xác minh đúng mọi kịch bản — ghi watch, không chặn. `StateView`/`src/ui`/không literal màu dựa vào component oracle 140 node UI tests, dispatcher-reported |
 
-- **Còn nợ F-121** (dispatcher — browser holder tiếp tục): focus-walk từng control (số hoá), drag-and-drop reorder
-  (AC-27/AC-28), ARIA name từng control, persistence-after-refetch proof.
+- **Còn nợ F-121**: chỉ còn **AC-31** (phụ thuộc dữ liệu: cần ≥20 lần gọi thật để sinh gợi ý) + **AC-26** phần empty
+  state/error StateView + retry (chưa có browser evidence); watch-item CORS transient (không tái diễn). Focus-walk và
+  persistence-after-refetch đã phủ (deep-visual §1b dòng 61-69). Thao tác kéo-thả vật lý không thực hiện — AC-27 đi
+  đường bàn phím tương đương theo F-073 AC-23.
 - **6 case UI F-121** (P9-F121-UAT-J2, J3, U1, U2, B1, A1 — trước blocked-on-fixture): fixture seed đã có trong DB
-  scratch (dispatcher); vẫn **chưa có governed stamped result** — chạy trong from-source campaign sau engine fix (§17.2).
-- Bằng chứng dispatcher ở bảng trên là browser check trực tiếp, **không phải governed lineage** → không thay thế
-  stamped result cho release.
+  scratch (dispatcher: ST-01 → SC-01 → TC-UI-01/TC-UI-02); vẫn **chưa có governed stamped result** — chạy trong
+  from-source campaign sau engine fix (§17.2).
+- Bằng chứng dispatcher ở bảng trên là browser check trực tiếp (deep-visual §1b), **không phải governed lineage** →
+  không thay thế stamped result cho release.
 
 ### 17.4 Open-item list (cập nhật §17)
 
 1. `GOVERNED_LINEAGE_PENDING`: 40 case non-excluded (11 Critical + 29 Major/Normal) chờ from-source governed re-run sau
    engine fix; kế hoạch ready-to-fire §17.2. `_results/suite.json` vẫn trỏ run external/unverified; 23 feature pending.
-2. `F121_VISUAL_PROOF_OPEN`: AC-26 (partial), AC-29 (partial), AC-32 (partial) có bằng chứng dispatcher; AC-27, AC-28,
-   AC-30, AC-31 OPEN; còn nợ focus-walk, drag-drop reorder, ARIA name, persistence-after-refetch.
+   Tài liệu bàn giao release-blocker cho đội build (dispatcher tạo):
+   `reports/s-80574fa52156-eccfa4544621/P9-engine-gap-handoff.md` — 3 gap (thiếu tool `http`, `http_response` strip
+   headers/body, chu trình port 2 process) kèm bằng chứng nguyên văn + commit ref + đề nghị fix + bảng 40 case bị chặn.
+2. `F121_VISUAL_PROOF_OPEN`: deep-visual dispatcher hoàn tất — AC-27, AC-28, AC-29, AC-30 ĐÓNG; AC-32 ĐÓNG phần
+   ARIA/keyboard (watch-item CORS transient `GET /reasoning/status` lần đầu, không tái diễn); AC-26 PARTIAL (còn empty
+   state + error StateView/retry); AC-31 VẪN MỞ do phụ thuộc dữ liệu (cần ≥20 lần gọi thật để sinh gợi ý); focus-walk
+   + persistence-after-refetch đã phủ.
 3. Reconcile #2 overrides: `docs/intel/_tests/_overrides/` (by "user") — không do test-manager ghi; 62 case excluded.
 4. **Release-readiness: KHÔNG đủ điều kiện release.**
 
@@ -630,8 +638,10 @@ evidence report §7 (dòng 141-164) — đã đọc trực tiếp.
 
 1. `GOVERNED_LINEAGE_PENDING`: 40 case non-excluded (11 Critical + 29 Major/Normal) chờ engine fix → from-source
    governed run theo kế hoạch §17.2; `_results/suite.json` vẫn external/unverified; 23 feature pending.
-2. `F121_VISUAL_PROOF_OPEN`: AC-26/29/32 partial (dispatcher); AC-27/28/30/31 OPEN; còn nợ focus-walk từng control,
-   drag-and-drop reorder, ARIA name từng control, persistence-after-refetch.
+2. `F121_VISUAL_PROOF_OPEN`: deep-visual dispatcher hoàn tất (§17.3) — AC-27/28/29/30 ĐÓNG; AC-32 ĐÓNG phần
+   ARIA/keyboard (watch-item CORS transient `GET /reasoning/status` lần đầu); AC-26 PARTIAL (empty state + error
+   StateView/retry); AC-31 VẪN MỞ do phụ thuộc dữ liệu (≥20 lần gọi thật để sinh gợi ý); focus-walk + persistence
+   đã phủ.
 3. Exclusion review: **ĐÓNG** — 62 case giữ `excluded`, oracle **234 passed** (receipt
    `run_call_00_lL5i4Hv6kO6a6A1ZllI49136`), map feature→test file §18.2/§7; không case nào trả lại execution scope.
 4. Reconcile #2 overrides: `docs/intel/_tests/_overrides/` (by "user", 16 file); overrides file test-manager đã cập nhật

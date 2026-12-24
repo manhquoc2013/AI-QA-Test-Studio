@@ -509,29 +509,46 @@ suite rev 66: 102 P9 cases = 22 Critical + 73 Major + 7 Normal/Minor).
 
 ### 17.3 F121_VISUAL_PROOF_OPEN — AC-26..AC-32 evidence table (source: evidence report §1b line 59, read directly)
 
-- AC-26 PARTIAL — dispatcher: Test Explorer 1/1 shows suite "Bo mot (sua 2)" + case TC-UI-01 (uat High UNBOUND); OPEN:
-  case count per suite, order_no ordering, empty state with guidance, error StateView + "Thử lại".
-- AC-27 OPEN — drag-and-drop / keyboard "Thêm vào bộ test" → POST /suites/{id}/cases; 4xx/5xx error + retry.
-- AC-28 OPEN — "Run Suite" → POST /suites/{id}/run; disabled/running state, opens campaign in Runs; empty-suite disabled;
-  error + retry.
-- AC-29 PARTIAL — dispatcher: ISO 29119 form populated, assertion empty-state; OPEN: per-kind badges with counts (incl.
-  F-109 new kinds), changes with selected case.
-- AC-30 OPEN — "Gợi ý model" GET /models/recommendations render + reason, empty, error/401 + retry.
-- AC-31 OPEN — approve → PUT /models/bindings with if_revision, success message + refresh, 409/422 error not shown applied.
-- AC-32 PARTIAL — dispatcher: primary-button contrast 5.47:1 (WCAG AA), no overflow, landmarks in a11y tree, 0 console
-  error, screenshots 3ccfc4a8-1bd0-424c-88bf-ef3d44fd93a0 / c1cd851d-e1de-4d14-bbbc-4b50cc76da69; OPEN: per-control ARIA
-  Vietnamese names, keyboard reachability (suite node, drag-drop, model suggestions), per-control focus walk, no color
-  literals / src/ui controls / StateView usage.
-- Remaining F-121: numeric focus walk per control, drag-and-drop reorder, per-control ARIA name, persistence-after-refetch.
-  6 UI cases P9-F121-UAT-J2/J3/U1/U2/B1/A1: fixture seeded in scratch DB but no governed stamped result yet.
-- Dispatcher browser evidence is not governed lineage → no release credit.
+- UPDATED 2026-12-24 after dispatcher F-121 deep-visual completed (evidence report §1b lines 61-69, read directly;
+  msg_2a6f9e5ff001R5gENVchgeoS5A):
+  - AC-26 PARTIAL — dispatcher: Test Explorer 1/1 suite "Bo mot (sua 2)" + TC-01; suite shows case count ("1 bộ test",
+    "2 case"); GET suite detail order_no 1/2, DB suite_cases order_no 1/2; OPEN: empty-project state + guidance, error
+    StateView + "Thử lại".
+  - AC-27 CLOSED — dispatcher: keyboard path (F-073 AC-23) via combobox "Thêm test case vào bộ test bằng bàn phím" →
+    TC-UI-02 added, suite "2 case" (obs 6f66a9f2), DB suite_cases order_no 1/2, reload persistence (obs b868f475,
+    77ef0806). 4xx/5xx + retry branch via component oracle (140 node UI tests, dispatcher-reported); physical drag
+    gesture not exercised.
+  - AC-28 CLOSED — dispatcher: click "Run Suite" (obs c0ed76a9) → campaign CMP-0a3a4a6c… designed, 2 cases; UI navigates
+    to "Lượt chạy" (empty-state correct). Disabled/running, empty-suite disabled, error + retry via component oracle.
+  - AC-29 CLOSED — dispatcher: "Chưa có assertion" (payload {}, obs 9dc01bd8) + badges "Hiển thị ×2" / "status_code ×1"
+    after seeding payload_json.assertions (obs 3a3a93f6).
+  - AC-30 CLOSED — dispatcher: "Gợi ý model" render + empty-state "Chưa có gợi ý model nào — dịch vụ cần thêm lần gọi thật
+    để đủ ngưỡng đề xuất." matching backend 200 {suggestions:[], thresholds.min_calls:20} (obs 5c0ceda0).
+  - AC-31 STILL OPEN — data-dependent: backend needs ≥20 real calls (min_calls 20) to generate suggestions; no
+    suggestion to approve; not a UI defect.
+  - AC-32 CLOSED for ARIA/keyboard — dispatcher: Vietnamese labels complete, Workspace tab-list, 9-section Config
+    dialog, reasoning.override combobox + reasoning.calibrated textbox, focus walk via tab-list + focus-able
+    controls (obs 8c06062f…, 02eda5d3…). Watch-item: 1 transient CORS-blocked GET /reasoning/status (origin
+    http://localhost:1420 → http://127.0.0.1:8791) on first Config dialog open, did not recur; server-side CORS
+    verified correct for all reproducible scenarios (obs 5c0ceda0 context). StateView/src-ui/no color literals via
+    component oracle (140 node UI tests, dispatcher-reported). Earlier contrast 5.47:1 (WCAG AA), landmarks, 0
+    console error, screenshots 3ccfc4a8-… / c1cd851d-… stand.
+  - Remaining F-121: AC-31 (data-dependent) + AC-26 empty/error states; watch-item CORS transient. Focus-walk and
+    persistence-after-refetch covered. 6 UI cases P9-F121-UAT-J2/J3/U1/U2/B1/A1: fixture seeded (ST-01 → SC-01 →
+    TC-UI-01/02) but no governed stamped result yet.
+  - Dispatcher browser evidence is not governed lineage → no release credit.
 
 ### 17.4 Open items
 
 1. GOVERNED_LINEAGE_PENDING — 40 non-excluded cases (11 C + 29 M/N) await engine fix + from-source governed run (plan
-   §17.2); _results/suite.json still external/unverified; 23 features pending.
-2. F121_VISUAL_PROOF_OPEN — AC-26/29/32 partial (dispatcher); AC-27/28/30/31 open; remaining focus-walk, drag-drop
-   reorder, ARIA names, persistence-after-refetch.
+   §17.2); _results/suite.json still external/unverified; 23 features pending. Build-team handoff document:
+   reports/s-80574fa52156-eccfa4544621/P9-engine-gap-handoff.md (3 gaps: missing http tool, http_response strips
+   headers/body, two-process port cycle — verbatim evidence, commit refs, fix proposal, 40 blocked cases; created by
+   dispatcher).
+2. F121_VISUAL_PROOF_OPEN — deep-visual dispatcher completed (§17.3): AC-27/28/29/30 CLOSED; AC-32 CLOSED for
+   ARIA/keyboard (CORS transient watch-item GET /reasoning/status first open only); AC-26 PARTIAL (empty state + error
+   StateView/retry); AC-31 STILL OPEN (data-dependent: ≥20 real calls needed to generate suggestions); focus-walk +
+   persistence-after-refetch covered.
 3. Reconcile #2 overrides at docs/intel/_tests/_overrides/ (by "user"; not written by test-manager).
 4. Release-readiness: KHÔNG đủ điều kiện release.
 
@@ -552,6 +569,7 @@ suite rev 66: 102 P9 cases = 22 Critical + 73 Major + 7 Normal/Minor).
 - Suite excluded_reason still cites the 186 receipt — NOT edited (changing reason clears the recorded approval per tool
   contract); the 234 receipt + map live in report §18/§7 and the overrides file (citation updated).
 - Open items: (1) GOVERNED_LINEAGE_PENDING — 40 cases (11 Critical + 29 M/N) pending engine fix + from-source governed
-  run (§17.2); (2) F121_VISUAL_PROOF_OPEN — AC-26/29/32 partial (dispatcher), AC-27/28/30/31 open, remaining focus-walk,
-  drag-drop reorder, ARIA names, persistence-after-refetch; (3) exclusion review CLOSED (62 retained, 234-pass oracle);
+  run (§17.2); (2) F121_VISUAL_PROOF_OPEN — deep-visual dispatcher completed (§17.3): AC-27/28/29/30 CLOSED; AC-32 CLOSED
+  for ARIA/keyboard (CORS transient watch-item); AC-26 PARTIAL (empty state + error StateView/retry); AC-31 STILL OPEN
+  (data-dependent ≥20 real calls); focus-walk + persistence covered; (3) exclusion review CLOSED (62 retained, 234-pass oracle);
   (4) reconcile #2 overrides at docs/intel/_tests/_overrides/; (5) release-readiness KHÔNG đủ điều kiện release.
